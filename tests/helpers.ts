@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 export type Safe = { top: number; bottom: number } | undefined;
 
 /** Mở trang, gom mọi lỗi console/mạng, chờ boot xong (đang ở Menu chính). */
-export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean } = {}) {
+export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean } = {}) {
   const errors: string[] = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(e.message));
@@ -25,6 +25,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   // Phase 0–2 không cần nhân vật chuyển động (vẽ liên tục rất chậm trên GPU giả lập của máy test)
   // khách tự đến (Phase 8) làm các test cũ khó đoán → mặc định tắt, test nào cần thì tự gọi spawn()
   if (!opts.customers) await page.evaluate(() => { (window as any).__gpv.world.customers.autoSpawn = false; });
+  // đám đông theo giờ (Phase 14) sinh ngẫu nhiên → mặc định tắt, test nào cần thì tự bật
+  if (!opts.crowd) await page.evaluate(() => { (window as any).__gpv.world.life.crowdEnabled = false; });
   if (!opts.life) await page.evaluate(() => { (window as any).__gpv.world.lifeEnabled = false; });
   await page.waitForTimeout(400);
   return errors;

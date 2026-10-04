@@ -313,6 +313,13 @@ export class Boot {
       sfx.setRain(this.screen === "game" ? this.world.atmo.rain : 0);
       // không khí nhạc theo buổi và thời tiết
       const m = this.state.value.minuteOfDay;
+      // Phase 14: lịch sinh hoạt + đám đông + che ô theo giờ và thời tiết (menu = 9 giờ sáng đẹp trời)
+      const inGame = this.screen === "game";
+      const kind = inGame ? this.time.kind : "sunny";
+      this.world.life.setClock(inGame ? m : 9 * 60, kind);
+      const wet = kind === "lightRain" || kind === "heavyRain";
+      this.world.customers.raining = wet;
+      this.world.player.c.umbrella = wet && !this.world.player.atHome;
       music.mood = this.screen !== "game" ? "day" : this.world.atmo.rain > 0.3 ? "rain" : isNight(m) ? "night" : m >= 17 * 60 ? "evening" : "day";
       if (this.screen !== "game" || !this.world.lifeEnabled || this.fader.busy || this.world.editMode || document.querySelector(".overlay.open, .dialogue.open")) return;
       this.time.update(dt);

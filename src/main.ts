@@ -8,6 +8,7 @@ import { dialogueFor } from "./data/dialogues";
 import { DEMO_STATE } from "./core/GameState";
 import * as rep from "./core/Reputation";
 import { makeDaily } from "./core/Daily";
+import * as schedules from "./data/schedules";
 
 const $ = (id: string) => document.getElementById(id)!;
 const boot = new Boot({ app: $("app"), world: $("world"), ui: $("ui"), screens: $("screens"), controls: $("controls") });
@@ -24,6 +25,7 @@ const hook = {
   voice,
   clipKey,
   rep,
+  schedules,
   get decor() { return boot.decor; },
   get upgrades() { return boot.upgrades; },
   makeDaily,

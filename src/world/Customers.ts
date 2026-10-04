@@ -39,6 +39,8 @@ export class Customers {
   /** Hàng chờ theo thứ tự (phần tử 0 = đầu hàng). */
   readonly queue: Customer[] = [];
   autoSpawn = true;
+  /** Trời đang mưa → khách che ô (Phase 14). */
+  raining = false;
   /** Số khách mỗi phút (Boot cung cấp theo giờ/thời tiết/uy tín). */
   rate: () => number = () => 0;
   /** Chọn món cho loại khách (Boot cung cấp theo thực đơn đang mở + thời tiết). */
@@ -154,6 +156,7 @@ export class Customers {
 
   /** paused = đang mở bảng/hội thoại: khách vẫn đi nhưng kiên nhẫn không giảm, không có khách mới. */
   update(dt: number, paused: boolean): void {
+    for (const cu of this.list) cu.c.umbrella = this.raining;
     if (this.autoSpawn && !paused) {
       const r = this.rate();
       if (r > 0) {
