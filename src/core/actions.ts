@@ -18,7 +18,7 @@ export interface ActionInfo {
 }
 
 export const ACTIONS: Record<ActionId, ActionInfo> = {
-  map: { id: "map", title: "Bản đồ khu phố", label: "Bản đồ", icon: "icon_map", phase: "Phase 17",
+  map: { id: "map", title: "Bản đồ khu phố", label: "Bản đồ", icon: "icon_map", phase: "Phase 19",
     description: "Xem các khu phố và mở khoá địa điểm mới (Trường học, Chợ, Công viên, Bờ sông) khi đủ uy tín." },
   quests: { id: "quests", title: "Nhiệm vụ", label: "Nhiệm vụ", icon: "icon_quest", phase: "Phase 6",
     description: "Danh sách nhiệm vụ chính, nhiệm vụ phụ và phần thưởng khi hoàn thành." },

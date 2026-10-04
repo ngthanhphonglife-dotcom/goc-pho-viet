@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="508" height="261" viewBox="296 237 508 261">
+<title>taxi — Góc Phố Việt (original vector art)</title>
+<ellipse cx="550.0" cy="480.0" rx="250.0" ry="14.0" fill="#000000" opacity="0.16"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<path d="M310,440 L310,370 Q314,344 360,340 L420,280 Q430,268 460,268 L610,268 Q640,268 660,290 L782,360 Q794,370 794,440 Z" fill="#4B2E2E"/>
+</g>
+<path d="M310,440 L310,370 Q314,344 360,340 L420,280 Q430,268 460,268 L610,268 Q640,268 660,290 L782,360 Q794,370 794,440 Z" fill="#F2C14E"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="432.0,284.0 530.0,284.0 530.0,344.0 386.0,344.0" fill="#4B2E2E"/>
+<polygon points="546.0,284.0 612.0,284.0 662.0,344.0 546.0,344.0" fill="#4B2E2E"/>
+</g>
+<polygon points="432.0,284.0 530.0,284.0 530.0,344.0 386.0,344.0" fill="#CFE8F3"/>
+<polygon points="546.0,284.0 612.0,284.0 662.0,344.0 546.0,344.0" fill="#CFE8F3"/>
+<line x1="538.0" y1="350.0" x2="538.0" y2="430.0" stroke="#4B2E2E" stroke-width="3.0" stroke-linecap="round"/>
+<rect x="490.0" y="370.0" width="30.0" height="8.0" rx="3.0" fill="#3B2A28"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="772.0" y="376.0" width="22.0" height="20.0" rx="5.0" fill="#4B2E2E"/>
+</g>
+<rect x="772.0" y="376.0" width="22.0" height="20.0" rx="5.0" fill="#FFF2B0"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="308.0" y="376.0" width="14.0" height="20.0" rx="4.0" fill="#4B2E2E"/>
+</g>
+<rect x="308.0" y="376.0" width="14.0" height="20.0" rx="4.0" fill="#D9463B"/>
+<rect x="310.0" y="422.0" width="484.0" height="12.0" rx="0.0" fill="#000000" opacity="0.12"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="510.0" y="244.0" width="80.0" height="26.0" rx="6.0" fill="#4B2E2E"/>
+</g>
+<rect x="510.0" y="244.0" width="80.0" height="26.0" rx="6.0" fill="#F6F1E6"/>
+<path d="M532.162 264.0V253.092H528.076V250.68H539.02V253.092H534.934V264.0Z M540.262 264.0 544.798 250.68H548.4879999999999L553.024 264.0H550.108L549.262 261.39H544.042L543.178 264.0ZM544.816 258.978H548.4879999999999L546.6519999999999 253.416Z M554.4459999999999 264.0 558.55 257.34 554.4639999999999 250.68H557.7579999999999L560.476 255.288L563.212 250.68H566.524L562.366 257.34L566.524 264.0H563.212L560.476 259.374L557.7579999999999 264.0Z M568.63 264.0V250.68H571.4019999999999V264.0Z" fill="#2E2B2B" />
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="400.0" cy="440.0" r="40.0" fill="#4B2E2E"/>
+</g>
+<circle cx="400.0" cy="440.0" r="40.0" fill="#2E2B2B"/>
+<circle cx="400.0" cy="440.0" r="18.0" fill="#BDB8B0"/>
+<circle cx="400.0" cy="440.0" r="5.6" fill="#3E3A3A"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="700.0" cy="440.0" r="40.0" fill="#4B2E2E"/>
+</g>
+<circle cx="700.0" cy="440.0" r="40.0" fill="#2E2B2B"/>
+<circle cx="700.0" cy="440.0" r="18.0" fill="#BDB8B0"/>
+<circle cx="700.0" cy="440.0" r="5.6" fill="#3E3A3A"/>
+</svg>

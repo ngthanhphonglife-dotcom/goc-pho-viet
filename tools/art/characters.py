@@ -332,6 +332,59 @@ CHARS += [
     dict(id="kh_dl3", name="Cô hàng xóm", role="Khách", skin=SKIN, hair="#3B2A28", top="#8E6CC0", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=head_bun, torso=t_woman, hand=basket),
 ]
 
+# ----- lực lượng tuần tra / kiểm tra (Phase 18) — đồng phục vẽ giản lược, không dùng phù hiệu thật -----
+
+def head_officer(c):
+    """Mũ kê-pi: vành mũ + lưỡi trai + ngôi sao nhỏ."""
+    crown, band = c["cap"], c["band"]
+    return j(outlined([path("M-56,-70 Q-60,-40 -44,-26 L-38,-66 Z", c["hair"])], 3), head_base(c["skin"]),
+             outlined([path("M-64,-92 Q-70,-140 4,-142 Q76,-140 70,-96 L66,-78 L-58,-74 Z", crown), path("M30,-88 L96,-76 Q106,-68 94,-64 L36,-70 Z", "#2E2B2B")], 3),
+             stroke("M-58,-80 L66,-84", band, 9), outlined([circle(8, -110, 9, "#F2C14E")], 2))
+
+
+def head_helmet(c):
+    return j(outlined([path("M-54,-66 Q-56,-40 -44,-28 L-40,-62 Z", c["hair"])], 3), head_base(c["skin"]),
+             outlined([path("M-60,-64 Q-66,-136 4,-136 Q70,-136 67,-82 L67,-76 L-60,-64 Z", "#F6F1E6"), path("M40,-92 L88,-84 Q94,-76 86,-74 L44,-78 Z", "#2E2B2B")], 3),
+             stroke("M-58,-70 L66,-82", c["band"], 6), stroke("M-34,-66 Q-30,-20 2,-10", "#2E2B2B", 4))
+
+
+def t_uniform(c):
+    d = c.get("trim", "#F2C14E")
+    return j(collar(c["top"]), line(0, -80, 0, 2, O, 2.5), outlined([rect(8, -72, 20, 16, c["top"], 3), rect(-28, -72, 20, 16, c["top"], 3)], 2),
+             circle(0, -60, 2.5, d), circle(0, -38, 2.5, d), circle(0, -16, 2.5, d), rect(-37, -6, 74, 10, "#3B2A28", 3), outlined([rect(-8, -8, 16, 14, d, 3)], 2),
+             outlined([rect(-34, -100, 16, 8, c.get("epaulet", "#C8362E"), 3), rect(18, -100, 16, 8, c.get("epaulet", "#C8362E"), 3)], 2))
+
+
+def t_armband(c):
+    return j(t_uniform(c), outlined([rect(-40, -64, 14, 22, "#C8362E", 3)], 2))
+
+
+def t_coat(c):
+    return j(collar("#FFFFFF"), line(0, -80, 0, 36, "#C9CED3", 3), outlined([rect(8, -60, 20, 18, "#FFFFFF", 3)], 2), outlined([rect(14, -66, 4, 12, "#3F7DB5", 1)], 1.5),
+             stroke("M-10,-96 Q0,-70 10,-96", "#55607A", 3.5), outlined([circle(0, -70, 6, "#B8BDC2")], 2))
+
+
+def clipboard(c):
+    return j(outlined([rect(-22, 0, 44, 56, "#B5793F", 5), rect(-17, 8, 34, 42, "#FFFFFF", 2), rect(-10, -4, 20, 10, "#8E8A82", 3)], 3),
+             line(-11, 18, 11, 18, "#8E8A82", 3), line(-11, 28, 11, 28, "#8E8A82", 3), line(-11, 38, 5, 38, "#8E8A82", 3))
+
+
+def baton(c):
+    return j(outlined([rect(-5, -4, 10, 62, "#F6F1E6", 4)], 2.5), rect(-5, 14, 10, 10, "#C8362E"), rect(-5, 36, 10, 10, "#C8362E"))
+
+
+CHARS += [
+    dict(id="congan", name="Công an phường", role="Tuần tra", skin=SKIN, hair="#2E2B2B", top="#5E7F4E", sleeve="short", pants="#4C6A40", shoes="#2E2B2B",
+         cap="#5E7F4E", band="#C8362E", head=head_officer, torso=t_uniform),
+    dict(id="tratu", name="Trật tự đô thị", role="Kiểm tra vỉa hè", skin="#EBB98F", hair="#2E2B2B", top="#8FB8DC", sleeve="short", pants="#2B3A5E", shoes="#2E2B2B",
+         cap="#2B3A5E", band="#F2C14E", epaulet="#2B3A5E", head=head_officer, torso=t_armband, hand=clipboard),
+    dict(id="csgt", name="Cảnh sát giao thông", role="Điều tiết giao thông", skin=SKIN, hair="#2E2B2B", top="#D8B56A", sleeve="short", pants="#C29F58", shoes="#2E2B2B",
+         band="#C8362E", head=head_helmet, torso=t_uniform, hand=baton),
+    dict(id="yte", name="Cán bộ y tế phường", role="Kiểm tra an toàn thực phẩm", skin=SKIN, hair="#4A3328", top="#FFFFFF", sleeve="long", pants="#55607A", shoes="#F6F1E6",
+         head=head_bob, torso=t_coat, hand=clipboard),
+]
+
+
 # Vị trí khớp (đơn vị thiết kế, gốc = điểm chân trên mặt đất, y hướng xuống)
 RIG = {"hipX": 13, "hipY": -88, "knee": 44, "torsoY": -86, "shoulderX": 35, "shoulderY": -172, "headY": -184, "hand": 64, "height": 314}
 

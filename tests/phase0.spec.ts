@@ -107,6 +107,14 @@ test("Phase 0: Master UI sắc nét, không đè, bấm được, không lỗi",
       await expect(panel).toBeHidden();
       continue;
     }
+    if (id === "inventory") {
+      // từ Phase 16 nút Túi đồ mở bảng Túi đồ · Hồ sơ · Thành tựu
+      const panel = page.locator('[data-name="Bag"]');
+      await expect(panel).toBeVisible();
+      await panel.locator(".x").tap();
+      await expect(panel).toBeHidden();
+      continue;
+    }
     if (id === "decorate") {
       // từ Phase 13 nút Trang trí mở bảng Trang trí
       const panel = page.locator('[data-name="Decorate"]');
@@ -171,7 +179,7 @@ test("PWA: manifest + service worker", async ({ page }) => {
     return (await fetch(href)).json();
   });
   expect(m.display).toBe("standalone");
-  expect(m.orientation).toBe("portrait");
+  expect(m.orientation).toBe("any");
   expect(m.icons.some((i: any) => i.sizes === "512x512" && i.purpose === "maskable")).toBe(true);
   const sw = await page.evaluate(async () => {
     const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 8000))]);

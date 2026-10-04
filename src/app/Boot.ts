@@ -1,7 +1,7 @@
 import { GameState, newGameState, type GameStateData } from "../core/GameState";
 import { AssetLoader, loadImage, type LoadTask } from "../core/preload";
 import { SaveService } from "../core/save";
-import { SettingsService } from "../core/settings";
+import { HUD_SCALE, SettingsService, type HudSize } from "../core/settings";
 import { ICONS, UI_ART } from "../screens/dom";
 import { Fader, LoadingScreen, MainMenu, NewGamePanel, SettingsPanel, SplashScreen } from "../screens/screens";
 import { MasterUI, fitTexts } from "../ui/MasterUI";
@@ -43,6 +43,16 @@ import { UpgradePanel } from "../screens/UpgradePanel";
 import { Decor } from "../core/Decor";
 import { DecoratePanel, EditBar } from "../screens/DecoratePanel";
 import { STYLES } from "../data/decor";
+import { Relations, TASTE_TEXT } from "../core/Relations";
+import { GiftPanel, JournalPanel } from "../screens/FriendPanels";
+import { BEST_FRIEND, HEART_MAX, friend, storyScript } from "../data/stories";
+import type { Script } from "../data/dialogues";
+import { Achievements } from "../core/Achievements";
+import { BagPanel } from "../screens/BagPanel";
+import { Papers } from "../core/Papers";
+import { OfficesPanel, QuizPanel } from "../screens/OfficePanels";
+import { QUIZ_PASS, TRIP_MINUTES, paper, type PaperId } from "../data/papers";
+import { Inspections, OFFICER, type InspectKind, type Outcome } from "../core/Inspections";
 
 const ICON_NAMES = ["icon_bag", "icon_calendar", "icon_check", "icon_decor", "icon_ingredients", "icon_map", "icon_money", "icon_quest",
   "icon_quest_scroll", "icon_sell", "icon_settings", "icon_shop", "icon_stall", "icon_star", "icon_upgrade", "icon_weather_rain", "icon_weather_sun", "icon_weather_cloud", "icon_weather_moon"];
@@ -72,6 +82,20 @@ export class Boot {
   readonly upgrades = new Upgrades(this.state);
   upgradePanel!: UpgradePanel;
   readonly decor = new Decor(this.state);
+  readonly relations = new Relations(this.state);
+  readonly achievements = new Achievements(this.state);
+  readonly papers = new Papers(this.state);
+  readonly inspections = new Inspections(this.state, this.papers);
+  private inspecting = false;
+  officesPanel!: OfficesPanel;
+  quizPanel!: QuizPanel;
+  bagPanel!: BagPanel;
+  private achTimer = 0;
+  /** Tự xét thành tựu mỗi giây. Test các phase cũ tắt đi (qua sessionStorage) để số tiền không bị cộng thưởng ngoài dự tính. */
+  achievementsAuto = (() => { try { return sessionStorage.getItem("gpv.test.noach") !== "1"; } catch { return true; } })();
+  private paperNotes: string[] = [];
+  journalPanel!: JournalPanel;
+  giftPanel!: GiftPanel;
   decoratePanel!: DecoratePanel;
   editBar!: EditBar;
   reputationPanel!: ReputationPanel;
@@ -109,6 +133,12 @@ export class Boot {
     const splashDone = splash.play().then(() => { this.screen = "loading"; });
 
     // rung nhẹ khi bấm bất kỳ nút nào (nếu bật trong Cài đặt)
+    // cỡ nút (Cài đặt › Cỡ nút). Test các phase cũ ép cỡ "lớn" = bố cục gốc của Master UI.
+    const forcedHud = (() => { try { return sessionStorage.getItem("gpv.test.hud"); } catch { return null; } })();
+    this.settings.subscribe((s) => {
+      document.documentElement.style.setProperty("--hud", String(HUD_SCALE[(forcedHud as HudSize) || s.hud] ?? 1));
+      if (this.ui) requestAnimationFrame(() => fitTexts(this.ui.root));
+    });
     sfx.volume = () => this.settings.value.sfx / 100;
     music.volume = () => this.settings.value.music / 100;
     voice.volume = () => this.settings.value.sfx / 100;
@@ -196,6 +226,10 @@ export class Boot {
         this.stallPanel.show();
         return true;
       }
+      if (id === "inventory") {
+        this.bagPanel.show("bag");
+        return true;
+      }
       if (id === "decorate") {
         this.decoratePanel.show();
         return true;
@@ -233,12 +267,13 @@ export class Boot {
       dismiss: (uid) => { if (cs.dismiss(uid)) this.ui.toast("Đã báo khách hết món."); this.ordersPanel.render(); },
     });
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul * this.decor.rateMul;
+    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul * this.decor.rateMul * this.papers.trustMul;
     cs.patienceMul = () => this.upgrades.patienceMul;
     cs.pick = (type) => this.pickRecipe(type);
     cs.types = () => customerTypes(this.biz.level);
     cs.onLost = () => {
       this.state.update((s) => { this.today(s).lost++; s.reputation = Math.max(0, s.reputation - LOST_REPUTATION); }); // ghi số liệu trước để nhớ uy tín đầu ngày
+      this.achievements.bump({ lost: 1 });
       this.ui.toast("Một khách bỏ đi vì chờ lâu…");
       sfx.play("lost");
     };
@@ -297,7 +332,24 @@ export class Boot {
     this.questOffer = new QuestOfferPanel(this.hosts.app);
     this.questDone = new QuestDonePanel(this.hosts.app);
     this.questLog = new QuestLogPanel(this.hosts.app, this.quests, (id) => this.state.value.quests.find((q) => q.id === id)?.current ?? 0,
-      this.daily, () => this.state.value.day, (id) => this.claimDaily(id));
+      this.daily, () => this.state.value.day, (id) => this.claimDaily(id), () => this.journalPanel.show());
+
+    // Phase 16: túi đồ + hồ sơ + thành tựu
+    this.bagPanel = new BagPanel(this.hosts.app, this.biz, this.decor, this.achievements, () => this.saveNow(), this.papers, () => this.goOffices());
+
+    // Phase 18: người kiểm tra tới trước quầy → hội thoại + kết quả, xong thì họ rời đi
+    this.world.patrol.onInspect = (id) => void this.inspect(id === "tratu" ? "sidewalk" : "food").finally(() => this.world.patrol.release(id));
+
+    // Phase 17: giấy tờ, cơ quan, thuế
+    this.upgrades.needPaper = (id, next) => this.papers.upgradeNeeds(id, next);
+    this.officesPanel = new OfficesPanel(this.hosts.app, this.papers, () => ({ day: this.state.value.day, minute: this.state.value.minuteOfDay, money: this.state.value.money }), {
+      apply: (id) => this.applyPaper(id), quiz: () => void this.takeQuiz(), tax: () => this.payTax(),
+    });
+    this.quizPanel = new QuizPanel(this.hosts.app, this.papers);
+
+    // Phase 15: nhật ký hàng xóm + tặng nước
+    this.journalPanel = new JournalPanel(this.hosts.app, this.relations, (id) => this.biz.recipe(id).name);
+    this.giftPanel = new GiftPanel(this.hosts.app, this.biz, this.relations);
 
     // Phase 11: cấp uy tín — chạm ô ngôi sao trên HUD để xem
     this.reputationPanel = new ReputationPanel(this.hosts.app);
@@ -317,19 +369,25 @@ export class Boot {
       const inGame = this.screen === "game";
       const kind = inGame ? this.time.kind : "sunny";
       this.world.life.setClock(inGame ? m : 9 * 60, kind);
+      this.world.traffic.setClock(inGame ? m : 9 * 60, kind);
+      this.world.patrol.setClock(inGame ? m : 12 * 60, inGame ? this.state.value.day : 1, kind); // menu: giữa trưa, không có lượt tuần tra nào
       const wet = kind === "lightRain" || kind === "heavyRain";
       this.world.customers.raining = wet;
       this.world.player.c.umbrella = wet && !this.world.player.atHome;
+      // Phase 16: thành tựu — mỗi giây xét một lần khi đang chơi và không mở bảng nào
+      this.achTimer -= dt;
+      if (this.achTimer <= 0) { this.achTimer = 1; if (this.achievementsAuto && inGame && !this.fader.busy && !document.querySelector(".overlay.open, .dialogue.open")) this.checkAchievements(); }
       music.mood = this.screen !== "game" ? "day" : this.world.atmo.rain > 0.3 ? "rain" : isNight(m) ? "night" : m >= 17 * 60 ? "evening" : "day";
       if (this.screen !== "game" || !this.world.lifeEnabled || this.fader.busy || this.world.editMode || document.querySelector(".overlay.open, .dialogue.open")) return;
       this.time.update(dt);
     });
     this.state.subscribe((s) => { if (this.screen === "game") this.world.atmo.set(s.minuteOfDay, this.time.kind); });
     this.time.onNewDay((day) => {
+      this.paperNotes = this.papers.onNewDay(day);
       sfx.play("newday");
       this.world.placePlayer();
       this.saveNow();
-      void this.fader.run(() => {}).then(() => this.ui.toast(`Ngày ${day} · ${weekdayOf(day)} — chào buổi sáng!`));
+      void this.fader.run(() => {}).then(() => this.ui.toast(`Ngày ${day} · ${weekdayOf(day)} — chào buổi sáng!` + (this.paperNotes.length ? " " + this.paperNotes.join(". ") + "." : ""), this.paperNotes.length ? 4200 : 1800));
     });
 
     // Phase 4: joystick + nút tương tác
@@ -438,7 +496,7 @@ export class Boot {
     if (this.summarizing || this.screen !== "game") return;
     this.summarizing = true;
     this.controls.reset();
-    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel]) p.close();
+    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel]) p.close();
     this.endEdit();
     this.ui.closePlaceholder();
     this.saveNow();
@@ -516,6 +574,7 @@ export class Boot {
       (t.byHour ??= [])[hour] = (t.byHour[hour] ?? 0) + 1;
       if (sale.mood === "happy") t.happy++; else t.okay++;
     });
+    this.achievements.bump({ cups: 1, revenue: sale.price, tips: sale.tip, happy: sale.mood === "happy" ? 1 : 0, perfect: q === 3 ? 1 : 0 });
     this.settings.haptic(20);
     sfx.play("coin");
     this.ui.toast(`+${formatMoney(sale.price)}${sale.tip ? ` (tip +${formatMoney(sale.tip)})` : ""} · ${QUALITY[q]}`);
@@ -587,6 +646,8 @@ export class Boot {
 
   /** Lấy món trong kho đặt ra phố rồi vào chế độ sắp xếp với món đó được chọn sẵn. */
   placeDecor(id: string): void {
+    const need = this.papers.decorNeeds();
+    if (need) { sfx.play("error"); this.ui.toast(need + " — xin ở Uỷ ban phường (Túi đồ › Giấy tờ).", 3000); return; }
     const item = this.decor.place(id);
     if (!item) { sfx.play("error"); this.ui.toast("Chưa đặt được (hết trong kho hoặc phố đã đủ đồ)."); return; }
     this.showDecor();
@@ -641,10 +702,113 @@ export class Boot {
     this.upgradePanel.show();
   }
 
+  // ---------------------------------------------------------------- giấy tờ & cơ quan (Phase 17)
+
+  /** Đi xe buýt ra khu hành chính: chủ quầy đi tới trạm, đồng hồ chạy thêm TRIP_MINUTES rồi mở bảng. */
+  goOffices(): void {
+    if (this.screen !== "game") return;
+    this.world.walkToHotspot("bus", () => {
+      if (this.screen !== "game") return;
+      const s = this.state.value;
+      this.time.set(s.day, Math.min(DAY_END - 2, s.minuteOfDay + TRIP_MINUTES));
+      this.officesPanel.show();
+    });
+  }
+
+  applyPaper(id: PaperId): void {
+    const why = this.papers.blocked(id);
+    if (why || !this.papers.apply(id)) { sfx.play("error"); this.ui.toast(why ?? "Chưa làm được."); return; }
+    const p = paper(id);
+    sfx.play("buy");
+    this.ui.toast(p.wait ? `Đã nộp hồ sơ ${p.name} — ${p.wait} ngày nữa có kết quả` : `${p.name}: ${this.papers.statusText(id)}`, 2600);
+    this.saveNow();
+    this.officesPanel.show();
+  }
+
+  async takeQuiz(): Promise<void> {
+    const why = this.papers.blocked("food");
+    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    this.officesPanel.close();
+    const right = await this.quizPanel.show();
+    if (this.abortTalk || this.screen !== "game") return;
+    if (right !== null) {
+      const ok = right >= QUIZ_PASS;
+      sfx.play(ok ? "quest" : "error");
+      this.ui.toast(ok ? `Đúng ${right}/3 — đạt! Đã ký cam kết an toàn thực phẩm.` : `Đúng ${right}/3 — chưa đạt, làm lại nhé.`, 2600);
+      this.saveNow();
+    }
+    this.officesPanel.show();
+  }
+
+  payTax(): void {
+    const why = this.papers.taxBlocked();
+    const paid = why ? 0 : this.papers.payTax();
+    if (!paid) { sfx.play("error"); this.ui.toast(why ?? "Chưa nộp được."); return; }
+    sfx.play("buy");
+    this.ui.toast(`Đã nộp thuế ${formatMoney(paid)}`);
+    this.saveNow();
+    this.officesPanel.show();
+  }
+
+  // ---------------------------------------------------------------- kiểm tra & xử phạt (Phase 18)
+
+  /** Chờ tới khi không còn bảng / hội thoại nào đang mở (tối đa `seconds` giây thật). */
+  private async whenFree(seconds = 40): Promise<boolean> {
+    for (let i = 0; i < seconds * 4; i++) {
+      if (this.screen !== "game") return false;
+      if (!this.talking && !this.fader.busy && !this.world.editMode && !document.querySelector(".overlay.open, .dialogue.open")) return true;
+      await new Promise((r) => window.setTimeout(r, 250));
+    }
+    return false;
+  }
+
+  /**
+   * Một lượt kiểm tra: người kiểm tra nói kết quả (hội thoại), rồi ghi nhắc nhở / phạt / cộng uy tín.
+   * Đang bận (mở bảng, nói chuyện) thì họ chờ; chờ quá lâu thì hẹn lượt sau.
+   */
+  async inspect(kind: InspectKind): Promise<Outcome | null> {
+    if (this.inspecting || this.screen !== "game" || !(await this.whenFree())) return null;
+    this.inspecting = true;
+    this.talking = true;
+    this.abortTalk = false;
+    try {
+      this.controls.reset();
+      const out = this.inspections.run(kind);
+      const who = OFFICER[kind];
+      const reply = out.result === "ok" || out.result === "clean" ? "Dạ, cảm ơn anh chị." : "Dạ, tôi sẽ đi làm ngay.";
+      const nodes: Script["nodes"] = {};
+      out.lines.forEach((text, i) => { nodes["n" + i] = i < out.lines.length - 1 ? { who: "npc", text, goto: "n" + (i + 1) } : { who: "npc", text, choices: [{ text: reply }] }; });
+      sfx.play(out.result === "fine" ? "error" : out.result === "warn" ? "lost" : "quest");
+      await this.dialogue.run(who, { start: "n0", nodes });
+      if (this.screen !== "game") return out;
+      this.ui.toast(out.result === "fine" ? `Bị phạt ${formatMoney(out.fine)} · uy tín ${out.reputation}` : out.result === "warn" ? "Bị nhắc nhở — xem Túi đồ › Giấy tờ để biết cần làm gì" : out.reputation ? `Kiểm tra đạt · +${out.reputation} uy tín` : "Kiểm tra đạt", 3000);
+      this.saveNow();
+      return out;
+    } finally {
+      this.talking = false;
+      this.inspecting = false;
+      if (this.screen === "game") void this.progress();
+    }
+  }
+
+  /** Mở thành tựu vừa đủ điều kiện: trao thưởng, báo, lưu. */
+  checkAchievements(): string[] {
+    if (this.screen !== "game") return [];
+    const fresh = this.achievements.check();
+    if (fresh.length) {
+      sfx.play("quest");
+      const a = fresh[0];
+      this.ui.toast(`🏆 Thành tựu: ${a.title}` + (fresh.length > 1 ? ` (+${fresh.length - 1} thành tựu khác)` : "") + ` · +${formatMoney(fresh.reduce((n, x) => n + x.reward, 0))}`, 3000);
+      this.saveNow();
+    }
+    return fresh.map((a) => a.id);
+  }
+
   /** Nhận thưởng một nhiệm vụ hằng ngày. */
   claimDaily(id: string): void {
     const q = this.daily.claim(id);
     if (!q) return;
+    this.achievements.bump({ dailies: 1 });
     sfx.play("coin");
     this.ui.toast(`+${formatMoney(q.money)} · +${q.reputation} uy tín`);
     this.saveNow();
@@ -714,9 +878,19 @@ export class Boot {
     c.talkMode = "listen";
     this.dialogue.onSpeaking = (sp) => { c.talkMode = sp ? "speak" : "listen"; };
     const s = this.state.value;
-    const effects = await this.dialogue.run({ id: c.info.id, name: c.info.name }, dialogueFor(c.info.id, this.quests, s.day * 31 + s.minuteOfDay));
+    const id = c.info.id;
+    // Phase 15: đủ tim mà chưa nghe chuyện → lần này kể chuyện; không thì hội thoại thường (có thêm lựa chọn tặng nước)
+    const story = this.relations.pendingStory(id);
+    const script = story ? storyScript(story.chapter) : this.withGift(id, dialogueFor(id, this.quests, s.day * 31 + s.minuteOfDay));
+    const effects = await this.dialogue.run({ id, name: c.info.name }, script);
     c.talkMode = null;
     if (this.abortTalk || this.screen !== "game") { this.talking = false; return; } // rời game giữa chừng → không tính
+    if (story) {
+      this.relations.markSeen(id, story.index);
+      sfx.play("quest");
+      this.ui.toast(`Đã ghi vào Nhật ký: "${story.chapter.title}"`);
+    }
+    this.heartsChanged(id, this.relations.talk(id));
     const ready = this.quests.event("talk", c.info.id);
     for (const e of effects) if (e.type === "complete" && this.quests.isActive(e.quest) && !ready.some((d) => d.id === e.quest)) ready.push(this.quests.def(e.quest));
     await this.reward(ready);
@@ -728,10 +902,51 @@ export class Boot {
           this.ui.toast("Đã nhận nhiệm vụ: " + this.quests.def(e.quest).title);
           this.saveNow();
         }
-      } else if (e.type === "action" && e.id === "shop") this.showShop();
+      } else if (e.type === "action" && e.id === "gift") await this.giveGift(c);
+      else if (e.type === "action" && e.id === "shop") this.showShop();
       else if (e.type === "action") this.ui.invoke(e.id as ActionId);
     }
     this.talking = false;
+  }
+
+  // ---------------------------------------------------------------- quan hệ hàng xóm (Phase 15)
+
+  /** Thêm lựa chọn "Tặng một ly nước" vào câu mở đầu (chỉ khi khay có ly, hôm nay chưa tặng, và không phải hội thoại nhiệm vụ). */
+  private withGift(id: string, script: Script): Script {
+    if (!this.relations.isFriend(id) || this.relations.giftedToday(id) || !this.biz.ready.length) return script;
+    if (Object.values(script.nodes).some((n) => n.effects?.some((e) => e.type !== "action"))) return script;
+    const start = script.nodes[script.start];
+    const gift = { text: "🎁 Tặng một ly nước", effects: [{ type: "action" as const, id: "gift" }] };
+    const choices = start.choices?.length ? [...start.choices.slice(0, -1), gift, start.choices[start.choices.length - 1]] : [gift, { text: "Chào nha!" }];
+    return { ...script, nodes: { ...script.nodes, [script.start]: { ...start, goto: undefined, choices } } };
+  }
+
+  /** Báo khi lên tim; đạt 5 tim thì nhận quà bạn thân. */
+  private heartsChanged(id: string, r: { before: number; after: number }): void {
+    if (r.after <= r.before) return;
+    const f = friend(id)!;
+    sfx.play("quest");
+    if (r.after >= HEART_MAX && this.relations.claimBestFriend(id)) this.ui.toast(`${f.name} coi bạn là bạn thân! +${formatMoney(BEST_FRIEND.money)}, +${BEST_FRIEND.reputation} uy tín`, 3200);
+    else this.ui.toast(`♥ Thân thiết với ${f.name}: ${r.after} tim` + (this.relations.pendingStory(id) ? " — có chuyện mới để nghe!" : ""), 2600);
+  }
+
+  /** Mở bảng chọn ly để tặng nhân vật c. */
+  async giveGift(c: Character): Promise<void> {
+    const id = c.info.id;
+    if (!this.relations.isFriend(id) || this.relations.giftedToday(id) || !this.biz.ready.length) return;
+    const i = await this.giftPanel.show(id);
+    if (i === null || this.abortTalk || this.screen !== "game") return;
+    const cup = this.biz.takeReadyAt(i);
+    if (!cup) return;
+    const res = this.relations.gift(id, cup.recipe, cup.quality);
+    if (!res) return;
+    this.achievements.bump({ gifts: 1 });
+    c.react(1.8);
+    sfx.play(res.taste === "dislike" ? "good" : "perfect");
+    this.ui.toast(`${friend(id)!.name} ${TASTE_TEXT[res.taste]} ${this.biz.recipe(cup.recipe).name}! +${res.gained} thân thiết`, 2400);
+    this.heartsChanged(id, res);
+    this.saveNow();
+    await this.progress();
   }
 
   /** Tới một điểm trên phố. */
@@ -763,6 +978,11 @@ export class Boot {
     this.questDone.close();
     this.upgradePanel.close();
     this.decoratePanel.close();
+    this.journalPanel.close();
+    this.giftPanel.close();
+    this.bagPanel.close();
+    this.officesPanel.close();
+    this.quizPanel.close();
     this.endEdit();
     this.world.customers.clear();
     this.saveNow();

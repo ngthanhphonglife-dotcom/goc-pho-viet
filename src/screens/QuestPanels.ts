@@ -75,7 +75,8 @@ export class QuestDonePanel extends Modal {
 /** Sổ nhiệm vụ: đang làm + đã xong. */
 export class QuestLogPanel extends Modal {
   constructor(host: HTMLElement, private quests: QuestSystem, private currentOf: (id: string) => number,
-    private daily: Daily | null = null, private day: () => number = () => 1, private onClaim: (id: string) => void = () => {}) { super(host, "Sổ nhiệm vụ", "QuestLog"); }
+    private daily: Daily | null = null, private day: () => number = () => 1, private onClaim: (id: string) => void = () => {},
+    private onJournal: (() => void) | null = null) { super(host, "Sổ nhiệm vụ", "QuestLog"); }
 
   show(): void {
     this.body.replaceChildren();
@@ -122,6 +123,7 @@ export class QuestLogPanel extends Modal {
       }
     }
     const row = el("div", "modal-actions", this.body);
+    if (this.onJournal) button("", row, "Nhật ký", () => { this.close(); this.onJournal!(); }).dataset.panel = "journal";
     button("primary", row, "Đóng", () => this.close()).dataset.panel = "close";
     this.open();
   }

@@ -122,7 +122,9 @@ export class Character extends Container {
       s.scale.set(inv);
     }
     this.face.scale.set(inv);
-    this.setFace("normal");
+    const shown = this.faceName || "normal";
+    this.faceName = ""; // texture cũ đã bị huỷ khi raster lại → buộc gắn lại mặt đang hiện
+    this.setFace(shown);
     this.scale.set(tex.rs * this.size);
     this.place();
   }

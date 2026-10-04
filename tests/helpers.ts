@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 export type Safe = { top: number; bottom: number } | undefined;
 
 /** Mở trang, gom mọi lỗi console/mạng, chờ boot xong (đang ở Menu chính). */
-export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean } = {}) {
+export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean; achievements?: boolean; traffic?: boolean; patrol?: boolean; hud?: boolean } = {}) {
   const errors: string[] = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(e.message));
@@ -19,6 +19,10 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
       });
     }, [safe.top, safe.bottom]);
   }
+  // thành tựu tự mở + thưởng tiền (Phase 16) làm lệch số tiền các test cũ → mặc định tắt (cả sau khi tải lại trang)
+  if (!opts.achievements) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noach", "1"));
+  // cỡ nút mặc định giờ là "Vừa"; test các phase cũ kiểm tra bố cục gốc của Master UI nên ép cỡ "Lớn"
+  if (!opts.hud) await page.addInitScript(() => sessionStorage.setItem("gpv.test.hud", "l"));
   if (opts.clear !== false) await page.addInitScript(() => { if (!sessionStorage.getItem("gpv.test.keep")) localStorage.clear(); });
   await page.goto("./");
   await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
@@ -27,6 +31,9 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!opts.customers) await page.evaluate(() => { (window as any).__gpv.world.customers.autoSpawn = false; });
   // đám đông theo giờ (Phase 14) sinh ngẫu nhiên → mặc định tắt, test nào cần thì tự bật
   if (!opts.crowd) await page.evaluate(() => { (window as any).__gpv.world.life.crowdEnabled = false; });
+  // xe cộ và tuần tra (Phase 18) → mặc định tắt, test nào cần thì tự bật
+  if (!opts.traffic) await page.evaluate(() => { (window as any).__gpv.world.traffic.enabled = false; });
+  if (!opts.patrol) await page.evaluate(() => { (window as any).__gpv.world.patrol.enabled = false; });
   if (!opts.life) await page.evaluate(() => { (window as any).__gpv.world.lifeEnabled = false; });
   await page.waitForTimeout(400);
   return errors;
