@@ -54,7 +54,7 @@ import { OfficesPanel, QuizPanel } from "../screens/OfficePanels";
 import { QUIZ_PASS, paper, type PaperId } from "../data/papers";
 import { Areas } from "../core/Areas";
 import { MapPanel } from "../screens/MapPanel";
-import { SUNSET_REP, zone, zoneAt, type ZoneId } from "../data/zones";
+import { MOVE_MINUTES, SUNSET_REP, zone, zoneAt, type ZoneId } from "../data/zones";
 import { Inspections, OFFICER, type InspectKind, type Outcome } from "../core/Inspections";
 
 const ICON_NAMES = ["icon_bag", "icon_calendar", "icon_check", "icon_decor", "icon_ingredients", "icon_map", "icon_money", "icon_quest",
@@ -278,7 +278,7 @@ export class Boot {
       dismiss: (uid) => { if (cs.dismiss(uid)) this.ui.toast("Đã báo khách hết món."); this.ordersPanel.render(); },
     });
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul * this.decor.rateMul * this.papers.trustMul * this.areas.rateMul();
+    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul * this.decor.rateMul * this.papers.trustMul * this.areas.rateMul() * this.areas.stallRate();
     cs.patienceMul = () => this.upgrades.patienceMul;
     cs.pick = (type) => this.pickRecipe(type);
     cs.types = () => customerTypes(this.biz.level);
@@ -331,9 +331,9 @@ export class Boot {
       store: () => { const u = this.world.selectedDecor; if (u !== null && this.decor.store(u)) { this.world.selectDecor(null); this.showDecor(); this.ui.toast("Đã cất vào kho."); } },
       done: () => this.endEdit(),
     });
-    this.world.decorClamp = (x, y) => Decor.clamp(x, y);
+    this.world.decorClamp = (x, y) => this.decorToWorld(Decor.clamp(x - this.world.stallDX, y));
     this.world.onDecorSelect = (uid) => { const p = this.decor.placed.find((q) => q.uid === uid); this.editBar.select(p ? this.decor.def(p.id).name : null); };
-    this.world.onDecorMove = (uid, x, y) => { this.decor.move(uid, x, y); this.showDecor(); };
+    this.world.onDecorMove = (uid, x, y) => { this.decor.move(uid, x - this.world.stallDX, y); this.showDecor(); };
 
     // Phase 12: nâng cấp quầy
     this.upgradePanel = new UpgradePanel(this.hosts.app, this.upgrades, () => this.state.value.money, (id) => this.buyUpgrade(id));
@@ -355,7 +355,7 @@ export class Boot {
     this.mapPanel = new MapPanel(this.hosts.app, this.areas, {
       here: () => zoneAt(this.world.player.pos.x).id,
       quest: () => this.questGuide(),
-    }, (id) => void this.travel(id));
+    }, (id) => void this.travel(id), (id) => void this.moveStall(id));
     this.world.onEdge = () => { const n = this.areas.next; if (n && this.screen === "game") this.ui.toast(`Phía trước là ${n.name} — mở khi uy tín đạt Lv.${n.level}`, 2600); };
 
     // Phase 17: giấy tờ, cơ quan, thuế
@@ -476,6 +476,7 @@ export class Boot {
       this.hosts.controls.classList.remove("hidden");
       window.clearInterval(this.autosaveTimer);
       this.autosaveTimer = window.setInterval(() => this.saveNow(), AUTOSAVE_MS);
+      return this.world.loadChunks();   // khu đã mở mà chưa có hình thì tải xong mới hiện
     }).then(() => {
       // save dừng ở 23:59 (thoát khi đang xem tổng kết) → hiện lại bảng tổng kết
       if (this.screen === "game" && this.state.value.minuteOfDay >= DAY_END - 1) this.time.endDay();
@@ -653,8 +654,15 @@ export class Boot {
   // ---------------------------------------------------------------- trang trí (Phase 13)
 
   /** Vẽ lại đồ trang trí trên phố theo save. */
+  /** Đồ trang trí lưu theo toạ độ phố Hoa Sữa; quầy dời đi đâu thì đồ theo tới đó, gom trong phạm vi khu ấy (Phase 19). */
+  private decorToWorld<T extends { x: number; y: number }>(p: T): T {
+    const dx = this.world.stallDX;
+    if (!dx) return p;
+    const z = this.areas.stall;
+    return { ...p, x: Math.min(z.x1 - 80, Math.max(z.x0 + 80, p.x + dx)) };
+  }
   showDecor(): void {
-    this.world.setDecor(this.decor.placed);
+    this.world.setDecor(this.decor.placed.map((p) => this.decorToWorld(p)));
   }
 
   buyDecor(id: string): void {
@@ -746,6 +754,7 @@ export class Boot {
   /** Nới phố theo các khu đã mở; announce = báo khu vừa mở. */
   applyZones(announce = false): void {
     this.world.setLimit(this.streetOnly ? 3240 : this.areas.limitX);
+    this.world.setStall(this.streetOnly ? 0 : this.areas.stallDX);
     const fresh = this.areas.takeFresh();
     if (announce && fresh.length) this.ui.toast(`Bản đồ: mở khu ${fresh.map((z) => z.name).join(", ")}!`, 3200);
   }
@@ -757,6 +766,28 @@ export class Boot {
     sfx.play("open");
     await this.fader.run(() => { this.world.placePlayer(z.spot ?? undefined); });
     this.ui.toast(z.name, 1600);
+    this.saveNow();
+  }
+
+  /** Dời quầy sang khu khác: mất MOVE_MINUTES phút, khách đang chờ phải phục vụ xong đã. */
+  async moveStall(id: ZoneId): Promise<void> {
+    if (this.screen !== "game" || this.fader.busy) return;
+    const z = zone(id), s = this.state.value;
+    if (!z.stall || !this.areas.unlocked(id) || this.areas.stall.id === id) return;
+    if (this.world.customers.queue.length) { sfx.play("error"); this.ui.toast("Còn khách đang chờ — phục vụ xong rồi hãy dời quầy."); return; }
+    if (s.minuteOfDay + MOVE_MINUTES >= DAY_END - 1) { sfx.play("error"); this.ui.toast("Trễ rồi, để mai hãy dời quầy."); return; }
+    sfx.play("open");
+    await this.fader.run(async () => {
+      this.endEdit();
+      this.world.customers.clear();
+      this.areas.moveStall(id);
+      this.world.setStall(this.areas.stallDX);
+      this.showDecor();
+      this.time.set(s.day, s.minuteOfDay + MOVE_MINUTES);
+      this.world.placePlayer();
+      await this.world.loadChunks();
+    });
+    this.ui.toast(`Đã dời quầy tới ${z.name} (mất ${MOVE_MINUTES} phút). ${z.stall.note}.`, 3600);
     this.saveNow();
   }
 

@@ -22,7 +22,7 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
 
   // --- 06:00 ván mới: ai ở chỗ nấy như trước giờ ---
   expect(await at(6)).toEqual([["Sửa xe", false, CX + 185, 1432], ["Bán tạp hoá", false, CX + 960, 1325], ["Ngồi cà phê", false, CX + 470, 1641]]);
-  expect(await G(page, "L.snapshot().length")).toBe(8);
+  expect(await G(page, "L.snapshot().length")).toBe(13); // 8 người phố Hoa Sữa + 5 người ở các khu mới (Phase 19)
 
   // --- theo giờ ---
   let r = await at(11, 45);
@@ -113,7 +113,7 @@ test("Phase 14: đám đông theo giờ và thời tiết, người qua đườn
   expect(crowd.length).toBeGreaterThanOrEqual(3);
   expect(crowd.length).toBeLessThanOrEqual(6);
   expect(crowd.every((c: any) => !c.umbrella)).toBe(true);
-  expect(await G(page, "[L.snapshot().length, L.crowd.every((p) => !p.c.tappable)]")).toEqual([8, true]);
+  expect(await G(page, "[L.snapshot().length, L.crowd.every((p) => !p.c.tappable)]")).toEqual([13, true]);
   await G(page, "w.centerHome()");
   await page.waitForTimeout(300);
   await page.screenshot({ path: shot(info, "crowd_peak") });

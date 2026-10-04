@@ -435,6 +435,10 @@
 .map-seg-name { font-size: calc(22 * var(--u)); font-weight: 700; text-align: center; line-height: 1.1; padding: 0 calc(4 * var(--u)); }
 .map-lock { font-size: calc(20 * var(--u)); font-weight: 700; padding: calc(2 * var(--u)) calc(10 * var(--u)); border-radius: calc(12 * var(--u)); background: rgba(75, 46, 46, 0.18); }
 .map-road { position: absolute; left: 0; right: 0; bottom: 0; height: calc(24 * var(--u)); border-radius: calc(12 * var(--u)); background: #8a8c92; background-image: repeating-linear-gradient(90deg, #f1f0ec 0 calc(26 * var(--u)), transparent calc(26 * var(--u)) calc(56 * var(--u))); background-size: 100% calc(4 * var(--u)); background-repeat: no-repeat; background-position: center; }
+/* bảng bản đồ dài: màn hình thấp (9:16) thì cuộn trong bảng, nút đóng luôn nằm trong màn hình */
+[data-name="Map"] .card { max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 24px); display: flex; flex-direction: column; }
+[data-name="Map"] .card .head { flex: none; }
+[data-name="Map"] .modal-body { overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
 .map-list { display: flex; flex-direction: column; gap: calc(14 * var(--u)); }
 .map-card { display: flex; align-items: center; gap: calc(18 * var(--u)); padding: calc(12 * var(--u)); background: #fffaf1; border-radius: calc(22 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); text-align: left; }
 .map-card.here { border-color: var(--primary); }
@@ -445,8 +449,11 @@
 .map-info strong { font-size: calc(32 * var(--u)); color: var(--ink); }
 .map-blurb { font-size: calc(24 * var(--u)); color: var(--sub); }
 .map-perk { font-size: calc(24 * var(--u)); color: #2f7d3a; font-weight: 700; }
-.map-act { flex: none; width: calc(210 * var(--u)); display: flex; justify-content: center; text-align: center; }
-.modal .map-act .btn { min-height: calc(92 * var(--u)); padding: calc(8 * var(--u)) calc(22 * var(--u)); font-size: calc(30 * var(--u)); }
+.map-act { flex: none; width: calc(230 * var(--u)); display: flex; flex-direction: column; gap: calc(10 * var(--u)); align-items: stretch; justify-content: center; text-align: center; }
+.map-sell { font-size: calc(23 * var(--u)); color: #8a5a1c; }
+.map-sell.no { color: var(--sub); font-style: italic; }
+.map-stall { align-self: flex-start; font-size: calc(22 * var(--u)); font-weight: 700; color: #fff; background: var(--primary); border-radius: calc(12 * var(--u)); padding: calc(2 * var(--u)) calc(12 * var(--u)); }
+.modal .map-act .btn { min-height: calc(84 * var(--u)); padding: calc(6 * var(--u)) calc(12 * var(--u)); font-size: calc(26 * var(--u)); line-height: 1.1; }
 .map-need, .map-here { font-size: calc(24 * var(--u)); font-weight: 700; color: var(--sub); }
 .map-here { color: var(--primary); }
 .shop-old { font-size: calc(22 * var(--u)); color: var(--sub); margin-left: calc(10 * var(--u)); }

@@ -385,6 +385,16 @@ CHARS += [
 ]
 
 
+# ----- người ở các khu mới (Phase 19) -----
+CHARS += [
+    dict(id="cosau", name="Cô Sáu", role="Bán rau ở chợ", skin="#EBB98F", hair="#3B2A28", top="#58A77A", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=head_bun, torso=t_woman, hand=basket),
+    dict(id="chunam", name="Chú Năm", role="Bán trái cây ở chợ", skin="#EBB98F", hair="#4A3328", top="#E6A94B", sleeve="short", pants="#6B5A4A", shoes="#3B2A28", head=head_hat, torso=t_polo),
+    dict(id="ongbay", name="Ông Bảy", role="Hóng mát ở công viên", skin="#EBB98F", hair="#D9D5CE", top="#F4F1EA", sleeve="short", pants="#7A8894", shoes="#7A4B2E", head=head_grey, torso=t_polo, glasses=True),
+    dict(id="bena", name="Bé Na", role="Chơi ở công viên", skin=SKIN, hair="#3B2A28", top="#F2C14E", sleeve="short", pants="#E57B8A", skirt="#E57B8A", shoes="#F6F1E6", head=head_pigtails, torso=t_girl, scale=0.82),
+    dict(id="anhphong", name="Anh Phong", role="Chụp ảnh bờ sông", skin=SKIN, hair="#2E2B2B", top="#3F7DB5", sleeve="short", pants="#C9B48A", shoes="#F6F1E6", head=head_part, torso=t_tourist, hand=camera),
+]
+
+
 # Vị trí khớp (đơn vị thiết kế, gốc = điểm chân trên mặt đất, y hướng xuống)
 RIG = {"hipX": 13, "hipY": -88, "knee": 44, "torsoY": -86, "shoulderX": 35, "shoulderY": -172, "headY": -184, "hand": 64, "height": 314}
 

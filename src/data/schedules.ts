@@ -12,6 +12,8 @@ export interface Slot {
   away?: boolean;
   /** Trời mưa thì vào chỗ này trú (không ghi = vẫn ở chỗ cũ vì đã có mái). */
   shelter?: { x: number; y: number; dir: 1 | -1 };
+  /** Chỗ này gắn với quầy cà phê: quầy dời sang khu khác thì đi theo (Phase 19). */
+  stall?: boolean;
 }
 export interface Routine {
   /** Cửa nhà / lối rời phố: đi tới đây rồi mới khuất. */
@@ -22,7 +24,7 @@ const H = (h: number, m = 0) => h * 60 + m;
 
 const TU = { x: CX + 185, y: 1432, dir: 1 as const };
 const BA = { x: CX + 960, y: 1325, dir: -1 as const };
-const MAI = { x: CX + 470, y: 1641, dir: 1 as const };
+const MAI = { x: CX + 470, y: 1641, dir: 1 as const, stall: true };
 const SHELTER_SCRIPT: Script = [["idle", 5], ["talk", 2]];
 
 export const ROUTINES: Record<string, Routine> = {
@@ -51,6 +53,47 @@ export const ROUTINES: Record<string, Routine> = {
       { from: H(11), to: H(15), what: "Đi làm", ...MAI, script: [["idle", 5]], away: true },
       { from: H(15), to: H(20), what: "Ngồi cà phê", ...MAI, script: [["sit", 6], ["talk", 2]], shelter: { x: CX + 860, y: 1342, dir: -1 } },
       { from: H(20), to: H(30), what: "Về nhà", ...MAI, script: [["idle", 5]], away: true },
+    ],
+  },
+  // ---- Phase 19: người ở các khu mới ----
+  cosau: {
+    door: { x: 4780, y: 1312 },
+    slots: [
+      { from: H(6), to: H(12), what: "Bán rau", x: 4825, y: 1332, dir: 1, script: [["idle", 5], ["wave", 1.6], ["idle", 4], ["talk", 2]] },
+      { from: H(12), to: H(30), what: "Dọn hàng về", x: 4825, y: 1332, dir: 1, script: [["idle", 5]], away: true },
+    ],
+  },
+  chunam: {
+    door: { x: 5180, y: 1312 },
+    slots: [
+      { from: H(6), to: H(13), what: "Bán trái cây", x: 5090, y: 1332, dir: -1, script: [["idle", 5], ["talk", 2], ["idle", 4], ["wave", 1.6]] },
+      { from: H(13), to: H(30), what: "Dọn hàng về", x: 5090, y: 1332, dir: -1, script: [["idle", 5]], away: true },
+    ],
+  },
+  ongbay: {
+    door: { x: 6270, y: 1312 },
+    slots: [
+      { from: H(6), to: H(9), what: "Ngồi hóng mát", x: 6140, y: 1422, dir: 1, script: [["sit", 7], ["talk", 2]] },
+      { from: H(9), to: H(15), what: "Về nhà nghỉ", x: 6140, y: 1422, dir: 1, script: [["idle", 5]], away: true },
+      { from: H(15), to: H(19), what: "Ngồi hóng mát", x: 6140, y: 1422, dir: 1, script: [["sit", 7], ["wave", 1.6]] },
+      { from: H(19), to: H(30), what: "Về nhà", x: 6140, y: 1422, dir: 1, script: [["idle", 5]], away: true },
+    ],
+  },
+  bena: {
+    door: { x: 6270, y: 1312 },
+    slots: [
+      { from: H(6), to: H(15), what: "Đi học", x: 6480, y: 1500, dir: -1, script: [["idle", 5]], away: true },
+      { from: H(15), to: H(18, 30), what: "Chơi ở công viên", x: 6480, y: 1500, dir: -1, script: [["idle", 3], ["wave", 1.6], ["idle", 2], ["talk", 1.6]] },
+      { from: H(18, 30), to: H(30), what: "Về nhà", x: 6480, y: 1500, dir: -1, script: [["idle", 5]], away: true },
+    ],
+  },
+  anhphong: {
+    door: { x: 8760, y: 1750 },
+    slots: [
+      { from: H(6), to: H(8), what: "Chụp bình minh trên sông", x: 7900, y: 1316, dir: 1, script: [["idle", 5], ["talk", 2]] },
+      { from: H(8), to: H(16), what: "Đi làm", x: 7900, y: 1316, dir: 1, script: [["idle", 5]], away: true },
+      { from: H(16), to: H(19), what: "Chụp hoàng hôn", x: 7900, y: 1316, dir: 1, script: [["idle", 5], ["talk", 2]] },
+      { from: H(19), to: H(30), what: "Về nhà", x: 7900, y: 1316, dir: 1, script: [["idle", 5]], away: true },
     ],
   },
 };

@@ -10,6 +10,8 @@ export interface AreasState {
   flyerDay?: number;
   /** Ngày đã ngắm hoàng hôn ở bờ sông. */
   sunsetDay?: number;
+  /** Khu đang đặt quầy (không ghi = phố Hoa Sữa). */
+  stall?: ZoneId;
 }
 
 /** Các khu trên bản đồ: mở theo cấp uy tín, mỗi khu một lợi ích (Phase 19). */
@@ -62,6 +64,23 @@ export class Areas {
     this.state.update((s) => { s.areas!.sunsetDay = s.day; s.reputation += SUNSET_REP; });
     return SUNSET_REP;
   }
+
+  /** Khu đang đặt quầy. */
+  get stall(): ZoneDef {
+    const z = zone(this.d.stall ?? "hoasua");
+    return z.stall && this.unlocked(z.id) ? z : zone("hoasua");
+  }
+  get stallDX(): number { return this.stall.stall!.dx; }
+  /** Dời quầy sang khu id (đã mở, cho phép bán). */
+  moveStall(id: ZoneId): boolean {
+    const z = zone(id);
+    if (!z.stall || !this.unlocked(id) || this.stall.id === id) return false;
+    this.ensure();
+    this.state.update((s) => { s.areas!.stall = id; });
+    return true;
+  }
+  /** Khách đông / vắng theo nơi đặt quầy và giờ. */
+  stallRate(minute = this.state.value.minuteOfDay): number { return this.stall.stall!.rate(minute); }
 
   /** Hệ số lượng khách nhờ các khu đã mở. */
   rateMul(minute = this.state.value.minuteOfDay): number {

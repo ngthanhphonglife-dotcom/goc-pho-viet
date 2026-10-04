@@ -89,6 +89,11 @@ const ONE_LINERS: Record<string, string[]> = {
   lan: ["Dạ tụi em đi học ạ! Tan học em ghé mua trà tắc nha.", "Hoa sữa nở thơm ghê ha anh chị!"],
   nam: ["Em đang ôn bài kiểm tra, bữa sau em ghé quán ngồi học.", "Dạ chào chủ quán ạ!"],
   minh: ["Em đang chạy đơn, lát quay lại lấy ly cà phê sữa đá nghen!", "Nhanh gọn là được thôi! Quán mình có bán mang đi không?"],
+  cosau: ["Rau mới hái sáng nay đó con! Muốn lấy sỉ nguyên liệu thì ghé sạp trái cây kế bên nha.", "Chợ đông nhất là trước 11 giờ. Con đẩy xe cà phê ra đây bán buổi sáng là đắt hàng lắm."],
+  chunam: ["Trái cây tươi đây! Mua sỉ ở chợ rẻ hơn tạp hoá chút đỉnh, mà chỉ bán buổi sáng thôi nghen.", "Trưa là chú dọn hàng về rồi, con ghé sớm sớm nha."],
+  ongbay: ["Sáng sớm với chiều mát, ông ra đây ngồi cho khoẻ người. Có ly cà phê nữa thì hết ý.", "Chiều chiều công viên đông lắm con, tụi nhỏ ra chơi, người lớn đi bộ."],
+  bena: ["Con chào cô chú chủ quán ạ! Con đang chờ bạn ra chơi.", "Đài phun nước đẹp ghê ha!"],
+  anhphong: ["Hoàng hôn ở đây đẹp nhất phố. Tầm 5 giờ rưỡi là ánh sáng vàng ươm luôn.", "Buổi tối bờ sông đông người hóng gió lắm, bán nước ở đây chắc đắt."],
 };
 
 /** Kịch bản hội thoại cho nhân vật `id` (seed để đổi câu chào mỗi lần). */

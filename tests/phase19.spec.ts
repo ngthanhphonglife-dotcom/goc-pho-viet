@@ -219,7 +219,7 @@ test("Phase 19: đi bộ tới mép khu chưa mở thì dừng; người và xe 
   for (const p of path) expect(await G(page, `w.nav.blocked(${p.x}, ${p.y})`)).toBe(false);
   // cây, cột đèn ở khu mới là vật cản
   await G(page, "w.setLimit(8820)");
-  expect(await G(page, "[w.nav.blocked(6000, 1320), w.nav.blocked(6740, 1320), w.nav.blocked(6400, 1500)]")).toEqual([true, true, false]);
+  expect(await G(page, "[w.nav.blocked(6000, 1320), w.nav.blocked(6470, 1320), w.nav.blocked(6300, 1600)]")).toEqual([true, true, false]);
   // phố dài hơn → người qua đường nhiều hơn tương ứng
   expect(await G(page, "Math.round(w.life.crowdScale * 100)")).toBe(272);
   await G(page, "w.setLimit(4500)");

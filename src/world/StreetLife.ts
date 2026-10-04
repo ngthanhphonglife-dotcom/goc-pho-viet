@@ -21,6 +21,12 @@ const STATIONED: Stationed[] = [
   { id: "chutu", x: CX + 185, y: 1432, dir: 1, script: [["fix", 6], ["sit", 2.2]] },
   { id: "coba", x: CX + 960, y: 1325, dir: -1, script: [["idle", 5], ["wave", 1.6], ["idle", 4], ["talk", 2.2]] },
   { id: "mai", x: CX + 470, y: 1641, dir: 1, script: [["sit", 6], ["talk", 2]] },
+  // Phase 19: người ở các khu mới (lịch theo giờ trong data/schedules.ts)
+  { id: "cosau", x: 4825, y: 1332, dir: 1, script: [["idle", 5], ["wave", 1.6]] },
+  { id: "chunam", x: 5090, y: 1332, dir: -1, script: [["idle", 5], ["talk", 2]] },
+  { id: "ongbay", x: 6140, y: 1422, dir: 1, script: [["sit", 6]] },
+  { id: "bena", x: 6480, y: 1500, dir: -1, script: [["idle", 3], ["wave", 1.6]] },
+  { id: "anhphong", x: 7900, y: 1316, dir: 1, script: [["idle", 5]] },
 ];
 
 const WALKERS: Walker[] = [
@@ -63,6 +69,13 @@ export class StreetLife {
   crowdEnabled = true;
   /** Phố dài hơn thì người qua đường nhiều hơn tương ứng (Phase 19). */
   crowdScale = 1;
+  /** Quầy đang lệch bao nhiêu so với chỗ gốc; khách quen ngồi ở quầy đi theo. */
+  stallDX = 0;
+  setStall(dx: number): void {
+    if (dx === this.stallDX) return;
+    this.stallDX = dx;
+    if (this.synced) this.setClock(this.minute, this.kind, true);
+  }
   nav: NavGrid | null = null;
   private minute = 9 * 60;
   private kind: Wx = "sunny";
@@ -115,7 +128,7 @@ export class StreetLife {
       const slot = slotAt(id, minute);
       if (slot) {
         const sheltering = rain && !!slot.shelter && !slot.away;
-        const key = slot.from + (sheltering ? ":s" : "") + (slot.away ? ":a" : "");
+        const key = slot.from + (sheltering ? ":s" : "") + (slot.away ? ":a" : "") + (slot.stall ? ":" + this.stallDX : "");
         if (key !== a.key) { a.key = key; this.assign(a, slot, sheltering, snap || jump); }
       } else if (!a.script) {
         // người qua đường có tên: che ô khi mưa; đêm thì về nhà (đi hết phố rồi ở lại ngoài khung)
@@ -129,7 +142,8 @@ export class StreetLife {
   private assign(a: Agent, slot: Slot, sheltering: boolean, snap: boolean): void {
     const id = a.c.info.id, door = ROUTINES[id].door;
     const spot = sheltering ? slot.shelter! : slot;
-    const goal = { x: spot.x, y: spot.y, dir: spot.dir, script: sheltering ? SHELTER : slot.script, away: !!slot.away };
+    const off = slot.stall ? this.stallDX : 0;
+    const goal = { x: spot.x + off, y: spot.y, dir: spot.dir, script: sheltering ? SHELTER : slot.script, away: !!slot.away };
     a.what = slot.away ? slot.what : sheltering ? "Trú mưa" : slot.what;
     if (snap || !this.nav) { a.path = undefined; a.goal = undefined; this.arrive(a, goal); return; }
     const c = a.c;

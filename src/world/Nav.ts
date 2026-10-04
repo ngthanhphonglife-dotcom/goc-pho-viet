@@ -19,14 +19,23 @@ export class NavGrid {
   maxX = Infinity;
 
   constructor(readonly area: Box, obstacles: Box[]) {
-    this.boxes = obstacles.map((b) => ({ x0: b.x0 - BODY, y0: b.y0 - 4, x1: b.x1 + BODY, y1: b.y1 + 4 }));
+    this.boxes = [];
     this.cols = Math.ceil((area.x1 - area.x0) / CELL) + 1;
     this.rows = Math.ceil((area.y1 - area.y0) / CELL) + 1;
     this.grid = new Uint8Array(this.cols * this.rows);
+    this.setObstacles(obstacles);
+  }
+
+  /** Đổi bộ vật cản (dời quầy sang khu khác — Phase 19) rồi tính lại lưới. */
+  setObstacles(obstacles: Box[]): void {
+    this.boxes = obstacles.map((b) => ({ x0: b.x0 - BODY, y0: b.y0 - 4, x1: b.x1 + BODY, y1: b.y1 + 4 }));
+    const keep = this.maxX;
+    this.maxX = Infinity;
     for (let r = 0; r < this.rows; r++) for (let c = 0; c < this.cols; c++) {
       const p = this.center(c, r);
       this.grid[r * this.cols + c] = this.blocked(p.x, p.y) ? 1 : 0;
     }
+    this.maxX = keep;
   }
 
   clamp(p: Pt): Pt {

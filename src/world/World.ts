@@ -19,9 +19,11 @@ import { loadImage, type LoadTask } from "../core/preload";
  * - Đạo cụ (xe cà phê, ghế, cột…) là sprite riêng, xếp trước/sau theo vị trí chân (để nhân vật đi xen giữa ở phase sau).
  */
 
-interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number] }
-interface PropInfo { id: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number }
-export interface Hotspot { id: string; name: string; rect: [number, number, number, number]; stand: [number, number]; action?: string }
+/** Một khúc của lớp phố chính (Phase 19): file riêng cho từng khu, khu chưa mở thì chưa tải. */
+interface Chunk { file: string; x0: number; x1: number; zone: [number, number] }
+interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number]; chunks?: Chunk[] }
+interface PropInfo { id: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number; stall?: boolean }
+export interface Hotspot { id: string; name: string; rect: [number, number, number, number]; stand: [number, number]; action?: string; stall?: boolean }
 export type Nearby = { kind: "char"; c: Character; name: string } | { kind: "hotspot"; h: Hotspot; name: string };
 /** Món trang trí đang đặt trên phố (Phase 13). */
 export interface DecorItem { uid: number; id: string; x: number; y: number; flip: boolean }
@@ -247,7 +249,11 @@ export class World {
     this.charMeta = await (await fetch(CHARS + "characters.json")).json();
     this.decorMeta = await (await fetch(DECOR_BASE + "decor.json")).json();
     this.vehMeta = await (await fetch(VEH_BASE + "vehicles.json")).json();
-    const files = [...this.meta.layers.map((l) => [l.name, BASE + l.name + ".svg"]), ...this.meta.props.map((p) => ["prop:" + p.id, BASE + "props/" + p.id + ".svg"]),
+    this.baseHotspots = this.meta.hotspots.map((h) => ({ ...h, rect: [...h.rect] as Hotspot["rect"], stand: [...h.stand] as Hotspot["stand"] }));
+    for (const l of this.meta.lights) l.bx = l.x;
+    // lớp chia khúc: lúc đầu chỉ tải phố Hoa Sữa + khu hành chính (luôn mở); các khu khác tải khi mở tới
+    const layerFiles = this.meta.layers.flatMap((l) => l.chunks ? l.chunks.slice(0, 2).map((c) => [l.name + "#" + c.file, BASE + c.file + ".svg"]) : [[l.name, BASE + l.name + ".svg"]]);
+    const files = [...layerFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + "props/" + p.id + ".svg"]),
       ...RECIPES.map((r) => ["item:" + r.id, import.meta.env.BASE_URL + "art/items/" + r.icon + ".svg"]),
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + id + ".svg"]),
@@ -279,17 +285,15 @@ export class World {
     this.actors.addChild(this.decorSel);
     this.life = new StreetLife(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     // Phase 4: vỉa hè đi được + vật cản quanh chân đạo cụ, gốc cây, người đang đứng
-    const boxes: Box[] = this.meta.solids.map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }));
-    for (const p of this.meta.props) if (p.solid) boxes.push({ x0: p.solid[0], y0: p.foot - 30, x1: p.solid[1], y1: p.foot + 6 });
-    for (const s of this.life.stationedSpots()) boxes.push({ x0: s.x - 40, y0: s.y - 22, x1: s.x + 40, y1: s.y + 8 });
     const [wx0, wy0, wx1, wy1] = this.meta.walk;
-    this.nav = new NavGrid({ x0: wx0, y0: wy0, x1: wx1, y1: wy1 }, boxes);
+    this.nav = new NavGrid({ x0: wx0, y0: wy0, x1: wx1, y1: wy1 }, this.navBoxes());
     this.life.nav = this.nav;
     this.traffic = new Traffic(this.actors, this.meta.width);
     this.patrol = new Patrol(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.patrol.nav = this.nav;
     const me = this.life.agent("player")!;
     this.player = new PlayerController(me.c, this.nav, { x: me.c.wx, y: me.c.wy });
+    this.homeBase = me.c.wx;
     me.hold = () => !this.player.idleAtHome;
     this.customers = new Customers(this.charMeta.chars, this.charMeta.rig, this.actors, this.nav, this.meta.width);
     this.limit = this.meta.width;
@@ -343,6 +347,72 @@ export class World {
     this.customers.worldW = x;
     this.layout(true);
     this.dirty = true;
+    void this.loadChunks();
+  }
+
+  /** Tải các khúc phố của khu vừa mở rồi vẽ lại; trả về khi hình đã sẵn sàng. */
+  loadChunks(): Promise<void> {
+    const need: [string, string][] = [];
+    for (const l of this.meta.layers) for (const c of l.chunks ?? []) {
+      const key = l.name + "#" + c.file;
+      if (c.zone[0] < this.limit && !this.images.has(key) && !this.chunkLoads.has(key)) need.push([key, BASE + c.file + ".svg"]);
+    }
+    for (const [key, url] of need) {
+      this.chunkLoads.set(key, loadImage(url).then((img) => {
+        this.images.set(key, img);
+        this.chunkLoads.delete(key);
+        this.rasterScale = 0;      // buộc vẽ lại
+        this.layout(true);
+        this.dirty = true;
+      }).catch((e) => { this.chunkLoads.delete(key); console.warn("[World] Không tải được " + key, e); }));
+    }
+    return Promise.all(this.chunkLoads.values()).then(() => undefined);
+  }
+  private chunkLoads = new Map<string, Promise<void>>();
+  /** Các khúc phố đã có hình (cho test). */
+  get chunksLoaded(): string[] { return [...this.images.keys()].filter((k) => k.includes("#")).map((k) => k.split("#")[1]).sort(); }
+  /** Bề rộng phần phố đã có hình (cho giới hạn điểm ảnh). */
+  private get loadedWidth(): number {
+    let w = 0;
+    for (const l of this.meta.layers) for (const c of l.chunks ?? []) if (this.images.has(l.name + "#" + c.file)) w = Math.max(w, c.zone[1]);
+    return w || this.meta.width;
+  }
+
+  // ------------------------------------------------------------------ dời quầy (Phase 19)
+
+  private baseHotspots: Hotspot[] = [];
+  private homeBase = 0;
+  private stallOff = 0;
+  /** Quầy đang lệch bao nhiêu (đơn vị thiết kế) so với chỗ gốc ở phố Hoa Sữa. */
+  get stallDX(): number { return this.stallOff; }
+
+  /** Vật cản trên vỉa hè: gốc cây, cột, chân đạo cụ (đạo cụ của quầy tính theo chỗ quầy đang đứng), người đứng tại chỗ. */
+  private navBoxes(): Box[] {
+    const boxes: Box[] = this.meta.solids.map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }));
+    for (const p of this.meta.props) if (p.solid) { const d = p.stall ? this.stallOff : 0; boxes.push({ x0: p.solid[0] + d, y0: p.foot - 30, x1: p.solid[1] + d, y1: p.foot + 6 }); }
+    for (const s of this.life.stationedSpots()) boxes.push({ x0: s.x - 40, y0: s.y - 22, x1: s.x + 40, y1: s.y + 8 });
+    return boxes;
+  }
+
+  /** Dời cả quầy (xe, mái, máy, bảng menu, bàn ghế, đèn, chỗ khách xếp hàng, chỗ chủ quầy đứng) sang lệch dx. */
+  setStall(dx: number): void {
+    if (dx === this.stallOff) return;
+    this.stallOff = dx;
+    this.meta.hotspots = this.baseHotspots.map((h) => !h.stall ? h : { ...h, rect: [h.rect[0] + dx, h.rect[1], h.rect[2] + dx, h.rect[3]], stand: [h.stand[0] + dx, h.stand[1]] });
+    for (const l of this.meta.lights) if (l.stall) l.x = (l.bx ?? l.x) + dx;
+    this.player.home.x = this.homeBase + dx;
+    this.customers.dx = dx;
+    this.patrol.stallDX = dx;
+    this.life.setStall(dx);
+    this.nav.setObstacles(this.navBoxes());
+    this.placeProps();
+    if (this.rasterScale) this.atmo.rebuild(this.rasterScale);
+    this.dirty = true;
+  }
+
+  private placeProps(): void {
+    const rs = this.rasterScale;
+    this.meta.props.forEach((p, i) => { const sp = this.propSprites[i]; if (sp) sp.position.set(Math.round((p.x + (p.stall ? this.stallOff : 0)) * rs), Math.round(p.y * rs)); });
   }
 
   private get camMax(): number {
@@ -374,7 +444,7 @@ export class World {
 
   /** Về giữa phố (xe cà phê). */
   centerHome(animate = false): void {
-    this.centerOn(HOME_X, animate);
+    this.centerOn(HOME_X + this.stallOff, animate);
   }
 
   /** Gọi mỗi khung hình (đồng hồ game…). */
@@ -753,7 +823,7 @@ export class World {
     this.frontDrop = Math.max(0, (cssH - this.stageY) / scale - H);
 
     const dpr = r.resolution;
-    const rs = Math.min(scale * dpr, MAX_TEX / H, Math.sqrt(MAX_MAIN_PX / (this.meta.width * H))); // giới hạn texture
+    const rs = Math.min(scale * dpr, MAX_TEX / H, Math.sqrt(MAX_MAIN_PX / (this.loadedWidth * H))); // giới hạn texture
     if (rasterize && Math.abs(rs - this.rasterScale) > 0.01) this.rasterize(rs);
     this.stage.scale.set(scale / this.rasterScale);
     this.applyCamera();
@@ -816,11 +886,36 @@ export class World {
 
     for (const l of this.meta.layers) {
       const box = this.layerBoxes.get(l.name)!;
-      const img = this.images.get(l.name)!;
       const [x0, y0, x1, y1] = l.bbox;
       const tilePx = Math.round(TILE * rs);
       const py0 = Math.floor(y0 * rs);
       const ph = Math.ceil(y1 * rs) - py0;
+      if (l.chunks) {
+        // lớp chia khúc: mỗi ô vẽ từ (các) khúc nằm trong nó; mỗi khúc cắt đúng khoảng của mình theo pixel nguyên → ghép khít
+        const loaded = l.chunks.filter((c) => this.images.has(l.name + "#" + c.file));
+        const end = Math.ceil(Math.max(0, ...loaded.map((c) => c.zone[1])) * rs);
+        for (let px = 0; px < end; px += tilePx) {
+          const pw = Math.min(tilePx, end - px);
+          const tex = this.makeTexture(l.name, pw, ph, (ctx) => {
+            for (const c of loaded) {
+              const cx0 = Math.floor(c.zone[0] * rs), cx1 = Math.ceil(c.zone[1] * rs);
+              if (cx1 <= px || cx0 >= px + pw) continue;
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(cx0 - px, 0, cx1 - cx0, ph);
+              ctx.clip();
+              ctx.drawImage(this.images.get(l.name + "#" + c.file)!, c.x0 * rs - px, -py0, (c.x1 - c.x0) * rs, H * rs);
+              ctx.restore();
+            }
+          });
+          const sp = new Sprite(tex);
+          sp.label = l.name;
+          sp.position.set(px, py0);
+          box.addChild(sp);
+        }
+        continue;
+      }
+      const img = this.images.get(l.name)!;
       // ô theo pixel nguyên → các ô khít nhau, không hở đường nối
       for (let px = Math.floor(x0 * rs); px < Math.ceil(x1 * rs); px += tilePx) {
         const pw = Math.min(tilePx, Math.ceil(x1 * rs) - px);
@@ -838,7 +933,7 @@ export class World {
       const tex = this.makeTexture("prop:" + p.id, pw, ph, (ctx) => ctx.drawImage(img, 0, 0, pw, ph));
       const sp = new Sprite(tex);
       sp.label = p.id;
-      sp.position.set(Math.round(p.x * rs), Math.round(p.y * rs));
+      sp.position.set(Math.round((p.x + (p.stall ? this.stallOff : 0)) * rs), Math.round(p.y * rs));
       sp.zIndex = p.foot;
       this.actors.addChild(sp);
       this.propSprites.push(sp);

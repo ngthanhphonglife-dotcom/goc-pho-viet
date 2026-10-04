@@ -6,7 +6,7 @@ import type { WeatherKind } from "../core/weather";
  * Tất cả làm bằng mã (tô màu lớp, quầng sáng cộng màu, hạt mưa vẽ mỗi khung hình) — không dùng ảnh.
  */
 
-export interface Light { t: "glow" | "rect"; x: number; y: number; r?: number; ry?: number; w?: number; h?: number; a: number }
+export interface Light { stall?: boolean; bx?: number; t: "glow" | "rect"; x: number; y: number; r?: number; ry?: number; w?: number; h?: number; a: number }
 type RGB = [number, number, number];
 
 // giờ → [màu nhân lên cảnh, màu phủ trời, độ phủ trời, đèn, sao]

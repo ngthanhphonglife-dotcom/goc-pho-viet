@@ -7,7 +7,7 @@ const THUMBS = import.meta.env.BASE_URL + "art/world/zones/";
 
 /** Bản đồ khu phố (Phase 19): các khu nối nhau dọc con đường; chạm "Đi tới" để tới nơi. */
 export class MapPanel extends Modal {
-  constructor(host: HTMLElement, private areas: Areas, private info: { here: () => ZoneId; quest: () => { title: string; zone: ZoneId } | null }, private go: (id: ZoneId) => void) {
+  constructor(host: HTMLElement, private areas: Areas, private info: { here: () => ZoneId; quest: () => { title: string; zone: ZoneId } | null }, private go: (id: ZoneId) => void, private moveStall: (id: ZoneId) => void = () => {}) {
     super(host, "Bản đồ khu phố", "Map");
   }
 
@@ -49,10 +49,15 @@ export class MapPanel extends Modal {
       el("strong", "", info, z.name);
       el("span", "map-blurb", info, z.blurb);
       el("span", "map-perk", info, z.perk);
+      const at = this.areas.stall.id === z.id;
+      if (z.stall && z.id !== "hoasua") el("span", "map-sell", info, z.stall.note);
+      else if (!z.stall) el("span", "map-sell no", info, "Không được bán hàng trước cơ quan.");
+      if (at) el("span", "map-stall", info, "Quầy của bạn đang ở đây");
       const act = el("div", "map-act", card);
       if (!open) el("span", "map-need", act, `Mở khi uy tín đạt Lv.${z.level}`);
       else if (z.id === here) el("span", "map-here", act, "Bạn đang ở đây");
       else button("primary small", act, "Đi tới", () => { this.close(); this.go(z.id); }).dataset.go = z.id;
+      if (open && z.stall && !at) button("small", act, "Dời quầy tới đây", () => { this.close(); this.moveStall(z.id); }).dataset.move = z.id;
     }
     const n = this.areas.next;
     el("p", "note", this.body, n ? `Khu kế tiếp: ${n.name} — mở khi uy tín đạt Lv.${n.level}. Cũng có thể đi bộ dọc phố về bên phải để tới các khu.` : "Bạn đã mở hết các khu. Có thể đi bộ dọc phố hoặc dùng bản đồ để tới nơi.");
