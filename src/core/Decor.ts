@@ -1,3 +1,4 @@
+import type { EventId } from "../data/seasons";
 import { CHARM_MAX, DECOR, DECOR_AREA, DECOR_SPAWN, OWN_MAX, PLACED_MAX, STYLES, type DecorDef } from "../data/decor";
 import type { GameState } from "./GameState";
 
@@ -30,8 +31,20 @@ export class Decor {
   /** Mua một món (vào kho). Trả về false nếu thiếu tiền hoặc đã đủ số lượng. */
   buy(id: string): boolean {
     const d = this.def(id);
-    if (!d || this.owned(id) >= OWN_MAX || this.state.value.money < d.price) return false;
+    if (!d || this.owned(id) >= OWN_MAX || this.state.value.money < d.price || !this.onSale(id)) return false;
     this.write((dc, s) => { s.money -= d.price; dc.owned[id] = (dc.owned[id] ?? 0) + 1; });
+    return true;
+  }
+
+  /** Sự kiện nào đang diễn ra (Boot cung cấp) — đồ giới hạn chỉ bán trong sự kiện của nó. */
+  eventActive: (id: EventId) => boolean = () => false;
+  onSale(id: string): boolean { const d = this.def(id); return !!d && (!d.event || this.eventActive(d.event)); }
+  /** Danh sách hiện trong bảng Trang trí: đồ thường + đồ giới hạn đang bán hoặc đã có. */
+  get catalog(): DecorDef[] { return DECOR.filter((d) => !d.event || this.onSale(d.id) || this.owned(d.id) > 0); }
+  /** Tặng một món (quà sự kiện). */
+  grant(id: string): boolean {
+    if (!this.def(id) || this.owned(id) >= OWN_MAX) return false;
+    this.write((dc) => { dc.owned[id] = (dc.owned[id] ?? 0) + 1; });
     return true;
   }
 

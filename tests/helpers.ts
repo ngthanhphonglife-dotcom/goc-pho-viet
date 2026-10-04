@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 export type Safe = { top: number; bottom: number } | undefined;
 
 /** Mở trang, gom mọi lỗi console/mạng, chờ boot xong (đang ở Menu chính). */
-export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean; achievements?: boolean; traffic?: boolean; patrol?: boolean; hud?: boolean; zones?: boolean } = {}) {
+export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean; achievements?: boolean; traffic?: boolean; patrol?: boolean; hud?: boolean; zones?: boolean; seasons?: boolean } = {}) {
   const errors: string[] = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(e.message));
@@ -24,6 +24,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   // cỡ nút mặc định giờ là "Vừa"; test các phase cũ kiểm tra bố cục gốc của Master UI nên ép cỡ "Lớn"
   // Phase 19 nối thêm các khu bên phải; test các phase cũ giữ phố ở bề rộng ban đầu (3240)
   if (!opts.zones) await page.addInitScript(() => sessionStorage.setItem("gpv.test.street", "1"));
+  // Phase 20: mùa đổi thời tiết, lượng khách, thực đơn theo số ngày → test các phase cũ tắt mùa (luôn là mùa thu, không sự kiện)
+  if (!opts.seasons) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noseason", "1"));
   if (!opts.hud) await page.addInitScript(() => sessionStorage.setItem("gpv.test.hud", "l"));
   if (opts.clear !== false) await page.addInitScript(() => { if (!sessionStorage.getItem("gpv.test.keep")) localStorage.clear(); });
   await page.goto("./");

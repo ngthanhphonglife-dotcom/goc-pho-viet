@@ -1,6 +1,6 @@
 import type { Decor } from "../core/Decor";
 import { formatMoney } from "../core/GameState";
-import { CHARM_MAX, DECOR, OWN_MAX, PLACED_MAX, STYLES } from "../data/decor";
+import { CHARM_MAX, OWN_MAX, PLACED_MAX, STYLES } from "../data/decor";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
@@ -37,7 +37,7 @@ export class DecoratePanel extends Modal {
     el("h3", "q-section", this.body, "Đồ trang trí");
     const list = el("div", "dc-list", this.body);
     const full = this.decor.placed.length >= PLACED_MAX;
-    for (const d of DECOR) {
+    for (const d of this.decor.catalog) {
       const owned = this.decor.owned(d.id), stock = this.decor.inStock(d.id);
       const c = el("div", "dc-card", list);
       c.dataset.item = d.id;
@@ -45,11 +45,12 @@ export class DecoratePanel extends Modal {
       img(ART + d.id + ".svg", "", pic, d.name);
       el("strong", "", c, d.name);
       el("span", "dc-meta", c, `${d.kind} · sức hút +${d.charm}`);
+      if (d.event) { c.classList.add("limited"); el("span", "dc-limited", c, this.decor.onSale(d.id) ? "Chỉ bán dịp này" : "Đồ giới hạn — hết dịp bán"); }
       el("span", "dc-own", c, owned ? `Có ${owned}/${OWN_MAX} · trong kho ${stock}` : "Chưa có");
       const row = el("div", "dc-row", c);
       const buy = button("", row, formatMoney(d.price), () => this.act.buy(d.id));
       buy.dataset.buy = d.id;
-      buy.disabled = owned >= OWN_MAX || this.money() < d.price;
+      buy.disabled = owned >= OWN_MAX || this.money() < d.price || !this.decor.onSale(d.id);
       const put = button("primary", row, "Đặt", () => this.act.place(d.id));
       put.dataset.place = d.id;
       put.disabled = stock < 1 || full;

@@ -66,6 +66,9 @@ export interface WorldStats {
   textures: { name: string; width: number; height: number }[];
 }
 
+/** Vẻ ngoài theo mùa / sự kiện (Phase 20). */
+export interface SeasonLook { tint: number; alpha: number; petals: number | null; deco: "flags" | "lanterns" | "tet" | null }
+
 export class World {
   readonly app = new Application();
   private meta!: WorldMeta;
@@ -281,6 +284,7 @@ export class World {
     // Phase 5: ánh sáng, đèn, mưa
     this.atmo = new Atmosphere(this.layerBoxes, this.actors, this.meta.width, this.meta.height, this.meta.lights);
     this.stage.addChildAt(this.atmo.lights, this.stage.getChildIndex(this.fx));
+    this.app.stage.addChild(this.seasonFx, this.petalFx);
     this.app.stage.addChild(this.atmo.rainFx);
     this.actors.addChild(this.decorSel);
     this.life = new StreetLife(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
@@ -378,6 +382,78 @@ export class World {
     return w || this.meta.width;
   }
 
+  // ------------------------------------------------------------------ mùa & sự kiện (Phase 20)
+
+  private seasonLook: SeasonLook = { tint: 0xffffff, alpha: 0, petals: null, deco: null };
+  private seasonFx = new Graphics();
+  private petalFx = new Graphics();
+  private decoFx = new Graphics();
+  private petals: { x: number; y: number; vx: number; vy: number; r: number; a: number; w: number }[] = [];
+  get season(): SeasonLook { return { ...this.seasonLook }; }
+
+  /** Đổi vẻ ngoài theo mùa / sự kiện: lớp màu phủ, cánh hoa bay, dây cờ hay đèn lồng treo dọc phố. */
+  setSeason(look: SeasonLook): void {
+    const s = this.seasonLook;
+    if (s.tint === look.tint && s.alpha === look.alpha && s.petals === look.petals && s.deco === look.deco) return;
+    this.seasonLook = { ...look };
+    this.petals = [];
+    if (look.petals !== null) for (let i = 0; i < 26; i++) this.petals.push(this.newPetal(Math.random()));
+    this.drawSeason();
+    this.drawPetals();
+    if (this.rasterScale) this.drawDeco(this.rasterScale);
+    this.dirty = true;
+  }
+
+  private newPetal(y: number): { x: number; y: number; vx: number; vy: number; r: number; a: number; w: number } {
+    return { x: Math.random() * 1.1 - 0.05, y, vx: 0.01 + Math.random() * 0.03, vy: 0.035 + Math.random() * 0.05, r: 3 + Math.random() * 3, a: Math.random() * 6.28, w: 0.8 + Math.random() * 1.6 };
+  }
+
+  private drawSeason(): void {
+    const r = this.app.renderer.screen;
+    this.seasonFx.clear();
+    if (this.seasonLook.alpha > 0) this.seasonFx.rect(0, 0, r.width, r.height).fill({ color: this.seasonLook.tint, alpha: this.seasonLook.alpha });
+  }
+
+  private drawPetals(): void {
+    const g = this.petalFx.clear(), col = this.seasonLook.petals;
+    if (col === null) return;
+    const r = this.app.renderer.screen, k = Math.max(0.6, r.height / 844);
+    for (const p of this.petals) g.ellipse(p.x * r.width, p.y * r.height, p.r * k * (0.55 + 0.45 * Math.abs(Math.cos(p.a))), p.r * k * 0.62).fill({ color: col, alpha: 0.9 });
+  }
+
+  /** Dây trang trí treo ngang phố trong các dịp lễ (vẽ trong lớp phố chính nên sáng tối theo giờ như cảnh). */
+  private drawDeco(rs: number): void {
+    const g = this.decoFx.clear(), kind = this.seasonLook.deco;
+    this.layerBoxes.get("main")!.addChild(g);
+    if (!kind) return;
+    const SPAN = 540, Y = 668, SAG = 74;
+    const FLAGS = [0xd7342b, 0xf2c14e, 0x3f8f6b, 0x2f65a7, 0xe8756a];
+    const at = (x0: number, t: number) => ({ x: x0 + SPAN * t, y: Y + SAG * 4 * t * (1 - t) });
+    for (let x0 = 0, n = 0; x0 < this.meta.width; x0 += SPAN) {
+      g.moveTo(x0 * rs, Y * rs);
+      for (let i = 1; i <= 12; i++) { const p = at(x0, i / 12); g.lineTo(p.x * rs, p.y * rs); }
+      g.stroke({ width: 4 * rs, color: 0x4b2e2e });
+      for (let i = 1; i <= 7; i++, n++) {
+        const p = at(x0, i / 8), x = p.x * rs, y = p.y * rs;
+        if (kind === "flags") {
+          g.poly([x - 26 * rs, y, x + 26 * rs, y, x, y + 58 * rs]).fill(FLAGS[n % FLAGS.length]).stroke({ width: 3 * rs, color: 0x4b2e2e });
+        } else {
+          const red = kind === "tet" || n % 3 !== 1, body = red ? 0xe0392f : n % 3 === 1 ? 0xf2c14e : 0x3f8f6b;
+          if (kind === "tet" && n % 2 === 1) {
+            for (let k = 0; k < 5; k++) { const a = (k * 72 * Math.PI) / 180; g.circle(x + 12 * rs * Math.cos(a), y + (16 + 12 * Math.sin(a)) * rs, 9 * rs).fill(0xf7a8bd).stroke({ width: 2 * rs, color: 0xd9728f }); }
+            g.circle(x, y + 16 * rs, 5 * rs).fill(0xf2c14e);
+            continue;
+          }
+          g.moveTo(x, y).lineTo(x, y + 10 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });
+          g.roundRect(x - 13 * rs, y + 8 * rs, 26 * rs, 8 * rs, 3 * rs).fill(0xf2c14e).stroke({ width: 2.5 * rs, color: 0x4b2e2e });
+          g.ellipse(x, y + 44 * rs, 26 * rs, 30 * rs).fill(body).stroke({ width: 3 * rs, color: 0x4b2e2e });
+          g.roundRect(x - 13 * rs, y + 72 * rs, 26 * rs, 8 * rs, 3 * rs).fill(0xf2c14e).stroke({ width: 2.5 * rs, color: 0x4b2e2e });
+          g.moveTo(x, y + 80 * rs).lineTo(x, y + 104 * rs).stroke({ width: 4 * rs, color: 0xf2c14e });
+        }
+      }
+    }
+  }
+
   // ------------------------------------------------------------------ dời quầy (Phase 19)
 
   private baseHotspots: Hotspot[] = [];
@@ -469,6 +545,16 @@ export class World {
       moved = true;
     }
     if (moved) this.applyCamera();
+    if (this.petals.length && this.lifeEnabled && !document.hidden) {
+      for (const p of this.petals) {
+        p.a += dt * p.w;
+        p.x += (p.vx + Math.sin(p.a) * 0.02) * dt;
+        p.y += p.vy * dt;
+        if (p.y > 1.03 || p.x > 1.08) Object.assign(p, this.newPetal(-0.03));
+      }
+      this.drawPetals();
+      moved = true;
+    }
     if (this.ring) {
       this.ring.t += dt;
       const k = this.ring.t / 0.45;
@@ -819,6 +905,7 @@ export class World {
     this.camX = this.clamp(center - this.viewW / 2);
     this.stageY = Math.min(0, Math.max(cssH - (H + EXT) * scale, cssH * (landscape ? LAND_FOCUS : FOCUS_SCREEN) - focusY * scale));
     this.stage.position.set(0, this.stageY);
+    this.drawSeason();
     // phần nhìn thấy bên dưới mép phố (đơn vị thiết kế) → đẩy cụm hoa tiền cảnh xuống sát đáy màn hình
     this.frontDrop = Math.max(0, (cssH - this.stageY) / scale - H);
 
@@ -927,6 +1014,7 @@ export class World {
       }
     }
     this.drawNearSide(rs);
+    this.drawDeco(rs);
     for (const p of this.meta.props) {
       const img = this.images.get("prop:" + p.id)!;
       const pw = Math.ceil(p.w * rs), ph = Math.ceil(p.h * rs);

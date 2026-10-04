@@ -1,3 +1,4 @@
+import type { SeasonsState } from "./Seasons";
 import type { AreasState } from "./Areas";
 import type { DayRecord, DayStats } from "./DayStats";
 import type { DailyState } from "./Daily";
@@ -66,6 +67,8 @@ export interface GameStateData {
   papers?: PapersState;
   /** Các khu trên bản đồ (Phase 19). */
   areas?: AreasState;
+  /** Quà sự kiện đã nhận (Phase 20). */
+  seasons?: SeasonsState;
   upgrades?: Partial<Record<"canopy" | "machine" | "menu" | "seats", number>>;
 }
 

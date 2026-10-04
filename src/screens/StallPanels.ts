@@ -1,6 +1,6 @@
 import type { Business } from "../core/Business";
 import { formatMoney } from "../core/GameState";
-import { INGREDIENTS, QUALITY, READY_MAX, RECIPES, type Recipe } from "../data/items";
+import { INGREDIENTS, QUALITY, READY_MAX, type Recipe } from "../data/items";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { sfx } from "../core/Sfx";
@@ -37,7 +37,7 @@ export class StallPanel extends Modal {
   show(): void {
     this.body.replaceChildren();
     const list = el("div", "menu-list", this.body);
-    for (const r of RECIPES) {
+    for (const r of this.biz.menu) {
       const n = this.biz.canMake(r);
       const c = el("div", "menu-card" + (this.biz.isLocked(r) ? " locked" : ""), list);
       c.dataset.recipe = r.id;

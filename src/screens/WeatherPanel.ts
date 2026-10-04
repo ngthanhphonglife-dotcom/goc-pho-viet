@@ -23,7 +23,7 @@ export class WeatherPanel extends Modal {
       const lab = el("span", "sv-label", r);
       el("strong", "", lab, slot.name);
       el("span", "", lab, ` ${String(slot.from / 60).padStart(2, "0")}:00–${String(slot.to / 60).padStart(2, "0")}:00`);
-      el("strong", "sv-value", r, `${KIND_LABEL[k]} · ${temperature(mid, k)}°C`);
+      el("strong", "sv-value", r, `${KIND_LABEL[k]} · ${temperature(mid, k, s.day)}°C`);
     });
     el("p", "intro", this.body, KIND_NOTE[current]);
     el("p", "note", this.body, "Thời tiết sẽ ảnh hưởng tới lượng khách và món bán chạy ở các phase sau.");

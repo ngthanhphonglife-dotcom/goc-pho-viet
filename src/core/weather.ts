@@ -1,4 +1,5 @@
 import type { Weather } from "./GameState";
+import { seasonOf } from "../data/seasons";
 
 /** Thời tiết (Phase 5): mỗi ngày 3 buổi, dự báo cố định theo số ngày (cùng ngày luôn cùng thời tiết). */
 export type WeatherKind = "sunny" | "cloudy" | "lightRain" | "heavyRain";
@@ -29,11 +30,12 @@ function rng(seed: number): number {
 export function forecast(day: number): [WeatherKind, WeatherKind, WeatherKind] {
   if (day <= 1) return ["sunny", "sunny", "sunny"];
   const out: WeatherKind[] = [];
+  const w = seasonOf(day).wx;   // Phase 20: mỗi mùa một kiểu thời tiết (mùa hạ mưa nhiều, mùa đông nhiều mây…)
   for (let s = 0; s < 3; s++) {
     const r = rng(day * 7919 + s * 104729);
     // buổi sáng luôn nắng hoặc mây (mưa hay rơi vào chiều/tối)
-    if (s === 0) out.push(r < 0.72 ? "sunny" : "cloudy");
-    else out.push(r < 0.5 ? "sunny" : r < 0.75 ? "cloudy" : r < 0.9 ? "lightRain" : "heavyRain");
+    if (s === 0) out.push(r < w.m ? "sunny" : "cloudy");
+    else out.push(r < w.a ? "sunny" : r < w.b ? "cloudy" : r < w.c ? "lightRain" : "heavyRain");
   }
   return out as [WeatherKind, WeatherKind, WeatherKind];
 }
@@ -47,11 +49,11 @@ export function isNight(minute: number): boolean {
 }
 
 /** Nhiệt độ theo giờ (26° sáng sớm → 33° đầu chiều → 27° đêm), trừ khi mây/mưa. */
-export function temperature(minute: number, kind: WeatherKind): number {
+export function temperature(minute: number, kind: WeatherKind, day = 1): number {
   const h = minute / 60;
   const base = h <= 13.5 ? 26 + ((h - 6) / 7.5) * 7 : 33 - ((h - 13.5) / 10.5) * 7;
   const off = { sunny: 0, cloudy: -2, lightRain: -4, heavyRain: -6 }[kind];
-  return Math.round(base + off);
+  return Math.round(base + off + seasonOf(day).temp);
 }
 
 export function iconOf(kind: WeatherKind, minute: number): Weather["icon"] {
@@ -61,7 +63,7 @@ export function iconOf(kind: WeatherKind, minute: number): Weather["icon"] {
 }
 
 /** Thời tiết hiển thị trên HUD tại một thời điểm. */
-export function weatherAt(minute: number, kind: WeatherKind): Weather {
+export function weatherAt(minute: number, kind: WeatherKind, day = 1): Weather {
   const label = kind === "sunny" && isNight(minute) ? "Đêm trong" : KIND_LABEL[kind];
-  return { label, temperatureC: temperature(minute, kind), icon: iconOf(kind, minute), kind };
+  return { label, temperatureC: temperature(minute, kind, day), icon: iconOf(kind, minute), kind };
 }

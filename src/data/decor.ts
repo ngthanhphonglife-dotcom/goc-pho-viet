@@ -1,5 +1,8 @@
+import type { EventId } from "./seasons";
 /** Đồ trang trí và kiểu quầy (Phase 13). Giá tạm — cân bằng ở Phase 22. */
-export interface DecorDef { id: string; name: string; kind: "Cây" | "Đèn" | "Bảng" | "Đồ ngồi"; price: number; charm: number }
+export interface DecorDef { id: string; name: string; kind: "Cây" | "Đèn" | "Bảng" | "Đồ ngồi"; price: number; charm: number;
+  /** Đồ giới hạn (Phase 20): chỉ bán trong sự kiện này; mua rồi thì giữ mãi. */
+  event?: EventId }
 export const DECOR: DecorDef[] = [
   { id: "pot_small", name: "Chậu cây nhỏ", kind: "Cây", price: 40_000, charm: 1 },
   { id: "pot_flower", name: "Chậu hoa", kind: "Cây", price: 60_000, charm: 2 },
@@ -10,6 +13,9 @@ export const DECOR: DecorDef[] = [
   { id: "sign_welcome", name: "Biển Xin chào", kind: "Bảng", price: 100_000, charm: 2 },
   { id: "bench_wood", name: "Ghế băng gỗ", kind: "Đồ ngồi", price: 140_000, charm: 3 },
   { id: "bike_flower", name: "Xe đạp hoa", kind: "Đồ ngồi", price: 220_000, charm: 5 },
+  { id: "fest_flag", name: "Cờ hội Hoa Sữa", kind: "Bảng", price: 70_000, charm: 3, event: "hoasua" },
+  { id: "star_lantern", name: "Đèn ông sao", kind: "Đèn", price: 90_000, charm: 4, event: "trungthu" },
+  { id: "peach_branch", name: "Cành đào Tết", kind: "Cây", price: 150_000, charm: 5, event: "tet" },
 ];
 /** Mỗi món sở hữu tối đa bấy nhiêu cái; trên phố đặt tối đa PLACED_MAX món. */
 export const OWN_MAX = 3;
