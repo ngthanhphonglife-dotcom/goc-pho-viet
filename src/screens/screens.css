@@ -299,3 +299,23 @@
 .daily-bar { height: calc(18 * var(--u)); margin-top: calc(8 * var(--u)); }
 .daily-done { flex: none; font-size: calc(28 * var(--u)); font-weight: 700; color: #2f7d3a; }
 .modal .daily-card .btn { flex: none; min-height: calc(88 * var(--u)); padding: calc(8 * var(--u)) calc(26 * var(--u)); font-size: calc(30 * var(--u)); }
+
+/* ---------- Phase 12: nâng cấp quầy ---------- */
+.up-head { text-align: center; padding: calc(14 * var(--u)) calc(20 * var(--u)); background: #fff; border-radius: calc(20 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.18); }
+.up-stall { display: block; font-size: calc(38 * var(--u)); color: var(--ink); }
+.up-hint, .up-money { display: block; font-size: calc(26 * var(--u)); color: var(--sub); }
+.up-money { color: #2f7d3a; font-weight: 700; }
+.up-list { display: grid; gap: calc(14 * var(--u)); margin-top: calc(18 * var(--u)); max-height: calc(1000 * var(--u)); overflow-y: auto; }
+.up-card { display: flex; align-items: center; gap: calc(16 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)); background: #fffaf1; border-radius: calc(24 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); text-align: left; }
+.up-card.max { border-color: var(--green); background: #f2f8e9; }
+.up-icon { width: calc(120 * var(--u)); height: calc(120 * var(--u)); flex: none; }
+.up-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
+.up-name { display: flex; align-items: center; gap: calc(14 * var(--u)); font-size: calc(34 * var(--u)); color: var(--ink); }
+.up-pips { display: inline-flex; gap: calc(6 * var(--u)); }
+.up-pips i { width: calc(22 * var(--u)); height: calc(22 * var(--u)); border-radius: 50%; border: calc(3 * var(--u)) solid var(--border); background: #fff; }
+.up-pips i.on { background: var(--green); border-color: var(--green); }
+.up-tier { font-size: calc(24 * var(--u)); color: var(--ink); line-height: 1.25; }
+.up-next { font-size: calc(23 * var(--u)); color: var(--sub); line-height: 1.25; }
+.up-why { font-size: calc(24 * var(--u)); color: var(--primary); font-weight: 700; }
+.up-done { flex: none; font-size: calc(28 * var(--u)); font-weight: 700; color: #2f7d3a; }
+.modal .up-card .btn { flex: none; min-height: calc(96 * var(--u)); padding: calc(8 * var(--u)) calc(20 * var(--u)); font-size: calc(28 * var(--u)); }

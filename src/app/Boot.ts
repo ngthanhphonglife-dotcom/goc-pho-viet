@@ -38,6 +38,8 @@ import { VERSION } from "../version";
 import { Daily } from "../core/Daily";
 import { customerTypes, levelOf, tipBonus } from "../core/Reputation";
 import { LevelUpPanel, ReputationPanel } from "../screens/ReputationPanels";
+import { STALL_NAMES, Upgrades, type UpgradeId } from "../core/Upgrades";
+import { UpgradePanel } from "../screens/UpgradePanel";
 
 const ICON_NAMES = ["icon_bag", "icon_calendar", "icon_check", "icon_decor", "icon_ingredients", "icon_map", "icon_money", "icon_quest",
   "icon_quest_scroll", "icon_sell", "icon_settings", "icon_shop", "icon_stall", "icon_star", "icon_upgrade", "icon_weather_rain", "icon_weather_sun", "icon_weather_cloud", "icon_weather_moon"];
@@ -64,6 +66,8 @@ export class Boot {
   questLog!: QuestLogPanel;
   readonly biz = new Business(this.state);
   readonly daily = new Daily(this.state);
+  readonly upgrades = new Upgrades(this.state);
+  upgradePanel!: UpgradePanel;
   reputationPanel!: ReputationPanel;
   levelUpPanel!: LevelUpPanel;
   private progressing = false;
@@ -186,6 +190,10 @@ export class Boot {
         this.stallPanel.show();
         return true;
       }
+      if (id === "upgrade") {
+        this.upgradePanel.show();
+        return true;
+      }
       if (id === "quests") {
         this.questLog.show();
         return true;
@@ -215,7 +223,8 @@ export class Boot {
       dismiss: (uid) => { if (cs.dismiss(uid)) this.ui.toast("Đã báo khách hết món."); this.ordersPanel.render(); },
     });
     this.world.isPaused = () => this.fader.busy || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation);
+    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul;
+    cs.patienceMul = () => this.upgrades.patienceMul;
     cs.pick = (type) => this.pickRecipe(type);
     cs.types = () => customerTypes(this.biz.level);
     cs.onLost = () => {
@@ -255,6 +264,10 @@ export class Boot {
     this.ingredientsPanel = new IngredientsPanel(this.hosts.app, this.biz, () => this.ui.invoke("shop"));
     this.stallPanel = new StallPanel(this.hosts.app, this.biz, (r) => void this.brew(r), () => void this.daySummary(true));
     this.brewPanel = new BrewPanel(this.hosts.app);
+    this.brewPanel.ease = () => this.upgrades.brewEase;
+
+    // Phase 12: nâng cấp quầy
+    this.upgradePanel = new UpgradePanel(this.hosts.app, this.upgrades, () => this.state.value.money, (id) => this.buyUpgrade(id));
 
     // Phase 6: hội thoại + nhiệm vụ
     this.dialogue = new Dialogue(this.hosts.app, import.meta.env.BASE_URL + "art/chars/");
@@ -343,6 +356,7 @@ export class Boot {
       // save cũ chưa có cấp uy tín → lấy theo điểm hiện có, không hiện bảng lên cấp dồn
       if (this.state.value.repLevel === undefined) this.state.patchQuiet({ repLevel: levelOf(this.state.value.reputation) });
       this.quests.setCount("rep", this.state.value.reputation);
+      this.showStall();
       this.abortTalk = false;
       this.time.ended = false;
       this.summarizing = false;
@@ -393,7 +407,7 @@ export class Boot {
     if (this.summarizing || this.screen !== "game") return;
     this.summarizing = true;
     this.controls.reset();
-    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel]) p.close();
+    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel]) p.close();
     this.ui.closePlaceholder();
     this.saveNow();
     const choice = await this.summaryPanel.show(this.state.value, early);
@@ -516,6 +530,30 @@ export class Boot {
     } finally { this.progressing = false; }
   }
 
+  // ---------------------------------------------------------------- nâng cấp quầy (Phase 12)
+
+  /** Đổi hình quầy trên phố theo mức nâng cấp hiện có. */
+  showStall(): void {
+    const l = this.upgrades.levels;
+    this.world.setVariants({ canopy: l.canopy, machine: l.machine, menu: l.menu, seats: l.seats, stall: this.upgrades.stallLevel });
+  }
+
+  /** Mua một mức nâng cấp: trừ tiền, đổi hình quầy, báo khi quầy lên cấp. */
+  buyUpgrade(id: UpgradeId): void {
+    const before = this.upgrades.stallLevel;
+    const tier = this.upgrades.buy(id);
+    if (!tier) { sfx.play("error"); this.ui.toast(this.upgrades.blockedText(id) || "Chưa nâng cấp được."); return; }
+    const d = this.upgrades.def(id);
+    sfx.play("buy");
+    this.settings.haptic(30);
+    this.showStall();
+    const after = this.upgrades.stallLevel;
+    if (after > before) { sfx.play("quest"); this.ui.toast(`Quầy lên Lv.${after} — ${STALL_NAMES[after]}!`); }
+    else this.ui.toast(`${d.name}: ${d.tiers[tier]} — ${d.effect(tier)}`);
+    this.saveNow();
+    this.upgradePanel.show();
+  }
+
   /** Nhận thưởng một nhiệm vụ hằng ngày. */
   claimDaily(id: string): void {
     const q = this.daily.claim(id);
@@ -636,6 +674,7 @@ export class Boot {
     this.summaryPanel.close();
     this.levelUpPanel.close();
     this.questDone.close();
+    this.upgradePanel.close();
     this.world.customers.clear();
     this.saveNow();
     window.clearInterval(this.autosaveTimer);

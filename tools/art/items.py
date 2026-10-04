@@ -85,7 +85,37 @@ def slice_kumquat():
     return j(outlined([circle(182, 78, 26, "#F2A23A")], 4), circle(182, 78, 17, "#FFD98A"), line(165, 78, 199, 78, "#F2A23A", 3), line(182, 61, 182, 95, "#F2A23A", 3))
 
 
+def up_canopy():
+    top = [(36, 150), (220, 150), (196, 78), (60, 78)]
+    b = [outlined([rect(58, 150, 12, 76, "#7A4B2E", 4), rect(186, 150, 12, 76, "#7A4B2E", 4)], 4), outlined([poly(top, "#FFF3E0")], W)]
+    for k in range(0, 6, 2):
+        t0, t1 = k / 6, (k + 1) / 6
+        b.append(poly([(60 + 136 * t0, 78), (60 + 136 * t1, 78), (36 + 184 * t1, 150), (36 + 184 * t0, 150)], "#C8473B"))
+    b.append(outlined([circle(36 + 184 * (k + 0.5) / 6, 152, 15, "#C8473B" if k % 2 == 0 else "#FFF3E0") for k in range(6)], 4))
+    return j(b)
+
+
+def up_machine():
+    return j(outlined([rect(52, 70, 152, 150, "#D4483B", 16), rect(40, 54, 176, 26, "#E9E7E2", 10)], W), rect(70, 98, 116, 50, "#3B2A28", 8),
+             outlined([circle(98, 123, 13, "#F2F0EA"), circle(158, 123, 13, "#F2F0EA")], 4), outlined([rect(114, 160, 28, 22, "#8E8A82", 4)], 4),
+             outlined([poly([(108, 190), (148, 190), (143, 220), (113, 220)], "#FFFFFF")], 4))
+
+
+def up_menu():
+    return j(outlined([poly([(60, 236), (82, 60), (100, 60), (82, 236)], "#7A4B2E"), poly([(174, 236), (156, 60), (174, 60), (196, 236)], "#7A4B2E"), rect(48, 44, 160, 150, "#2F3A37", 12)], W),
+             rect(60, 56, 136, 126, "none", 8, 'stroke="#B5793F" stroke-width="8"'), text("MENU", 128, 96, 30, "#F2C14E", "Bold"),
+             line(78, 120, 178, 120, "#F2F0E6", 5), line(78, 142, 164, 142, "#F2F0E6", 5), line(78, 164, 172, 164, "#FFD9A0", 5))
+
+
+def up_seats():
+    def st(x, y, c):
+        return outlined([rect(x - 34, y - 62, 68, 16, c, 6), poly([(x - 30, y - 48), (x - 20, y - 48), (x - 26, y), (x - 36, y)], c), poly([(x + 20, y - 48), (x + 30, y - 48), (x + 36, y), (x + 26, y)], c)], 4)
+    return j(outlined([rect(70, 104, 116, 18, "#2F65A7", 6), poly([(84, 120), (96, 120), (90, 196), (78, 196)], "#2F65A7"), poly([(160, 120), (172, 120), (178, 196), (166, 196)], "#2F65A7")], W),
+             outlined([rect(104, 78, 18, 28, "#FFFFFF", 4), rect(134, 74, 18, 32, "#C98A4B", 4)], 3), st(52, 226, "#D93A30"), st(204, 226, "#D93A30"))
+
+
 ICONS = {
+    "up_canopy": up_canopy, "up_machine": up_machine, "up_menu": up_menu, "up_seats": up_seats,
     "ing_beans": i_beans, "ing_condensed": i_condensed, "ing_milk": i_milk, "ing_sugar": i_sugar, "ing_ice": i_ice, "ing_tea": i_tea, "ing_kumquat": i_kumquat, "ing_cup": i_cup,
     "drink_den": lambda: glass([("#3B2318", 0.9)]),
     "drink_sua": lambda: glass([("#F1DFC0", 0.25), ("#8A5632", 0.65)]),

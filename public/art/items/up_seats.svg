@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>up_seats — Góc Phố Việt (original vector art)</title>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="10.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="70.0" y="104.0" width="116.0" height="18.0" rx="6.0" fill="#4B2E2E"/>
+<polygon points="84.0,120.0 96.0,120.0 90.0,196.0 78.0,196.0" fill="#4B2E2E"/>
+<polygon points="160.0,120.0 172.0,120.0 178.0,196.0 166.0,196.0" fill="#4B2E2E"/>
+</g>
+<rect x="70.0" y="104.0" width="116.0" height="18.0" rx="6.0" fill="#2F65A7"/>
+<polygon points="84.0,120.0 96.0,120.0 90.0,196.0 78.0,196.0" fill="#2F65A7"/>
+<polygon points="160.0,120.0 172.0,120.0 178.0,196.0 166.0,196.0" fill="#2F65A7"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="104.0" y="78.0" width="18.0" height="28.0" rx="4.0" fill="#4B2E2E"/>
+<rect x="134.0" y="74.0" width="18.0" height="32.0" rx="4.0" fill="#4B2E2E"/>
+</g>
+<rect x="104.0" y="78.0" width="18.0" height="28.0" rx="4.0" fill="#FFFFFF"/>
+<rect x="134.0" y="74.0" width="18.0" height="32.0" rx="4.0" fill="#C98A4B"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="18.0" y="164.0" width="68.0" height="16.0" rx="6.0" fill="#4B2E2E"/>
+<polygon points="22.0,178.0 32.0,178.0 26.0,226.0 16.0,226.0" fill="#4B2E2E"/>
+<polygon points="72.0,178.0 82.0,178.0 88.0,226.0 78.0,226.0" fill="#4B2E2E"/>
+</g>
+<rect x="18.0" y="164.0" width="68.0" height="16.0" rx="6.0" fill="#D93A30"/>
+<polygon points="22.0,178.0 32.0,178.0 26.0,226.0 16.0,226.0" fill="#D93A30"/>
+<polygon points="72.0,178.0 82.0,178.0 88.0,226.0 78.0,226.0" fill="#D93A30"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="170.0" y="164.0" width="68.0" height="16.0" rx="6.0" fill="#4B2E2E"/>
+<polygon points="174.0,178.0 184.0,178.0 178.0,226.0 168.0,226.0" fill="#4B2E2E"/>
+<polygon points="224.0,178.0 234.0,178.0 240.0,226.0 230.0,226.0" fill="#4B2E2E"/>
+</g>
+<rect x="170.0" y="164.0" width="68.0" height="16.0" rx="6.0" fill="#D93A30"/>
+<polygon points="174.0,178.0 184.0,178.0 178.0,226.0 168.0,226.0" fill="#D93A30"/>
+<polygon points="224.0,178.0 234.0,178.0 240.0,226.0 230.0,226.0" fill="#D93A30"/>
+</svg>

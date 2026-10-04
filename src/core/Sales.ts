@@ -17,10 +17,11 @@ export function settle(r: Recipe, quality: number, patience: number, bonusTip = 
 export const LOST_REPUTATION = 2;
 
 /** Số khách mỗi phút thật, theo giờ trong game, thời tiết và uy tín. */
-export function customerRate(minute: number, kind: WeatherKind, reputation: number): number {
+export function customerRate(minute: number, kind: WeatherKind, reputation: number, shelter = 0): number {
   const h = minute / 60;
   if (h >= 22 || h < 6) return 0;
   const base = h < 9 ? 3.2 : h < 11 ? 1.6 : h < 13 ? 3 : h < 17 ? 1.4 : h < 20 ? 3 : 1.6;
-  const weather = { sunny: 1, cloudy: 0.9, lightRain: 0.6, heavyRain: 0.3 }[kind];
+  const w0 = { sunny: 1, cloudy: 0.9, lightRain: 0.6, heavyRain: 0.3 }[kind];
+  const weather = w0 + (1 - w0) * Math.min(1, Math.max(0, shelter)); // mái che (Phase 12) kéo ngày mưa về gần ngày nắng
   return base * weather * (1 + Math.min(100, Math.max(0, reputation)) / 200);
 }

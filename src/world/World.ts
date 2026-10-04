@@ -18,7 +18,7 @@ import { loadImage, type LoadTask } from "../core/preload";
  */
 
 interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number] }
-interface PropInfo { id: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null }
+interface PropInfo { id: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number }
 export interface Hotspot { id: string; name: string; rect: [number, number, number, number]; stand: [number, number]; action?: string }
 export type Nearby = { kind: "char"; c: Character; name: string } | { kind: "hotspot"; h: Hotspot; name: string };
 interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[] }
@@ -52,6 +52,20 @@ export class World {
   private layerBoxes = new Map<string, Container>();
   private actors = new Container();
   private propSprites: Sprite[] = [];
+  /** Mức đang hiện của từng nhóm đạo cụ nâng cấp được (Phase 12): { canopy, machine, menu, seats, stall }. */
+  private variants: Record<string, number> = { canopy: 0, machine: 0, menu: 0, seats: 0, stall: 1 };
+
+  /** Đổi hình quầy theo mức nâng cấp. */
+  setVariants(v: Record<string, number>): void {
+    this.variants = { ...this.variants, ...v };
+    this.applyVariants();
+  }
+  private applyVariants(): void {
+    this.meta.props.forEach((p, i) => { const sp = this.propSprites[i]; if (sp && p.group) sp.visible = this.variants[p.group] === p.lv; });
+    this.dirty = true;
+  }
+  /** Đạo cụ đang hiện của các nhóm nâng cấp (cho test). */
+  get shownVariants(): string[] { return this.meta.props.filter((p, i) => p.group && this.propSprites[i]?.visible).map((p) => p.id); }
   private charMeta!: CharMeta;
   private charSubTextures: Texture[] = [];
   private charHandlers: ((c: Character) => void)[] = [];
@@ -594,6 +608,7 @@ export class World {
       this.actors.addChild(sp);
       this.propSprites.push(sp);
     }
+    this.applyVariants();
 
     // nhân vật: mỗi người một atlas, cắt thành texture con theo từng bộ phận
     const cut = (key: string, w: number, h: number, cells: Record<string, PartCell>) => {

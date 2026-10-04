@@ -24,6 +24,7 @@ const hook = {
   voice,
   clipKey,
   rep,
+  get upgrades() { return boot.upgrades; },
   makeDaily,
   voiceEnabled: VOICE_ENABLED,
   dialogueFor,

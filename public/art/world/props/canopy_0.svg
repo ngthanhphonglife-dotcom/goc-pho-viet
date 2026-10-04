@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="124" viewBox="1500 1090 380 124">
+<title>canopy_0 — Góc Phố Việt (original vector art)</title>
+<g transform="translate(1080,0)">
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="430.0,1180.0 790.0,1180.0 760.0,1100.0 460.0,1100.0" fill="#4B2E2E"/>
+</g>
+<polygon points="430.0,1180.0 790.0,1180.0 760.0,1100.0 460.0,1100.0" fill="#F4E6CC"/>
+<polygon points="460.0,1100.0 497.5,1100.0 475.0,1180.0 430.0,1180.0" fill="#A3643E"/>
+<polygon points="535.0,1100.0 572.5,1100.0 565.0,1180.0 520.0,1180.0" fill="#A3643E"/>
+<polygon points="610.0,1100.0 647.5,1100.0 655.0,1180.0 610.0,1180.0" fill="#A3643E"/>
+<polygon points="685.0,1100.0 722.5,1100.0 745.0,1180.0 700.0,1180.0" fill="#A3643E"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="452.5" cy="1182.0" r="22.5" fill="#4B2E2E"/>
+<circle cx="497.5" cy="1182.0" r="22.5" fill="#4B2E2E"/>
+<circle cx="542.5" cy="1182.0" r="22.5" fill="#4B2E2E"/>
+<circle cx="587.5" cy="1182.0" r="22.5" fill="#4B2E2E"/>
+<circle cx="632.5" cy="1182.0" r="22.5" fill="#4B2E2E"/>
+<circle cx="677.5" cy="1182.0" r="22.5" fill="#4B2E2E"/>
+<circle cx="722.5" cy="1182.0" r="22.5" fill="#4B2E2E"/>
+<circle cx="767.5" cy="1182.0" r="22.5" fill="#4B2E2E"/>
+</g>
+<circle cx="452.5" cy="1182.0" r="22.5" fill="#A3643E"/>
+<circle cx="497.5" cy="1182.0" r="22.5" fill="#F4E6CC"/>
+<circle cx="542.5" cy="1182.0" r="22.5" fill="#A3643E"/>
+<circle cx="587.5" cy="1182.0" r="22.5" fill="#F4E6CC"/>
+<circle cx="632.5" cy="1182.0" r="22.5" fill="#A3643E"/>
+<circle cx="677.5" cy="1182.0" r="22.5" fill="#F4E6CC"/>
+<circle cx="722.5" cy="1182.0" r="22.5" fill="#A3643E"/>
+<circle cx="767.5" cy="1182.0" r="22.5" fill="#F4E6CC"/>
+<line x1="430.0" y1="1180.0" x2="790.0" y2="1180.0" stroke="#4B2E2E" stroke-width="4.0" stroke-linecap="round"/>
+</g>
+</svg>

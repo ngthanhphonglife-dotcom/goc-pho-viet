@@ -45,6 +45,8 @@ export class Customers {
   pick: (type: CustomerType) => string = () => "sua";
   /** Các loại khách đang ghé quán (Boot cung cấp theo cấp uy tín). */
   types: () => CustomerType[] = () => ["office", "student", "shipper", "casual"];
+  /** Hệ số kiên nhẫn (bàn ghế — Phase 12). */
+  patienceMul: () => number = () => 1;
   onLost: (c: Customer) => void = () => {};
   onChange: () => void = () => {};
   private uid = 0;
@@ -85,7 +87,7 @@ export class Customers {
     bubble.zIndex = 9000;
     bubble.visible = false;
     this.layer.addChild(bubble);
-    const cu: Customer = { uid: ++this.uid, type: t, look, recipe: recipe ?? this.pick(t), c, state: "arriving", slot: -1, path: [], patience: def.patience, max: def.patience, mood: null, bubble, moodT: 0 };
+    const cu: Customer = { uid: ++this.uid, type: t, look, recipe: recipe ?? this.pick(t), c, state: "arriving", slot: -1, path: [], patience: def.patience * this.patienceMul(), max: def.patience * this.patienceMul(), mood: null, bubble, moodT: 0 };
     this.list.push(cu);
     this.queue.push(cu);
     this.drawBubble(cu);

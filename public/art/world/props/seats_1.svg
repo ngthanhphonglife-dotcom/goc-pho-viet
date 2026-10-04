@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="120" viewBox="1252 1654 236 120">
+<title>seats_1 — Góc Phố Việt (original vector art)</title>
+<g transform="translate(1080,0)">
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="240.0" y="1684.0" width="100.0" height="16.0" rx="5.0" fill="#4B2E2E"/>
+<polygon points="250.0,1698.0 260.0,1698.0 256.0,1750.0 246.0,1750.0" fill="#4B2E2E"/>
+<polygon points="320.0,1698.0 330.0,1698.0 334.0,1750.0 324.0,1750.0" fill="#4B2E2E"/>
+</g>
+<rect x="240.0" y="1684.0" width="100.0" height="16.0" rx="5.0" fill="#3F7DB5"/>
+<polygon points="250.0,1698.0 260.0,1698.0 256.0,1750.0 246.0,1750.0" fill="#3F7DB5"/>
+<polygon points="320.0,1698.0 330.0,1698.0 334.0,1750.0 324.0,1750.0" fill="#3F7DB5"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="266.0" y="1664.0" width="14.0" height="20.0" rx="3.0" fill="#4B2E2E"/>
+<rect x="294.0" y="1662.0" width="14.0" height="22.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="266.0" y="1664.0" width="14.0" height="20.0" rx="3.0" fill="#FFFFFF"/>
+<rect x="294.0" y="1662.0" width="14.0" height="22.0" rx="3.0" fill="#C98A4B"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="186.0" y="1677.0" width="72.0" height="14.4" rx="5.4" fill="#4B2E2E"/>
+<polygon points="190.0,1691.0 200.4,1691.0 191.4,1740.0 182.0,1740.0" fill="#4B2E2E"/>
+<polygon points="243.6,1691.0 254.0,1691.0 262.0,1740.0 252.6,1740.0" fill="#4B2E2E"/>
+</g>
+<rect x="186.0" y="1677.0" width="72.0" height="14.4" rx="5.4" fill="#2F65A7"/>
+<polygon points="190.0,1691.0 200.4,1691.0 191.4,1740.0 182.0,1740.0" fill="#2F65A7"/>
+<polygon points="243.6,1691.0 254.0,1691.0 262.0,1740.0 252.6,1740.0" fill="#2F65A7"/>
+<rect x="194.0" y="1680.0" width="56.0" height="4.5" rx="2.0" fill="#F07A6E"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="322.0" y="1701.0" width="72.0" height="14.4" rx="5.4" fill="#4B2E2E"/>
+<polygon points="326.0,1715.0 336.4,1715.0 327.4,1764.0 318.0,1764.0" fill="#4B2E2E"/>
+<polygon points="379.6,1715.0 390.0,1715.0 398.0,1764.0 388.6,1764.0" fill="#4B2E2E"/>
+</g>
+<rect x="322.0" y="1701.0" width="72.0" height="14.4" rx="5.4" fill="#2F65A7"/>
+<polygon points="326.0,1715.0 336.4,1715.0 327.4,1764.0 318.0,1764.0" fill="#2F65A7"/>
+<polygon points="379.6,1715.0 390.0,1715.0 398.0,1764.0 388.6,1764.0" fill="#2F65A7"/>
+<rect x="330.0" y="1704.0" width="56.0" height="4.5" rx="2.0" fill="#F07A6E"/>
+</g>
+</svg>

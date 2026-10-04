@@ -48,6 +48,8 @@ export interface GameStateData {
   repLevel?: number;
   /** Nhiệm vụ hằng ngày của hôm nay. */
   daily?: DailyState;
+  /** Mức nâng cấp quầy (Phase 12): { canopy, machine, menu, seats } mỗi cái 0–3. */
+  upgrades?: Partial<Record<"canopy" | "machine" | "menu" | "seats", number>>;
 }
 
 const WEEKDAYS = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];

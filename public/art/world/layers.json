@@ -63,14 +63,135 @@
   {
    "id": "cart",
    "x": 1464,
-   "y": 1090,
+   "y": 1140,
    "w": 452,
-   "h": 462,
+   "h": 412,
    "foot": 1534,
    "solid": [
     1527.28,
     1852.72
    ]
+  },
+  {
+   "id": "canopy_0",
+   "x": 1500,
+   "y": 1090,
+   "w": 380,
+   "h": 124,
+   "foot": 1534.1,
+   "solid": null,
+   "group": "canopy",
+   "lv": 0
+  },
+  {
+   "id": "canopy_1",
+   "x": 1478,
+   "y": 1074,
+   "w": 424,
+   "h": 138,
+   "foot": 1534.1,
+   "solid": null,
+   "group": "canopy",
+   "lv": 1
+  },
+  {
+   "id": "canopy_2",
+   "x": 1450,
+   "y": 1050,
+   "w": 480,
+   "h": 330,
+   "foot": 1534.1,
+   "solid": null,
+   "group": "canopy",
+   "lv": 2
+  },
+  {
+   "id": "canopy_3",
+   "x": 1430,
+   "y": 990,
+   "w": 520,
+   "h": 390,
+   "foot": 1534.1,
+   "solid": null,
+   "group": "canopy",
+   "lv": 3
+  },
+  {
+   "id": "machine_0",
+   "x": 1616,
+   "y": 1196,
+   "w": 70,
+   "h": 144,
+   "foot": 1534.2,
+   "solid": null,
+   "group": "machine",
+   "lv": 0
+  },
+  {
+   "id": "machine_1",
+   "x": 1586,
+   "y": 1226,
+   "w": 126,
+   "h": 114,
+   "foot": 1534.2,
+   "solid": null,
+   "group": "machine",
+   "lv": 1
+  },
+  {
+   "id": "machine_2",
+   "x": 1592,
+   "y": 1212,
+   "w": 114,
+   "h": 128,
+   "foot": 1534.2,
+   "solid": null,
+   "group": "machine",
+   "lv": 2
+  },
+  {
+   "id": "machine_3",
+   "x": 1578,
+   "y": 1186,
+   "w": 142,
+   "h": 154,
+   "foot": 1534.2,
+   "solid": null,
+   "group": "machine",
+   "lv": 3
+  },
+  {
+   "id": "cart_deco_2",
+   "x": 1530,
+   "y": 1352,
+   "w": 320,
+   "h": 44,
+   "foot": 1534.3,
+   "solid": null,
+   "group": "stall",
+   "lv": 2
+  },
+  {
+   "id": "cart_deco_3",
+   "x": 1512,
+   "y": 1196,
+   "w": 356,
+   "h": 200,
+   "foot": 1534.3,
+   "solid": null,
+   "group": "stall",
+   "lv": 3
+  },
+  {
+   "id": "cart_deco_4",
+   "x": 1482,
+   "y": 1188,
+   "w": 418,
+   "h": 334,
+   "foot": 1534.3,
+   "solid": null,
+   "group": "stall",
+   "lv": 4
   },
   {
    "id": "chalkboard",
@@ -82,7 +203,42 @@
    "solid": [
     1878.64,
     2005.36
-   ]
+   ],
+   "group": "menu",
+   "lv": 0
+  },
+  {
+   "id": "chalkboard_1",
+   "x": 1854,
+   "y": 1384,
+   "w": 176,
+   "h": 266,
+   "foot": 1640,
+   "solid": null,
+   "group": "menu",
+   "lv": 1
+  },
+  {
+   "id": "chalkboard_2",
+   "x": 1842,
+   "y": 1360,
+   "w": 200,
+   "h": 290,
+   "foot": 1640,
+   "solid": null,
+   "group": "menu",
+   "lv": 2
+  },
+  {
+   "id": "chalkboard_3",
+   "x": 1842,
+   "y": 1322,
+   "w": 200,
+   "h": 328,
+   "foot": 1640,
+   "solid": null,
+   "group": "menu",
+   "lv": 3
   },
   {
    "id": "stool_a",
@@ -131,6 +287,39 @@
     2034.0,
     2106.0
    ]
+  },
+  {
+   "id": "seats_1",
+   "x": 1252,
+   "y": 1654,
+   "w": 236,
+   "h": 120,
+   "foot": 1800,
+   "solid": null,
+   "group": "seats",
+   "lv": 1
+  },
+  {
+   "id": "seats_2",
+   "x": 1160,
+   "y": 1258,
+   "w": 420,
+   "h": 548,
+   "foot": 1800,
+   "solid": null,
+   "group": "seats",
+   "lv": 2
+  },
+  {
+   "id": "seats_3",
+   "x": 1092,
+   "y": 1258,
+   "w": 488,
+   "h": 564,
+   "foot": 1800,
+   "solid": null,
+   "group": "seats",
+   "lv": 3
   },
   {
    "id": "pot_cart_l",

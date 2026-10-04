@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>up_canopy — Góc Phố Việt (original vector art)</title>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="58.0" y="150.0" width="12.0" height="76.0" rx="4.0" fill="#4B2E2E"/>
+<rect x="186.0" y="150.0" width="12.0" height="76.0" rx="4.0" fill="#4B2E2E"/>
+</g>
+<rect x="58.0" y="150.0" width="12.0" height="76.0" rx="4.0" fill="#7A4B2E"/>
+<rect x="186.0" y="150.0" width="12.0" height="76.0" rx="4.0" fill="#7A4B2E"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="10.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="36.0,150.0 220.0,150.0 196.0,78.0 60.0,78.0" fill="#4B2E2E"/>
+</g>
+<polygon points="36.0,150.0 220.0,150.0 196.0,78.0 60.0,78.0" fill="#FFF3E0"/>
+<polygon points="60.0,78.0 82.7,78.0 66.7,150.0 36.0,150.0" fill="#C8473B"/>
+<polygon points="105.3,78.0 128.0,78.0 128.0,150.0 97.3,150.0" fill="#C8473B"/>
+<polygon points="150.7,78.0 173.3,78.0 189.3,150.0 158.7,150.0" fill="#C8473B"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="51.3" cy="152.0" r="15.0" fill="#4B2E2E"/>
+<circle cx="82.0" cy="152.0" r="15.0" fill="#4B2E2E"/>
+<circle cx="112.7" cy="152.0" r="15.0" fill="#4B2E2E"/>
+<circle cx="143.3" cy="152.0" r="15.0" fill="#4B2E2E"/>
+<circle cx="174.0" cy="152.0" r="15.0" fill="#4B2E2E"/>
+<circle cx="204.7" cy="152.0" r="15.0" fill="#4B2E2E"/>
+</g>
+<circle cx="51.3" cy="152.0" r="15.0" fill="#C8473B"/>
+<circle cx="82.0" cy="152.0" r="15.0" fill="#FFF3E0"/>
+<circle cx="112.7" cy="152.0" r="15.0" fill="#C8473B"/>
+<circle cx="143.3" cy="152.0" r="15.0" fill="#FFF3E0"/>
+<circle cx="174.0" cy="152.0" r="15.0" fill="#C8473B"/>
+<circle cx="204.7" cy="152.0" r="15.0" fill="#FFF3E0"/>
+</svg>

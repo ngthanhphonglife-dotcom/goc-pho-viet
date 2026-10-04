@@ -107,6 +107,14 @@ test("Phase 0: Master UI sắc nét, không đè, bấm được, không lỗi",
       await expect(panel).toBeHidden();
       continue;
     }
+    if (id === "upgrade") {
+      // từ Phase 12 nút Nâng cấp mở bảng Nâng cấp quầy
+      const panel = page.locator('[data-name="Upgrade"]');
+      await expect(panel).toBeVisible();
+      await panel.locator(".x").tap();
+      await expect(panel).toBeHidden();
+      continue;
+    }
     if (id === "quests") {
       // từ Phase 6 nút Nhiệm vụ mở Sổ nhiệm vụ
       const panel = page.locator('[data-name="QuestLog"]');

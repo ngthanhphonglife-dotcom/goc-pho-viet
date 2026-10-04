@@ -85,6 +85,9 @@ export class BrewPanel extends Modal {
   /** Vị trí kim 0–1. Đặt debugPos để cố định kim (test). */
   pos = 0;
   debugPos: number | null = null;
+  /** Hệ số nới rộng vùng pha ngon (máy pha — Phase 12). */
+  ease: () => number = () => 1;
+  private get zones() { const e = this.ease(); return { perfect: Math.min(0.2, 0.09 * e), good: Math.min(0.4, 0.24 * e) }; }
 
   constructor(host: HTMLElement) { super(host, "Pha chế", "Brew"); }
 
@@ -105,8 +108,11 @@ export class BrewPanel extends Modal {
     this.stepsEl = el("ol", "brew-steps", top);
     r.steps.forEach((s) => el("li", "", this.stepsEl, s.label));
     const bar = el("div", "brew-bar", this.body);
-    el("i", "zone good", bar);
-    el("i", "zone perfect", bar);
+    const z = this.zones;
+    for (const [cls, half] of [["good", z.good], ["perfect", z.perfect]] as const) {
+      const i = el("i", "zone " + cls, bar);
+      i.style.left = i.style.right = (50 - half * 100) + "%";
+    }
     this.marker = el("i", "brew-marker", bar);
     this.verdict = el("p", "brew-verdict", this.body, "Bấm khi kim ở vùng xanh!");
     const row = el("div", "modal-actions", this.body);
@@ -141,7 +147,8 @@ export class BrewPanel extends Modal {
     if (!this.resolve || this.step >= this.recipe.steps.length) return;
     if (this.debugPos !== null) this.pos = this.debugPos;
     const d = Math.abs(this.pos - 0.5);
-    const pts = d <= 0.09 ? 2 : d <= 0.24 ? 1 : 0;
+    const z = this.zones;
+    const pts = d <= z.perfect ? 2 : d <= z.good ? 1 : 0;
     this.score += pts;
     sfx.play(pts === 2 ? "perfect" : pts === 1 ? "good" : "miss");
     this.verdict.textContent = pts === 2 ? "Chuẩn luôn!" : pts === 1 ? "Được đó." : "Hơi lệch tay…";
