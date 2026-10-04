@@ -1,0 +1,79 @@
+import type { Anim } from "../world/Character";
+
+/** Lịch sinh hoạt hằng ngày của hàng xóm (Phase 14). Phút tính từ 00:00. */
+const CX = 1080;
+type Script = [Anim, number][];
+export interface Slot {
+  from: number; to: number;
+  /** Nhãn việc đang làm (hiện khi chạm / cho test). */
+  what: string;
+  x: number; y: number; dir: 1 | -1; script: Script;
+  /** true = không có mặt trên phố (ở nhà / đi vắng). */
+  away?: boolean;
+  /** Trời mưa thì vào chỗ này trú (không ghi = vẫn ở chỗ cũ vì đã có mái). */
+  shelter?: { x: number; y: number; dir: 1 | -1 };
+}
+export interface Routine {
+  /** Cửa nhà / lối rời phố: đi tới đây rồi mới khuất. */
+  door: { x: number; y: number };
+  slots: Slot[];
+}
+const H = (h: number, m = 0) => h * 60 + m;
+
+const TU = { x: CX + 185, y: 1432, dir: 1 as const };
+const BA = { x: CX + 960, y: 1325, dir: -1 as const };
+const MAI = { x: CX + 470, y: 1641, dir: 1 as const };
+const SHELTER_SCRIPT: Script = [["idle", 5], ["talk", 2]];
+
+export const ROUTINES: Record<string, Routine> = {
+  chutu: {
+    door: { x: CX + 300, y: 1322 },
+    slots: [
+      { from: H(6), to: H(11, 30), what: "Sửa xe", ...TU, script: [["fix", 6], ["sit", 2.2]], shelter: { x: CX + 300, y: 1326, dir: 1 } },
+      { from: H(11, 30), to: H(12, 30), what: "Nghỉ trưa", ...TU, script: [["sit", 5], ["talk", 2]], shelter: { x: CX + 300, y: 1326, dir: 1 } },
+      { from: H(12, 30), to: H(18, 30), what: "Sửa xe", ...TU, script: [["fix", 6], ["sit", 2.2]], shelter: { x: CX + 300, y: 1326, dir: 1 } },
+      { from: H(18, 30), to: H(22), what: "Ngồi hóng mát", ...TU, script: [["sit", 6], ["wave", 1.6]], shelter: { x: CX + 300, y: 1326, dir: 1 } },
+      { from: H(22), to: H(30), what: "Về nhà ngủ", ...TU, script: [["idle", 5]], away: true },
+    ],
+  },
+  coba: {
+    door: { x: CX + 960, y: 1318 },
+    slots: [
+      { from: H(6), to: H(21), what: "Bán tạp hoá", ...BA, script: [["idle", 5], ["wave", 1.6], ["idle", 4], ["talk", 2.2]] },
+      { from: H(21), to: H(22), what: "Dọn hàng", ...BA, script: [["idle", 4], ["wave", 1.6]] },
+      { from: H(22), to: H(30), what: "Về nhà ngủ", ...BA, script: [["idle", 5]], away: true },
+    ],
+  },
+  mai: {
+    door: { x: -180, y: 1750 },
+    slots: [
+      { from: H(6), to: H(11), what: "Ngồi cà phê", ...MAI, script: [["sit", 6], ["talk", 2]], shelter: { x: CX + 860, y: 1342, dir: -1 } },
+      { from: H(11), to: H(15), what: "Đi làm", ...MAI, script: [["idle", 5]], away: true },
+      { from: H(15), to: H(20), what: "Ngồi cà phê", ...MAI, script: [["sit", 6], ["talk", 2]], shelter: { x: CX + 860, y: 1342, dir: -1 } },
+      { from: H(20), to: H(30), what: "Về nhà", ...MAI, script: [["idle", 5]], away: true },
+    ],
+  },
+};
+export const SHELTER: Script = SHELTER_SCRIPT;
+
+/** Ô lịch đang áp dụng lúc `minute` (trước 06:00 tính là phần cuối của ngày hôm trước). */
+export function slotAt(id: string, minute: number): Slot | null {
+  const r = ROUTINES[id];
+  if (!r) return null;
+  const m = minute < H(6) ? minute + H(24) : minute;
+  return r.slots.find((s) => m >= s.from && m < s.to) ?? r.slots[r.slots.length - 1];
+}
+
+/** Người qua đường có tên: ban ngày đi lại, 22:00–05:45 ở nhà. */
+export const isNightForWalkers = (minute: number) => minute >= H(22) || minute < H(5, 45);
+
+export type Wx = "sunny" | "cloudy" | "lightRain" | "heavyRain";
+export const isRain = (k: Wx) => k === "lightRain" || k === "heavyRain";
+export const CROWD_MAX = 6;
+/** Số người qua đường (không tên) nên có trên phố: cao điểm sáng / trưa / chiều, mưa thì vắng. */
+export function crowdTarget(minute: number, kind: Wx): number {
+  const h = minute / 60;
+  const base = h < 6 ? 0 : h < 7 ? 0.5 : h < 9 ? 1 : h < 11 ? 0.5 : h < 13 ? 0.9 : h < 16 ? 0.4 : h < 19 ? 1 : h < 21 ? 0.6 : h < 22 ? 0.25 : 0;
+  const w = { sunny: 1, cloudy: 0.9, lightRain: 0.5, heavyRain: 0.15 }[kind];
+  return Math.round(base * w * CROWD_MAX);
+}

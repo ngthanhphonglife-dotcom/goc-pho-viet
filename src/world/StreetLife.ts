@@ -1,9 +1,13 @@
 import type { Container } from "pixi.js";
 import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
+import type { NavGrid, Pt } from "./Nav";
+import { CROWD_MAX, ROUTINES, SHELTER, crowdTarget, isNightForWalkers, isRain, slotAt, type Slot, type Wx } from "../data/schedules";
 
 /**
- * Đời sống trên phố (Phase 3): người đứng tại chỗ theo kịch bản lặp, người đi bộ qua lại trên vỉa hè.
- * Lịch trình thật và tìm đường sẽ có ở Phase 14.
+ * Đời sống trên phố.
+ * Phase 3: người đứng tại chỗ theo kịch bản lặp, người đi bộ qua lại trên vỉa hè.
+ * Phase 14: lịch sinh hoạt theo giờ (đi làm, nghỉ trưa, về nhà), tìm đường khi đổi chỗ, người qua đường tránh vật cản,
+ * đám đông theo giờ cao điểm, trời mưa thì che ô / vào mái hiên trú.
  */
 
 const CX = 1080; // phần giữa phố bắt đầu từ đây (xem tools/art/world.py)
@@ -25,6 +29,10 @@ const WALKERS: Walker[] = [
   { id: "nam", x: 2150, y: 1754, dir: -1, speed: 96 },
   { id: "minh", x: 320, y: 1772, dir: 1, speed: 150 },
 ];
+/** Hình dùng cho người qua đường không tên. */
+const CROWD_LOOKS = ["kh_vp1", "kh_vp2", "kh_hs1", "kh_hs2", "kh_ship1", "kh_ship2", "kh_dl1", "kh_dl2", "kh_dl3"];
+const MARGIN = 220;
+const MOVE_SPEED = 108;
 
 export interface Agent {
   c: Character;
@@ -36,13 +44,33 @@ export interface Agent {
   rest: number;
   /** true = tạm ngưng kịch bản (người chơi đang điều khiển) */
   hold?: () => boolean;
+  /** làn đi của người qua đường (y gốc) */
+  lane?: number;
+  /** Phase 14 — lịch sinh hoạt: khoá ô lịch đang theo, đường đang đi, đích tới, có mặt hay không */
+  key?: string;
+  path?: Pt[];
+  goal?: { x: number; y: number; dir: 1 | -1; script: [Anim, number][]; away: boolean };
+  away?: boolean;
+  what?: string;
 }
+interface Passer { c: Character; lane: number; speed: number }
 
 export class StreetLife {
   readonly agents: Agent[] = [];
+  /** Người qua đường không tên (đám đông theo giờ). */
+  readonly crowd: Passer[] = [];
+  /** Bật / tắt đám đông (test các phase cũ tắt để kết quả ổn định). */
+  crowdEnabled = true;
+  nav: NavGrid | null = null;
+  private minute = 9 * 60;
+  private kind: Wx = "sunny";
+  private synced = false;
+  private crowdTimer = 2;
+  private tex: Map<string, CharTextures> | null = null;
+  private byId: Map<string, CharInfo>;
 
-  constructor(chars: CharInfo[], rig: Rig, private layer: Container, private worldWidth: number) {
-    const byId = new Map(chars.map((c) => [c.id, c]));
+  constructor(chars: CharInfo[], private rig: Rig, private layer: Container, private worldWidth: number) {
+    const byId = (this.byId = new Map(chars.map((c) => [c.id, c])));
     for (const s of STATIONED) {
       const c = new Character(byId.get(s.id)!, rig);
       c.wx = s.x; c.wy = s.y; c.dir = s.dir;
@@ -55,23 +83,182 @@ export class StreetLife {
       const c = new Character(byId.get(w.id)!, rig);
       c.wx = w.x; c.wy = w.y; c.dir = w.dir;
       c.play("walk");
-      this.agents.push({ c, step: 0, left: 0, speed: w.speed, rest: 0 });
+      this.agents.push({ c, step: 0, left: 0, speed: w.speed, rest: 0, lane: w.y });
       layer.addChild(c);
     }
   }
 
   setTextures(tex: Map<string, CharTextures>): void {
+    this.tex = tex;
     for (const a of this.agents) a.c.setTextures(tex.get(a.c.info.id)!);
+    for (const p of this.crowd) p.c.setTextures(tex.get(p.c.info.id)!);
   }
 
+  get raining(): boolean { return isRain(this.kind); }
+
+  // ------------------------------------------------------------------ lịch sinh hoạt (Phase 14)
+
+  /**
+   * Báo giờ + thời tiết hiện tại. Đổi ô lịch → nhân vật tự đi tới chỗ mới.
+   * Giờ nhảy cóc (vào game, sang ngày, test) hoặc snap = true → đặt thẳng vào chỗ, không đi bộ.
+   */
+  setClock(minute: number, kind: Wx, snap = false): void {
+    const jump = !this.synced || Math.abs(minute - this.minute) > 3;
+    this.minute = minute;
+    this.kind = kind;
+    this.synced = true;
+    const rain = isRain(kind), night = isNightForWalkers(minute);
+    for (const a of this.agents) {
+      const id = a.c.info.id;
+      const slot = slotAt(id, minute);
+      if (slot) {
+        const sheltering = rain && !!slot.shelter && !slot.away;
+        const key = slot.from + (sheltering ? ":s" : "") + (slot.away ? ":a" : "");
+        if (key !== a.key) { a.key = key; this.assign(a, slot, sheltering, snap || jump); }
+      } else if (!a.script) {
+        // người qua đường có tên: che ô khi mưa; đêm thì về nhà (đi hết phố rồi ở lại ngoài khung)
+        a.c.umbrella = rain;
+        if ((snap || jump) && night) { a.c.wx = a.c.dir === 1 ? this.worldWidth + MARGIN + 40 : -MARGIN - 40; a.rest = 3; }
+      }
+    }
+    if ((snap || jump) && !this.crowdEnabled) this.clearCrowd();
+  }
+
+  private assign(a: Agent, slot: Slot, sheltering: boolean, snap: boolean): void {
+    const id = a.c.info.id, door = ROUTINES[id].door;
+    const spot = sheltering ? slot.shelter! : slot;
+    const goal = { x: spot.x, y: spot.y, dir: spot.dir, script: sheltering ? SHELTER : slot.script, away: !!slot.away };
+    a.what = slot.away ? slot.what : sheltering ? "Trú mưa" : slot.what;
+    if (snap || !this.nav) { a.path = undefined; a.goal = undefined; this.arrive(a, goal); return; }
+    const c = a.c;
+    if (a.away) { c.wx = door.x; c.wy = door.y; this.show(a, true); } // từ nhà bước ra
+    const to = goal.away ? door : goal;
+    const from = this.nav.free({ x: c.wx, y: c.wy });
+    const path = this.nav.findPath(from, this.nav.free(to));
+    a.path = [from, ...path, { x: to.x, y: to.y }]; // bước ra chỗ trống trước, rồi mới theo đường đã tìm
+    a.goal = goal;
+    c.umbrella = this.raining;
+  }
+
+  private show(a: Agent, on: boolean): void {
+    a.away = !on;
+    a.c.visible = on;
+    a.c.tappable = on;
+  }
+
+  private arrive(a: Agent, g: NonNullable<Agent["goal"]>): void {
+    const c = a.c;
+    a.path = undefined;
+    a.goal = undefined;
+    c.umbrella = false;
+    if (g.away) { this.show(a, false); return; }
+    this.show(a, true);
+    c.wx = g.x; c.wy = g.y; c.dir = g.dir;
+    a.script = g.script;
+    a.step = 0;
+    a.left = g.script[0][1];
+    c.play(g.script[0][0]);
+  }
+
+  /** Đi theo đường đã tìm. Trả về true khi tới nơi. */
+  private follow(a: Agent, dt: number): boolean {
+    const c = a.c, path = a.path!;
+    let move = MOVE_SPEED * c.info.scale * (this.raining ? 1.25 : 1) * dt;
+    while (path.length && move > 0) {
+      const p = path[0], d = Math.hypot(p.x - c.wx, p.y - c.wy);
+      if (d <= move) { c.wx = p.x; c.wy = p.y; move -= d; path.shift(); continue; }
+      if (Math.abs(p.x - c.wx) > 2) c.dir = p.x > c.wx ? 1 : -1;
+      c.wx += ((p.x - c.wx) / d) * move;
+      c.wy += ((p.y - c.wy) / d) * move;
+      move = 0;
+    }
+    return path.length === 0;
+  }
+
+  /** Người đi dọc phố: gặp vật cản phía trước thì lách sang làn trống gần nhất, qua rồi thì về làn cũ. */
+  private steer(c: Character, lane: number, dt: number): void {
+    const nav = this.nav;
+    if (!nav) return;
+    const ahead = c.wx + c.dir * 70;
+    const y0 = nav.area.y0, y1 = nav.area.y1;
+    const inside = (x: number) => x > nav.area.x0 && x < nav.area.x1;
+    const hit = (x: number, y: number) => inside(x) && nav.blocked(x, y);
+    let want = lane;
+    if (hit(ahead, c.wy)) {
+      want = c.wy;
+      for (let k = 1; k <= 5; k++) {
+        const up = c.wy - k * 26, down = c.wy + k * 26;
+        if (down <= y1 && !nav.blocked(ahead, down)) { want = down; break; }
+        if (up >= y0 && !nav.blocked(ahead, up)) { want = up; break; }
+      }
+    } else if (hit(ahead, lane) || hit(c.wx, lane) || hit(c.wx - c.dir * 45, lane)) want = c.wy; // còn đi ngang vật cản → giữ làn đang đi, qua hẳn mới về làn cũ
+    const dy = want - c.wy;
+    if (Math.abs(dy) > 0.5) c.wy += Math.sign(dy) * Math.min(Math.abs(dy), 90 * dt);
+  }
+
+  // ------------------------------------------------------------------ đám đông
+
+  private clearCrowd(): void {
+    for (const p of this.crowd) { this.layer.removeChild(p.c); p.c.destroy({ children: true }); }
+    this.crowd.length = 0;
+  }
+
+  /** Thêm một người qua đường ở đầu phố (test có thể gọi trực tiếp). */
+  spawnPasser(fromLeft = Math.random() < 0.5): Passer | null {
+    if (!this.tex || this.crowd.length >= CROWD_MAX) return null;
+    const look = CROWD_LOOKS[Math.floor(Math.random() * CROWD_LOOKS.length)];
+    const c = new Character(this.byId.get(look)!, this.rig);
+    c.tappable = false;
+    c.dir = fromLeft ? 1 : -1;
+    c.wx = fromLeft ? -MARGIN + 40 : this.worldWidth + MARGIN - 40;
+    const lane = 1690 + Math.floor(Math.random() * 4) * 26;
+    c.wy = lane;
+    c.setTextures(this.tex.get(look)!);
+    c.play("walk");
+    c.umbrella = this.raining;
+    this.layer.addChild(c);
+    const p = { c, lane, speed: 92 + Math.random() * 40 };
+    this.crowd.push(p);
+    return p;
+  }
+
+  private updateCrowd(dt: number): void {
+    if (!this.crowdEnabled) { if (this.crowd.length) this.clearCrowd(); return; }
+    this.crowdTimer -= dt;
+    if (this.crowdTimer <= 0) {
+      this.crowdTimer = 1.5 + Math.random() * 2.5;
+      if (this.crowd.length < crowdTarget(this.minute, this.kind)) this.spawnPasser();
+    }
+    const rain = this.raining;
+    for (let i = this.crowd.length - 1; i >= 0; i--) {
+      const p = this.crowd[i], c = p.c;
+      c.umbrella = rain;
+      c.wx += c.dir * p.speed * c.info.scale * (rain ? 1.25 : 1) * dt;
+      this.steer(c, p.lane, dt);
+      c.update(dt);
+      if ((c.dir === 1 && c.wx > this.worldWidth + MARGIN) || (c.dir === -1 && c.wx < -MARGIN)) {
+        this.layer.removeChild(c);
+        c.destroy({ children: true });
+        this.crowd.splice(i, 1);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------ mỗi khung hình
+
   update(dt: number): void {
-    const margin = 220;
+    const night = isNightForWalkers(this.minute), rain = this.raining;
     for (const a of this.agents) {
       const c = a.c;
+      if (a.away) continue;
       if (c.talkMode) {
         // đang trò chuyện với người chơi: đứng lại, ngưng kịch bản
-        if (!a.script) c.play("idle");
+        if (!a.script || a.path) c.play("idle");
         else if (c.anim === "wave" || c.anim === "talk" || c.anim === "serve" || c.anim === "brew") c.play("idle");
+      } else if (a.path && a.goal) {
+        // đang đổi chỗ theo lịch
+        if (c.reacting > 0) c.play("idle");
+        else { c.play("walk"); if (this.follow(a, dt)) this.arrive(a, a.goal); }
       } else if (a.script && a.hold?.()) {
         // người chơi đang điều khiển nhân vật này
       } else if (a.script) {
@@ -84,15 +271,16 @@ export class StreetLife {
       } else if (c.reacting > 0) {
         c.play("idle");                       // dừng lại chào khi được chạm
       } else if (a.rest > 0) {
-        a.rest -= dt;
-        if (a.rest <= 0) c.dir = c.dir === 1 ? -1 : 1;
+        if (!night) { a.rest -= dt; if (a.rest <= 0) c.dir = c.dir === 1 ? -1 : 1; } // đêm: ở nhà, sáng mới ra
       } else {
         c.play("walk");
-        c.wx += c.dir * a.speed * c.info.scale * dt;
-        if ((c.dir === 1 && c.wx > this.worldWidth + margin) || (c.dir === -1 && c.wx < -margin)) a.rest = 2 + Math.random() * 4;
+        c.wx += c.dir * a.speed * c.info.scale * (rain ? 1.25 : 1) * dt;
+        if (a.lane !== undefined) this.steer(c, a.lane, dt);
+        if ((c.dir === 1 && c.wx > this.worldWidth + MARGIN) || (c.dir === -1 && c.wx < -MARGIN)) a.rest = 2 + Math.random() * 4;
       }
       c.update(dt);
     }
+    this.updateCrowd(dt);
   }
 
   /** Nhân vật tại toạ độ phố (ưu tiên người đứng gần camera hơn). */
@@ -122,9 +310,14 @@ export class StreetLife {
 
   /** Ảnh chụp trạng thái — cho test. */
   snapshot() {
-    return this.agents.map(({ c, script }) => ({
+    return this.agents.map(({ c, script, away, what, path }) => ({
       id: c.info.id, name: c.info.name, x: c.wx, y: c.wy, dir: c.dir, anim: c.anim, face: c.faceShown, z: c.zIndex,
       stationed: !!script, reacting: c.reacting > 0, pose: { ...c.pose }, parts: Object.keys(c.info.parts).length, inLayer: c.parent === this.layer,
+      away: !!away, what: what ?? "", moving: !!path, umbrella: c.umbrellaShown,
     }));
+  }
+
+  crowdSnapshot() {
+    return this.crowd.map(({ c, lane }) => ({ id: c.info.id, x: c.wx, y: c.wy, lane, dir: c.dir, umbrella: c.umbrellaShown }));
   }
 }

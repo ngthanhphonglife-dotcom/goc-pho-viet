@@ -50,6 +50,9 @@ export class Character extends Container {
   private headC = new Container();
   private face = new Sprite();
   private shadow = new Graphics();
+  private brolly = new Graphics();
+  /** Đang che ô (trời mưa — Phase 14). */
+  umbrella = false;
   private sprites: { s: Sprite; part: string }[] = [];
   private tex: CharTextures | null = null;
 
@@ -91,8 +94,22 @@ export class Character extends Container {
     this.armB.position.set(-r.shoulderX, r.shoulderY);
     this.armF.position.set(r.shoulderX, r.shoulderY);
     this.headC.position.set(0, r.headY);
+    // ô che mưa: vẽ sẵn, chỉ hiện khi umbrella = true
+    const cols = [0xd9463b, 0x3f7db5, 0xf2c14e, 0x3f8f6b, 0x8e5bb5, 0xe8756a];
+    let hsh = 0;
+    for (const ch of info.id) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
+    const top = -r.height - 70, cx = 14;
+    this.brolly.moveTo(cx, r.shoulderY + 40).lineTo(cx, top - 40).stroke({ width: 7, color: 0x4b2e2e });
+    this.brolly.moveTo(cx - 118, top + 26).quadraticCurveTo(cx - 100, top - 60, cx, top - 66).quadraticCurveTo(cx + 100, top - 60, cx + 118, top + 26)
+      .quadraticCurveTo(cx + 60, top + 2, cx, top + 26).quadraticCurveTo(cx - 60, top + 2, cx - 118, top + 26)
+      .fill({ color: cols[hsh % cols.length] }).stroke({ width: 6, color: 0x4b2e2e, join: "round" });
+    this.brolly.visible = false;
+    this.body.addChild(this.brolly);
     this.applyPose(0);
   }
+
+  /** Ô có đang hiện không (cho test). */
+  get umbrellaShown(): boolean { return this.brolly.visible; }
 
   /** Gắn texture (gọi lại mỗi lần raster theo độ phân giải mới). */
   setTextures(tex: CharTextures): void {
@@ -146,6 +163,7 @@ export class Character extends Container {
     this.blinkIn -= dt;
     if (this.blinkIn <= 0) { this.blink = 0.12; this.blinkIn = 2.2 + Math.random() * 3; }
     if (this.blink > 0) this.blink -= dt;
+    this.brolly.visible = this.umbrella && this.anim !== "sit" && this.anim !== "fix";
     this.applyPose(this.t);
     this.place();
   }
@@ -193,7 +211,8 @@ export class Character extends Container {
     }
     const speaking = this.talkMode === "speak";
     if (speaking && anim !== "fix") armF = (seated ? -0.9 : -0.55) + 0.25 * Math.sin(t * 4.2);
-    if (anim === "wave" || reacting) {
+    if (this.brolly.visible) armF = -1.35; // tay trước giơ cầm ô
+    if ((anim === "wave" || reacting) && !this.brolly.visible) {
       armF = -2.65 + 0.35 * Math.sin(t * 11);
       if (!seated && anim !== "walk") lean = -0.03;
     }

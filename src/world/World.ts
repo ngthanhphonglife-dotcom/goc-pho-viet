@@ -263,6 +263,7 @@ export class World {
     for (const s of this.life.stationedSpots()) boxes.push({ x0: s.x - 40, y0: s.y - 22, x1: s.x + 40, y1: s.y + 8 });
     const [wx0, wy0, wx1, wy1] = this.meta.walk;
     this.nav = new NavGrid({ x0: wx0, y0: wy0, x1: wx1, y1: wy1 }, boxes);
+    this.life.nav = this.nav;
     const me = this.life.agent("player")!;
     this.player = new PlayerController(me.c, this.nav, { x: me.c.wx, y: me.c.wy });
     me.hold = () => !this.player.idleAtHome;
