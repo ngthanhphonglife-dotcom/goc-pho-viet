@@ -1,3 +1,4 @@
+import { forecast } from "./core/weather";
 import "./ui/style.css";
 import "./screens/screens.css";
 import { Boot } from "./app/Boot";
@@ -30,6 +31,8 @@ const hook = {
   get inspections() { return boot.inspections; },
   get papers() { return boot.papers; },
   get areas() { return boot.areas; },
+  get seasons() { return boot.seasons; },
+  forecast,
   get achievements() { return boot.achievements; },
   get relations() { return boot.relations; },
   schedules,

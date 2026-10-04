@@ -14,7 +14,7 @@ function rng(seed: number): () => number {
 /** Bộ 3 nhiệm vụ của một ngày. */
 export function makeDaily(day: number, level: number): DailyQuest[] {
   const r = rng(day * 7919 + 13);
-  const open = RECIPES.filter((x) => (x.level ?? 1) <= level);
+  const open = RECIPES.filter((x) => (x.level ?? 1) <= level && !x.season);   // việc hằng ngày chỉ tính món thường
   const rec = open[Math.floor(r() * open.length)];
   const pool: DailyQuest[] = [
     { id: "d-cups", title: `Bán ${6 + level * 2} ly nước`, key: "sell-any", target: 6 + level * 2, current: 0, money: 20_000, reputation: 1, claimed: false },

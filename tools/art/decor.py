@@ -96,6 +96,65 @@ ITEMS = {"pot_small": d_pot_small, "pot_flower": d_pot_flower, "tree_pot": d_tre
          "sign_open": d_sign_open, "sign_welcome": d_sign_welcome, "bench_wood": d_bench_wood, "bike_flower": d_bike_flower}
 
 
+# ----- đồ giới hạn theo sự kiện (Phase 20) -----
+
+def d_fest_flag():
+    b = [ellipse(FX, FY, 40, 8, "#000000", 'opacity="0.15"'),
+         outlined([rect(FX - 22, FY - 12, 44, 12, WOOD_D, 5), rect(FX - 6, FY - 330, 12, 322, WOOD)], 3)]
+    for k, c in enumerate(["#D7342B", "#F2C14E", "#3F8F6B", "#2F65A7"]):
+        y = FY - 322 + k * 58
+        b.append(outlined([poly([(FX + 6, y), (FX + 110, y + 8), (FX + 6, y + 50)], c)], 3))
+    b.append(outlined([circle(FX, FY - 338, 12, "#F2C14E")], 3))
+    return b
+
+
+def d_star_lantern():
+    import math
+    b = [ellipse(FX, FY, 40, 8, "#000000", 'opacity="0.15"'),
+         outlined([rect(FX - 22, FY - 12, 44, 12, WOOD_D, 5), rect(FX - 6, FY - 300, 12, 292, WOOD), rect(FX - 6, FY - 300, 96, 12, WOOD, 5)], 3),
+         line(FX + 76, FY - 290, FX + 76, FY - 262, O, 3)]
+    cx, cy, r = FX + 76, FY - 204, 60
+    b.append(circle(cx, cy, 74, "#FFE08A", 'opacity="0.3"'))
+    pts = []
+    for i in range(10):
+        rr = r if i % 2 == 0 else r * 0.42
+        a = math.radians(-90 + i * 36)
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    b.append(outlined([poly(pts, "#E8473B")], 4))
+    b.append(outlined([circle(cx, cy, 16, "#F2C14E")], 3))
+    for i in range(5):
+        a = math.radians(-90 + i * 72)
+        b.append(line(cx, cy, cx + r * math.cos(a), cy + r * math.sin(a), "#F2C14E", 3))
+    for dx in (-10, 0, 10):
+        b.append(line(cx + dx, cy + r * 0.9, cx + dx * 1.6, cy + r * 0.9 + 40, "#F2C14E", 4))
+    return b
+
+
+def d_peach_branch():
+    r2 = random.Random(77)
+    b = [ellipse(FX, FY, 60, 11, "#000000", 'opacity="0.15"'),
+         outlined([path("M%d,%d L%d,%d Q%d,%d %d,%d L%d,%d Z" % (FX - 50, FY - 96, FX + 50, FY - 96, FX + 64, FY - 40, FX + 36, FY, FX - 36, FY), "#5E7FA8"),
+                   rect(FX - 56, FY - 108, 112, 16, "#4A6A92", 6)], 4),
+         stroke("M%d,%d C%d,%d %d,%d %d,%d" % (FX, FY - 100, FX - 20, FY - 200, FX + 30, FY - 260, FX - 10, FY - 400), "#6A4428", 12),
+         stroke("M%d,%d C%d,%d %d,%d %d,%d" % (FX - 4, FY - 220, FX - 60, FY - 260, FX - 90, FY - 300, FX - 110, FY - 360), "#6A4428", 8),
+         stroke("M%d,%d C%d,%d %d,%d %d,%d" % (FX + 12, FY - 250, FX + 60, FY - 290, FX + 90, FY - 320, FX + 120, FY - 390), "#6A4428", 8),
+         stroke("M%d,%d C%d,%d %d,%d %d,%d" % (FX + 4, FY - 160, FX + 50, FY - 180, FX + 80, FY - 200, FX + 110, FY - 230), "#6A4428", 6)]
+    spots = [(-10, -400), (-110, -360), (120, -390), (110, -230), (-60, -280), (60, -300), (0, -320), (-30, -230), (40, -210), (-86, -320), (90, -340), (10, -260), (-20, -360), (70, -250)]
+    for (dx, dy) in spots:
+        x, y = FX + dx + r2.uniform(-8, 8), FY + dy + r2.uniform(-8, 8)
+        for i in range(5):
+            import math
+            a = math.radians(i * 72 + r2.uniform(0, 30))
+            b.append(circle(x + 11 * math.cos(a), y + 11 * math.sin(a), 9, "#F7A8BD", 'stroke="#D9728F" stroke-width="2"'))
+        b.append(circle(x, y, 5, "#F2C14E"))
+    b.append(outlined([rect(FX + 20, FY - 150, 26, 40, "#D7342B", 4)], 2))          # bao lì xì treo cành
+    b.append(line(FX + 33, FY - 172, FX + 33, FY - 150, "#F2C14E", 3))
+    return b
+
+
+ITEMS.update({"fest_flag": d_fest_flag, "star_lantern": d_star_lantern, "peach_branch": d_peach_branch})
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     meta = {}

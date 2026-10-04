@@ -53,6 +53,9 @@ import { Papers } from "../core/Papers";
 import { OfficesPanel, QuizPanel } from "../screens/OfficePanels";
 import { QUIZ_PASS, paper, type PaperId } from "../data/papers";
 import { Areas } from "../core/Areas";
+import { Seasons } from "../core/Seasons";
+import { seasonsOn } from "../data/seasons";
+import { SeasonPanel } from "../screens/SeasonPanel";
 import { MapPanel } from "../screens/MapPanel";
 import { MOVE_MINUTES, SUNSET_REP, zone, zoneAt, type ZoneId } from "../data/zones";
 import { Inspections, OFFICER, type InspectKind, type Outcome } from "../core/Inspections";
@@ -90,6 +93,8 @@ export class Boot {
   readonly papers = new Papers(this.state);
   readonly inspections = new Inspections(this.state, this.papers);
   readonly areas = new Areas(this.state);
+  readonly seasons = new Seasons(this.state);
+  seasonPanel!: SeasonPanel;
   mapPanel!: MapPanel;
   /** Test các phase cũ giữ phố ở bề rộng ban đầu (qua sessionStorage). */
   private streetOnly = (() => { try { return sessionStorage.getItem("gpv.test.street") === "1"; } catch { return false; } })();
@@ -278,7 +283,7 @@ export class Boot {
       dismiss: (uid) => { if (cs.dismiss(uid)) this.ui.toast("Đã báo khách hết món."); this.ordersPanel.render(); },
     });
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul * this.decor.rateMul * this.papers.trustMul * this.areas.rateMul() * this.areas.stallRate();
+    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul * this.decor.rateMul * this.papers.trustMul * this.areas.rateMul() * this.areas.stallRate() * this.seasons.rateMul();
     cs.patienceMul = () => this.upgrades.patienceMul;
     cs.pick = (type) => this.pickRecipe(type);
     cs.types = () => customerTypes(this.biz.level);
@@ -372,6 +377,13 @@ export class Boot {
     // Phase 11: cấp uy tín — chạm ô ngôi sao trên HUD để xem
     this.reputationPanel = new ReputationPanel(this.hosts.app);
     this.levelUpPanel = new LevelUpPanel(this.hosts.app);
+    // Phase 20: mùa & sự kiện — chạm tờ lịch trên HUD để xem Lịch mùa
+    this.decor.eventActive = (id) => this.seasons.eventActive(id);
+    this.seasonPanel = new SeasonPanel(this.hosts.app, this.seasons, () => this.claimEventGift());
+    const cal = this.hosts.ui.querySelector<HTMLElement>('[data-name="CalendarPanel"]')!;
+    cal.style.cursor = "pointer";
+    cal.style.pointerEvents = "auto";
+    cal.addEventListener("click", () => { if (this.screen === "game") { sfx.play("tap"); this.seasonPanel.show(); } });
     const repPill = this.hosts.ui.querySelector<HTMLElement>('[data-name="ReputationPanel"]')!;
     repPill.style.cursor = "pointer";
     repPill.style.pointerEvents = "auto"; // các ô HUD mặc định không nhận chạm
@@ -401,7 +413,8 @@ export class Boot {
     });
     this.state.subscribe((s) => { if (this.screen === "game") this.world.atmo.set(s.minuteOfDay, this.time.kind); });
     this.time.onNewDay((day) => {
-      this.paperNotes = this.papers.onNewDay(day);
+      this.paperNotes = [...this.papers.onNewDay(day), ...this.seasons.notes(day)];
+      this.applySeason();
       sfx.play("newday");
       this.world.placePlayer();
       this.saveNow();
@@ -446,6 +459,7 @@ export class Boot {
     this.hosts.controls.classList.add("hidden");
     this.controls.reset();
     this.world.atmo.set(9 * 60, "sunny", true); // menu luôn là buổi sáng đẹp trời
+    this.world.setSeason({ tint: 0xffffff, alpha: 0, petals: null, deco: null });
     this.world.placePlayer();
   }
 
@@ -461,6 +475,7 @@ export class Boot {
       this.biz.ensure();
       this.areas.ensure();
       this.applyZones();
+      this.applySeason();
       // save cũ chưa có cấp uy tín → lấy theo điểm hiện có, không hiện bảng lên cấp dồn
       if (this.state.value.repLevel === undefined) this.state.patchQuiet({ repLevel: levelOf(this.state.value.reputation) });
       this.quests.setCount("rep", this.state.value.reputation);
@@ -541,7 +556,8 @@ export class Boot {
     const hot = kind === "sunny" && this.state.value.weather.temperatureC >= 31;
     const rain = kind === "lightRain" || kind === "heavyRain";
     const open = this.biz.openRecipes;
-    const w = open.map((r) => (TYPES[type].likes[r.id] ?? 1) * (rain && r.id !== "tratac" ? 1.5 : 1) * (hot && r.id === "tratac" ? 1.6 : 1));
+    // món của mùa (Phase 20) được chuộng hơn hẳn
+    const w = open.map((r) => (TYPES[type].likes[r.id] ?? 1) * (r.season ? 2.5 : 1) * (rain && r.id !== "tratac" ? 1.5 : 1) * (hot && r.id === "tratac" ? 1.6 : 1));
     let x = Math.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < open.length; i++) { x -= w[i]; if (x <= 0) return open[i].id; }
     return open[0].id;
@@ -737,6 +753,25 @@ export class Boot {
   goOffices(): void {
     if (this.screen !== "game") return;
     this.world.walkToHotspot("ubnd", () => { if (this.screen === "game") this.officesPanel.show(); });
+  }
+
+  // ---------------------------------------------------------------- mùa & sự kiện (Phase 20)
+
+  /** Đổi vẻ ngoài của phố theo mùa và sự kiện hôm nay. */
+  applySeason(): void {
+    const s = this.seasons.season, e = this.seasons.event;
+    this.world.setSeason({ tint: s.tint[0], alpha: s.tint[1], petals: seasonsOn() ? s.petals : null, deco: e?.deco ?? null });
+  }
+
+  /** Nhận quà của sự kiện đang diễn ra (mỗi năm một lần). */
+  claimEventGift(): void {
+    const e = this.seasons.claimGift((id) => this.decor.grant(id));
+    if (!e) return;
+    sfx.play("quest");
+    this.ui.toast(`${e.name}: nhận ${e.gift.text}!` + (e.gift.decor ? " Vào Trang trí để đặt ra phố." : ""), 3000);
+    this.saveNow();
+    this.seasonPanel.render();
+    void this.progress();
   }
 
   // ---------------------------------------------------------------- bản đồ & các khu (Phase 19)
@@ -1084,6 +1119,7 @@ export class Boot {
     this.officesPanel.close();
     this.quizPanel.close();
     this.mapPanel.close();
+    this.seasonPanel.close();
     this.endEdit();
     this.world.customers.clear();
     this.saveNow();

@@ -78,6 +78,6 @@ export class TimeSystem {
   /** Tính lại thời tiết hiển thị theo giờ hiện tại rồi báo cho UI. */
   sync(): void {
     const s = this.state.value;
-    this.state.update({ weather: weatherAt(s.minuteOfDay, this.kind) });
+    this.state.update({ weather: weatherAt(s.minuteOfDay, this.kind, s.day) });
   }
 }

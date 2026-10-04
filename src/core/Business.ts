@@ -2,6 +2,7 @@ import { INGREDIENTS, PACKS, READY_MAX, RECIPES, packPrice, type Recipe } from "
 import type { GameState } from "./GameState";
 import { ensureToday } from "./DayStats";
 import { currentLevel, levelInfo } from "./Reputation";
+import { season, seasonOf, seasonsOn } from "../data/seasons";
 
 /** Kho nguyên liệu + khay ly pha sẵn (Phase 7). */
 export class Business {
@@ -22,11 +23,15 @@ export class Business {
   /** Cấp uy tín hiện tại. */
   get level(): number { return currentLevel(this.state.value); }
   /** Món chưa mở (chưa đủ cấp uy tín). */
-  isLocked(r: Recipe): boolean { return (r.level ?? 1) > this.level; }
+  isLocked(r: Recipe): boolean { return (r.level ?? 1) > this.level || !this.inSeason(r); }
+  /** Món theo mùa (Phase 20) chỉ bán đúng mùa. */
+  inSeason(r: Recipe): boolean { return !r.season || r.season === seasonOf(this.state.value.day).id; }
   /** Dòng chữ điều kiện mở món. */
-  lockText(r: Recipe): string { return `Mở ở uy tín Lv.${r.level} — ${levelInfo(r.level ?? 1).name}`; }
+  lockText(r: Recipe): string { return !this.inSeason(r) ? `Món theo mùa — chỉ bán vào ${season(r.season!).name.toLowerCase()}` : `Mở ở uy tín Lv.${r.level} — ${levelInfo(r.level ?? 1).name}`; }
+  /** Thực đơn: món thường + món theo mùa (tắt mùa thì chỉ còn món thường). */
+  get menu(): Recipe[] { return RECIPES.filter((r) => !r.season || seasonsOn()); }
   /** Các món đã mở. */
-  get openRecipes(): Recipe[] { return RECIPES.filter((r) => !this.isLocked(r)); }
+  get openRecipes(): Recipe[] { return this.menu.filter((r) => !this.isLocked(r)); }
 
   /** Còn pha được mấy ly món này. */
   canMake(r: Recipe): number {

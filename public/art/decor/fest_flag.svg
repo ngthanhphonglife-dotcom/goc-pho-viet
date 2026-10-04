@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="161" height="369" viewBox="156 123 161 369">
+<title>fest_flag — Góc Phố Việt (original vector art)</title>
+<ellipse cx="200.0" cy="480.0" rx="40.0" ry="8.0" fill="#000000" opacity="0.15"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="178.0" y="468.0" width="44.0" height="12.0" rx="5.0" fill="#4B2E2E"/>
+<rect x="194.0" y="150.0" width="12.0" height="322.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<rect x="178.0" y="468.0" width="44.0" height="12.0" rx="5.0" fill="#9A6234"/>
+<rect x="194.0" y="150.0" width="12.0" height="322.0" rx="0.0" fill="#C98E55"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="206.0,158.0 310.0,166.0 206.0,208.0" fill="#4B2E2E"/>
+</g>
+<polygon points="206.0,158.0 310.0,166.0 206.0,208.0" fill="#D7342B"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="206.0,216.0 310.0,224.0 206.0,266.0" fill="#4B2E2E"/>
+</g>
+<polygon points="206.0,216.0 310.0,224.0 206.0,266.0" fill="#F2C14E"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="206.0,274.0 310.0,282.0 206.0,324.0" fill="#4B2E2E"/>
+</g>
+<polygon points="206.0,274.0 310.0,282.0 206.0,324.0" fill="#3F8F6B"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="206.0,332.0 310.0,340.0 206.0,382.0" fill="#4B2E2E"/>
+</g>
+<polygon points="206.0,332.0 310.0,340.0 206.0,382.0" fill="#2F65A7"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="200.0" cy="142.0" r="12.0" fill="#4B2E2E"/>
+</g>
+<circle cx="200.0" cy="142.0" r="12.0" fill="#F2C14E"/>
+</svg>

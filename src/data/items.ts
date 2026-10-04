@@ -1,3 +1,4 @@
+import type { SeasonId } from "./seasons";
 /** Nguyên liệu và công thức (Phase 7). Giá bán theo bảng phấn trên quầy; cân bằng lại ở Phase 22. */
 export interface Ingredient { id: string; name: string; unit: string; icon: string; start: number; low: number }
 export interface BrewStep { label: string; /** thời gian kim chạy hết một lượt (giây) */ period: number }
@@ -7,6 +8,8 @@ export interface Recipe {
   steps: BrewStep[];
   /** Cấp uy tín cần để mở món (Phase 11). Không ghi = có từ đầu. */
   level?: number;
+  /** Món theo mùa (Phase 20): chỉ bán trong mùa này. */
+  season?: SeasonId;
 }
 
 export const INGREDIENTS: Ingredient[] = [
@@ -32,6 +35,18 @@ export const RECIPES: Recipe[] = [
   { id: "tradao", name: "Trà đào", price: 25_000, icon: "drink_tradao", needs: { tea: 8, sugar: 15, ice: 5, cup: 1 }, level: 3,
     steps: [{ label: "Pha trà", period: 1.8 }, { label: "Thêm đường", period: 1.6 }, { label: "Lắc với đá", period: 1.4 }, { label: "Rót ra ly", period: 1.3 }] },
 ];
+
+/** Món theo mùa: dùng nguyên liệu sẵn có, giá cao hơn món thường. */
+RECIPES.push(
+  { id: "com", name: "Cà phê cốm", price: 32_000, icon: "drink_com", needs: { beans: 15, condensed: 20, milk: 40, ice: 4, cup: 1 }, season: "thu",
+    steps: [{ label: "Cho sữa đặc vào ly", period: 1.8 }, { label: "Pha cà phê phin", period: 1.6 }, { label: "Đánh kem sữa cốm", period: 1.4 }, { label: "Rót kem lên, thêm đá", period: 1.3 }] },
+  { id: "cacao", name: "Cacao nóng", price: 30_000, icon: "drink_cacao", needs: { milk: 120, condensed: 20, sugar: 10, cup: 1 }, season: "dong",
+    steps: [{ label: "Hâm nóng sữa", period: 1.8 }, { label: "Khuấy bột cacao", period: 1.6 }, { label: "Thêm sữa đặc", period: 1.4 }, { label: "Rót ra ly", period: 1.3 }] },
+  { id: "muttac", name: "Trà mứt tắc", price: 28_000, icon: "drink_muttac", needs: { tea: 8, kumquat: 4, sugar: 20, cup: 1 }, season: "xuan",
+    steps: [{ label: "Pha trà nóng", period: 1.8 }, { label: "Cho mứt tắc", period: 1.6 }, { label: "Thêm đường", period: 1.4 }, { label: "Khuấy đều", period: 1.3 }] },
+  { id: "trasua", name: "Trà sữa đá", price: 30_000, icon: "drink_trasua", needs: { tea: 10, milk: 80, condensed: 20, ice: 6, cup: 1 }, season: "ha",
+    steps: [{ label: "Pha trà đậm", period: 1.8 }, { label: "Rót sữa tươi", period: 1.6 }, { label: "Thêm sữa đặc", period: 1.4 }, { label: "Lắc với đá", period: 1.3 }] },
+);
 
 export const QUALITY = ["", "Tạm được", "Ngon", "Tuyệt hảo"] as const;
 export const READY_MAX = 6;

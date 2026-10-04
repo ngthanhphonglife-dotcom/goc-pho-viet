@@ -31,7 +31,7 @@ Nguyên tắc sắp xếp: dựng **thế giới → nhân vật → điều khi
 | 17 | **Giấy phép, Cơ quan & Quy định bán hàng** *(thêm theo yêu cầu 04/10/2026)*: đăng ký hộ kinh doanh, giấy phép vỉa hè, giấy khám sức khoẻ, cam kết an toàn thực phẩm, phòng cháy; khu hành chính phường (Uỷ ban, Trạm y tế, Đội thuế, Công an) có giờ làm việc; thuế hằng tuần; nội quy bán hàng | Phỏng theo đời thật, đơn giản hoá | ✅ |
 | 18 | **Tuần tra, Kiểm tra & Giao thông** *(thêm theo yêu cầu 04/10/2026)*: công an phường và trật tự đô thị đi tuần, đoàn kiểm tra an toàn thực phẩm, nhắc nhở / xử phạt khi thiếu giấy tờ; xe cộ chạy trên đường, xe buýt theo giờ, cảnh sát giao thông giờ cao điểm | Phỏng theo đời thật, đơn giản hoá | ✅ |
 | 19 | **Bản đồ & Mở rộng khu vực:** bản đồ khu phố, chỉ đường nhiệm vụ, mở Bờ sông / Chợ / Công viên theo uy tín | 3.4 §8, 3.7 §3·§7, 3.10 §7, 3.21 §8 ✅ |
-| 20 | **Mùa & Sự kiện:** 4 mùa + mùa mưa, Tết, Lễ hội Hoa Sữa, Trung Thu; món & trang trí giới hạn theo mùa | 3.12 | |
+| 20 | **Mùa & Sự kiện:** 4 mùa + mùa mưa, Tết, Lễ hội Hoa Sữa, Trung Thu; món & trang trí giới hạn theo mùa | 3.12 ✅ |
 | 21 | **Âm thanh & Không khí:** nhạc nền theo giờ, âm môi trường nhiều lớp, tiếng pha chế, xe cộ, mưa (tự tổng hợp, không dùng âm thanh có bản quyền) | 3.14 | |
 | 22 | **Lưu game nâng cao:** nhiều slot + ảnh thu nhỏ, tải game, xuất/nhập file, sao lưu, xoá dữ liệu | 3.15, 3.21 §2·§11 | |
 | 23 | **Cài đặt đầy đủ, Trợ năng, Đa ngôn ngữ:** đồ hoạ, FPS, cỡ chữ, tương phản, giảm chuyển động, hỗ trợ mù màu; Tiếng Việt / English | 3.21 §3·§12, 3.16 §9·§10·§12 | |

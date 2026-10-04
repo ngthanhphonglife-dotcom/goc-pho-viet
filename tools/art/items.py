@@ -122,6 +122,11 @@ ICONS = {
     "drink_bacxiu": lambda: glass([("#F6EAD2", 0.6), ("#B98A5E", 0.3)]),
     "drink_tratac": lambda: glass([("#E9A23B", 0.9)], slice_kumquat()),
     "drink_tradao": lambda: glass([("#F0865A", 0.9)], outlined([path("M160,74 Q184,50 204,80 Q184,104 160,74 Z", "#F7B58A")], 4)),
+    # món theo mùa (Phase 20)
+    "drink_com": lambda: glass([("#8A5632", 0.5), ("#F1DFC0", 0.15), ("#B9D989", 0.25)], j(*[circle(x, y, 5, "#7FB24A", 'stroke="%s" stroke-width="2"' % O) for (x, y) in [(96, 82), (118, 76), (142, 84), (130, 92), (106, 94)]])),
+    "drink_cacao": lambda: glass([("#6B3F2A", 0.82), ("#F6EAD2", 0.1)], j(stroke("M100,60 q-10,-14 0,-28 q10,-14 0,-28", "#B9B2A8", 5), stroke("M130,56 q-10,-14 0,-28 q10,-14 0,-28", "#B9B2A8", 5))),
+    "drink_muttac": lambda: glass([("#D9822B", 0.88)], j(slice_kumquat(), outlined([circle(104, 150, 13, "#F2B544"), circle(140, 176, 12, "#F2B544")], 3))),
+    "drink_trasua": lambda: glass([("#C99A6B", 0.7), ("#F6EAD2", 0.2)], j(*[circle(x, y, 9, "#3B2318") for (x, y) in [(92, 212), (112, 216), (134, 212), (154, 216), (102, 198), (146, 198)]])),
 }
 
 
