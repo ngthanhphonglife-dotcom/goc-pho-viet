@@ -59,7 +59,7 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   // --- thẻ Giấy tờ trong Túi đồ ---
   await page.locator('[data-action="inventory"]').tap();
   await bag.locator('[data-tab="papers"]').tap();
-  await expect(bag.locator(".pp-card")).toHaveCount(6); // 5 giấy + thuế
+  await expect(bag.locator(".pp-card")).toHaveCount(7); // 5 giấy + thuế + kiểm tra (Phase 18)
   await expect(bag.locator('[data-paper="biz"]')).toContainText("Chưa có");
   await expect(bag.locator(".pp-rules li")).toHaveCount(7);
   await expect(bag).toContainText("Phỏng theo đời thật");

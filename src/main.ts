@@ -9,6 +9,7 @@ import { DEMO_STATE } from "./core/GameState";
 import * as rep from "./core/Reputation";
 import { makeDaily } from "./core/Daily";
 import * as schedules from "./data/schedules";
+import { trafficRate } from "./world/Traffic";
 
 const $ = (id: string) => document.getElementById(id)!;
 const boot = new Boot({ app: $("app"), world: $("world"), ui: $("ui"), screens: $("screens"), controls: $("controls") });
@@ -25,6 +26,8 @@ const hook = {
   voice,
   clipKey,
   rep,
+  trafficRate,
+  get inspections() { return boot.inspections; },
   get papers() { return boot.papers; },
   get achievements() { return boot.achievements; },
   get relations() { return boot.relations; },

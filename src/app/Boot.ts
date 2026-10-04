@@ -1,7 +1,7 @@
 import { GameState, newGameState, type GameStateData } from "../core/GameState";
 import { AssetLoader, loadImage, type LoadTask } from "../core/preload";
 import { SaveService } from "../core/save";
-import { SettingsService } from "../core/settings";
+import { HUD_SCALE, SettingsService, type HudSize } from "../core/settings";
 import { ICONS, UI_ART } from "../screens/dom";
 import { Fader, LoadingScreen, MainMenu, NewGamePanel, SettingsPanel, SplashScreen } from "../screens/screens";
 import { MasterUI, fitTexts } from "../ui/MasterUI";
@@ -52,6 +52,7 @@ import { BagPanel } from "../screens/BagPanel";
 import { Papers } from "../core/Papers";
 import { OfficesPanel, QuizPanel } from "../screens/OfficePanels";
 import { QUIZ_PASS, TRIP_MINUTES, paper, type PaperId } from "../data/papers";
+import { Inspections, OFFICER, type InspectKind, type Outcome } from "../core/Inspections";
 
 const ICON_NAMES = ["icon_bag", "icon_calendar", "icon_check", "icon_decor", "icon_ingredients", "icon_map", "icon_money", "icon_quest",
   "icon_quest_scroll", "icon_sell", "icon_settings", "icon_shop", "icon_stall", "icon_star", "icon_upgrade", "icon_weather_rain", "icon_weather_sun", "icon_weather_cloud", "icon_weather_moon"];
@@ -84,6 +85,8 @@ export class Boot {
   readonly relations = new Relations(this.state);
   readonly achievements = new Achievements(this.state);
   readonly papers = new Papers(this.state);
+  readonly inspections = new Inspections(this.state, this.papers);
+  private inspecting = false;
   officesPanel!: OfficesPanel;
   quizPanel!: QuizPanel;
   bagPanel!: BagPanel;
@@ -130,6 +133,12 @@ export class Boot {
     const splashDone = splash.play().then(() => { this.screen = "loading"; });
 
     // rung nhẹ khi bấm bất kỳ nút nào (nếu bật trong Cài đặt)
+    // cỡ nút (Cài đặt › Cỡ nút). Test các phase cũ ép cỡ "lớn" = bố cục gốc của Master UI.
+    const forcedHud = (() => { try { return sessionStorage.getItem("gpv.test.hud"); } catch { return null; } })();
+    this.settings.subscribe((s) => {
+      document.documentElement.style.setProperty("--hud", String(HUD_SCALE[(forcedHud as HudSize) || s.hud] ?? 1));
+      if (this.ui) requestAnimationFrame(() => fitTexts(this.ui.root));
+    });
     sfx.volume = () => this.settings.value.sfx / 100;
     music.volume = () => this.settings.value.music / 100;
     voice.volume = () => this.settings.value.sfx / 100;
@@ -328,6 +337,9 @@ export class Boot {
     // Phase 16: túi đồ + hồ sơ + thành tựu
     this.bagPanel = new BagPanel(this.hosts.app, this.biz, this.decor, this.achievements, () => this.saveNow(), this.papers, () => this.goOffices());
 
+    // Phase 18: người kiểm tra tới trước quầy → hội thoại + kết quả, xong thì họ rời đi
+    this.world.patrol.onInspect = (id) => void this.inspect(id === "tratu" ? "sidewalk" : "food").finally(() => this.world.patrol.release(id));
+
     // Phase 17: giấy tờ, cơ quan, thuế
     this.upgrades.needPaper = (id, next) => this.papers.upgradeNeeds(id, next);
     this.officesPanel = new OfficesPanel(this.hosts.app, this.papers, () => ({ day: this.state.value.day, minute: this.state.value.minuteOfDay, money: this.state.value.money }), {
@@ -357,6 +369,8 @@ export class Boot {
       const inGame = this.screen === "game";
       const kind = inGame ? this.time.kind : "sunny";
       this.world.life.setClock(inGame ? m : 9 * 60, kind);
+      this.world.traffic.setClock(inGame ? m : 9 * 60, kind);
+      this.world.patrol.setClock(inGame ? m : 12 * 60, inGame ? this.state.value.day : 1, kind); // menu: giữa trưa, không có lượt tuần tra nào
       const wet = kind === "lightRain" || kind === "heavyRain";
       this.world.customers.raining = wet;
       this.world.player.c.umbrella = wet && !this.world.player.atHome;
@@ -734,6 +748,47 @@ export class Boot {
     this.ui.toast(`Đã nộp thuế ${formatMoney(paid)}`);
     this.saveNow();
     this.officesPanel.show();
+  }
+
+  // ---------------------------------------------------------------- kiểm tra & xử phạt (Phase 18)
+
+  /** Chờ tới khi không còn bảng / hội thoại nào đang mở (tối đa `seconds` giây thật). */
+  private async whenFree(seconds = 40): Promise<boolean> {
+    for (let i = 0; i < seconds * 4; i++) {
+      if (this.screen !== "game") return false;
+      if (!this.talking && !this.fader.busy && !this.world.editMode && !document.querySelector(".overlay.open, .dialogue.open")) return true;
+      await new Promise((r) => window.setTimeout(r, 250));
+    }
+    return false;
+  }
+
+  /**
+   * Một lượt kiểm tra: người kiểm tra nói kết quả (hội thoại), rồi ghi nhắc nhở / phạt / cộng uy tín.
+   * Đang bận (mở bảng, nói chuyện) thì họ chờ; chờ quá lâu thì hẹn lượt sau.
+   */
+  async inspect(kind: InspectKind): Promise<Outcome | null> {
+    if (this.inspecting || this.screen !== "game" || !(await this.whenFree())) return null;
+    this.inspecting = true;
+    this.talking = true;
+    this.abortTalk = false;
+    try {
+      this.controls.reset();
+      const out = this.inspections.run(kind);
+      const who = OFFICER[kind];
+      const reply = out.result === "ok" || out.result === "clean" ? "Dạ, cảm ơn anh chị." : "Dạ, tôi sẽ đi làm ngay.";
+      const nodes: Script["nodes"] = {};
+      out.lines.forEach((text, i) => { nodes["n" + i] = i < out.lines.length - 1 ? { who: "npc", text, goto: "n" + (i + 1) } : { who: "npc", text, choices: [{ text: reply }] }; });
+      sfx.play(out.result === "fine" ? "error" : out.result === "warn" ? "lost" : "quest");
+      await this.dialogue.run(who, { start: "n0", nodes });
+      if (this.screen !== "game") return out;
+      this.ui.toast(out.result === "fine" ? `Bị phạt ${formatMoney(out.fine)} · uy tín ${out.reputation}` : out.result === "warn" ? "Bị nhắc nhở — xem Túi đồ › Giấy tờ để biết cần làm gì" : out.reputation ? `Kiểm tra đạt · +${out.reputation} uy tín` : "Kiểm tra đạt", 3000);
+      this.saveNow();
+      return out;
+    } finally {
+      this.talking = false;
+      this.inspecting = false;
+      if (this.screen === "game") void this.progress();
+    }
   }
 
   /** Mở thành tựu vừa đủ điều kiện: trao thưởng, báo, lưu. */

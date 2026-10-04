@@ -28,7 +28,10 @@
   --shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(40, 20, 10, 0.28);
   /* khung game: dọc, rộng tối đa = cao × 9/16 (màn rộng như iPad/desktop có viền hai bên) */
   --app-w: min(100vw, 100dvh * 0.5625);
-  --u: calc(var(--app-w) / 1080);
+  /* --base-u: đơn vị của bảng, hội thoại, màn hình mở game. --u trong HUD nhân thêm cỡ nút (--hud) do người chơi chọn. */
+  --base-u: calc(var(--app-w) / 1080);
+  --u: var(--base-u);
+  --hud: 1;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
@@ -63,6 +66,10 @@ body {
   overflow: hidden;
   background: #cfe8f3;
 }
+
+#ui, #controls { --u: calc(var(--base-u) * var(--hud)); }
+/* bảng popup "sắp có" và thông báo nổi nằm trong #ui nhưng giữ cỡ của bảng */
+#ui .overlay { --u: var(--base-u); }
 
 #world { position: absolute; inset: 0; }
 #world canvas { display: block; width: 100%; height: 100%; }
@@ -115,7 +122,7 @@ body {
   height: calc(240 * var(--u));
 }
 
-.calendar { left: 1.852%; width: 18.519%; top: calc(26 * var(--u)); height: calc(214 * var(--u)); text-align: center; }
+.calendar { left: calc(20 * var(--u)); width: calc(200 * var(--u)); top: calc(26 * var(--u)); height: calc(214 * var(--u)); text-align: center; }
 .calendar .head {
   margin: calc(6 * var(--u)) calc(6 * var(--u)) 0;
   height: calc(62 * var(--u));
@@ -137,14 +144,14 @@ body {
   border: calc(3 * var(--u)) solid var(--border);
 }
 
-.weather { left: 21.481%; width: 18.519%; top: calc(24 * var(--u)); height: calc(110 * var(--u)); display: flex; align-items: center; }
+.weather { left: calc(232 * var(--u)); width: calc(200 * var(--u)); top: calc(24 * var(--u)); height: calc(110 * var(--u)); display: flex; align-items: center; }
 .weather .icon { width: calc(70 * var(--u)); height: calc(70 * var(--u)); margin-left: calc(8 * var(--u)); flex: none; }
 .weather .txt { margin-left: calc(6 * var(--u)); margin-right: calc(10 * var(--u)); flex: 1; min-width: 0; text-align: left; }
 .weather .label { font-size: calc(26 * var(--u)); line-height: 1.25; }
 .weather .temp { font-weight: 700; font-size: calc(38 * var(--u)); line-height: 1.1; }
 
 .pill { border-radius: calc(48 * var(--u)); display: flex; align-items: center; }
-.money { left: 41.296%; width: 31.481%; top: calc(31 * var(--u)); height: calc(96 * var(--u)); }
+.money { left: calc(446 * var(--u)); width: calc(340 * var(--u)); top: calc(31 * var(--u)); height: calc(96 * var(--u)); }
 .money .icon { width: calc(62 * var(--u)); height: calc(62 * var(--u)); margin-left: calc(12 * var(--u)); flex: none; }
 .money .value { flex: 1; text-align: center; font-weight: 700; font-size: calc(36 * var(--u)); min-width: 0; }
 .add-money {
@@ -159,11 +166,11 @@ body {
 /* vùng chạm rộng hơn hình (≥ 44pt theo Apple HIG) mà không đổi giao diện */
 .add-money { position: relative; }
 .add-money::after { content: ""; position: absolute; inset: calc(-22 * var(--u)) calc(-16 * var(--u)) calc(-22 * var(--u)) calc(-30 * var(--u)); }
-.reputation { left: 74.074%; width: 13.889%; top: calc(31 * var(--u)); height: calc(96 * var(--u)); }
+.reputation { right: calc(130 * var(--u)); width: calc(150 * var(--u)); top: calc(31 * var(--u)); height: calc(96 * var(--u)); }
 .reputation .icon { width: calc(56 * var(--u)); height: calc(56 * var(--u)); margin-left: calc(12 * var(--u)); flex: none; }
 .reputation .value { flex: 1; text-align: center; font-weight: 700; font-size: calc(38 * var(--u)); }
 
-.settings-btn { position: absolute; left: 89.259%; width: 10.185%; top: calc(24 * var(--u)); height: calc(110 * var(--u)); display: flex; align-items: center; justify-content: center; }
+.settings-btn { position: absolute; right: calc(6 * var(--u)); width: calc(110 * var(--u)); top: calc(24 * var(--u)); height: calc(110 * var(--u)); display: flex; align-items: center; justify-content: center; }
 .settings-btn .icon { width: calc(96 * var(--u)); height: calc(96 * var(--u)); filter: drop-shadow(0 calc(4 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.28)); }
 
 /* ---------------- Quest panel ---------------- */
@@ -197,7 +204,7 @@ body {
 
 .sell-btn {
   position: absolute;
-  left: 37.12%; width: 25.76%;
+  left: 50%; width: calc(278 * var(--u)); margin-left: calc(-139 * var(--u));
   bottom: calc(16 * var(--u));
   aspect-ratio: 1;
   border-radius: 50%;
@@ -255,13 +262,16 @@ body {
 
 /* ---------------- Xoay dọc ---------------- */
 #rotate { display: none; }
-@media (orientation: landscape) and (max-height: 520px) {
-  #app { display: none; }
-  #rotate {
-    display: flex; position: fixed; inset: 0; flex-direction: column; align-items: center; justify-content: center;
-    background: #f5ede0; color: #4b2e2e; font: 700 20px "Be Vietnam Pro", system-ui, sans-serif; text-align: center; padding: 24px;
-  }
-  #rotate img { border-radius: 22px; margin-bottom: 16px; }
+
+/* ---------------- Chơi ngang (màn hình rộng ≥ 1,2 lần cao) ----------------
+   Khung game phủ kín cửa sổ; đơn vị tính theo chiều cao; HUD nhỏ lại và bám các góc. */
+@media (min-aspect-ratio: 6/5) {
+  :root { --app-w: 100vw; --base-u: calc(100dvh / 1080 * 0.9); }
+  #ui, #controls { --u: calc(var(--base-u) * var(--hud) * 0.86); }
+  .bottom-nav { left: 50%; right: auto; width: calc(1056 * var(--u)); margin-left: calc(-528 * var(--u)); }
+  .joystick { bottom: calc(var(--safe-b) + 40 * var(--u)); }
+  .interact { bottom: calc(var(--safe-b) + 60 * var(--u)); }
+  .toast { bottom: calc(340 * var(--u)); }
 }
 
 /* ---------- Phase 4: lớp điều khiển (joystick + nút tương tác) ---------- */

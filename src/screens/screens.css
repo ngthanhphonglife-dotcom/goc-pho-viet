@@ -418,3 +418,21 @@
 .modal .btn.qz-opt { width: 100%; min-height: calc(76 * var(--u)); margin-top: calc(8 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); font-size: calc(25 * var(--u)); font-weight: 500; justify-content: flex-start; text-align: left; }
 .modal .btn.qz-opt.on { border-color: var(--green); background: #e6f3da; font-weight: 700; }
 .bag-tabs .seg-btn { font-size: calc(26 * var(--u)); }
+
+/* ---------- Chơi ngang: bảng, hội thoại, màn hình mở game ---------- */
+@media (min-aspect-ratio: 6/5) {
+  .overlay .card { max-height: 96dvh; display: flex; flex-direction: column; }
+  .modal .card { width: calc(1180 * var(--u)); }
+  .card .head { flex: none; }
+  .modal-body { overflow-y: auto; min-height: 0; padding-bottom: calc(6 * var(--u)); }
+  .dialogue { align-items: center; }
+  .dlg-box, .dlg-choices { width: min(100%, calc(1500 * var(--u))); }
+  .dlg-choices { margin-left: 0; padding-left: calc(120 * var(--u)); }
+  .screen { padding-top: calc(var(--safe-t) + 50 * var(--u)); padding-bottom: calc(var(--safe-b) + 40 * var(--u)); }
+  .screen .logo { width: calc(700 * var(--u)); }
+  .loading .logo.small { width: calc(560 * var(--u)); }
+  .progress { margin-top: calc(90 * var(--u)); }
+  .menu-buttons { gap: calc(20 * var(--u)); width: calc(700 * var(--u)); }
+  #screens .btn.big { min-height: calc(118 * var(--u)); font-size: calc(44 * var(--u)); }
+  .editbar { left: 50%; right: auto; width: calc(1100 * var(--u)); margin-left: calc(-550 * var(--u)); border-radius: calc(36 * var(--u)); bottom: calc(10 * var(--u)); border: calc(5 * var(--u)) solid var(--border); }
+}

@@ -29,7 +29,7 @@ Nguyên tắc sắp xếp: dựng **thế giới → nhân vật → điều khi
 | 15 | **Quan hệ NPC & Câu chuyện:** tim thân thiết, tặng quà, câu chuyện cá nhân mở dần, nhật ký | 3.11, 3.21 §7 | ✅ |
 | 16 | **Túi đồ, Hồ sơ người chơi, Thành tựu** | 3.4 §6, 3.21 §4·§5·§9·§10 | ✅ |
 | 17 | **Giấy phép, Cơ quan & Quy định bán hàng** *(thêm theo yêu cầu 04/10/2026)*: đăng ký hộ kinh doanh, giấy phép vỉa hè, giấy khám sức khoẻ, cam kết an toàn thực phẩm, phòng cháy; khu hành chính phường (Uỷ ban, Trạm y tế, Đội thuế, Công an) có giờ làm việc; thuế hằng tuần; nội quy bán hàng | Phỏng theo đời thật, đơn giản hoá | ✅ |
-| 18 | **Tuần tra, Kiểm tra & Giao thông** *(thêm theo yêu cầu 04/10/2026)*: công an phường và trật tự đô thị đi tuần, đoàn kiểm tra an toàn thực phẩm, nhắc nhở / xử phạt khi thiếu giấy tờ; xe cộ chạy trên đường, xe buýt theo giờ, cảnh sát giao thông giờ cao điểm | Phỏng theo đời thật, đơn giản hoá | |
+| 18 | **Tuần tra, Kiểm tra & Giao thông** *(thêm theo yêu cầu 04/10/2026)*: công an phường và trật tự đô thị đi tuần, đoàn kiểm tra an toàn thực phẩm, nhắc nhở / xử phạt khi thiếu giấy tờ; xe cộ chạy trên đường, xe buýt theo giờ, cảnh sát giao thông giờ cao điểm | Phỏng theo đời thật, đơn giản hoá | ✅ |
 | 19 | **Bản đồ & Mở rộng khu vực:** bản đồ khu phố, chỉ đường nhiệm vụ, mở Bờ sông / Chợ / Công viên theo uy tín | 3.4 §8, 3.7 §3·§7, 3.10 §7, 3.21 §8 | |
 | 20 | **Mùa & Sự kiện:** 4 mùa + mùa mưa, Tết, Lễ hội Hoa Sữa, Trung Thu; món & trang trí giới hạn theo mùa | 3.12 | |
 | 21 | **Âm thanh & Không khí:** nhạc nền theo giờ, âm môi trường nhiều lớp, tiếng pha chế, xe cộ, mưa (tự tổng hợp, không dùng âm thanh có bản quyền) | 3.14 | |
@@ -42,8 +42,8 @@ Nguyên tắc sắp xếp: dựng **thế giới → nhân vật → điều khi
 
 ## Quyết định khi các bảng khác nhau
 
-- **HUD:** giữ đúng Master UI Phase 0 (khoá bố cục). Bảng 3.16 vẽ HUD khác (ảnh đại diện, Lv.3, nút dưới khác) — chỉ lấy ý tưởng trợ năng/cài đặt, không đổi HUD.
-- **Bố cục màn hình:** game dọc 9:16. Bảng vẽ ngang được chuyển sang dọc: phố trượt ngang theo camera, bảng chức năng mở dạng popup.
+- **HUD (cập nhật 04/10/2026 theo yêu cầu):** giữ cách sắp xếp của Master UI Phase 0, nhưng kích thước chỉnh được (Cài đặt › Cỡ nút: Nhỏ / Vừa / Lớn, mặc định Vừa) và có bố cục ngang. Trước đó: khoá bố cục. Bảng 3.16 vẽ HUD khác (ảnh đại diện, Lv.3, nút dưới khác) — chỉ lấy ý tưởng trợ năng/cài đặt, không đổi HUD.
+- **Bố cục màn hình (cập nhật 04/10/2026):** chơi được cả dọc và ngang. Trước đó: game dọc 9:16. Bảng vẽ ngang được chuyển sang dọc: phố trượt ngang theo camera, bảng chức năng mở dạng popup.
 - **Giá món:** bảng phấn trên quầy (Cà phê 25K, Trà tắc 20K, Bánh mì 30K) và bảng 3.19 khác nhau — thống nhất ở Phase 22; trước đó dùng giá trên bảng phấn.
 - **Tên/nhân vật:** dùng bộ nhân vật bảng 3.11 (Cô Ba, Chú Tư, Shipper Minh, Lan, Anh Hoàng, Mai, Bé Ti); nhân vật chính đội mũ, đeo tạp dề như bảng 3.2E.
 

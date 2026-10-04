@@ -323,6 +323,18 @@ export class SettingsPanel extends Modal {
     if (!VOICE_ENABLED) { vr.hidden = true; this.voiceNote.hidden = true; } // lồng tiếng tạm tắt
     settings.subscribe(paint);
     this.repaintVoice = paint;
+    // cỡ nút trên màn hình chơi
+    const hr = el("div", "set-row", this.body);
+    el("span", "set-label", hr, "Cỡ nút");
+    const hseg = el("div", "seg", hr);
+    const hbtns = ([["s", "Nhỏ"], ["m", "Vừa"], ["l", "Lớn"]] as const).map(([v, label]) => {
+      const b = el("button", "seg-btn", hseg, label);
+      b.type = "button";
+      b.dataset.hud = v;
+      b.addEventListener("click", () => settings.set({ hud: v }));
+      return b;
+    });
+    settings.subscribe((s) => hbtns.forEach((b) => b.classList.toggle("on", b.dataset.hud === s.hud)));
     const actions = el("div", "modal-actions", this.body);
     this.toMenu = button("", actions, "Về Menu", () => { this.close(); this.onMenu?.(); });
     this.toMenu.dataset.panel = "to-menu";

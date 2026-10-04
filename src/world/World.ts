@@ -5,6 +5,8 @@ import { NavGrid, type Box } from "./Nav";
 import { PlayerController } from "./Player";
 import { Atmosphere, type Light } from "./Atmosphere";
 import { Customers, type Customer } from "./Customers";
+import { Traffic, type VehicleMeta } from "./Traffic";
+import { Patrol } from "./Patrol";
 import { RECIPES } from "../data/items";
 import { loadImage, type LoadTask } from "../core/preload";
 
@@ -25,6 +27,7 @@ export type Nearby = { kind: "char"; c: Character; name: string } | { kind: "hot
 export interface DecorItem { uid: number; id: string; x: number; y: number; flip: boolean }
 interface DecorMeta { w: number; h: number; ax: number; ay: number }
 const DECOR_BASE = import.meta.env.BASE_URL + "art/decor/";
+const VEH_BASE = import.meta.env.BASE_URL + "art/vehicles/";
 
 interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[] }
 
@@ -36,6 +39,10 @@ const MAX_TEX = 4096;
 const TILE = 1080;
 /** Vị trí điểm nhìn (xe cà phê) trên màn hình, tính theo chiều cao. */
 const FOCUS_SCREEN = 0.62;
+/** Chơi ngang: tỉ lệ rộng/cao từ mức này trở lên; chiều cao phố nhìn thấy; vị trí đường chân nhân vật trên màn hình. */
+const LANDSCAPE_RATIO = 1.2;
+const LAND_VIEW_H = 1500;
+const LAND_FOCUS = 0.52;
 /** Lớp đạo cụ nằm ngay sau lớp này. */
 const ACTORS_AFTER = "main";
 
@@ -63,6 +70,10 @@ export class World {
 
   // ---------------- đồ trang trí (Phase 13)
   private decorMeta: Record<string, DecorMeta> = {};
+  private vehMeta: Record<string, VehicleMeta> = {};
+  /** Xe cộ trên đường + lực lượng tuần tra (Phase 18). */
+  traffic!: Traffic;
+  patrol!: Patrol;
   private decorTex = new Map<string, Texture>();
   private decorSprites = new Map<number, Sprite>();
   private decorItems: DecorItem[] = [];
@@ -227,9 +238,11 @@ export class World {
     this.meta = await (await fetch(BASE + "layers.json")).json();
     this.charMeta = await (await fetch(CHARS + "characters.json")).json();
     this.decorMeta = await (await fetch(DECOR_BASE + "decor.json")).json();
+    this.vehMeta = await (await fetch(VEH_BASE + "vehicles.json")).json();
     const files = [...this.meta.layers.map((l) => [l.name, BASE + l.name + ".svg"]), ...this.meta.props.map((p) => ["prop:" + p.id, BASE + "props/" + p.id + ".svg"]),
       ...RECIPES.map((r) => ["item:" + r.id, import.meta.env.BASE_URL + "art/items/" + r.icon + ".svg"]),
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
+      ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + id + ".svg"]),
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
       name: "world/" + key,
@@ -264,6 +277,9 @@ export class World {
     const [wx0, wy0, wx1, wy1] = this.meta.walk;
     this.nav = new NavGrid({ x0: wx0, y0: wy0, x1: wx1, y1: wy1 }, boxes);
     this.life.nav = this.nav;
+    this.traffic = new Traffic(this.actors, this.meta.width);
+    this.patrol = new Patrol(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
+    this.patrol.nav = this.nav;
     const me = this.life.agent("player")!;
     this.player = new PlayerController(me.c, this.nav, { x: me.c.wx, y: me.c.wy });
     me.hold = () => !this.player.idleAtHome;
@@ -285,6 +301,8 @@ export class World {
     requestAnimationFrame(loop);
   }
 
+  /** Đang ở bố cục ngang. */
+  landscape = false;
   /** Cần vẽ lại ở khung hình tới. */
   private dirty = true;
 
@@ -363,6 +381,8 @@ export class World {
         this.updateNearby();
       }
       this.life.update(dt);
+      this.traffic.update(dt);
+      this.patrol.update(dt);
       this.customers.update(dt, !this.interactive || this.isPaused());
       moved = true;
     }
@@ -662,13 +682,16 @@ export class World {
     const cssW = r.screen.width;
     const cssH = r.screen.height;
     const { height: H, focusY } = this.meta;
-    // khung nhìn rộng tối đa 1080 đơn vị (một "màn hình" phố), cao phủ kín
-    const scale = Math.max(cssW / TILE, cssH / H);
+    // Dọc: khung nhìn rộng 1080 đơn vị (một "màn hình" phố), cao phủ kín.
+    // Ngang: nhìn một dải cao LAND_VIEW_H đơn vị (từ biển hiệu tới mép đường) → thấy gần hết chiều dài phố.
+    const landscape = cssW / cssH >= LANDSCAPE_RATIO;
+    this.landscape = landscape;
+    const scale = landscape ? Math.max(cssH / LAND_VIEW_H, cssW / this.meta.width) : Math.max(cssW / TILE, cssH / H);
     const center = Number.isNaN(this.camX) ? this.meta.width / 2 : this.camX + this.viewW / 2;
     this.scale = scale;
     this.viewW = cssW / scale;
     this.camX = this.clamp(center - this.viewW / 2);
-    this.stageY = Math.min(0, Math.max(cssH - H * scale, cssH * FOCUS_SCREEN - focusY * scale));
+    this.stageY = Math.min(0, Math.max(cssH - H * scale, cssH * (landscape ? LAND_FOCUS : FOCUS_SCREEN) - focusY * scale));
     this.stage.position.set(0, this.stageY);
 
     const dpr = r.resolution;
@@ -759,6 +782,14 @@ export class World {
     const tex = new Map<string, CharTextures>();
     for (const c of this.charMeta.chars) tex.set(c.id, { parts: cut("char:" + c.id, c.w, c.h, c.parts), faces, faceCells: f.parts, rs });
     this.life.setTextures(tex);
+    this.patrol.setTextures(tex);
+    const veh = new Map<string, Texture>();
+    for (const [id, m] of Object.entries(this.vehMeta)) {
+      const im = this.images.get("veh:" + id)!;
+      const pw = Math.ceil(m.w * 0.86 * rs), ph = Math.ceil(m.h * 0.86 * rs);
+      veh.set(id, this.makeTexture("veh:" + id, pw, ph, (ctx) => ctx.drawImage(im, 0, 0, pw, ph)));
+    }
+    this.traffic.setTextures(veh, this.vehMeta, rs);
     const items = new Map<string, Texture>();
     for (const r of RECIPES) {
       const im = this.images.get("item:" + r.id)!;

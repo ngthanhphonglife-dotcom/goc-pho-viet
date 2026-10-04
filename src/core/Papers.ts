@@ -11,7 +11,13 @@ export interface PaperState {
   readyDay?: number;
 }
 export interface TaxState { week: number; amount: number; paid: boolean; late?: boolean }
-export interface PapersState { docs: Partial<Record<PaperId, PaperState>>; tax?: TaxState; taxPaidTotal?: number }
+export interface PapersState {
+  docs: Partial<Record<PaperId, PaperState>>; tax?: TaxState; taxPaidTotal?: number;
+  /** Phase 18: số lần đã bị nhắc / phạt liên tiếp theo từng loại kiểm tra, tổng tiền phạt, số lần kiểm tra, ngày đạt gần nhất. */
+  warn?: Partial<Record<"sidewalk" | "food", number>>; fines?: number; checks?: number; lastOk?: Partial<Record<"sidewalk" | "food", number>>;
+}
+/** Nợ thuế để sang tuần sau: trừ bấy nhiêu uy tín (Phase 18). */
+export const TAX_LATE_REPUTATION = 3;
 export type PaperStatus = "none" | "pending" | "valid" | "expired";
 
 export const weekOf = (day: number) => Math.floor((day - 1) / 7);
@@ -137,6 +143,10 @@ export class Papers {
       const carry = old ? Math.round((old * (1 + TAX_LATE)) / 1000) * 1000 : 0;
       const amount = base + carry;
       this.write((ps) => { ps.tax = { week, amount, paid: amount === 0, late: carry > 0 }; });
+      if (carry > 0) {
+        this.state.update((s) => { s.reputation = Math.max(0, s.reputation - TAX_LATE_REPUTATION); });
+        notes.push(`Nợ thuế quá hạn: uy tín −${TAX_LATE_REPUTATION}`);
+      }
       notes.push(amount ? `Thuế tuần trước: ${amount.toLocaleString("vi-VN")}đ${carry ? " (gồm khoản nộp trễ +10%)" : ""} — nộp ở Đội thuế phường` : "Tuần trước doanh thu dưới 1.000.000đ — được miễn thuế");
     }
     return notes;

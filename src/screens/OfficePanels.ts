@@ -28,6 +28,14 @@ export function renderPapers(page: HTMLElement, papers: Papers, go: () => void):
   el("span", "pp-chip " + (papers.taxOwed ? "expired" : "valid"), h, papers.taxOwed ? "Chưa nộp" : "Không nợ");
   el("span", "pp-status", tax, !papers.valid("biz") ? "Chưa đăng ký hộ kinh doanh — chưa phải nộp thuế" : papers.taxOwed ? `Phải nộp ${formatMoney(papers.taxOwed)}${t?.late ? " (có khoản trễ hạn)" : ""}` : "Đã nộp đủ");
   el("span", "pp-why", tax, "Đầu mỗi tuần tính 3% doanh thu tuần trước; tuần dưới 1.000.000đ được miễn; để sang tuần sau cộng 10%.");
+  const d = papers.data, w = (d.warn?.sidewalk ?? 0) + (d.warn?.food ?? 0);
+  const chk = el("div", "pp-card " + (w ? "expired" : "valid"), list);
+  chk.dataset.paper = "checks";
+  const hh = el("div", "pp-head", chk);
+  el("strong", "", hh, "Kiểm tra & nhắc nhở");
+  el("span", "pp-chip " + (w ? "expired" : "valid"), hh, w ? "Đang bị nhắc" : "Chấp hành tốt");
+  el("span", "pp-status", chk, `Đã được kiểm tra ${d.checks ?? 0} lần · tổng tiền phạt ${formatMoney(d.fines ?? 0)}`);
+  el("span", "pp-why", chk, "Trật tự đô thị ghé 10:00 và 15:30 xem việc dùng vỉa hè; y tế phường kiểm tra an toàn thực phẩm 5 ngày một lần lúc 14:00. Lần đầu thiếu giấy chỉ nhắc nhở, lần sau còn thiếu mới phạt; đủ giấy thì được cộng uy tín.");
   el("h3", "q-section", page, "Nội quy bán hàng ở phố Hoa Sữa");
   const ol = el("ol", "pp-rules", page);
   for (const r of RULES) el("li", "", ol, r);

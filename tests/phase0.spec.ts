@@ -179,7 +179,7 @@ test("PWA: manifest + service worker", async ({ page }) => {
     return (await fetch(href)).json();
   });
   expect(m.display).toBe("standalone");
-  expect(m.orientation).toBe("portrait");
+  expect(m.orientation).toBe("any");
   expect(m.icons.some((i: any) => i.sizes === "512x512" && i.purpose === "maskable")).toBe(true);
   const sw = await page.evaluate(async () => {
     const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 8000))]);
