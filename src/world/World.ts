@@ -43,9 +43,9 @@ const FOCUS_SCREEN = 0.62;
 const LANDSCAPE_RATIO = 1.2;
 const LAND_VIEW_H = 1900;
 /** Chơi dọc: bề ngang phố nhìn thấy (trước là 1080 — mọi thứ to, thấy ít nhà). */
-const VIEW_W = 1350;
+const VIEW_W = 1600;
 /** Dải vỉa hè bên này đường vẽ thêm dưới mép phố, để lùi camera ra mà không hở nền. */
-const EXT = 900;
+const EXT = 1500;
 const LAND_FOCUS = 0.52;
 /** Lớp đạo cụ nằm ngay sau lớp này. */
 const ACTORS_AFTER = "main";
@@ -751,6 +751,15 @@ export class World {
     for (let y = y0 + 110; y < y0 + EXT; y += 62) g.moveTo(0, y * rs).lineTo(W * rs, y * rs);
     for (let x = -400; x < W + 400; x += 84) g.moveTo(x * rs, (y0 + 49) * rs).lineTo((x - 150) * rs, (y0 + EXT) * rs);
     g.stroke({ width: 3 * rs, color: 0xbfaa86 });
+    // bồn cây dọc vỉa hè bên này cho đỡ trống
+    for (let x = 200; x < W; x += 520) {
+      const cy = y0 + 330;
+      g.roundRect((x - 95) * rs, (cy - 20) * rs, 190 * rs, 90 * rs, 14 * rs).fill(0xa9805a).stroke({ width: 3 * rs, color: 0x4b2e2e });
+      g.ellipse(x * rs, (cy - 40) * rs, 120 * rs, 70 * rs).fill(0x6fa35a).stroke({ width: 3 * rs, color: 0x4b2e2e });
+      g.ellipse((x - 50) * rs, (cy - 75) * rs, 70 * rs, 48 * rs).fill(0x8cbf6e);
+      g.ellipse((x + 55) * rs, (cy - 62) * rs, 60 * rs, 42 * rs).fill(0x8cbf6e);
+      for (const [dx, dy] of [[-60, -80], [10, -95], [70, -60], [-20, -45], [40, -30]]) g.circle((x + dx) * rs, (cy + dy) * rs, 11 * rs).fill(0xfff6dc);
+    }
     this.layerBoxes.get("main")!.addChild(g);
   }
 

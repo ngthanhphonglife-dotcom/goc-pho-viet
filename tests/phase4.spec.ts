@@ -194,7 +194,9 @@ test("Phase 4: joystick, bàn phím, vật cản, biên phố, lưu vị trí", 
   const back = await me(page);
   expect(Math.hypot(back.x - pos.x, back.y - pos.y)).toBeLessThan(35);
   const cam = await W(page, "w.camera");
-  expect(Math.abs(cam.center - back.x)).toBeLessThan(60);
+  // camera theo nhân vật, trừ khi đã chạm mép phố
+  const wantC = Math.min(cam.worldWidth - cam.viewWidth / 2, Math.max(cam.viewWidth / 2, back.x));
+  expect(Math.abs(cam.center - wantC)).toBeLessThan(60);
   // về menu → nút điều khiển ẩn
   await page.locator('[data-action="settings"]').tap();
   await page.locator('[data-panel="to-menu"]').tap();

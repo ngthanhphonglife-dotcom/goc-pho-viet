@@ -34,3 +34,10 @@ Theo góp ý "góc nhìn phải rộng hơn để thấy đường phố và cá
 - Lớp trời và nhà xa tự giãn ngang cho vừa khung nhìn rộng hơn.
 - **Chơi ngang trên máy tính / máy tính bảng:** dải nhìn cao hơn (1500 → 1900 đơn vị), thấy thêm tầng trên của nhà và lòng đường. Điện thoại ngang vốn đã thấy hết chiều dài phố nên không đổi.
 - Kiểm tra lại trên iPhone 15: ui-layout, Phase 0, 2, 4, 14, 18 đều đạt. Các phase khác không chạy lại.
+
+## Bổ sung bản 0.18.3 — lùi thêm lần nữa
+- **Chơi dọc:** bề ngang nhìn thấy 1350 → 1600 đơn vị (so với ban đầu rộng hơn gần 50%, mọi thứ nhỏ đi khoảng một phần ba).
+- Vỉa hè bên này đường rộng hơn, thêm hàng bồn cây cho đỡ trống.
+- **Chơi ngang:** không đổi — màn hình ngang đã thấy trọn chiều dài phố (3 màn hình); muốn nhỏ hơn nữa phải có phố dài hơn (Phase 19).
+- Camera không theo được nhân vật vào giữa màn hình khi đứng sát hai đầu phố (do khung nhìn rộng) — đúng thiết kế, đã sửa bài kiểm tra Phase 4 cho khớp.
+- Kiểm tra lại trên iPhone 15: ui-layout, Phase 0, 2, 4 và bài kiểm tra vỉa hè của Phase 18 đạt.
