@@ -40,7 +40,7 @@ export class Patrol {
   private synced = false;
   private raining = false;
 
-  constructor(chars: CharInfo[], rig: Rig, layer: Container, private worldWidth: number) {
+  constructor(chars: CharInfo[], rig: Rig, layer: Container, public worldWidth: number) {
     const byId = new Map(chars.map((c) => [c.id, c]));
     for (const id of ["csgt", "congan", "tratu", "yte"] as OfficerId[]) {
       const info = byId.get(id);

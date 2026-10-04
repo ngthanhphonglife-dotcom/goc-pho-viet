@@ -57,7 +57,7 @@ export class Customers {
   private items = new Map<string, Texture>();
   private rs = 1;
 
-  constructor(private chars: CharInfo[], private rig: Rig, private layer: Container, private nav: NavGrid, private worldW: number) {}
+  constructor(private chars: CharInfo[], private rig: Rig, private layer: Container, private nav: NavGrid, public worldW: number) {}
 
   setTextures(tex: Map<string, CharTextures>, items: Map<string, Texture>, rs: number): void {
     this.tex = tex;

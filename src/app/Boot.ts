@@ -51,7 +51,10 @@ import { Achievements } from "../core/Achievements";
 import { BagPanel } from "../screens/BagPanel";
 import { Papers } from "../core/Papers";
 import { OfficesPanel, QuizPanel } from "../screens/OfficePanels";
-import { QUIZ_PASS, TRIP_MINUTES, paper, type PaperId } from "../data/papers";
+import { QUIZ_PASS, paper, type PaperId } from "../data/papers";
+import { Areas } from "../core/Areas";
+import { MapPanel } from "../screens/MapPanel";
+import { SUNSET_REP, zone, zoneAt, type ZoneId } from "../data/zones";
 import { Inspections, OFFICER, type InspectKind, type Outcome } from "../core/Inspections";
 
 const ICON_NAMES = ["icon_bag", "icon_calendar", "icon_check", "icon_decor", "icon_ingredients", "icon_map", "icon_money", "icon_quest",
@@ -86,6 +89,10 @@ export class Boot {
   readonly achievements = new Achievements(this.state);
   readonly papers = new Papers(this.state);
   readonly inspections = new Inspections(this.state, this.papers);
+  readonly areas = new Areas(this.state);
+  mapPanel!: MapPanel;
+  /** Test các phase cũ giữ phố ở bề rộng ban đầu (qua sessionStorage). */
+  private streetOnly = (() => { try { return sessionStorage.getItem("gpv.test.street") === "1"; } catch { return false; } })();
   private inspecting = false;
   officesPanel!: OfficesPanel;
   quizPanel!: QuizPanel;
@@ -242,6 +249,10 @@ export class Boot {
         this.questLog.show();
         return true;
       }
+      if (id === "map") {
+        this.mapPanel.show();
+        return true;
+      }
       if (id === "weather") {
         this.weatherPanel.show(this.state.value, this.time.kind);
         return true;
@@ -267,7 +278,7 @@ export class Boot {
       dismiss: (uid) => { if (cs.dismiss(uid)) this.ui.toast("Đã báo khách hết món."); this.ordersPanel.render(); },
     });
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul * this.decor.rateMul * this.papers.trustMul;
+    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul * this.decor.rateMul * this.papers.trustMul * this.areas.rateMul();
     cs.patienceMul = () => this.upgrades.patienceMul;
     cs.pick = (type) => this.pickRecipe(type);
     cs.types = () => customerTypes(this.biz.level);
@@ -339,6 +350,13 @@ export class Boot {
 
     // Phase 18: người kiểm tra tới trước quầy → hội thoại + kết quả, xong thì họ rời đi
     this.world.patrol.onInspect = (id) => void this.inspect(id === "tratu" ? "sidewalk" : "food").finally(() => this.world.patrol.release(id));
+
+    // Phase 19: bản đồ + các khu mới
+    this.mapPanel = new MapPanel(this.hosts.app, this.areas, {
+      here: () => zoneAt(this.world.player.pos.x).id,
+      quest: () => this.questGuide(),
+    }, (id) => void this.travel(id));
+    this.world.onEdge = () => { const n = this.areas.next; if (n && this.screen === "game") this.ui.toast(`Phía trước là ${n.name} — mở khi uy tín đạt Lv.${n.level}`, 2600); };
 
     // Phase 17: giấy tờ, cơ quan, thuế
     this.upgrades.needPaper = (id, next) => this.papers.upgradeNeeds(id, next);
@@ -441,6 +459,8 @@ export class Boot {
       fitTexts(this.ui.root);
       this.screen = "game";
       this.biz.ensure();
+      this.areas.ensure();
+      this.applyZones();
       // save cũ chưa có cấp uy tín → lấy theo điểm hiện có, không hiện bảng lên cấp dồn
       if (this.state.value.repLevel === undefined) this.state.patchQuiet({ repLevel: levelOf(this.state.value.reputation) });
       this.quests.setCount("rep", this.state.value.reputation);
@@ -610,6 +630,7 @@ export class Boot {
           this.state.update({ repLevel: next });
           sfx.play("quest");
           await this.levelUpPanel.show(next);
+          this.applyZones(true);
           this.saveNow();
           continue;
         }
@@ -704,15 +725,59 @@ export class Boot {
 
   // ---------------------------------------------------------------- giấy tờ & cơ quan (Phase 17)
 
-  /** Đi xe buýt ra khu hành chính: chủ quầy đi tới trạm, đồng hồ chạy thêm TRIP_MINUTES rồi mở bảng. */
+  /** Đi bộ sang khu hành chính (bên phải phố Hoa Sữa) rồi mở bảng các cơ quan. */
   goOffices(): void {
     if (this.screen !== "game") return;
-    this.world.walkToHotspot("bus", () => {
-      if (this.screen !== "game") return;
-      const s = this.state.value;
-      this.time.set(s.day, Math.min(DAY_END - 2, s.minuteOfDay + TRIP_MINUTES));
-      this.officesPanel.show();
-    });
+    this.world.walkToHotspot("ubnd", () => { if (this.screen === "game") this.officesPanel.show(); });
+  }
+
+  // ---------------------------------------------------------------- bản đồ & các khu (Phase 19)
+
+  /** Nhiệm vụ đang theo dõi nằm ở khu nào (việc "ghé thăm" chưa làm → khu có điểm đó; còn lại là ở quầy). */
+  questGuide(): { title: string; zone: ZoneId } | null {
+    const d = this.quests.active[0];
+    if (!d) return null;
+    const done = this.quests.flags(d.id);
+    const step = d.steps.find((st) => st.kind === "visit" && !done.includes("visit:" + st.id));
+    const x = step ? this.world.hotspotX(step.id) : null;
+    return { title: d.title, zone: x === null ? "hoasua" : zoneAt(x).id };
+  }
+
+  /** Nới phố theo các khu đã mở; announce = báo khu vừa mở. */
+  applyZones(announce = false): void {
+    this.world.setLimit(this.streetOnly ? 3240 : this.areas.limitX);
+    const fresh = this.areas.takeFresh();
+    if (announce && fresh.length) this.ui.toast(`Bản đồ: mở khu ${fresh.map((z) => z.name).join(", ")}!`, 3200);
+  }
+
+  /** Đi tới một khu bằng bản đồ (màn hình mờ đi rồi hiện ở nơi mới). */
+  async travel(id: ZoneId): Promise<void> {
+    if (this.screen !== "game" || !this.areas.unlocked(id)) return;
+    const z = zone(id);
+    sfx.play("open");
+    await this.fader.run(() => { this.world.placePlayer(z.spot ?? undefined); });
+    this.ui.toast(z.name, 1600);
+    this.saveNow();
+  }
+
+  /** Sạp sỉ ở chợ: giá rẻ hơn, chỉ bán buổi sáng. */
+  showMarket(): void {
+    if (this.screen !== "game") return;
+    if (!this.areas.marketOpen()) { sfx.play("error"); this.ui.toast("Sạp sỉ chỉ bán buổi sáng (06:00–11:00)."); return; }
+    this.shopPanel.show(true);
+  }
+
+  /** Dán tờ rơi ở bảng thông báo công viên. */
+  postFlyer(): void {
+    if (this.areas.flyer()) { sfx.play("quest"); this.ui.toast("Đã dán tờ rơi của quán — hôm nay khách ghé đông hơn 15%!", 2800); this.saveNow(); }
+    else this.ui.toast("Hôm nay bạn đã dán tờ rơi rồi. Mai quay lại nhé.");
+  }
+
+  /** Ngắm hoàng hôn ở lan can bờ sông. */
+  async watchSunset(): Promise<void> {
+    const got = this.areas.sunset();
+    if (got) { sfx.play("perfect"); this.ui.toast(`Hoàng hôn trên sông đẹp quá… lòng nhẹ hẳn. +${SUNSET_REP} uy tín`, 3000); this.saveNow(); await this.progress(); }
+    else this.ui.toast(this.areas.sunsetToday ? "Hôm nay bạn đã ngắm hoàng hôn rồi." : "Gió sông mát rượi. Hoàng hôn đẹp nhất lúc 17:00–18:30.");
   }
 
   applyPaper(id: PaperId): void {
@@ -955,6 +1020,10 @@ export class Boot {
     await this.reward(this.quests.event("visit", h.id));
     await this.progress();
     if (h.action === "shop") this.showShop(); // đã đứng ở tiệm
+    else if (h.action === "offices") this.officesPanel.show();
+    else if (h.action === "market") this.showMarket();
+    else if (h.action === "flyer") this.postFlyer();
+    else if (h.action === "sunset") await this.watchSunset();
     else if (h.action) this.ui.invoke(h.action as ActionId);
     else this.ui.toast(h.name);
   }
@@ -983,6 +1052,7 @@ export class Boot {
     this.bagPanel.close();
     this.officesPanel.close();
     this.quizPanel.close();
+    this.mapPanel.close();
     this.endEdit();
     this.world.customers.clear();
     this.saveNow();

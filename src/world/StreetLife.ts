@@ -61,6 +61,8 @@ export class StreetLife {
   readonly crowd: Passer[] = [];
   /** Bật / tắt đám đông (test các phase cũ tắt để kết quả ổn định). */
   crowdEnabled = true;
+  /** Phố dài hơn thì người qua đường nhiều hơn tương ứng (Phase 19). */
+  crowdScale = 1;
   nav: NavGrid | null = null;
   private minute = 9 * 60;
   private kind: Wx = "sunny";
@@ -69,7 +71,7 @@ export class StreetLife {
   private tex: Map<string, CharTextures> | null = null;
   private byId: Map<string, CharInfo>;
 
-  constructor(chars: CharInfo[], private rig: Rig, private layer: Container, private worldWidth: number) {
+  constructor(chars: CharInfo[], private rig: Rig, private layer: Container, public worldWidth: number) {
     const byId = (this.byId = new Map(chars.map((c) => [c.id, c])));
     for (const s of STATIONED) {
       const c = new Character(byId.get(s.id)!, rig);
@@ -181,7 +183,7 @@ export class StreetLife {
     if (!nav) return;
     const ahead = c.wx + c.dir * 70;
     const y0 = nav.area.y0, y1 = nav.area.y1;
-    const inside = (x: number) => x > nav.area.x0 && x < nav.area.x1;
+    const inside = (x: number) => x > nav.area.x0 && x < Math.min(nav.area.x1, nav.maxX);
     const hit = (x: number, y: number) => inside(x) && nav.blocked(x, y);
     let want = lane;
     if (hit(ahead, c.wy)) {
@@ -205,7 +207,7 @@ export class StreetLife {
 
   /** Thêm một người qua đường ở đầu phố (test có thể gọi trực tiếp). */
   spawnPasser(fromLeft = Math.random() < 0.5): Passer | null {
-    if (!this.tex || this.crowd.length >= CROWD_MAX) return null;
+    if (!this.tex || this.crowd.length >= Math.round(CROWD_MAX * this.crowdScale)) return null;
     const look = CROWD_LOOKS[Math.floor(Math.random() * CROWD_LOOKS.length)];
     const c = new Character(this.byId.get(look)!, this.rig);
     c.tappable = false;
@@ -227,7 +229,7 @@ export class StreetLife {
     this.crowdTimer -= dt;
     if (this.crowdTimer <= 0) {
       this.crowdTimer = 1.5 + Math.random() * 2.5;
-      if (this.crowd.length < crowdTarget(this.minute, this.kind)) this.spawnPasser();
+      if (this.crowd.length < Math.round(crowdTarget(this.minute, this.kind) * this.crowdScale)) this.spawnPasser();
     }
     const rain = this.raining;
     for (let i = this.crowd.length - 1; i >= 0; i--) {

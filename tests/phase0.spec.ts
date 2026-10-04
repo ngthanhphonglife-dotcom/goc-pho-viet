@@ -155,6 +155,15 @@ test("Phase 0: Master UI sắc nét, không đè, bấm được, không lỗi",
       await expect(panel).toBeHidden();
       continue;
     }
+    if (id === "map") {
+      // từ Phase 19 nút Bản đồ mở bảng Bản đồ thật
+      const panel = page.locator('[data-name="Map"]');
+      await expect(panel).toBeVisible();
+      await page.waitForTimeout(300);
+      await panel.locator(".x").tap();
+      await expect(panel).toBeHidden();
+      continue;
+    }
     const p = await page.evaluate(() => ({ open: (window as any).__gpv.ui.placeholderOpen, title: (window as any).__gpv.ui.placeholderTitle }));
     expect(p.open, `Bấm ${id} không mở popup`).toBe(true);
     expect(p.title.length).toBeGreaterThan(0);

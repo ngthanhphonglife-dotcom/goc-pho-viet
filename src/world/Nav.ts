@@ -15,6 +15,8 @@ export class NavGrid {
   private rows: number;
   private grid: Uint8Array;
   private boxes: Box[];
+  /** Mép phải đang cho đi (khu chưa mở thì chặn lại) — Phase 19. */
+  maxX = Infinity;
 
   constructor(readonly area: Box, obstacles: Box[]) {
     this.boxes = obstacles.map((b) => ({ x0: b.x0 - BODY, y0: b.y0 - 4, x1: b.x1 + BODY, y1: b.y1 + 4 }));
@@ -28,13 +30,13 @@ export class NavGrid {
   }
 
   clamp(p: Pt): Pt {
-    return { x: Math.min(this.area.x1, Math.max(this.area.x0, p.x)), y: Math.min(this.area.y1, Math.max(this.area.y0, p.y)) };
+    return { x: Math.min(this.area.x1, this.maxX, Math.max(this.area.x0, p.x)), y: Math.min(this.area.y1, Math.max(this.area.y0, p.y)) };
   }
 
   /** Điểm (x, y) có nằm ngoài vỉa hè hoặc trong vật cản không. */
   blocked(x: number, y: number): boolean {
     const a = this.area;
-    if (x < a.x0 || x > a.x1 || y < a.y0 || y > a.y1) return true;
+    if (x < a.x0 || x > a.x1 || x > this.maxX || y < a.y0 || y > a.y1) return true;
     for (const b of this.boxes) if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) return true;
     return false;
   }

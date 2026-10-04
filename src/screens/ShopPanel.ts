@@ -1,6 +1,7 @@
 import type { Business } from "../core/Business";
 import { formatMoney, type GameState } from "../core/GameState";
 import { INGREDIENTS, PACKS, packPrice } from "../data/items";
+import { MARKET_MUL } from "../data/zones";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
@@ -18,7 +19,13 @@ export class ShopPanel extends Modal {
     super(host, "Tạp hoá Cô Ba", "Shop");
   }
 
-  show(): void {
+  private market = false;
+  /** market = mua ở sạp sỉ chợ Hoa Sữa (giá rẻ hơn). */
+  show(market = false): void {
+    this.market = market;
+    this.biz.priceMul = market ? MARKET_MUL : 1;
+    this.el.dataset.place = market ? "market" : "coba";
+    this.card.querySelector(".head span")!.textContent = market ? "Sạp sỉ chợ Hoa Sữa" : "Tạp hoá Cô Ba";
     this.cart = {};
     this.render();
     this.open();
@@ -31,7 +38,8 @@ export class ShopPanel extends Modal {
     const list = el("div", "shop-list", this.body);
     for (const p of PACKS) {
       const ing = INGREDIENTS.find((i) => i.id === p.id)!;
-      const price = packPrice(p, s.day);
+      const base = packPrice(p, s.day);
+      const price = this.biz.price(p.id);
       const row = el("div", "shop-row", list);
       row.dataset.pack = p.id;
       img(ITEMS + ing.icon + ".svg", "shop-icon", row, ing.name);
@@ -41,6 +49,8 @@ export class ShopPanel extends Modal {
       el("span", "shop-have" + (st === "ok" ? "" : " low"), info, `${p.label} · còn ${this.biz.stock(p.id)} ${ing.unit}${st === "ok" ? "" : st === "out" ? " — hết" : " — sắp hết"}`);
       const pr = el("span", "shop-price" + (price > p.price ? " up" : price < p.price ? " down" : ""), info);
       pr.textContent = formatMoney(price) + (price > p.price ? " ▲" : price < p.price ? " ▼" : "");
+      pr.dataset.price = String(price);
+      if (this.market && price < base) el("s", "shop-old", info, formatMoney(base));
       const qty = el("div", "shop-qty", row);
       const minus = button("", qty, "−", () => this.change(p.id, -1));
       minus.dataset.qty = "minus";
@@ -54,7 +64,7 @@ export class ShopPanel extends Modal {
     this.totalEl = el("strong", "shop-total", foot);
     this.buyBtn = button("primary", foot, "Mua hàng", () => this.buy());
     this.buyBtn.dataset.panel = "buy";
-    el("p", "note", this.body, "Giá đổi mỗi ngày (▲ tăng, ▼ giảm). Chỉ dùng tiền trong game.");
+    el("p", "note", this.body, this.market ? "Giá chợ: rẻ hơn tạp hoá 15%, chỉ bán buổi sáng (06:00–11:00). Chỉ dùng tiền trong game." : "Giá đổi mỗi ngày (▲ tăng, ▼ giảm). Chỉ dùng tiền trong game.");
     this.refresh();
   }
 

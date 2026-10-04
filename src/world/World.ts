@@ -36,6 +36,10 @@ interface CharMeta { rig: Rig; faces: { file: string; w: number; h: number; part
 const BASE = import.meta.env.BASE_URL + "art/world/";
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 const MAX_TEX = 4096;
+/** Trần tổng số điểm ảnh của lớp phố chính (thế giới dài 8820 đơn vị — giữ bộ nhớ ngang bản một phố). */
+const MAX_MAIN_PX = 18e6;
+/** Tâm phố Hoa Sữa (xe cà phê) — camera về đây khi "về quầy". */
+const HOME_X = 1620;
 const TILE = 1080;
 /** Vị trí điểm nhìn (xe cà phê) trên màn hình, tính theo chiều cao. */
 const FOCUS_SCREEN = 0.62;
@@ -288,7 +292,9 @@ export class World {
     this.player = new PlayerController(me.c, this.nav, { x: me.c.wx, y: me.c.wy });
     me.hold = () => !this.player.idleAtHome;
     this.customers = new Customers(this.charMeta.chars, this.charMeta.rig, this.actors, this.nav, this.meta.width);
-    this.layout(true);
+    this.limit = this.meta.width;
+    this.setLimit(3240);   // Boot nới ra theo các khu đã mở
+    if (!this.rasterScale) this.layout(true);
     window.addEventListener("resize", () => this.scheduleLayout());
     window.visualViewport?.addEventListener("resize", () => this.scheduleLayout());
     this.bindInput();
@@ -315,10 +321,35 @@ export class World {
   // ------------------------------------------------------------------ camera
 
   get camera() {
-    return { x: this.camX, min: 0, max: this.camMax, viewWidth: this.viewW, center: this.camX + this.viewW / 2, worldWidth: this.meta.width };
+    return { x: this.camX, min: 0, max: this.camMax, viewWidth: this.viewW, center: this.camX + this.viewW / 2, worldWidth: this.limit, fullWidth: this.meta.width };
+  }
+
+  /** Mép phải của phần phố đã mở (Phase 19) — camera, người chơi, người qua đường, xe cộ đều dừng ở đây. */
+  private limit = 0;
+  get limitX(): number { return this.limit; }
+  /** Người chơi đi tới sát mép khu chưa mở. */
+  onEdge: () => void = () => {};
+  private edgeCool = 0;
+
+  setLimit(x: number): void {
+    x = Math.min(this.meta.width, Math.max(1080, x));
+    if (x === this.limit) return;
+    this.limit = x;
+    this.nav.maxX = x - 40;
+    this.life.worldWidth = x;
+    this.life.crowdScale = x / 3240;
+    this.traffic.worldWidth = x;
+    this.patrol.worldWidth = x;
+    this.customers.worldW = x;
+    this.layout(true);
+    this.dirty = true;
   }
 
   private get camMax(): number {
+    return Math.max(0, this.limit - this.viewW);
+  }
+  /** Khoảng trượt của camera trên cả thế giới — neo vị trí các lớp xa (không đổi khi mở thêm khu). */
+  private get fullCamMax(): number {
     return Math.max(0, this.meta.width - this.viewW);
   }
 
@@ -343,7 +374,7 @@ export class World {
 
   /** Về giữa phố (xe cà phê). */
   centerHome(animate = false): void {
-    this.centerOn(this.meta.width / 2, animate);
+    this.centerOn(HOME_X, animate);
   }
 
   /** Gọi mỗi khung hình (đồng hồ game…). */
@@ -380,6 +411,8 @@ export class World {
     if (this.lifeEnabled && !document.hidden) {
       if (this.interactive && !this.editMode) {
         if (this.player.update(dt)) this.follow = true;
+        this.edgeCool -= dt;
+        if (this.edgeCool <= 0 && this.limit < this.meta.width && this.player.c.wx > this.limit - 150) { this.edgeCool = 8; this.onEdge(); }
         if (this.follow && !this.drag && this.target === null) {
           const want = this.clamp(this.player.c.wx - this.viewW / 2);
           if (Math.abs(want - this.camX) > 0.5) { this.camX += (want - this.camX) * Math.min(1, dt * 5); this.vel = 0; this.applyCamera(); }
@@ -397,14 +430,14 @@ export class World {
 
   /** Vị trí x (đơn vị thiết kế, trên màn hình) của gốc một lớp ở camera hiện tại. */
   private layerX(l: LayerInfo): number {
-    const camC = this.camMax / 2;
+    const camC = this.fullCamMax / 2;
     return this.viewW / 2 - (l.width * this.layerStretch(l)) / 2 - (this.camX - camC) * l.parallax;
   }
 
   /** Lớp xa hẹp hơn khung nhìn (khi lùi camera) thì giãn ngang cho vừa, không hở nền. */
   private layerStretch(l: LayerInfo): number {
     if (l.parallax >= 1) return 1;
-    return Math.max(1, (this.viewW + this.camMax * l.parallax + 4) / l.width);
+    return Math.max(1, (this.viewW + this.fullCamMax * l.parallax + 4) / l.width);
   }
 
   private applyCamera(): void {
@@ -457,6 +490,12 @@ export class World {
     if (!this.lifeEnabled || this.player.atHome) { cb(); return; }
     this.follow = true;
     this.player.goTo(this.player.home.x, this.player.home.y, () => { this.player.c.dir = 1; cb(); });
+  }
+
+  /** Toạ độ x của một điểm tương tác (null = không có). */
+  hotspotX(id: string): number | null {
+    const h = this.meta.hotspots.find((x) => x.id === id);
+    return h ? (h.rect[0] + h.rect[2]) / 2 : null;
   }
 
   /** Chủ quầy đi tới chỗ đứng của một điểm trên phố rồi gọi cb (không có chuyển động / đã ở đó thì gọi ngay). */
@@ -703,8 +742,8 @@ export class World {
     // Ngang: nhìn một dải cao LAND_VIEW_H đơn vị (từ biển hiệu tới mép đường) → thấy gần hết chiều dài phố.
     const landscape = cssW / cssH >= LANDSCAPE_RATIO;
     this.landscape = landscape;
-    const scale = landscape ? Math.max(cssH / LAND_VIEW_H, cssW / this.meta.width) : Math.max(cssW / VIEW_W, cssH / (H + EXT));
-    const center = Number.isNaN(this.camX) ? this.meta.width / 2 : this.camX + this.viewW / 2;
+    const scale = landscape ? Math.max(cssH / LAND_VIEW_H, cssW / this.limit) : Math.max(cssW / VIEW_W, cssH / (H + EXT));
+    const center = Number.isNaN(this.camX) ? HOME_X : this.camX + this.viewW / 2;
     this.scale = scale;
     this.viewW = cssW / scale;
     this.camX = this.clamp(center - this.viewW / 2);
@@ -714,7 +753,7 @@ export class World {
     this.frontDrop = Math.max(0, (cssH - this.stageY) / scale - H);
 
     const dpr = r.resolution;
-    const rs = Math.min(scale * dpr, MAX_TEX / H); // giới hạn texture
+    const rs = Math.min(scale * dpr, MAX_TEX / H, Math.sqrt(MAX_MAIN_PX / (this.meta.width * H))); // giới hạn texture
     if (rasterize && Math.abs(rs - this.rasterScale) > 0.01) this.rasterize(rs);
     this.stage.scale.set(scale / this.rasterScale);
     this.applyCamera();

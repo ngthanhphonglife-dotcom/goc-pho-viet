@@ -29,6 +29,7 @@ const hook = {
   trafficRate,
   get inspections() { return boot.inspections; },
   get papers() { return boot.papers; },
+  get areas() { return boot.areas; },
   get achievements() { return boot.achievements; },
   get relations() { return boot.relations; },
   schedules,
