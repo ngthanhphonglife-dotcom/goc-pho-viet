@@ -26,3 +26,11 @@ Theo yêu cầu ngày 04/10/2026: "tổng thể đang bị to quá, các nút hi
 - Trên điện thoại xoay ngang, nhân vật nhỏ hơn hẳn so với chơi dọc (đổi lại thấy cả phố).
 - Chưa thử trên điện thoại thật; máy test là trình duyệt giả lập.
 - Chế độ sắp xếp đồ trang trí, pha chế… dùng được ở chế độ ngang nhưng chưa được kiểm tra riêng từng bảng con (bảng pha chế, quà tặng, bài hỏi nhanh).
+
+## Bổ sung bản 0.18.2 — lùi góc nhìn ra xa
+Theo góp ý "góc nhìn phải rộng hơn để thấy đường phố và các nhà, mọi thứ hơi to":
+- **Chơi dọc:** bề ngang phố nhìn thấy tăng từ 1080 lên 1350 đơn vị (rộng hơn 25%, mọi thứ nhỏ lại khoảng 20%). Thấy thêm nhà hai bên và trọn lòng đường.
+- Vẽ thêm **vỉa hè bên này đường** ở dưới mép phố để lùi ra mà không hở nền; cụm hoa sữa tiền cảnh dời xuống sát đáy màn hình.
+- Lớp trời và nhà xa tự giãn ngang cho vừa khung nhìn rộng hơn.
+- **Chơi ngang trên máy tính / máy tính bảng:** dải nhìn cao hơn (1500 → 1900 đơn vị), thấy thêm tầng trên của nhà và lòng đường. Điện thoại ngang vốn đã thấy hết chiều dài phố nên không đổi.
+- Kiểm tra lại trên iPhone 15: ui-layout, Phase 0, 2, 4, 14, 18 đều đạt. Các phase khác không chạy lại.

@@ -160,7 +160,7 @@ for (const [label, vw, vh] of [["điện thoại ngang 844×390", 844, 390], ["m
       // --- xoay về dọc: bố cục dọc trở lại ---
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(700);
-      expect(await G(page, "[w.landscape, Math.round(w.camera.viewWidth)]")).toEqual([false, 1080]);
+      expect(await G(page, "[w.landscape, Math.round(w.camera.viewWidth)]")).toEqual([false, 1350]);
       expect(await hudProblems(page)).toEqual([]);
       expect(errors, errors.join("\n")).toEqual([]);
     });

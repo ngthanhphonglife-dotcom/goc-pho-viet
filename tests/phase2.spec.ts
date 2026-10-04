@@ -58,7 +58,7 @@ test("Phase 2: phố dài, camera kéo ngang, parallax, không hở nền", asyn
   expect(await W(page, "w.interactive")).toBe(false);
   let c = await cam(page);
   expect(c.worldWidth).toBe(3240);
-  expect(c.viewWidth).toBeLessThanOrEqual(1080.5);
+  expect(c.viewWidth).toBeLessThanOrEqual(1350.5);
   expect(Math.abs(c.center - 1620)).toBeLessThan(1);
 
   await enterDemo(page);
