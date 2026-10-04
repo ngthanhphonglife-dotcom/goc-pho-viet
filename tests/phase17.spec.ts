@@ -66,10 +66,10 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   await inView(page, "Bag");
   await page.screenshot({ path: shot(info, "papers") });
 
-  // --- đi khu hành chính: mất 40 phút; 06:00 + 40' = 06:40 → mọi cơ quan còn đóng cửa ---
+  // --- đi khu hành chính (Phase 19: đi bộ sang, không còn tốn 40 phút xe buýt); 06:00 → mọi cơ quan còn đóng cửa ---
   await bag.locator('[data-panel="offices"]').tap();
   await expect(off).toBeVisible();
-  expect(await G(page, "s.minuteOfDay")).toBe(6 * 60 + 40);
+  expect(await G(page, "s.minuteOfDay")).toBeLessThan(6 * 60 + 5);
   await expect(off.locator(".of-card")).toHaveCount(4);
   await expect(off.locator(".of-card.closed")).toHaveCount(4);
   await expect(off.locator('[data-apply="biz"]')).toBeDisabled();

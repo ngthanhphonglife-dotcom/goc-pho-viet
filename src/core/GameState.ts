@@ -1,3 +1,4 @@
+import type { AreasState } from "./Areas";
 import type { DayRecord, DayStats } from "./DayStats";
 import type { DailyState } from "./Daily";
 import type { DecorState } from "./Decor";
@@ -63,6 +64,8 @@ export interface GameStateData {
   profile?: Profile;
   /** Giấy tờ & thuế (Phase 17). */
   papers?: PapersState;
+  /** Các khu trên bản đồ (Phase 19). */
+  areas?: AreasState;
   upgrades?: Partial<Record<"canopy" | "machine" | "menu" | "seats", number>>;
 }
 

@@ -39,6 +39,8 @@ export class Customers {
   /** Hàng chờ theo thứ tự (phần tử 0 = đầu hàng). */
   readonly queue: Customer[] = [];
   autoSpawn = true;
+  /** Quầy đang lệch bao nhiêu so với chỗ gốc ở phố Hoa Sữa (Phase 19). */
+  dx = 0;
   /** Trời đang mưa → khách che ô (Phase 14). */
   raining = false;
   /** Số khách mỗi phút (Boot cung cấp theo giờ/thời tiết/uy tín). */
@@ -57,7 +59,7 @@ export class Customers {
   private items = new Map<string, Texture>();
   private rs = 1;
 
-  constructor(private chars: CharInfo[], private rig: Rig, private layer: Container, private nav: NavGrid, private worldW: number) {}
+  constructor(private chars: CharInfo[], private rig: Rig, private layer: Container, private nav: NavGrid, public worldW: number) {}
 
   setTextures(tex: Map<string, CharTextures>, items: Map<string, Texture>, rs: number): void {
     this.tex = tex;
@@ -174,7 +176,7 @@ export class Customers {
       // dồn hàng
       if (cu.state !== "leaving") {
         const slot = this.queue.indexOf(cu);
-        if (slot !== cu.slot) { cu.slot = slot; this.go(cu, SLOTS[slot]); cu.state = "arriving"; changed = true; }
+        if (slot !== cu.slot) { cu.slot = slot; this.go(cu, { x: SLOTS[slot].x + this.dx, y: SLOTS[slot].y }); cu.state = "arriving"; changed = true; }
       }
       // đi theo đường
       if (cu.path.length) {

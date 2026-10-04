@@ -41,9 +41,16 @@ export class Business {
   }
 
   /** Tổng tiền của giỏ { id: số gói } theo giá hôm nay. */
+  /** Hệ số giá ở nơi đang mua (1 = tạp hoá Cô Ba; sạp sỉ ở chợ rẻ hơn — Phase 19). */
+  priceMul = 1;
+  /** Giá một gói ở nơi đang mua (làm tròn 500đ). */
+  price(packId: string): number {
+    const p = PACKS.find((x) => x.id === packId)!;
+    const base = packPrice(p, this.state.value.day);
+    return this.priceMul === 1 ? base : Math.round((base * this.priceMul) / 500) * 500;
+  }
   cartTotal(cart: Record<string, number>): number {
-    const day = this.state.value.day;
-    return PACKS.reduce((sum, p) => sum + (cart[p.id] ?? 0) * packPrice(p, day), 0);
+    return PACKS.reduce((sum, p) => sum + (cart[p.id] ?? 0) * this.price(p.id), 0);
   }
 
   /** Mua giỏ hàng: trừ tiền, cộng kho, ghi chi phí trong ngày. Trả về tổng tiền, hoặc 0 nếu giỏ trống / không đủ tiền. */

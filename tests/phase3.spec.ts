@@ -12,14 +12,14 @@ test("Phase 3: nhân vật sống trên phố, chuyển động, chạm để ch
 
   // đủ 8 nhân vật, đủ bộ phận, nằm trong lớp đạo cụ
   const a = await snap(page);
-  expect(a.map((c) => c.id).sort()).toEqual(["chutu", "coba", "hoang", "lan", "mai", "minh", "nam", "player"]);
+  expect(a.map((c) => c.id).sort()).toEqual(["anhphong", "bena", "chunam", "chutu", "coba", "cosau", "hoang", "lan", "mai", "minh", "nam", "ongbay", "player"]); // + 5 người ở các khu mới (Phase 19)
   for (const c of a) {
     expect(c.parts, `${c.id} thiếu bộ phận`).toBeGreaterThanOrEqual(5);
     expect(c.inLayer).toBe(true);
     expect(c.face.length, `${c.id} chưa có mặt`).toBeGreaterThan(0);
   }
   const tex = await page.evaluate(() => (window as any).__gpv.world.stats.textures);
-  expect(tex.filter((t: any) => t.name.startsWith("char:")).length).toBe(22); // 8 nhân vật + 9 khách + 4 người tuần tra/kiểm tra (Phase 18) + bộ mặt
+  expect(tex.filter((t: any) => t.name.startsWith("char:")).length).toBe(27); // 5 người ở khu mới (Phase 19) + 8 nhân vật + 9 khách + 4 người tuần tra/kiểm tra (Phase 18) + bộ mặt
   for (const t of tex) expect(Math.max(t.width, t.height)).toBeLessThanOrEqual(4096);
 
   // sau một lúc: người đi bộ đã di chuyển đúng hướng, người đứng không trôi, khớp đổi góc

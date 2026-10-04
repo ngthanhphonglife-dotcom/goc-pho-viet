@@ -40,7 +40,9 @@ export class Patrol {
   private synced = false;
   private raining = false;
 
-  constructor(chars: CharInfo[], rig: Rig, layer: Container, private worldWidth: number) {
+  /** Quầy đang lệch bao nhiêu so với chỗ gốc (Phase 19) — người kiểm tra tới đúng chỗ quầy đang đứng. */
+  stallDX = 0;
+  constructor(chars: CharInfo[], rig: Rig, layer: Container, public worldWidth: number) {
     const byId = new Map(chars.map((c) => [c.id, c]));
     for (const id of ["csgt", "congan", "tratu", "yte"] as OfficerId[]) {
       const info = byId.get(id);
@@ -79,8 +81,8 @@ export class Patrol {
     const o = this.get(id);
     if (!o || !this.enabled || o.mode !== "away") return false;
     if (kind === "post") { this.enter(o, false, CSGT_POST.y); this.route(o, CSGT_POST); o.mode = "toPost"; }
-    else if (kind === "pass") { this.enter(o, true, 1742); this.route(o, { x: STALL_SPOT.x - 90, y: 1700 }); o.mode = "pass"; }
-    else { this.enter(o, true, 1742); this.route(o, STALL_SPOT); o.mode = "toStall"; }
+    else if (kind === "pass") { this.enter(o, true, 1742); this.route(o, { x: STALL_SPOT.x + this.stallDX - 90, y: 1700 }); o.mode = "pass"; }
+    else { this.enter(o, true, 1742); this.route(o, { x: STALL_SPOT.x + this.stallDX, y: STALL_SPOT.y }); o.mode = "toStall"; }
     return true;
   }
 

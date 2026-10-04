@@ -15,26 +15,37 @@ export class NavGrid {
   private rows: number;
   private grid: Uint8Array;
   private boxes: Box[];
+  /** Mép phải đang cho đi (khu chưa mở thì chặn lại) — Phase 19. */
+  maxX = Infinity;
 
   constructor(readonly area: Box, obstacles: Box[]) {
-    this.boxes = obstacles.map((b) => ({ x0: b.x0 - BODY, y0: b.y0 - 4, x1: b.x1 + BODY, y1: b.y1 + 4 }));
+    this.boxes = [];
     this.cols = Math.ceil((area.x1 - area.x0) / CELL) + 1;
     this.rows = Math.ceil((area.y1 - area.y0) / CELL) + 1;
     this.grid = new Uint8Array(this.cols * this.rows);
+    this.setObstacles(obstacles);
+  }
+
+  /** Đổi bộ vật cản (dời quầy sang khu khác — Phase 19) rồi tính lại lưới. */
+  setObstacles(obstacles: Box[]): void {
+    this.boxes = obstacles.map((b) => ({ x0: b.x0 - BODY, y0: b.y0 - 4, x1: b.x1 + BODY, y1: b.y1 + 4 }));
+    const keep = this.maxX;
+    this.maxX = Infinity;
     for (let r = 0; r < this.rows; r++) for (let c = 0; c < this.cols; c++) {
       const p = this.center(c, r);
       this.grid[r * this.cols + c] = this.blocked(p.x, p.y) ? 1 : 0;
     }
+    this.maxX = keep;
   }
 
   clamp(p: Pt): Pt {
-    return { x: Math.min(this.area.x1, Math.max(this.area.x0, p.x)), y: Math.min(this.area.y1, Math.max(this.area.y0, p.y)) };
+    return { x: Math.min(this.area.x1, this.maxX, Math.max(this.area.x0, p.x)), y: Math.min(this.area.y1, Math.max(this.area.y0, p.y)) };
   }
 
   /** Điểm (x, y) có nằm ngoài vỉa hè hoặc trong vật cản không. */
   blocked(x: number, y: number): boolean {
     const a = this.area;
-    if (x < a.x0 || x > a.x1 || y < a.y0 || y > a.y1) return true;
+    if (x < a.x0 || x > a.x1 || x > this.maxX || y < a.y0 || y > a.y1) return true;
     for (const b of this.boxes) if (x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1) return true;
     return false;
   }

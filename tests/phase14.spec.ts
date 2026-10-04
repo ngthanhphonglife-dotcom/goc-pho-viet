@@ -22,7 +22,7 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
 
   // --- 06:00 ván mới: ai ở chỗ nấy như trước giờ ---
   expect(await at(6)).toEqual([["Sửa xe", false, CX + 185, 1432], ["Bán tạp hoá", false, CX + 960, 1325], ["Ngồi cà phê", false, CX + 470, 1641]]);
-  expect(await G(page, "L.snapshot().length")).toBe(8);
+  expect(await G(page, "L.snapshot().length")).toBe(13); // 8 người phố Hoa Sữa + 5 người ở các khu mới (Phase 19)
 
   // --- theo giờ ---
   let r = await at(11, 45);
@@ -113,7 +113,7 @@ test("Phase 14: đám đông theo giờ và thời tiết, người qua đườn
   expect(crowd.length).toBeGreaterThanOrEqual(3);
   expect(crowd.length).toBeLessThanOrEqual(6);
   expect(crowd.every((c: any) => !c.umbrella)).toBe(true);
-  expect(await G(page, "[L.snapshot().length, L.crowd.every((p) => !p.c.tappable)]")).toEqual([8, true]);
+  expect(await G(page, "[L.snapshot().length, L.crowd.every((p) => !p.c.tappable)]")).toEqual([13, true]);
   await G(page, "w.centerHome()");
   await page.waitForTimeout(300);
   await page.screenshot({ path: shot(info, "crowd_peak") });
@@ -134,7 +134,7 @@ test("Phase 14: đám đông theo giờ và thời tiết, người qua đườn
   // --- lách vật cản: một người đi trên làn có cột điện chắn → không bao giờ đi xuyên, lách ra rồi về làn ---
   const pass = await G(page, `(() => { t.set(1, H(8)); L.crowdEnabled = true; L.crowd.length && w.step(0); const p = L.spawnPasser(true); p.lane = 1716; p.c.wy = 1716; p.speed = 110;
     let bad = 0, maxOff = 0, lastOff = 0, n = 0;
-    for (let i = 0; i < 500 && L.crowd.includes(p); i++) { w.step(0.1); const x = p.c.wx, y = p.c.wy; if (x > 60 && x < w.nav.area.x1 - 20) { n++; if (w.nav.blocked(x, y)) bad++; maxOff = Math.max(maxOff, Math.abs(y - 1716)); lastOff = Math.abs(y - 1716); } }
+    for (let i = 0; i < 500 && L.crowd.includes(p); i++) { w.step(0.1); const x = p.c.wx, y = p.c.wy; if (x > 60 && x < Math.min(w.nav.area.x1, w.nav.maxX) - 20) { n++; if (w.nav.blocked(x, y)) bad++; maxOff = Math.max(maxOff, Math.abs(y - 1716)); lastOff = Math.abs(y - 1716); } }
     return { bad, maxOff, lastOff, n, gone: !L.crowd.includes(p) }; })()`);
   expect(pass.n).toBeGreaterThan(100);
   expect(pass.bad, "Người qua đường đi xuyên vật cản").toBe(0);

@@ -1,6 +1,6 @@
 import type { Papers } from "../core/Papers";
 import { formatClock, formatMoney, weekdayOf } from "../core/GameState";
-import { OFFICES, PAPERS, QUIZ_PASS, RULES, TRIP_MINUTES, type PaperId } from "../data/papers";
+import { OFFICES, PAPERS, QUIZ_PASS, RULES, type PaperId } from "../data/papers";
 import { button, el } from "./dom";
 import { Modal } from "./screens";
 
@@ -40,7 +40,7 @@ export function renderPapers(page: HTMLElement, papers: Papers, go: () => void):
   const ol = el("ol", "pp-rules", page);
   for (const r of RULES) el("li", "", ol, r);
   const row = el("div", "pp-go", page);
-  button("primary", row, `Đi khu hành chính (xe buýt, mất ${TRIP_MINUTES} phút)`, go).dataset.panel = "offices";
+  button("primary", row, "Đi tới khu hành chính (bên phải phố Hoa Sữa)", go).dataset.panel = "offices";
 }
 
 /** Khu hành chính phường: 4 cơ quan, giờ làm việc, việc làm được ở từng nơi. */

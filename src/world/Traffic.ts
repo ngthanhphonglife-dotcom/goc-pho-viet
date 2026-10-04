@@ -34,7 +34,7 @@ export class Traffic {
   /** Số chuyến xe buýt đã tới (cho test). */
   buses = 0;
 
-  constructor(private layer: Container, private worldWidth: number) {}
+  constructor(private layer: Container, public worldWidth: number) {}
 
   setTextures(tex: Map<string, Texture>, meta: Record<string, VehicleMeta>, rs: number): void {
     this.tex = tex; this.meta = meta; this.rs = rs;

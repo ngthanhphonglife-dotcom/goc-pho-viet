@@ -145,15 +145,13 @@ test("Phase 2: chạm điểm tương tác, kéo không kích hoạt, UI không 
     await page.locator('[data-name="Stall"] .x').tap();
     await expect(page.locator('[data-name="Stall"]')).toBeHidden();
   }
-  for (const [id, title] of [["river", "Bản đồ khu phố"]]) {
-    const p = await aim(page, id);
+  { // Phase 19: biển chỉ đường mở bảng Bản đồ thật
+    const p = await aim(page, "river");
     await page.mouse.click(p.x, p.y);
-    await page.waitForTimeout(250);
-    const o = await open();
-    expect(o.open, `Chạm ${id} không mở bảng`).toBe(true);
-    expect(o.title).toBe(title);
-    await page.locator("#ui .card .x").tap();
-    await page.waitForTimeout(250);
+    await expect(page.locator('[data-name="Map"]')).toBeVisible();
+    await page.waitForTimeout(350);
+    await page.locator('[data-name="Map"] .x').tap();
+    await expect(page.locator('[data-name="Map"]')).toBeHidden();
   }
   // chạm không có hành động → hiện tên
   for (const [id, text] of [["bin", "Thùng rác"], ["chutu", "Chú Tư"], ["bus", "Trạm xe buýt"]]) {
