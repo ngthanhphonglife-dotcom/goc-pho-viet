@@ -793,6 +793,20 @@ def build_props():
         b.append(circle(755 + rnd.uniform(-22, 22), 1285 - rnd.uniform(0, 30), rnd.uniform(10, 15), rnd.choice([GREEN, GREEN_L])))
     prop("cart", b, 1534, CX)
 
+    # --- kiểu quầy (Phase 13): sơn lại thân xe; 0 = gỗ vàng mộc ban đầu ---
+    def body_style(fill, ink, leaf):
+        d = [outlined([rect(455, 1356, 310, 130, fill, 10)], 4), rect(470, 1370, 280, 102, "none", 8, 'stroke="%s" stroke-width="5"' % ink),
+             text("CÀ PHÊ", 625, 1430, 50, ink, "Bold"), text("GÓC PHỐ", 625, 1462, 24, ink, "Bold")]
+        for k in range(4):
+            d.append(ellipse(492, 1385 + k * 22, 13, 7, leaf, 'transform="rotate(%d 492 %d)"' % (-30 if k % 2 else 30, 1385 + k * 22)))
+        d.append(line(492, 1378, 492, 1460, leaf, 3))
+        for x in (505, 720):
+            d.append(outlined([circle(x, 1500, 34, "#3B3534")], 3))
+            d.append(circle(x, 1500, 14, "#C9C3BA"))
+        return d
+    prop("cart_style_1", body_style("#9ED8C6", "#1F5C4A", "#2E7D62"), 1534.05, CX, "style", 1)
+    prop("cart_style_2", body_style("#C8553B", "#FFF3E0", "#FFE08A"), 1534.05, CX, "style", 2)
+
     # --- mái che: 4 kiểu (0 = mái bạt nhỏ ban đầu) ---
     def awning(x0, x1, y0, y1, inset, c1, c2, stripes=8, scallop=22.5):
         a = [outlined([poly([(x0, y1), (x1, y1), (x1 - inset, y0), (x0 + inset, y0)], c2)], 4)]
@@ -977,7 +991,7 @@ def build_props():
 
 SOLID = {"pole_": None, "cat": None, "toolbox": None, "dog": [CX + 735, CX + 805], "parasol": [224, 276], "street_sign": [CX + 52, CX + 76],
          "bus_stop": [2818, 2842], "river_sign": [3128, 3152], "fruit_cart": None,
-         "canopy_": None, "machine_": None, "cart_deco_": None, "chalkboard_": None, "seats_": None}
+         "cart_style_": None, "canopy_": None, "machine_": None, "cart_deco_": None, "chalkboard_": None, "seats_": None}
 # vật cản tĩnh trên vỉa hè (gốc cây, cột điện): [x0, y0, x1, y1]
 SOLIDS = [[CX + 25, 1300, CX + 105, 1346], [2683, 1300, 2729, 1348]] + [[dx + 100, 1690, dx + 150, 1724] for dx in POLES]
 

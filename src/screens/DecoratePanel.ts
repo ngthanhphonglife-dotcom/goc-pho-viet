@@ -1,0 +1,94 @@
+import type { Decor } from "../core/Decor";
+import { formatMoney } from "../core/GameState";
+import { CHARM_MAX, DECOR, OWN_MAX, PLACED_MAX, STYLES } from "../data/decor";
+import { button, el, img } from "./dom";
+import { Modal } from "./screens";
+
+const ART = import.meta.env.BASE_URL + "art/decor/";
+
+export interface DecorateActions { buy: (id: string) => void; place: (id: string) => void; style: (id: number) => void; arrange: () => void }
+
+/** Bảng Trang trí (Phase 13): kiểu quầy + mua / đặt đồ trang trí + vào chế độ sắp xếp. */
+export class DecoratePanel extends Modal {
+  constructor(host: HTMLElement, private decor: Decor, private money: () => number, private act: DecorateActions) { super(host, "Trang trí", "Decorate"); }
+
+  show(): void {
+    this.body.replaceChildren();
+    const head = el("div", "up-head", this.body);
+    const charm = this.decor.charm;
+    el("strong", "up-stall", head, `Sức hút: ${charm}/${CHARM_MAX}`).dataset.decor = "charm";
+    el("span", "up-hint", head, charm ? `Khách ghé nhiều hơn ${charm}% · đang đặt ${this.decor.placed.length}/${PLACED_MAX} món` : "Đặt đồ trang trí quanh quầy để hút thêm khách");
+    el("span", "up-money", head, "Đang có: " + formatMoney(this.money()));
+
+    el("h3", "q-section", this.body, "Kiểu quầy");
+    const styles = el("div", "dc-styles", this.body);
+    for (const st of STYLES) {
+      const has = this.decor.hasStyle(st.id), on = this.decor.style === st.id;
+      const b = el("button", "btn dc-style" + (on ? " on" : ""), styles);
+      b.type = "button";
+      b.dataset.style = String(st.id);
+      el("i", "dc-swatch", b).style.background = st.color;
+      el("span", "t", b, st.name);
+      el("span", "sub", b, on ? "Đang dùng" : has ? "Đã có" : formatMoney(st.price));
+      b.disabled = on || (!has && this.money() < st.price);
+      b.addEventListener("click", () => { if (!b.disabled) this.act.style(st.id); });
+    }
+
+    el("h3", "q-section", this.body, "Đồ trang trí");
+    const list = el("div", "dc-list", this.body);
+    const full = this.decor.placed.length >= PLACED_MAX;
+    for (const d of DECOR) {
+      const owned = this.decor.owned(d.id), stock = this.decor.inStock(d.id);
+      const c = el("div", "dc-card", list);
+      c.dataset.item = d.id;
+      const pic = el("div", "dc-pic", c);
+      img(ART + d.id + ".svg", "", pic, d.name);
+      el("strong", "", c, d.name);
+      el("span", "dc-meta", c, `${d.kind} · sức hút +${d.charm}`);
+      el("span", "dc-own", c, owned ? `Có ${owned}/${OWN_MAX} · trong kho ${stock}` : "Chưa có");
+      const row = el("div", "dc-row", c);
+      const buy = button("", row, formatMoney(d.price), () => this.act.buy(d.id));
+      buy.dataset.buy = d.id;
+      buy.disabled = owned >= OWN_MAX || this.money() < d.price;
+      const put = button("primary", row, "Đặt", () => this.act.place(d.id));
+      put.dataset.place = d.id;
+      put.disabled = stock < 1 || full;
+    }
+    const row = el("div", "modal-actions", this.body);
+    button("", row, "Đóng", () => this.close()).dataset.panel = "close";
+    const arr = button("primary", row, "Sắp xếp", () => this.act.arrange());
+    arr.dataset.panel = "arrange";
+    arr.disabled = !this.decor.placed.length;
+    this.open();
+  }
+}
+
+/** Thanh công cụ của chế độ sắp xếp (nằm trên thanh dưới của Master UI, không đổi bố cục HUD). */
+export class EditBar {
+  readonly el: HTMLElement;
+  private label: HTMLElement;
+  private flipBtn: HTMLButtonElement;
+  private storeBtn: HTMLButtonElement;
+
+  constructor(host: HTMLElement, act: { flip: () => void; store: () => void; done: () => void }) {
+    this.el = el("div", "editbar", host);
+    this.el.dataset.name = "EditBar";
+    this.el.hidden = true;
+    this.label = el("p", "editbar-label", this.el);
+    const row = el("div", "editbar-row", this.el);
+    this.flipBtn = button("", row, "Xoay", act.flip);
+    this.flipBtn.dataset.edit = "flip";
+    this.storeBtn = button("", row, "Cất đi", act.store);
+    this.storeBtn.dataset.edit = "store";
+    button("primary", row, "Xong", act.done).dataset.edit = "done";
+  }
+
+  get isOpen(): boolean { return !this.el.hidden; }
+  show(): void { this.el.hidden = false; this.select(null); }
+  hide(): void { this.el.hidden = true; }
+  /** Tên món đang chọn (null = chưa chọn). */
+  select(name: string | null): void {
+    this.label.textContent = name ? `${name}: kéo để dời, hoặc chạm vỉa hè để đặt tới đó` : "Chạm một món đồ trên phố để chọn";
+    this.flipBtn.disabled = this.storeBtn.disabled = !name;
+  }
+}

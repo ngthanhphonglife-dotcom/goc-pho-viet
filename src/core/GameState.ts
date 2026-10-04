@@ -1,5 +1,6 @@
 import type { DayRecord, DayStats } from "./DayStats";
 import type { DailyState } from "./Daily";
+import type { DecorState } from "./Decor";
 // Trạng thái game hiển thị trên Master UI. Phase 0 dùng dữ liệu mẫu đúng ảnh Master;
 // các phase sau (lịch, thời tiết, kinh tế, nhiệm vụ) sẽ cập nhật qua update().
 
@@ -49,6 +50,8 @@ export interface GameStateData {
   /** Nhiệm vụ hằng ngày của hôm nay. */
   daily?: DailyState;
   /** Mức nâng cấp quầy (Phase 12): { canopy, machine, menu, seats } mỗi cái 0–3. */
+  /** Đồ trang trí + kiểu quầy (Phase 13). */
+  decor?: DecorState;
   upgrades?: Partial<Record<"canopy" | "machine" | "menu" | "seats", number>>;
 }
 

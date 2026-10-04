@@ -73,6 +73,28 @@
    ]
   },
   {
+   "id": "cart_style_1",
+   "x": 1524,
+   "y": 1346,
+   "w": 332,
+   "h": 198,
+   "foot": 1534.05,
+   "solid": null,
+   "group": "style",
+   "lv": 1
+  },
+  {
+   "id": "cart_style_2",
+   "x": 1524,
+   "y": 1346,
+   "w": 332,
+   "h": 198,
+   "foot": 1534.05,
+   "solid": null,
+   "group": "style",
+   "lv": 2
+  },
+  {
    "id": "canopy_0",
    "x": 1500,
    "y": 1090,

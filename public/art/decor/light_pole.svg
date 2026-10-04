@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="339" viewBox="92 153 228 339">
+<title>light_pole — Góc Phố Việt (original vector art)</title>
+<ellipse cx="130.0" cy="480.0" rx="34.0" ry="8.0" fill="#000000" opacity="0.15"/>
+<ellipse cx="290.0" cy="480.0" rx="26.0" ry="7.0" fill="#000000" opacity="0.15"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="123.0" y="160.0" width="14.0" height="320.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="108.0" y="468.0" width="44.0" height="12.0" rx="4.0" fill="#4B2E2E"/>
+<rect x="284.0" y="330.0" width="12.0" height="150.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="274.0" y="470.0" width="32.0" height="10.0" rx="4.0" fill="#4B2E2E"/>
+</g>
+<rect x="123.0" y="160.0" width="14.0" height="320.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="108.0" y="468.0" width="44.0" height="12.0" rx="4.0" fill="#3E3A3A"/>
+<rect x="284.0" y="330.0" width="12.0" height="150.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="274.0" y="470.0" width="32.0" height="10.0" rx="4.0" fill="#3E3A3A"/>
+<path d="M130,168 Q204,300 290,334" fill="none" stroke="#4B2E2E" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="151.0" cy="219.0" r="22.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="151.0" cy="219.0" r="11.0" fill="#4B2E2E"/>
+<rect x="146.0" y="204.0" width="10.0" height="7.0" rx="2.0" fill="#4B2E2E"/>
+</g>
+<circle cx="151.0" cy="219.0" r="11.0" fill="#FFE08A"/>
+<rect x="146.0" y="204.0" width="10.0" height="7.0" rx="2.0" fill="#6B6F75"/>
+<circle cx="178.6" cy="258.4" r="22.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="178.6" cy="258.4" r="11.0" fill="#4B2E2E"/>
+<rect x="173.6" y="243.4" width="10.0" height="7.0" rx="2.0" fill="#4B2E2E"/>
+</g>
+<circle cx="178.6" cy="258.4" r="11.0" fill="#FFB3A7"/>
+<rect x="173.6" y="243.4" width="10.0" height="7.0" rx="2.0" fill="#6B6F75"/>
+<circle cx="207.0" cy="291.5" r="22.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="207.0" cy="291.5" r="11.0" fill="#4B2E2E"/>
+<rect x="202.0" y="276.5" width="10.0" height="7.0" rx="2.0" fill="#4B2E2E"/>
+</g>
+<circle cx="207.0" cy="291.5" r="11.0" fill="#BFE3FF"/>
+<rect x="202.0" y="276.5" width="10.0" height="7.0" rx="2.0" fill="#6B6F75"/>
+<circle cx="236.2" cy="318.2" r="22.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="236.2" cy="318.2" r="11.0" fill="#4B2E2E"/>
+<rect x="231.2" y="303.2" width="10.0" height="7.0" rx="2.0" fill="#4B2E2E"/>
+</g>
+<circle cx="236.2" cy="318.2" r="11.0" fill="#FFE08A"/>
+<rect x="231.2" y="303.2" width="10.0" height="7.0" rx="2.0" fill="#6B6F75"/>
+<circle cx="266.2" cy="338.6" r="22.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="266.2" cy="338.6" r="11.0" fill="#4B2E2E"/>
+<rect x="261.2" y="323.6" width="10.0" height="7.0" rx="2.0" fill="#4B2E2E"/>
+</g>
+<circle cx="266.2" cy="338.6" r="11.0" fill="#FFB3A7"/>
+<rect x="261.2" y="323.6" width="10.0" height="7.0" rx="2.0" fill="#6B6F75"/>
+</svg>

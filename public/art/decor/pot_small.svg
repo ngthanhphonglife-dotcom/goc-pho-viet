@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="131" viewBox="150 361 94 131">
+<title>pot_small — Góc Phố Việt (original vector art)</title>
+<ellipse cx="200.0" cy="480.0" rx="36.0" ry="7.2" fill="#000000" opacity="0.15"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="169.4,426.0 230.6,426.0 223.4,480.0 176.6,480.0" fill="#4B2E2E"/>
+</g>
+<polygon points="169.4,426.0 230.6,426.0 223.4,480.0 176.6,480.0" fill="#B9603A"/>
+<circle cx="183.5" cy="389.0" r="16.3" fill="#6FA35A"/>
+<circle cx="210.4" cy="390.0" r="17.3" fill="#93C36F"/>
+<circle cx="216.0" cy="419.0" r="15.5" fill="#6FA35A"/>
+<circle cx="216.7" cy="424.4" r="13.3" fill="#93C36F"/>
+<circle cx="207.4" cy="425.2" r="14.1" fill="#6FA35A"/>
+<circle cx="171.6" cy="383.1" r="17.4" fill="#4F8443"/>
+<circle cx="222.3" cy="385.8" r="17.7" fill="#4F8443"/>
+<circle cx="190.1" cy="413.4" r="17.5" fill="#93C36F"/>
+</svg>

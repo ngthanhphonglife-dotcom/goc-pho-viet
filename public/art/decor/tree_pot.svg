@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="413" viewBox="94 82 208 413">
+<title>tree_pot — Góc Phố Việt (original vector art)</title>
+<ellipse cx="200.0" cy="480.0" rx="60.0" ry="11.0" fill="#000000" opacity="0.15"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="150.0,396.0 250.0,396.0 240.0,480.0 160.0,480.0" fill="#4B2E2E"/>
+<rect x="144.0" y="384.0" width="112.0" height="18.0" rx="6.0" fill="#4B2E2E"/>
+</g>
+<polygon points="150.0,396.0 250.0,396.0 240.0,480.0 160.0,480.0" fill="#7FB0C9"/>
+<rect x="144.0" y="384.0" width="112.0" height="18.0" rx="6.0" fill="#9CC6DB"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="192.0" y="230.0" width="16.0" height="160.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<rect x="192.0" y="230.0" width="16.0" height="160.0" rx="0.0" fill="#9A6234"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="154.0" cy="210.0" r="52.0" fill="#4B2E2E"/>
+<circle cx="244.0" cy="204.0" r="50.0" fill="#4B2E2E"/>
+<circle cx="200.0" cy="150.0" r="60.0" fill="#4B2E2E"/>
+<circle cx="170.0" cy="150.0" r="44.0" fill="#4B2E2E"/>
+<circle cx="236.0" cy="146.0" r="42.0" fill="#4B2E2E"/>
+<circle cx="200.0" cy="208.0" r="46.0" fill="#4B2E2E"/>
+</g>
+<circle cx="154.0" cy="210.0" r="52.0" fill="#6FA35A"/>
+<circle cx="244.0" cy="204.0" r="50.0" fill="#6FA35A"/>
+<circle cx="200.0" cy="150.0" r="60.0" fill="#6FA35A"/>
+<circle cx="170.0" cy="150.0" r="44.0" fill="#6FA35A"/>
+<circle cx="236.0" cy="146.0" r="42.0" fill="#6FA35A"/>
+<circle cx="200.0" cy="208.0" r="46.0" fill="#6FA35A"/>
+<circle cx="170.0" cy="158.0" r="20.0" fill="#93C36F"/>
+<circle cx="222.0" cy="132.0" r="18.0" fill="#93C36F"/>
+<circle cx="248.0" cy="190.0" r="16.0" fill="#93C36F"/>
+<circle cx="148.0" cy="196.0" r="14.0" fill="#93C36F"/>
+</svg>

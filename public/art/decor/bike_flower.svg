@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="244" height="187" viewBox="78 307 244 187">
+<title>bike_flower — Góc Phố Việt (original vector art)</title>
+<ellipse cx="200.0" cy="480.0" rx="110.0" ry="10.0" fill="#000000" opacity="0.14"/>
+<circle cx="130.0" cy="436.0" r="44.0" fill="none" stroke="#3E3A3A" stroke-width="7"/>
+<circle cx="130.0" cy="436.0" r="37.0" fill="none" stroke="#BDB8B0" stroke-width="2"/>
+<circle cx="130.0" cy="436.0" r="5.0" fill="#3E3A3A"/>
+<circle cx="270.0" cy="436.0" r="44.0" fill="none" stroke="#3E3A3A" stroke-width="7"/>
+<circle cx="270.0" cy="436.0" r="37.0" fill="none" stroke="#BDB8B0" stroke-width="2"/>
+<circle cx="270.0" cy="436.0" r="5.0" fill="#3E3A3A"/>
+<path d="M130,436 L170,370 L240,370 L195,436 Z M240,370 L270,436" fill="none" stroke="#6FA8DC" stroke-width="8.0" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="170.0" y1="370.0" x2="164.0" y2="352.0" stroke="#3E3A3A" stroke-width="6.0" stroke-linecap="round"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="142.0" y="342.0" width="44.0" height="12.0" rx="5.0" fill="#4B2E2E"/>
+</g>
+<rect x="142.0" y="342.0" width="44.0" height="12.0" rx="5.0" fill="#3B2A28"/>
+<line x1="240.0" y1="370.0" x2="234.0" y2="338.0" stroke="#3E3A3A" stroke-width="6.0" stroke-linecap="round"/>
+<line x1="220.0" y1="336.0" x2="250.0" y2="340.0" stroke="#3E3A3A" stroke-width="6.0" stroke-linecap="round"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="244.0" y="348.0" width="46.0" height="34.0" rx="4.0" fill="#4B2E2E"/>
+</g>
+<rect x="244.0" y="348.0" width="46.0" height="34.0" rx="4.0" fill="#E3B575"/>
+<line x1="254.0" y1="350.0" x2="254.0" y2="380.0" stroke="#9A6234" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="266.0" y1="350.0" x2="266.0" y2="380.0" stroke="#9A6234" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="278.0" y1="350.0" x2="278.0" y2="380.0" stroke="#9A6234" stroke-width="2.0" stroke-linecap="round"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="252.0" cy="332.0" r="11.0" fill="#4B2E2E"/>
+</g>
+<circle cx="252.0" cy="332.0" r="11.0" fill="#F28FA0"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="268.0" cy="324.0" r="11.0" fill="#4B2E2E"/>
+</g>
+<circle cx="268.0" cy="324.0" r="11.0" fill="#F2C14E"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="284.0" cy="334.0" r="11.0" fill="#4B2E2E"/>
+</g>
+<circle cx="284.0" cy="334.0" r="11.0" fill="#FFFFFF"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="260.0" cy="342.0" r="11.0" fill="#4B2E2E"/>
+</g>
+<circle cx="260.0" cy="342.0" r="11.0" fill="#F28FA0"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="278.0" cy="344.0" r="11.0" fill="#4B2E2E"/>
+</g>
+<circle cx="278.0" cy="344.0" r="11.0" fill="#F28FA0"/>
+<circle cx="258.0" cy="330.0" r="9.0" fill="#4F8443"/>
+<circle cx="290.0" cy="342.0" r="8.0" fill="#6FA35A"/>
+</svg>

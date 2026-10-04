@@ -40,6 +40,9 @@ import { customerTypes, levelOf, tipBonus } from "../core/Reputation";
 import { LevelUpPanel, ReputationPanel } from "../screens/ReputationPanels";
 import { STALL_NAMES, Upgrades, type UpgradeId } from "../core/Upgrades";
 import { UpgradePanel } from "../screens/UpgradePanel";
+import { Decor } from "../core/Decor";
+import { DecoratePanel, EditBar } from "../screens/DecoratePanel";
+import { STYLES } from "../data/decor";
 
 const ICON_NAMES = ["icon_bag", "icon_calendar", "icon_check", "icon_decor", "icon_ingredients", "icon_map", "icon_money", "icon_quest",
   "icon_quest_scroll", "icon_sell", "icon_settings", "icon_shop", "icon_stall", "icon_star", "icon_upgrade", "icon_weather_rain", "icon_weather_sun", "icon_weather_cloud", "icon_weather_moon"];
@@ -68,6 +71,9 @@ export class Boot {
   readonly daily = new Daily(this.state);
   readonly upgrades = new Upgrades(this.state);
   upgradePanel!: UpgradePanel;
+  readonly decor = new Decor(this.state);
+  decoratePanel!: DecoratePanel;
+  editBar!: EditBar;
   reputationPanel!: ReputationPanel;
   levelUpPanel!: LevelUpPanel;
   private progressing = false;
@@ -190,6 +196,10 @@ export class Boot {
         this.stallPanel.show();
         return true;
       }
+      if (id === "decorate") {
+        this.decoratePanel.show();
+        return true;
+      }
       if (id === "upgrade") {
         this.upgradePanel.show();
         return true;
@@ -222,8 +232,8 @@ export class Boot {
       brew: (uid) => void this.brewFor(uid),
       dismiss: (uid) => { if (cs.dismiss(uid)) this.ui.toast("Đã báo khách hết món."); this.ordersPanel.render(); },
     });
-    this.world.isPaused = () => this.fader.busy || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul;
+    this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
+    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul * this.decor.rateMul;
     cs.patienceMul = () => this.upgrades.patienceMul;
     cs.pick = (type) => this.pickRecipe(type);
     cs.types = () => customerTypes(this.biz.level);
@@ -266,6 +276,19 @@ export class Boot {
     this.brewPanel = new BrewPanel(this.hosts.app);
     this.brewPanel.ease = () => this.upgrades.brewEase;
 
+    // Phase 13: trang trí + chế độ sắp xếp
+    this.decoratePanel = new DecoratePanel(this.hosts.app, this.decor, () => this.state.value.money, {
+      buy: (id) => this.buyDecor(id), place: (id) => this.placeDecor(id), style: (id) => this.pickStyle(id), arrange: () => this.startEdit(null),
+    });
+    this.editBar = new EditBar(this.hosts.app, {
+      flip: () => { const u = this.world.selectedDecor; if (u !== null) { this.decor.flip(u); this.showDecor(); } },
+      store: () => { const u = this.world.selectedDecor; if (u !== null && this.decor.store(u)) { this.world.selectDecor(null); this.showDecor(); this.ui.toast("Đã cất vào kho."); } },
+      done: () => this.endEdit(),
+    });
+    this.world.decorClamp = (x, y) => Decor.clamp(x, y);
+    this.world.onDecorSelect = (uid) => { const p = this.decor.placed.find((q) => q.uid === uid); this.editBar.select(p ? this.decor.def(p.id).name : null); };
+    this.world.onDecorMove = (uid, x, y) => { this.decor.move(uid, x, y); this.showDecor(); };
+
     // Phase 12: nâng cấp quầy
     this.upgradePanel = new UpgradePanel(this.hosts.app, this.upgrades, () => this.state.value.money, (id) => this.buyUpgrade(id));
 
@@ -291,7 +314,7 @@ export class Boot {
       // không khí nhạc theo buổi và thời tiết
       const m = this.state.value.minuteOfDay;
       music.mood = this.screen !== "game" ? "day" : this.world.atmo.rain > 0.3 ? "rain" : isNight(m) ? "night" : m >= 17 * 60 ? "evening" : "day";
-      if (this.screen !== "game" || !this.world.lifeEnabled || this.fader.busy || document.querySelector(".overlay.open, .dialogue.open")) return;
+      if (this.screen !== "game" || !this.world.lifeEnabled || this.fader.busy || this.world.editMode || document.querySelector(".overlay.open, .dialogue.open")) return;
       this.time.update(dt);
     });
     this.state.subscribe((s) => { if (this.screen === "game") this.world.atmo.set(s.minuteOfDay, this.time.kind); });
@@ -357,6 +380,7 @@ export class Boot {
       if (this.state.value.repLevel === undefined) this.state.patchQuiet({ repLevel: levelOf(this.state.value.reputation) });
       this.quests.setCount("rep", this.state.value.reputation);
       this.showStall();
+      this.showDecor();
       this.abortTalk = false;
       this.time.ended = false;
       this.summarizing = false;
@@ -407,7 +431,8 @@ export class Boot {
     if (this.summarizing || this.screen !== "game") return;
     this.summarizing = true;
     this.controls.reset();
-    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel]) p.close();
+    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel]) p.close();
+    this.endEdit();
     this.ui.closePlaceholder();
     this.saveNow();
     const choice = await this.summaryPanel.show(this.state.value, early);
@@ -535,7 +560,62 @@ export class Boot {
   /** Đổi hình quầy trên phố theo mức nâng cấp hiện có. */
   showStall(): void {
     const l = this.upgrades.levels;
-    this.world.setVariants({ canopy: l.canopy, machine: l.machine, menu: l.menu, seats: l.seats, stall: this.upgrades.stallLevel });
+    this.world.setVariants({ canopy: l.canopy, machine: l.machine, menu: l.menu, seats: l.seats, stall: this.upgrades.stallLevel, style: this.decor.style });
+  }
+
+  // ---------------------------------------------------------------- trang trí (Phase 13)
+
+  /** Vẽ lại đồ trang trí trên phố theo save. */
+  showDecor(): void {
+    this.world.setDecor(this.decor.placed);
+  }
+
+  buyDecor(id: string): void {
+    if (!this.decor.buy(id)) { sfx.play("error"); this.ui.toast("Chưa mua được (thiếu tiền hoặc đã đủ số lượng)."); return; }
+    sfx.play("buy");
+    this.ui.toast(`Đã mua ${this.decor.def(id).name} — bấm "Đặt" để đưa ra phố`);
+    this.saveNow();
+    this.decoratePanel.show();
+  }
+
+  /** Lấy món trong kho đặt ra phố rồi vào chế độ sắp xếp với món đó được chọn sẵn. */
+  placeDecor(id: string): void {
+    const item = this.decor.place(id);
+    if (!item) { sfx.play("error"); this.ui.toast("Chưa đặt được (hết trong kho hoặc phố đã đủ đồ)."); return; }
+    this.showDecor();
+    this.saveNow();
+    this.startEdit(item.uid);
+  }
+
+  pickStyle(id: number): void {
+    const had = this.decor.hasStyle(id);
+    if (!this.decor.pickStyle(id)) { sfx.play("error"); this.ui.toast("Chưa đủ tiền."); return; }
+    sfx.play(had ? "tap" : "buy");
+    this.showStall();
+    this.ui.toast("Kiểu quầy: " + STYLES[id].name);
+    this.saveNow();
+    this.decoratePanel.show();
+  }
+
+  /** Vào chế độ sắp xếp: đóng bảng, dừng đồng hồ, ẩn cần điều khiển, nhìn về quầy. */
+  startEdit(select: number | null): void {
+    if (this.screen !== "game") return;
+    this.decoratePanel.close();
+    this.controls.reset();
+    this.hosts.controls.classList.add("hidden");
+    this.world.setEditMode(true);
+    this.editBar.show();
+    const p = this.decor.placed.find((q) => q.uid === select) ?? this.decor.placed[0];
+    if (p) this.world.centerOn(p.x, false);
+    this.world.selectDecor(select);
+  }
+
+  endEdit(): void {
+    if (!this.world.editMode) return;
+    this.world.setEditMode(false);
+    this.editBar.hide();
+    if (this.screen === "game") this.hosts.controls.classList.remove("hidden");
+    this.saveNow();
   }
 
   /** Mua một mức nâng cấp: trừ tiền, đổi hình quầy, báo khi quầy lên cấp. */
@@ -675,6 +755,8 @@ export class Boot {
     this.levelUpPanel.close();
     this.questDone.close();
     this.upgradePanel.close();
+    this.decoratePanel.close();
+    this.endEdit();
     this.world.customers.clear();
     this.saveNow();
     window.clearInterval(this.autosaveTimer);

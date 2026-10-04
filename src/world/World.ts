@@ -21,6 +21,11 @@ interface LayerInfo { name: string; width: number; parallax: number; bbox: [numb
 interface PropInfo { id: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number }
 export interface Hotspot { id: string; name: string; rect: [number, number, number, number]; stand: [number, number]; action?: string }
 export type Nearby = { kind: "char"; c: Character; name: string } | { kind: "hotspot"; h: Hotspot; name: string };
+/** Món trang trí đang đặt trên phố (Phase 13). */
+export interface DecorItem { uid: number; id: string; x: number; y: number; flip: boolean }
+interface DecorMeta { w: number; h: number; ax: number; ay: number }
+const DECOR_BASE = import.meta.env.BASE_URL + "art/decor/";
+
 interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[] }
 
 interface CharMeta { rig: Rig; faces: { file: string; w: number; h: number; parts: Record<string, PartCell> }; chars: CharInfo[] }
@@ -52,8 +57,102 @@ export class World {
   private layerBoxes = new Map<string, Container>();
   private actors = new Container();
   private propSprites: Sprite[] = [];
+  private decorDrag: { uid: number; dx: number; dy: number } | null = null;
   /** Mức đang hiện của từng nhóm đạo cụ nâng cấp được (Phase 12): { canopy, machine, menu, seats, stall }. */
-  private variants: Record<string, number> = { canopy: 0, machine: 0, menu: 0, seats: 0, stall: 1 };
+  private variants: Record<string, number> = { canopy: 0, machine: 0, menu: 0, seats: 0, stall: 1, style: 0 };
+
+  // ---------------- đồ trang trí (Phase 13)
+  private decorMeta: Record<string, DecorMeta> = {};
+  private decorTex = new Map<string, Texture>();
+  private decorSprites = new Map<number, Sprite>();
+  private decorItems: DecorItem[] = [];
+  private decorSel = new Graphics();
+  /** Đang ở chế độ sắp xếp: chạm chọn món, kéo hoặc chạm vỉa hè để dời; không đi lại, không tương tác. */
+  editMode = false;
+  selectedDecor: number | null = null;
+  /** Giới hạn chỗ đặt (Boot cung cấp). */
+  decorClamp: (x: number, y: number) => { x: number; y: number } = (x, y) => ({ x, y });
+  onDecorSelect: (uid: number | null) => void = () => {};
+  onDecorMove: (uid: number, x: number, y: number) => void = () => {};
+
+  /** Cập nhật danh sách đồ đang đặt. */
+  setDecor(items: DecorItem[]): void {
+    this.decorItems = items.map((i) => ({ ...i }));
+    if (this.selectedDecor !== null && !items.some((i) => i.uid === this.selectedDecor)) this.selectedDecor = null;
+    this.buildDecor();
+  }
+  selectDecor(uid: number | null): void {
+    this.selectedDecor = uid;
+    this.drawDecorSel();
+    this.onDecorSelect(uid);
+  }
+  /** Bật / tắt chế độ sắp xếp. */
+  setEditMode(on: boolean): void {
+    this.editMode = on;
+    if (on) { this.player.stop(); this.follow = false; } else this.selectedDecor = null;
+    this.drawDecorSel();
+  }
+  /** Trạng thái đồ trang trí trên phố (cho test). */
+  get decorSnapshot() {
+    return this.decorItems.map((i) => { const sp = this.decorSprites.get(i.uid); return { ...i, shown: !!sp?.visible, flipped: (sp?.scale.x ?? 1) < 0, z: sp?.zIndex ?? 0 }; });
+  }
+  /** Món đồ tại toạ độ phố (món đứng trước được ưu tiên). */
+  decorAt(wx: number, wy: number): DecorItem | null {
+    let best: DecorItem | null = null;
+    for (const i of this.decorItems) {
+      const m = this.decorMeta[i.id];
+      if (!m) continue;
+      const ax = i.flip ? 1 - m.ax : m.ax;
+      const x0 = i.x - m.w * ax, y0 = i.y - m.h * m.ay;
+      if (wx >= x0 - 12 && wx <= x0 + m.w + 12 && wy >= y0 - 12 && wy <= y0 + m.h + 12 && (!best || i.y > best.y)) best = i;
+    }
+    return best;
+  }
+  private buildDecor(): void {
+    for (const sp of this.decorSprites.values()) { this.actors.removeChild(sp); sp.destroy(); }
+    this.decorSprites.clear();
+    const rs = this.rasterScale;
+    if (!rs) return;
+    for (const i of this.decorItems) {
+      const m = this.decorMeta[i.id], img = this.images.get("decor:" + i.id);
+      if (!m || !img) continue;
+      let tex = this.decorTex.get(i.id);
+      if (!tex) {
+        const pw = Math.ceil(m.w * rs), ph = Math.ceil(m.h * rs);
+        tex = this.makeTexture("decor:" + i.id, pw, ph, (ctx) => ctx.drawImage(img, 0, 0, pw, ph));
+        this.decorTex.set(i.id, tex);
+      }
+      const sp = new Sprite(tex);
+      sp.label = "decor:" + i.uid;
+      sp.anchor.set(m.ax, m.ay);
+      sp.scale.x = i.flip ? -1 : 1;
+      sp.position.set(Math.round(i.x * rs), Math.round(i.y * rs));
+      sp.zIndex = i.y;
+      this.actors.addChild(sp);
+      this.decorSprites.set(i.uid, sp);
+    }
+    this.drawDecorSel();
+  }
+  private drawDecorSel(): void {
+    const g = this.decorSel, rs = this.rasterScale;
+    g.clear();
+    const i = this.editMode ? this.decorItems.find((d) => d.uid === this.selectedDecor) : undefined;
+    if (i && rs) {
+      const m = this.decorMeta[i.id];
+      g.ellipse(i.x * rs, i.y * rs, (m.w / 2 + 24) * rs, 26 * rs).fill({ color: 0xffffff, alpha: 0.55 }).stroke({ width: 5 * rs, color: 0x2f7d3a, alpha: 0.95 });
+      g.zIndex = i.y - 0.5;
+    }
+    this.dirty = true;
+  }
+  private dragDecor(uid: number, x: number, y: number): void {
+    const i = this.decorItems.find((d) => d.uid === uid);
+    if (!i) return;
+    const p = this.decorClamp(x, y);
+    i.x = p.x; i.y = p.y;
+    const sp = this.decorSprites.get(uid);
+    if (sp) { sp.position.set(Math.round(i.x * this.rasterScale), Math.round(i.y * this.rasterScale)); sp.zIndex = i.y; }
+    this.drawDecorSel();
+  }
 
   /** Đổi hình quầy theo mức nâng cấp. */
   setVariants(v: Record<string, number>): void {
@@ -127,8 +226,10 @@ export class World {
   async loadTasks(): Promise<LoadTask[]> {
     this.meta = await (await fetch(BASE + "layers.json")).json();
     this.charMeta = await (await fetch(CHARS + "characters.json")).json();
+    this.decorMeta = await (await fetch(DECOR_BASE + "decor.json")).json();
     const files = [...this.meta.layers.map((l) => [l.name, BASE + l.name + ".svg"]), ...this.meta.props.map((p) => ["prop:" + p.id, BASE + "props/" + p.id + ".svg"]),
       ...RECIPES.map((r) => ["item:" + r.id, import.meta.env.BASE_URL + "art/items/" + r.icon + ".svg"]),
+      ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
       name: "world/" + key,
@@ -154,6 +255,7 @@ export class World {
     this.atmo = new Atmosphere(this.layerBoxes, this.actors, this.meta.width, this.meta.height, this.meta.lights);
     this.stage.addChildAt(this.atmo.lights, this.stage.getChildIndex(this.fx));
     this.app.stage.addChild(this.atmo.rainFx);
+    this.actors.addChild(this.decorSel);
     this.life = new StreetLife(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     // Phase 4: vỉa hè đi được + vật cản quanh chân đạo cụ, gốc cây, người đang đứng
     const boxes: Box[] = this.meta.solids.map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }));
@@ -251,7 +353,7 @@ export class World {
       moved = true;
     }
     if (this.lifeEnabled && !document.hidden) {
-      if (this.interactive) {
+      if (this.interactive && !this.editMode) {
         if (this.player.update(dt)) this.follow = true;
         if (this.follow && !this.drag && this.target === null) {
           const want = this.clamp(this.player.c.wx - this.viewW / 2);
@@ -439,6 +541,12 @@ export class World {
       if (!this.interactive || this.drag || (e.pointerType === "mouse" && e.button !== 0)) return;
       const p = local(e);
       this.drag = { id: e.pointerId, startX: p.x, startY: p.y, lastX: p.x, lastT: performance.now(), t0: performance.now(), moved: false };
+      this.decorDrag = null;
+      if (this.editMode) {
+        const w = this.toWorld(p.x, p.y);
+        const hit = this.decorAt(w.x, w.y);
+        if (hit) { this.selectDecor(hit.uid); this.decorDrag = { uid: hit.uid, dx: hit.x - w.x, dy: hit.y - w.y }; }
+      }
       this.vel = 0;
       this.target = null;
       try { el.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
@@ -448,6 +556,12 @@ export class World {
       if (!d || d.id !== e.pointerId) return;
       const p = local(e);
       if (!d.moved && Math.hypot(p.x - d.startX, p.y - d.startY) > 8) d.moved = true;
+      if (d.moved && this.decorDrag) {
+        const w = this.toWorld(p.x, p.y);
+        this.dragDecor(this.decorDrag.uid, w.x + this.decorDrag.dx, w.y + this.decorDrag.dy);
+        d.lastX = p.x;
+        return;
+      }
       if (d.moved) {
         this.follow = false; // kéo phố = xem tự do
         const now = performance.now();
@@ -465,6 +579,21 @@ export class World {
       if (!d || d.id !== e.pointerId) return;
       this.drag = null;
       const now = performance.now();
+      if (this.editMode) {
+        // chế độ sắp xếp: thả món đang kéo, hoặc chạm vỉa hè để dời món đang chọn tới đó
+        const dd = this.decorDrag;
+        this.decorDrag = null;
+        this.vel = dd ? 0 : this.vel;
+        if (cancelled) return;
+        if (dd) { const it = this.decorItems.find((i) => i.uid === dd.uid); if (it && d.moved) this.onDecorMove(it.uid, it.x, it.y); return; }
+        if (!d.moved && this.selectedDecor !== null) {
+          const q = local(e), w = this.toWorld(q.x, q.y);
+          this.dragDecor(this.selectedDecor, w.x, w.y);
+          const it = this.decorItems.find((i) => i.uid === this.selectedDecor)!;
+          this.onDecorMove(it.uid, it.x, it.y);
+        }
+        return;
+      }
       if (now - d.lastT > 90) this.vel = 0;                      // dừng tay rồi mới thả → không trôi
       this.vel = Math.max(-6000, Math.min(6000, this.vel));
       if (cancelled || d.moved || !this.interactive || now - d.t0 > 450) return;
@@ -609,6 +738,8 @@ export class World {
       this.propSprites.push(sp);
     }
     this.applyVariants();
+    this.decorTex.clear(); // texture cũ đã huỷ cùng đợt raster trước
+    this.buildDecor();
 
     // nhân vật: mỗi người một atlas, cắt thành texture con theo từng bộ phận
     const cut = (key: string, w: number, h: number, cells: Record<string, PartCell>) => {

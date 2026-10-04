@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="152" viewBox="82 341 236 152">
+<title>bench_wood — Góc Phố Việt (original vector art)</title>
+<ellipse cx="200.0" cy="480.0" rx="105.0" ry="9.0" fill="#000000" opacity="0.14"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="109.0" y="418.0" width="12.0" height="62.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="279.0" y="418.0" width="12.0" height="62.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="95.0" y="348.0" width="210.0" height="18.0" rx="5.0" fill="#4B2E2E"/>
+<rect x="95.0" y="374.0" width="210.0" height="18.0" rx="5.0" fill="#4B2E2E"/>
+<rect x="109.0" y="348.0" width="10.0" height="76.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="281.0" y="348.0" width="10.0" height="76.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="89.0" y="408.0" width="222.0" height="20.0" rx="6.0" fill="#4B2E2E"/>
+</g>
+<rect x="109.0" y="418.0" width="12.0" height="62.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="279.0" y="418.0" width="12.0" height="62.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="95.0" y="348.0" width="210.0" height="18.0" rx="5.0" fill="#C98E55"/>
+<rect x="95.0" y="374.0" width="210.0" height="18.0" rx="5.0" fill="#C98E55"/>
+<rect x="109.0" y="348.0" width="10.0" height="76.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="281.0" y="348.0" width="10.0" height="76.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="89.0" y="408.0" width="222.0" height="20.0" rx="6.0" fill="#E3B575"/>
+<line x1="101.0" y1="418.0" x2="299.0" y2="418.0" stroke="#9A6234" stroke-width="3.0" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="147" height="320" viewBox="152 173 147 320">
+<title>lantern_stand — Góc Phố Việt (original vector art)</title>
+<ellipse cx="200.0" cy="480.0" rx="44.0" ry="9.0" fill="#000000" opacity="0.15"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="172.0" y="466.0" width="56.0" height="14.0" rx="5.0" fill="#4B2E2E"/>
+<rect x="193.0" y="180.0" width="14.0" height="290.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="193.0" y="180.0" width="84.0" height="12.0" rx="5.0" fill="#4B2E2E"/>
+</g>
+<rect x="172.0" y="466.0" width="56.0" height="14.0" rx="5.0" fill="#9A6234"/>
+<rect x="193.0" y="180.0" width="14.0" height="290.0" rx="0.0" fill="#C98E55"/>
+<rect x="193.0" y="180.0" width="84.0" height="12.0" rx="5.0" fill="#C98E55"/>
+<line x1="262.0" y1="190.0" x2="262.0" y2="214.0" stroke="#4B2E2E" stroke-width="3.0" stroke-linecap="round"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="246.0" y="212.0" width="32.0" height="9.0" rx="3.0" fill="#4B2E2E"/>
+<ellipse cx="262.0" cy="252.0" rx="30.0" ry="36.0" fill="#4B2E2E"/>
+<rect x="246.0" y="284.0" width="32.0" height="9.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="246.0" y="212.0" width="32.0" height="9.0" rx="3.0" fill="#F2C14E"/>
+<ellipse cx="262.0" cy="252.0" rx="30.0" ry="36.0" fill="#E8473B"/>
+<rect x="246.0" y="284.0" width="32.0" height="9.0" rx="3.0" fill="#F2C14E"/>
+<path d="M248,220 Q238,252 248,284" fill="none" stroke="#B5332A" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M262,220 Q262,252 262,284" fill="none" stroke="#B5332A" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M276,220 Q285,252 276,284" fill="none" stroke="#B5332A" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="262.0" y1="293.0" x2="262.0" y2="316.0" stroke="#F2C14E" stroke-width="4.0" stroke-linecap="round"/>
+</svg>
