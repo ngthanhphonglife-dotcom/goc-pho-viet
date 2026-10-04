@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:app": "tsc --noEmit && vite build --mode app",
+    "build:app": "tsc --noEmit && vite build --mode app && node tools/app-strip.mjs",
     "preview": "vite preview --port 4173",
     "art": "node tools/build-art.mjs",
     "test": "playwright test"
