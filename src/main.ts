@@ -45,7 +45,7 @@ const hook = {
 boot.start().then(() => { hook.ready = true; }).catch((e) => console.error(e));
 
 // PWA: service worker (chỉ bản build, tránh cache khi đang phát triển)
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
+if ("serviceWorker" in navigator && import.meta.env.PROD && import.meta.env.MODE !== "app") {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js").catch((e) => console.warn("SW:", e));
   });
