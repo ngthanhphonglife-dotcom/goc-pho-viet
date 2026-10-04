@@ -78,6 +78,14 @@ export class Business {
     return q;
   }
 
+  /** Lấy ly ở vị trí i trên khay (để tặng). */
+  takeReadyAt(i: number): { recipe: string; quality: number } | null {
+    const cup = this.ready[i];
+    if (!cup) return null;
+    this.state.update((s) => { s.ready!.splice(i, 1); });
+    return { ...cup };
+  }
+
   /** Đặt một ly lên khay (nếu còn chỗ). */
   addReady(recipe: string, quality: number): boolean {
     if (this.readyFull) return false;

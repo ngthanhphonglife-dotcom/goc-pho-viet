@@ -43,6 +43,10 @@ import { UpgradePanel } from "../screens/UpgradePanel";
 import { Decor } from "../core/Decor";
 import { DecoratePanel, EditBar } from "../screens/DecoratePanel";
 import { STYLES } from "../data/decor";
+import { Relations, TASTE_TEXT } from "../core/Relations";
+import { GiftPanel, JournalPanel } from "../screens/FriendPanels";
+import { BEST_FRIEND, HEART_MAX, friend, storyScript } from "../data/stories";
+import type { Script } from "../data/dialogues";
 
 const ICON_NAMES = ["icon_bag", "icon_calendar", "icon_check", "icon_decor", "icon_ingredients", "icon_map", "icon_money", "icon_quest",
   "icon_quest_scroll", "icon_sell", "icon_settings", "icon_shop", "icon_stall", "icon_star", "icon_upgrade", "icon_weather_rain", "icon_weather_sun", "icon_weather_cloud", "icon_weather_moon"];
@@ -72,6 +76,9 @@ export class Boot {
   readonly upgrades = new Upgrades(this.state);
   upgradePanel!: UpgradePanel;
   readonly decor = new Decor(this.state);
+  readonly relations = new Relations(this.state);
+  journalPanel!: JournalPanel;
+  giftPanel!: GiftPanel;
   decoratePanel!: DecoratePanel;
   editBar!: EditBar;
   reputationPanel!: ReputationPanel;
@@ -297,7 +304,11 @@ export class Boot {
     this.questOffer = new QuestOfferPanel(this.hosts.app);
     this.questDone = new QuestDonePanel(this.hosts.app);
     this.questLog = new QuestLogPanel(this.hosts.app, this.quests, (id) => this.state.value.quests.find((q) => q.id === id)?.current ?? 0,
-      this.daily, () => this.state.value.day, (id) => this.claimDaily(id));
+      this.daily, () => this.state.value.day, (id) => this.claimDaily(id), () => this.journalPanel.show());
+
+    // Phase 15: nhật ký hàng xóm + tặng nước
+    this.journalPanel = new JournalPanel(this.hosts.app, this.relations, (id) => this.biz.recipe(id).name);
+    this.giftPanel = new GiftPanel(this.hosts.app, this.biz, this.relations);
 
     // Phase 11: cấp uy tín — chạm ô ngôi sao trên HUD để xem
     this.reputationPanel = new ReputationPanel(this.hosts.app);
@@ -438,7 +449,7 @@ export class Boot {
     if (this.summarizing || this.screen !== "game") return;
     this.summarizing = true;
     this.controls.reset();
-    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel]) p.close();
+    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.giftPanel]) p.close();
     this.endEdit();
     this.ui.closePlaceholder();
     this.saveNow();
@@ -714,9 +725,19 @@ export class Boot {
     c.talkMode = "listen";
     this.dialogue.onSpeaking = (sp) => { c.talkMode = sp ? "speak" : "listen"; };
     const s = this.state.value;
-    const effects = await this.dialogue.run({ id: c.info.id, name: c.info.name }, dialogueFor(c.info.id, this.quests, s.day * 31 + s.minuteOfDay));
+    const id = c.info.id;
+    // Phase 15: đủ tim mà chưa nghe chuyện → lần này kể chuyện; không thì hội thoại thường (có thêm lựa chọn tặng nước)
+    const story = this.relations.pendingStory(id);
+    const script = story ? storyScript(story.chapter) : this.withGift(id, dialogueFor(id, this.quests, s.day * 31 + s.minuteOfDay));
+    const effects = await this.dialogue.run({ id, name: c.info.name }, script);
     c.talkMode = null;
     if (this.abortTalk || this.screen !== "game") { this.talking = false; return; } // rời game giữa chừng → không tính
+    if (story) {
+      this.relations.markSeen(id, story.index);
+      sfx.play("quest");
+      this.ui.toast(`Đã ghi vào Nhật ký: "${story.chapter.title}"`);
+    }
+    this.heartsChanged(id, this.relations.talk(id));
     const ready = this.quests.event("talk", c.info.id);
     for (const e of effects) if (e.type === "complete" && this.quests.isActive(e.quest) && !ready.some((d) => d.id === e.quest)) ready.push(this.quests.def(e.quest));
     await this.reward(ready);
@@ -728,10 +749,50 @@ export class Boot {
           this.ui.toast("Đã nhận nhiệm vụ: " + this.quests.def(e.quest).title);
           this.saveNow();
         }
-      } else if (e.type === "action" && e.id === "shop") this.showShop();
+      } else if (e.type === "action" && e.id === "gift") await this.giveGift(c);
+      else if (e.type === "action" && e.id === "shop") this.showShop();
       else if (e.type === "action") this.ui.invoke(e.id as ActionId);
     }
     this.talking = false;
+  }
+
+  // ---------------------------------------------------------------- quan hệ hàng xóm (Phase 15)
+
+  /** Thêm lựa chọn "Tặng một ly nước" vào câu mở đầu (chỉ khi khay có ly, hôm nay chưa tặng, và không phải hội thoại nhiệm vụ). */
+  private withGift(id: string, script: Script): Script {
+    if (!this.relations.isFriend(id) || this.relations.giftedToday(id) || !this.biz.ready.length) return script;
+    if (Object.values(script.nodes).some((n) => n.effects?.some((e) => e.type !== "action"))) return script;
+    const start = script.nodes[script.start];
+    const gift = { text: "🎁 Tặng một ly nước", effects: [{ type: "action" as const, id: "gift" }] };
+    const choices = start.choices?.length ? [...start.choices.slice(0, -1), gift, start.choices[start.choices.length - 1]] : [gift, { text: "Chào nha!" }];
+    return { ...script, nodes: { ...script.nodes, [script.start]: { ...start, goto: undefined, choices } } };
+  }
+
+  /** Báo khi lên tim; đạt 5 tim thì nhận quà bạn thân. */
+  private heartsChanged(id: string, r: { before: number; after: number }): void {
+    if (r.after <= r.before) return;
+    const f = friend(id)!;
+    sfx.play("quest");
+    if (r.after >= HEART_MAX && this.relations.claimBestFriend(id)) this.ui.toast(`${f.name} coi bạn là bạn thân! +${formatMoney(BEST_FRIEND.money)}, +${BEST_FRIEND.reputation} uy tín`, 3200);
+    else this.ui.toast(`♥ Thân thiết với ${f.name}: ${r.after} tim` + (this.relations.pendingStory(id) ? " — có chuyện mới để nghe!" : ""), 2600);
+  }
+
+  /** Mở bảng chọn ly để tặng nhân vật c. */
+  async giveGift(c: Character): Promise<void> {
+    const id = c.info.id;
+    if (!this.relations.isFriend(id) || this.relations.giftedToday(id) || !this.biz.ready.length) return;
+    const i = await this.giftPanel.show(id);
+    if (i === null || this.abortTalk || this.screen !== "game") return;
+    const cup = this.biz.takeReadyAt(i);
+    if (!cup) return;
+    const res = this.relations.gift(id, cup.recipe, cup.quality);
+    if (!res) return;
+    c.react(1.8);
+    sfx.play(res.taste === "dislike" ? "good" : "perfect");
+    this.ui.toast(`${friend(id)!.name} ${TASTE_TEXT[res.taste]} ${this.biz.recipe(cup.recipe).name}! +${res.gained} thân thiết`, 2400);
+    this.heartsChanged(id, res);
+    this.saveNow();
+    await this.progress();
   }
 
   /** Tới một điểm trên phố. */
@@ -763,6 +824,8 @@ export class Boot {
     this.questDone.close();
     this.upgradePanel.close();
     this.decoratePanel.close();
+    this.journalPanel.close();
+    this.giftPanel.close();
     this.endEdit();
     this.world.customers.clear();
     this.saveNow();

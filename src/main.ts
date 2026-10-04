@@ -25,6 +25,7 @@ const hook = {
   voice,
   clipKey,
   rep,
+  get relations() { return boot.relations; },
   schedules,
   get decor() { return boot.decor; },
   get upgrades() { return boot.upgrades; },
