@@ -31,7 +31,7 @@ export class UpgradePanel extends Modal {
       for (let i = 1; i <= MAX_TIER; i++) el("i", i <= t ? "on" : "", pips);
       el("span", "up-tier", info, u.tiers[t] + (t ? " · " + u.effect(t) : ""));
       if (cost !== null) el("span", "up-next", info, `Lên "${u.tiers[t + 1]}": ${u.effect(t + 1)}`);
-      if (why === "rep" || why === "money") el("span", "up-why", info, this.up.blockedText(u.id));
+      if (why === "rep" || why === "money" || why === "paper") el("span", "up-why", info, this.up.blockedText(u.id));
       if (cost === null) el("span", "up-done", c, "✓ Tối đa");
       else {
         const b = button("primary", c, formatMoney(cost), () => this.onBuy(u.id));

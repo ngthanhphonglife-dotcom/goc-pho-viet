@@ -31,6 +31,8 @@ const ZERO: UpgradeLevels = { canopy: 0, machine: 0, menu: 0, seats: 0 };
 
 export class Upgrades {
   constructor(private state: GameState) {}
+  /** Điều kiện giấy tờ (Phase 17): trả về lý do nếu chưa đủ giấy tờ để nâng `id` lên mức `next`. */
+  needPaper: (id: UpgradeId, next: number) => string | null = () => null;
 
   get levels(): UpgradeLevels { return { ...ZERO, ...(this.state.value.upgrades ?? {}) }; }
   tier(id: UpgradeId): number { return Math.min(MAX_TIER, Math.max(0, this.levels[id] ?? 0)); }
@@ -45,16 +47,17 @@ export class Upgrades {
   needRep(id: UpgradeId): number { return this.tier(id) + 1; }
 
   /** Vì sao chưa nâng được: "max" | "rep" | "money" | null (= nâng được). */
-  blocked(id: UpgradeId): "max" | "rep" | "money" | null {
+  blocked(id: UpgradeId): "max" | "rep" | "paper" | "money" | null {
     const cost = this.nextCost(id);
     if (cost === null) return "max";
+    if (this.needPaper(id, this.tier(id) + 1)) return "paper";
     if (currentLevel(this.state.value) < this.needRep(id)) return "rep";
     if (this.state.value.money < cost) return "money";
     return null;
   }
   blockedText(id: UpgradeId): string {
     const b = this.blocked(id);
-    return b === "max" ? "Đã tối đa" : b === "rep" ? `Cần uy tín Lv.${this.needRep(id)} — ${levelInfo(this.needRep(id)).name}` : b === "money" ? "Chưa đủ tiền" : "";
+    return b === "max" ? "Đã tối đa" : b === "paper" ? this.needPaper(id, this.tier(id) + 1)! : b === "rep" ? `Cần uy tín Lv.${this.needRep(id)} — ${levelInfo(this.needRep(id)).name}` : b === "money" ? "Chưa đủ tiền" : "";
   }
 
   /** Mua mức kế tiếp. Trả về mức mới, hoặc 0 nếu không mua được. */

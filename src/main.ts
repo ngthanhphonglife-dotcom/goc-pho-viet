@@ -25,6 +25,8 @@ const hook = {
   voice,
   clipKey,
   rep,
+  get papers() { return boot.papers; },
+  get achievements() { return boot.achievements; },
   get relations() { return boot.relations; },
   schedules,
   get decor() { return boot.decor; },

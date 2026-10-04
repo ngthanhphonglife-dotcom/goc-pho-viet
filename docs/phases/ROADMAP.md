@@ -27,16 +27,18 @@ Nguyên tắc sắp xếp: dựng **thế giới → nhân vật → điều khi
 | 13 | **Trang trí & Tuỳ biến:** kiểu quầy, mái, bảng hiệu, đèn, cây; chế độ sửa (di chuyển/xoay/xoá); hiệu ứng lên khách | 3.13 | ✅ |
 | 14 | **NPC sống: lịch trình + tìm đường + đám đông:** lịch hằng ngày từng NPC, tránh vật cản, mật độ theo giờ cao điểm, phản ứng thời tiết (che ô, trú mưa) | 3.5 §4–7, 3.6 | ✅ |
 | 15 | **Quan hệ NPC & Câu chuyện:** tim thân thiết, tặng quà, câu chuyện cá nhân mở dần, nhật ký | 3.11, 3.21 §7 | ✅ |
-| 16 | **Túi đồ, Hồ sơ người chơi, Thành tựu** | 3.4 §6, 3.21 §4·§5·§9·§10 | |
-| 17 | **Bản đồ & Mở rộng khu vực:** bản đồ khu phố, chỉ đường nhiệm vụ, mở Bờ sông / Chợ / Công viên theo uy tín | 3.4 §8, 3.7 §3·§7, 3.10 §7, 3.21 §8 | |
-| 18 | **Mùa & Sự kiện:** 4 mùa + mùa mưa, Tết, Lễ hội Hoa Sữa, Trung Thu; món & trang trí giới hạn theo mùa | 3.12 | |
-| 19 | **Âm thanh & Không khí:** nhạc nền theo giờ, âm môi trường nhiều lớp, tiếng pha chế, xe cộ, mưa (tự tổng hợp, không dùng âm thanh có bản quyền) | 3.14 | |
-| 20 | **Lưu game nâng cao:** nhiều slot + ảnh thu nhỏ, tải game, xuất/nhập file, sao lưu, xoá dữ liệu | 3.15, 3.21 §2·§11 | |
-| 21 | **Cài đặt đầy đủ, Trợ năng, Đa ngôn ngữ:** đồ hoạ, FPS, cỡ chữ, tương phản, giảm chuyển động, hỗ trợ mù màu; Tiếng Việt / English | 3.21 §3·§12, 3.16 §9·§10·§12 | |
-| 22 | **Kinh tế & Cân bằng:** bảng giá vốn/giá bán, chi phí nâng cấp, mô phỏng 30/90 ngày, chống lỗi tiền vô hạn | 3.19 | |
-| 23 | **Hướng dẫn & Ngày đầu tiên:** mở đầu, đặt tên nhân vật, Chú Tư hướng dẫn, mua – pha – bán ly đầu tiên, tổng kết Ngày 1 | 3.20 | |
-| 24 | **Animation, VFX & Polish:** khói cà phê, đá rơi, tiền bay, lá rơi, hoa sữa rơi, chuyển cảnh, biểu cảm | 3.18 | |
-| 25 | **Hiệu năng & Phát hành:** 60 FPS trên máy phổ thông, mức đồ hoạ, kiểm tra tải nặng, đóng gói iOS/Android (Capacitor) | 3.17, 3.16 §11 | |
+| 16 | **Túi đồ, Hồ sơ người chơi, Thành tựu** | 3.4 §6, 3.21 §4·§5·§9·§10 | ✅ |
+| 17 | **Giấy phép, Cơ quan & Quy định bán hàng** *(thêm theo yêu cầu 04/10/2026)*: đăng ký hộ kinh doanh, giấy phép vỉa hè, giấy khám sức khoẻ, cam kết an toàn thực phẩm, phòng cháy; khu hành chính phường (Uỷ ban, Trạm y tế, Đội thuế, Công an) có giờ làm việc; thuế hằng tuần; nội quy bán hàng | Phỏng theo đời thật, đơn giản hoá | ✅ |
+| 18 | **Tuần tra, Kiểm tra & Giao thông** *(thêm theo yêu cầu 04/10/2026)*: công an phường và trật tự đô thị đi tuần, đoàn kiểm tra an toàn thực phẩm, nhắc nhở / xử phạt khi thiếu giấy tờ; xe cộ chạy trên đường, xe buýt theo giờ, cảnh sát giao thông giờ cao điểm | Phỏng theo đời thật, đơn giản hoá | |
+| 19 | **Bản đồ & Mở rộng khu vực:** bản đồ khu phố, chỉ đường nhiệm vụ, mở Bờ sông / Chợ / Công viên theo uy tín | 3.4 §8, 3.7 §3·§7, 3.10 §7, 3.21 §8 | |
+| 20 | **Mùa & Sự kiện:** 4 mùa + mùa mưa, Tết, Lễ hội Hoa Sữa, Trung Thu; món & trang trí giới hạn theo mùa | 3.12 | |
+| 21 | **Âm thanh & Không khí:** nhạc nền theo giờ, âm môi trường nhiều lớp, tiếng pha chế, xe cộ, mưa (tự tổng hợp, không dùng âm thanh có bản quyền) | 3.14 | |
+| 22 | **Lưu game nâng cao:** nhiều slot + ảnh thu nhỏ, tải game, xuất/nhập file, sao lưu, xoá dữ liệu | 3.15, 3.21 §2·§11 | |
+| 23 | **Cài đặt đầy đủ, Trợ năng, Đa ngôn ngữ:** đồ hoạ, FPS, cỡ chữ, tương phản, giảm chuyển động, hỗ trợ mù màu; Tiếng Việt / English | 3.21 §3·§12, 3.16 §9·§10·§12 | |
+| 24 | **Kinh tế & Cân bằng:** bảng giá vốn/giá bán, chi phí nâng cấp, mô phỏng 30/90 ngày, chống lỗi tiền vô hạn | 3.19 | |
+| 25 | **Hướng dẫn & Ngày đầu tiên:** mở đầu, đặt tên nhân vật, Chú Tư hướng dẫn, mua – pha – bán ly đầu tiên, tổng kết Ngày 1 | 3.20 | |
+| 26 | **Animation, VFX & Polish:** khói cà phê, đá rơi, tiền bay, lá rơi, hoa sữa rơi, chuyển cảnh, biểu cảm | 3.18 | |
+| 27 | **Hiệu năng & Phát hành:** 60 FPS trên máy phổ thông, mức đồ hoạ, kiểm tra tải nặng, đóng gói iOS/Android (Capacitor) | 3.17, 3.16 §11 | |
 
 ## Quyết định khi các bảng khác nhau
 
