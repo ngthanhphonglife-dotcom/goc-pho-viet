@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>ing_peach — Góc Phố Việt (original vector art)</title>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="10.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="62.0" y="78.0" width="132.0" height="150.0" rx="22.0" fill="#4B2E2E"/>
+<rect x="74.0" y="52.0" width="108.0" height="34.0" rx="10.0" fill="#4B2E2E"/>
+</g>
+<rect x="62.0" y="78.0" width="132.0" height="150.0" rx="22.0" fill="#FBE3C0"/>
+<rect x="74.0" y="52.0" width="108.0" height="34.0" rx="10.0" fill="#D4483B"/>
+<rect x="74.0" y="104.0" width="108.0" height="112.0" rx="14.0" fill="#F9D08B" opacity="0.55"/>
+<g transform="rotate(-18 110 142)"><g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<path d="M80,142 Q110,102 140,142 Q110,156 80,142 Z" fill="#4B2E2E"/>
+</g>
+<path d="M80,142 Q110,102 140,142 Q110,156 80,142 Z" fill="#F6A552"/>
+<path d="M94,136 Q110,120 126,136" fill="none" stroke="#FFD9A0" stroke-width="5" stroke-linecap="round"/></g>
+<g transform="rotate(14 150 172)"><g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<path d="M120,172 Q150,132 180,172 Q150,186 120,172 Z" fill="#4B2E2E"/>
+</g>
+<path d="M120,172 Q150,132 180,172 Q150,186 120,172 Z" fill="#F6A552"/>
+<path d="M134,166 Q150,150 166,166" fill="none" stroke="#FFD9A0" stroke-width="5" stroke-linecap="round"/></g>
+<g transform="rotate(8 112 198)"><g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<path d="M82,198 Q112,158 142,198 Q112,212 82,198 Z" fill="#4B2E2E"/>
+</g>
+<path d="M82,198 Q112,158 142,198 Q112,212 82,198 Z" fill="#F6A552"/>
+<path d="M96,192 Q112,176 128,192" fill="none" stroke="#FFD9A0" stroke-width="5" stroke-linecap="round"/></g>
+<rect x="82.0" y="112.0" width="12.0" height="60.0" rx="6.0" fill="#FFFFFF" opacity="0.6"/>
+</svg>

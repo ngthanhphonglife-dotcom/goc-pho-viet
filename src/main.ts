@@ -1,3 +1,5 @@
+import { BONUS_MAX, MONEY_MAX, RATE_MAX, REP_SALES_DAILY, UPKEEP, bonusOf, cleanMoney, costOf, finalRate, priceTable, upkeepOf } from "./data/economy";
+import { simulate } from "./sim/economy";
 import { getLang, initI18n, tr, untranslated } from "./i18n";
 import { fitTexts } from "./ui/MasterUI";
 import { checksum } from "./core/save";
@@ -40,6 +42,7 @@ const hook = {
   get areas() { return boot.areas; },
   get seasons() { return boot.seasons; },
   get saves() { return boot.saves; },
+  economy: { priceTable, costOf, finalRate, bonusOf, cleanMoney, upkeepOf, simulate, RATE_MAX, BONUS_MAX, REP_SALES_DAILY, MONEY_MAX, UPKEEP },
   forecast, checksum, tr, getLang, untranslated,
   ambience, mix, chances, brewSound,
   get achievements() { return boot.achievements; },

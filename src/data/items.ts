@@ -1,5 +1,5 @@
 import type { SeasonId } from "./seasons";
-/** Nguyên liệu và công thức (Phase 7). Giá bán theo bảng phấn trên quầy; cân bằng lại ở Phase 22. */
+/** Nguyên liệu và công thức (Phase 7). Giá bán theo bảng phấn trên quầy; giá vốn cân bằng ở Phase 24 (xem data/economy.ts). */
 export interface Ingredient { id: string; name: string; unit: string; icon: string; start: number; low: number }
 export interface BrewStep { label: string; /** thời gian kim chạy hết một lượt (giây) */ period: number }
 export interface Recipe {
@@ -21,6 +21,7 @@ export const INGREDIENTS: Ingredient[] = [
   { id: "tea", name: "Trà", unit: "g", icon: "ing_tea", start: 200, low: 40 },
   { id: "kumquat", name: "Tắc", unit: "quả", icon: "ing_kumquat", start: 30, low: 9 },
   { id: "cup", name: "Ly nhựa", unit: "cái", icon: "ing_cup", start: 50, low: 10 },
+  { id: "peach", name: "Đào ngâm", unit: "miếng", icon: "ing_peach", start: 12, low: 6 },
 ];
 
 export const RECIPES: Recipe[] = [
@@ -32,8 +33,8 @@ export const RECIPES: Recipe[] = [
     steps: [{ label: "Pha trà", period: 1.9 }, { label: "Vắt tắc", period: 1.7 }, { label: "Thêm đường", period: 1.5 }, { label: "Lắc với đá", period: 1.4 }] },
   { id: "bacxiu", name: "Bạc xỉu", price: 28_000, icon: "drink_bacxiu", needs: { beans: 10, condensed: 30, milk: 60, ice: 4, cup: 1 }, level: 2,
     steps: [{ label: "Cho sữa đặc vào ly", period: 1.8 }, { label: "Rót sữa tươi", period: 1.6 }, { label: "Thêm chút cà phê", period: 1.4 }, { label: "Khuấy nhẹ, thêm đá", period: 1.3 }] },
-  { id: "tradao", name: "Trà đào", price: 25_000, icon: "drink_tradao", needs: { tea: 8, sugar: 15, ice: 5, cup: 1 }, level: 3,
-    steps: [{ label: "Pha trà", period: 1.8 }, { label: "Thêm đường", period: 1.6 }, { label: "Lắc với đá", period: 1.4 }, { label: "Rót ra ly", period: 1.3 }] },
+  { id: "tradao", name: "Trà đào", price: 25_000, icon: "drink_tradao", needs: { tea: 8, peach: 2, sugar: 10, ice: 5, cup: 1 }, level: 3,
+    steps: [{ label: "Pha trà", period: 1.8 }, { label: "Thêm đào ngâm", period: 1.6 }, { label: "Lắc với đá", period: 1.4 }, { label: "Rót ra ly", period: 1.3 }] },
 ];
 
 /** Món theo mùa: dùng nguyên liệu sẵn có, giá cao hơn món thường. */
@@ -54,14 +55,15 @@ export const READY_MAX = 6;
 /** Gói bán ở Tạp hoá Cô Ba (Phase 9): mỗi gói thêm `amount` đơn vị vào kho với giá gốc `price`. */
 export interface Pack { id: string; label: string; amount: number; price: number }
 export const PACKS: Pack[] = [
-  { id: "beans", label: "Gói 500 g", amount: 500, price: 60_000 },
-  { id: "condensed", label: "Hộp 380 ml", amount: 380, price: 25_000 },
-  { id: "milk", label: "Hộp 1 lít", amount: 1000, price: 28_000 },
-  { id: "sugar", label: "Gói 1 kg", amount: 1000, price: 20_000 },
-  { id: "ice", label: "Bịch 40 viên", amount: 40, price: 10_000 },
-  { id: "tea", label: "Gói 100 g", amount: 100, price: 30_000 },
-  { id: "kumquat", label: "Bịch 20 quả", amount: 20, price: 15_000 },
-  { id: "cup", label: "Lốc 50 cái", amount: 50, price: 25_000 },
+  { id: "beans", label: "Gói 500 g", amount: 500, price: 110_000 },
+  { id: "condensed", label: "Hộp 380 ml", amount: 380, price: 30_000 },
+  { id: "milk", label: "Hộp 1 lít", amount: 1000, price: 36_000 },
+  { id: "sugar", label: "Gói 1 kg", amount: 1000, price: 25_000 },
+  { id: "ice", label: "Bịch 40 viên", amount: 40, price: 12_000 },
+  { id: "tea", label: "Gói 100 g", amount: 100, price: 40_000 },
+  { id: "kumquat", label: "Bịch 20 quả", amount: 20, price: 18_000 },
+  { id: "cup", label: "Lốc 50 cái", amount: 50, price: 40_000 },
+  { id: "peach", label: "Hộp 12 miếng", amount: 12, price: 36_000 },
 ];
 export const SHOP_OPEN = 6 * 60;
 export const SHOP_CLOSE = 21 * 60;

@@ -42,7 +42,7 @@ export const QUESTS: Record<string, QuestDef> = {
   },
   "sell-tradao-10": {
     id: "sell-tradao-10", title: "Bán 10 ly Trà đào", giver: "player", giverName: "Mục tiêu của quán",
-    desc: "Trà đào mát lạnh hợp ngày nắng. Bán thử 10 ly.", steps: [], count: { key: "sell:tradao", target: 10 },
+    desc: "Trà đào mát lạnh hợp ngày nắng. Cần Đào ngâm (mua ở tạp hoá Cô Ba). Bán thử 10 ly.", steps: [], count: { key: "sell:tradao", target: 10 },
     reward: { money: 150_000, reputation: 10 }, kind: "main", next: "happy-50",
   },
   "happy-50": {

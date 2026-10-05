@@ -1,3 +1,4 @@
+import { costOf } from "../data/economy";
 import type { Business } from "../core/Business";
 import { formatMoney } from "../core/GameState";
 import { INGREDIENTS, QUALITY, READY_MAX, type Recipe } from "../data/items";
@@ -46,7 +47,8 @@ export class StallPanel extends Modal {
       const h = el("div", "menu-head", t);
       el("strong", "", h, r.name);
       el("span", "menu-price", h, formatMoney(r.price));
-      el("span", "menu-needs", t, Object.entries(r.needs).map(([id, q]) => `${ing(id).name} ${q}${ing(id).unit === "viên" || ing(id).unit === "quả" || ing(id).unit === "cái" ? " " + ing(id).unit : ing(id).unit}`).join(" · "));
+      el("span", "menu-needs", t, Object.entries(r.needs).map(([id, q]) => `${ing(id).name} ${q}${ing(id).unit === "viên" || ing(id).unit === "miếng" || ing(id).unit === "quả" || ing(id).unit === "cái" ? " " + ing(id).unit : ing(id).unit}`).join(" · "));
+      el("span", "menu-cost", t, `Vốn ${formatMoney(costOf(r))} · lãi ${formatMoney(r.price - costOf(r))} mỗi ly`);
       if (this.biz.isLocked(r)) { el("span", "menu-lock", t, "🔒 " + this.biz.lockText(r)); continue; }
       el("span", "menu-can" + (n ? "" : " none"), t, n ? `Còn pha được ${n} ly` : "Thiếu nguyên liệu");
       const b = button("primary", c, "Pha chế", () => { this.close(); this.brew(r); });

@@ -1,3 +1,4 @@
+import { REP_SALES_DAILY, finalRate } from "../data/economy";
 import { GameState, newGameState, type GameStateData } from "../core/GameState";
 import { AssetLoader, loadImage, type LoadTask } from "../core/preload";
 import { SaveService } from "../core/save";
@@ -295,7 +296,7 @@ export class Boot {
       dismiss: (uid) => { if (cs.dismiss(uid)) this.ui.toast("Đã báo khách hết món."); this.ordersPanel.render(); },
     });
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.upgrades.rateMul * this.decor.rateMul * this.papers.trustMul * this.areas.rateMul() * this.areas.stallRate() * this.seasons.rateMul();
+    cs.rate = () => finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts());
     cs.patienceMul = () => this.upgrades.patienceMul;
     cs.pick = (type) => this.pickRecipe(type);
     cs.types = () => customerTypes(this.biz.level);
@@ -578,13 +579,21 @@ export class Boot {
     if (this.abortTalk || this.screen !== "game") return; // về menu khi bảng đang mở → vào lại sẽ hiện lại
     if (choice === "stay") { if (!early) this.time.endDay(); return; }
     const rec = summarize(this.state.value);
+    // Phase 24: chi phí cố định của ngày có mở bán — trừ một lần khi sang ngày mới, không bao giờ làm tiền âm
+    const upkeep = Math.min(rec.upkeep ?? 0, this.state.value.money);
     this.state.patchQuiet({
-      history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups }].slice(-HISTORY_MAX),
+      money: this.state.value.money - upkeep,
+      history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups, upkeep }].slice(-HISTORY_MAX),
       today: undefined,
     });
     this.world.customers.clear();
     this.time.ended = false;
     this.time.startNewDay();
+  }
+
+  /** Các ưu đãi "khách đông hơn" đang có; nhân lại và chặn trần trong finalRate() (Phase 24). */
+  rateParts(): number[] {
+    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul()];
   }
 
   /** Khách chọn món: sở thích loại khách × thời tiết, chỉ trong các món đã mở. */
@@ -638,10 +647,16 @@ export class Boot {
     }
     const sale = settle(r, q, front.patience / front.max, tipBonus(this.biz.level));
     cs.serve(uid, sale.mood);
+    let capped = false;
     this.state.update((s) => {
       const t = this.today(s); // tạo số liệu ngày trước khi cộng uy tín (để nhớ uy tín đầu ngày)
       s.money += sale.price + sale.tip;
-      s.reputation += sale.reputation;
+      // Phase 24: uy tín từ bán hàng có mức tối đa mỗi ngày
+      const got = t.repSales ?? 0;
+      const add = Math.max(0, Math.min(sale.reputation, REP_SALES_DAILY - got));
+      s.reputation += add;
+      t.repSales = got + add;
+      capped = sale.reputation > 0 && got < REP_SALES_DAILY && got + add >= REP_SALES_DAILY;
       t.cups++; t.revenue += sale.price; t.tips += sale.tip;
       (t.byRecipe ??= {})[r.id] = (t.byRecipe[r.id] ?? 0) + 1;
       const hour = Math.min(17, Math.max(0, Math.floor(s.minuteOfDay / 60) - 6));
@@ -659,6 +674,7 @@ export class Boot {
     if (sale.mood === "happy") this.quests.count("happy");
     const daily = [...this.daily.count("sell-any"), ...this.daily.count("sell:" + r.id), ...this.daily.count("revenue", sale.price), ...(sale.mood === "happy" ? this.daily.count("happy") : [])];
     for (const d of daily) this.ui.toast(`Xong việc hằng ngày: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
+    if (capped) this.ui.toast(`Hôm nay quán đã nhận đủ uy tín từ bán hàng (+${REP_SALES_DAILY}). Mai bán tiếp nhé!`);
     if (this.hasProgress) { this.ordersPanel.close(); await this.progress(); }
   }
 

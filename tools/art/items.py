@@ -54,6 +54,12 @@ def i_kumquat():
     return j(k(98, 150, 46), k(166, 142, 40), outlined([path("M118,96 Q150,56 186,74 Q160,104 118,96 Z", "#6FA35A")], 4), line(124, 94, 178, 76, "#3C6B36", 3))
 
 
+def i_peach():
+    jar = outlined([rect(62, 78, 132, 150, "#FBE3C0", 22), rect(74, 52, 108, 34, "#D4483B", 10)], W)
+    slice_ = lambda x, y, a: f'<g transform="rotate({a} {x} {y})">' + j(outlined([path(f"M{x - 30},{y} Q{x},{y - 40} {x + 30},{y} Q{x},{y + 14} {x - 30},{y} Z", "#F6A552")], 4), path(f"M{x - 16},{y - 6} Q{x},{y - 22} {x + 16},{y - 6}", "none", 'stroke="#FFD9A0" stroke-width="5" stroke-linecap="round"')) + "</g>"
+    return j(jar, rect(74, 104, 108, 112, "#F9D08B", 14, 'opacity="0.55"'), slice_(110, 142, -18), slice_(150, 172, 14), slice_(112, 198, 8), rect(82, 112, 12, 60, "#FFFFFF", 6, 'opacity="0.6"'))
+
+
 GLASS = "M70,70 L186,70 L172,222 Q128,232 84,222 Z"
 
 
@@ -116,7 +122,7 @@ def up_seats():
 
 ICONS = {
     "up_canopy": up_canopy, "up_machine": up_machine, "up_menu": up_menu, "up_seats": up_seats,
-    "ing_beans": i_beans, "ing_condensed": i_condensed, "ing_milk": i_milk, "ing_sugar": i_sugar, "ing_ice": i_ice, "ing_tea": i_tea, "ing_kumquat": i_kumquat, "ing_cup": i_cup,
+    "ing_beans": i_beans, "ing_condensed": i_condensed, "ing_milk": i_milk, "ing_sugar": i_sugar, "ing_ice": i_ice, "ing_tea": i_tea, "ing_kumquat": i_kumquat, "ing_cup": i_cup, "ing_peach": i_peach,
     "drink_den": lambda: glass([("#3B2318", 0.9)]),
     "drink_sua": lambda: glass([("#F1DFC0", 0.25), ("#8A5632", 0.65)]),
     "drink_bacxiu": lambda: glass([("#F6EAD2", 0.6), ("#B98A5E", 0.3)]),

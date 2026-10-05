@@ -2,6 +2,7 @@ import { INGREDIENTS, PACKS, READY_MAX, RECIPES, packPrice, type Recipe } from "
 import type { GameState } from "./GameState";
 import { ensureToday } from "./DayStats";
 import { currentLevel, levelInfo } from "./Reputation";
+import { CART_MAX, STOCK_MAX } from "../data/economy";
 import { season, seasonOf, seasonsOn } from "../data/seasons";
 
 /** Kho nguyên liệu + khay ly pha sẵn (Phase 7). */
@@ -11,8 +12,11 @@ export class Business {
   /** Save cũ / ván mới chưa có kho → cấp kho khởi đầu. */
   ensure(): void {
     const s = this.state.value;
-    if (s.stock && s.ready) return;
-    this.state.patchQuiet({ stock: s.stock ?? Object.fromEntries(INGREDIENTS.map((i) => [i.id, i.start])), ready: s.ready ?? [] });
+    // save cũ chưa có nguyên liệu mới (vd. Đào ngâm — Phase 24) → cấp phần khởi đầu của món đó
+    if (s.stock && s.ready && INGREDIENTS.every((i) => typeof s.stock![i.id] === "number")) return;
+    const stock = { ...(s.stock ?? {}) };
+    for (const i of INGREDIENTS) if (typeof stock[i.id] !== "number" || !Number.isFinite(stock[i.id])) stock[i.id] = i.start;
+    this.state.patchQuiet({ stock, ready: s.ready ?? [] });
   }
 
   stock(id: string): number { this.ensure(); return this.state.value.stock![id] ?? 0; }
@@ -55,17 +59,28 @@ export class Business {
     return this.priceMul === 1 ? base : Math.round((base * this.priceMul) / 500) * 500;
   }
   cartTotal(cart: Record<string, number>): number {
-    return PACKS.reduce((sum, p) => sum + (cart[p.id] ?? 0) * this.price(p.id), 0);
+    const c = Business.cleanCart(cart);
+    return PACKS.reduce((sum, p) => sum + (c[p.id] ?? 0) * this.price(p.id), 0);
+  }
+  /** Giỏ hàng hợp lệ: số gói là số nguyên 0 … CART_MAX (chặn số âm, số lẻ, số hỏng — Phase 24). */
+  static cleanCart(cart: Record<string, number>): Record<string, number> {
+    const out: Record<string, number> = {};
+    for (const p of PACKS) {
+      const n = cart?.[p.id];
+      out[p.id] = typeof n === "number" && Number.isFinite(n) ? Math.min(CART_MAX, Math.max(0, Math.floor(n))) : 0;
+    }
+    return out;
   }
 
   /** Mua giỏ hàng: trừ tiền, cộng kho, ghi chi phí trong ngày. Trả về tổng tiền, hoặc 0 nếu giỏ trống / không đủ tiền. */
   buy(cart: Record<string, number>): number {
     this.ensure();
+    cart = Business.cleanCart(cart);
     const total = this.cartTotal(cart);
     if (total <= 0 || total > this.state.value.money) return 0;
     this.state.update((s) => {
       s.money -= total;
-      for (const p of PACKS) s.stock![p.id] = (s.stock![p.id] ?? 0) + (cart[p.id] ?? 0) * p.amount;
+      for (const p of PACKS) s.stock![p.id] = Math.min(STOCK_MAX, (s.stock![p.id] ?? 0) + (cart[p.id] ?? 0) * p.amount);
       const t = ensureToday(s);
       t.cost = (t.cost ?? 0) + total;
     });

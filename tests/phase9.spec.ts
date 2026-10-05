@@ -5,7 +5,7 @@ import { boot, type Safe } from "./helpers";
 
 const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, w = g.world, biz = b.biz, s = g.state.value; return ${fn}; })()`) as Promise<any>;
 const shot = (info: any, n: string) => `docs/screens/${n}_${info.project.name.replace(/[^\w]+/g, "_")}.png`;
-const BASE: Record<string, number> = { beans: 60000, condensed: 25000, milk: 28000, sugar: 20000, ice: 10000, tea: 30000, kumquat: 15000, cup: 25000 };
+const BASE: Record<string, number> = { beans: 110000, condensed: 30000, milk: 36000, sugar: 25000, ice: 12000, tea: 40000, kumquat: 18000, cup: 40000 };
 
 async function newGame(page: Page) {
   await page.locator('[data-menu="new"]').tap();
@@ -22,8 +22,8 @@ test("Phase 9: mua nguyên liệu, giá theo ngày, giờ mở cửa", async ({ 
   // --- ngày 1: đúng giá gốc ---
   await page.locator('[data-action="shop"]').tap();
   await expect(shop).toBeVisible();
-  await expect(shop.locator(".shop-row")).toHaveCount(8);
-  await expect(shop.locator('[data-pack="beans"]')).toContainText("60.000đ");
+  await expect(shop.locator(".shop-row")).toHaveCount(9);
+  await expect(shop.locator('[data-pack="beans"]')).toContainText("110.000đ");
   await expect(shop.locator('[data-pack="beans"]')).toContainText("Gói 500 g · còn 500 g");
   await expect(shop.locator('[data-pack="milk"] .shop-have')).toContainText("hết");
   await expect(shop.locator(".shop-price.up, .shop-price.down")).toHaveCount(0);
@@ -49,24 +49,24 @@ test("Phase 9: mua nguyên liệu, giá theo ngày, giờ mở cửa", async ({ 
   await shop.locator('[data-pack="tea"] [data-qty="minus"]').tap(); // không xuống dưới 0
   await expect(shop.locator('[data-pack="ice"] [data-qty="value"]')).toHaveText("2");
   await expect(shop.locator('[data-pack="tea"] [data-qty="value"]')).toHaveText("0");
-  await expect(shop.locator(".shop-total")).toContainText("48.000đ");
+  await expect(shop.locator(".shop-total")).toContainText("60.000đ");
   await expect(buy).toBeEnabled();
   await page.screenshot({ path: shot(info, "shop") });
 
   // --- mua: trừ tiền, cộng kho, ghi chi phí, giỏ về 0 ---
   await buy.tap();
-  expect(await G(page, "[s.money, s.stock.milk, s.stock.ice, s.today.cost]")).toEqual([952_000, 1000, 160, 48_000]);
-  await expect(page.locator('[data-name="MoneyPanel"]')).toContainText("952.000đ");
-  await expect(page.locator(".toast")).toContainText("48.000đ");
+  expect(await G(page, "[s.money, s.stock.milk, s.stock.ice, s.today.cost]")).toEqual([940_000, 1000, 160, 60_000]);
+  await expect(page.locator('[data-name="MoneyPanel"]')).toContainText("940.000đ");
+  await expect(page.locator(".toast")).toContainText("60.000đ");
   await expect(shop.locator('[data-pack="ice"] [data-qty="value"]')).toHaveText("0");
   await expect(shop.locator('[data-pack="milk"]')).toContainText("còn 1000 ml");
   await expect(buy).toBeDisabled();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("gpv.save")!).state.money)).toBe(952_000);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("gpv.save")!).state.money)).toBe(940_000);
 
   // --- không đủ tiền → khoá ---
   await G(page, "g.state.update((d) => { d.money = 50_000; })");
   await plus("beans").tap();
-  await expect(shop.locator(".shop-total")).toContainText("60.000đ");
+  await expect(shop.locator(".shop-total")).toContainText("110.000đ");
   await expect(buy).toBeDisabled();
   await expect(buy).toContainText("Không đủ tiền");
   expect(await G(page, "biz.buy({ beans: 1 })"), "Thiếu tiền vẫn mua được").toBe(0);

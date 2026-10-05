@@ -80,7 +80,7 @@ test("Phase 20: bốn mùa, món theo mùa, sự kiện và quà, đồ trang tr
   await expect(deco.locator('[data-item="fest_flag"]')).toContainText("Chỉ bán dịp này");
   const m0 = await G(page, "s.money");
   await deco.locator('[data-buy="fest_flag"]').tap();
-  expect(await G(page, "[s.money, D.owned('fest_flag')]")).toEqual([m0 - 70_000, 1]);
+  expect(await G(page, "[s.money, D.owned('fest_flag')]")).toEqual([m0 - 180_000, 1]);
   await page.waitForTimeout(400);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
