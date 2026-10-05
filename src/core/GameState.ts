@@ -1,3 +1,4 @@
+import type { StoryState } from "./Story";
 import type { PlansState } from "./Plans";
 import type { TutorialState } from "./Tutorial";
 import type { SeasonsState } from "./Seasons";
@@ -72,6 +73,8 @@ export interface GameStateData {
   areas?: AreasState;
   /** Hướng dẫn ngày đầu (Phase 25). Không có = không chạy hướng dẫn (save cũ). */
   tutorial?: TutorialState;
+  /** Cốt truyện: giới tính nhân vật, lý do nghỉ việc, chiếc xe đã mua (Phase 29). */
+  story?: StoryState;
   /** Kế hoạch lớn: Mai phụ bán, công trình đã góp. */
   plans?: PlansState;
   /** Mẹo lần đầu đã xem (tên bảng). */

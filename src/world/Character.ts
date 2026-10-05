@@ -111,6 +111,12 @@ export class Character extends Container {
   /** Ô có đang hiện không (cho test). */
   get umbrellaShown(): boolean { return this.brolly.visible; }
 
+  /** Đổi bộ hình (vd. chủ quầy nam ↔ nữ — Phase 29): cùng bộ khớp, khác atlas. */
+  setLook(info: CharInfo, tex: CharTextures): void {
+    (this as { info: CharInfo }).info = info;
+    this.setTextures(tex);
+  }
+
   /** Gắn texture (gọi lại mỗi lần raster theo độ phân giải mới). */
   setTextures(tex: CharTextures): void {
     this.tex = tex;

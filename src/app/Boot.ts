@@ -1,3 +1,5 @@
+import { CARTS, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
+import { Prologue } from "../screens/Prologue";
 import { HELPER, PROJECT_REP, Plans } from "../core/Plans";
 import { PlansPanel } from "../screens/PlansPanel";
 import { advise, lowerQuality, slowBelow, type Quality } from "../core/Perf";
@@ -104,6 +106,10 @@ export class Boot {
   readonly achievements = new Achievements(this.state);
   readonly tutorial = new Tutorial(this.state);
   readonly plans = new Plans(this.state);
+  readonly story = new Story(this.state);
+  prologue!: Prologue;
+  /** Màn mở đầu cốt truyện (test các phase cũ tắt). */
+  prologueOn = (() => { try { return sessionStorage.getItem("gpv.test.noprologue") !== "1"; } catch { return true; } })();
   plansPanel!: PlansPanel;
   private helperT = 0;
   // ---- Phase 27: hiệu năng ----
@@ -393,7 +399,9 @@ export class Boot {
       this.daily, () => this.state.value.day, (id) => this.claimDaily(id), () => this.journalPanel.show());
 
     // Phase 16: túi đồ + hồ sơ + thành tựu
-    this.bagPanel = new BagPanel(this.hosts.app, this.biz, this.decor, this.achievements, () => this.saveNow(), this.papers, () => this.goOffices());
+    this.bagPanel = new BagPanel(this.hosts.app, this.biz, this.decor, this.achievements, () => { this.applyLook(); this.saveNow(); }, this.papers, () => this.goOffices());
+    this.bagPanel.playerLook = () => this.story.look;
+    this.prologue = new Prologue(this.hosts.app);
 
     // Phase 18: người kiểm tra tới trước quầy → hội thoại + kết quả, xong thì họ rời đi
     this.world.patrol.onInspect = (id) => void this.inspect(id === "tratu" ? "sidewalk" : "food").finally(() => this.world.patrol.release(id));
@@ -534,6 +542,7 @@ export class Boot {
     this.menu.el.hidden = false;
     this.hosts.ui.classList.add("hidden");
     this.screen = "menu";
+    this.prologue?.abort();
     this.paintTutorial();
     this.world.interactive = false;
     this.hosts.controls.classList.add("hidden");
@@ -561,6 +570,7 @@ export class Boot {
       this.quests.setCount("rep", this.state.value.reputation);
       this.showStall();
       this.showDecor();
+      this.applyLook();
       this.paintTutorial();
       this.abortTalk = false;
       this.time.ended = false;
@@ -579,14 +589,26 @@ export class Boot {
     });
   }
 
-  async startNewGame(profile?: Partial<Profile>): Promise<void> {
+  /** Phase 29: hình chủ quầy theo giới tính + tên thương hiệu trên thân xe (màu chữ theo kiểu quầy). */
+  applyLook(): void {
+    this.world.setPlayerLook(this.story.look);
+    this.dialogue.playerLook = this.story.look;
+    this.world.setBrand(brandLabel(this.achievements.profile.shop), [0x4a2e22, 0x1f5c4a, 0xfff3e0][this.decor.style] ?? 0x4a2e22);
+  }
+
+  async startNewGame(profile?: Partial<Profile> & { gender?: Gender }): Promise<void> {
     const data = newGameState();
     this.saves.save(data); // lưu ngay khi bắt đầu ván
     this.corruptSave = false;
     await this.enterGame(data);
-    if (profile) this.achievements.rename(profile); // tên trống thì giữ tên mặc định
+    if (profile) this.achievements.rename({ name: profile.name, shop: profile.shop }); // tên trống thì giữ tên mặc định
+    this.story.set({ gender: profile?.gender === "f" ? "f" : "m" });
+    this.applyLook();
     const guided = this.tutorial.start();
     this.saveNow(true); // có ảnh thu nhỏ ngay từ đầu
+    // Phase 29: ván mới mở bằng đoạn truyện (nghỉ việc → mua xe → tìm chỗ → đặt tên thương hiệu), rồi mới tới Chú Tư
+    if (guided && this.prologueOn && !this.story.data.prologue) await this.runPrologue();
+    if (this.screen !== "game") return;
     if (guided) void this.tutorialIntro();
     else this.ui.toast("Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hoa Sữa");
   }
@@ -676,6 +698,22 @@ export class Boot {
   }
 
   // ---------------------------------------------------------------- hướng dẫn ngày đầu (Phase 25)
+
+  /** Chạy màn mở đầu rồi áp các lựa chọn: chiếc xe đã mua quyết định tiền mặt và nguyên liệu ban đầu. */
+  async runPrologue(): Promise<void> {
+    const p = this.achievements.profile;
+    const r = await this.prologue.run(p.name, p.shop);
+    if (this.screen !== "game") return;
+    const cart: CartChoice = r.cart ?? "old";
+    if (r.shop !== undefined) this.achievements.rename({ shop: r.shop });
+    this.state.update((s) => {
+      s.story = { ...(s.story ?? { gender: "m" }), motive: r.motive, cart, prologue: true };
+      s.money = CARTS[cart].left;
+      if (CARTS[cart].stockMul !== 1 && s.stock) for (const k of Object.keys(s.stock)) s.stock[k] = Math.round(s.stock[k] * CARTS[cart].stockMul);
+    });
+    this.applyLook();
+    this.saveNow(true);
+  }
 
   /** Vẽ lại bảng hướng dẫn và vòng sáng quanh nút cần bấm. */
   paintTutorial(): void {
@@ -799,7 +837,10 @@ export class Boot {
     await this.enterGame(r.file.state);
     if (r.fromBackup) this.ui.toast("Đã khôi phục từ bản lưu dự phòng");
     // đang học dở thì làm tiếp: chưa nghe Chú Tư → nghe lại; đang chờ khách đầu tiên → gọi khách tới
-    if (this.tutorial.active) { if (this.tutorial.step === "intro") void this.tutorialIntro(); else this.tutorialCustomer(); }
+    if (this.tutorial.active) {
+      if (this.tutorial.step === "intro") { if (this.prologueOn && this.state.value.story && !this.story.data.prologue) await this.runPrologue(); if (this.screen === "game") void this.tutorialIntro(); }
+      else this.tutorialCustomer();
+    }
   }
 
   // ---------------------------------------------------------------- bán hàng (Phase 8)
@@ -1016,6 +1057,7 @@ export class Boot {
   pickStyle(id: number): void {
     const had = this.decor.hasStyle(id);
     if (!this.decor.pickStyle(id)) { sfx.play("error"); this.ui.toast("Chưa đủ tiền."); return; }
+    this.applyLook();
     sfx.play(had ? "tap" : "buy");
     this.showStall();
     this.ui.toast("Kiểu quầy: " + STYLES[id].name);

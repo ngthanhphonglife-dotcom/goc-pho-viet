@@ -106,6 +106,7 @@ export class StreetLife {
   setTextures(tex: Map<string, CharTextures>): void {
     this.tex = tex;
     for (const a of this.agents) a.c.setTextures(tex.get(a.c.info.id)!);
+    this.applyPlayerLook();
     for (const p of this.crowd) p.c.setTextures(tex.get(p.c.info.id)!);
   }
 
@@ -312,12 +313,21 @@ export class StreetLife {
   }
 
   agent(id: string): Agent | undefined {
+    if (id === "player") return this.agents[0]; // chủ quầy luôn là người đầu tiên (hình có thể là player hoặc player_f)
     return this.agents.find((a) => a.c.info.id === id);
+  }
+
+  /** Bộ hình của chủ quầy: "player" (nam) hoặc "player_f" (nữ). */
+  playerLook = "player";
+  setPlayerLook(id: string): void { this.playerLook = this.byId.has(id) ? id : "player"; this.applyPlayerLook(); }
+  private applyPlayerLook(): void {
+    const me = this.agents[0]?.c, info = this.byId.get(this.playerLook), t = this.tex?.get(this.playerLook);
+    if (me && info && t && (me.info.id !== this.playerLook || true)) me.setLook(info, t);
   }
 
   /** Người đứng tại chỗ (trừ chủ quầy) — là vật cản trên vỉa hè. */
   stationedSpots(): { x: number; y: number }[] {
-    return this.agents.filter((a) => a.script && a.c.info.id !== "player").map((a) => ({ x: a.c.wx, y: a.c.wy }));
+    return this.agents.filter((a, i) => a.script && i !== 0).map((a) => ({ x: a.c.wx, y: a.c.wy }));
   }
 
   get(id: string): Character | undefined {

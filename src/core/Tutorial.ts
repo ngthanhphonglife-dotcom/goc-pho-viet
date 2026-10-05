@@ -38,8 +38,8 @@ export function introScript(name: string, shop: string): Script {
   return {
     start: "a",
     nodes: {
-      a: { who: "npc", text: `Ủa, ${name} đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con về nhận lại cái xe cà phê của ngoại, chú mừng lắm!`, goto: "b" },
-      b: { who: "me", text: `Dạ con chào chú Tư! Con tính mở lại quán, đặt tên là “${shop}”. Mà con chưa biết bắt đầu từ đâu…`, goto: "c" },
+      a: { who: "npc", text: `Ủa, ${name} đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con bỏ việc văn phòng ra đây bán cà phê hả? Gan dữ! Chú ưng mấy đứa dám làm lắm.`, goto: "b" },
+      b: { who: "me", text: `Dạ con chào chú Tư! Con mới mua lại chiếc xe cũ, đặt tên là “${shop}”. Mà con chưa biết bắt đầu từ đâu…`, goto: "c" },
       c: { who: "npc", text: "Dễ ợt hà! Sáng mua nguyên liệu ở tạp hoá Cô Ba, về quầy pha, rồi bán cho bà con. Tối coi sổ lời lỗ là xong một ngày.", goto: "d" },
       d: { who: "npc", text: "Giờ con làm thử một lượt nghen: mua một món, pha một ly, bán một ly. Chú đứng đây coi cho.", choices: [{ text: "Dạ, con làm thử liền!" }, { text: "Dạ con biết rồi, để con tự làm ạ. (Bỏ qua hướng dẫn)", effects: [{ type: "action", id: "tutorial-skip" }] }] },
     },

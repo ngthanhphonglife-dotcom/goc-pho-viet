@@ -1,3 +1,4 @@
+import { brandLabel } from "./core/Story";
 import { Perf, advise, lowerQuality, slowBelow } from "./core/Perf";
 import { BONUS_MAX, MONEY_MAX, RATE_MAX, REP_SALES_DAILY, UPKEEP, bonusOf, cleanMoney, costOf, finalRate, priceTable, upkeepOf } from "./data/economy";
 import { simulate } from "./sim/economy";
@@ -50,6 +51,9 @@ const hook = {
   get tutorial() { return boot.tutorial; },
   get fx() { return boot.fx; },
   get plans() { return boot.plans; },
+  get story() { return boot.story; },
+  get prologue() { return boot.prologue; },
+  brandLabel,
   get perf() { return boot.world.perf; },
   perfTools: { advise, lowerQuality, slowBelow, Perf },
   get vfx() { return boot.world.vfx; },

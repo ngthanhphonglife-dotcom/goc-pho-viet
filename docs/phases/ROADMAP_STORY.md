@@ -1,0 +1,29 @@
+# Lộ trình 2 — Cốt truyện và đời sống khu phố (sau bản 0.28)
+
+Hướng mới theo yêu cầu của chủ dự án (05/10/2026): game phải có cốt truyện rõ ràng, có chiều sâu; nhân vật chính từ dân văn phòng nghỉ việc ra bán cà phê, tự mua xe, tự tìm chỗ, bắt đầu từ số 0; mỗi nhân vật có vai trò; đủ các tầng lớp; có cơ quan, ban ngành; các lực lượng có việc, có phương tiện riêng và **xử lý bất kỳ ai vi phạm** (không riêng người chơi); như đời thật, có drama và tình huống ngoài ý muốn; đặt được tên thương hiệu xe cà phê và phát triển thương hiệu.
+
+## Quyết định đã chốt
+- Người chơi **chọn nam / nữ và tự đặt tên**; đặt tên thương hiệu xe cà phê.
+- Mức gai góc: tạm chọn "gai góc có đường lùi" (có thể nợ, mất chỗ bán, nhưng luôn làm lại được; không xoá ván). Chủ dự án chưa xác nhận.
+
+## Nguyên tắc giữ nguyên
+- Không có cơ chế hối lộ / lo lót, cho người chơi hay nhân vật khác. Ai vi phạm cũng bị xử lý như nhau.
+- Lực lượng chức năng làm đúng việc, đúng mực; đồng phục và trụ sở vẽ giản lược, không dùng phù hiệu thật.
+- Vi phạm và xử lý ở mức đời thường (nhắc nhở, phạt, lập biên bản, tạm đình chỉ); không bạo lực; giữ xếp hạng 4+.
+- Quy định, mức phạt là số trong game; ghi rõ là mô phỏng, không phải hướng dẫn pháp lý.
+- Hình vẽ là vector gốc vẽ bằng mã. Không cờ bạc, không đổi tiền thật. Dữ liệu chơi nằm trên máy.
+
+## Các phase
+| # | Nội dung | Trạng thái |
+|---|---|---|
+| 29 | **Cốt truyện mở đầu:** chọn nam / nữ, văn phòng → nghỉ việc → mua xe → tìm chỗ → đặt tên thương hiệu; tên thương hiệu hiện trên thân xe | ✅ |
+| 30 | **Bắt đầu từ số 0:** tiền trọ hằng tuần, vay người thân / ngân hàng, áp lực trả nợ, hết tiền thì có đường làm lại | |
+| 31 | **Bộ máy sự kiện đời sống:** mỗi ngày xét hoàn cảnh rồi cho xảy ra chuyện phù hợp; có lựa chọn, có hậu quả kéo dài | |
+| 32 | **Luật chung cho mọi người:** người và xe trên phố tự phạm lỗi; lực lượng phụ trách tới xử lý ngay trên phố, ai cũng như ai | |
+| 33 | **Các lực lượng và phương tiện:** cảnh sát giao thông, trật tự đô thị, quản lý thị trường, y tế, công an phường, phòng cháy, điện lực — việc riêng, lịch riêng, xe riêng | |
+| 34 | **Nhân vật có vai trò:** chủ trọ, đối thủ, mối hàng, người cho vay, sếp cũ / đồng nghiệp cũ — tác động thật tới việc làm ăn | |
+| 35 | **Đủ các tầng lớp:** thêm công nhân, xe ôm, vé số, đồng nát, sinh viên, chủ doanh nghiệp, khách du lịch… mỗi nhóm một thói quen | |
+| 36 | **Cơ quan, đơn vị:** ngân hàng, bệnh viện, quản lý thị trường, trường học, điện lực — trụ sở, giờ làm, việc cần tới đó | |
+| 37 | **Phát triển thương hiệu:** độ nhận biết, bảng hiệu, ly in tên, khách quen theo thương hiệu, tin đồn tốt / xấu | |
+| 38 | **Tuyến truyện dài:** vài tuyến nhiều chương, kết khác nhau theo lựa chọn | |
+| 39 | **Cân bằng lại và kiểm tra toàn bộ** | |
