@@ -1,3 +1,5 @@
+import { advise, lowerQuality, slowBelow, type Quality } from "../core/Perf";
+import { PerfPanel, type BenchResult } from "../screens/PerfPanel";
 import { Fx } from "../ui/Fx";
 import { REP_SALES_DAILY, finalRate } from "../data/economy";
 import { GameState, newGameState, type GameStateData } from "../core/GameState";
@@ -99,6 +101,13 @@ export class Boot {
   readonly relations = new Relations(this.state);
   readonly achievements = new Achievements(this.state);
   readonly tutorial = new Tutorial(this.state);
+  // ---- Phase 27: hiệu năng ----
+  perfPanel!: PerfPanel;
+  private fpsBadge!: HTMLElement;
+  /** Tự hạ chất lượng hình khi giật (test tắt: máy test vẽ rất chậm). */
+  autoPerf = (() => { try { return sessionStorage.getItem("gpv.test.noauto") !== "1"; } catch { return true; } })();
+  private perfCool = 0;
+  private benching = false;
   /** Hiệu ứng trên giao diện (Phase 26). */
   fx!: Fx;
   private tutBar: HTMLElement | null = null;
@@ -476,6 +485,15 @@ export class Boot {
     this.newGamePanel = new NewGamePanel(this.hosts.app);
     this.settingsPanel = new SettingsPanel(this.hosts.app, this.settings);
     this.settingsPanel.onReplay = () => this.replayTutorial();
+    this.settingsPanel.onBench = () => void this.benchmark();
+    this.perfPanel = new PerfPanel(this.hosts.app, (q, fps) => { this.settings.set({ quality: q, fps, autoQuality: false }); this.ui.toast("Đã đổi cài đặt hình."); });
+    this.fpsBadge = document.createElement("div");
+    this.fpsBadge.className = "fps-badge";
+    this.fpsBadge.dataset.name = "FpsBadge";
+    this.fpsBadge.dataset.notr = "1";
+    this.fpsBadge.hidden = true;
+    this.hosts.app.appendChild(this.fpsBadge);
+    window.setInterval(() => this.perfTick(), 1000);
     // Phase 23: đổi ngôn ngữ → lưu rồi tải lại trang (chữ được dịch lúc đưa lên màn hình)
     this.settingsPanel.onLang = (lang) => {
       if (this.screen === "game") this.saveNow(true);
@@ -563,6 +581,56 @@ export class Boot {
     this.saveNow(true); // có ảnh thu nhỏ ngay từ đầu
     if (guided) void this.tutorialIntro();
     else this.ui.toast("Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hoa Sữa");
+  }
+
+  // ---------------------------------------------------------------- hiệu năng (Phase 27)
+
+  /** Mỗi giây: cập nhật ô số khung hình; nếu giật kéo dài thì hạ chất lượng hình một bậc. */
+  perfTick(): void {
+    const st = this.world.perf.stats, s = this.settings.value;
+    this.fpsBadge.hidden = !s.showFps || this.screen !== "game";
+    if (!this.fpsBadge.hidden) this.fpsBadge.textContent = `${Math.round(st.fps)} FPS · ${st.updateMs + st.renderMs < 10 ? (st.updateMs + st.renderMs).toFixed(1) : Math.round(st.updateMs + st.renderMs)} ms`;
+    if (this.perfCool > 0) this.perfCool--;
+    if (this.autoPerf && !this.benching) this.autoQualityCheck();
+  }
+
+  /** Hạ một bậc nếu đủ số liệu (≥ 3 giây) và số khung hình dưới 70% mức tối đa đang chọn. Trả về mức mới hoặc null. */
+  autoQualityCheck(): Quality | null {
+    const s = this.settings.value, st = this.world.perf.stats;
+    if (!s.autoQuality || this.screen !== "game" || document.hidden || this.perfCool > 0 || this.fader.busy) return null;
+    if (st.samples < 90 || st.fps >= slowBelow(s.fps)) return null;
+    const next = lowerQuality(s.quality);
+    this.world.perf.reset();
+    this.perfCool = 8;
+    if (!next) return null;
+    this.settings.set({ quality: next });
+    this.ui.toast("Máy hơi giật nên đã hạ chất lượng hình một bậc. Đổi lại trong Cài đặt.", 3200);
+    return next;
+  }
+
+  /** Cài đặt › Đo hiệu năng: đo vài giây với cảnh đang chơi + hiệu ứng dày, rồi hiện kết quả và lời khuyên. */
+  async benchmark(seconds = 5): Promise<BenchResult | null> {
+    if (this.screen !== "game" || this.benching) return null;
+    this.benching = true;
+    this.ui.toast("Đang đo hiệu năng… cứ để yên vài giây", seconds * 1000);
+    const w = this.world, home = w.player.home;
+    w.perf.reset();
+    const t0 = performance.now();
+    await new Promise<void>((done) => {
+      const id = window.setInterval(() => {
+        // tải nặng có kiểm soát: hiệu ứng bắn liên tục quanh quầy
+        w.vfx.emit("spark", home.x, home.y - 300, 8); w.vfx.emit("heart", home.x + 120, home.y - 320, 3); w.vfx.emit("steam", home.x - 96, home.y - 286, 4);
+        if (performance.now() - t0 >= seconds * 1000 || this.screen !== "game") { window.clearInterval(id); done(); }
+      }, 120);
+    });
+    this.benching = false;
+    if (this.screen !== "game") return null;
+    const stats = w.perf.stats, s = this.settings.value, adv = advise(stats, s.quality, s.fps), cv = w.canvasSize;
+    const result: BenchResult = { stats, verdict: adv.verdict, text: adv.text, quality: adv.quality, fps: adv.fps, current: { quality: s.quality, fps: s.fps },
+      device: { screen: `${window.innerWidth}×${window.innerHeight}`, ratio: Math.round((window.devicePixelRatio || 1) * 100) / 100, canvas: `${cv.w}×${cv.h}` } };
+    this.perfCool = 8;
+    this.perfPanel.show(result);
+    return result;
   }
 
   // ---------------------------------------------------------------- hướng dẫn ngày đầu (Phase 25)

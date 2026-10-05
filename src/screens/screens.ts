@@ -321,6 +321,9 @@ export class SettingsPanel extends Modal {
   onLang: ((lang: "vi" | "en") => void) | null = null;
   private saveBtn!: HTMLButtonElement;
   private replayBtn!: HTMLButtonElement;
+  private benchBtn!: HTMLButtonElement;
+  /** Đo hiệu năng (chỉ có khi đang trong game). */
+  onBench: (() => void) | null = null;
   /** Chơi lại phần hướng dẫn (chỉ có khi đang trong game). */
   onReplay: (() => void) | null = null;
 
@@ -403,7 +406,7 @@ export class SettingsPanel extends Modal {
       settings.subscribe((s) => bs.forEach(([b, v]) => b.classList.toggle("on", s[key] === v)));
       if (hint) el("p", "note set-hint", this.body, hint);
     };
-    const toggle = (label: string, key: "contrast" | "reduceMotion" | "colorblind", hint: string) => {
+    const toggle = (label: string, key: "contrast" | "reduceMotion" | "colorblind" | "autoQuality" | "showFps", hint: string) => {
       const row = el("label", "set-row", this.body);
       el("span", "set-label", row, label);
       const sw = el("input", "switch", row);
@@ -417,6 +420,13 @@ export class SettingsPanel extends Modal {
     el("h3", "q-section set-sec", this.body, "Hiển thị");
     choose("Chất lượng hình", "quality", [["low", "Thấp"], ["med", "Vừa"], ["high", "Cao"]], "Máy nóng hoặc giật thì chọn Thấp: hình bớt nét, bớt hiệu ứng, đỡ tốn pin.");
     choose("Khung hình", "fps", [[30, "30"], [60, "60"]], "30 khung hình mỗi giây đỡ tốn pin hơn.");
+    // Phase 27: tự chọn mức hình theo sức máy; người chơi tự bấm chọn mức thì tắt chế độ tự động
+    toggle("Tự chỉnh theo máy", "autoQuality", "Khi game chạy giật, tự hạ chất lượng hình một bậc cho mượt.");
+    for (const b of this.body.querySelectorAll<HTMLElement>("[data-quality]")) b.addEventListener("click", () => settings.set({ autoQuality: false }));
+    toggle("Hiện số khung hình", "showFps", "Hiện số khung hình mỗi giây ở góc màn hình.");
+    this.benchBtn = button("", this.body, "Đo hiệu năng máy này", () => { this.close(); this.onBench?.(); });
+    this.benchBtn.dataset.panel = "benchmark";
+    this.benchBtn.classList.add("set-bench");
     el("h3", "q-section set-sec", this.body, "Trợ năng");
     choose("Cỡ chữ", "text", [[0, "Thường"], [1, "Lớn"], [2, "Rất lớn"]], "Chữ trong các bảng và hội thoại.");
     toggle("Tương phản cao", "contrast", "Chữ đậm hơn, viền rõ hơn, nền bảng không trong suốt.");
@@ -454,6 +464,7 @@ export class SettingsPanel extends Modal {
     this.toMenu.hidden = !onMenu;
     this.saveBtn.hidden = !onSave;
     this.replayBtn.hidden = !onMenu || !this.onReplay;
+    this.benchBtn.hidden = !onMenu || !this.onBench;
     this.repaintVoice(); // danh sách giọng của máy nạp chậm → kiểm tra lại mỗi lần mở
     this.open();
   }
