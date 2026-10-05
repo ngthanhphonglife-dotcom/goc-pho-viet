@@ -166,6 +166,7 @@
 .menu-head { display: flex; justify-content: space-between; gap: calc(12 * var(--u)); font-size: calc(34 * var(--u)); }
 .menu-price { color: var(--primary); font-weight: 700; }
 .menu-needs { font-size: calc(22 * var(--u)); color: var(--sub); line-height: 1.25; }
+.menu-cost { font-size: calc(21 * var(--u)); color: #8a6a3a; line-height: 1.2; }
 .menu-can { font-size: calc(26 * var(--u)); color: #2f7d3a; font-weight: 700; }
 .menu-can.none { color: var(--primary); }
 .menu-lock { font-size: calc(26 * var(--u)); color: var(--sub); font-weight: 700; }

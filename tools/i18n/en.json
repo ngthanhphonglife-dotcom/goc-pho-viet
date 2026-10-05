@@ -951,5 +951,16 @@
 "Ngôn ngữ": "Language",
 "Đổi ngôn ngữ sẽ lưu rồi tải lại game. Biển hiệu trên phố và tên riêng vẫn là tiếng Việt.": "Changing language saves and reloads the game. Street signs and proper names stay in Vietnamese.",
 "\"Tiếng Việt\": nhân vật nói lời thoại bằng tiếng Việt, mỗi người một giọng (dùng giọng đọc tiếng Việt của máy).": "\"Vietnamese\": characters speak their lines in Vietnamese, each with their own voice (using the device's Vietnamese voice).",
-"\"Tiếng Việt\": nhân vật nói lời thoại bằng tiếng Việt, mỗi người một giọng (giọng có sẵn trong game). Máy cài thêm giọng đọc tiếng Việt thì giọng sẽ tự nhiên hơn.": "\"Vietnamese\": characters speak their lines in Vietnamese, each with their own voice (built-in voices). Installing a Vietnamese voice on the device makes it sound more natural."
+"\"Tiếng Việt\": nhân vật nói lời thoại bằng tiếng Việt, mỗi người một giọng (giọng có sẵn trong game). Máy cài thêm giọng đọc tiếng Việt thì giọng sẽ tự nhiên hơn.": "\"Vietnamese\": characters speak their lines in Vietnamese, each with their own voice (built-in voices). Installing a Vietnamese voice on the device makes it sound more natural.",
+"Hôm nay quán đã nhận đủ uy tín từ bán hàng (+{0}). Mai bán tiếp nhé!": "The stall has earned all of today's reputation from sales (+{0}). More tomorrow!",
+"Trà đào mát lạnh hợp ngày nắng. Cần Đào ngâm (mua ở tạp hoá Cô Ba). Bán thử 10 ly.": "Cool peach tea suits sunny days. It needs Peach slices (buy them at Auntie Ba's shop). Sell 10 cups.",
+"Đào ngâm": "Peach slices",
+"miếng": "slices",
+"Thêm đào ngâm": "Add peach slices",
+"Hộp 12 miếng": "Jar of 12 slices",
+"Chi phí cố định (điện nước, vệ sinh)": "Running costs (power, water, cleaning)",
+"Vốn {0} · lãi {1} mỗi ly": "Cost {0} · profit {1} per cup",
+"Chơi thong thả": "Relaxed play",
+"Chơi đều tay": "Steady play",
+"Chơi rất giỏi": "Expert play"
 }

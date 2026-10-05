@@ -1,4 +1,5 @@
 import type { SeasonsState } from "./Seasons";
+import { cleanMoney, cleanReputation } from "../data/economy";
 import type { AreasState } from "./Areas";
 import type { DayRecord, DayStats } from "./DayStats";
 import type { DailyState } from "./Daily";
@@ -147,12 +148,22 @@ export class GameState {
 
   /** Ghi dữ liệu mà không vẽ lại giao diện (vd. vị trí nhân vật). */
   patchQuiet(patch: Partial<GameStateData>): void {
+    const m = this.data.money, r = this.data.reputation;
     Object.assign(this.data, patch);
+    this.clean(m, r);
+  }
+
+  /** Phase 24: tiền và uy tín luôn là số nguyên trong khoảng cho phép; số hỏng (NaN…) thì giữ số trước đó. */
+  private clean(money: number, reputation: number): void {
+    this.data.money = cleanMoney(this.data.money, money);
+    this.data.reputation = cleanReputation(this.data.reputation, reputation);
   }
 
   update(patch: Partial<GameStateData> | ((d: GameStateData) => void)): void {
+    const m = this.data.money, r = this.data.reputation;
     if (typeof patch === "function") patch(this.data);
     else Object.assign(this.data, patch);
+    this.clean(m, r);
     for (const fn of this.listeners) fn(this.data);
   }
 }

@@ -31,9 +31,9 @@ test("Phase 10: tổng kết ngày, sang ngày mới, lịch sử, kết thúc s
   await sell(page, "sua", 1, 12 * 60 + 5);   // 25.000
   await sell(page, "tratac", 3, 18 * 60 + 30); // 20.000 + 2.000 + 1.000
   await G(page, "(() => { const c = cs.spawn('shipper', 'den', false); for (let i = 0; i < 200 && c.state !== 'waiting'; i++) w.step(0.25); c.patience = 0.2; w.step(1); })()");
-  expect(await G(page, "biz.buy({ ice: 1 })")).toBe(10_000);
+  expect(await G(page, "biz.buy({ ice: 1 })")).toBe(12_000);
   const today = await G(page, "s.today");
-  expect([today.cups, today.revenue, today.tips, today.cost, today.lost, today.happy, today.okay]).toEqual([4, 95_000, 8_000, 10_000, 1, 3, 1]);
+  expect([today.cups, today.revenue, today.tips, today.cost, today.lost, today.happy, today.okay]).toEqual([4, 95_000, 8_000, 12_000, 1, 3, 1]);
   expect(today.byRecipe).toEqual({ sua: 3, tratac: 1 });
   expect([today.byHour[1], today.byHour[6], today.byHour[12]]).toEqual([2, 1, 1]);
   expect(today.repStart).toBe(0);
@@ -47,8 +47,8 @@ test("Phase 10: tổng kết ngày, sang ngày mới, lịch sử, kết thúc s
   await expect(sum).toContainText("Ngày 1 · Thứ Hai");
   await expect(sum.locator('[data-sum="revenue"]')).toContainText("95.000đ");
   await expect(sum.locator('[data-sum="tips"]')).toContainText("8.000đ");
-  await expect(sum.locator('[data-sum="cost"]')).toContainText("−10.000đ");
-  await expect(sum.locator('[data-sum="profit"]')).toContainText("+93.000đ");
+  await expect(sum.locator('[data-sum="cost"]')).toContainText("−12.000đ");
+  await expect(sum.locator('[data-sum="profit"]')).toContainText("+66.000đ");
   await expect(sum.locator('[data-sum="cups"]')).toContainText("4");
   await expect(sum.locator('[data-sum="satisfaction"]')).toContainText("60%"); // 3 hài lòng / 5 khách
   await expect(sum.locator('[data-sum="lost"]')).toContainText("1");
@@ -76,16 +76,16 @@ test("Phase 10: tổng kết ngày, sang ngày mới, lịch sử, kết thúc s
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await expect(sum).toBeVisible();
-  await expect(sum.locator('[data-sum="profit"]')).toContainText("+93.000đ");
+  await expect(sum.locator('[data-sum="profit"]')).toContainText("+66.000đ");
   expect(await G(page, "s.day")).toBe(1);
 
   // --- Sang ngày mới: ngày 2, 06:00, số liệu về 0, lịch sử +1, có lưu ---
   const money = await G(page, "s.money");
   await sum.locator('[data-panel="next"]').tap();
   await expect(sum).toBeHidden();
-  expect(await G(page, "[s.day, t.ended, s.today, s.money]")).toEqual([2, false, undefined, money]);
+  expect(await G(page, "[s.day, t.ended, s.today, s.money]")).toEqual([2, false, undefined, money - 25_000]);
   expect(await G(page, "s.minuteOfDay")).toBeLessThan(6 * 60 + 5);
-  expect(await G(page, "s.history")).toEqual([{ day: 1, revenue: 95_000, tips: 8_000, cost: 10_000, profit: 93_000, cups: 4 }]);
+  expect(await G(page, "s.history")).toEqual([{ day: 1, revenue: 95_000, tips: 8_000, cost: 12_000, profit: 66_000, cups: 4, upkeep: 25_000 }]);
   await expect(page.locator('[data-name="CalendarPanel"]')).toContainText("Ngày 2");
   await page.waitForTimeout(1200);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("gpv.save")!).state.history.length)).toBe(1);

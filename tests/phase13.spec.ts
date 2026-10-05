@@ -43,7 +43,7 @@ test("Phase 13: trang trí — mua, đặt, sắp xếp (dời/xoay/cất), sứ
   // --- mua Chậu hoa: trừ tiền, vào kho; rồi Đặt → vào chế độ sắp xếp, món được chọn sẵn ---
   await expect(panel.locator('[data-place="pot_flower"]')).toBeDisabled();
   await panel.locator('[data-buy="pot_flower"]').tap();
-  expect(await G(page, "[s.money, dc.owned('pot_flower'), dc.inStock('pot_flower'), dc.placed.length]")).toEqual([940_000, 1, 1, 0]);
+  expect(await G(page, "[s.money, dc.owned('pot_flower'), dc.inStock('pot_flower'), dc.placed.length]")).toEqual([860_000, 1, 1, 0]);
   await expect(panel.locator('[data-item="pot_flower"]')).toContainText("Có 1/3 · trong kho 1");
   await panel.locator('[data-place="pot_flower"]').tap();
   await expect(panel).toBeHidden();
@@ -93,7 +93,7 @@ test("Phase 13: trang trí — mua, đặt, sắp xếp (dời/xoay/cất), sứ
 
   // --- Cất đi: về kho, không mất tiền ---
   await bar.locator('[data-edit="store"]').tap();
-  expect(await G(page, "[dc.placed.length, dc.inStock('pot_flower'), w.decorSnapshot.length, s.money, dc.charm]")).toEqual([0, 1, 0, 940_000, 0]);
+  expect(await G(page, "[dc.placed.length, dc.inStock('pot_flower'), w.decorSnapshot.length, s.money, dc.charm]")).toEqual([0, 1, 0, 860_000, 0]);
   await expect(bar.locator('[data-edit="flip"]')).toBeDisabled();
   await expect(bar.locator('[data-edit="store"]')).toBeDisabled();
 

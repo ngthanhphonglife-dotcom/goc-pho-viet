@@ -35,11 +35,11 @@ test("Phase 7: kho, thực đơn, pha chế, khay pha sẵn", async ({ page }, i
   await newGame(page);
 
   // --- kho khởi đầu ---
-  expect(await G(page, "s.stock")).toEqual({ beans: 500, condensed: 400, milk: 0, sugar: 500, ice: 80, tea: 200, kumquat: 30, cup: 50 });
+  expect(await G(page, "s.stock")).toEqual({ beans: 500, condensed: 400, milk: 0, sugar: 500, ice: 80, tea: 200, kumquat: 30, cup: 50, peach: 12 });
   await page.locator('[data-action="ingredients"]').tap();
   const inv = page.locator('[data-name="Ingredients"]');
   await expect(inv).toBeVisible();
-  await expect(inv.locator(".inv-cell")).toHaveCount(8);
+  await expect(inv.locator(".inv-cell")).toHaveCount(9);
   await expect(inv.locator('[data-item="beans"]')).toContainText("500 g");
   await expect(inv.locator('[data-item="milk"]')).toContainText("Hết");
   await expect(inv.locator(".inv-tag")).toHaveCount(1);

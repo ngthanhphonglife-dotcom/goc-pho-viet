@@ -1,0 +1,198 @@
+import { ACHIEVEMENTS } from "../core/Achievements";
+import { makeDaily } from "../core/Daily";
+import { QUESTS } from "../core/QuestSystem";
+import { customerTypes, levelOf, tipBonus } from "../core/Reputation";
+import { customerRate, LOST_REPUTATION, settle } from "../core/Sales";
+import { UPGRADES, type UpgradeId } from "../core/Upgrades";
+import { forecast, slotOf } from "../core/weather";
+import { DECOR, CHARM_MAX, OWN_MAX, PLACED_MAX, STYLES } from "../data/decor";
+import { BONUS_MAX, RATE_MAX, REP_SALES_DAILY, costOf, finalRate, upkeepOf } from "../data/economy";
+import { RECIPES } from "../data/items";
+import { PAPERS, TAX_FREE_UNDER, TAX_RATE, TRUST_BONUS } from "../data/papers";
+import { eventOf, seasonOf, yearOf } from "../data/seasons";
+import { FLYER_RATE, MARKET_MUL, PARK_RATE, RIVER_HOURS, RIVER_RATE, SUNSET_REP, ZONES } from "../data/zones";
+import { TYPES } from "../world/customerTypes";
+
+/**
+ * Mô phỏng kinh tế (Phase 24): chạy N ngày bằng đúng các bảng số của game, không cần mở game.
+ * Đây là ước lượng trung bình (không gieo xúc xắc), dùng để so nhịp tiến trình giữa các kiểu chơi.
+ */
+export type Style = "casual" | "steady" | "expert";
+export interface StyleDef { name: string; /** phần thời gian trong ngày thật sự đứng bán */ attend: number; /** số khách phục vụ được mỗi phút thật */ speed: number; q3: number; q1: number; dailies: number; smart: boolean }
+export const STYLES_OF_PLAY: Record<Style, StyleDef> = {
+  casual: { name: "Chơi thong thả", attend: 0.45, speed: 3, q3: 0.12, q1: 0.25, dailies: 1, smart: false },
+  steady: { name: "Chơi đều tay", attend: 0.7, speed: 4.5, q3: 0.32, q1: 0.1, dailies: 2, smart: true },
+  expert: { name: "Chơi rất giỏi", attend: 0.95, speed: 6, q3: 0.62, q1: 0.03, dailies: 3, smart: true },
+};
+export interface Tuning { rateMax: number; bonusMax: number; repDaily: number; startMoney: number }
+export const TUNING: Tuning = { rateMax: RATE_MAX, bonusMax: BONUS_MAX, repDaily: REP_SALES_DAILY, startMoney: 1_000_000 };
+
+export interface SimDay { day: number; money: number; reputation: number; repLevel: number; stallLevel: number; cups: number; lost: number; revenue: number; tips: number; cost: number; rewards: number; spent: number; profit: number; charm: number }
+export interface SimResult {
+  style: Style; days: SimDay[];
+  /** Ngày đạt từng mốc (null = chưa đạt trong thời gian mô phỏng). */
+  milestones: { rep2: number | null; rep3: number | null; rep4: number | null; rep5: number | null; stall2: number | null; stall3: number | null; stall4: number | null; decorFull: number | null; allBought: number | null };
+  totals: { revenue: number; tips: number; cost: number; rewards: number; spent: number; cups: number; lost: number; tax: number; upkeep: number };
+  final: { money: number; reputation: number };
+  /** Thu nhập ròng trung bình mỗi ngày ở 7 ngày cuối. */
+  lateIncome: number;
+}
+
+const STEP = 10; // phút game mỗi bước
+const REAL_MIN = (STEP * 0.8) / 60; // số phút thật của một bước
+
+export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> = {}): SimResult {
+  const T = { ...TUNING, ...tune };
+  const P = STYLES_OF_PLAY[style];
+  let money = T.startMoney, rep = 0, repLevel = 1;
+  const tier: Record<UpgradeId, number> = { canopy: 0, machine: 0, menu: 0, seats: 0 };
+  const owned: Record<string, number> = {};
+  const styles = new Set<number>([0]);
+  const paper = { biz: 0 /* ngày có hiệu lực, 0 = chưa có */, sidewalkUntil: 0, healthUntil: 0, food: false, fire: false };
+  const life = { cups: 0, revenue: 0, tips: 0, happy: 0, lost: 0, perfect: 0, dailies: 0, quests: 0 };
+  const done = new Set<string>();
+  const gifts = new Set<string>();
+  const chain = ["sell-20-coffee", "rep-30", "sell-bacxiu-10", "rep-80", "sell-tradao-10", "happy-50", "rep-160", "rep-280"];
+  let chainAt = 0, chainCount = 0;
+  const weekRevenue: number[] = [];
+  const out: SimDay[] = [];
+  const ms: SimResult["milestones"] = { rep2: null, rep3: null, rep4: null, rep5: null, stall2: null, stall3: null, stall4: null, decorFull: null, allBought: null };
+  const totals = { revenue: 0, tips: 0, cost: 0, rewards: 0, spent: 0, cups: 0, lost: 0, tax: 0, upkeep: 0 };
+
+  const stallLevel = () => 1 + Math.min(...UPGRADES.map((u) => tier[u.id]));
+  const placedList = () => {
+    const all: number[] = [];
+    for (const d of DECOR) for (let i = 0; i < (owned[d.id] ?? 0); i++) all.push(d.charm);
+    return all.sort((a, b) => b - a).slice(0, PLACED_MAX);
+  };
+  const charm = (day: number) => (paper.sidewalkUntil >= day ? Math.min(CHARM_MAX, placedList().reduce((a, b) => a + b, 0)) : 0);
+  const unlocked = (lv: number) => repLevel >= lv;
+
+  for (let day = 1; day <= daysCount; day++) {
+    let spent = 0, rewards = 0;
+    const pay = (n: number) => { money -= n; spent += n; };
+    const gain = (n: number) => { money += n; rewards += n; };
+
+    // ---- sáng: giấy tờ, thuế, mua sắm ----
+    if (day === 1 && P.smart) { for (const id of ["talk-chu-tu", "meet-neighbors", "walk-street"]) { gain(QUESTS[id].reward.money); rep += QUESTS[id].reward.reputation; life.quests++; } }
+    if (day === 3 && !P.smart) { for (const id of ["talk-chu-tu", "meet-neighbors"]) { gain(QUESTS[id].reward.money); rep += QUESTS[id].reward.reputation; life.quests++; } }
+    if (day > 1 && (day - 1) % 7 === 0 && paper.biz && paper.biz <= day) {
+      const wk = weekRevenue.slice(-7).reduce((a, b) => a + b, 0);
+      if (wk >= TAX_FREE_UNDER) { const tax = Math.round((wk * TAX_RATE) / 1000) * 1000; if (money >= tax) { pay(tax); totals.tax += tax; } }
+    }
+    const fee = (id: string) => PAPERS.find((p) => p.id === id)!.fee;
+    const wantDecor = Object.keys(owned).length > 0 || tier.seats > 0;
+    if (wantDecor && paper.sidewalkUntil < day && money >= fee("sidewalk")) { pay(fee("sidewalk")); paper.sidewalkUntil = day + 6; }
+    if (P.smart && paper.healthUntil && paper.healthUntil < day && money >= fee("health")) { pay(fee("health")); paper.healthUntil = day + 29; }
+
+    // mua nâng cấp / giấy tờ / trang trí theo thứ tự "rẻ nhất trước", luôn giữ lại một khoản mua nguyên liệu
+    const reserve = 150_000;
+    for (let guard = 0; guard < 40; guard++) {
+      const options: { cost: number; run: () => void }[] = [];
+      for (const u of UPGRADES) {
+        const t = tier[u.id];
+        if (t >= 3 || repLevel < t + 1) continue;
+        let extra = 0; const pre: (() => void)[] = [];
+        if (t + 1 >= 2 && !paper.biz) { extra += fee("biz"); pre.push(() => { paper.biz = day + 1; }); }
+        if (u.id === "machine" && t + 1 >= 2 && !paper.fire) { extra += fee("fire"); pre.push(() => { paper.fire = true; }); }
+        if (u.id === "seats" && paper.sidewalkUntil < day) { extra += fee("sidewalk"); pre.push(() => { paper.sidewalkUntil = day + 6; }); }
+        if (t + 1 >= 2 && paper.biz > day) continue; // hồ sơ đang chờ trả kết quả
+        options.push({ cost: u.cost[t] + extra, run: () => { for (const f of pre) f(); tier[u.id] = t + 1; } });
+      }
+      if (P.smart && !paper.healthUntil) options.push({ cost: fee("health"), run: () => { paper.healthUntil = day + 29; paper.food = true; } });
+      if (charm(day) < CHARM_MAX || paper.sidewalkUntil < day) {
+        const placed = placedList();
+        if (placed.length < PLACED_MAX || placed[placed.length - 1] < 5) {
+          const best = DECOR.filter((d) => !d.event && (owned[d.id] ?? 0) < OWN_MAX).sort((a, b) => a.price / a.charm - b.price / b.charm)[0];
+          if (best && placed.reduce((a, b) => a + b, 0) < CHARM_MAX) options.push({ cost: best.price + (paper.sidewalkUntil < day ? fee("sidewalk") : 0), run: () => { if (paper.sidewalkUntil < day) paper.sidewalkUntil = day + 6; owned[best.id] = (owned[best.id] ?? 0) + 1; } });
+        }
+      }
+      const upgradesDone = UPGRADES.every((u) => tier[u.id] >= 3);
+      if (upgradesDone) for (const s of STYLES) if (!styles.has(s.id)) options.push({ cost: s.price, run: () => { styles.add(s.id); } });
+      options.sort((a, b) => a.cost - b.cost);
+      const pick = options[0];
+      if (!pick || money < pick.cost + reserve) break;
+      pay(pick.cost); pick.run();
+    }
+
+    // ---- trong ngày: bán hàng ----
+    const kinds = forecast(day);
+    const season = seasonOf(day), event = eventOf(day);
+    const open = RECIPES.filter((r) => (r.level ?? 1) <= repLevel && (!r.season || r.season === season.id));
+    const types = customerTypes(repLevel);
+    const weights = open.map((r) => types.reduce((s, t) => s + (TYPES[t].likes[r.id] ?? 1), 0) * (r.season ? 2.5 : 1));
+    const wsum = weights.reduce((a, b) => a + b, 0);
+    const avgPrice = open.reduce((s, r, i) => s + r.price * weights[i], 0) / wsum;
+    const avgCost = open.reduce((s, r, i) => s + costOf(r) * weights[i], 0) / wsum;
+    const flyer = P.smart && unlocked(3);
+    const trust = paper.healthUntil >= day && paper.food ? 1 + TRUST_BONUS : 1;
+    const ease = 1 + tier.machine * 0.2;
+    const q3 = Math.min(0.92, P.q3 * ease), q1 = Math.max(0, P.q1 / ease), q2 = 1 - q3 - q1;
+    const bonus = tipBonus(repLevel);
+    const sample = open[0];
+    // tip trung bình: lấy đúng công thức settle() với món đại diện, đổi theo giá trung bình
+    const tip3 = settle({ ...sample, price: Math.round(avgPrice / 1000) * 1000 }, 3, 0.8, bonus).tip;
+    const tip2 = (settle(sample, 2, 0.8, bonus).tip + settle(sample, 2, 0.5, bonus).tip) / 2;
+    // chọn chỗ đặt quầy tốt nhất trong ngày (người chơi "đều tay" trở lên mới dời quầy)
+    const zones = ZONES.filter((z) => z.stall && unlocked(z.level));
+    const dayOf = (z: (typeof zones)[number]) => {
+      let cups = 0, lost = 0;
+      for (let m = 360; m < 1320; m += STEP) {
+        const base = customerRate(m, kinds[slotOf(m)], rep, tier.canopy * 0.25);
+        const parts = [1 + tier.menu * 0.08, 1 + charm(day) / 100, trust, unlocked(3) ? PARK_RATE * (flyer ? FLYER_RATE : 1) : 1,
+          unlocked(4) && m >= RIVER_HOURS[0] && m < RIVER_HOURS[1] ? RIVER_RATE : 1, z.stall!.rate(m), season.rate, event ? event.rate(m) : 1];
+        const arrive = finalRate(base, parts, T.rateMax, T.bonusMax) * REAL_MIN * P.attend;
+        const cap = P.speed * REAL_MIN * P.attend;
+        const served = Math.min(arrive, cap);
+        cups += served;
+        lost += Math.max(0, arrive - cap) * 0.3 / (1 + tier.seats * 0.15); // hàng đầy thì khách mới không vào; một phần khách chờ lâu bỏ đi
+      }
+      return { cups, lost };
+    };
+    let best = dayOf(zones[0]);
+    if (P.smart) for (const z of zones.slice(1)) { const r = dayOf(z); if (r.cups > best.cups) best = r; }
+    const cups = Math.round(best.cups), lost = Math.round(best.lost);
+    const revenue = Math.round((cups * avgPrice) / 1000) * 1000;
+    const tips = Math.round((cups * (q3 * tip3 + q2 * tip2)) / 1000) * 1000;
+    const market = P.smart && unlocked(2) ? (1 + MARKET_MUL) / 2 : 1; // mua một nửa ở sạp sỉ
+    const cost = Math.round((cups * avgCost * market * 1.05) / 500) * 500; // +5% hao hụt, ly pha hỏng
+    const happy = Math.round(cups * (q3 + q2 * 0.85)), okay = cups - happy;
+    const upkeep = Math.min(upkeepOf(stallLevel(), cups), Math.max(0, money + revenue + tips - cost));
+    money += revenue + tips - cost - upkeep;
+    totals.upkeep += upkeep;
+    const repSales = Math.min(T.repDaily, happy * 2 + Math.round(okay * 0.6));
+    rep = Math.max(0, rep + repSales - lost * LOST_REPUTATION);
+    if (P.smart && unlocked(4)) rep += SUNSET_REP;
+    life.cups += cups; life.revenue += revenue; life.tips += tips; life.happy += happy; life.lost += lost; life.perfect += Math.round(cups * q3);
+    weekRevenue.push(revenue);
+
+    // ---- thưởng: việc hằng ngày, nhiệm vụ chính, thành tựu, quà sự kiện ----
+    const byRecipe = (id: string) => { const i = open.findIndex((r) => r.id === id); return i < 0 ? 0 : (cups * weights[i]) / wsum; };
+    let claimed = 0;
+    for (const q of makeDaily(day, repLevel)) {
+      if (claimed >= P.dailies) break;
+      const cur = q.key === "sell-any" ? cups : q.key === "happy" ? happy : q.key === "revenue" ? revenue : byRecipe(q.key.slice(5));
+      if (cur >= q.target) { gain(q.money); rep += q.reputation; life.dailies++; claimed++; }
+    }
+    for (let guard = 0; guard < 4 && chainAt < chain.length; guard++) {
+      const q = QUESTS[chain[chainAt]], key = q.count!.key;
+      chainCount = key === "rep" ? rep : chainCount + (guard ? 0 : key === "sell-coffee" ? byRecipe("den") + byRecipe("sua") : key === "happy" ? happy : byRecipe(key.slice(5)));
+      if (chainCount < q.count!.target) break;
+      gain(q.reward.money); rep += q.reward.reputation; life.quests++; chainAt++; chainCount = 0;
+    }
+    if (event && !gifts.has(event.id + yearOf(day))) { gifts.add(event.id + yearOf(day)); gain(event.gift.money ?? 0); rep += event.gift.reputation ?? 0; if (event.gift.decor) owned[event.gift.decor] = Math.min(OWN_MAX, (owned[event.gift.decor] ?? 0) + 1); }
+    repLevel = Math.max(repLevel, levelOf(rep));
+    const m: Record<string, number> = { ...life, days: day + 1, repLevel, stallLevel: stallLevel(), decor: paper.sidewalkUntil >= day ? placedList().length : 0 };
+    for (const a of ACHIEVEMENTS) if (!done.has(a.id) && (m[a.key] ?? 0) >= a.target) { done.add(a.id); gain(a.reward); }
+
+    totals.revenue += revenue; totals.tips += tips; totals.cost += cost; totals.rewards += rewards; totals.spent += spent; totals.cups += cups; totals.lost += lost;
+    const sl = stallLevel();
+    if (repLevel >= 2) ms.rep2 ??= day; if (repLevel >= 3) ms.rep3 ??= day; if (repLevel >= 4) ms.rep4 ??= day; if (repLevel >= 5) ms.rep5 ??= day;
+    if (sl >= 2) ms.stall2 ??= day; if (sl >= 3) ms.stall3 ??= day; if (sl >= 4) ms.stall4 ??= day;
+    if (charm(day) >= CHARM_MAX) ms.decorFull ??= day;
+    if (sl >= 4 && charm(day) >= CHARM_MAX && styles.size === STYLES.length) ms.allBought ??= day;
+    out.push({ day, money, reputation: rep, repLevel, stallLevel: sl, cups, lost, revenue, tips, cost, rewards, spent, profit: revenue + tips - cost - upkeep, charm: charm(day) });
+  }
+  const tail = out.slice(-7);
+  return { style, days: out, milestones: ms, totals, final: { money, reputation: rep }, lateIncome: Math.round(tail.reduce((s, d) => s + d.profit, 0) / Math.max(1, tail.length)) };
+}

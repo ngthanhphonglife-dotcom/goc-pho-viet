@@ -16,13 +16,13 @@ export interface UpgradeDef {
 export const MAX_TIER = 3;
 export const UPGRADES: UpgradeDef[] = [
   { id: "canopy", name: "Mái che", icon: "up_canopy", tiers: ["Mái bạt nhỏ", "Mái bạt sọc đỏ", "Mái bạt lớn", "Mái ngói"],
-    cost: [150_000, 400_000, 900_000], effect: (n) => `Trời mưa đỡ vắng khách ${n * 25}%` },
+    cost: [150_000, 900_000, 2_800_000], effect: (n) => `Trời mưa đỡ vắng khách ${n * 25}%` },
   { id: "machine", name: "Máy pha", icon: "up_machine", tiers: ["Ấm và phin", "Ấm inox", "Máy pha nhỏ", "Máy pha hai vòi"],
-    cost: [250_000, 600_000, 1_200_000], effect: (n) => `Vùng pha ngon rộng hơn ${n * 20}%` },
+    cost: [250_000, 1_500_000, 4_500_000], effect: (n) => `Vùng pha ngon rộng hơn ${n * 20}%` },
   { id: "menu", name: "Bảng menu", icon: "up_menu", tiers: ["Bảng phấn cũ", "Bảng menu mới", "Bảng menu lớn", "Bảng menu có đèn"],
-    cost: [100_000, 300_000, 700_000], effect: (n) => `Khách ghé nhiều hơn ${n * 8}%` },
+    cost: [100_000, 700_000, 2_200_000], effect: (n) => `Khách ghé nhiều hơn ${n * 8}%` },
   { id: "seats", name: "Bàn ghế", icon: "up_seats", tiers: ["Vài ghế nhựa", "Thêm một bộ bàn ghế", "Thêm dù che", "Hai bộ bàn ghế"],
-    cost: [120_000, 350_000, 800_000], effect: (n) => `Khách chịu chờ lâu hơn ${n * 15}%` },
+    cost: [120_000, 800_000, 2_500_000], effect: (n) => `Khách chịu chờ lâu hơn ${n * 15}%` },
 ];
 export const STALL_NAMES = ["", "Xe cà phê nhỏ", "Xe cà phê khang trang", "Quầy cà phê", "Quán cà phê góc phố"];
 

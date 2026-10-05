@@ -98,6 +98,7 @@ Xoay điện thoại dọc để chơi Góc Phố Việt => Rotate your phone up
 {0} viên => {0} cubes
 {0} quả => {0} pcs
 {0} cái => {0} pcs
+{0} miếng => {0} slices
 Cà phê hạt {0} => Coffee beans {0}
 Sữa đặc {0} => Condensed milk {0}
 Sữa tươi {0} => Fresh milk {0}

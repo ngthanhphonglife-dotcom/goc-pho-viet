@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
     "art": "node tools/build-art.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "sim": "vite build --ssr tools/sim/run.ts --outDir node_modules/.sim --logLevel error && node node_modules/.sim/run.js"
   },
   "dependencies": {
     "pixi.js": "^8.21.0"
