@@ -1,3 +1,5 @@
+import { getLang, initI18n, tr, untranslated } from "./i18n";
+import { fitTexts } from "./ui/MasterUI";
 import { checksum } from "./core/save";
 import { ambience, chances, mix } from "./core/Ambience";
 import { brewSound } from "./core/Sfx";
@@ -16,6 +18,8 @@ import * as schedules from "./data/schedules";
 import { trafficRate } from "./world/Traffic";
 
 const $ = (id: string) => document.getElementById(id)!;
+// Phase 23: ngôn ngữ phải biết trước khi dựng giao diện
+initI18n(() => fitTexts(document.body));
 const boot = new Boot({ app: $("app"), world: $("world"), ui: $("ui"), screens: $("screens"), controls: $("controls") });
 
 // cổng kiểm tra cho test tự động (không ảnh hưởng người chơi)
@@ -36,7 +40,7 @@ const hook = {
   get areas() { return boot.areas; },
   get seasons() { return boot.seasons; },
   get saves() { return boot.saves; },
-  forecast, checksum,
+  forecast, checksum, tr, getLang, untranslated,
   ambience, mix, chances, brewSound,
   get achievements() { return boot.achievements; },
   get relations() { return boot.relations; },

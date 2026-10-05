@@ -1,5 +1,6 @@
 import { formatClock, formatMoney, weekdayOf, newGameState, type GameStateData } from "../core/GameState";
 import type { SettingsService } from "../core/settings";
+import type { Settings } from "../core/settings";
 import { ICONS, UI_ART, button, el, img, nextFrame, wait } from "./dom";
 import { sfx } from "../core/Sfx";
 import { voice, VOICE_ENABLED } from "../core/Voice";
@@ -19,11 +20,14 @@ export const TIPS = [
 export class Fader {
   readonly el: HTMLElement;
   busy = false;
+  /** Giảm chuyển động (Phase 23): chuyển cảnh ngay, không mờ dần. */
+  instant = false;
   constructor(host: HTMLElement) {
     this.el = el("div", "fader", host);
   }
   async run(between: () => void | Promise<void>, ms = 350): Promise<void> {
     if (this.busy) return;
+    if (this.instant) ms = 20;
     this.busy = true;
     this.el.classList.add("on");
     await wait(ms);
@@ -279,6 +283,8 @@ export class SettingsPanel extends Modal {
   private repaintVoice: () => void = () => {};
   private onMenu: (() => void) | null = null;
   private onSave: (() => void) | null = null;
+  /** Người chơi chọn ngôn ngữ khác (Boot lưu game rồi tải lại trang). */
+  onLang: ((lang: "vi" | "en") => void) | null = null;
   private saveBtn!: HTMLButtonElement;
 
   constructor(host: HTMLElement, settings: SettingsService) {
@@ -345,6 +351,55 @@ export class SettingsPanel extends Modal {
       return b;
     });
     settings.subscribe((s) => hbtns.forEach((b) => b.classList.toggle("on", b.dataset.hud === s.hud)));
+    // ---- Phase 23: nhóm chọn một trong vài mức + công tắc ----
+    const choose = <K extends keyof Settings>(label: string, key: K, opts: [Settings[K], string][], hint = "") => {
+      const row = el("div", "set-row", this.body);
+      el("span", "set-label", row, label);
+      const box = el("div", "seg", row);
+      const bs = opts.map(([v, text]) => {
+        const b = el("button", "seg-btn", box, text);
+        b.type = "button";
+        b.dataset[key as string] = String(v);
+        b.addEventListener("click", () => settings.set({ [key]: v } as Partial<Settings>));
+        return [b, v] as const;
+      });
+      settings.subscribe((s) => bs.forEach(([b, v]) => b.classList.toggle("on", s[key] === v)));
+      if (hint) el("p", "note set-hint", this.body, hint);
+    };
+    const toggle = (label: string, key: "contrast" | "reduceMotion" | "colorblind", hint: string) => {
+      const row = el("label", "set-row", this.body);
+      el("span", "set-label", row, label);
+      const sw = el("input", "switch", row);
+      sw.type = "checkbox";
+      sw.setAttribute("role", "switch");
+      sw.dataset.setting = key;
+      settings.subscribe((s) => { sw.checked = s[key]; });
+      sw.addEventListener("change", () => settings.set({ [key]: sw.checked }));
+      el("p", "note set-hint", this.body, hint);
+    };
+    el("h3", "q-section set-sec", this.body, "Hiển thị");
+    choose("Chất lượng hình", "quality", [["low", "Thấp"], ["med", "Vừa"], ["high", "Cao"]], "Máy nóng hoặc giật thì chọn Thấp: hình bớt nét, bớt hiệu ứng, đỡ tốn pin.");
+    choose("Khung hình", "fps", [[30, "30"], [60, "60"]], "30 khung hình mỗi giây đỡ tốn pin hơn.");
+    el("h3", "q-section set-sec", this.body, "Trợ năng");
+    choose("Cỡ chữ", "text", [[0, "Thường"], [1, "Lớn"], [2, "Rất lớn"]], "Chữ trong các bảng và hội thoại.");
+    toggle("Tương phản cao", "contrast", "Chữ đậm hơn, viền rõ hơn, nền bảng không trong suốt.");
+    toggle("Giảm chuyển động", "reduceMotion", "Bỏ hiệu ứng trượt, mờ dần và cánh hoa bay.");
+    toggle("Hỗ trợ mù màu", "colorblind", "Thêm hoa văn và ký hiệu ở những chỗ đang phân biệt bằng màu xanh lá – đỏ.");
+    el("h3", "q-section set-sec", this.body, "Ngôn ngữ / Language");
+    {
+      const row = el("div", "set-row", this.body);
+      el("span", "set-label", row, "Ngôn ngữ");
+      const box = el("div", "seg", row);
+      box.dataset.notr = "1";
+      for (const [v, text] of [["vi", "Tiếng Việt"], ["en", "English"]] as const) {
+        const b = el("button", "seg-btn", box, text);
+        b.type = "button";
+        b.dataset.lang = v;
+        b.addEventListener("click", () => { if (settings.value.lang !== v) this.onLang?.(v); });
+        settings.subscribe((s) => b.classList.toggle("on", s.lang === v));
+      }
+      el("p", "note set-hint", this.body, "Đổi ngôn ngữ sẽ lưu rồi tải lại game. Biển hiệu trên phố và tên riêng vẫn là tiếng Việt.");
+    }
     const actions = el("div", "modal-actions", this.body);
     this.saveBtn = button("", actions, "Lưu game", () => this.onSave?.());
     this.saveBtn.dataset.panel = "save-now";

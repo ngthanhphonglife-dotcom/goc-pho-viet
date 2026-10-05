@@ -39,6 +39,8 @@ export class Customers {
   /** Hàng chờ theo thứ tự (phần tử 0 = đầu hàng). */
   readonly queue: Customer[] = [];
   autoSpawn = true;
+  /** Hỗ trợ mù màu (Phase 23): thanh kiên nhẫn dùng xanh dương → cam → nâu sẫm thay cho xanh lá → vàng → đỏ. */
+  colorblind = false;
   /** Quầy đang lệch bao nhiêu so với chỗ gốc ở phố Hoa Sữa (Phase 19). */
   dx = 0;
   /** Trời đang mưa → khách che ô (Phase 14). */
@@ -246,7 +248,7 @@ export class Customers {
     const bar = b.getChildByLabel("bar") as Graphics | null;
     if (bar) {
       const k = Math.max(0, cu.patience / cu.max);
-      bar.clear().roundRect(-38, -26, 76, 10, 5).fill(0xd9d2c6).roundRect(-38, -26, 76 * k, 10, 5).fill(k > 0.5 ? 0x5aa84f : k > 0.25 ? 0xe9b93a : 0xd9463b);
+      bar.clear().roundRect(-38, -26, 76, 10, 5).fill(0xd9d2c6).roundRect(-38, -26, 76 * k, 10, 5).fill(this.colorblind ? (k > 0.5 ? 0x2f6fb5 : k > 0.25 ? 0xf0a500 : 0x3b2a28) : k > 0.5 ? 0x5aa84f : k > 0.25 ? 0xe9b93a : 0xd9463b);
     }
   }
 
