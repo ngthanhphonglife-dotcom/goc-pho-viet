@@ -2,7 +2,19 @@
  * Âm thanh hiệu ứng — tổng hợp trực tiếp bằng Web Audio (không dùng file âm thanh nào, không vướng bản quyền).
  * Âm lượng lấy từ Cài đặt › Hiệu ứng. Nhạc nền và âm môi trường đầy đủ thuộc Phase 19.
  */
-export type SfxName = "tap" | "open" | "close" | "coin" | "perfect" | "good" | "miss" | "done" | "arrive" | "lost" | "quest" | "blip" | "newday" | "buy" | "error";
+export type SfxName = "tap" | "open" | "close" | "coin" | "perfect" | "good" | "miss" | "done" | "arrive" | "lost" | "quest" | "blip" | "newday" | "buy" | "error"
+  // Phase 21 — tiếng pha chế và bước chân
+  | "pour" | "drip" | "ice" | "stir" | "scoop" | "squeeze" | "steam" | "step";
+
+/** Tiếng động dạng nhiễu (rót nước, xúc hạt, hơi nóng…): [bắt đầu, dài, kiểu lọc, tần số đầu, tần số cuối, âm lượng]. */
+type Hiss = [start: number, dur: number, type: BiquadFilterType, f0: number, f1: number, vol: number];
+const HISS: Partial<Record<SfxName, Hiss[]>> = {
+  pour: [[0, 0.75, "bandpass", 900, 2600, 0.5]],
+  scoop: [[0, 0.09, "highpass", 2500, 3500, 0.4], [0.13, 0.09, "highpass", 2800, 3800, 0.35], [0.26, 0.12, "highpass", 2400, 3200, 0.4]],
+  steam: [[0, 0.9, "highpass", 4500, 6500, 0.3]],
+  squeeze: [[0, 0.18, "bandpass", 1400, 900, 0.3], [0.24, 0.16, "bandpass", 1500, 950, 0.28]],
+  step: [[0, 0.045, "lowpass", 420, 260, 1.5]],
+};
 
 type Note = [freq: number, start: number, dur: number, type?: OscillatorType, vol?: number, slideTo?: number];
 
@@ -22,12 +34,21 @@ const SOUNDS: Record<SfxName, Note[]> = {
   blip: [[520, 0, 0.025, "square", 0.12]],
   newday: [[392, 0, 0.25, "sine", 0.45], [523, 0.22, 0.25, "sine", 0.45], [659, 0.44, 0.5, "sine", 0.5]],
   error: [[260, 0, 0.1, "square", 0.25], [200, 0.1, 0.16, "square", 0.25]],
+  pour: [[420, 0.05, 0.7, "sine", 0.12, 900]],                                                        // ly đầy dần → tiếng cao dần
+  drip: [[1250, 0, 0.05, "sine", 0.35, 700], [1180, 0.2, 0.05, "sine", 0.32, 660], [1300, 0.42, 0.05, "sine", 0.3, 720], [1220, 0.6, 0.05, "sine", 0.28, 680]],
+  ice: [[2400, 0, 0.05, "triangle", 0.3, 2000], [3100, 0.07, 0.05, "triangle", 0.28, 2600], [2700, 0.16, 0.06, "triangle", 0.26, 2200], [3400, 0.24, 0.07, "triangle", 0.22, 2900]],
+  stir: [[1900, 0, 0.03, "triangle", 0.22], [2100, 0.11, 0.03, "triangle", 0.22], [1900, 0.22, 0.03, "triangle", 0.22], [2100, 0.33, 0.03, "triangle", 0.22], [1950, 0.44, 0.04, "triangle", 0.2]],
+  scoop: [],
+  squeeze: [[520, 0.02, 0.12, "sine", 0.12, 380]],
+  steam: [],
+  step: [],
 };
 
 export class Sfx {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private rainGain: GainNode | null = null;
+  private hissBuf: AudioBuffer | null = null;
   private rainLevel = 0;
   /** Âm lượng 0–1 (Boot gắn với Cài đặt). */
   volume: () => number = () => 0.8;
@@ -71,6 +92,27 @@ export class Sfx {
       o.start(t0 + start);
       o.stop(t0 + start + dur + 0.02);
     }
+    const hiss = HISS[name];
+    if (!hiss) return;
+    if (!this.hissBuf) {
+      this.hissBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = this.hissBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    for (const [start, dur, type, f0, f1, vol] of hiss) {
+      const s = ctx.createBufferSource();
+      s.buffer = this.hissBuf;
+      const f = ctx.createBiquadFilter();
+      f.type = type;
+      f.frequency.setValueAtTime(f0, t0 + start);
+      f.frequency.linearRampToValueAtTime(f1, t0 + start + dur);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0 + start);
+      g.gain.exponentialRampToValueAtTime(vol * v * 0.35, t0 + start + Math.min(0.03, dur / 3));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
+      s.connect(f).connect(g).connect(this.master);
+      s.start(t0 + start, Math.random() * 0.4, dur + 0.03);
+    }
   }
 
   /** Tiếng mưa nền (nhiễu trắng lọc) theo cường độ mưa 0–1. */
@@ -100,6 +142,18 @@ export class Sfx {
     }
     this.rainGain.gain.setTargetAtTime(want * 0.12, ctx.currentTime, 0.6);
   }
+}
+
+/** Tiếng động hợp với một bước pha chế (theo chữ trong tên bước). */
+export function brewSound(label: string): SfxName {
+  const l = label.toLowerCase();
+  if (/đá|lắc/.test(l)) return "ice";
+  if (/khuấy|đánh/.test(l)) return "stir";
+  if (/nhỏ giọt/.test(l)) return "drip";
+  if (/vắt|mứt/.test(l)) return "squeeze";
+  if (/hâm|nóng|sôi/.test(l)) return /rót/.test(l) ? "pour" : "steam";
+  if (/rót|pha trà|sữa/.test(l)) return "pour";
+  return "scoop";            // cho cà phê vào phin, thêm đường, bột cacao…
 }
 
 /** Dùng chung toàn game. */

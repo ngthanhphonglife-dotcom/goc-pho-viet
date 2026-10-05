@@ -6,6 +6,8 @@ export interface Settings {
   music: number;
   /** 0–100 */
   sfx: number;
+  /** Âm môi trường (tiếng phố, xe cộ, chim, nước…) 0–100 — Phase 21. */
+  ambience: number;
   vibration: boolean;
   /** Giọng nhân vật: nói tiếng Việt bằng giọng đọc của máy / líu lo theo dấu thanh / tắt. */
   voice: "tts" | "off";
@@ -15,7 +17,7 @@ export interface Settings {
 export type HudSize = "s" | "m" | "l";
 export const HUD_SCALE: Record<HudSize, number> = { s: 0.74, m: 0.86, l: 1 };
 
-export const DEFAULT_SETTINGS: Settings = { music: 70, sfx: 80, vibration: true, voice: "tts", hud: "m" }; // mặc định nói tiếng Việt bằng giọng đọc của máy; máy không có thì dùng file giọng nói có sẵn
+export const DEFAULT_SETTINGS: Settings = { music: 70, sfx: 80, ambience: 70, vibration: true, voice: "tts", hud: "m" }; // mặc định nói tiếng Việt bằng giọng đọc của máy; máy không có thì dùng file giọng nói có sẵn
 const KEY = "gpv.settings";
 
 function clamp(v: unknown, d: number): number {
@@ -33,6 +35,7 @@ export class SettingsService {
     this.data = {
       music: clamp(raw.music, DEFAULT_SETTINGS.music),
       sfx: clamp(raw.sfx, DEFAULT_SETTINGS.sfx),
+      ambience: clamp(raw.ambience, DEFAULT_SETTINGS.ambience),
       vibration: typeof raw.vibration === "boolean" ? raw.vibration : DEFAULT_SETTINGS.vibration,
       voice: raw.voice === "off" ? "off" : "tts", // bản cũ lưu "babble" (líu lo, đã bỏ) → Tiếng Việt
       hud: raw.hud === "s" || raw.hud === "l" ? raw.hud : "m",
@@ -47,6 +50,7 @@ export class SettingsService {
     this.data = {
       music: clamp(patch.music ?? this.data.music, this.data.music),
       sfx: clamp(patch.sfx ?? this.data.sfx, this.data.sfx),
+      ambience: clamp(patch.ambience ?? this.data.ambience, this.data.ambience),
       vibration: patch.vibration ?? this.data.vibration,
       voice: patch.voice ?? this.data.voice,
       hud: patch.hud ?? this.data.hud,

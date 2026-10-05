@@ -1,3 +1,5 @@
+import { ambience, chances, mix } from "./core/Ambience";
+import { brewSound } from "./core/Sfx";
 import { forecast } from "./core/weather";
 import "./ui/style.css";
 import "./screens/screens.css";
@@ -33,6 +35,7 @@ const hook = {
   get areas() { return boot.areas; },
   get seasons() { return boot.seasons; },
   forecast,
+  ambience, mix, chances, brewSound,
   get achievements() { return boot.achievements; },
   get relations() { return boot.relations; },
   schedules,
