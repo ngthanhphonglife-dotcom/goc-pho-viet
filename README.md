@@ -1,26 +1,32 @@
 # Góc Phố Việt
 
-Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hoa Sữa. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang.
+Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hoa Sữa. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản hiện tại: 0.19.1 (Phase 19).**
+**Phiên bản hiện tại: 0.27.0 (Phase 27).**
 
 - **Chơi:** https://ngthanhphonglife-dotcom.github.io/goc-pho-viet/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
-- **Bản app iOS:** đang chuẩn bị đưa lên App Store (xem mục [Phát hành](#phát-hành)).
+- **Bản app iOS:** đã gửi Apple duyệt trên App Store; mỗi bản mới tự lên TestFlight (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản 0.19.1)
+## Game có gì (đến bản 0.27.0)
 
 | Nhóm | Nội dung |
 |---|---|
 | **Khu phố** | Phố Hoa Sữa dài khoảng 8.800 đơn vị, vẽ nhiều lớp parallax, camera kéo và theo nhân vật, ngày đêm 6 khung giờ, nắng / mây / mưa nhẹ / mưa lớn |
 | **Bản đồ & khu vực** | Khu hành chính (mở sẵn), Chợ Hoa Sữa (uy tín Lv.2), Công viên (Lv.3), Bờ sông (Lv.4); có thể dời quầy sang chợ, công viên, bờ sông để bán, mỗi nơi đông khách theo giờ khác nhau |
 | **Kinh doanh** | Kho nguyên liệu, công thức, minigame pha chế theo bước, khách hàng có hàng chờ và hẹn giờ, giao món – nhận tiền – tip, mua nguyên liệu ở tạp hoá Cô Ba, tổng kết cuối ngày |
+| **Mùa & sự kiện** | Một năm trong game 28 ngày, 4 mùa (Thu, Đông, Xuân, Hạ mùa mưa) đổi thời tiết, lượng khách và món của mùa; 3 dịp lễ (Lễ hội Hoa Sữa, Trung Thu, Tết Nguyên Đán) có quà và đồ trang trí giới hạn; bảng Lịch mùa xem các mốc sắp tới |
+| **Hướng dẫn** | Đặt tên người chơi và tên quán; Chú Tư dẫn qua 4 bước (mua, pha, bán ly đầu, hết Ngày 1); mẹo lần đầu cho từng bảng; xem lại hướng dẫn trong Cài đặt |
+| **Hiệu ứng** | Khói cà phê, lá và cánh hoa rơi, đồng tiền bay khi bán, nét mặt khách, hiệu ứng pha chế, pháo giấy khi lên cấp, đèn trang trí sáng ban đêm, mưa loang trên mặt đường |
 | **Tiến trình** | Uy tín Lv.1–5, mở khoá món và khách mới, nhiệm vụ chính / phụ / hằng ngày, nâng cấp quầy Lv.1 → Lv.4, trang trí quầy (di chuyển / xoay / xoá), thành tựu, hồ sơ người chơi, túi đồ |
 | **Thế giới sống** | NPC có lịch trình theo giờ và biết tìm đường, người qua đường, xe cộ, xe buýt, phản ứng với thời tiết, quan hệ thân thiết với từng NPC, quà tặng, câu chuyện cá nhân, nhật ký |
 | **Quy định đời thật (đơn giản hoá)** | Giấy phép và giấy tờ bán hàng, các cơ quan phường có giờ làm việc, thuế hằng tuần, công an phường và đoàn kiểm tra đi tuần, nhắc nhở hoặc xử phạt khi thiếu giấy tờ |
-| **Âm thanh** | Nhạc nền lo-fi và hiệu ứng được tổng hợp trực tiếp bằng Web Audio, không dùng file nhạc nào. Lồng tiếng nhân vật đang tạm tắt (`VOICE_ENABLED = false` trong `src/core/Voice.ts`) |
-| **Lưu game** | Tự động lưu trên máy (`localStorage`), tải lại được khi mở game |
+| **Âm thanh** | Nhạc nền lo-fi đổi theo giờ, thời tiết và dịp lễ; âm môi trường nhiều lớp (tiếng phố, xe cộ, gió, nước, chim, dế, sấm); tiếng từng thao tác pha chế. Tất cả tự tổng hợp bằng Web Audio, không dùng file nhạc nào. Lồng tiếng nhân vật đang tạm tắt (`VOICE_ENABLED = false` trong `src/core/Voice.ts`) |
+| **Lưu game** | 3 ô lưu có ảnh thu nhỏ, tự lưu, sao lưu tự động mỗi sáng (giữ 3 ngày), xuất / nhập file `.json` có mã kiểm tra, khôi phục và xoá có xác nhận; save của bản cũ vẫn dùng được |
+| **Cài đặt & trợ năng** | Chất lượng hình Thấp / Vừa / Cao, 30 / 60 khung hình, cỡ chữ, tương phản cao, giảm chuyển động, hỗ trợ mù màu, Tiếng Việt / English (khoảng 1.050 câu), âm lượng nhạc / hiệu ứng / môi trường |
+| **Kinh tế** | Bảng số chung `src/data/economy.ts`, lãi mỗi ly 53–77%, chi phí cố định mỗi ngày, trần khách và trần uy tín mỗi ngày, chống lỗi tiền; mô phỏng 90 ngày bằng `npm run sim` |
+| **Hiệu năng** | Bộ đo khung hình, tự hạ chất lượng khi máy chậm, nút "Đo hiệu năng máy này" trong Cài đặt |
 
 Không có quảng cáo, không đổi tiền thật, không tài khoản người dùng. Chính sách quyền riêng tư nằm ở `public/privacy.html`.
 
@@ -28,7 +34,7 @@ Không có quảng cáo, không đổi tiền thật, không tài khoản ngư�
 
 - **TypeScript** + **Vite** (bản dựng web), **PixiJS** vẽ thế giới, giao diện (Master UI) viết bằng **HTML/CSS**.
 - Art vector gốc (SVG) được **Python** (`tools/art`) vẽ và xuất ra `public/art`.
-- Kiểm thử bằng **Playwright** trên 5 cỡ màn hình.
+- Kiểm thử bằng **Playwright** trên 5 cỡ màn hình; mô phỏng kinh tế bằng `tools/sim`.
 - Đóng gói app iOS bằng **Capacitor**.
 
 ## Chạy trên máy
@@ -39,29 +45,36 @@ npm run dev        # http://localhost:5173/goc-pho-viet/
 npm run build      # kiểm tra kiểu và ra thư mục dist/
 npm run preview    # chạy bản đã build tại cổng 4173
 npm test           # Playwright: 5 màn hình (cần Chromium)
+npm run sim        # mô phỏng kinh tế 90 ngày → docs/balance/SIMULATION.md
 ```
 
-Các test chạy theo từng phase (`tests/phaseNN.spec.ts`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
+Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase27`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
 
 ## Cấu trúc thư mục
 
 | Thư mục | Nội dung |
 |---|---|
 | `src/app` | Khởi động game (`Boot.ts`) |
-| `src/core` | Trạng thái và luật chơi: `GameState`, thời gian, thời tiết, kinh doanh, uy tín, nâng cấp, trang trí, giấy tờ, kiểm tra, khu vực, thành tựu, lưu game, cài đặt, nhạc và âm thanh |
+| `src/core` | Trạng thái và luật chơi: `GameState`, thời gian, thời tiết, mùa (`Seasons`), kinh doanh, uy tín, nâng cấp, trang trí, giấy tờ, kiểm tra, khu vực, thành tựu, hướng dẫn (`Tutorial`), lưu game (`save`), cài đặt, đo hiệu năng (`Perf`), nhạc, âm môi trường (`Ambience`) và hiệu ứng âm thanh |
 | `src/world` | Khu phố vẽ bằng PixiJS: thế giới và camera, nhân vật, khách, người qua đường, xe cộ, tuần tra, tìm đường, ánh sáng và thời tiết |
 | `src/ui` | Master UI: HUD, nhiệm vụ, menu phải, thanh dưới, popup, toast, hội thoại, điều khiển |
-| `src/screens` | Các bảng chức năng: bản đồ, cửa hàng, đơn hàng, quầy, nâng cấp, trang trí, túi đồ, quan hệ, uy tín, nhiệm vụ, giấy tờ, tổng kết ngày |
-| `src/data` | Dữ liệu game: vật phẩm, hội thoại, câu chuyện, lịch NPC, khu vực, giấy tờ, trang trí |
+| `src/screens` | Các bảng chức năng: bản đồ, cửa hàng, đơn hàng, quầy, nâng cấp, trang trí, túi đồ, quan hệ, uy tín, nhiệm vụ, giấy tờ, tổng kết ngày, lịch mùa, ván đã lưu, đo hiệu năng |
+| `src/data` | Dữ liệu game: vật phẩm, hội thoại, câu chuyện, lịch NPC, khu vực, giấy tờ, trang trí, mùa và sự kiện, bảng kinh tế (`economy.ts`) |
+| `src/i18n` | Bản dịch English (`en.ts`) và hàm đổi ngôn ngữ; câu chưa dịch hiện nguyên tiếng Việt |
+| `src/sim` | Bộ mô phỏng kinh tế dùng cho `npm run sim` |
 | `src/version.ts` | Số phiên bản hiển thị ở Menu chính, tăng mỗi phase |
 | `public/art` | Art vector gốc: nhân vật, khu phố theo lớp, vật phẩm, đồ trang trí, xe cộ, icon giao diện |
 | `public/fonts`, `public/icons` | Font Be Vietnam Pro và icon app / PWA |
 | `public/voice` | Giọng nói đã tạo sẵn (đang không dùng vì lồng tiếng tạm tắt) |
 | `tools/art` | Script vẽ art bằng Python |
 | `tools/voice` | Script tạo giọng nói (`gen.py`) |
+| `tools/i18n` | Trích chuỗi và dựng bản dịch (`extract.py`, `build.py`, `en.json`) |
+| `tools/sim` | Chạy mô phỏng kinh tế (`run.ts`) |
 | `tools/dev` | Script chụp màn hình và duyệt thử bằng Playwright khi phát triển |
 | `tests` | Test Playwright theo từng phase |
 | `docs/phases` | Lộ trình (`ROADMAP.md`), prompt và báo cáo của từng phase |
+| `docs/balance` | Kết quả mô phỏng cân bằng kinh tế |
+| `docs/RELEASE_CHECKLIST.md` | Danh sách kiểm tra trước khi phát hành |
 | `docs/art`, `docs/screens` | Ảnh xem trước art và ảnh tham chiếu màn hình |
 
 ## Vẽ lại art
@@ -82,27 +95,28 @@ Hoạ sĩ có thể thay từng lớp SVG trong `public/art/world/` nếu giữ 
 ## Phát hành
 
 - **Web:** mỗi lần đẩy lên `main`, workflow `deploy.yml` tự build và đăng lên GitHub Pages. Đường dẫn gốc của bản web là `/goc-pho-viet/`.
+- **Trước mỗi bản:** làm theo `docs/RELEASE_CHECKLIST.md` (đo hiệu năng trên iPhone thật, chơi thử, build và test) và tăng `VERSION` trong `src/version.ts` và `public/sw.js`.
 - **iOS:** bản app dùng Capacitor, nằm trên nhánh `app-capacitor` và build với `--mode app` (đường dẫn tương đối). Workflow `auto-ios-release.yml` tự gộp `main` vào `app-capacitor`, build, ký và đưa lên TestFlight mỗi khi có thay đổi mã. Chỉ bước **Gửi duyệt (Add for Review)** trong App Store Connect là làm tay. Workflow `ios-testflight.yml` chạy tay khi cần.
-- **Android / Google Play:** làm sau.
+- **Android / Google Play:** làm sau (cần tài khoản nhà phát triển và đợt thử kín 12 người trong 14 ngày).
 
 Các khoá ký của Apple nằm trong GitHub Secrets (`APPSTORE_*`), không có trong mã nguồn.
 
 ## Lộ trình
 
-Làm tuần tự từng phase, mỗi phase xong đều chơi được trên link web. Phase 0 đến 19 đã xong. Còn lại:
+Các phase 0 đến 27 đã xong; mỗi phase xong đều chơi được trên link web. Phase gần đây:
 
 | Phase | Nội dung |
 |---|---|
 | 20 | Mùa và sự kiện: 4 mùa, Tết, Lễ hội Hoa Sữa, Trung Thu |
 | 21 | Âm thanh và không khí nhiều lớp |
-| 22 | Lưu game nâng cao: nhiều slot, xuất / nhập file |
-| 23 | Cài đặt đầy đủ, trợ năng, đa ngôn ngữ (Việt / English) |
+| 22 | Lưu game nâng cao: 3 ô, xuất / nhập file, sao lưu |
+| 23 | Cài đặt đầy đủ, trợ năng, Tiếng Việt / English |
 | 24 | Kinh tế và cân bằng |
 | 25 | Hướng dẫn và ngày đầu tiên |
-| 26 | Animation, hiệu ứng và hoàn thiện |
-| 27 | Hiệu năng và phát hành đầy đủ |
+| 26 | Hiệu ứng, chuyển động và trau chuốt |
+| 27 | Hiệu năng và phát hành |
 
-Chi tiết từng phase xem `docs/phases/ROADMAP.md`.
+Việc còn lại: đo hiệu năng trên iPhone thật (nút **Cài đặt › Đo hiệu năng máy này**), Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư), bản tiếng Anh cần người bản ngữ soát, và chỗ tiêu tiền cuối game. Chi tiết từng phase xem `docs/phases/ROADMAP.md`.
 
 ## Giấy phép và ghi công
 
