@@ -4,13 +4,15 @@ import { Graphics } from "pixi.js";
  * Hiệu ứng trên phố (Phase 26): khói cà phê ở quầy, lá rơi từ tán cây, tim / sao khi khách vui, quầng sáng đèn trang trí ban đêm.
  * Vẽ bằng một lớp Graphics theo toạ độ phố (nhân rs = tỉ lệ raster), nhẹ: tối đa vài chục hạt.
  */
-export type FxKind = "steam" | "leaf" | "spark" | "heart";
+export type FxKind = "steam" | "leaf" | "spark" | "heart" | "ripple" | "drip" | "spray";
 interface P { k: FxKind; x: number; y: number; vx: number; vy: number; t: number; life: number; r: number; a: number; w: number; col: number; ground: number }
 export interface Glow { x: number; y: number; r: number }
 
 const LEAF_COLORS = [0x7fae5a, 0x9bbf5e, 0xd9b548, 0xc98a3c];
 /** Tán cây thả lá: tâm x, nửa bề rộng, độ cao tán. */
-const TREES = [{ x: 1250, w: 260, y: 560 }, { x: 2705, w: 120, y: 780 }];
+const TREES = [{ x: 1250, w: 260, y: 560 }, { x: 2705, w: 120, y: 780 },
+  // cây ở công viên và bờ sông (khớp ZONE_TREES trong tools/art/world.py)
+  { x: 6000, w: 120, y: 780 }, { x: 7320, w: 120, y: 780 }, { x: 7510, w: 120, y: 780 }, { x: 8680, w: 120, y: 780 }];
 const MAX = { low: 16, med: 34, high: 60 };
 
 export class Vfx {
@@ -30,6 +32,13 @@ export class Vfx {
   night = 0;
   private list: P[] = [];
   private glows: Glow[] = [];
+  /** Phần phố đang thấy trên màn hình (để chỉ phát hiệu ứng ở chỗ nhìn thấy). */
+  view = { x0: 0, x1: 1600 };
+  /** 0–1: mưa to tới đâu. */
+  rain = 0;
+  /** Mép mái che của quầy: y và khoảng x (nước nhỏ giọt khi mưa). */
+  eave = { x0: 0, x1: 0, y: 0 };
+  private rainT = 0;
   private steamT = 0;
   private leafT = 2;
   private time = 0;
@@ -39,7 +48,7 @@ export class Vfx {
   private get on(): boolean { return this.enabled && !this.reduce; }
   get stats() {
     const n = (k: FxKind) => this.list.filter((p) => p.k === k).length;
-    return { on: this.on, steam: n("steam"), leaf: n("leaf"), spark: n("spark"), heart: n("heart"), total: this.list.length, glows: this.glows.length, night: this.night, glowShown: this.glowLayer.visible, max: MAX[this.quality] };
+    return { on: this.on, ripple: n("ripple"), drip: n("drip"), spray: n("spray"), rain: this.rain, steam: n("steam"), leaf: n("leaf"), spark: n("spark"), heart: n("heart"), total: this.list.length, glows: this.glows.length, night: this.night, glowShown: this.glowLayer.visible, max: MAX[this.quality] };
   }
 
   setGlows(g: Glow[]): void { this.glows = g; }
@@ -52,6 +61,9 @@ export class Vfx {
       const r = Math.random;
       if (k === "steam") this.list.push({ k, x: x + (r() - 0.5) * 26, y, vx: (r() - 0.5) * 14, vy: -(46 + r() * 26), t: 0, life: 1.9 + r() * 0.8, r: 9 + r() * 5, a: r() * 6, w: 1.4 + r(), col: 0xffffff, ground: 0 });
       else if (k === "leaf") this.list.push({ k, x, y, vx: 14 + r() * 26, vy: 58 + r() * 34, t: 0, life: 30, r: 8 + r() * 4, a: r() * 6, w: 2 + r() * 2, col: LEAF_COLORS[Math.floor(r() * LEAF_COLORS.length)], ground: 1400 + r() * 380 });
+      else if (k === "ripple") { if (this.list.length >= MAX[this.quality] - 6) return; this.list.push({ k, x, y, vx: 0, vy: 0, t: 0, life: 0.55 + r() * 0.2, r: 10 + r() * 10, a: 0, w: 0, col: 0xdcefff, ground: 0 }); }
+      else if (k === "drip") this.list.push({ k, x, y, vx: 0, vy: 520 + r() * 120, t: 0, life: 0.5, r: 5, a: 0, w: 0, col: 0xcfe6fb, ground: y + 230 + r() * 40 });
+      else if (k === "spray") this.list.push({ k, x: x + (r() - 0.5) * 30, y, vx: (r() - 0.5) * 120, vy: -(90 + r() * 110), t: 0, life: 0.45 + r() * 0.2, r: 4 + r() * 3, a: 0, w: 0, col: 0xe6f2ff, ground: 0 });
       else if (k === "spark") { const ang = (i / n) * Math.PI * 2 + r() * 0.5, sp = 150 + r() * 110; this.list.push({ k, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 60, t: 0, life: 0.6 + r() * 0.25, r: 6 + r() * 4, a: 0, w: 0, col: r() < 0.5 ? 0xffd34d : 0xfff3b0, ground: 0 }); }
       else this.list.push({ k, x: x + (i - (n - 1) / 2) * 30 + (r() - 0.5) * 10, y: y - r() * 14, vx: (r() - 0.5) * 22, vy: -(70 + r() * 30), t: -i * 0.12, life: 1.2, r: 13, a: 0, w: 0, col: 0xe2483d, ground: 0 });
     }
@@ -71,9 +83,21 @@ export class Vfx {
     }
     this.leafT -= dt;
     if (this.leafT <= 0) {
-      const t = TREES[Math.floor(Math.random() * TREES.length)];
-      this.emit("leaf", t.x + (Math.random() - 0.5) * 2 * t.w, t.y + Math.random() * 60);
+      // chỉ thả lá ở những cây đang nằm trong (hoặc sát) khung nhìn
+      const near = TREES.filter((t) => t.x > this.view.x0 - 400 && t.x < this.view.x1 + 400);
+      const t = near[Math.floor(Math.random() * near.length)];
+      if (t && this.rain < 0.5) this.emit("leaf", t.x + (Math.random() - 0.5) * 2 * t.w, t.y + Math.random() * 60);
       this.leafT = (this.quality === "low" ? 5 : 2.2) + Math.random() * 2.5;
+    }
+    // mưa: vòng nước loang trên vỉa hè / lòng đường trong khung nhìn, nước nhỏ giọt ở mép mái che
+    if (this.rain > 0.05) {
+      this.rainT -= dt;
+      if (this.rainT <= 0) {
+        const n = this.quality === "low" ? 1 : this.rain > 0.7 ? 3 : 2;
+        for (let i = 0; i < n; i++) this.emit("ripple", this.view.x0 + Math.random() * (this.view.x1 - this.view.x0), 1360 + Math.random() * 900);
+        if (this.eave.x1 > this.eave.x0 && Math.random() < 0.6) this.emit("drip", this.eave.x0 + Math.random() * (this.eave.x1 - this.eave.x0), this.eave.y);
+        this.rainT = (this.quality === "low" ? 0.3 : 0.14) / (0.4 + this.rain);
+      }
     }
     const g = this.layer.clear();
     for (let i = this.list.length - 1; i >= 0; i--) {
@@ -89,6 +113,16 @@ export class Vfx {
         if (p.y < p.ground) { p.a += dt * p.w; p.x += (p.vx + Math.sin(p.a) * 38) * dt; p.y += p.vy * dt; if (p.y >= p.ground) { p.t = 0; p.life = 2.4; } }
         const fall = p.y < p.ground;
         g.ellipse(p.x * rs, p.y * rs, p.r * (fall ? 0.45 + 0.55 * Math.abs(Math.cos(p.a)) : 1) * rs, p.r * 0.5 * rs).fill({ color: p.col, alpha: fall ? 0.95 : 0.95 * (1 - k) });
+      } else if (p.k === "ripple") {
+        const rr = p.r * (0.3 + k * 1.5) * rs;
+        g.ellipse(p.x * rs, p.y * rs, rr, rr * 0.36).stroke({ width: Math.max(1, 3 * rs), color: p.col, alpha: 0.6 * (1 - k) });
+      } else if (p.k === "drip") {
+        p.y += p.vy * dt;
+        if (p.y >= p.ground) { this.list.splice(i, 1); this.emit("ripple", p.x, p.ground); continue; }
+        g.roundRect((p.x - 2) * rs, (p.y - 14) * rs, 4 * rs, 16 * rs, 2 * rs).fill({ color: p.col, alpha: 0.85 });
+      } else if (p.k === "spray") {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 520 * dt;
+        g.circle(p.x * rs, p.y * rs, p.r * rs).fill({ color: p.col, alpha: 0.7 * (1 - k) });
       } else if (p.k === "spark") {
         p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt;
         const s = p.r * (1 - k * 0.6) * rs;

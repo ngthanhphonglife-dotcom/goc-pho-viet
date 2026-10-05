@@ -1,3 +1,4 @@
+import { Perf } from "../core/Perf";
 import { Vfx } from "./Vfx";
 import { Application, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 import type { Character, CharInfo, CharTextures, PartCell, Rig } from "./Character";
@@ -220,6 +221,11 @@ export class World {
   private fx = new Graphics();
   /** Hiệu ứng trên phố (Phase 26). */
   readonly vfx = new Vfx();
+  /** Kích thước khung vẽ thật (điểm ảnh). */
+  get canvasSize() { return { w: this.app.canvas.width, h: this.app.canvas.height }; }
+  /** Đo khung hình (Phase 27). */
+  readonly perf = new Perf();
+  private sprayT = 0;
   private textures: Texture[] = [];
   private rasterScale = 0;
   private resizeTimer = 0;
@@ -321,12 +327,16 @@ export class World {
     const loop = (now: number) => {
       // Phase 23: giới hạn 30 khung hình/giây thì bỏ qua khung đến quá sớm
       if (this.fps < 60 && now - last < 1000 / this.fps - 4) { requestAnimationFrame(loop); return; }
-      const dirty = this.tick((now - last) / 1000);
+      const t0 = performance.now();
+      const dt = now - last;
+      const dirty = this.tick(dt / 1000);
       last = now;
+      const t1 = performance.now();
       if (dirty || this.dirty) {
         this.dirty = false;
         this.app.renderer.render(this.app.stage);
       }
+      if (!document.hidden) this.perf.frame(dt, t1 - t0, performance.now() - t1);
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -650,6 +660,15 @@ export class World {
       this.vfx.stall.x = this.player.home.x - 96;
       this.vfx.stall.y = this.player.home.y - 286;
       this.vfx.night = this.atmo.lights.visible ? Math.min(1, this.atmo.lights.alpha / 0.55) : 0;
+      // Phase 27: mưa — vòng nước loang trong khung nhìn, nước nhỏ giọt ở mép mái che, xe chạy làm nước bắn lên
+      this.vfx.view.x0 = this.camX; this.vfx.view.x1 = this.camX + this.viewW;
+      this.vfx.rain = this.atmo.rain;
+      this.vfx.eave.x0 = this.player.home.x - 330; this.vfx.eave.x1 = this.player.home.x + 80; this.vfx.eave.y = this.player.home.y - 250;
+      this.sprayT -= dt;
+      if (this.atmo.rain > 0.05 && this.sprayT <= 0) {
+        this.sprayT = 0.12;
+        for (const v of this.traffic.vehicles) if (v.speed > 120 && v.x > this.camX - 200 && v.x < this.camX + this.viewW + 200) this.vfx.emit("spray", v.x - v.dir * v.len * 0.4, v.y, 1);
+      }
       this.vfx.update(dt, this.rasterScale);
       moved = true;
     }

@@ -2,4995 +2,5120 @@
 {
 "id": 0,
 "vi": "Tiếng Việt",
-"at": "app/Boot.ts:180"
+"at": "app/Boot.ts:189"
 },
 {
 "id": 1,
 "vi": "Góc Phố Việt ỹữự",
-"at": "app/Boot.ts:203"
+"at": "app/Boot.ts:212"
 },
 {
 "id": 2,
 "vi": "Không tải được font ",
-"at": "app/Boot.ts:204"
+"at": "app/Boot.ts:213"
 },
 {
 "id": 3,
 "vi": "Đã mua hàng: −{0}",
-"at": "app/Boot.ts:296"
+"at": "app/Boot.ts:305"
 },
 {
 "id": 4,
 "vi": "Đã báo khách hết món.",
-"at": "app/Boot.ts:306"
+"at": "app/Boot.ts:315"
 },
 {
 "id": 5,
 "vi": "Một khách bỏ đi vì chờ lâu…",
-"at": "app/Boot.ts:316"
+"at": "app/Boot.ts:325"
 },
 {
 "id": 6,
 "vi": "Cho {0} một ly {1} nha!",
-"at": "app/Boot.ts:332"
+"at": "app/Boot.ts:341"
 },
 {
 "id": 7,
 "vi": "{0} đang chờ tới lượt",
-"at": "app/Boot.ts:342"
+"at": "app/Boot.ts:351"
 },
 {
 "id": 8,
 "vi": "Đã cất vào kho.",
-"at": "app/Boot.ts:362"
+"at": "app/Boot.ts:371"
 },
 {
 "id": 9,
 "vi": "Phía trước là {0} — mở khi uy tín đạt Lv.{1}",
-"at": "app/Boot.ts:390"
+"at": "app/Boot.ts:399"
 },
 {
 "id": 10,
 "vi": "Ngày {0} · {1}",
-"at": "app/Boot.ts:450"
+"at": "app/Boot.ts:459"
 },
 {
 "id": 11,
 "vi": "{0} · chào buổi sáng!",
-"at": "app/Boot.ts:450"
+"at": "app/Boot.ts:459"
 },
 {
 "id": 12,
 "vi": "Ngày {0} · {1} — chào buổi sáng!",
-"at": "app/Boot.ts:451"
+"at": "app/Boot.ts:460"
 },
 {
 "id": 13,
-"vi": "Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hoa Sữa",
-"at": "app/Boot.ts:565"
+"vi": "Đã đổi cài đặt hình.",
+"at": "app/Boot.ts:489"
 },
 {
 "id": 14,
-"vi": "Hướng dẫn {0}",
-"at": "app/Boot.ts:577"
+"vi": "Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hoa Sữa",
+"at": "app/Boot.ts:583"
 },
 {
 "id": 15,
-"vi": "Bỏ qua",
-"at": "app/Boot.ts:615"
+"vi": "Máy hơi giật nên đã hạ chất lượng hình một bậc. Đổi lại trong Cài đặt.",
+"at": "app/Boot.ts:607"
 },
 {
 "id": 16,
-"vi": "Chú Tư",
-"at": "app/Boot.ts:633"
+"vi": "Đang đo hiệu năng… cứ để yên vài giây",
+"at": "app/Boot.ts:615"
 },
 {
 "id": 17,
-"vi": "Đã bỏ qua hướng dẫn. Chúc bạn buôn may bán đắt!",
-"at": "app/Boot.ts:657"
+"vi": "Hướng dẫn {0}",
+"at": "app/Boot.ts:645"
 },
 {
 "id": 18,
-"vi": "Xong hướng dẫn! Từ giờ quán là của bạn.",
-"at": "app/Boot.ts:667"
+"vi": "Bỏ qua",
+"at": "app/Boot.ts:683"
 },
 {
 "id": 19,
-"vi": "Đã khôi phục từ bản lưu dự phòng",
-"at": "app/Boot.ts:690"
+"vi": "Chú Tư",
+"at": "app/Boot.ts:701"
 },
 {
 "id": 20,
-"vi": "Tạp hoá Cô Ba đóng cửa rồi (mở 06:00–21:00).",
-"at": "app/Boot.ts:760"
+"vi": "Đã bỏ qua hướng dẫn. Chúc bạn buôn may bán đắt!",
+"at": "app/Boot.ts:725"
 },
 {
 "id": 21,
-"vi": "Về quầy để bán hàng…",
-"at": "app/Boot.ts:774"
+"vi": "Xong hướng dẫn! Từ giờ quán là của bạn.",
+"at": "app/Boot.ts:735"
 },
 {
 "id": 22,
-"vi": "Khách đi mất rồi — ly để lên khay.",
-"at": "app/Boot.ts:784"
+"vi": "Đã khôi phục từ bản lưu dự phòng",
+"at": "app/Boot.ts:758"
 },
 {
 "id": 23,
-"vi": "Khách đi mất rồi, khay cũng đầy…",
-"at": "app/Boot.ts:784"
+"vi": "Tạp hoá Cô Ba đóng cửa rồi (mở 06:00–21:00).",
+"at": "app/Boot.ts:828"
 },
 {
 "id": 24,
-"vi": "Xong việc hằng ngày: {0} — mở Nhiệm vụ để nhận thưởng",
-"at": "app/Boot.ts:822"
+"vi": "Về quầy để bán hàng…",
+"at": "app/Boot.ts:842"
 },
 {
 "id": 25,
-"vi": "Hôm nay quán đã nhận đủ uy tín từ bán hàng (+{0}). Mai bán tiếp nhé!",
-"at": "app/Boot.ts:823"
+"vi": "Khách đi mất rồi — ly để lên khay.",
+"at": "app/Boot.ts:852"
 },
 {
 "id": 26,
-"vi": "Chưa mua được (thiếu tiền hoặc đã đủ số lượng).",
-"at": "app/Boot.ts:887"
+"vi": "Khách đi mất rồi, khay cũng đầy…",
+"at": "app/Boot.ts:852"
 },
 {
 "id": 27,
-"vi": "Đã mua {0} — bấm \"Đặt\" để đưa ra phố",
-"at": "app/Boot.ts:889"
+"vi": "Xong việc hằng ngày: {0} — mở Nhiệm vụ để nhận thưởng",
+"at": "app/Boot.ts:890"
 },
 {
 "id": 28,
-"vi": " — xin ở Uỷ ban phường (Túi đồ › Giấy tờ).",
-"at": "app/Boot.ts:897"
+"vi": "Hôm nay quán đã nhận đủ uy tín từ bán hàng (+{0}). Mai bán tiếp nhé!",
+"at": "app/Boot.ts:891"
 },
 {
 "id": 29,
-"vi": "Chưa đặt được (hết trong kho hoặc phố đã đủ đồ).",
-"at": "app/Boot.ts:899"
+"vi": "Chưa mua được (thiếu tiền hoặc đã đủ số lượng).",
+"at": "app/Boot.ts:955"
 },
 {
 "id": 30,
-"vi": "Chưa đủ tiền.",
-"at": "app/Boot.ts:907"
+"vi": "Đã mua {0} — bấm \"Đặt\" để đưa ra phố",
+"at": "app/Boot.ts:957"
 },
 {
 "id": 31,
-"vi": "Kiểu quầy: ",
-"at": "app/Boot.ts:910"
+"vi": " — xin ở Uỷ ban phường (Túi đồ › Giấy tờ).",
+"at": "app/Boot.ts:965"
 },
 {
 "id": 32,
-"vi": "Chưa nâng cấp được.",
-"at": "app/Boot.ts:940"
+"vi": "Chưa đặt được (hết trong kho hoặc phố đã đủ đồ).",
+"at": "app/Boot.ts:967"
 },
 {
 "id": 33,
-"vi": "Quầy lên Lv.{0} — {1}!",
-"at": "app/Boot.ts:946"
+"vi": "Chưa đủ tiền.",
+"at": "app/Boot.ts:975"
 },
 {
 "id": 34,
-"vi": "{0}: nhận {1}!",
-"at": "app/Boot.ts:1000"
+"vi": "Kiểu quầy: ",
+"at": "app/Boot.ts:978"
 },
 {
 "id": 35,
-"vi": " Vào Trang trí để đặt ra phố.",
-"at": "app/Boot.ts:1000"
+"vi": "Chưa nâng cấp được.",
+"at": "app/Boot.ts:1008"
 },
 {
 "id": 36,
-"vi": "Bản đồ: mở khu {0}!",
-"at": "app/Boot.ts:1023"
+"vi": "Quầy lên Lv.{0} — {1}!",
+"at": "app/Boot.ts:1014"
 },
 {
 "id": 37,
-"vi": "Còn khách đang chờ — phục vụ xong rồi hãy dời quầy.",
-"at": "app/Boot.ts:1041"
-},
-{
-"id": 38,
-"vi": "Trễ rồi, để mai hãy dời quầy.",
-"at": "app/Boot.ts:1042"
-},
-{
-"id": 39,
-"vi": "Đã dời quầy tới {0} (mất {1} phút). {2}.",
-"at": "app/Boot.ts:1054"
-},
-{
-"id": 40,
-"vi": "Sạp sỉ chỉ bán buổi sáng (06:00–11:00).",
-"at": "app/Boot.ts:1061"
-},
-{
-"id": 41,
-"vi": "Đã dán tờ rơi của quán — hôm nay khách ghé đông hơn 15%!",
-"at": "app/Boot.ts:1067"
-},
-{
-"id": 42,
-"vi": "Hôm nay bạn đã dán tờ rơi rồi. Mai quay lại nhé.",
+"vi": "{0}: nhận {1}!",
 "at": "app/Boot.ts:1068"
 },
 {
+"id": 38,
+"vi": " Vào Trang trí để đặt ra phố.",
+"at": "app/Boot.ts:1068"
+},
+{
+"id": 39,
+"vi": "Bản đồ: mở khu {0}!",
+"at": "app/Boot.ts:1091"
+},
+{
+"id": 40,
+"vi": "Còn khách đang chờ — phục vụ xong rồi hãy dời quầy.",
+"at": "app/Boot.ts:1109"
+},
+{
+"id": 41,
+"vi": "Trễ rồi, để mai hãy dời quầy.",
+"at": "app/Boot.ts:1110"
+},
+{
+"id": 42,
+"vi": "Đã dời quầy tới {0} (mất {1} phút). {2}.",
+"at": "app/Boot.ts:1122"
+},
+{
 "id": 43,
-"vi": "Hoàng hôn trên sông đẹp quá… lòng nhẹ hẳn. +{0} uy tín",
-"at": "app/Boot.ts:1074"
+"vi": "Sạp sỉ chỉ bán buổi sáng (06:00–11:00).",
+"at": "app/Boot.ts:1129"
 },
 {
 "id": 44,
-"vi": "Hôm nay bạn đã ngắm hoàng hôn rồi.",
-"at": "app/Boot.ts:1075"
+"vi": "Đã dán tờ rơi của quán — hôm nay khách ghé đông hơn 15%!",
+"at": "app/Boot.ts:1135"
 },
 {
 "id": 45,
-"vi": "Gió sông mát rượi. Hoàng hôn đẹp nhất lúc 17:00–18:30.",
-"at": "app/Boot.ts:1075"
+"vi": "Hôm nay bạn đã dán tờ rơi rồi. Mai quay lại nhé.",
+"at": "app/Boot.ts:1136"
 },
 {
 "id": 46,
-"vi": "Chưa làm được.",
-"at": "app/Boot.ts:1080"
+"vi": "Hoàng hôn trên sông đẹp quá… lòng nhẹ hẳn. +{0} uy tín",
+"at": "app/Boot.ts:1142"
 },
 {
 "id": 47,
-"vi": "Đã nộp hồ sơ {0} — {1} ngày nữa có kết quả",
-"at": "app/Boot.ts:1083"
+"vi": "Hôm nay bạn đã ngắm hoàng hôn rồi.",
+"at": "app/Boot.ts:1143"
 },
 {
 "id": 48,
-"vi": "Đúng {0}/3 — đạt! Đã ký cam kết an toàn thực phẩm.",
-"at": "app/Boot.ts:1097"
+"vi": "Gió sông mát rượi. Hoàng hôn đẹp nhất lúc 17:00–18:30.",
+"at": "app/Boot.ts:1143"
 },
 {
 "id": 49,
-"vi": "Đúng {0}/3 — chưa đạt, làm lại nhé.",
-"at": "app/Boot.ts:1097"
+"vi": "Chưa làm được.",
+"at": "app/Boot.ts:1148"
 },
 {
 "id": 50,
-"vi": "Chưa nộp được.",
-"at": "app/Boot.ts:1106"
+"vi": "Đã nộp hồ sơ {0} — {1} ngày nữa có kết quả",
+"at": "app/Boot.ts:1151"
 },
 {
 "id": 51,
-"vi": "Đã nộp thuế {0}",
-"at": "app/Boot.ts:1108"
+"vi": "Đúng {0}/3 — đạt! Đã ký cam kết an toàn thực phẩm.",
+"at": "app/Boot.ts:1165"
 },
 {
 "id": 52,
-"vi": "Dạ, cảm ơn anh chị.",
-"at": "app/Boot.ts:1138"
+"vi": "Đúng {0}/3 — chưa đạt, làm lại nhé.",
+"at": "app/Boot.ts:1165"
 },
 {
 "id": 53,
-"vi": "Dạ, tôi sẽ đi làm ngay.",
-"at": "app/Boot.ts:1138"
+"vi": "Chưa nộp được.",
+"at": "app/Boot.ts:1174"
 },
 {
 "id": 54,
-"vi": "Bị phạt {0} · uy tín {1}",
-"at": "app/Boot.ts:1144"
+"vi": "Đã nộp thuế {0}",
+"at": "app/Boot.ts:1176"
 },
 {
 "id": 55,
-"vi": "Bị nhắc nhở — xem Túi đồ › Giấy tờ để biết cần làm gì",
-"at": "app/Boot.ts:1144"
+"vi": "Dạ, cảm ơn anh chị.",
+"at": "app/Boot.ts:1206"
 },
 {
 "id": 56,
-"vi": "Kiểm tra đạt · +{0} uy tín",
-"at": "app/Boot.ts:1144"
+"vi": "Dạ, tôi sẽ đi làm ngay.",
+"at": "app/Boot.ts:1206"
 },
 {
 "id": 57,
-"vi": "Kiểm tra đạt",
-"at": "app/Boot.ts:1144"
+"vi": "Bị phạt {0} · uy tín {1}",
+"at": "app/Boot.ts:1212"
 },
 {
 "id": 58,
-"vi": "🏆 Thành tựu: {0}",
-"at": "app/Boot.ts:1161"
+"vi": "Bị nhắc nhở — xem Túi đồ › Giấy tờ để biết cần làm gì",
+"at": "app/Boot.ts:1212"
 },
 {
 "id": 59,
-"vi": " (+{0} thành tựu khác)",
-"at": "app/Boot.ts:1161"
+"vi": "Kiểm tra đạt · +{0} uy tín",
+"at": "app/Boot.ts:1212"
 },
 {
 "id": 60,
-"vi": "+{0} · +{1} uy tín",
-"at": "app/Boot.ts:1173"
+"vi": "Kiểm tra đạt",
+"at": "app/Boot.ts:1212"
 },
 {
 "id": 61,
-"vi": "{0} — {1}! Đã đặt lên khay.",
-"at": "app/Boot.ts:1217"
+"vi": "🏆 Thành tựu: {0}",
+"at": "app/Boot.ts:1229"
 },
 {
 "id": 62,
-"vi": "Đã ghi vào Nhật ký: \"{0}\"",
-"at": "app/Boot.ts:1257"
+"vi": " (+{0} thành tựu khác)",
+"at": "app/Boot.ts:1229"
 },
 {
 "id": 63,
-"vi": "Đã nhận nhiệm vụ: ",
-"at": "app/Boot.ts:1268"
+"vi": "+{0} · +{1} uy tín",
+"at": "app/Boot.ts:1241"
 },
 {
 "id": 64,
-"vi": "🎁 Tặng một ly nước",
+"vi": "{0} — {1}! Đã đặt lên khay.",
 "at": "app/Boot.ts:1285"
 },
 {
 "id": 65,
-"vi": "Chào nha!",
-"at": "app/Boot.ts:1286"
+"vi": "Đã ghi vào Nhật ký: \"{0}\"",
+"at": "app/Boot.ts:1325"
 },
 {
 "id": 66,
-"vi": "{0} coi bạn là bạn thân! +{1}, +{2} uy tín",
-"at": "app/Boot.ts:1295"
+"vi": "Đã nhận nhiệm vụ: ",
+"at": "app/Boot.ts:1336"
 },
 {
 "id": 67,
-"vi": "♥ Thân thiết với {0}: {1} tim",
-"at": "app/Boot.ts:1296"
+"vi": "🎁 Tặng một ly nước",
+"at": "app/Boot.ts:1353"
 },
 {
 "id": 68,
-"vi": " — có chuyện mới để nghe!",
-"at": "app/Boot.ts:1296"
+"vi": "Chào nha!",
+"at": "app/Boot.ts:1354"
 },
 {
 "id": 69,
-"vi": "{0} {1} {2}! +{3} thân thiết",
-"at": "app/Boot.ts:1312"
+"vi": "{0} coi bạn là bạn thân! +{1}, +{2} uy tín",
+"at": "app/Boot.ts:1363"
 },
 {
 "id": 70,
-"vi": "Đã lưu vào ô {0}",
-"at": "app/Boot.ts:1336"
+"vi": "♥ Thân thiết với {0}: {1} tim",
+"at": "app/Boot.ts:1364"
 },
 {
 "id": 71,
-"vi": "Không lưu được — bộ nhớ trình duyệt đầy hoặc đang bị chặn (chế độ riêng tư).",
-"at": "app/Boot.ts:1336"
+"vi": " — có chuyện mới để nghe!",
+"at": "app/Boot.ts:1364"
 },
 {
 "id": 72,
-"vi": "Game không tự lưu được — bộ nhớ trình duyệt đầy hoặc đang bị chặn.",
-"at": "app/Boot.ts:1348"
+"vi": "{0} {1} {2}! +{3} thân thiết",
+"at": "app/Boot.ts:1380"
 },
 {
 "id": 73,
+"vi": "Đã lưu vào ô {0}",
+"at": "app/Boot.ts:1404"
+},
+{
+"id": 74,
+"vi": "Không lưu được — bộ nhớ trình duyệt đầy hoặc đang bị chặn (chế độ riêng tư).",
+"at": "app/Boot.ts:1404"
+},
+{
+"id": 75,
+"vi": "Game không tự lưu được — bộ nhớ trình duyệt đầy hoặc đang bị chặn.",
+"at": "app/Boot.ts:1416"
+},
+{
+"id": 76,
 "vi": "Chủ quán",
 "at": "core/Achievements.ts:10"
 },
 {
-"id": 74,
+"id": 77,
 "vi": "Cà Phê Góc Phố",
 "at": "core/Achievements.ts:10"
 },
 {
-"id": 75,
+"id": 78,
 "vi": "Ly đầu tiên",
 "at": "core/Achievements.ts:35"
 },
 {
-"id": 76,
+"id": 79,
 "vi": "Bán ly nước đầu tiên",
 "at": "core/Achievements.ts:35"
 },
 {
-"id": 77,
+"id": 80,
 "vi": "Bán 50 ly",
 "at": "core/Achievements.ts:36"
 },
 {
-"id": 78,
+"id": 81,
 "vi": "Quán đông khách",
 "at": "core/Achievements.ts:37"
 },
 {
-"id": 79,
+"id": 82,
 "vi": "Bán 200 ly",
 "at": "core/Achievements.ts:37"
 },
 {
-"id": 80,
+"id": 83,
 "vi": "Triệu đầu tiên",
 "at": "core/Achievements.ts:38"
 },
 {
-"id": 81,
+"id": 84,
 "vi": "Tổng doanh thu 1.000.000đ",
 "at": "core/Achievements.ts:38"
 },
 {
-"id": 82,
+"id": 85,
 "vi": "Buôn may bán đắt",
 "at": "core/Achievements.ts:39"
 },
 {
-"id": 83,
+"id": 86,
 "vi": "Tổng doanh thu 5.000.000đ",
 "at": "core/Achievements.ts:39"
 },
 {
-"id": 84,
+"id": 87,
 "vi": "Khách nào cũng cười",
 "at": "core/Achievements.ts:40"
 },
 {
-"id": 85,
+"id": 88,
 "vi": "Làm hài lòng 25 khách",
 "at": "core/Achievements.ts:40"
 },
 {
-"id": 86,
+"id": 89,
 "vi": "Trăm nụ cười",
 "at": "core/Achievements.ts:41"
 },
 {
-"id": 87,
+"id": 90,
 "vi": "Làm hài lòng 100 khách",
 "at": "core/Achievements.ts:41"
 },
 {
-"id": 88,
+"id": 91,
 "vi": "Bàn tay vàng",
 "at": "core/Achievements.ts:42"
 },
 {
-"id": 89,
+"id": 92,
 "vi": "Bán 20 ly Tuyệt hảo",
 "at": "core/Achievements.ts:42"
 },
 {
-"id": 90,
+"id": 93,
 "vi": "Được biết đến",
 "at": "core/Achievements.ts:43"
 },
 {
-"id": 91,
+"id": 94,
 "vi": "Đạt uy tín Lv.2",
 "at": "core/Achievements.ts:43"
 },
 {
-"id": 92,
+"id": 95,
 "vi": "Quán quen của phố",
 "at": "core/Achievements.ts:44"
 },
 {
-"id": 93,
+"id": 96,
 "vi": "Đạt uy tín Lv.3",
 "at": "core/Achievements.ts:44"
 },
 {
-"id": 94,
+"id": 97,
 "vi": "Nổi tiếng khu phố",
 "at": "core/Achievements.ts:45"
 },
 {
-"id": 95,
+"id": 98,
 "vi": "Đạt uy tín Lv.5",
 "at": "core/Achievements.ts:45"
 },
 {
-"id": 96,
+"id": 99,
 "vi": "Xe cà phê khang trang",
 "at": "core/Achievements.ts:46"
 },
 {
-"id": 97,
+"id": 100,
 "vi": "Nâng quầy lên Lv.2",
 "at": "core/Achievements.ts:46"
 },
 {
-"id": 98,
+"id": 101,
 "vi": "Quán cà phê góc phố",
 "at": "core/Achievements.ts:47"
 },
 {
-"id": 99,
+"id": 102,
 "vi": "Nâng quầy lên Lv.4",
 "at": "core/Achievements.ts:47"
 },
 {
-"id": 100,
+"id": 103,
 "vi": "Góc phố xinh",
 "at": "core/Achievements.ts:48"
 },
 {
-"id": 101,
+"id": 104,
 "vi": "Đặt 5 món trang trí",
 "at": "core/Achievements.ts:48"
 },
 {
-"id": 102,
+"id": 105,
 "vi": "Hàng xóm thân tình",
 "at": "core/Achievements.ts:49"
 },
 {
-"id": 103,
+"id": 106,
 "vi": "Tổng cộng 5 tim thân thiết",
 "at": "core/Achievements.ts:49"
 },
 {
-"id": 104,
+"id": 107,
 "vi": "Người của phố",
 "at": "core/Achievements.ts:50"
 },
 {
-"id": 105,
+"id": 108,
 "vi": "Tổng cộng 15 tim thân thiết",
 "at": "core/Achievements.ts:50"
 },
 {
-"id": 106,
+"id": 109,
 "vi": "Bạn thân đầu tiên",
 "at": "core/Achievements.ts:51"
 },
 {
-"id": 107,
+"id": 110,
 "vi": "Có một người bạn 5 tim",
 "at": "core/Achievements.ts:51"
 },
 {
-"id": 108,
+"id": 111,
 "vi": "Người biết lắng nghe",
 "at": "core/Achievements.ts:52"
 },
 {
-"id": 109,
+"id": 112,
 "vi": "Nghe 6 câu chuyện",
 "at": "core/Achievements.ts:52"
 },
 {
-"id": 110,
+"id": 113,
 "vi": "Thuộc lòng phố Hoa Sữa",
 "at": "core/Achievements.ts:53"
 },
 {
-"id": 111,
+"id": 114,
 "vi": "Nghe hết 24 câu chuyện",
 "at": "core/Achievements.ts:53"
 },
 {
-"id": 112,
+"id": 115,
 "vi": "Quà của quán",
 "at": "core/Achievements.ts:54"
 },
 {
-"id": 113,
+"id": 116,
 "vi": "Tặng nước 10 lần",
 "at": "core/Achievements.ts:54"
 },
 {
-"id": 114,
+"id": 117,
 "vi": "Chăm chỉ mỗi ngày",
 "at": "core/Achievements.ts:55"
 },
 {
-"id": 115,
+"id": 118,
 "vi": "Nhận thưởng 10 việc hằng ngày",
 "at": "core/Achievements.ts:55"
 },
 {
-"id": 116,
+"id": 119,
 "vi": "Một tuần mở quán",
 "at": "core/Achievements.ts:56"
 },
 {
-"id": 117,
+"id": 120,
 "vi": "Tới Ngày 7",
 "at": "core/Achievements.ts:56"
 },
 {
-"id": 118,
+"id": 121,
 "vi": "Một tháng mở quán",
 "at": "core/Achievements.ts:57"
 },
 {
-"id": 119,
+"id": 122,
 "vi": "Tới Ngày 30",
 "at": "core/Achievements.ts:57"
 },
 {
-"id": 120,
+"id": 123,
 "vi": "Việc gì cũng xong",
 "at": "core/Achievements.ts:58"
 },
 {
-"id": 121,
+"id": 124,
 "vi": "Hoàn thành 5 nhiệm vụ",
 "at": "core/Achievements.ts:58"
 },
 {
-"id": 122,
+"id": 125,
 "vi": "Món theo mùa — chỉ bán vào {0}",
 "at": "core/Business.ts:34"
 },
 {
-"id": 123,
+"id": 126,
 "vi": "Mở ở uy tín Lv.{0} — {1}",
 "at": "core/Business.ts:34"
 },
 {
-"id": 124,
+"id": 127,
 "vi": "Bán {0} ly nước",
 "at": "core/Daily.ts:20"
 },
 {
-"id": 125,
+"id": 128,
 "vi": "Làm hài lòng {0} khách",
 "at": "core/Daily.ts:21"
 },
 {
-"id": 126,
+"id": 129,
 "vi": "Thu {0}.000đ tiền bán hàng",
 "at": "core/Daily.ts:22"
 },
 {
-"id": 127,
+"id": 130,
 "vi": "Bán {0} ly {1}",
 "at": "core/Daily.ts:23"
 },
 {
-"id": 128,
+"id": 131,
 "vi": "Chủ Nhật",
 "at": "core/GameState.ts:81"
 },
 {
-"id": 129,
+"id": 132,
 "vi": "Thứ Hai",
 "at": "core/GameState.ts:81"
 },
 {
-"id": 130,
+"id": 133,
 "vi": "Thứ Ba",
 "at": "core/GameState.ts:81"
 },
 {
-"id": 131,
+"id": 134,
 "vi": "Thứ Tư",
 "at": "core/GameState.ts:81"
 },
 {
-"id": 132,
+"id": 135,
 "vi": "Thứ Năm",
 "at": "core/GameState.ts:81"
 },
 {
-"id": 133,
+"id": 136,
 "vi": "Thứ Sáu",
 "at": "core/GameState.ts:81"
 },
 {
-"id": 134,
+"id": 137,
 "vi": "Thứ Bảy",
 "at": "core/GameState.ts:81"
 },
 {
-"id": 135,
+"id": 138,
 "vi": "đ",
 "at": "core/GameState.ts:98"
 },
 {
-"id": 136,
+"id": 139,
 "vi": "Nắng nhẹ",
 "at": "core/GameState.ts:104"
 },
 {
-"id": 137,
+"id": 140,
 "vi": "Bán 20 ly cà phê",
 "at": "core/GameState.ts:108"
 },
 {
-"id": 138,
+"id": 141,
 "vi": "Nói chuyện với chú Tư sửa xe",
 "at": "core/GameState.ts:109"
 },
 {
-"id": 139,
+"id": 142,
 "vi": "Trật tự đô thị",
 "at": "core/Inspections.ts:17"
 },
 {
-"id": 140,
+"id": 143,
 "vi": "Cán bộ y tế phường",
 "at": "core/Inspections.ts:18"
 },
 {
-"id": 141,
+"id": 144,
 "vi": "Chào chủ quán, tôi bên trật tự đô thị phường. Quầy nằm gọn trong ô kẻ vạch, không bày thêm gì ra vỉa hè. Tốt lắm, chúc chủ quán buôn bán thuận lợi.",
 "at": "core/Inspections.ts:37"
 },
 {
-"id": 142,
+"id": 145,
 "vi": "Giấy phép sử dụng tạm thời vỉa hè còn hạn",
 "at": "core/Inspections.ts:39"
 },
 {
-"id": 143,
+"id": 146,
 "vi": "Giấy khám sức khoẻ còn hạn",
 "at": "core/Inspections.ts:41"
 },
 {
-"id": 144,
+"id": 147,
 "vi": "Cam kết an toàn thực phẩm",
 "at": "core/Inspections.ts:42"
 },
 {
-"id": 145,
+"id": 148,
 "vi": "Chào chủ quán, tôi bên trật tự đô thị phường, kiểm tra việc sử dụng vỉa hè.",
 "at": "core/Inspections.ts:44"
 },
 {
-"id": 146,
+"id": 149,
 "vi": "Chào chủ quán, tôi là cán bộ trạm y tế phường, kiểm tra an toàn thực phẩm định kỳ.",
 "at": "core/Inspections.ts:44"
 },
 {
-"id": 147,
+"id": 150,
 "vi": "Giấy phép còn hạn tới hết Ngày {0}, bàn ghế xếp gọn, có chừa lối đi. Cảm ơn chủ quán đã chấp hành.",
 "at": "core/Inspections.ts:48"
 },
 {
-"id": 148,
+"id": 151,
 "vi": "Giấy khám sức khoẻ còn hạn, đã ký cam kết, đá và ly được che đậy sạch sẽ. Quầy đạt yêu cầu, cảm ơn chủ quán.",
 "at": "core/Inspections.ts:49"
 },
 {
-"id": 149,
+"id": 152,
 "vi": "Uỷ ban phường",
 "at": "core/Inspections.ts:53"
 },
 {
-"id": 150,
+"id": 153,
 "vi": "trạm y tế phường",
 "at": "core/Inspections.ts:53"
 },
 {
-"id": 151,
+"id": 154,
 "vi": "Quán đang bày bàn ghế, đồ trang trí trên vỉa hè mà chưa có {0}. Lần này tôi nhắc nhở.",
 "at": "core/Inspections.ts:56"
 },
 {
-"id": 152,
+"id": 155,
 "vi": "Quầy còn thiếu: {0}. Lần này tôi nhắc nhở và hướng dẫn.",
 "at": "core/Inspections.ts:56"
 },
 {
-"id": 153,
+"id": 156,
 "vi": "Chủ quán ra {0} làm cho đủ nhé. Lần kiểm tra sau còn thiếu là phải lập biên bản.",
 "at": "core/Inspections.ts:57"
 },
 {
-"id": 154,
+"id": 157,
 "vi": "Quán vẫn thiếu: {0}. Lần trước đã nhắc nên lần này tôi lập biên bản xử phạt {1}.",
 "at": "core/Inspections.ts:61"
 },
 {
-"id": 155,
+"id": 158,
 "vi": "Mời chủ quán sớm ra {0} bổ sung để khỏi bị phạt tiếp.",
 "at": "core/Inspections.ts:62"
 },
 {
-"id": 156,
+"id": 159,
 "vi": "Chưa có",
 "at": "core/Papers.ts:47"
 },
 {
-"id": 157,
+"id": 160,
 "vi": "Đã nộp hồ sơ — có kết quả từ Ngày {0}",
 "at": "core/Papers.ts:48"
 },
 {
-"id": 158,
+"id": 161,
 "vi": "Hết hạn từ Ngày {0}",
 "at": "core/Papers.ts:49"
 },
 {
-"id": 159,
+"id": 162,
 "vi": "Còn hạn tới hết Ngày {0}",
 "at": "core/Papers.ts:50"
 },
 {
-"id": 160,
+"id": 163,
 "vi": "Đã có",
 "at": "core/Papers.ts:50"
 },
 {
-"id": 161,
+"id": 164,
 "vi": "Hồ sơ đang chờ kết quả",
 "at": "core/Papers.ts:63"
 },
 {
-"id": 162,
+"id": 165,
 "vi": "Ngoài giờ làm việc",
 "at": "core/Papers.ts:65"
 },
 {
-"id": 163,
+"id": 166,
 "vi": "Cần Giấy khám sức khoẻ còn hạn",
 "at": "core/Papers.ts:66"
 },
 {
-"id": 164,
+"id": 167,
 "vi": "Chưa đủ tiền",
 "at": "core/Papers.ts:67"
 },
 {
-"id": 165,
+"id": 168,
 "vi": "Cần Giấy phép sử dụng tạm thời vỉa hè",
 "at": "core/Papers.ts:110"
 },
 {
-"id": 166,
+"id": 169,
 "vi": "Cần Đăng ký hộ kinh doanh",
 "at": "core/Papers.ts:111"
 },
 {
-"id": 167,
+"id": 170,
 "vi": "Cần bình chữa cháy & biên bản phòng cháy",
 "at": "core/Papers.ts:112"
 },
 {
-"id": 168,
+"id": 171,
 "vi": "Đã có {0}",
 "at": "core/Papers.ts:133"
 },
 {
-"id": 169,
+"id": 172,
 "vi": "{0} đã hết hạn — cần gia hạn",
 "at": "core/Papers.ts:134"
 },
 {
-"id": 170,
+"id": 173,
 "vi": "{0} hết hạn sau hôm nay",
 "at": "core/Papers.ts:135"
 },
 {
-"id": 171,
+"id": 174,
 "vi": "Nợ thuế quá hạn: uy tín −{0}",
 "at": "core/Papers.ts:148"
 },
 {
-"id": 172,
+"id": 175,
 "vi": "Thuế tuần trước: {0}đ{1} — nộp ở Đội thuế phường",
 "at": "core/Papers.ts:150"
 },
 {
-"id": 173,
+"id": 176,
 "vi": "Tuần trước doanh thu dưới 1.000.000đ — được miễn thuế",
 "at": "core/Papers.ts:150"
 },
 {
-"id": 174,
+"id": 177,
 "vi": "Không có khoản thuế nào phải nộp",
 "at": "core/Papers.ts:156"
 },
 {
-"id": 175,
+"id": 178,
+"vi": "Máy chạy mượt. Giữ nguyên cài đặt hiện tại.",
+"at": "core/Perf.ts:52"
+},
+{
+"id": 179,
+"vi": "Tạm ổn, thỉnh thoảng hơi khựng.",
+"at": "core/Perf.ts:53"
+},
+{
+"id": 180,
+"vi": "Tạm ổn. Hạ chất lượng hình một bậc sẽ mượt hơn.",
+"at": "core/Perf.ts:53"
+},
+{
+"id": 181,
+"vi": "Máy đang chạy nặng. Nên chọn chất lượng Thấp và 30 khung hình.",
+"at": "core/Perf.ts:54"
+},
+{
+"id": 182,
 "vi": "Mục tiêu của quán",
 "at": "core/QuestSystem.ts:24"
 },
 {
-"id": 176,
+"id": 183,
 "vi": "Bán đủ 20 ly cà phê cho bà con khu phố để quán có đà.",
 "at": "core/QuestSystem.ts:25"
 },
 {
-"id": 177,
+"id": 184,
 "vi": "Đạt 30 uy tín",
 "at": "core/QuestSystem.ts:29"
 },
 {
-"id": 178,
+"id": 185,
 "vi": "Phục vụ khách chu đáo để quán được bà con biết đến (uy tín Lv.2).",
 "at": "core/QuestSystem.ts:30"
 },
 {
-"id": 179,
+"id": 186,
 "vi": "Bán 10 ly Bạc xỉu",
 "at": "core/QuestSystem.ts:34"
 },
 {
-"id": 180,
+"id": 187,
 "vi": "Món mới Bạc xỉu cần sữa tươi — mua ở tạp hoá Cô Ba rồi bán thử 10 ly.",
 "at": "core/QuestSystem.ts:35"
 },
 {
-"id": 181,
+"id": 188,
 "vi": "Đạt 80 uy tín",
 "at": "core/QuestSystem.ts:39"
 },
 {
-"id": 182,
+"id": 189,
 "vi": "Giữ chất lượng đều tay để quán thành chỗ quen của khu phố (uy tín Lv.3).",
 "at": "core/QuestSystem.ts:40"
 },
 {
-"id": 183,
+"id": 190,
 "vi": "Bán 10 ly Trà đào",
 "at": "core/QuestSystem.ts:44"
 },
 {
-"id": 184,
+"id": 191,
 "vi": "Trà đào mát lạnh hợp ngày nắng. Cần Đào ngâm (mua ở tạp hoá Cô Ba). Bán thử 10 ly.",
 "at": "core/QuestSystem.ts:45"
 },
 {
-"id": 185,
+"id": 192,
 "vi": "Làm hài lòng 50 khách",
 "at": "core/QuestSystem.ts:49"
 },
 {
-"id": 186,
+"id": 193,
 "vi": "Pha ngon và giao nhanh để 50 khách ra về vui vẻ.",
 "at": "core/QuestSystem.ts:50"
 },
 {
-"id": 187,
+"id": 194,
 "vi": "Đạt 160 uy tín",
 "at": "core/QuestSystem.ts:54"
 },
 {
-"id": 188,
+"id": 195,
 "vi": "Quán đông khách hẳn lên (uy tín Lv.4).",
 "at": "core/QuestSystem.ts:55"
 },
 {
-"id": 189,
+"id": 196,
 "vi": "Đạt 280 uy tín",
 "at": "core/QuestSystem.ts:59"
 },
 {
-"id": 190,
+"id": 197,
 "vi": "Trở thành quán cà phê nổi tiếng nhất phố Hoa Sữa (uy tín Lv.5).",
 "at": "core/QuestSystem.ts:60"
 },
 {
-"id": 191,
+"id": 198,
 "vi": "Chú Tư sửa xe ngay cạnh quầy của bạn. Qua chào chú một tiếng.",
 "at": "core/QuestSystem.ts:65"
 },
 {
-"id": 192,
+"id": 199,
 "vi": "Nói chuyện với Chú Tư",
 "at": "core/QuestSystem.ts:66"
 },
 {
-"id": 193,
+"id": 200,
 "vi": "Làm quen khu phố",
 "at": "core/QuestSystem.ts:70"
 },
 {
-"id": 194,
+"id": 201,
 "vi": "Mới về phố thì đi chào bà con một vòng: cô Ba tạp hoá, bé Mai hay ngồi quán, rồi coi bảng tin đầu hẻm.",
 "at": "core/QuestSystem.ts:71"
 },
 {
-"id": 195,
+"id": 202,
 "vi": "Chào Cô Ba",
 "at": "core/QuestSystem.ts:72"
 },
 {
-"id": 196,
+"id": 203,
 "vi": "Chào Mai",
 "at": "core/QuestSystem.ts:72"
 },
 {
-"id": 197,
+"id": 204,
 "vi": "Xem Bảng tin khu phố",
 "at": "core/QuestSystem.ts:72"
 },
 {
-"id": 198,
+"id": 205,
 "vi": "Dạo một vòng phố Hoa Sữa",
 "at": "core/QuestSystem.ts:76"
 },
 {
-"id": 199,
+"id": 206,
 "vi": "Cô Ba",
 "at": "core/QuestSystem.ts:76"
 },
 {
-"id": 200,
+"id": 207,
 "vi": "Cô Ba dặn đi cho biết phố: ghé nhà mình, ra trạm xe buýt, rồi coi lối ra bờ sông.",
 "at": "core/QuestSystem.ts:77"
 },
 {
-"id": 201,
+"id": 208,
 "vi": "Ghé Nhà của bạn",
 "at": "core/QuestSystem.ts:78"
 },
 {
-"id": 202,
+"id": 209,
 "vi": "Ra Trạm xe buýt",
 "at": "core/QuestSystem.ts:78"
 },
 {
-"id": 203,
+"id": 210,
 "vi": "Xem biển Bờ sông",
 "at": "core/QuestSystem.ts:78"
 },
 {
-"id": 204,
+"id": 211,
 "vi": "rất thích",
 "at": "core/Relations.ts:8"
 },
 {
-"id": 205,
+"id": 212,
 "vi": "thích",
 "at": "core/Relations.ts:8"
 },
 {
-"id": 206,
+"id": 213,
 "vi": "nhận với nụ cười",
 "at": "core/Relations.ts:8"
 },
 {
-"id": 207,
+"id": 214,
 "vi": "không hợp khẩu vị lắm",
 "at": "core/Relations.ts:8"
 },
 {
-"id": 208,
+"id": 215,
 "vi": "Quán mới",
 "at": "core/Reputation.ts:5"
 },
 {
-"id": 209,
+"id": 216,
 "vi": "Cà phê đen, Cà phê sữa, Trà tắc",
 "at": "core/Reputation.ts:5"
 },
 {
-"id": 210,
+"id": 217,
 "vi": "Khách ghé quán, học sinh",
 "at": "core/Reputation.ts:5"
 },
 {
-"id": 211,
+"id": 218,
 "vi": "Món mới: Bạc xỉu",
 "at": "core/Reputation.ts:6"
 },
 {
-"id": 212,
+"id": 219,
 "vi": "Khách văn phòng bắt đầu ghé",
 "at": "core/Reputation.ts:6"
 },
 {
-"id": 213,
+"id": 220,
 "vi": "Khu mới trên bản đồ: Chợ Hoa Sữa",
 "at": "core/Reputation.ts:6"
 },
 {
-"id": 214,
+"id": 221,
 "vi": "Quen thuộc",
 "at": "core/Reputation.ts:7"
 },
 {
-"id": 215,
+"id": 222,
 "vi": "Món mới: Trà đào",
 "at": "core/Reputation.ts:7"
 },
 {
-"id": 216,
+"id": 223,
 "vi": "Shipper ghé mua mang đi",
 "at": "core/Reputation.ts:7"
 },
 {
-"id": 217,
+"id": 224,
 "vi": "Khu mới trên bản đồ: Công viên Hoa Sữa",
 "at": "core/Reputation.ts:7"
 },
 {
-"id": 218,
+"id": 225,
 "vi": "Đông khách",
 "at": "core/Reputation.ts:8"
 },
 {
-"id": 219,
+"id": 226,
 "vi": "Khách tip thêm 1.000đ mỗi ly Ngon trở lên",
 "at": "core/Reputation.ts:8"
 },
 {
-"id": 220,
+"id": 227,
 "vi": "Khu mới trên bản đồ: Bờ sông",
 "at": "core/Reputation.ts:8"
 },
 {
-"id": 221,
+"id": 228,
 "vi": "Khách tip thêm 2.000đ mỗi ly Ngon trở lên",
 "at": "core/Reputation.ts:9"
 },
 {
-"id": 222,
+"id": 229,
 "vi": "Hôm nay bắt đầu {0} — chạm vào tờ lịch để nhận quà",
 "at": "core/Seasons.ts:58"
 },
 {
-"id": 223,
+"id": 230,
 "vi": "{0} vẫn đang diễn ra",
 "at": "core/Seasons.ts:58"
 },
 {
-"id": 224,
+"id": 231,
 "vi": "Mua nguyên liệu",
 "at": "core/Tutorial.ts:14"
 },
 {
-"id": 225,
+"id": 232,
 "vi": "Chạm nút Cửa hàng để qua tạp hoá Cô Ba. Bấm + chọn một món (ví dụ một bịch đá) rồi bấm Mua hàng.",
 "at": "core/Tutorial.ts:14"
 },
 {
-"id": 226,
+"id": 233,
 "vi": "Pha ly đầu tiên",
 "at": "core/Tutorial.ts:15"
 },
 {
-"id": 227,
+"id": 234,
 "vi": "Chạm Quầy hàng, chọn một món rồi bấm Pha chế. Chạm đúng lúc kim vào vùng xanh để ly ngon hơn.",
 "at": "core/Tutorial.ts:15"
 },
 {
-"id": 228,
+"id": 235,
 "vi": "Bán ly đầu tiên",
 "at": "core/Tutorial.ts:16"
 },
 {
-"id": 229,
+"id": 236,
 "vi": "Có khách tới rồi! Chạm nút Bán hàng ở giữa, rồi giao ly cho khách.",
 "at": "core/Tutorial.ts:16"
 },
 {
-"id": 230,
+"id": 237,
 "vi": "Kết thúc ngày",
 "at": "core/Tutorial.ts:17"
 },
 {
-"id": 231,
+"id": 238,
 "vi": "Cứ bán tiếp tới tối. Muốn nghỉ sớm: Quầy hàng › Đóng quầy, xem tổng kết ngày.",
 "at": "core/Tutorial.ts:17"
 },
 {
-"id": 232,
+"id": 239,
 "vi": "Mỗi hạng mục có 3 mức. Mức 1 mua được ngay; mức cao hơn cần uy tín và giấy tờ. Cả bốn hạng mục cùng lên mức thì quầy lên cấp.",
 "at": "core/Tutorial.ts:21"
 },
 {
-"id": 233,
+"id": 240,
 "vi": "Mua đồ rồi bấm Đặt để bày ra vỉa hè. Mỗi điểm sức hút thêm 1% khách. Bày đồ trên vỉa hè cần Giấy phép vỉa hè còn hạn.",
 "at": "core/Tutorial.ts:22"
 },
 {
-"id": 234,
+"id": 241,
 "vi": "Chạm một khu để đi tới đó. Khu mới mở dần theo cấp uy tín; có khu cho dời quầy tới bán, mỗi nơi đông khách vào giờ khác nhau.",
 "at": "core/Tutorial.ts:23"
 },
 {
-"id": 235,
+"id": 242,
 "vi": "Làm giấy tờ ở đây trong giờ làm việc. Nâng quầy lên mức 2 cần Đăng ký hộ kinh doanh; có đăng ký thì mỗi tuần nộp thuế một lần.",
 "at": "core/Tutorial.ts:24"
 },
 {
-"id": 236,
+"id": 243,
 "vi": "Ô viền đỏ là sắp hết. Hết nguyên liệu thì không pha được — ghé tạp hoá Cô Ba trước giờ đông khách.",
 "at": "core/Tutorial.ts:25"
 },
 {
-"id": 237,
+"id": 244,
 "vi": "Khách hài lòng thì uy tín tăng, khách bỏ đi thì giảm. Uy tín từ bán hàng tối đa +12 mỗi ngày; nhiệm vụ và câu chuyện hàng xóm cho thêm.",
 "at": "core/Tutorial.ts:26"
 },
 {
-"id": 238,
+"id": 245,
 "vi": "Túi đồ gom mọi thứ của bạn: nguyên liệu, giấy tờ, thành tựu và hồ sơ (đổi tên ở đây).",
 "at": "core/Tutorial.ts:27"
 },
 {
-"id": 239,
-"vi": "Việc hằng ngày đổi mỗi sáng. Làm xong nhớ bấm nhận thưởng trước khi sang ngày mới.",
+"id": 246,
+"vi": "Một năm trong game dài 28 ngày, mỗi mùa 7 ngày. Mỗi mùa có một món riêng và lượng khách khác nhau; ngày lễ hội nhớ chạm vào đây nhận quà.",
 "at": "core/Tutorial.ts:28"
 },
 {
-"id": 240,
-"vi": "Ủa, {0} đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con về nhận lại cái xe cà phê của ngoại, chú mừng lắm!",
-"at": "core/Tutorial.ts:38"
-},
-{
-"id": 241,
-"vi": "Dạ con chào chú Tư! Con tính mở lại quán, đặt tên là “{0}”. Mà con chưa biết bắt đầu từ đâu…",
-"at": "core/Tutorial.ts:39"
-},
-{
-"id": 242,
-"vi": "Dễ ợt hà! Sáng mua nguyên liệu ở tạp hoá Cô Ba, về quầy pha, rồi bán cho bà con. Tối coi sổ lời lỗ là xong một ngày.",
-"at": "core/Tutorial.ts:40"
-},
-{
-"id": 243,
-"vi": "Giờ con làm thử một lượt nghen: mua một món, pha một ly, bán một ly. Chú đứng đây coi cho.",
-"at": "core/Tutorial.ts:41"
-},
-{
-"id": 244,
-"vi": "Dạ, con làm thử liền!",
-"at": "core/Tutorial.ts:41"
-},
-{
-"id": 245,
-"vi": "Dạ con biết rồi, để con tự làm ạ. (Bỏ qua hướng dẫn)",
-"at": "core/Tutorial.ts:41"
-},
-{
-"id": 246,
-"vi": "Đó, mở hàng rồi đó! Khách vui thì quán có thêm uy tín, uy tín cao thì mở được món mới với nâng cấp quầy.",
-"at": "core/Tutorial.ts:50"
-},
-{
 "id": 247,
-"vi": "Giờ cứ bán tới tối. Hết nguyên liệu thì qua Cô Ba. Lát rảnh ghé tiệm chú chơi nghen!",
-"at": "core/Tutorial.ts:51"
+"vi": "Nói chuyện và tặng nước để thêm tim với hàng xóm. Đủ tim thì họ kể chuyện riêng — nghe chuyện được thêm uy tín.",
+"at": "core/Tutorial.ts:29"
 },
 {
 "id": 248,
-"vi": "Dạ, con cảm ơn chú Tư!",
-"at": "core/Tutorial.ts:51"
+"vi": "Việc hằng ngày đổi mỗi sáng. Làm xong nhớ bấm nhận thưởng trước khi sang ngày mới.",
+"at": "core/Tutorial.ts:30"
 },
 {
 "id": 249,
+"vi": "Ủa, {0} đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con về nhận lại cái xe cà phê của ngoại, chú mừng lắm!",
+"at": "core/Tutorial.ts:40"
+},
+{
+"id": 250,
+"vi": "Dạ con chào chú Tư! Con tính mở lại quán, đặt tên là “{0}”. Mà con chưa biết bắt đầu từ đâu…",
+"at": "core/Tutorial.ts:41"
+},
+{
+"id": 251,
+"vi": "Dễ ợt hà! Sáng mua nguyên liệu ở tạp hoá Cô Ba, về quầy pha, rồi bán cho bà con. Tối coi sổ lời lỗ là xong một ngày.",
+"at": "core/Tutorial.ts:42"
+},
+{
+"id": 252,
+"vi": "Giờ con làm thử một lượt nghen: mua một món, pha một ly, bán một ly. Chú đứng đây coi cho.",
+"at": "core/Tutorial.ts:43"
+},
+{
+"id": 253,
+"vi": "Dạ, con làm thử liền!",
+"at": "core/Tutorial.ts:43"
+},
+{
+"id": 254,
+"vi": "Dạ con biết rồi, để con tự làm ạ. (Bỏ qua hướng dẫn)",
+"at": "core/Tutorial.ts:43"
+},
+{
+"id": 255,
+"vi": "Đó, mở hàng rồi đó! Khách vui thì quán có thêm uy tín, uy tín cao thì mở được món mới với nâng cấp quầy.",
+"at": "core/Tutorial.ts:52"
+},
+{
+"id": 256,
+"vi": "Giờ cứ bán tới tối. Hết nguyên liệu thì qua Cô Ba. Lát rảnh ghé tiệm chú chơi nghen!",
+"at": "core/Tutorial.ts:53"
+},
+{
+"id": 257,
+"vi": "Dạ, con cảm ơn chú Tư!",
+"at": "core/Tutorial.ts:53"
+},
+{
+"id": 258,
 "vi": "Mái che",
 "at": "core/Upgrades.ts:18"
 },
 {
-"id": 250,
+"id": 259,
 "vi": "Mái bạt nhỏ",
 "at": "core/Upgrades.ts:18"
 },
 {
-"id": 251,
+"id": 260,
 "vi": "Mái bạt sọc đỏ",
 "at": "core/Upgrades.ts:18"
 },
 {
-"id": 252,
+"id": 261,
 "vi": "Mái bạt lớn",
 "at": "core/Upgrades.ts:18"
 },
 {
-"id": 253,
+"id": 262,
 "vi": "Mái ngói",
 "at": "core/Upgrades.ts:18"
 },
 {
-"id": 254,
+"id": 263,
 "vi": "Trời mưa đỡ vắng khách {0}%",
 "at": "core/Upgrades.ts:19"
 },
 {
-"id": 255,
+"id": 264,
 "vi": "Máy pha",
 "at": "core/Upgrades.ts:20"
 },
 {
-"id": 256,
+"id": 265,
 "vi": "Ấm và phin",
 "at": "core/Upgrades.ts:20"
 },
 {
-"id": 257,
+"id": 266,
 "vi": "Ấm inox",
 "at": "core/Upgrades.ts:20"
 },
 {
-"id": 258,
+"id": 267,
 "vi": "Máy pha nhỏ",
 "at": "core/Upgrades.ts:20"
 },
 {
-"id": 259,
+"id": 268,
 "vi": "Máy pha hai vòi",
 "at": "core/Upgrades.ts:20"
 },
 {
-"id": 260,
+"id": 269,
 "vi": "Vùng pha ngon rộng hơn {0}%",
 "at": "core/Upgrades.ts:21"
 },
 {
-"id": 261,
+"id": 270,
 "vi": "Bảng menu",
 "at": "core/Upgrades.ts:22"
 },
 {
-"id": 262,
+"id": 271,
 "vi": "Bảng phấn cũ",
 "at": "core/Upgrades.ts:22"
 },
 {
-"id": 263,
+"id": 272,
 "vi": "Bảng menu mới",
 "at": "core/Upgrades.ts:22"
 },
 {
-"id": 264,
+"id": 273,
 "vi": "Bảng menu lớn",
 "at": "core/Upgrades.ts:22"
 },
 {
-"id": 265,
+"id": 274,
 "vi": "Bảng menu có đèn",
 "at": "core/Upgrades.ts:22"
 },
 {
-"id": 266,
+"id": 275,
 "vi": "Khách ghé nhiều hơn {0}%",
 "at": "core/Upgrades.ts:23"
 },
 {
-"id": 267,
+"id": 276,
 "vi": "Bàn ghế",
 "at": "core/Upgrades.ts:24"
 },
 {
-"id": 268,
+"id": 277,
 "vi": "Vài ghế nhựa",
 "at": "core/Upgrades.ts:24"
 },
 {
-"id": 269,
+"id": 278,
 "vi": "Thêm một bộ bàn ghế",
 "at": "core/Upgrades.ts:24"
 },
 {
-"id": 270,
+"id": 279,
 "vi": "Thêm dù che",
 "at": "core/Upgrades.ts:24"
 },
 {
-"id": 271,
+"id": 280,
 "vi": "Hai bộ bàn ghế",
 "at": "core/Upgrades.ts:24"
 },
 {
-"id": 272,
+"id": 281,
 "vi": "Khách chịu chờ lâu hơn {0}%",
 "at": "core/Upgrades.ts:25"
 },
 {
-"id": 273,
+"id": 282,
 "vi": "Xe cà phê nhỏ",
 "at": "core/Upgrades.ts:27"
 },
 {
-"id": 274,
+"id": 283,
 "vi": "Quầy cà phê",
 "at": "core/Upgrades.ts:27"
 },
 {
-"id": 275,
+"id": 284,
 "vi": "Đã tối đa",
 "at": "core/Upgrades.ts:60"
 },
 {
-"id": 276,
+"id": 285,
 "vi": "Cần uy tín Lv.{0} — {1}",
 "at": "core/Upgrades.ts:60"
 },
 {
-"id": 277,
+"id": 286,
 "vi": "Bản đồ khu phố",
 "at": "core/actions.ts:21"
 },
 {
-"id": 278,
+"id": 287,
 "vi": "Bản đồ",
 "at": "core/actions.ts:21"
 },
 {
-"id": 279,
+"id": 288,
 "vi": "Xem các khu phố và mở khoá địa điểm mới (Trường học, Chợ, Công viên, Bờ sông) khi đủ uy tín.",
 "at": "core/actions.ts:22"
 },
 {
-"id": 280,
+"id": 289,
 "vi": "Nhiệm vụ",
 "at": "core/actions.ts:23"
 },
 {
-"id": 281,
+"id": 290,
 "vi": "Danh sách nhiệm vụ chính, nhiệm vụ phụ và phần thưởng khi hoàn thành.",
 "at": "core/actions.ts:24"
 },
 {
-"id": 282,
+"id": 291,
 "vi": "Túi đồ",
 "at": "core/actions.ts:25"
 },
 {
-"id": 283,
+"id": 292,
 "vi": "Nguyên liệu, đồ dùng và đồ trang trí bạn đang có.",
 "at": "core/actions.ts:26"
 },
 {
-"id": 284,
+"id": 293,
 "vi": "Cửa hàng Cô Ba",
 "at": "core/actions.ts:27"
 },
 {
-"id": 285,
+"id": 294,
 "vi": "Cửa hàng",
 "at": "core/actions.ts:27"
 },
 {
-"id": 286,
+"id": 295,
 "vi": "Mua nguyên liệu, thiết bị và đồ trang trí cho quầy.",
 "at": "core/actions.ts:28"
 },
 {
-"id": 287,
+"id": 296,
 "vi": "Cài đặt",
 "at": "core/actions.ts:29"
 },
 {
-"id": 288,
+"id": 297,
 "vi": "Âm nhạc, hiệu ứng, rung và lưu game.",
 "at": "core/actions.ts:30"
 },
 {
-"id": 289,
+"id": 298,
 "vi": "Đi tới cửa hàng để mua nhanh nguyên liệu bằng tiền trong game (không dùng tiền thật).",
 "at": "core/actions.ts:32"
 },
 {
-"id": 290,
+"id": 299,
 "vi": "Thời tiết",
 "at": "core/actions.ts:33"
 },
 {
-"id": 291,
+"id": 300,
 "vi": "Nắng, mây, mưa thay đổi trong ngày và ảnh hưởng lượng khách.",
 "at": "core/actions.ts:34"
 },
 {
-"id": 292,
+"id": 301,
 "vi": "Quầy hàng",
 "at": "core/actions.ts:35"
 },
 {
-"id": 293,
+"id": 302,
 "vi": "Quản lý quầy: thực đơn, giá bán và bố trí.",
 "at": "core/actions.ts:36"
 },
 {
-"id": 294,
+"id": 303,
 "vi": "Nguyên liệu",
 "at": "core/actions.ts:37"
 },
 {
-"id": 295,
+"id": 304,
 "vi": "Kiểm tra nguyên liệu còn lại để pha chế.",
 "at": "core/actions.ts:38"
 },
 {
-"id": 296,
+"id": 305,
 "vi": "Bán hàng",
 "at": "core/actions.ts:39"
 },
 {
-"id": 297,
+"id": 306,
 "vi": "Nhận đơn, pha chế và giao cho khách.",
 "at": "core/actions.ts:40"
 },
 {
-"id": 298,
+"id": 307,
 "vi": "Nâng cấp quầy",
 "at": "core/actions.ts:41"
 },
 {
-"id": 299,
+"id": 308,
 "vi": "Nâng cấp",
 "at": "core/actions.ts:41"
 },
 {
-"id": 300,
+"id": 309,
 "vi": "Nâng cấp từ xe cà phê lên quầy lớn, rồi quán nhỏ.",
 "at": "core/actions.ts:42"
 },
 {
-"id": 301,
+"id": 310,
 "vi": "Trang trí",
 "at": "core/actions.ts:43"
 },
 {
-"id": 302,
+"id": 311,
 "vi": "Đặt bàn ghế, cây xanh, bảng menu cho quán.",
 "at": "core/actions.ts:44"
 },
 {
-"id": 303,
+"id": 312,
 "vi": "Không tải được ",
 "at": "core/preload.ts:39"
 },
 {
-"id": 304,
+"id": 313,
 "vi": "File quá lớn, không phải file lưu của game.",
 "at": "core/save.ts:238"
 },
 {
-"id": 305,
+"id": 314,
 "vi": "File không đọc được (không phải file lưu của game).",
 "at": "core/save.ts:240"
 },
 {
-"id": 306,
+"id": 315,
 "vi": "Đây không phải file lưu của Góc Phố Việt.",
 "at": "core/save.ts:241"
 },
 {
-"id": 307,
+"id": 316,
 "vi": "File lưu bị thiếu dữ liệu hoặc thuộc bản game mới hơn.",
 "at": "core/save.ts:243"
 },
 {
-"id": 308,
+"id": 317,
 "vi": "File lưu bị hỏng (nội dung không khớp mã kiểm tra).",
 "at": "core/save.ts:244"
 },
 {
-"id": 309,
+"id": 318,
 "vi": "Không ghi được vào bộ nhớ: ",
 "at": "core/save.ts:252"
 },
 {
-"id": 310,
+"id": 319,
 "vi": "Sáng",
 "at": "core/weather.ts:8"
 },
 {
-"id": 311,
+"id": 320,
 "vi": "Chiều",
 "at": "core/weather.ts:9"
 },
 {
-"id": 312,
+"id": 321,
 "vi": "Tối",
 "at": "core/weather.ts:10"
 },
 {
-"id": 313,
+"id": 322,
 "vi": "Nhiều mây",
 "at": "core/weather.ts:13"
 },
 {
-"id": 314,
+"id": 323,
 "vi": "Mưa nhẹ",
 "at": "core/weather.ts:13"
 },
 {
-"id": 315,
+"id": 324,
 "vi": "Mưa lớn",
 "at": "core/weather.ts:13"
 },
 {
-"id": 316,
+"id": 325,
 "vi": "Trời đẹp, khách ra đường nhiều.",
 "at": "core/weather.ts:15"
 },
 {
-"id": 317,
+"id": 326,
 "vi": "Trời mát, dễ chịu.",
 "at": "core/weather.ts:16"
 },
 {
-"id": 318,
+"id": 327,
 "vi": "Mưa lâm râm, khách thích đồ nóng.",
 "at": "core/weather.ts:17"
 },
 {
-"id": 319,
+"id": 328,
 "vi": "Mưa to, ít khách ngoài đường.",
 "at": "core/weather.ts:18"
 },
 {
-"id": 320,
+"id": 329,
 "vi": "Đêm trong",
 "at": "core/weather.ts:67"
 },
 {
-"id": 321,
+"id": 330,
 "vi": "Cây",
 "at": "data/decor.ts:3"
 },
 {
-"id": 322,
+"id": 331,
 "vi": "Đèn",
 "at": "data/decor.ts:3"
 },
 {
-"id": 323,
+"id": 332,
 "vi": "Bảng",
 "at": "data/decor.ts:3"
 },
 {
-"id": 324,
+"id": 333,
 "vi": "Đồ ngồi",
 "at": "data/decor.ts:3"
 },
 {
-"id": 325,
+"id": 334,
 "vi": "Chậu cây nhỏ",
 "at": "data/decor.ts:7"
 },
 {
-"id": 326,
+"id": 335,
 "vi": "Chậu hoa",
 "at": "data/decor.ts:8"
 },
 {
-"id": 327,
+"id": 336,
 "vi": "Cây cảnh lớn",
 "at": "data/decor.ts:9"
 },
 {
-"id": 328,
+"id": 337,
 "vi": "Đèn lồng",
 "at": "data/decor.ts:10"
 },
 {
-"id": 329,
+"id": 338,
 "vi": "Dây đèn",
 "at": "data/decor.ts:11"
 },
 {
-"id": 330,
+"id": 339,
 "vi": "Bảng Mở cửa",
 "at": "data/decor.ts:12"
 },
 {
-"id": 331,
+"id": 340,
 "vi": "Biển Xin chào",
 "at": "data/decor.ts:13"
 },
 {
-"id": 332,
+"id": 341,
 "vi": "Ghế băng gỗ",
 "at": "data/decor.ts:14"
 },
 {
-"id": 333,
+"id": 342,
 "vi": "Xe đạp hoa",
 "at": "data/decor.ts:15"
 },
 {
-"id": 334,
+"id": 343,
 "vi": "Cờ hội Hoa Sữa",
 "at": "data/decor.ts:16"
 },
 {
-"id": 335,
+"id": 344,
 "vi": "Đèn ông sao",
 "at": "data/decor.ts:17"
 },
 {
-"id": 336,
+"id": 345,
 "vi": "Cành đào Tết",
 "at": "data/decor.ts:18"
 },
 {
-"id": 337,
+"id": 346,
 "vi": "Gỗ vàng mộc",
 "at": "data/decor.ts:28"
 },
 {
-"id": 338,
+"id": 347,
 "vi": "Xanh bạc hà",
 "at": "data/decor.ts:29"
 },
 {
-"id": 339,
+"id": 348,
 "vi": "Đỏ gạch hoài cổ",
 "at": "data/decor.ts:30"
 },
 {
-"id": 340,
+"id": 349,
 "vi": "Dạ con đi đây ạ!",
 "at": "data/dialogues.ts:16"
 },
 {
-"id": 341,
+"id": 350,
 "vi": "Ủa, con là đứa mới nhận lại cái xe cà phê đầu hẻm hả? Chú là Tư, sửa xe ở đây hai chục năm rồi.",
 "at": "data/dialogues.ts:24"
 },
 {
-"id": 342,
+"id": 351,
 "vi": "Dạ, con chào chú Tư ạ!",
 "at": "data/dialogues.ts:25"
 },
 {
-"id": 343,
+"id": 352,
 "vi": "Dạ, con mới dọn về. Mong chú chỉ bảo thêm!",
 "at": "data/dialogues.ts:26"
 },
 {
-"id": 344,
+"id": 353,
 "vi": "Ừa, ngoan! Có gì cần cứ qua chú. Nè, cầm chút lấy hên mở hàng nghen.",
 "at": "data/dialogues.ts:28"
 },
 {
-"id": 345,
+"id": 354,
 "vi": "Mà con mới tới, đi chào bà con một vòng cho quen mặt đi.",
 "at": "data/dialogues.ts:29"
 },
 {
-"id": 346,
+"id": 355,
 "vi": "Sao rồi con, chịu đi chào bà con trong phố chưa?",
 "at": "data/dialogues.ts:34"
 },
 {
-"id": 347,
+"id": 356,
 "vi": "Chào cô Ba với bé Mai chưa con? Nhớ coi cái bảng tin đầu hẻm nữa nghen.",
 "at": "data/dialogues.ts:37"
 },
 {
-"id": 348,
+"id": 357,
 "vi": "Dạ, con đi liền!",
 "at": "data/dialogues.ts:37"
 },
 {
-"id": 349,
+"id": 358,
 "vi": "Hôm nay đông nghen! Bán đắt nha con!",
 "at": "data/dialogues.ts:42"
 },
 {
-"id": 350,
+"id": 359,
 "vi": "Xe cộ dạo này hư hoài, chú làm không ngơi tay.",
 "at": "data/dialogues.ts:42"
 },
 {
-"id": 351,
+"id": 360,
 "vi": "Cà phê con pha thơm tới bên này luôn đó.",
 "at": "data/dialogues.ts:42"
 },
 {
-"id": 352,
+"id": 361,
 "vi": "Dạ, hôm nay cũng ổn ạ!",
 "at": "data/dialogues.ts:43"
 },
 {
-"id": 353,
+"id": 362,
 "vi": "Chú có việc gì cần con giúp không?",
 "at": "data/dialogues.ts:44"
 },
 {
-"id": 354,
+"id": 363,
 "vi": "Ừa, ráng giữ chất lượng là khách tự tìm tới thôi con.",
 "at": "data/dialogues.ts:47"
 },
 {
-"id": 355,
+"id": 364,
 "vi": "Giờ thì chưa. Bữa nào chú thèm ly cà phê đen là kêu con liền.",
 "at": "data/dialogues.ts:48"
 },
 {
-"id": 356,
+"id": 365,
 "vi": "Có chớ! Con mới về, đi một vòng cho biết phố biết phường đi rồi về kể cô nghe.",
 "at": "data/dialogues.ts:55"
 },
 {
-"id": 357,
+"id": 366,
 "vi": "Con đi hết phố chưa? Nhà mình, trạm xe buýt, rồi lối ra bờ sông đó.",
 "at": "data/dialogues.ts:57"
 },
 {
-"id": 358,
+"id": 367,
 "vi": "Chưa đâu con. Lo bán cho đắt hàng đi, có gì cô kêu.",
 "at": "data/dialogues.ts:58"
 },
 {
-"id": 359,
+"id": 368,
 "vi": "Chủ quán mới đó hả con? Cô nhập thêm đá, chiều bán tiếp nghen.",
 "at": "data/dialogues.ts:62"
 },
 {
-"id": 360,
+"id": 369,
 "vi": "Sáng nay khách ghé đông quá ha! Nhờ có quán con mà phố vui hẳn.",
 "at": "data/dialogues.ts:62"
 },
 {
-"id": 361,
+"id": 370,
 "vi": "Thiếu sữa, thiếu đường thì qua cô, cô để giá hàng xóm.",
 "at": "data/dialogues.ts:62"
 },
 {
-"id": 362,
+"id": 371,
 "vi": "Dạ con chào cô Ba!",
 "at": "data/dialogues.ts:63"
 },
 {
-"id": 363,
+"id": 372,
 "vi": "Cô có cần con giúp gì không?",
 "at": "data/dialogues.ts:64"
 },
 {
-"id": 364,
+"id": 373,
 "vi": "Con muốn mua ít nguyên liệu.",
 "at": "data/dialogues.ts:65"
 },
 {
-"id": 365,
+"id": 374,
 "vi": "Ừa, chào con. Trưa nắng nhớ đội nón nghen!",
 "at": "data/dialogues.ts:68"
 },
 {
-"id": 366,
+"id": 375,
 "vi": "Chào chủ quán! Em là Mai, ngày nào em cũng ngồi đây đó. Cà phê ở đây thơm ghê.",
 "at": "data/dialogues.ts:78"
 },
 {
-"id": 367,
+"id": 376,
 "vi": "Phố Hoa Sữa mùa này đẹp quá chừng, em chụp hình hoài không chán.",
 "at": "data/dialogues.ts:78"
 },
 {
-"id": 368,
+"id": 377,
 "vi": "Cảm ơn Mai, bữa nào ghé thử món mới nha!",
 "at": "data/dialogues.ts:79"
 },
 {
-"id": 369,
+"id": 378,
 "vi": "Mai ngồi chơi nha, mình ra quầy đây.",
 "at": "data/dialogues.ts:80"
 },
 {
-"id": 370,
+"id": 379,
 "vi": "Dạ, có món mới là em thử đầu tiên luôn!",
 "at": "data/dialogues.ts:82"
 },
 {
-"id": 371,
+"id": 380,
 "vi": "Xin lỗi, tôi đang vội đi làm. Hôm nào rảnh tôi ghé uống cà phê nhé!",
 "at": "data/dialogues.ts:88"
 },
 {
-"id": 372,
+"id": 381,
 "vi": "Sáng nào không có ly cà phê là tôi làm không nổi.",
 "at": "data/dialogues.ts:88"
 },
 {
-"id": 373,
+"id": 382,
 "vi": "Dạ tụi em đi học ạ! Tan học em ghé mua trà tắc nha.",
 "at": "data/dialogues.ts:89"
 },
 {
-"id": 374,
+"id": 383,
 "vi": "Hoa sữa nở thơm ghê ha anh chị!",
 "at": "data/dialogues.ts:89"
 },
 {
-"id": 375,
+"id": 384,
 "vi": "Em đang ôn bài kiểm tra, bữa sau em ghé quán ngồi học.",
 "at": "data/dialogues.ts:90"
 },
 {
-"id": 376,
+"id": 385,
 "vi": "Dạ chào chủ quán ạ!",
 "at": "data/dialogues.ts:90"
 },
 {
-"id": 377,
+"id": 386,
 "vi": "Em đang chạy đơn, lát quay lại lấy ly cà phê sữa đá nghen!",
 "at": "data/dialogues.ts:91"
 },
 {
-"id": 378,
+"id": 387,
 "vi": "Nhanh gọn là được thôi! Quán mình có bán mang đi không?",
 "at": "data/dialogues.ts:91"
 },
 {
-"id": 379,
+"id": 388,
 "vi": "Rau mới hái sáng nay đó con! Muốn lấy sỉ nguyên liệu thì ghé sạp trái cây kế bên nha.",
 "at": "data/dialogues.ts:92"
 },
 {
-"id": 380,
+"id": 389,
 "vi": "Chợ đông nhất là trước 11 giờ. Con đẩy xe cà phê ra đây bán buổi sáng là đắt hàng lắm.",
 "at": "data/dialogues.ts:92"
 },
 {
-"id": 381,
+"id": 390,
 "vi": "Trái cây tươi đây! Mua sỉ ở chợ rẻ hơn tạp hoá chút đỉnh, mà chỉ bán buổi sáng thôi nghen.",
 "at": "data/dialogues.ts:93"
 },
 {
-"id": 382,
+"id": 391,
 "vi": "Trưa là chú dọn hàng về rồi, con ghé sớm sớm nha.",
 "at": "data/dialogues.ts:93"
 },
 {
-"id": 383,
+"id": 392,
 "vi": "Sáng sớm với chiều mát, ông ra đây ngồi cho khoẻ người. Có ly cà phê nữa thì hết ý.",
 "at": "data/dialogues.ts:94"
 },
 {
-"id": 384,
+"id": 393,
 "vi": "Chiều chiều công viên đông lắm con, tụi nhỏ ra chơi, người lớn đi bộ.",
 "at": "data/dialogues.ts:94"
 },
 {
-"id": 385,
+"id": 394,
 "vi": "Con chào cô chú chủ quán ạ! Con đang chờ bạn ra chơi.",
 "at": "data/dialogues.ts:95"
 },
 {
-"id": 386,
+"id": 395,
 "vi": "Đài phun nước đẹp ghê ha!",
 "at": "data/dialogues.ts:95"
 },
 {
-"id": 387,
+"id": 396,
 "vi": "Hoàng hôn ở đây đẹp nhất phố. Tầm 5 giờ rưỡi là ánh sáng vàng ươm luôn.",
 "at": "data/dialogues.ts:96"
 },
 {
-"id": 388,
+"id": 397,
 "vi": "Buổi tối bờ sông đông người hóng gió lắm, bán nước ở đây chắc đắt.",
 "at": "data/dialogues.ts:96"
 },
 {
-"id": 389,
+"id": 398,
 "vi": "Chào bạn!",
 "at": "data/dialogues.ts:104"
 },
 {
-"id": 390,
+"id": 399,
 "vi": "Cà phê hạt",
 "at": "data/items.ts:16"
 },
 {
-"id": 391,
+"id": 400,
 "vi": "Sữa đặc",
 "at": "data/items.ts:17"
 },
 {
-"id": 392,
+"id": 401,
 "vi": "Sữa tươi",
 "at": "data/items.ts:18"
 },
 {
-"id": 393,
+"id": 402,
 "vi": "Đường",
 "at": "data/items.ts:19"
 },
 {
-"id": 394,
+"id": 403,
 "vi": "Đá viên",
 "at": "data/items.ts:20"
 },
 {
-"id": 395,
+"id": 404,
 "vi": "viên",
 "at": "data/items.ts:20"
 },
 {
-"id": 396,
+"id": 405,
 "vi": "Trà",
 "at": "data/items.ts:21"
 },
 {
-"id": 397,
+"id": 406,
 "vi": "Tắc",
 "at": "data/items.ts:22"
 },
 {
-"id": 398,
+"id": 407,
 "vi": "quả",
 "at": "data/items.ts:22"
 },
 {
-"id": 399,
+"id": 408,
 "vi": "Ly nhựa",
 "at": "data/items.ts:23"
 },
 {
-"id": 400,
+"id": 409,
 "vi": "cái",
 "at": "data/items.ts:23"
 },
 {
-"id": 401,
+"id": 410,
 "vi": "Đào ngâm",
 "at": "data/items.ts:24"
 },
 {
-"id": 402,
+"id": 411,
 "vi": "miếng",
 "at": "data/items.ts:24"
 },
 {
-"id": 403,
+"id": 412,
 "vi": "Cà phê đen",
 "at": "data/items.ts:28"
 },
 {
-"id": 404,
+"id": 413,
 "vi": "Cho cà phê vào phin",
 "at": "data/items.ts:29"
 },
 {
-"id": 405,
+"id": 414,
 "vi": "Rót nước sôi",
 "at": "data/items.ts:29"
 },
 {
-"id": 406,
+"id": 415,
 "vi": "Chờ cà phê nhỏ giọt",
 "at": "data/items.ts:29"
 },
 {
-"id": 407,
+"id": 416,
 "vi": "Thêm đường và đá",
 "at": "data/items.ts:29"
 },
 {
-"id": 408,
+"id": 417,
 "vi": "Cà phê sữa",
 "at": "data/items.ts:30"
 },
 {
-"id": 409,
+"id": 418,
 "vi": "Cho sữa đặc vào ly",
 "at": "data/items.ts:31"
 },
 {
-"id": 410,
+"id": 419,
 "vi": "Rót nước sôi, chờ nhỏ giọt",
 "at": "data/items.ts:31"
 },
 {
-"id": 411,
+"id": 420,
 "vi": "Khuấy đều, thêm đá",
 "at": "data/items.ts:31"
 },
 {
-"id": 412,
+"id": 421,
 "vi": "Trà tắc",
 "at": "data/items.ts:32"
 },
 {
-"id": 413,
+"id": 422,
 "vi": "Pha trà",
 "at": "data/items.ts:33"
 },
 {
-"id": 414,
+"id": 423,
 "vi": "Vắt tắc",
 "at": "data/items.ts:33"
 },
 {
-"id": 415,
+"id": 424,
 "vi": "Thêm đường",
 "at": "data/items.ts:33"
 },
 {
-"id": 416,
+"id": 425,
 "vi": "Lắc với đá",
 "at": "data/items.ts:33"
 },
 {
-"id": 417,
+"id": 426,
 "vi": "Bạc xỉu",
 "at": "data/items.ts:34"
 },
 {
-"id": 418,
+"id": 427,
 "vi": "Rót sữa tươi",
 "at": "data/items.ts:35"
 },
 {
-"id": 419,
+"id": 428,
 "vi": "Thêm chút cà phê",
 "at": "data/items.ts:35"
 },
 {
-"id": 420,
+"id": 429,
 "vi": "Khuấy nhẹ, thêm đá",
 "at": "data/items.ts:35"
 },
 {
-"id": 421,
+"id": 430,
 "vi": "Trà đào",
 "at": "data/items.ts:36"
 },
 {
-"id": 422,
+"id": 431,
 "vi": "Thêm đào ngâm",
 "at": "data/items.ts:37"
 },
 {
-"id": 423,
+"id": 432,
 "vi": "Rót ra ly",
 "at": "data/items.ts:37"
 },
 {
-"id": 424,
+"id": 433,
 "vi": "Cà phê cốm",
 "at": "data/items.ts:42"
 },
 {
-"id": 425,
+"id": 434,
 "vi": "Pha cà phê phin",
 "at": "data/items.ts:43"
 },
 {
-"id": 426,
+"id": 435,
 "vi": "Đánh kem sữa cốm",
 "at": "data/items.ts:43"
 },
 {
-"id": 427,
+"id": 436,
 "vi": "Rót kem lên, thêm đá",
 "at": "data/items.ts:43"
 },
 {
-"id": 428,
+"id": 437,
 "vi": "Cacao nóng",
 "at": "data/items.ts:44"
 },
 {
-"id": 429,
+"id": 438,
 "vi": "Hâm nóng sữa",
 "at": "data/items.ts:45"
 },
 {
-"id": 430,
+"id": 439,
 "vi": "Khuấy bột cacao",
 "at": "data/items.ts:45"
 },
 {
-"id": 431,
+"id": 440,
 "vi": "Thêm sữa đặc",
 "at": "data/items.ts:45"
 },
 {
-"id": 432,
+"id": 441,
 "vi": "Trà mứt tắc",
 "at": "data/items.ts:46"
 },
 {
-"id": 433,
+"id": 442,
 "vi": "Pha trà nóng",
 "at": "data/items.ts:47"
 },
 {
-"id": 434,
+"id": 443,
 "vi": "Cho mứt tắc",
 "at": "data/items.ts:47"
 },
 {
-"id": 435,
+"id": 444,
 "vi": "Khuấy đều",
 "at": "data/items.ts:47"
 },
 {
-"id": 436,
+"id": 445,
 "vi": "Trà sữa đá",
 "at": "data/items.ts:48"
 },
 {
-"id": 437,
+"id": 446,
 "vi": "Pha trà đậm",
 "at": "data/items.ts:49"
 },
 {
-"id": 438,
+"id": 447,
 "vi": "Tạm được",
 "at": "data/items.ts:52"
 },
 {
-"id": 439,
+"id": 448,
 "vi": "Tuyệt hảo",
 "at": "data/items.ts:52"
 },
 {
-"id": 440,
+"id": 449,
 "vi": "Gói 500 g",
 "at": "data/items.ts:58"
 },
 {
-"id": 441,
+"id": 450,
 "vi": "Hộp 380 ml",
 "at": "data/items.ts:59"
 },
 {
-"id": 442,
+"id": 451,
 "vi": "Hộp 1 lít",
 "at": "data/items.ts:60"
 },
 {
-"id": 443,
+"id": 452,
 "vi": "Gói 1 kg",
 "at": "data/items.ts:61"
 },
 {
-"id": 444,
+"id": 453,
 "vi": "Bịch 40 viên",
 "at": "data/items.ts:62"
 },
 {
-"id": 445,
+"id": 454,
 "vi": "Gói 100 g",
 "at": "data/items.ts:63"
 },
 {
-"id": 446,
+"id": 455,
 "vi": "Bịch 20 quả",
 "at": "data/items.ts:64"
 },
 {
-"id": 447,
+"id": 456,
 "vi": "Lốc 50 cái",
 "at": "data/items.ts:65"
 },
 {
-"id": 448,
+"id": 457,
 "vi": "Hộp 12 miếng",
 "at": "data/items.ts:66"
 },
 {
-"id": 449,
+"id": 458,
 "vi": "Uỷ ban phường Hoa Sữa",
 "at": "data/papers.ts:9"
 },
 {
-"id": 450,
+"id": 459,
 "vi": "Bộ phận Một cửa",
 "at": "data/papers.ts:9"
 },
 {
-"id": 451,
+"id": 460,
 "vi": "Thứ Hai – Thứ Sáu · 07:30–11:30, 13:30–17:00",
 "at": "data/papers.ts:9"
 },
 {
-"id": 452,
+"id": 461,
 "vi": "Trạm y tế phường",
 "at": "data/papers.ts:10"
 },
 {
-"id": 453,
+"id": 462,
 "vi": "Phòng khám & tập huấn",
 "at": "data/papers.ts:10"
 },
 {
-"id": 454,
+"id": 463,
 "vi": "Đội thuế phường",
 "at": "data/papers.ts:11"
 },
 {
-"id": 455,
+"id": 464,
 "vi": "Quầy nộp thuế",
 "at": "data/papers.ts:11"
 },
 {
-"id": 456,
+"id": 465,
 "vi": "Công an phường",
 "at": "data/papers.ts:12"
 },
 {
-"id": 457,
+"id": 466,
 "vi": "Trực ban",
 "at": "data/papers.ts:12"
 },
 {
-"id": 458,
+"id": 467,
 "vi": "Mỗi ngày · 07:00–21:00",
 "at": "data/papers.ts:12"
 },
 {
-"id": 459,
+"id": 468,
 "vi": "Đăng ký hộ kinh doanh",
 "at": "data/papers.ts:26"
 },
 {
-"id": 460,
+"id": 469,
 "vi": "Xe đẩy nhỏ bán rong chưa cần đăng ký. Muốn nâng bất kỳ hạng mục nào của quầy lên mức 2 trở lên thì phải có; có rồi thì nộp thuế hằng tuần.",
 "at": "data/papers.ts:27"
 },
 {
-"id": 461,
+"id": 470,
 "vi": "Giấy phép sử dụng tạm thời vỉa hè",
 "at": "data/papers.ts:28"
 },
 {
-"id": 462,
+"id": 471,
 "vi": "Cần để bày thêm bàn ghế và đặt đồ trang trí trên vỉa hè. Mỗi lần cấp dùng được 7 ngày, hết hạn phải gia hạn.",
 "at": "data/papers.ts:29"
 },
 {
-"id": 463,
+"id": 472,
 "vi": "Giấy khám sức khoẻ",
 "at": "data/papers.ts:30"
 },
 {
-"id": 464,
+"id": 473,
 "vi": "Người pha chế phải đủ sức khoẻ. Có hạn 30 ngày.",
 "at": "data/papers.ts:31"
 },
 {
-"id": 465,
+"id": 474,
 "vi": "Xác nhận kiến thức & cam kết an toàn thực phẩm",
 "at": "data/papers.ts:32"
 },
 {
-"id": 466,
+"id": 475,
 "vi": "Làm bài hỏi nhanh 3 câu (đúng từ 2 câu) rồi ký cam kết. Cần có giấy khám sức khoẻ còn hạn. Đủ cả hai thì khách yên tâm, ghé đông hơn 5%.",
 "at": "data/papers.ts:33"
 },
 {
-"id": 467,
+"id": 476,
 "vi": "Bình chữa cháy & biên bản kiểm tra phòng cháy",
 "at": "data/papers.ts:34"
 },
 {
-"id": 468,
+"id": 477,
 "vi": "Cần trước khi dùng máy pha chạy điện (Máy pha từ mức 2).",
 "at": "data/papers.ts:35"
 },
 {
-"id": 469,
+"id": 478,
 "vi": "Xe đẩy nhỏ được bán trong ô vỉa hè đã kẻ vạch; không lấn xuống lòng đường, chừa lối cho người đi bộ.",
 "at": "data/papers.ts:50"
 },
 {
-"id": 470,
+"id": 479,
 "vi": "Bày thêm bàn ghế, đồ trang trí trên vỉa hè phải có Giấy phép sử dụng tạm thời vỉa hè còn hạn.",
 "at": "data/papers.ts:51"
 },
 {
-"id": 471,
+"id": 480,
 "vi": "Nâng quầy lên mức 2 trở lên phải Đăng ký hộ kinh doanh; có đăng ký thì nộp thuế mỗi tuần.",
 "at": "data/papers.ts:52"
 },
 {
-"id": 472,
+"id": 481,
 "vi": "Người pha chế có Giấy khám sức khoẻ còn hạn và đã ký Cam kết an toàn thực phẩm.",
 "at": "data/papers.ts:53"
 },
 {
-"id": 473,
+"id": 482,
 "vi": "Dùng máy pha chạy điện phải có bình chữa cháy và biên bản kiểm tra phòng cháy.",
 "at": "data/papers.ts:54"
 },
 {
-"id": 474,
+"id": 483,
 "vi": "Niêm yết giá rõ ràng trên bảng menu, bán đúng giá niêm yết.",
 "at": "data/papers.ts:55"
 },
 {
-"id": 475,
+"id": 484,
 "vi": "Giữ vệ sinh chung: rác bỏ vào thùng, không đổ nước thải ra đường. Nghỉ bán sau 22:00 để giữ yên tĩnh.",
 "at": "data/papers.ts:56"
 },
 {
-"id": 476,
+"id": 485,
 "vi": "Đá dùng để pha nước uống phải như thế nào?",
 "at": "data/papers.ts:61"
 },
 {
-"id": 477,
+"id": 486,
 "vi": "Làm từ nước sạch, đựng trong thùng có nắp",
 "at": "data/papers.ts:61"
 },
 {
-"id": 478,
+"id": 487,
 "vi": "Đá cây nào cũng được, miễn lạnh",
 "at": "data/papers.ts:61"
 },
 {
-"id": 479,
+"id": 488,
 "vi": "Để hở cho mau tan",
 "at": "data/papers.ts:61"
 },
 {
-"id": 480,
+"id": 489,
 "vi": "Khi lấy đá, lấy topping cho khách nên làm gì?",
 "at": "data/papers.ts:62"
 },
 {
-"id": 481,
+"id": 490,
 "vi": "Bốc tay cho nhanh",
 "at": "data/papers.ts:62"
 },
 {
-"id": 482,
+"id": 491,
 "vi": "Dùng kẹp, muỗng sạch hoặc đeo găng tay",
 "at": "data/papers.ts:62"
 },
 {
-"id": 483,
+"id": 492,
 "vi": "Lau tay vào tạp dề rồi bốc",
 "at": "data/papers.ts:62"
 },
 {
-"id": 484,
+"id": 493,
 "vi": "Ly nhựa, ống hút dùng một lần thì…",
 "at": "data/papers.ts:63"
 },
 {
-"id": 485,
+"id": 494,
 "vi": "Rửa sơ rồi dùng lại",
 "at": "data/papers.ts:63"
 },
 {
-"id": 486,
+"id": 495,
 "vi": "Dùng lại nếu còn đẹp",
 "at": "data/papers.ts:63"
 },
 {
-"id": 487,
+"id": 496,
 "vi": "Không dùng lại",
 "at": "data/papers.ts:63"
 },
 {
-"id": 488,
+"id": 497,
 "vi": "Sữa tươi đã mở nắp cần bảo quản thế nào?",
 "at": "data/papers.ts:64"
 },
 {
-"id": 489,
+"id": 498,
 "vi": "Giữ lạnh và dùng trong ngày",
 "at": "data/papers.ts:64"
 },
 {
-"id": 490,
+"id": 499,
 "vi": "Để trên quầy cho tiện",
 "at": "data/papers.ts:64"
 },
 {
-"id": 491,
+"id": 500,
 "vi": "Để tới khi có mùi mới bỏ",
 "at": "data/papers.ts:64"
 },
 {
-"id": 492,
+"id": 501,
 "vi": "Người bán đang bị sốt, tiêu chảy thì nên…",
 "at": "data/papers.ts:65"
 },
 {
-"id": 493,
+"id": 502,
 "vi": "Vẫn bán, đeo khẩu trang là được",
 "at": "data/papers.ts:65"
 },
 {
-"id": 494,
+"id": 503,
 "vi": "Nghỉ bán tới khi khỏi hẳn",
 "at": "data/papers.ts:65"
 },
 {
-"id": 495,
+"id": 504,
 "vi": "Chỉ pha, không thu tiền",
 "at": "data/papers.ts:65"
 },
 {
-"id": 496,
+"id": 505,
 "vi": "Rác và nước thải của quầy xử lý ra sao?",
 "at": "data/papers.ts:66"
 },
 {
-"id": 497,
+"id": 506,
 "vi": "Đổ xuống cống trước quầy",
 "at": "data/papers.ts:66"
 },
 {
-"id": 498,
+"id": 507,
 "vi": "Gom lại cuối ngày để ở gốc cây",
 "at": "data/papers.ts:66"
 },
 {
-"id": 499,
+"id": 508,
 "vi": "Bỏ vào thùng có nắp, đổ đúng nơi quy định",
 "at": "data/papers.ts:66"
 },
 {
-"id": 500,
+"id": 509,
 "vi": "Sửa xe",
 "at": "data/schedules.ts:34"
 },
 {
-"id": 501,
+"id": 510,
 "vi": "Nghỉ trưa",
 "at": "data/schedules.ts:35"
 },
 {
-"id": 502,
+"id": 511,
 "vi": "Ngồi hóng mát",
 "at": "data/schedules.ts:37"
 },
 {
-"id": 503,
+"id": 512,
 "vi": "Về nhà ngủ",
 "at": "data/schedules.ts:38"
 },
 {
-"id": 504,
+"id": 513,
 "vi": "Bán tạp hoá",
 "at": "data/schedules.ts:44"
 },
 {
-"id": 505,
+"id": 514,
 "vi": "Dọn hàng",
 "at": "data/schedules.ts:45"
 },
 {
-"id": 506,
+"id": 515,
 "vi": "Ngồi cà phê",
 "at": "data/schedules.ts:52"
 },
 {
-"id": 507,
+"id": 516,
 "vi": "Đi làm",
 "at": "data/schedules.ts:53"
 },
 {
-"id": 508,
+"id": 517,
 "vi": "Về nhà",
 "at": "data/schedules.ts:55"
 },
 {
-"id": 509,
+"id": 518,
 "vi": "Bán rau",
 "at": "data/schedules.ts:62"
 },
 {
-"id": 510,
+"id": 519,
 "vi": "Dọn hàng về",
 "at": "data/schedules.ts:63"
 },
 {
-"id": 511,
+"id": 520,
 "vi": "Bán trái cây",
 "at": "data/schedules.ts:69"
 },
 {
-"id": 512,
+"id": 521,
 "vi": "Về nhà nghỉ",
 "at": "data/schedules.ts:77"
 },
 {
-"id": 513,
+"id": 522,
 "vi": "Đi học",
 "at": "data/schedules.ts:85"
 },
 {
-"id": 514,
+"id": 523,
 "vi": "Chơi ở công viên",
 "at": "data/schedules.ts:86"
 },
 {
-"id": 515,
+"id": 524,
 "vi": "Chụp bình minh trên sông",
 "at": "data/schedules.ts:93"
 },
 {
-"id": 516,
+"id": 525,
 "vi": "Chụp hoàng hôn",
 "at": "data/schedules.ts:95"
 },
 {
-"id": 517,
+"id": 526,
 "vi": "Mùa thu",
 "at": "data/seasons.ts:30"
 },
 {
-"id": 518,
+"id": 527,
 "vi": "Hoa sữa nở trắng phố, trời mát.",
 "at": "data/seasons.ts:30"
 },
 {
-"id": 519,
+"id": 528,
 "vi": "Nắng nhẹ, thỉnh thoảng mưa chiều",
 "at": "data/seasons.ts:30"
 },
 {
-"id": 520,
+"id": 529,
 "vi": "Mùa đông",
 "at": "data/seasons.ts:32"
 },
 {
-"id": 521,
+"id": 530,
 "vi": "Trời se lạnh, khách thích đồ nóng.",
 "at": "data/seasons.ts:32"
 },
 {
-"id": 522,
+"id": 531,
 "vi": "Nhiều mây, lạnh, ít mưa to",
 "at": "data/seasons.ts:32"
 },
 {
-"id": 523,
+"id": 532,
 "vi": "Mùa xuân",
 "at": "data/seasons.ts:34"
 },
 {
-"id": 524,
+"id": 533,
 "vi": "Hoa đào nở, phố xá rộn ràng.",
 "at": "data/seasons.ts:34"
 },
 {
-"id": 525,
+"id": 534,
 "vi": "Ấm dần, hay có mưa phùn",
 "at": "data/seasons.ts:34"
 },
 {
-"id": 526,
+"id": 535,
 "vi": "Mùa hạ (mùa mưa)",
 "at": "data/seasons.ts:36"
 },
 {
-"id": 527,
+"id": 536,
 "vi": "Sáng nắng gắt, chiều hay mưa rào.",
 "at": "data/seasons.ts:36"
 },
 {
-"id": 528,
+"id": 537,
 "vi": "Nóng; chiều và tối mưa nhiều",
 "at": "data/seasons.ts:36"
 },
 {
-"id": 529,
+"id": 538,
 "vi": "Lễ hội Hoa Sữa",
 "at": "data/seasons.ts:59"
 },
 {
-"id": 530,
+"id": 539,
 "vi": "Cả phố treo cờ, bà con đi chơi hội.",
 "at": "data/seasons.ts:59"
 },
 {
-"id": 531,
+"id": 540,
 "vi": "Khách đông hơn 30% cả ngày",
 "at": "data/seasons.ts:59"
 },
 {
-"id": 532,
+"id": 541,
 "vi": "+5 uy tín",
 "at": "data/seasons.ts:60"
 },
 {
-"id": 533,
+"id": 542,
 "vi": "Tết Trung Thu",
 "at": "data/seasons.ts:61"
 },
 {
-"id": 534,
+"id": 543,
 "vi": "Đêm rước đèn, trẻ con ra phố.",
 "at": "data/seasons.ts:61"
 },
 {
-"id": 535,
+"id": 544,
 "vi": "Khách +10% ban ngày, +50% từ 17:00",
 "at": "data/seasons.ts:61"
 },
 {
-"id": 536,
+"id": 545,
 "vi": "1 đèn ông sao",
 "at": "data/seasons.ts:62"
 },
 {
-"id": 537,
+"id": 546,
 "vi": "Tết Nguyên Đán",
 "at": "data/seasons.ts:63"
 },
 {
-"id": 538,
+"id": 547,
 "vi": "Ba ngày Tết, phố treo đèn lồng đỏ.",
 "at": "data/seasons.ts:63"
 },
 {
-"id": 539,
+"id": 548,
 "vi": "Khách đông hơn 40% cả ngày",
 "at": "data/seasons.ts:63"
 },
 {
-"id": 540,
+"id": 549,
 "vi": "lì xì 100.000đ",
 "at": "data/seasons.ts:64"
 },
 {
-"id": 541,
+"id": 550,
 "vi": "Thợ sửa xe",
 "at": "data/stories.ts:23"
 },
 {
-"id": 542,
+"id": 551,
 "vi": "Hai chục năm một góc phố",
 "at": "data/stories.ts:24"
 },
 {
-"id": 543,
+"id": 552,
 "vi": "Chú Tư sửa xe ở đầu hẻm từ hồi phố còn đường đất, khách quen giờ đã dắt con tới sửa xe.",
 "at": "data/stories.ts:24"
 },
 {
-"id": 544,
+"id": 553,
 "vi": "Hồi chú mới ra đây, phố còn đường đất, mưa xuống là lầy tới mắt cá. Vậy mà cũng hai chục năm rồi đó con.",
 "at": "data/stories.ts:25"
 },
 {
-"id": 545,
+"id": 554,
 "vi": "Hai chục năm lận hả chú? Lâu dữ!",
 "at": "data/stories.ts:25"
 },
 {
-"id": 546,
+"id": 555,
 "vi": "Ừa. Mấy đứa nhỏ hồi đó chú bơm xe giùm, giờ dắt con tụi nó tới sửa. Thấy vậy mà vui.",
 "at": "data/stories.ts:26"
 },
 {
-"id": 547,
+"id": 556,
 "vi": "Cái hộp đồ nghề cũ",
 "at": "data/stories.ts:27"
 },
 {
-"id": 548,
+"id": 557,
 "vi": "Hộp đồ nghề là của ba chú Tư để lại; chú giữ nghề vì lời ba dặn làm cho tử tế.",
 "at": "data/stories.ts:27"
 },
 {
-"id": 549,
+"id": 558,
 "vi": "Con thấy cái hộp đồ nghề sét sét đó hông? Của ba chú để lại đó. Ổng dặn: sửa xe cho người ta thì phải như sửa xe cho mình.",
 "at": "data/stories.ts:28"
 },
 {
-"id": 550,
+"id": 559,
 "vi": "Hèn chi ai cũng tin chú.",
 "at": "data/stories.ts:28"
 },
 {
-"id": 551,
+"id": 560,
 "vi": "Chú chỉ ráng làm đúng lời ổng thôi. Con bán cà phê cũng vậy nghen, tử tế là khách nhớ.",
 "at": "data/stories.ts:29"
 },
 {
-"id": 552,
+"id": 561,
 "vi": "Đứa con trai ở xa",
 "at": "data/stories.ts:30"
 },
 {
-"id": 553,
+"id": 562,
 "vi": "Con trai chú Tư làm kỹ sư ở Đà Nẵng, mỗi năm về một lần; chú nhớ nhưng ít nói ra.",
 "at": "data/stories.ts:30"
 },
 {
-"id": 554,
+"id": 563,
 "vi": "Thằng Hai nhà chú làm kỹ sư ngoài Đà Nẵng. Năm về được một lần. Nó kêu chú nghỉ đi, nó nuôi.",
 "at": "data/stories.ts:31"
 },
 {
-"id": 555,
+"id": 564,
 "vi": "Vậy sao chú chưa nghỉ?",
 "at": "data/stories.ts:31"
 },
 {
-"id": 556,
+"id": 565,
 "vi": "Nghỉ rồi ai bơm xe cho bà con? Với lại ngồi đây, thấy phố xá, chú đỡ nhớ nó hơn.",
 "at": "data/stories.ts:32"
 },
 {
-"id": 557,
+"id": 566,
 "vi": "Ly cà phê của người quen",
 "at": "data/stories.ts:33"
 },
 {
-"id": 558,
+"id": 567,
 "vi": "Chú Tư coi quầy cà phê như một phần của góc phố, và coi bạn như con cháu trong nhà.",
 "at": "data/stories.ts:33"
 },
 {
-"id": 559,
+"id": 568,
 "vi": "Nói thiệt, hồi cái xe cà phê đổi chủ chú cũng lo. Sợ người mới không hợp phố.",
 "at": "data/stories.ts:34"
 },
 {
-"id": 560,
+"id": 569,
 "vi": "Giờ chú thấy sao?",
 "at": "data/stories.ts:34"
 },
 {
-"id": 561,
+"id": 570,
 "vi": "Giờ sáng nào không nghe mùi cà phê con pha là chú thấy thiếu. Con là người của phố này rồi đó.",
 "at": "data/stories.ts:35"
 },
 {
-"id": 562,
+"id": 571,
 "vi": "Chủ tạp hoá",
 "at": "data/stories.ts:37"
 },
 {
-"id": 563,
+"id": 572,
 "vi": "Tiệm tạp hoá của má",
 "at": "data/stories.ts:38"
 },
 {
-"id": 564,
+"id": 573,
 "vi": "Tiệm tạp hoá là của má cô Ba mở; cô đứng quầy từ năm mười sáu tuổi.",
 "at": "data/stories.ts:38"
 },
 {
-"id": 565,
+"id": 574,
 "vi": "Cái tiệm này má cô mở từ hồi cô còn cột tóc hai bên. Mười sáu tuổi cô đã đứng quầy tính tiền rồi.",
 "at": "data/stories.ts:39"
 },
 {
-"id": 566,
+"id": 575,
 "vi": "Vậy là cô rành hết bà con trong phố ha.",
 "at": "data/stories.ts:39"
 },
 {
-"id": 567,
+"id": 576,
 "vi": "Rành chớ! Nhà nào thiếu nước mắm, nhà nào sắp có đám cưới, cô biết trước hết à.",
 "at": "data/stories.ts:40"
 },
 {
-"id": 568,
+"id": 577,
 "vi": "Cuốn sổ ghi nợ",
 "at": "data/stories.ts:41"
 },
 {
-"id": 569,
+"id": 578,
 "vi": "Cô Ba có cuốn sổ ghi nợ nhưng hiếm khi đòi; ai khó thì cô cho thiếu tới khi khá lên.",
 "at": "data/stories.ts:41"
 },
 {
-"id": 570,
+"id": 579,
 "vi": "Con coi cuốn sổ này nè. Ghi nợ đó. Mà có mấy trang cô gạch luôn, khỏi đòi.",
 "at": "data/stories.ts:42"
 },
 {
-"id": 571,
+"id": 580,
 "vi": "Sao cô lại gạch vậy?",
 "at": "data/stories.ts:42"
 },
 {
-"id": 572,
+"id": 581,
 "vi": "Người ta khó mới thiếu mình. Bữa nào khá lên, tự người ta quay lại. Buôn bán ở phố là vậy đó con.",
 "at": "data/stories.ts:43"
 },
 {
-"id": 573,
+"id": 582,
 "vi": "Mùa hoa sữa năm ấy",
 "at": "data/stories.ts:44"
 },
 {
-"id": 574,
+"id": 583,
 "vi": "Cô Ba quen chồng vào một mùa hoa sữa; ông mất sớm, cô ở vậy giữ tiệm và nuôi con.",
 "at": "data/stories.ts:44"
 },
 {
-"id": 575,
+"id": 584,
 "vi": "Hồi đó ổng chạy xe ngang đây, ghé mua gói thuốc, rồi ngày nào cũng ghé. Đúng mùa hoa sữa nở.",
 "at": "data/stories.ts:45"
 },
 {
-"id": 576,
+"id": 585,
 "vi": "Rồi sao nữa cô?",
 "at": "data/stories.ts:45"
 },
 {
-"id": 577,
+"id": 586,
 "vi": "Rồi thành chồng cô chớ sao. Ổng đi sớm quá… Nên mỗi mùa hoa sữa, cô hay ngồi trước tiệm lâu hơn một chút.",
 "at": "data/stories.ts:46"
 },
 {
-"id": 578,
+"id": 587,
 "vi": "Người giữ lửa cho phố",
 "at": "data/stories.ts:47"
 },
 {
-"id": 579,
+"id": 588,
 "vi": "Cô Ba mong phố Hoa Sữa luôn có người trẻ ở lại, và tin quầy cà phê sẽ là chỗ bà con tụ họp.",
 "at": "data/stories.ts:47"
 },
 {
-"id": 580,
+"id": 589,
 "vi": "Phố mình người trẻ đi hết, cô cứ sợ rồi buồn hiu. May có quán con, sáng nào cũng rộn ràng.",
 "at": "data/stories.ts:48"
 },
 {
-"id": 581,
+"id": 590,
 "vi": "Con sẽ ráng giữ quán thật lâu, cô.",
 "at": "data/stories.ts:48"
 },
 {
-"id": 582,
+"id": 591,
 "vi": "Ừa, vậy cô yên tâm. Thiếu gì cứ qua cô, đừng có ngại. Người nhà hết mà.",
 "at": "data/stories.ts:49"
 },
 {
-"id": 583,
+"id": 592,
 "vi": "Khách quen",
 "at": "data/stories.ts:51"
 },
 {
-"id": 584,
+"id": 593,
 "vi": "Góc ghế quen",
 "at": "data/stories.ts:52"
 },
 {
-"id": 585,
+"id": 594,
 "vi": "Mai làm thiết kế tự do, ngày nào cũng ngồi ở góc ghế cạnh quầy để vẽ.",
 "at": "data/stories.ts:52"
 },
 {
-"id": 586,
+"id": 595,
 "vi": "Em làm thiết kế tự do á. Ở nhà hoài bí ý tưởng, ra đây ngồi nghe tiếng phố là vẽ được liền.",
 "at": "data/stories.ts:53"
 },
 {
-"id": 587,
+"id": 596,
 "vi": "Vậy quán mình là văn phòng của Mai rồi.",
 "at": "data/stories.ts:53"
 },
 {
-"id": 588,
+"id": 597,
 "vi": "Dạ đúng luôn! Văn phòng có mùi cà phê với hoa sữa, sang nhất thành phố.",
 "at": "data/stories.ts:54"
 },
 {
-"id": 589,
+"id": 598,
 "vi": "Cuốn sổ vẽ",
 "at": "data/stories.ts:55"
 },
 {
-"id": 590,
+"id": 599,
 "vi": "Mai vẽ lại phố Hoa Sữa trong cuốn sổ nhỏ: chú Tư, cô Ba, cả xe cà phê của bạn.",
 "at": "data/stories.ts:55"
 },
 {
-"id": 591,
+"id": 600,
 "vi": "Cho anh chị coi nè, em vẽ phố mình đó. Đây là chú Tư, đây là cô Ba, còn đây là… xe cà phê của quán!",
 "at": "data/stories.ts:56"
 },
 {
-"id": 592,
+"id": 601,
 "vi": "Đẹp quá! Có cả con chó nhỏ nữa kìa.",
 "at": "data/stories.ts:56"
 },
 {
-"id": 593,
+"id": 602,
 "vi": "Hì, em tính vẽ đủ một năm bốn mùa. Biết đâu mai mốt in thành sách.",
 "at": "data/stories.ts:57"
 },
 {
-"id": 594,
+"id": 603,
 "vi": "Lời mời ở thành phố lớn",
 "at": "data/stories.ts:58"
 },
 {
-"id": 595,
+"id": 604,
 "vi": "Một công ty lớn mời Mai về làm; cô phân vân vì không muốn xa góc phố này.",
 "at": "data/stories.ts:58"
 },
 {
-"id": 596,
+"id": 605,
 "vi": "Có công ty lớn mời em vô làm, lương cao lắm. Mà phải dọn đi xa.",
 "at": "data/stories.ts:59"
 },
 {
-"id": 597,
+"id": 606,
 "vi": "Mai tính sao?",
 "at": "data/stories.ts:59"
 },
 {
-"id": 598,
+"id": 607,
 "vi": "Em chưa biết nữa. Đi thì tiếc phố, ở thì sợ mình bỏ lỡ. Thôi, để em uống hết ly này rồi nghĩ tiếp.",
 "at": "data/stories.ts:60"
 },
 {
-"id": 599,
+"id": 608,
 "vi": "Bức tranh tặng quán",
 "at": "data/stories.ts:61"
 },
 {
-"id": 600,
+"id": 609,
 "vi": "Mai quyết định ở lại, nhận việc từ xa, và vẽ tặng quán một bức tranh phố Hoa Sữa.",
 "at": "data/stories.ts:61"
 },
 {
-"id": 601,
+"id": 610,
 "vi": "Em quyết rồi! Em nhận làm từ xa, vẫn ở đây. Tranh này em vẽ tặng quán nè.",
 "at": "data/stories.ts:62"
 },
 {
-"id": 602,
+"id": 611,
 "vi": "Cảm ơn Mai, mình sẽ treo ngay chỗ đẹp nhất.",
 "at": "data/stories.ts:62"
 },
 {
-"id": 603,
+"id": 612,
 "vi": "Chỗ nào có người nhớ mặt mình, biết mình uống gì, chỗ đó là nhà. Em không đi đâu hết.",
 "at": "data/stories.ts:63"
 },
 {
-"id": 604,
+"id": 613,
 "vi": "Anh Hoàng",
 "at": "data/stories.ts:65"
 },
 {
-"id": 605,
+"id": 614,
 "vi": "Nhân viên văn phòng",
 "at": "data/stories.ts:65"
 },
 {
-"id": 606,
+"id": 615,
 "vi": "Người lúc nào cũng vội",
 "at": "data/stories.ts:66"
 },
 {
-"id": 607,
+"id": 616,
 "vi": "Anh Hoàng làm kế toán, sáng nào cũng đi ngang phố thật nhanh cho kịp giờ.",
 "at": "data/stories.ts:66"
 },
 {
-"id": 608,
+"id": 617,
 "vi": "Tôi làm kế toán bên kia cầu. Trễ năm phút là sếp nhìn, nên sáng nào cũng phải đi như chạy.",
 "at": "data/stories.ts:67"
 },
 {
-"id": 609,
+"id": 618,
 "vi": "Vậy để quán pha sẵn cho anh mang đi.",
 "at": "data/stories.ts:67"
 },
 {
-"id": 610,
+"id": 619,
 "vi": "Được vậy thì quý quá. Một ly đen đá là tôi tỉnh tới trưa.",
 "at": "data/stories.ts:68"
 },
 {
-"id": 611,
+"id": 620,
 "vi": "Mười phút buổi sáng",
 "at": "data/stories.ts:69"
 },
 {
-"id": 612,
+"id": 621,
 "vi": "Anh Hoàng bắt đầu đi sớm hơn mười phút chỉ để đứng uống cà phê ở quầy.",
 "at": "data/stories.ts:69"
 },
 {
-"id": 613,
+"id": 622,
 "vi": "Dạo này tôi đi sớm mười phút. Đứng đây uống ly cà phê, nhìn phố một chút rồi mới đi làm.",
 "at": "data/stories.ts:70"
 },
 {
-"id": 614,
+"id": 623,
 "vi": "Mười phút đó có đáng không anh?",
 "at": "data/stories.ts:70"
 },
 {
-"id": 615,
+"id": 624,
 "vi": "Đáng chứ. Cả ngày chỉ có mười phút này là của riêng tôi.",
 "at": "data/stories.ts:71"
 },
 {
-"id": 616,
+"id": 625,
 "vi": "Ước mơ mở tiệm sách",
 "at": "data/stories.ts:72"
 },
 {
-"id": 617,
+"id": 626,
 "vi": "Anh Hoàng mơ mở một tiệm sách nhỏ; thấy bạn dám mở quán, anh bắt đầu để dành.",
 "at": "data/stories.ts:72"
 },
 {
-"id": 618,
+"id": 627,
 "vi": "Nói nhỏ nghe, tôi mê mở một tiệm sách cũ. Mà hồi giờ cứ sợ, không dám.",
 "at": "data/stories.ts:73"
 },
 {
-"id": 619,
+"id": 628,
 "vi": "Biết đâu mai mốt tiệm sách nằm ngay cạnh quán mình.",
 "at": "data/stories.ts:73"
 },
 {
-"id": 620,
+"id": 629,
 "vi": "Thấy quán bạn đứng được, tôi cũng bắt đầu để dành rồi đó. Biết đâu thật.",
 "at": "data/stories.ts:74"
 },
 {
-"id": 621,
+"id": 630,
 "vi": "Học sinh",
 "at": "data/stories.ts:76"
 },
 {
-"id": 622,
+"id": 631,
 "vi": "Đường đi học",
 "at": "data/stories.ts:77"
 },
 {
-"id": 623,
+"id": 632,
 "vi": "Lan học lớp 11, ngày nào cũng đi bộ ngang phố Hoa Sữa cùng Nam.",
 "at": "data/stories.ts:77"
 },
 {
-"id": 624,
+"id": 633,
 "vi": "Dạ em học lớp mười một, trường ở cuối đường á. Ngày nào tụi em cũng đi ngang đây.",
 "at": "data/stories.ts:78"
 },
 {
-"id": 625,
+"id": 634,
 "vi": "Tan học ghé quán uống nước nha.",
 "at": "data/stories.ts:78"
 },
 {
-"id": 626,
+"id": 635,
 "vi": "Dạ! Mà em không uống được cà phê đâu, đắng lắm. Em mê trà thôi.",
 "at": "data/stories.ts:79"
 },
 {
-"id": 627,
+"id": 636,
 "vi": "Đội văn nghệ",
 "at": "data/stories.ts:80"
 },
 {
-"id": 628,
+"id": 637,
 "vi": "Lan tập hát cho hội diễn của trường và hay run khi đứng trước đông người.",
 "at": "data/stories.ts:80"
 },
 {
-"id": 629,
+"id": 638,
 "vi": "Tuần sau trường em hội diễn. Em hát đơn ca mà run quá chừng luôn.",
 "at": "data/stories.ts:81"
 },
 {
-"id": 630,
+"id": 639,
 "vi": "Em hát thử một câu cho quán nghe coi.",
 "at": "data/stories.ts:81"
 },
 {
-"id": 631,
+"id": 640,
 "vi": "Thôi mắc cỡ lắm! … Mà đứng ở đây hát chắc đỡ run hơn trên sân khấu ha.",
 "at": "data/stories.ts:82"
 },
 {
-"id": 632,
+"id": 641,
 "vi": "Lá thư gửi tương lai",
 "at": "data/stories.ts:83"
 },
 {
-"id": 633,
+"id": 642,
 "vi": "Lan muốn thi vào trường sư phạm để về dạy lại ở chính ngôi trường cuối phố.",
 "at": "data/stories.ts:83"
 },
 {
-"id": 634,
+"id": 643,
 "vi": "Cô giáo kêu tụi em viết thư cho mình mười năm sau. Em viết là em sẽ về dạy ở trường mình.",
 "at": "data/stories.ts:84"
 },
 {
-"id": 635,
+"id": 644,
 "vi": "Vậy mười năm nữa quán vẫn bán trà cho cô giáo Lan.",
 "at": "data/stories.ts:84"
 },
 {
-"id": 636,
+"id": 645,
 "vi": "Dạ, nhớ đó nha! Lúc đó em vẫn uống trà đào, không đổi đâu.",
 "at": "data/stories.ts:85"
 },
 {
-"id": 637,
+"id": 646,
 "vi": "Cậu học trò mê sách",
 "at": "data/stories.ts:88"
 },
 {
-"id": 638,
+"id": 647,
 "vi": "Nam học cùng lớp với Lan, lúc nào cũng ôm theo một cuốn sách.",
 "at": "data/stories.ts:88"
 },
 {
-"id": 639,
+"id": 648,
 "vi": "Dạ em là Nam, học chung lớp với Lan. Em hay vừa đi vừa đọc nên bị la hoài.",
 "at": "data/stories.ts:89"
 },
 {
-"id": 640,
+"id": 649,
 "vi": "Coi chừng đụng cột điện nha em.",
 "at": "data/stories.ts:89"
 },
 {
-"id": 641,
+"id": 650,
 "vi": "Dạ… bữa trước em đụng thiệt rồi. Giờ em chừa, tới quán mới dám mở sách.",
 "at": "data/stories.ts:90"
 },
 {
-"id": 642,
+"id": 651,
 "vi": "Bài kiểm tra toán",
 "at": "data/stories.ts:91"
 },
 {
-"id": 643,
+"id": 652,
 "vi": "Nam lo bài kiểm tra toán; ngồi học ở quán cậu thấy dễ vô đầu hơn ở nhà.",
 "at": "data/stories.ts:91"
 },
 {
-"id": 644,
+"id": 653,
 "vi": "Mai em kiểm tra toán. Ở nhà ồn quá, em ra đây ngồi học được không ạ?",
 "at": "data/stories.ts:92"
 },
 {
-"id": 645,
+"id": 654,
 "vi": "Cứ ngồi thoải mái, quán có trà tắc mát lạnh.",
 "at": "data/stories.ts:92"
 },
 {
-"id": 646,
+"id": 655,
 "vi": "Dạ em cảm ơn! Lạ ghê, ngồi đây em giải ra hết mấy bài hồi tối bí.",
 "at": "data/stories.ts:93"
 },
 {
-"id": 647,
+"id": 656,
 "vi": "Chiếc xe đạp cũ",
 "at": "data/stories.ts:94"
 },
 {
-"id": 648,
+"id": 657,
 "vi": "Nam để dành tiền sửa chiếc xe đạp cũ của anh trai để chở Lan đi học cho đỡ mỏi chân.",
 "at": "data/stories.ts:94"
 },
 {
-"id": 649,
+"id": 658,
 "vi": "Em đang để dành tiền nhờ chú Tư sửa cái xe đạp cũ của anh Hai.",
 "at": "data/stories.ts:95"
 },
 {
-"id": 650,
+"id": 659,
 "vi": "Có xe rồi đi học cho nhanh hả?",
 "at": "data/stories.ts:95"
 },
 {
-"id": 651,
+"id": 660,
 "vi": "Dạ… với lại chở được Lan nữa. Mà anh chị đừng nói bạn ấy nghe nha!",
 "at": "data/stories.ts:96"
 },
 {
-"id": 652,
+"id": 661,
 "vi": "Giao hàng",
 "at": "data/stories.ts:98"
 },
 {
-"id": 653,
+"id": 662,
 "vi": "Chạy đơn cả ngày",
 "at": "data/stories.ts:99"
 },
 {
-"id": 654,
+"id": 663,
 "vi": "Minh giao hàng từ sáng tới tối, thuộc từng con hẻm của khu phố.",
 "at": "data/stories.ts:99"
 },
 {
-"id": 655,
+"id": 664,
 "vi": "Em chạy đơn từ sáu giờ sáng tới chín giờ tối. Hẻm nào trong khu này em cũng thuộc.",
 "at": "data/stories.ts:100"
 },
 {
-"id": 656,
+"id": 665,
 "vi": "Nắng mưa vậy cực không Minh?",
 "at": "data/stories.ts:100"
 },
 {
-"id": 657,
+"id": 666,
 "vi": "Cực mà vui chị ơi. Mỗi đơn là một người đang chờ, nghĩ vậy là chạy khoẻ re.",
 "at": "data/stories.ts:101"
 },
 {
-"id": 658,
+"id": 667,
 "vi": "Gửi tiền về quê",
 "at": "data/stories.ts:102"
 },
 {
-"id": 659,
+"id": 668,
 "vi": "Minh từ miền Tây lên, mỗi tháng gửi tiền về cho má và em gái đang đi học.",
 "at": "data/stories.ts:102"
 },
 {
-"id": 660,
+"id": 669,
 "vi": "Quê em ở dưới miền Tây. Tháng nào em cũng gửi về cho má với nhỏ em đang học cấp ba.",
 "at": "data/stories.ts:103"
 },
 {
-"id": 661,
+"id": 670,
 "vi": "Em gái Minh học giỏi không?",
 "at": "data/stories.ts:103"
 },
 {
-"id": 662,
+"id": 671,
 "vi": "Giỏi lắm! Nó nói mai mốt làm bác sĩ. Em chạy thêm mấy cuốc nữa cũng đáng.",
 "at": "data/stories.ts:104"
 },
 {
-"id": 663,
+"id": 672,
 "vi": "Quán ruột",
 "at": "data/stories.ts:105"
 },
 {
-"id": 664,
+"id": 673,
 "vi": "Minh giới thiệu quán cho anh em giao hàng; quầy cà phê thành chỗ nghỉ chân của cả nhóm.",
 "at": "data/stories.ts:105"
 },
 {
-"id": 665,
+"id": 674,
 "vi": "Em nói với mấy anh em chạy đơn rồi: muốn cà phê sữa ngon thì ghé góc phố Hoa Sữa.",
 "at": "data/stories.ts:106"
 },
 {
-"id": 666,
+"id": 675,
 "vi": "Hèn chi dạo này shipper ghé đông.",
 "at": "data/stories.ts:106"
 },
 {
-"id": 667,
+"id": 676,
 "vi": "Tụi em không có văn phòng, quán chị là chỗ nghỉ chân đó. Chị nhớ để dành đá cho tụi em nghen!",
 "at": "data/stories.ts:107"
 },
 {
-"id": 668,
+"id": 677,
 "vi": "Phố Hoa Sữa",
 "at": "data/zones.ts:27"
 },
 {
-"id": 669,
+"id": 678,
 "vi": "Quầy cà phê của bạn, tiệm Chú Tư, tạp hoá Cô Ba.",
 "at": "data/zones.ts:28"
 },
 {
-"id": 670,
+"id": 679,
 "vi": "Gần tạp hoá Cô Ba, khách đều cả ngày.",
 "at": "data/zones.ts:28"
 },
 {
-"id": 671,
+"id": 680,
 "vi": "Khách đều cả ngày",
 "at": "data/zones.ts:29"
 },
 {
-"id": 672,
+"id": 681,
 "vi": "Khu hành chính",
 "at": "data/zones.ts:30"
 },
 {
-"id": 673,
+"id": 682,
 "vi": "UBND phường, trạm y tế, công an phường.",
 "at": "data/zones.ts:31"
 },
 {
-"id": 674,
+"id": 683,
 "vi": "Làm giấy tờ, nộp thuế (trong giờ làm việc).",
 "at": "data/zones.ts:31"
 },
 {
-"id": 675,
+"id": 684,
 "vi": "Chợ Hoa Sữa",
 "at": "data/zones.ts:32"
 },
 {
-"id": 676,
+"id": 685,
 "vi": "Chợ sáng đông vui, hàng tươi mỗi ngày.",
 "at": "data/zones.ts:33"
 },
 {
-"id": 677,
+"id": 686,
 "vi": "Sạp sỉ bán nguyên liệu rẻ hơn 15% (06:00–11:00).",
 "at": "data/zones.ts:33"
 },
 {
-"id": 678,
+"id": 687,
 "vi": "Bán ở đây: sáng rất đông (+35%), sau 11:00 vắng (−20%)",
 "at": "data/zones.ts:34"
 },
 {
-"id": 679,
+"id": 688,
 "vi": "Công viên Hoa Sữa",
 "at": "data/zones.ts:35"
 },
 {
-"id": 680,
+"id": 689,
 "vi": "Bãi cỏ, đài phun nước, người đi dạo.",
 "at": "data/zones.ts:36"
 },
 {
-"id": 681,
+"id": 690,
 "vi": "Khách ghé quầy +10%. Dán tờ rơi: hôm đó thêm +15% khách.",
 "at": "data/zones.ts:36"
 },
 {
-"id": 682,
+"id": 691,
 "vi": "Bán ở đây: chiều 15:00–19:00 đông (+30%), sáng sớm +15%, giờ khác vắng (−10%)",
 "at": "data/zones.ts:37"
 },
 {
-"id": 683,
+"id": 692,
 "vi": "Bờ sông",
 "at": "data/zones.ts:38"
 },
 {
-"id": 684,
+"id": 693,
 "vi": "Lan can đá, thuyền qua lại, gió mát.",
 "at": "data/zones.ts:39"
 },
 {
-"id": 685,
+"id": 694,
 "vi": "Buổi chiều tối khách +10%. Ngắm hoàng hôn: +2 uy tín mỗi ngày.",
 "at": "data/zones.ts:39"
 },
 {
-"id": 686,
+"id": 695,
 "vi": "Bán ở đây: 17:00–21:00 rất đông (+40%), ban ngày vắng (−25%)",
 "at": "data/zones.ts:40"
 },
 {
-"id": 687,
+"id": 696,
 "vi": "Hồ sơ",
 "at": "screens/BagPanel.ts:18"
 },
 {
-"id": 688,
+"id": 697,
 "vi": "Thành tựu",
 "at": "screens/BagPanel.ts:18"
 },
 {
-"id": 689,
+"id": 698,
 "vi": "Giấy tờ",
 "at": "screens/BagPanel.ts:18"
 },
 {
-"id": 690,
+"id": 699,
 "vi": "Đóng",
 "at": "screens/BagPanel.ts:44"
 },
 {
-"id": 691,
+"id": 700,
 "vi": "Ly pha sẵn ({0}/{1})",
 "at": "screens/BagPanel.ts:60"
 },
 {
-"id": 692,
+"id": 701,
 "vi": "Khay đang trống.",
 "at": "screens/BagPanel.ts:61"
 },
 {
-"id": 693,
+"id": 702,
 "vi": "Đồ trang trí",
 "at": "screens/BagPanel.ts:67"
 },
 {
-"id": 694,
+"id": 703,
 "vi": "Chưa có món nào — mua ở bảng Trang trí.",
 "at": "screens/BagPanel.ts:68"
 },
 {
-"id": 695,
+"id": 704,
 "vi": "Kho {0} · Đặt {1}",
 "at": "screens/BagPanel.ts:71"
 },
 {
-"id": 696,
+"id": 705,
 "vi": "Kiểu quầy đã có",
 "at": "screens/BagPanel.ts:73"
 },
 {
-"id": 697,
+"id": 706,
 "vi": " (đang dùng)",
 "at": "screens/BagPanel.ts:74"
 },
 {
-"id": 698,
+"id": 707,
 "vi": "Tên của bạn",
 "at": "screens/BagPanel.ts:82"
 },
 {
-"id": 699,
+"id": 708,
 "vi": "Tên quán",
 "at": "screens/BagPanel.ts:82"
 },
 {
-"id": 700,
+"id": 709,
 "vi": "Ngày mở quán",
 "at": "screens/BagPanel.ts:94"
 },
 {
-"id": 701,
+"id": 710,
 "vi": "Ngày ",
 "at": "screens/BagPanel.ts:94"
 },
 {
-"id": 702,
+"id": 711,
 "vi": "Uy tín",
 "at": "screens/BagPanel.ts:95"
 },
 {
-"id": 703,
+"id": 712,
 "vi": "Quầy",
 "at": "screens/BagPanel.ts:96"
 },
 {
-"id": 704,
+"id": 713,
 "vi": "Số ly đã bán",
 "at": "screens/BagPanel.ts:97"
 },
 {
-"id": 705,
+"id": 714,
 "vi": "Tổng doanh thu",
 "at": "screens/BagPanel.ts:98"
 },
 {
-"id": 706,
+"id": 715,
 "vi": "Tiền tip đã nhận",
 "at": "screens/BagPanel.ts:99"
 },
 {
-"id": 707,
+"id": 716,
 "vi": "Khách hài lòng",
 "at": "screens/BagPanel.ts:100"
 },
 {
-"id": 708,
+"id": 717,
 "vi": "Khách bỏ đi",
 "at": "screens/BagPanel.ts:101"
 },
 {
-"id": 709,
+"id": 718,
 "vi": "Ly Tuyệt hảo đã bán",
 "at": "screens/BagPanel.ts:102"
 },
 {
-"id": 710,
+"id": 719,
 "vi": "Tim thân thiết",
 "at": "screens/BagPanel.ts:103"
 },
 {
-"id": 711,
+"id": 720,
 "vi": "Câu chuyện đã nghe",
 "at": "screens/BagPanel.ts:104"
 },
 {
-"id": 712,
+"id": 721,
 "vi": "Nhiệm vụ đã xong",
 "at": "screens/BagPanel.ts:105"
 },
 {
-"id": 713,
+"id": 722,
 "vi": "Đã đạt {0}/{1} thành tựu. Đạt được là nhận thưởng ngay.",
 "at": "screens/BagPanel.ts:118"
 },
 {
-"id": 714,
+"id": 723,
 "vi": "{0} · {1} +{2}",
 "at": "screens/BagPanel.ts:130"
 },
 {
-"id": 715,
+"id": 724,
 "vi": "Tổng kết ngày",
 "at": "screens/DaySummaryPanel.ts:12"
 },
 {
-"id": 716,
+"id": 725,
 "vi": "Tiền tip",
 "at": "screens/DaySummaryPanel.ts:27"
 },
 {
-"id": 717,
+"id": 726,
 "vi": "Chi phí nguyên liệu",
 "at": "screens/DaySummaryPanel.ts:28"
 },
 {
-"id": 718,
+"id": 727,
 "vi": "Chi phí cố định (điện nước, vệ sinh)",
 "at": "screens/DaySummaryPanel.ts:29"
 },
 {
-"id": 719,
+"id": 728,
 "vi": "Lợi nhuận",
 "at": "screens/DaySummaryPanel.ts:30"
 },
 {
-"id": 720,
+"id": 729,
 "vi": "ly đã bán",
 "at": "screens/DaySummaryPanel.ts:39"
 },
 {
-"id": 721,
+"id": 730,
 "vi": "khách hài lòng",
 "at": "screens/DaySummaryPanel.ts:40"
 },
 {
-"id": 722,
+"id": 731,
 "vi": "khách bỏ đi",
 "at": "screens/DaySummaryPanel.ts:41"
 },
 {
-"id": 723,
+"id": 732,
 "vi": "uy tín",
 "at": "screens/DaySummaryPanel.ts:42"
 },
 {
-"id": 724,
+"id": 733,
 "vi": "Bán chạy nhất: ",
 "at": "screens/DaySummaryPanel.ts:49"
 },
 {
-"id": 725,
+"id": 734,
 "vi": "Số ly theo giờ",
 "at": "screens/DaySummaryPanel.ts:54"
 },
 {
-"id": 726,
+"id": 735,
 "vi": "Lợi nhuận các ngày gần đây",
 "at": "screens/DaySummaryPanel.ts:57"
 },
 {
-"id": 727,
+"id": 736,
 "vi": "Ngày {0}: {1}",
 "at": "screens/DaySummaryPanel.ts:57"
 },
 {
-"id": 728,
+"id": 737,
 "vi": "Hôm nay chưa bán được ly nào. Mai mở quầy sớm đón khách nhé!",
 "at": "screens/DaySummaryPanel.ts:59"
 },
 {
-"id": 729,
+"id": 738,
 "vi": "Một ngày có lãi. Nghỉ ngơi thôi, mai bán tiếp!",
 "at": "screens/DaySummaryPanel.ts:59"
 },
 {
-"id": 730,
+"id": 739,
 "vi": "Hôm nay nhập hàng nhiều hơn bán. Kho đầy rồi, mai sẽ khá hơn!",
 "at": "screens/DaySummaryPanel.ts:59"
 },
 {
-"id": 731,
+"id": 740,
 "vi": "Bán tiếp",
 "at": "screens/DaySummaryPanel.ts:65"
 },
 {
-"id": 732,
+"id": 741,
 "vi": "Sang ngày mới",
 "at": "screens/DaySummaryPanel.ts:66"
 },
 {
-"id": 733,
+"id": 742,
 "vi": "Sức hút: {0}/{1}",
 "at": "screens/DecoratePanel.ts:19"
 },
 {
-"id": 734,
+"id": 743,
 "vi": "Khách ghé nhiều hơn {0}% · đang đặt {1}/{2} món",
 "at": "screens/DecoratePanel.ts:20"
 },
 {
-"id": 735,
+"id": 744,
 "vi": "Đặt đồ trang trí quanh quầy để hút thêm khách",
 "at": "screens/DecoratePanel.ts:20"
 },
 {
-"id": 736,
+"id": 745,
 "vi": "Đang có: ",
 "at": "screens/DecoratePanel.ts:21"
 },
 {
-"id": 737,
+"id": 746,
 "vi": "Kiểu quầy",
 "at": "screens/DecoratePanel.ts:23"
 },
 {
-"id": 738,
+"id": 747,
 "vi": "Đang dùng",
 "at": "screens/DecoratePanel.ts:32"
 },
 {
-"id": 739,
+"id": 748,
 "vi": "{0} · sức hút +{1}",
 "at": "screens/DecoratePanel.ts:47"
 },
 {
-"id": 740,
+"id": 749,
 "vi": "Chỉ bán dịp này",
 "at": "screens/DecoratePanel.ts:48"
 },
 {
-"id": 741,
+"id": 750,
 "vi": "Đồ giới hạn — hết dịp bán",
 "at": "screens/DecoratePanel.ts:48"
 },
 {
-"id": 742,
+"id": 751,
 "vi": "Có {0}/{1} · trong kho {2}",
 "at": "screens/DecoratePanel.ts:49"
 },
 {
-"id": 743,
+"id": 752,
 "vi": "Đặt",
 "at": "screens/DecoratePanel.ts:54"
 },
 {
-"id": 744,
+"id": 753,
 "vi": "Sắp xếp",
 "at": "screens/DecoratePanel.ts:60"
 },
 {
-"id": 745,
+"id": 754,
 "vi": "Cất đi",
 "at": "screens/DecoratePanel.ts:82"
 },
 {
-"id": 746,
+"id": 755,
 "vi": "{0}: kéo để dời, hoặc chạm vỉa hè để đặt tới đó",
 "at": "screens/DecoratePanel.ts:92"
 },
 {
-"id": 747,
+"id": 756,
 "vi": "Chạm một món đồ trên phố để chọn",
 "at": "screens/DecoratePanel.ts:92"
 },
 {
-"id": 748,
+"id": 757,
 "vi": "Nhật ký hàng xóm",
 "at": "screens/FriendPanels.ts:20"
 },
 {
-"id": 749,
+"id": 758,
 "vi": "Đã nghe {0}/{1} câu chuyện. Trò chuyện mỗi ngày và tặng nước để thân hơn.",
 "at": "screens/FriendPanels.ts:25"
 },
 {
-"id": 750,
+"id": 759,
 "vi": "Bạn thân của quán",
 "at": "screens/FriendPanels.ts:39"
 },
 {
-"id": 751,
+"id": 760,
 "vi": "Còn {0} điểm tới tim kế tiếp",
 "at": "screens/FriendPanels.ts:39"
 },
 {
-"id": 752,
+"id": 761,
 "vi": "Hôm nay đã trò chuyện",
 "at": "screens/FriendPanels.ts:41"
 },
 {
-"id": 753,
+"id": 762,
 "vi": "Hôm nay đã tặng nước",
 "at": "screens/FriendPanels.ts:42"
 },
 {
-"id": 754,
+"id": 763,
 "vi": "Đã biết: ",
 "at": "screens/FriendPanels.ts:44"
 },
 {
-"id": 755,
+"id": 764,
 "vi": "Chưa biết sở thích — thử tặng một ly xem sao.",
 "at": "screens/FriendPanels.ts:44"
 },
 {
-"id": 756,
+"id": 765,
 "vi": "🔒 Chuyện {0} — cần {1} tim",
 "at": "screens/FriendPanels.ts:50"
 },
 {
-"id": 757,
+"id": 766,
 "vi": "Có chuyện mới — tới trò chuyện để nghe",
 "at": "screens/FriendPanels.ts:52"
 },
 {
-"id": 758,
+"id": 767,
 "vi": "Tặng nước",
 "at": "screens/FriendPanels.ts:63"
 },
 {
-"id": 759,
+"id": 768,
 "vi": "Tặng {0} một ly?",
 "at": "screens/FriendPanels.ts:71"
 },
 {
-"id": 760,
+"id": 769,
 "vi": "Chọn một ly trên khay pha sẵn. Mỗi người mỗi ngày nhận một lần; ly càng ngon và đúng món họ thích thì càng thân.",
 "at": "screens/FriendPanels.ts:73"
 },
 {
-"id": 761,
+"id": 770,
 "vi": "Để sau",
 "at": "screens/FriendPanels.ts:90"
 },
 {
-"id": 762,
+"id": 771,
 "vi": "Nhiệm vụ chính: {0} — ở {1}",
 "at": "screens/MapPanel.ts:26"
 },
 {
-"id": 763,
+"id": 772,
 "vi": " Hoa Sữa",
 "at": "screens/MapPanel.ts:35"
 },
 {
-"id": 764,
+"id": 773,
 "vi": "Bạn",
 "at": "screens/MapPanel.ts:36"
 },
 {
-"id": 765,
+"id": 774,
 "vi": "Không được bán hàng trước cơ quan.",
 "at": "screens/MapPanel.ts:54"
 },
 {
-"id": 766,
+"id": 775,
 "vi": "Quầy của bạn đang ở đây",
 "at": "screens/MapPanel.ts:55"
 },
 {
-"id": 767,
+"id": 776,
 "vi": "Mở khi uy tín đạt Lv.{0}",
 "at": "screens/MapPanel.ts:57"
 },
 {
-"id": 768,
+"id": 777,
 "vi": "Bạn đang ở đây",
 "at": "screens/MapPanel.ts:58"
 },
 {
-"id": 769,
+"id": 778,
 "vi": "Đi tới",
 "at": "screens/MapPanel.ts:59"
 },
 {
-"id": 770,
+"id": 779,
 "vi": "Dời quầy tới đây",
 "at": "screens/MapPanel.ts:60"
 },
 {
-"id": 771,
+"id": 780,
 "vi": "Khu kế tiếp: {0} — mở khi uy tín đạt Lv.{1}. Cũng có thể đi bộ dọc phố về bên phải để tới các khu.",
 "at": "screens/MapPanel.ts:63"
 },
 {
-"id": 772,
+"id": 781,
 "vi": "Bạn đã mở hết các khu. Có thể đi bộ dọc phố hoặc dùng bản đồ để tới nơi.",
 "at": "screens/MapPanel.ts:63"
 },
 {
-"id": 773,
+"id": 782,
 "vi": "Đang chờ",
 "at": "screens/OfficePanels.ts:7"
 },
 {
-"id": 774,
+"id": 783,
 "vi": "Còn hạn",
 "at": "screens/OfficePanels.ts:7"
 },
 {
-"id": 775,
+"id": 784,
 "vi": "Hết hạn",
 "at": "screens/OfficePanels.ts:7"
 },
 {
-"id": 776,
+"id": 785,
 "vi": "Giấy tờ của quán. Phỏng theo đời thật và đã đơn giản hoá cho trò chơi.",
 "at": "screens/OfficePanels.ts:11"
 },
 {
-"id": 777,
+"id": 786,
 "vi": "Thuế hằng tuần",
 "at": "screens/OfficePanels.ts:27"
 },
 {
-"id": 778,
+"id": 787,
 "vi": "Chưa nộp",
 "at": "screens/OfficePanels.ts:28"
 },
 {
-"id": 779,
+"id": 788,
 "vi": "Không nợ",
 "at": "screens/OfficePanels.ts:28"
 },
 {
-"id": 780,
+"id": 789,
 "vi": "Chưa đăng ký hộ kinh doanh — chưa phải nộp thuế",
 "at": "screens/OfficePanels.ts:29"
 },
 {
-"id": 781,
+"id": 790,
 "vi": "Phải nộp {0}{1}",
 "at": "screens/OfficePanels.ts:29"
 },
 {
-"id": 782,
+"id": 791,
 "vi": "Đã nộp đủ",
 "at": "screens/OfficePanels.ts:29"
 },
 {
-"id": 783,
+"id": 792,
 "vi": "Đầu mỗi tuần tính 3% doanh thu tuần trước; tuần dưới 1.000.000đ được miễn; để sang tuần sau cộng 10%.",
 "at": "screens/OfficePanels.ts:30"
 },
 {
-"id": 784,
+"id": 793,
 "vi": "Kiểm tra & nhắc nhở",
 "at": "screens/OfficePanels.ts:35"
 },
 {
-"id": 785,
+"id": 794,
 "vi": "Đang bị nhắc",
 "at": "screens/OfficePanels.ts:36"
 },
 {
-"id": 786,
+"id": 795,
 "vi": "Chấp hành tốt",
 "at": "screens/OfficePanels.ts:36"
 },
 {
-"id": 787,
+"id": 796,
 "vi": "Đã được kiểm tra {0} lần · tổng tiền phạt {1}",
 "at": "screens/OfficePanels.ts:37"
 },
 {
-"id": 788,
+"id": 797,
 "vi": "Trật tự đô thị ghé 10:00 và 15:30 xem việc dùng vỉa hè; y tế phường kiểm tra an toàn thực phẩm 5 ngày một lần lúc 14:00. Lần đầu thiếu giấy chỉ nhắc nhở, lần sau còn thiếu mới phạt; đủ giấy thì được cộng uy tín.",
 "at": "screens/OfficePanels.ts:38"
 },
 {
-"id": 789,
+"id": 798,
 "vi": "Nội quy bán hàng ở phố Hoa Sữa",
 "at": "screens/OfficePanels.ts:39"
 },
 {
-"id": 790,
+"id": 799,
 "vi": "Đi tới khu hành chính (bên phải phố Hoa Sữa)",
 "at": "screens/OfficePanels.ts:43"
 },
 {
-"id": 791,
+"id": 800,
 "vi": "Khu hành chính phường",
 "at": "screens/OfficePanels.ts:49"
 },
 {
-"id": 792,
+"id": 801,
 "vi": "{0}, Ngày {1} · {2} · đang có {3}",
 "at": "screens/OfficePanels.ts:54"
 },
 {
-"id": 793,
+"id": 802,
 "vi": "Đang làm việc",
 "at": "screens/OfficePanels.ts:62"
 },
 {
-"id": 794,
+"id": 803,
 "vi": "Đã đóng cửa",
 "at": "screens/OfficePanels.ts:62"
 },
 {
-"id": 795,
+"id": 804,
 "vi": "✓ Đã có",
 "at": "screens/OfficePanels.ts:71"
 },
 {
-"id": 796,
+"id": 805,
 "vi": "Làm bài",
 "at": "screens/OfficePanels.ts:73"
 },
 {
-"id": 797,
+"id": 806,
 "vi": "Gia hạn {0}",
 "at": "screens/OfficePanels.ts:73"
 },
 {
-"id": 798,
+"id": 807,
 "vi": "Xin cấp",
 "at": "screens/OfficePanels.ts:73"
 },
 {
-"id": 799,
+"id": 808,
 "vi": "Chưa đăng ký hộ kinh doanh — chưa phải nộp",
 "at": "screens/OfficePanels.ts:85"
 },
 {
-"id": 800,
+"id": 809,
 "vi": "Phải nộp {0}",
 "at": "screens/OfficePanels.ts:85"
 },
 {
-"id": 801,
+"id": 810,
 "vi": "Không nợ thuế",
 "at": "screens/OfficePanels.ts:85"
 },
 {
-"id": 802,
+"id": 811,
 "vi": "Nộp ",
 "at": "screens/OfficePanels.ts:87"
 },
 {
-"id": 803,
+"id": 812,
 "vi": "Về lại quán",
 "at": "screens/OfficePanels.ts:94"
 },
 {
-"id": 804,
+"id": 813,
 "vi": "Kiến thức an toàn thực phẩm",
 "at": "screens/OfficePanels.ts:101"
 },
 {
-"id": 805,
+"id": 814,
 "vi": "Trả lời đúng từ {0}/{1} câu là đạt.",
 "at": "screens/OfficePanels.ts:108"
 },
 {
-"id": 806,
+"id": 815,
 "vi": "Nộp bài",
 "at": "screens/OfficePanels.ts:128"
 },
 {
-"id": 807,
+"id": 816,
 "vi": "Đơn hàng",
 "at": "screens/OrdersPanel.ts:18"
 },
 {
-"id": 808,
+"id": 817,
 "vi": "{0} khách đang ghé quán",
 "at": "screens/OrdersPanel.ts:43"
 },
 {
-"id": 809,
+"id": 818,
 "vi": "Chưa có khách. Pha sẵn vài ly trong lúc chờ nhé!",
 "at": "screens/OrdersPanel.ts:43"
 },
 {
-"id": 810,
+"id": 819,
 "vi": " · đang tới…",
 "at": "screens/OrdersPanel.ts:57"
 },
 {
-"id": 811,
+"id": 820,
 "vi": "Giao ly pha sẵn",
 "at": "screens/OrdersPanel.ts:64"
 },
 {
-"id": 812,
+"id": 821,
 "vi": "Thiếu nguyên liệu",
 "at": "screens/OrdersPanel.ts:67"
 },
 {
-"id": 813,
+"id": 822,
 "vi": "Hết món",
 "at": "screens/OrdersPanel.ts:70"
 },
 {
-"id": 814,
+"id": 823,
+"vi": "Thấp",
+"at": "screens/PerfPanel.ts:6"
+},
+{
+"id": 824,
+"vi": "Vừa",
+"at": "screens/PerfPanel.ts:6"
+},
+{
+"id": 825,
+"vi": "Hiệu năng máy",
+"at": "screens/PerfPanel.ts:10"
+},
+{
+"id": 826,
+"vi": "khung hình mỗi giây",
+"at": "screens/PerfPanel.ts:17"
+},
+{
+"id": 827,
+"vi": "Lúc chậm nhất",
+"at": "screens/PerfPanel.ts:21"
+},
+{
+"id": 828,
+"vi": "{0} khung hình/giây",
+"at": "screens/PerfPanel.ts:21"
+},
+{
+"id": 829,
+"vi": "Tính toán mỗi khung",
+"at": "screens/PerfPanel.ts:22"
+},
+{
+"id": 830,
+"vi": "Vẽ mỗi khung",
+"at": "screens/PerfPanel.ts:23"
+},
+{
+"id": 831,
+"vi": "Số lần khựng",
+"at": "screens/PerfPanel.ts:24"
+},
+{
+"id": 832,
+"vi": "Hình {0} · {1} khung hình",
+"at": "screens/PerfPanel.ts:25"
+},
+{
+"id": 833,
+"vi": "Màn hình",
+"at": "screens/PerfPanel.ts:26"
+},
+{
+"id": 834,
+"vi": "Khung vẽ",
+"at": "screens/PerfPanel.ts:27"
+},
+{
+"id": 835,
+"vi": "Dùng hình {0} · {1} khung hình",
+"at": "screens/PerfPanel.ts:30"
+},
+{
+"id": 836,
 "vi": "Phần thưởng:",
 "at": "screens/QuestPanels.ts:11"
 },
 {
-"id": 815,
+"id": 837,
 "vi": " uy tín",
 "at": "screens/QuestPanels.ts:17"
 },
 {
-"id": 816,
+"id": 838,
 "vi": "Nhiệm vụ mới",
 "at": "screens/QuestPanels.ts:32"
 },
 {
-"id": 817,
+"id": 839,
 "vi": " nhờ bạn",
 "at": "screens/QuestPanels.ts:40"
 },
 {
-"id": 818,
+"id": 840,
 "vi": "Nhận nhiệm vụ",
 "at": "screens/QuestPanels.ts:49"
 },
 {
-"id": 819,
+"id": 841,
 "vi": "Hoàn thành nhiệm vụ!",
 "at": "screens/QuestPanels.ts:58"
 },
 {
-"id": 820,
+"id": 842,
 "vi": "Nhận thưởng",
 "at": "screens/QuestPanels.ts:68"
 },
 {
-"id": 821,
+"id": 843,
 "vi": "Sổ nhiệm vụ",
 "at": "screens/QuestPanels.ts:79"
 },
 {
-"id": 822,
+"id": 844,
 "vi": "Đang làm",
 "at": "screens/QuestPanels.ts:84"
 },
 {
-"id": 823,
+"id": 845,
 "vi": "Chưa có nhiệm vụ nào. Hãy trò chuyện với hàng xóm!",
 "at": "screens/QuestPanels.ts:86"
 },
 {
-"id": 824,
+"id": 846,
 "vi": "Chính",
 "at": "screens/QuestPanels.ts:92"
 },
 {
-"id": 825,
+"id": 847,
 "vi": "Phụ",
 "at": "screens/QuestPanels.ts:92"
 },
 {
-"id": 826,
+"id": 848,
 "vi": "Hằng ngày (Ngày {0})",
 "at": "screens/QuestPanels.ts:97"
 },
 {
-"id": 827,
+"id": 849,
 "vi": "{0} · thưởng +{1}, +{2} uy tín",
 "at": "screens/QuestPanels.ts:105"
 },
 {
-"id": 828,
+"id": 850,
 "vi": "✓ Đã nhận",
 "at": "screens/QuestPanels.ts:108"
 },
 {
-"id": 829,
+"id": 851,
 "vi": "Nhận",
 "at": "screens/QuestPanels.ts:110"
 },
 {
-"id": 830,
+"id": 852,
 "vi": "Đã xong ({0})",
 "at": "screens/QuestPanels.ts:118"
 },
 {
-"id": 831,
+"id": 853,
 "vi": "Nhật ký",
 "at": "screens/QuestPanels.ts:126"
 },
 {
-"id": 832,
+"id": 854,
 "vi": "Uy tín của quán",
 "at": "screens/ReputationPanels.ts:7"
 },
 {
-"id": 833,
+"id": 855,
 "vi": "{0} điểm uy tín",
 "at": "screens/ReputationPanels.ts:18"
 },
 {
-"id": 834,
+"id": 856,
 "vi": "Còn {0} điểm nữa lên Lv.{1} — {2}",
 "at": "screens/ReputationPanels.ts:22"
 },
 {
-"id": 835,
+"id": 857,
 "vi": "Quán đã đạt cấp uy tín cao nhất!",
 "at": "screens/ReputationPanels.ts:22"
 },
 {
-"id": 836,
+"id": 858,
 "vi": " ({0} điểm)",
 "at": "screens/ReputationPanels.ts:29"
 },
 {
-"id": 837,
+"id": 859,
 "vi": "Khách hài lòng thì uy tín tăng; khách bỏ đi vì chờ lâu thì uy tín giảm. Cấp đã đạt không bị tụt.",
 "at": "screens/ReputationPanels.ts:32"
 },
 {
-"id": 838,
+"id": 860,
 "vi": "Lên cấp uy tín!",
 "at": "screens/ReputationPanels.ts:41"
 },
 {
-"id": 839,
+"id": 861,
 "vi": "Quán của bạn đã nổi tiếng nhất phố Hoa Sữa!",
 "at": "screens/ReputationPanels.ts:50"
 },
 {
-"id": 840,
+"id": 862,
 "vi": "Bà con khu phố ngày càng quý quán của bạn. Vừa mở thêm:",
 "at": "screens/ReputationPanels.ts:50"
 },
 {
-"id": 841,
+"id": 863,
 "vi": "Tuyệt!",
 "at": "screens/ReputationPanels.ts:57"
 },
 {
-"id": 842,
+"id": 864,
 "vi": "Ván đã lưu",
 "at": "screens/SavesPanel.ts:32"
 },
 {
-"id": 843,
+"id": 865,
 "vi": "Mỗi ô là một ván riêng. Game tự lưu vào ô đang chơi.",
 "at": "screens/SavesPanel.ts:66"
 },
 {
-"id": 844,
+"id": 866,
 "vi": "Dữ liệu ván chơi đang chiếm khoảng {0} KB trên máy này.",
 "at": "screens/SavesPanel.ts:72"
 },
 {
-"id": 845,
+"id": 867,
 "vi": "Xoá toàn bộ dữ liệu",
 "at": "screens/SavesPanel.ts:73"
 },
 {
-"id": 846,
+"id": 868,
 "vi": "Bấm lần nữa để xoá HẾT cả 3 ô",
 "at": "screens/SavesPanel.ts:73"
 },
 {
-"id": 847,
+"id": 869,
 "vi": "Đã xoá toàn bộ ván chơi. Cài đặt vẫn giữ nguyên.",
 "at": "screens/SavesPanel.ts:76"
 },
 {
-"id": 848,
+"id": 870,
 "vi": "File xuất là bản sao để cất giữ hoặc chuyển sang máy khác. Dữ liệu chỉ nằm trên máy bạn, không gửi đi đâu.",
 "at": "screens/SavesPanel.ts:78"
 },
 {
-"id": 849,
+"id": 871,
 "vi": "Ảnh ván chơi ô ",
 "at": "screens/SavesPanel.ts:85"
 },
 {
-"id": 850,
+"id": 872,
 "vi": "Trống",
 "at": "screens/SavesPanel.ts:86"
 },
 {
-"id": 851,
+"id": 873,
 "vi": "Lỗi",
 "at": "screens/SavesPanel.ts:86"
 },
 {
-"id": 852,
+"id": 874,
 "vi": "Chưa có ảnh",
 "at": "screens/SavesPanel.ts:86"
 },
 {
-"id": 853,
+"id": 875,
 "vi": "Ô ",
 "at": "screens/SavesPanel.ts:89"
 },
 {
-"id": 854,
+"id": 876,
 "vi": "Đang chơi",
 "at": "screens/SavesPanel.ts:90"
 },
 {
-"id": 855,
+"id": 877,
 "vi": "{0}Ngày {1} · {2} · ★ {3}",
 "at": "screens/SavesPanel.ts:92"
 },
 {
-"id": 856,
+"id": 878,
 "vi": "Lưu lúc ",
 "at": "screens/SavesPanel.ts:93"
 },
 {
-"id": 857,
+"id": 879,
 "vi": "Chưa có ván chơi",
 "at": "screens/SavesPanel.ts:94"
 },
 {
-"id": 858,
+"id": 880,
 "vi": "Dữ liệu ô này bị lỗi, không mở được",
 "at": "screens/SavesPanel.ts:94"
 },
 {
-"id": 859,
+"id": 881,
 "vi": "Chơi",
 "at": "screens/SavesPanel.ts:98"
 },
 {
-"id": 860,
+"id": 882,
 "vi": "Xuất file",
 "at": "screens/SavesPanel.ts:99"
 },
 {
-"id": 861,
+"id": 883,
 "vi": "Sao lưu ({0})",
 "at": "screens/SavesPanel.ts:100"
 },
 {
-"id": 862,
+"id": 884,
 "vi": "Ván mới",
 "at": "screens/SavesPanel.ts:104"
 },
 {
-"id": 863,
+"id": 885,
 "vi": "Nhập file",
 "at": "screens/SavesPanel.ts:107"
 },
 {
-"id": 864,
+"id": 886,
 "vi": "Ghi đè ô này?",
 "at": "screens/SavesPanel.ts:107"
 },
 {
-"id": 865,
+"id": 887,
 "vi": "Xoá",
 "at": "screens/SavesPanel.ts:110"
 },
 {
-"id": 866,
+"id": 888,
 "vi": "Bấm lần nữa để xoá",
 "at": "screens/SavesPanel.ts:110"
 },
 {
-"id": 867,
+"id": 889,
 "vi": "Đã xoá ô {0}.",
 "at": "screens/SavesPanel.ts:113"
 },
 {
-"id": 868,
+"id": 890,
 "vi": "Bản sao lưu tự động mỗi sáng (giữ 3 ngày gần nhất). Khôi phục thì bản đang chơi được giữ làm dự phòng.",
 "at": "screens/SavesPanel.ts:118"
 },
 {
-"id": 869,
+"id": 891,
 "vi": "Sáng ngày {0} · {1} · ★ {2}",
 "at": "screens/SavesPanel.ts:121"
 },
 {
-"id": 870,
+"id": 892,
 "vi": "Khôi phục",
 "at": "screens/SavesPanel.ts:122"
 },
 {
-"id": 871,
+"id": 893,
 "vi": "Chắc chắn?",
 "at": "screens/SavesPanel.ts:122"
 },
 {
-"id": 872,
+"id": 894,
 "vi": "Đã khôi phục ô {0} về sáng ngày {1}.",
 "at": "screens/SavesPanel.ts:125"
 },
 {
-"id": 873,
+"id": 895,
 "vi": "Không khôi phục được.",
 "at": "screens/SavesPanel.ts:125"
 },
 {
-"id": 874,
+"id": 896,
 "vi": "Ô này không có gì để xuất.",
 "at": "screens/SavesPanel.ts:133"
 },
 {
-"id": 875,
+"id": 897,
 "vi": "Đã xuất ô {0} ra file {1}.",
 "at": "screens/SavesPanel.ts:145"
 },
 {
-"id": 876,
+"id": 898,
 "vi": "Trình duyệt không cho tải file xuống.",
 "at": "screens/SavesPanel.ts:147"
 },
 {
-"id": 877,
+"id": 899,
 "vi": "Không đọc được file.",
 "at": "screens/SavesPanel.ts:161"
 },
 {
-"id": 878,
+"id": 900,
 "vi": "Đã nhập file vào ô {0} (ngày {1}). Bấm \"Chơi\" để tiếp tục ván đó.",
 "at": "screens/SavesPanel.ts:169"
 },
 {
-"id": 879,
+"id": 901,
 "vi": "Lịch mùa",
 "at": "screens/SeasonPanel.ts:12"
 },
 {
-"id": 880,
+"id": 902,
 "vi": "Ngày {0}/{1} · năm thứ {2}",
 "at": "screens/SeasonPanel.ts:26"
 },
 {
-"id": 881,
+"id": 903,
 "vi": "Thời tiết: ",
 "at": "screens/SeasonPanel.ts:29"
 },
 {
-"id": 882,
+"id": 904,
 "vi": "Lượng khách: bình thường.",
 "at": "screens/SeasonPanel.ts:30"
 },
 {
-"id": 883,
+"id": 905,
 "vi": "Lượng khách: {0} {1}%.",
 "at": "screens/SeasonPanel.ts:30"
 },
 {
-"id": 884,
+"id": 906,
 "vi": "Món của mùa: ",
 "at": "screens/SeasonPanel.ts:36"
 },
 {
-"id": 885,
+"id": 907,
 "vi": "Chỉ bán trong mùa này — khách rất chuộng. Pha ở Quầy hàng như món thường.",
 "at": "screens/SeasonPanel.ts:37"
 },
 {
-"id": 886,
+"id": 908,
 "vi": "Đang diễn ra: ",
 "at": "screens/SeasonPanel.ts:44"
 },
 {
-"id": 887,
+"id": 909,
 "vi": ". Có đồ trang trí chỉ bán dịp này (bảng Trang trí).",
 "at": "screens/SeasonPanel.ts:46"
 },
 {
-"id": 888,
+"id": 910,
 "vi": "Đã nhận quà",
 "at": "screens/SeasonPanel.ts:48"
 },
 {
-"id": 889,
+"id": 911,
 "vi": "Nhận quà: ",
 "at": "screens/SeasonPanel.ts:48"
 },
 {
-"id": 890,
+"id": 912,
 "vi": "Sắp tới",
 "at": "screens/SeasonPanel.ts:53"
 },
 {
-"id": 891,
+"id": 913,
 "vi": "Ngày mai",
 "at": "screens/SeasonPanel.ts:57"
 },
 {
-"id": 892,
+"id": 914,
 "vi": "Còn {0} ngày",
 "at": "screens/SeasonPanel.ts:57"
 },
 {
-"id": 893,
+"id": 915,
 "vi": "Một năm trong game dài 28 ngày: Thu → Đông → Xuân → Hạ, mỗi mùa 7 ngày.",
 "at": "screens/SeasonPanel.ts:62"
 },
 {
-"id": 894,
+"id": 916,
 "vi": "Tạp hoá Cô Ba",
 "at": "screens/ShopPanel.ts:19"
 },
 {
-"id": 895,
+"id": 917,
 "vi": "Sạp sỉ chợ Hoa Sữa",
 "at": "screens/ShopPanel.ts:28"
 },
 {
-"id": 896,
+"id": 918,
 "vi": "{0} · còn {1} {2}{3}",
 "at": "screens/ShopPanel.ts:49"
 },
 {
-"id": 897,
+"id": 919,
 "vi": "Bớt ",
 "at": "screens/ShopPanel.ts:57"
 },
 {
-"id": 898,
+"id": 920,
 "vi": "Thêm ",
 "at": "screens/ShopPanel.ts:61"
 },
 {
-"id": 899,
+"id": 921,
 "vi": "Mua hàng",
 "at": "screens/ShopPanel.ts:65"
 },
 {
-"id": 900,
+"id": 922,
 "vi": "Giá chợ: rẻ hơn tạp hoá 15%, chỉ bán buổi sáng (06:00–11:00). Chỉ dùng tiền trong game.",
 "at": "screens/ShopPanel.ts:67"
 },
 {
-"id": 901,
+"id": 923,
 "vi": "Giá đổi mỗi ngày (▲ tăng, ▼ giảm). Chỉ dùng tiền trong game.",
 "at": "screens/ShopPanel.ts:67"
 },
 {
-"id": 902,
+"id": 924,
 "vi": "Tiền của bạn: ",
 "at": "screens/ShopPanel.ts:83"
 },
 {
-"id": 903,
+"id": 925,
 "vi": "Tổng: ",
 "at": "screens/ShopPanel.ts:84"
 },
 {
-"id": 904,
+"id": 926,
 "vi": "Không đủ tiền",
 "at": "screens/ShopPanel.ts:87"
 },
 {
-"id": 905,
+"id": 927,
 "vi": "Hết",
 "at": "screens/StallPanels.ts:26"
 },
 {
-"id": 906,
+"id": 928,
 "vi": "Sắp hết",
 "at": "screens/StallPanels.ts:26"
 },
 {
-"id": 907,
+"id": 929,
 "vi": "Mua ở Tạp hoá Cô Ba",
 "at": "screens/StallPanels.ts:29"
 },
 {
-"id": 908,
+"id": 930,
 "vi": "{0} {1}{2}",
 "at": "screens/StallPanels.ts:50"
 },
 {
-"id": 909,
+"id": 931,
 "vi": "Vốn {0} · lãi {1} mỗi ly",
 "at": "screens/StallPanels.ts:51"
 },
 {
-"id": 910,
+"id": 932,
 "vi": "Còn pha được {0} ly",
 "at": "screens/StallPanels.ts:53"
 },
 {
-"id": 911,
+"id": 933,
 "vi": "Pha chế",
 "at": "screens/StallPanels.ts:54"
 },
 {
-"id": 912,
+"id": 934,
 "vi": "Khay pha sẵn: {0}/{1}",
 "at": "screens/StallPanels.ts:60"
 },
 {
-"id": 913,
+"id": 935,
 "vi": "Khay đã đầy. Bán bớt rồi pha tiếp nhé (bán hàng có ở phase sau).",
 "at": "screens/StallPanels.ts:67"
 },
 {
-"id": 914,
+"id": 936,
 "vi": "Pha sẵn vài ly để khách tới là có ngay.",
 "at": "screens/StallPanels.ts:68"
 },
 {
-"id": 915,
+"id": 937,
 "vi": "Đóng quầy, xem tổng kết ngày",
 "at": "screens/StallPanels.ts:70"
 },
 {
-"id": 916,
+"id": 938,
 "vi": "Bấm khi kim ở vùng xanh!",
 "at": "screens/StallPanels.ts:119"
 },
 {
-"id": 917,
+"id": 939,
 "vi": "Huỷ",
 "at": "screens/StallPanels.ts:121"
 },
 {
-"id": 918,
+"id": 940,
 "vi": "Chuẩn luôn!",
 "at": "screens/StallPanels.ts:157"
 },
 {
-"id": 919,
+"id": 941,
 "vi": "Được đó.",
 "at": "screens/StallPanels.ts:157"
 },
 {
-"id": 920,
+"id": 942,
 "vi": "Hơi lệch tay…",
 "at": "screens/StallPanels.ts:157"
 },
 {
-"id": 921,
+"id": 943,
 "vi": "đá",
 "at": "screens/StallPanels.ts:182"
 },
 {
-"id": 922,
+"id": 944,
 "vi": "Quầy Lv.{0} — {1}",
 "at": "screens/UpgradePanel.ts:17"
 },
 {
-"id": 923,
+"id": 945,
 "vi": "Quầy đã ở cấp cao nhất!",
 "at": "screens/UpgradePanel.ts:18"
 },
 {
-"id": 924,
+"id": 946,
 "vi": "Nâng cả 4 hạng mục lên mức {0} để quầy lên Lv.{1}",
 "at": "screens/UpgradePanel.ts:18"
 },
 {
-"id": 925,
+"id": 947,
 "vi": "Lên \"{0}\": {1}",
 "at": "screens/UpgradePanel.ts:33"
 },
 {
-"id": 926,
+"id": 948,
 "vi": "✓ Tối đa",
 "at": "screens/UpgradePanel.ts:35"
 },
 {
-"id": 927,
+"id": 949,
 "vi": "Dự báo hôm nay",
 "at": "screens/WeatherPanel.ts:9"
 },
 {
-"id": 928,
+"id": 950,
 "vi": "Thời tiết sẽ ảnh hưởng tới lượng khách và món bán chạy ở các phase sau.",
 "at": "screens/WeatherPanel.ts:29"
 },
 {
-"id": 929,
+"id": 951,
 "vi": "Những câu chuyện nhỏ từ góc phố thân quen…",
 "at": "screens/screens.ts:9"
 },
 {
-"id": 930,
+"id": 952,
 "vi": "Mẹo nhỏ: khách quen thích ghé quầy vào buổi sáng sớm.",
 "at": "screens/screens.ts:12"
 },
 {
-"id": 931,
+"id": 953,
 "vi": "Mẹo nhỏ: trời nắng nóng, trà tắc bán chạy hơn cà phê nóng.",
 "at": "screens/screens.ts:13"
 },
 {
-"id": 932,
+"id": 954,
 "vi": "Mẹo nhỏ: nhớ ghé tạp hoá Cô Ba nhập đá và sữa trước giờ đông khách.",
 "at": "screens/screens.ts:14"
 },
 {
-"id": 933,
+"id": 955,
 "vi": "Mẹo nhỏ: chú Tư sửa xe hay kể chuyện cũ của khu phố Hoa Sữa.",
 "at": "screens/screens.ts:15"
 },
 {
-"id": 934,
+"id": 956,
 "vi": "Mẹo nhỏ: uy tín càng cao, càng mở khoá được nhiều khu phố mới.",
 "at": "screens/screens.ts:16"
 },
 {
-"id": 935,
+"id": 957,
 "vi": "Mẹo nhỏ: trang trí quầy đẹp giúp khách ở lại lâu hơn.",
 "at": "screens/screens.ts:17"
 },
 {
-"id": 936,
+"id": 958,
 "vi": "Góc Phố Việt",
 "at": "screens/screens.ts:50"
 },
 {
-"id": 937,
+"id": 959,
 "vi": "Không tải được dữ liệu, kiểm tra mạng rồi thử lại.",
 "at": "screens/screens.ts:136"
 },
 {
-"id": 938,
+"id": 960,
 "vi": "Thử lại",
 "at": "screens/screens.ts:137"
 },
 {
-"id": 939,
+"id": 961,
 "vi": "Chơi mới",
 "at": "screens/screens.ts:166"
 },
 {
-"id": 940,
+"id": 962,
 "vi": "Tiếp tục",
 "at": "screens/screens.ts:168"
 },
 {
-"id": 941,
+"id": 963,
 "vi": "Phiên bản ",
 "at": "screens/screens.ts:179"
 },
 {
-"id": 942,
+"id": 964,
 "vi": "{0}Ngày {1} · {2}",
 "at": "screens/screens.ts:186"
 },
 {
-"id": 943,
+"id": 965,
 "vi": "Dữ liệu lưu bị lỗi và không khôi phục được. Hãy bắt đầu ván mới.",
 "at": "screens/screens.ts:188"
 },
 {
-"id": 944,
+"id": 966,
 "vi": "Đã hiểu",
 "at": "screens/screens.ts:233"
 },
 {
-"id": 945,
+"id": 967,
 "vi": "Ngày",
 "at": "screens/screens.ts:270"
 },
 {
-"id": 946,
+"id": 968,
 "vi": "Giờ mở quầy",
 "at": "screens/screens.ts:271"
 },
 {
-"id": 947,
+"id": 969,
 "vi": "Vốn ban đầu",
 "at": "screens/screens.ts:272"
 },
 {
-"id": 948,
+"id": 970,
 "vi": "Bạn nhận lại chiếc xe cà phê nhỏ ở góc phố Hoa Sữa. Bán thật ngon, làm quen hàng xóm và dựng quán của riêng mình!",
 "at": "screens/screens.ts:282"
 },
 {
-"id": 949,
+"id": 971,
 "vi": "Ván đang chơi sẽ bị thay thế bằng ván mới.",
 "at": "screens/screens.ts:297"
 },
 {
-"id": 950,
+"id": 972,
 "vi": "Bắt đầu",
 "at": "screens/screens.ts:300"
 },
 {
-"id": 951,
+"id": 973,
 "vi": "Bắt đầu lại",
 "at": "screens/screens.ts:309"
 },
 {
-"id": 952,
-"vi": "Âm nhạc",
-"at": "screens/screens.ts:342"
-},
-{
-"id": 953,
-"vi": "Hiệu ứng",
-"at": "screens/screens.ts:343"
-},
-{
-"id": 954,
-"vi": "Âm môi trường",
-"at": "screens/screens.ts:344"
-},
-{
-"id": 955,
-"vi": "Giọng nói",
-"at": "screens/screens.ts:355"
-},
-{
-"id": 956,
-"vi": "Tắt",
-"at": "screens/screens.ts:357"
-},
-{
-"id": 957,
-"vi": "\"Tiếng Việt\": nhân vật nói lời thoại bằng tiếng Việt, mỗi người một giọng (dùng giọng đọc tiếng Việt của máy).",
-"at": "screens/screens.ts:358"
-},
-{
-"id": 958,
-"vi": "\"Tiếng Việt\": nhân vật nói lời thoại bằng tiếng Việt, mỗi người một giọng (giọng có sẵn trong game). Máy cài thêm giọng đọc tiếng Việt thì giọng sẽ tự nhiên hơn.",
-"at": "screens/screens.ts:359"
-},
-{
-"id": 959,
-"vi": "Chào con, hôm nay bán đắt nghen!",
-"at": "screens/screens.ts:366"
-},
-{
-"id": 960,
-"vi": "Cỡ nút",
-"at": "screens/screens.ts:381"
-},
-{
-"id": 961,
-"vi": "Nhỏ",
-"at": "screens/screens.ts:383"
-},
-{
-"id": 962,
-"vi": "Vừa",
-"at": "screens/screens.ts:383"
-},
-{
-"id": 963,
-"vi": "Lớn",
-"at": "screens/screens.ts:383"
-},
-{
-"id": 964,
-"vi": "Hiển thị",
-"at": "screens/screens.ts:417"
-},
-{
-"id": 965,
-"vi": "Chất lượng hình",
-"at": "screens/screens.ts:418"
-},
-{
-"id": 966,
-"vi": "Thấp",
-"at": "screens/screens.ts:418"
-},
-{
-"id": 967,
-"vi": "Máy nóng hoặc giật thì chọn Thấp: hình bớt nét, bớt hiệu ứng, đỡ tốn pin.",
-"at": "screens/screens.ts:418"
-},
-{
-"id": 968,
-"vi": "Khung hình",
-"at": "screens/screens.ts:419"
-},
-{
-"id": 969,
-"vi": "30 khung hình mỗi giây đỡ tốn pin hơn.",
-"at": "screens/screens.ts:419"
-},
-{
-"id": 970,
-"vi": "Trợ năng",
-"at": "screens/screens.ts:420"
-},
-{
-"id": 971,
-"vi": "Cỡ chữ",
-"at": "screens/screens.ts:421"
-},
-{
-"id": 972,
-"vi": "Thường",
-"at": "screens/screens.ts:421"
-},
-{
-"id": 973,
-"vi": "Rất lớn",
-"at": "screens/screens.ts:421"
-},
-{
 "id": 974,
-"vi": "Chữ trong các bảng và hội thoại.",
-"at": "screens/screens.ts:421"
+"vi": "Âm nhạc",
+"at": "screens/screens.ts:345"
 },
 {
 "id": 975,
-"vi": "Tương phản cao",
-"at": "screens/screens.ts:422"
+"vi": "Hiệu ứng",
+"at": "screens/screens.ts:346"
 },
 {
 "id": 976,
-"vi": "Chữ đậm hơn, viền rõ hơn, nền bảng không trong suốt.",
-"at": "screens/screens.ts:422"
+"vi": "Âm môi trường",
+"at": "screens/screens.ts:347"
 },
 {
 "id": 977,
-"vi": "Giảm chuyển động",
-"at": "screens/screens.ts:423"
+"vi": "Giọng nói",
+"at": "screens/screens.ts:358"
 },
 {
 "id": 978,
-"vi": "Bỏ hiệu ứng trượt, mờ dần và cánh hoa bay.",
-"at": "screens/screens.ts:423"
+"vi": "Tắt",
+"at": "screens/screens.ts:360"
 },
 {
 "id": 979,
-"vi": "Hỗ trợ mù màu",
-"at": "screens/screens.ts:424"
+"vi": "\"Tiếng Việt\": nhân vật nói lời thoại bằng tiếng Việt, mỗi người một giọng (dùng giọng đọc tiếng Việt của máy).",
+"at": "screens/screens.ts:361"
 },
 {
 "id": 980,
-"vi": "Thêm hoa văn và ký hiệu ở những chỗ đang phân biệt bằng màu xanh lá – đỏ.",
-"at": "screens/screens.ts:424"
+"vi": "\"Tiếng Việt\": nhân vật nói lời thoại bằng tiếng Việt, mỗi người một giọng (giọng có sẵn trong game). Máy cài thêm giọng đọc tiếng Việt thì giọng sẽ tự nhiên hơn.",
+"at": "screens/screens.ts:362"
 },
 {
 "id": 981,
-"vi": "Ngôn ngữ / Language",
-"at": "screens/screens.ts:425"
+"vi": "Chào con, hôm nay bán đắt nghen!",
+"at": "screens/screens.ts:369"
 },
 {
 "id": 982,
-"vi": "Ngôn ngữ",
-"at": "screens/screens.ts:428"
+"vi": "Cỡ nút",
+"at": "screens/screens.ts:384"
 },
 {
 "id": 983,
-"vi": "Đổi ngôn ngữ sẽ lưu rồi tải lại game. Biển hiệu trên phố và tên riêng vẫn là tiếng Việt.",
-"at": "screens/screens.ts:438"
+"vi": "Nhỏ",
+"at": "screens/screens.ts:386"
 },
 {
 "id": 984,
-"vi": "Lưu game",
-"at": "screens/screens.ts:441"
+"vi": "Lớn",
+"at": "screens/screens.ts:386"
 },
 {
 "id": 985,
-"vi": "Xem lại hướng dẫn",
-"at": "screens/screens.ts:443"
+"vi": "Hiển thị",
+"at": "screens/screens.ts:420"
 },
 {
 "id": 986,
-"vi": "Về Menu",
-"at": "screens/screens.ts:445"
+"vi": "Chất lượng hình",
+"at": "screens/screens.ts:421"
 },
 {
 "id": 987,
+"vi": "Máy nóng hoặc giật thì chọn Thấp: hình bớt nét, bớt hiệu ứng, đỡ tốn pin.",
+"at": "screens/screens.ts:421"
+},
+{
+"id": 988,
+"vi": "Khung hình",
+"at": "screens/screens.ts:422"
+},
+{
+"id": 989,
+"vi": "30 khung hình mỗi giây đỡ tốn pin hơn.",
+"at": "screens/screens.ts:422"
+},
+{
+"id": 990,
+"vi": "Tự chỉnh theo máy",
+"at": "screens/screens.ts:424"
+},
+{
+"id": 991,
+"vi": "Khi game chạy giật, tự hạ chất lượng hình một bậc cho mượt.",
+"at": "screens/screens.ts:424"
+},
+{
+"id": 992,
+"vi": "Hiện số khung hình",
+"at": "screens/screens.ts:426"
+},
+{
+"id": 993,
+"vi": "Hiện số khung hình mỗi giây ở góc màn hình.",
+"at": "screens/screens.ts:426"
+},
+{
+"id": 994,
+"vi": "Đo hiệu năng máy này",
+"at": "screens/screens.ts:427"
+},
+{
+"id": 995,
+"vi": "Trợ năng",
+"at": "screens/screens.ts:430"
+},
+{
+"id": 996,
+"vi": "Cỡ chữ",
+"at": "screens/screens.ts:431"
+},
+{
+"id": 997,
+"vi": "Thường",
+"at": "screens/screens.ts:431"
+},
+{
+"id": 998,
+"vi": "Rất lớn",
+"at": "screens/screens.ts:431"
+},
+{
+"id": 999,
+"vi": "Chữ trong các bảng và hội thoại.",
+"at": "screens/screens.ts:431"
+},
+{
+"id": 1000,
+"vi": "Tương phản cao",
+"at": "screens/screens.ts:432"
+},
+{
+"id": 1001,
+"vi": "Chữ đậm hơn, viền rõ hơn, nền bảng không trong suốt.",
+"at": "screens/screens.ts:432"
+},
+{
+"id": 1002,
+"vi": "Giảm chuyển động",
+"at": "screens/screens.ts:433"
+},
+{
+"id": 1003,
+"vi": "Bỏ hiệu ứng trượt, mờ dần và cánh hoa bay.",
+"at": "screens/screens.ts:433"
+},
+{
+"id": 1004,
+"vi": "Hỗ trợ mù màu",
+"at": "screens/screens.ts:434"
+},
+{
+"id": 1005,
+"vi": "Thêm hoa văn và ký hiệu ở những chỗ đang phân biệt bằng màu xanh lá – đỏ.",
+"at": "screens/screens.ts:434"
+},
+{
+"id": 1006,
+"vi": "Ngôn ngữ / Language",
+"at": "screens/screens.ts:435"
+},
+{
+"id": 1007,
+"vi": "Ngôn ngữ",
+"at": "screens/screens.ts:438"
+},
+{
+"id": 1008,
+"vi": "Đổi ngôn ngữ sẽ lưu rồi tải lại game. Biển hiệu trên phố và tên riêng vẫn là tiếng Việt.",
+"at": "screens/screens.ts:448"
+},
+{
+"id": 1009,
+"vi": "Lưu game",
+"at": "screens/screens.ts:451"
+},
+{
+"id": 1010,
+"vi": "Xem lại hướng dẫn",
+"at": "screens/screens.ts:453"
+},
+{
+"id": 1011,
+"vi": "Về Menu",
+"at": "screens/screens.ts:455"
+},
+{
+"id": 1012,
 "vi": "Chơi thong thả",
 "at": "sim/economy.ts:23"
 },
 {
-"id": 988,
+"id": 1013,
 "vi": "Chơi đều tay",
 "at": "sim/economy.ts:24"
 },
 {
-"id": 989,
+"id": 1014,
 "vi": "Chơi rất giỏi",
 "at": "sim/economy.ts:25"
 },
 {
-"id": 990,
+"id": 1015,
 "vi": "Cần điều khiển di chuyển",
 "at": "ui/Controls.ts:22"
 },
 {
-"id": 991,
+"id": 1016,
 "vi": "Nhiệm vụ chính",
 "at": "ui/MasterUI.ts:127"
 },
 {
-"id": 992,
+"id": 1017,
 "vi": "Menu phải",
 "at": "ui/MasterUI.ts:140"
 },
 {
-"id": 993,
+"id": 1018,
 "vi": "Thanh điều hướng",
 "at": "ui/MasterUI.ts:152"
 },
 {
-"id": 994,
+"id": 1019,
 "vi": "Tính năng đang được xây dựng",
 "at": "ui/MasterUI.ts:191"
 },
 {
-"id": 995,
+"id": 1020,
 "vi": "Sẽ có ở ",
 "at": "ui/MasterUI.ts:207"
 },
 {
-"id": 996,
+"id": 1021,
 "vi": "Trú mưa",
 "at": "world/StreetLife.ts:147"
 },
 {
-"id": 997,
+"id": 1022,
 "vi": "Khách văn phòng",
 "at": "world/customerTypes.ts:4"
 },
 {
-"id": 998,
+"id": 1023,
 "vi": "Khách ghé quán",
 "at": "world/customerTypes.ts:7"
 }
