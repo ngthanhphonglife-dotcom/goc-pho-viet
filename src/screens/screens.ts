@@ -139,6 +139,8 @@ export interface MenuActions {
   newGame(): void;
   continueGame(): void;
   settings(): void;
+  /** Mở bảng quản lý ván đã lưu (Phase 22). */
+  saves?(): void;
 }
 
 export class MainMenu {
@@ -146,6 +148,7 @@ export class MainMenu {
   readonly newBtn: HTMLButtonElement;
   readonly continueBtn: HTMLButtonElement;
   readonly settingsBtn: HTMLButtonElement;
+  readonly savesBtn!: HTMLButtonElement;
   private info: HTMLElement;
   private notice: HTMLElement;
 
@@ -160,7 +163,11 @@ export class MainMenu {
     this.continueBtn = button("big", col, "Tiếp tục", actions.continueGame);
     this.continueBtn.dataset.menu = "continue";
     this.info = el("span", "sub", this.continueBtn);
-    this.settingsBtn = button("big", col, "Cài đặt", actions.settings);
+    // Phase 22: "Ván đã lưu" nằm cùng hàng với "Cài đặt" để cột nút không cao thêm
+    const row = el("div", "menu-row", col);
+    this.savesBtn = button("big", row, "Ván đã lưu", () => actions.saves?.());
+    this.savesBtn.dataset.menu = "saves";
+    this.settingsBtn = button("big", row, "Cài đặt", actions.settings);
     this.settingsBtn.dataset.menu = "settings";
     this.notice = el("p", "notice", this.el);
     this.notice.hidden = true;
@@ -168,10 +175,10 @@ export class MainMenu {
   }
 
   /** Cập nhật nút Tiếp tục theo save hiện có. */
-  setSave(save: GameStateData | null, corrupt = false): void {
+  setSave(save: GameStateData | null, corrupt = false, slot = 1): void {
     this.continueBtn.disabled = !save;
     this.continueBtn.setAttribute("aria-disabled", String(!save));
-    this.info.textContent = save ? `Ngày ${save.day} · ${formatMoney(save.money)}` : "Chưa có ván chơi";
+    this.info.textContent = save ? `${slot > 1 ? "Ô " + slot + " · " : ""}Ngày ${save.day} · ${formatMoney(save.money)}` : "Chưa có ván chơi";
     this.notice.hidden = !corrupt;
     this.notice.textContent = corrupt ? "Dữ liệu lưu bị lỗi và không khôi phục được. Hãy bắt đầu ván mới." : "";
   }
@@ -271,6 +278,8 @@ export class SettingsPanel extends Modal {
   private voiceNote!: HTMLElement;
   private repaintVoice: () => void = () => {};
   private onMenu: (() => void) | null = null;
+  private onSave: (() => void) | null = null;
+  private saveBtn!: HTMLButtonElement;
 
   constructor(host: HTMLElement, settings: SettingsService) {
     super(host, "Cài đặt", "SettingsPanel");
@@ -337,15 +346,19 @@ export class SettingsPanel extends Modal {
     });
     settings.subscribe((s) => hbtns.forEach((b) => b.classList.toggle("on", b.dataset.hud === s.hud)));
     const actions = el("div", "modal-actions", this.body);
+    this.saveBtn = button("", actions, "Lưu game", () => this.onSave?.());
+    this.saveBtn.dataset.panel = "save-now";
     this.toMenu = button("", actions, "Về Menu", () => { this.close(); this.onMenu?.(); });
     this.toMenu.dataset.panel = "to-menu";
     button("primary", actions, "Đóng", () => this.close()).dataset.panel = "close";
   }
 
   /** onMenu = null: đang ở Menu (ẩn nút Về Menu). */
-  show(onMenu: (() => void) | null): void {
+  show(onMenu: (() => void) | null, onSave: (() => void) | null = null): void {
     this.onMenu = onMenu;
+    this.onSave = onSave;
     this.toMenu.hidden = !onMenu;
+    this.saveBtn.hidden = !onSave;
     this.repaintVoice(); // danh sách giọng của máy nạp chậm → kiểm tra lại mỗi lần mở
     this.open();
   }

@@ -419,6 +419,38 @@
 .modal .btn.qz-opt.on { border-color: var(--green); background: #e6f3da; font-weight: 700; }
 .bag-tabs .seg-btn { font-size: calc(26 * var(--u)); }
 
+/* ---------- Phase 22: ván đã lưu ---------- */
+.menu-row { display: flex; gap: calc(20 * var(--u)); }
+.menu-row .btn { flex: 1 1 0; min-width: 0; }
+#screens .menu-row .btn.big { font-size: calc(38 * var(--u)); padding-left: calc(10 * var(--u)); padding-right: calc(10 * var(--u)); }
+[data-name="Saves"] .card { max-height: calc(100dvh - var(--safe-t) - var(--safe-b) - 24px); display: flex; flex-direction: column; }
+[data-name="Saves"] .card .head { flex: none; }
+[data-name="Saves"] .modal-body { overflow-y: auto; min-height: 0; }
+.sv-note { margin: 0 0 calc(12 * var(--u)); padding: calc(12 * var(--u)) calc(18 * var(--u)); border-radius: calc(16 * var(--u)); background: #e3f1dc; color: #23602c; font-size: calc(26 * var(--u)); font-weight: 700; text-align: left; }
+.sv-note.bad { background: #fbe1e1; color: #9c1c1c; }
+.sv-slots { display: flex; flex-direction: column; gap: calc(16 * var(--u)); }
+.sv-slot { display: grid; grid-template-columns: calc(150 * var(--u)) 1fr; gap: calc(10 * var(--u)) calc(18 * var(--u)); padding: calc(14 * var(--u)); background: #fffaf1; border-radius: calc(22 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); text-align: left; }
+.sv-slot.active { border-color: var(--primary); }
+.sv-slot.corrupt { border-color: #c44; }
+.sv-thumb { width: calc(150 * var(--u)); height: calc(200 * var(--u)); border-radius: calc(14 * var(--u)); overflow: hidden; background: #e6dccb; border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.35); display: flex; align-items: center; justify-content: center; color: var(--sub); font-size: calc(24 * var(--u)); font-weight: 700; }
+.sv-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sv-info { display: flex; flex-direction: column; gap: calc(6 * var(--u)); min-width: 0; }
+.sv-head { display: flex; align-items: center; gap: calc(12 * var(--u)); }
+.sv-head strong { font-size: calc(34 * var(--u)); color: var(--ink); }
+.sv-chip { font-size: calc(22 * var(--u)); font-weight: 700; color: #fff; background: var(--primary); border-radius: calc(12 * var(--u)); padding: calc(2 * var(--u)) calc(12 * var(--u)); }
+.sv-line { font-size: calc(26 * var(--u)); color: var(--ink); }
+.sv-time { font-size: calc(22 * var(--u)); color: var(--sub); }
+.sv-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: calc(10 * var(--u)); }
+.modal .sv-actions .btn, .modal .sv-bk .btn, .modal .sv-foot .btn { flex: 1 1 auto; min-height: calc(84 * var(--u)); padding: calc(6 * var(--u)) calc(18 * var(--u)); font-size: calc(26 * var(--u)); }
+.modal .btn.danger { background: #c62828; color: #fff; border-color: #7f1616; }
+.sv-backups { grid-column: 1 / -1; display: flex; flex-direction: column; gap: calc(8 * var(--u)); padding: calc(12 * var(--u)); border-radius: calc(16 * var(--u)); background: #f3ead9; }
+.sv-bk-title { font-size: calc(22 * var(--u)); color: var(--sub); }
+.sv-bk { display: flex; align-items: center; gap: calc(12 * var(--u)); font-size: calc(26 * var(--u)); color: var(--ink); }
+.sv-bk span { flex: 1; }
+.modal .sv-bk .btn { flex: none; }
+.sv-foot { margin-top: calc(16 * var(--u)); display: flex; flex-wrap: wrap; align-items: center; gap: calc(12 * var(--u)); text-align: left; }
+.sv-usage { flex: 1 1 60%; font-size: calc(24 * var(--u)); color: var(--sub); }
+
 /* ---------- Phase 20: lịch mùa ---------- */
 .ss-now { padding: calc(18 * var(--u)) calc(22 * var(--u)); border-radius: calc(22 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.25); text-align: left; display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(6 * var(--u)) calc(16 * var(--u)); }
 .ss-now.thu { background: #fbf1d6; }

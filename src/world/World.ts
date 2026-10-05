@@ -382,6 +382,29 @@ export class World {
     return w || this.meta.width;
   }
 
+  /** Ảnh thu nhỏ của cảnh quanh quầy (data URL JPEG, 3:4) cho ô lưu — Phase 22. null nếu máy không chụp được. */
+  thumbnail(w = 150, h = 200): string | null {
+    try {
+      const r = this.app.renderer, src = this.app.canvas as HTMLCanvasElement;
+      r.render(this.app.stage);                                   // vẽ rồi chụp ngay trong cùng một lượt (WebGL không giữ khung hình cũ)
+      const k = src.width / r.screen.width;
+      const p = this.toScreen(this.player.home.x, this.player.home.y);
+      const sh = Math.min(r.screen.height, Math.max(r.screen.height * 0.5, r.screen.width * (h / w) * 0.9)), sw = Math.min(r.screen.width, (sh * w) / h);
+      const sx = Math.min(r.screen.width - sw, Math.max(0, p.x - sw / 2)), sy = Math.min(r.screen.height - sh, Math.max(0, p.y - sh * 0.62));
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d")!;
+      ctx.fillStyle = "#cfe8f3";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(src, sx * k, sy * k, sw * k, sh * k, 0, 0, w, h);
+      const url = c.toDataURL("image/jpeg", 0.72);
+      return url.length > 200 && url.length < 60_000 ? url : null;
+    } catch {
+      return null;
+    }
+  }
+
   // ------------------------------------------------------------------ mùa & sự kiện (Phase 20)
 
   private seasonLook: SeasonLook = { tint: 0xffffff, alpha: 0, petals: null, deco: null };
