@@ -575,3 +575,9 @@
   #screens .btn.big { min-height: calc(118 * var(--u)); font-size: calc(44 * var(--u)); }
   .editbar { left: 50%; right: auto; width: calc(1100 * var(--u)); margin-left: calc(-550 * var(--u)); border-radius: calc(36 * var(--u)); bottom: calc(10 * var(--u)); border: calc(5 * var(--u)) solid var(--border); }
 }
+
+/* Phase 25: đặt tên ở bảng Chơi mới */
+.ng-names { display: grid; gap: calc(12 * var(--u)); margin: calc(20 * var(--u)) 0 calc(6 * var(--u)); }
+.ng-names .pf-field { display: grid; grid-template-columns: calc(250 * var(--u)) 1fr; align-items: center; gap: calc(14 * var(--u)); font-size: calc(30 * var(--u)); color: var(--sub); }
+.ng-names .pf-input { min-width: 0; width: 100%; min-height: calc(96 * var(--u)); font-size: calc(32 * var(--u)); }
+.ng-names .pf-field > span { font-size: calc(30 * var(--u)); }

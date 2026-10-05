@@ -47,7 +47,9 @@ import { STYLES } from "../data/decor";
 import { Relations, TASTE_TEXT } from "../core/Relations";
 import { GiftPanel, JournalPanel } from "../screens/FriendPanels";
 import { BEST_FRIEND, HEART_MAX, friend, storyScript } from "../data/stories";
-import type { Script } from "../data/dialogues";
+import type { Effect, Script } from "../data/dialogues";
+import type { Profile } from "../core/Achievements";
+import { Tutorial, firstSaleScript, introScript, type TutEvent } from "../core/Tutorial";
 import { Achievements } from "../core/Achievements";
 import { BagPanel } from "../screens/BagPanel";
 import { Papers } from "../core/Papers";
@@ -95,6 +97,9 @@ export class Boot {
   readonly decor = new Decor(this.state);
   readonly relations = new Relations(this.state);
   readonly achievements = new Achievements(this.state);
+  readonly tutorial = new Tutorial(this.state);
+  private tutBar: HTMLElement | null = null;
+  private tutTimer = 0;
   readonly papers = new Papers(this.state);
   readonly inspections = new Inspections(this.state, this.papers);
   readonly areas = new Areas(this.state);
@@ -286,6 +291,7 @@ export class Boot {
       sfx.play("buy");
       this.ui.toast(`Đã mua hàng: −${formatMoney(total)}`);
       this.saveNow();
+      this.tutorialEvent("bought");
     });
 
     // Phase 8: khách hàng + đơn hàng
@@ -296,7 +302,7 @@ export class Boot {
       dismiss: (uid) => { if (cs.dismiss(uid)) this.ui.toast("Đã báo khách hết món."); this.ordersPanel.render(); },
     });
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts());
+    cs.rate = () => this.tutorial.holdCustomers ? 0 : finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts());
     cs.patienceMul = () => this.upgrades.patienceMul;
     cs.pick = (type) => this.pickRecipe(type);
     cs.types = () => customerTypes(this.biz.level);
@@ -332,6 +338,7 @@ export class Boot {
       else this.ui.toast(`${TYPES[c.type].name} đang chờ tới lượt`);
     });
     this.summaryPanel = new DaySummaryPanel(this.hosts.app);
+    this.buildTutorialBar();
     this.time.onDayEnd(() => void this.daySummary(false));
 
     // Phase 7: kho, thực đơn, pha chế
@@ -447,7 +454,7 @@ export class Boot {
     this.world.onCharacter((c) => void this.talk(c));
 
     this.menu = new MainMenu(screens, {
-      newGame: () => this.newGamePanel.show(this.saves.hasSave() && !this.corruptSave, () => void this.startNewGame()),
+      newGame: () => this.newGamePanel.show(this.saves.hasSave() && !this.corruptSave, (p) => void this.startNewGame(p)),
       continueGame: () => void this.continueGame(),
       settings: () => this.settingsPanel.show(null),
       saves: () => this.savesPanel.show(),
@@ -455,7 +462,7 @@ export class Boot {
     // Phase 22: quản lý ván đã lưu (3 ô, xuất / nhập file, sao lưu, xoá)
     this.savesPanel = new SavesPanel(this.hosts.app, this.saves, {
       play: (slot) => { this.saves.slot = slot; void this.continueGame(); },
-      newGame: (slot) => { this.saves.slot = slot; this.refreshMenu(); this.newGamePanel.show(false, () => void this.startNewGame()); },
+      newGame: (slot) => { this.saves.slot = slot; this.refreshMenu(); this.newGamePanel.show(false, (p) => void this.startNewGame(p)); },
       changed: () => this.refreshMenu(),
     });
     this.menu.el.hidden = true;
@@ -492,6 +499,7 @@ export class Boot {
     this.menu.el.hidden = false;
     this.hosts.ui.classList.add("hidden");
     this.screen = "menu";
+    this.paintTutorial();
     this.world.interactive = false;
     this.hosts.controls.classList.add("hidden");
     this.controls.reset();
@@ -518,6 +526,7 @@ export class Boot {
       this.quests.setCount("rep", this.state.value.reputation);
       this.showStall();
       this.showDecor();
+      this.paintTutorial();
       this.abortTalk = false;
       this.time.ended = false;
       this.summarizing = false;
@@ -535,13 +544,106 @@ export class Boot {
     });
   }
 
-  async startNewGame(): Promise<void> {
+  async startNewGame(profile?: Partial<Profile>): Promise<void> {
     const data = newGameState();
     this.saves.save(data); // lưu ngay khi bắt đầu ván
     this.corruptSave = false;
     await this.enterGame(data);
+    if (profile) this.achievements.rename(profile); // tên trống thì giữ tên mặc định
+    const guided = this.tutorial.start();
     this.saveNow(true); // có ảnh thu nhỏ ngay từ đầu
-    this.ui.toast("Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hoa Sữa");
+    if (guided) void this.tutorialIntro();
+    else this.ui.toast("Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hoa Sữa");
+  }
+
+  // ---------------------------------------------------------------- hướng dẫn ngày đầu (Phase 25)
+
+  /** Vẽ lại bảng hướng dẫn và vòng sáng quanh nút cần bấm. */
+  paintTutorial(): void {
+    if (!this.tutBar) return;
+    const info = this.screen === "game" ? this.tutorial.info : null;
+    this.tutBar.hidden = !info;
+    for (const b of this.hosts.ui.querySelectorAll(".tut-target")) b.classList.remove("tut-target");
+    if (!info) return;
+    this.tutBar.dataset.step = info.id;
+    this.tutBar.querySelector(".tut-step")!.textContent = `Hướng dẫn ${this.tutorial.progress}`;
+    this.tutBar.querySelector(".tut-title")!.textContent = info.title;
+    this.tutBar.querySelector(".tut-text")!.textContent = info.text;
+    if (info.target) this.hosts.ui.querySelector(`[data-action="${info.target}"]`)?.classList.add("tut-target");
+  }
+
+  private buildTutorialBar(): void {
+    const bar = document.createElement("div");
+    bar.className = "tut";
+    bar.dataset.name = "Tutorial";
+    bar.hidden = true;
+    const head = document.createElement("div");
+    head.className = "tut-head";
+    for (const cls of ["tut-step", "tut-title"]) { const e = document.createElement("span"); e.className = cls; head.appendChild(e); }
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "tut-skip";
+    skip.dataset.tut = "skip";
+    skip.textContent = "Bỏ qua";
+    skip.addEventListener("click", () => this.skipTutorial());
+    head.appendChild(skip);
+    const text = document.createElement("p");
+    text.className = "tut-text";
+    bar.append(head, text);
+    this.ui.root.appendChild(bar);
+    this.tutBar = bar;
+    this.tutorial.onChange = () => this.paintTutorial();
+  }
+
+  /** Chú Tư nói một đoạn (chờ lúc màn hình rảnh). */
+  private async chuTuSays(script: Script): Promise<Effect[]> {
+    if (!(await this.whenFree())) return [];
+    this.talking = true;
+    this.abortTalk = false;
+    this.controls.reset();
+    try { return await this.dialogue.run({ id: "chutu", name: "Chú Tư" }, script); }
+    finally { this.talking = false; }
+  }
+
+  /** Mở đầu: Chú Tư chào và dặn ba việc đầu tiên. */
+  async tutorialIntro(): Promise<void> {
+    if (this.tutorial.step !== "intro") return;
+    const p = this.achievements.profile;
+    const effects = await this.chuTuSays(introScript(p.name, p.shop));
+    if (this.screen !== "game" || this.abortTalk) return;
+    if (effects.some((e) => e.type === "action" && e.id === "tutorial-skip")) { this.skipTutorial(); return; }
+    this.tutorial.event("intro");
+    sfx.play("quest");
+    this.saveNow();
+  }
+
+  skipTutorial(): void {
+    this.tutorial.skip();
+    this.saveNow();
+    this.ui.toast("Đã bỏ qua hướng dẫn. Chúc bạn buôn may bán đắt!");
+  }
+
+  /** Báo cho hướng dẫn một việc vừa xong. */
+  private tutorialEvent(e: TutEvent): void {
+    if (!this.tutorial.event(e)) return;
+    sfx.play("quest");
+    this.saveNow();
+    if (e === "brewed") this.tutorialCustomer();
+    else if (e === "sold") void this.chuTuSays(firstSaleScript());
+    else if (e === "newDay") window.setTimeout(() => { if (this.screen === "game") this.ui.toast("Xong hướng dẫn! Từ giờ quán là của bạn.", 2600); }, 2400); // sau lời chào ngày mới
+  }
+
+  /** Vị khách đầu tiên: gọi đúng món đang có trên khay, chờ rất lâu. */
+  tutorialCustomer(): void {
+    if (this.tutorial.step !== "sell" || this.screen !== "game") return;
+    if (!this.world.customers.queue.length) {
+      const recipe = this.biz.ready[0]?.recipe ?? "sua";
+      const c = this.world.customers.spawn("casual", recipe, false);
+      if (c) c.patience = c.max = 9999;
+    }
+    // còn ở bước này thì luôn giữ một vị khách trước quầy (lỡ báo hết món hay khách chưa kịp tới)
+    window.clearTimeout(this.tutTimer);
+    this.tutTimer = window.setTimeout(() => this.tutorialCustomer(), 1500);
   }
 
   async continueGame(): Promise<void> {
@@ -552,6 +654,8 @@ export class Boot {
     }
     await this.enterGame(r.file.state);
     if (r.fromBackup) this.ui.toast("Đã khôi phục từ bản lưu dự phòng");
+    // đang học dở thì làm tiếp: chưa nghe Chú Tư → nghe lại; đang chờ khách đầu tiên → gọi khách tới
+    if (this.tutorial.active) { if (this.tutorial.step === "intro") void this.tutorialIntro(); else this.tutorialCustomer(); }
   }
 
   // ---------------------------------------------------------------- bán hàng (Phase 8)
@@ -589,6 +693,7 @@ export class Boot {
     this.world.customers.clear();
     this.time.ended = false;
     this.time.startNewDay();
+    this.tutorialEvent("newDay");
   }
 
   /** Các ưu đãi "khách đông hơn" đang có; nhân lại và chặn trần trong finalRate() (Phase 24). */
@@ -676,6 +781,8 @@ export class Boot {
     for (const d of daily) this.ui.toast(`Xong việc hằng ngày: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
     if (capped) this.ui.toast(`Hôm nay quán đã nhận đủ uy tín từ bán hàng (+${REP_SALES_DAILY}). Mai bán tiếp nhé!`);
     if (this.hasProgress) { this.ordersPanel.close(); await this.progress(); }
+    if (this.tutorial.step === "brew") this.tutorial.event("brewed"); // pha thẳng cho khách cũng tính là đã pha
+    if (this.tutorial.step === "sell") { this.ordersPanel.close(); this.tutorialEvent("sold"); }
   }
 
   // ---------------------------------------------------------------- uy tín & tiến trình (Phase 11)
@@ -1062,6 +1169,7 @@ export class Boot {
     if (q !== null && this.biz.finishBrew(r, q)) {
       this.ui.toast(`${r.name} — ${QUALITY[q]}! Đã đặt lên khay.`);
       this.saveNow();
+      this.tutorialEvent("brewed");
     }
     this.stallPanel.show();
   }

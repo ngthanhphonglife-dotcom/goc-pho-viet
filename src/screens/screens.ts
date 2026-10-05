@@ -1,3 +1,4 @@
+import { DEFAULT_PROFILE, NAME_MAX } from "../core/Achievements";
 import { formatClock, formatMoney, weekdayOf, newGameState, type GameStateData } from "../core/GameState";
 import type { SettingsService } from "../core/settings";
 import type { Settings } from "../core/settings";
@@ -243,7 +244,8 @@ export abstract class Modal {
 export class NewGamePanel extends Modal {
   private warn: HTMLElement;
   private startBtn: HTMLButtonElement;
-  private onStart: () => void = () => {};
+  private onStart: (profile: { name: string; shop: string }) => void = () => {};
+  private fields: Record<"name" | "shop", HTMLInputElement> = {} as never;
 
   constructor(host: HTMLElement) {
     super(host, "Chơi mới", "NewGamePanel");
@@ -262,15 +264,31 @@ export class NewGamePanel extends Modal {
       el("strong", "sv-value", r, value);
     }
     el("p", "intro", this.body, "Bạn nhận lại chiếc xe cà phê nhỏ ở góc phố Hoa Sữa. Bán thật ngon, làm quen hàng xóm và dựng quán của riêng mình!");
+    // Phase 25: đặt tên ngay từ đầu (đổi lại được trong Túi đồ › Hồ sơ)
+    const names = el("div", "ng-names", this.body);
+    for (const [key, label, value] of [["name", "Tên của bạn", DEFAULT_PROFILE.name], ["shop", "Tên quán", DEFAULT_PROFILE.shop]] as const) {
+      const row = el("label", "pf-field", names);
+      el("span", "", row, label);
+      const input = el("input", "pf-input", row);
+      input.type = "text";
+      input.maxLength = NAME_MAX;
+      input.placeholder = value;
+      input.dataset.field = key;
+      input.setAttribute("aria-label", label);
+      input.autocomplete = "off";
+      this.fields[key] = input;
+    }
     this.warn = el("p", "warn", this.body, "Ván đang chơi sẽ bị thay thế bằng ván mới.");
     const row = el("div", "modal-actions", this.body);
     button("", row, "Huỷ", () => this.close()).dataset.panel = "cancel";
-    this.startBtn = button("primary", row, "Bắt đầu", () => { this.close(); this.onStart(); });
+    this.startBtn = button("primary", row, "Bắt đầu", () => { this.close(); this.onStart({ name: this.fields.name.value, shop: this.fields.shop.value }); });
     this.startBtn.dataset.panel = "start";
   }
 
-  show(hasSave: boolean, onStart: () => void): void {
+  show(hasSave: boolean, onStart: (profile: { name: string; shop: string }) => void): void {
     this.onStart = onStart;
+    this.fields.name.value = "";
+    this.fields.shop.value = "";
     this.warn.hidden = !hasSave;
     this.startBtn.querySelector(".t")!.textContent = hasSave ? "Bắt đầu lại" : "Bắt đầu";
     this.open();

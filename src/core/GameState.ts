@@ -1,3 +1,4 @@
+import type { TutorialState } from "./Tutorial";
 import type { SeasonsState } from "./Seasons";
 import { cleanMoney, cleanReputation } from "../data/economy";
 import type { AreasState } from "./Areas";
@@ -68,6 +69,8 @@ export interface GameStateData {
   papers?: PapersState;
   /** Các khu trên bản đồ (Phase 19). */
   areas?: AreasState;
+  /** Hướng dẫn ngày đầu (Phase 25). Không có = không chạy hướng dẫn (save cũ). */
+  tutorial?: TutorialState;
   /** Quà sự kiện đã nhận (Phase 20). */
   seasons?: SeasonsState;
   upgrades?: Partial<Record<"canopy" | "machine" | "menu" | "seats", number>>;
