@@ -1,7 +1,8 @@
 name: Auto iOS TestFlight
 
 # Mỗi khi có phase mới lên main: gộp vào app-capacitor, kiểm tra build, ký và đưa lên TestFlight.
-# Gửi Apple duyệt (Add for Review) vẫn do chủ app bấm tay trong App Store Connect.
+# Sau khi build lên TestFlight: job "store" tự gắn build vào phiên bản đang Prepare for Submission
+# và điền "What's new" từ docs/store/whats-new.json. Chỉ việc Gửi duyệt (Add for Review) là do chủ app bấm tay.
 
 on:
   push:
@@ -10,6 +11,15 @@ on:
       - "docs/**"
       - "**/*.md"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Ép số phiên bản (để trống = tự lấy từ App Store Connect)"
+        required: false
+        default: ""
+      store_only:
+        description: "Chỉ gắn build mới nhất và điền What's new (không build lại)"
+        type: boolean
+        default: false
 
 concurrency:
   group: auto-ios-testflight
@@ -20,13 +30,16 @@ permissions:
 
 jobs:
   release:
+    if: ${{ !inputs.store_only }}
     runs-on: macos-latest
     timeout-minutes: 60
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      build: ${{ steps.ver.outputs.build }}
     env:
       TEAM_ID: Q3F37WBCVU
       KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
       ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
-      APP_VERSION: ${{ vars.APP_VERSION || '1.0' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,6 +62,23 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - name: Resolve version from App Store Connect
+        id: ver
+        env:
+          ASC_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          ASC_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+          FORCED: ${{ inputs.version }}
+          FALLBACK: ${{ vars.APP_VERSION || '1.0' }}
+        run: |
+          V="$FORCED"
+          if [ -z "$V" ]; then V="$(node tools/asc-release.mjs resolve)" || V=""; fi
+          if [ -z "$V" ]; then V="$FALLBACK"; echo "::warning::Không hỏi được App Store Connect, dùng số phiên bản dự phòng $V"; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "build=$((1000 + ${{ github.run_number }}))" >> "$GITHUB_OUTPUT"
+          echo "Phiên bản $V, build $((1000 + ${{ github.run_number }}))"
+
       - run: npm run build:app
 
       - name: Push merged app branch
@@ -75,8 +105,8 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            CURRENT_PROJECT_VERSION="$((1000 + ${{ github.run_number }}))" \
-            MARKETING_VERSION="$APP_VERSION" \
+            CURRENT_PROJECT_VERSION="${{ steps.ver.outputs.build }}" \
+            MARKETING_VERSION="${{ steps.ver.outputs.version }}" \
             archive
 
       - name: Export, sign and upload to TestFlight
@@ -101,3 +131,26 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_${KEY_ID}.p8" \
             -authenticationKeyID "$KEY_ID" \
             -authenticationKeyIssuerID "$ISSUER_ID"
+
+  store:
+    needs: release
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Attach build and fill What's new (never submits)
+        env:
+          ASC_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          ASC_P8: ${{ secrets.APPSTORE_API_KEY_P8 }}
+          VERSION: ${{ needs.release.outputs.version || inputs.version }}
+          BUILD: ${{ needs.release.outputs.build }}
+        run: node tools/asc-release.mjs attach "$VERSION" "$BUILD"
