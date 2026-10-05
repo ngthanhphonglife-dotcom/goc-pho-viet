@@ -37,7 +37,7 @@ Nguyên tắc sắp xếp: dựng **thế giới → nhân vật → điều khi
 | 23 | **Cài đặt đầy đủ, Trợ năng, Đa ngôn ngữ:** đồ hoạ, FPS, cỡ chữ, tương phản, giảm chuyển động, hỗ trợ mù màu; Tiếng Việt / English | 3.21 §3·§12, 3.16 §9·§10·§12 ✅ |
 | 24 | **Kinh tế & Cân bằng:** bảng giá vốn/giá bán, chi phí nâng cấp, mô phỏng 30/90 ngày, chống lỗi tiền vô hạn | 3.19 | ✅ |
 | 25 | **Hướng dẫn & Ngày đầu tiên:** mở đầu, đặt tên nhân vật, Chú Tư hướng dẫn, mua – pha – bán ly đầu tiên, tổng kết Ngày 1 | 3.20 | ✅ |
-| 26 | **Animation, VFX & Polish:** khói cà phê, đá rơi, tiền bay, lá rơi, hoa sữa rơi, chuyển cảnh, biểu cảm | 3.18 | |
+| 26 | **Animation, VFX & Polish:** khói cà phê, đá rơi, tiền bay, lá rơi, hoa sữa rơi, chuyển cảnh, biểu cảm | 3.18 | ✅ |
 | 27 | **Hiệu năng & Phát hành:** 60 FPS trên máy phổ thông, mức đồ hoạ, kiểm tra tải nặng, đóng gói iOS/Android (Capacitor) | 3.17, 3.16 §11 | |
 
 ## Quyết định khi các bảng khác nhau

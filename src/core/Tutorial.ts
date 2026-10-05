@@ -14,8 +14,19 @@ export const TUT_STEPS: TutStepInfo[] = [
   { id: "buy", title: "Mua nguyên liệu", text: "Chạm nút Cửa hàng để qua tạp hoá Cô Ba. Bấm + chọn một món (ví dụ một bịch đá) rồi bấm Mua hàng.", target: "shop" },
   { id: "brew", title: "Pha ly đầu tiên", text: "Chạm Quầy hàng, chọn một món rồi bấm Pha chế. Chạm đúng lúc kim vào vùng xanh để ly ngon hơn.", target: "stall" },
   { id: "sell", title: "Bán ly đầu tiên", text: "Có khách tới rồi! Chạm nút Bán hàng ở giữa, rồi giao ly cho khách.", target: "sell" },
-  { id: "day", title: "Hết Ngày 1", text: "Cứ bán tiếp tới tối. Muốn nghỉ sớm: Quầy hàng › Đóng quầy, xem tổng kết ngày." },
+  { id: "day", title: "Kết thúc ngày", text: "Cứ bán tiếp tới tối. Muốn nghỉ sớm: Quầy hàng › Đóng quầy, xem tổng kết ngày." },
 ];
+/** Mẹo hiện một lần khi mở bảng lần đầu (tên bảng → câu mẹo). */
+export const TIPS: Record<string, string> = {
+  Upgrade: "Mỗi hạng mục có 3 mức. Mức 1 mua được ngay; mức cao hơn cần uy tín và giấy tờ. Cả bốn hạng mục cùng lên mức thì quầy lên cấp.",
+  Decorate: "Mua đồ rồi bấm Đặt để bày ra vỉa hè. Mỗi điểm sức hút thêm 1% khách. Bày đồ trên vỉa hè cần Giấy phép vỉa hè còn hạn.",
+  Map: "Chạm một khu để đi tới đó. Khu mới mở dần theo cấp uy tín; có khu cho dời quầy tới bán, mỗi nơi đông khách vào giờ khác nhau.",
+  Offices: "Làm giấy tờ ở đây trong giờ làm việc. Nâng quầy lên mức 2 cần Đăng ký hộ kinh doanh; có đăng ký thì mỗi tuần nộp thuế một lần.",
+  Ingredients: "Ô viền đỏ là sắp hết. Hết nguyên liệu thì không pha được — ghé tạp hoá Cô Ba trước giờ đông khách.",
+  Reputation: "Khách hài lòng thì uy tín tăng, khách bỏ đi thì giảm. Uy tín từ bán hàng tối đa +12 mỗi ngày; nhiệm vụ và câu chuyện hàng xóm cho thêm.",
+  Bag: "Túi đồ gom mọi thứ của bạn: nguyên liệu, giấy tờ, thành tựu và hồ sơ (đổi tên ở đây).",
+  QuestLog: "Việc hằng ngày đổi mỗi sáng. Làm xong nhớ bấm nhận thưởng trước khi sang ngày mới.",
+};
 const ORDER: TutStep[] = ["intro", "buy", "brew", "sell", "day", "done"];
 const NEXT: Record<TutEvent, [TutStep, TutStep]> = { intro: ["intro", "buy"], bought: ["buy", "brew"], brewed: ["brew", "sell"], sold: ["sell", "day"], newDay: ["day", "done"] };
 
@@ -75,6 +86,20 @@ export class Tutorial {
     this.state.update((s) => { s.tutorial = { ...s.tutorial, step: to }; });
     this.onChange();
     return true;
+  }
+
+  /** Chơi lại từ đầu (Cài đặt › Xem lại hướng dẫn). */
+  restart(): void {
+    this.state.update((s) => { s.tutorial = { step: "intro" }; s.tips = []; });
+    this.onChange();
+  }
+
+  /** Mẹo lần đầu của bảng `name`: trả về câu mẹo và đánh dấu đã xem; null nếu không có / đã xem. */
+  tip(name: string): string | null {
+    const text = TIPS[name];
+    if (!this.enabled || !text || (this.state.value.tips ?? []).includes(name)) return null;
+    this.state.update((s) => { s.tips = [...(s.tips ?? []), name]; });
+    return text;
   }
 
   skip(): void {

@@ -20,6 +20,15 @@ const waitDialogue = (page: Page) => page.waitForFunction(() => (window as any).
 const box = async (page: Page, sel: string) => (await page.locator(sel).first().boundingBox())!;
 const overlap = (a: any, b: any) => !(a.x + a.width <= b.x + 1 || b.x + b.width <= a.x + 1 || a.y + a.height <= b.y + 1 || b.y + b.height <= a.y + 1);
 
+/** Sau lời Chú Tư: nhiệm vụ "Nói chuyện với chú Tư" tự hoàn thành → nhận thưởng. */
+async function claimIntro(page: Page) {
+  const done = page.locator('[data-name="QuestDone"]');
+  await expect(done).toBeVisible();
+  await expect(done).toContainText("Nói chuyện với chú Tư");
+  await done.locator('[data-panel="claim"]').tap();
+  await expect(done).toBeHidden();
+}
+
 async function start(page: Page, name = "", shop = "") {
   await page.locator('[data-menu="new"]').tap();
   const panel = page.locator('[data-name="NewGamePanel"]');
@@ -61,6 +70,8 @@ test("Phase 25: đặt tên, Chú Tư hướng dẫn, mua – pha – bán ly đ
   expect(intro[0]).toContain("Chú Tư: Ủa, Phong đó hả?");
   expect(intro[1]).toContain("Bạn: ");
   expect(intro[1]).toContain("“Quán Phố Nhỏ”");
+  await claimIntro(page);
+  expect(await G(page, "[b.quests.isActive('talk-chu-tu'), (s.completed ?? []).includes('talk-chu-tu'), s.money, s.reputation]")).toEqual([false, true, 1_050_000, 5]);
 
   // --- bước 1/4: mua nguyên liệu — bảng hướng dẫn hiện, nút Cửa hàng sáng lên, khách chưa tới ---
   await expect(bar).toBeVisible();
@@ -79,17 +90,23 @@ test("Phase 25: đặt tên, Chú Tư hướng dẫn, mua – pha – bán ly đ
   await G(page, "b.showShop()");
   const shop = page.locator('[data-name="Shop"]');
   await expect(shop).toBeVisible();
+  // vòng sáng đi theo vào trong bảng: dấu + của Đá viên → nút Mua hàng
+  const lit = () => page.evaluate(() => [...document.querySelectorAll(".tut-target")].map((e) => (e as HTMLElement).dataset.qty ?? (e as HTMLElement).dataset.panel ?? (e as HTMLElement).dataset.brew ?? (e as HTMLElement).dataset.serve ?? (e as HTMLElement).dataset.action));
+  await expect.poll(lit).toEqual(["plus"]);
   await shop.locator('[data-pack="ice"] [data-qty="plus"]').tap();
+  await expect.poll(lit).toEqual(["buy"]);
+  await page.screenshot({ path: shot(info, "huong_dan_trong_bang") });
   await shop.locator('[data-panel="buy"]').tap();
   await shop.locator(".x").tap();
   await expect(shop).toBeHidden();
 
   // --- bước 2/4: pha ly đầu tiên ---
   await expect(bar.locator(".tut-step")).toHaveText("Hướng dẫn 2/4");
-  expect(await G(page, "[T.step, s.money, [...document.querySelectorAll('.tut-target')].map((e) => e.dataset.action)]")).toEqual(["brew", 988_000, ["stall"]]);
+  expect(await G(page, "[T.step, s.money, [...document.querySelectorAll('.tut-target')].map((e) => e.dataset.action)]")).toEqual(["brew", 1_038_000, ["stall"]]);
   await page.locator('[data-action="stall"]').tap();
   const stall = page.locator('[data-name="Stall"]');
   await expect(stall).toBeVisible();
+  await expect.poll(lit).toEqual(["den"]);
   await G(page, "(b.brewPanel.debugPos = 0.5, 0)");
   await stall.locator('[data-brew="sua"]').tap();
   await page.waitForTimeout(400);
@@ -122,6 +139,7 @@ test("Phase 25: đặt tên, Chú Tư hướng dẫn, mua – pha – bán ly đ
   await page.locator('[data-action="sell"]').tap();
   const orders = page.locator('[data-name="Orders"]');
   await expect(orders).toBeVisible();
+  await expect.poll(lit).toEqual(["ready"]);
   await orders.locator('[data-serve="ready"]').first().tap();
   await waitDialogue(page);
   const praise = await readAll(page, [0]);
@@ -142,6 +160,42 @@ test("Phase 25: đặt tên, Chú Tư hướng dẫn, mua – pha – bán ly đ
   await expect(bar).toBeHidden();
   await expect(page.locator(".toast")).toContainText("Xong hướng dẫn");
   expect(await G(page, "JSON.parse(localStorage.getItem('gpv.save')).state.tutorial")).toEqual({ step: "done" });
+
+  // --- mẹo lần đầu: mở bảng Nâng cấp lần đầu có mẹo, bấm Đã hiểu thì mất; mở lần sau không hiện nữa ---
+  await page.waitForTimeout(3200);
+  await page.locator('[data-action="upgrade"]').tap();
+  const up = page.locator('[data-name="Upgrade"]');
+  await expect(up).toBeVisible();
+  await expect(up.locator(".tip")).toContainText("Mỗi hạng mục có 3 mức");
+  const tipBox = await box(page, '[data-name="Upgrade"] .tip'), upCard = await box(page, '[data-name="Upgrade"] .card');
+  expect(tipBox.x + tipBox.width, "Mẹo tràn khỏi bảng").toBeLessThanOrEqual(upCard.x + upCard.width + 0.5);
+  expect(upCard.y + upCard.height, "Bảng có mẹo tràn màn hình").toBeLessThanOrEqual(page.viewportSize()!.height + 0.5);
+  await page.screenshot({ path: shot(info, "meo_lan_dau") });
+  await up.locator(".tip-ok").tap();
+  await expect(up.locator(".tip")).toHaveCount(0);
+  await up.locator(".btn.x").tap();
+  await expect(up).toBeHidden();
+  await page.locator('[data-action="upgrade"]').tap();
+  await expect(up).toBeVisible();
+  await expect(up.locator(".tip")).toHaveCount(0);
+  await up.locator(".btn.x").tap();
+  await expect(up).toBeHidden();
+  expect(await G(page, "s.tips")).toEqual(["Upgrade"]);
+
+  // --- Cài đặt › Xem lại hướng dẫn: Chú Tư nói lại, bảng 4 bước chạy lại, mẹo hiện lại; không thưởng lần hai ---
+  const money = await G(page, "s.money");
+  await page.locator('[data-name="SettingsButton"]').tap();
+  const set = page.locator('[data-name="SettingsPanel"]');
+  await expect(set).toBeVisible();
+  const replay = set.locator('[data-panel="replay-tutorial"]');
+  await replay.scrollIntoViewIfNeeded();
+  await replay.tap();
+  await waitDialogue(page);
+  expect((await readAll(page, [0]))[0]).toContain("Ủa, Phong đó hả?");
+  await expect(bar.locator(".tut-step")).toHaveText("Hướng dẫn 1/4");
+  expect(await G(page, "[T.step, s.tips, s.money, document.querySelector('[data-name=QuestDone]').hidden]")).toEqual(["buy", [], money, true]);
+  await page.locator('[data-tut="skip"]').tap();
+  await expect(bar).toBeHidden();
 
   expect(errors, errors.join("\n")).toEqual([]);
 });
@@ -167,6 +221,7 @@ test("Phase 25: bỏ qua hướng dẫn, tên mặc định, save cũ không b�
   await start(page, "Nguyễn Thành Phong Rất Dài", "Quán");
   await waitDialogue(page);
   await readAll(page, [0]);
+  await claimIntro(page);
   await expect(bar).toBeVisible();
   expect(await G(page, "[T.step, b.achievements.profile]")).toEqual(["buy", { name: "Nguyễn Thành Phon".slice(0, 16), shop: "Quán" }]);
   await page.locator('[data-tut="skip"]').tap();
@@ -194,6 +249,7 @@ test("Phase 25: bỏ qua hướng dẫn, tên mặc định, save cũ không b�
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await waitDialogue(page);
   expect((await readAll(page, [0]))[0]).toContain("Ủa, Mai Anh đó hả?");
+  await claimIntro(page);
   expect(await G(page, "T.step")).toBe("buy");
 
   expect(errors, errors.join("\n")).toEqual([]);
@@ -205,6 +261,7 @@ test("Phase 25: bảng hướng dẫn ở cỡ nút mặc định và khi xoay n
   await start(page, "Phong");
   await waitDialogue(page);
   await readAll(page, [0]);
+  await claimIntro(page);
   await expect(bar).toBeVisible();
   const check = async (label: string) => {
     const vp = page.viewportSize()!;
@@ -247,6 +304,8 @@ test("Phase 25: bảng hướng dẫn ở cỡ nút mặc định và khi xoay n
   const lines = await readAll(page, [0]);
   expect(lines[0]).toContain("Uncle Tư: Oh, is that Phong?");
   expect(lines[1]).toContain("You: ");
+  await page.locator('[data-name="QuestDone"] [data-panel="claim"]').tap();
+  await expect(page.locator('[data-name="QuestDone"]')).toBeHidden();
   await expect(bar).toBeVisible();
   await expect(bar.locator(".tut-step")).toHaveText("Guide 1/4");
   await expect(bar.locator(".tut-title")).toHaveText("Buy supplies");

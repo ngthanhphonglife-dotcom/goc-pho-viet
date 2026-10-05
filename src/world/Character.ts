@@ -11,7 +11,7 @@ export interface CharInfo { id: string; name: string; role: string; file: string
 export interface CharTextures { parts: Record<string, Texture>; faces: Record<string, Texture>; faceCells: Record<string, PartCell>; rs: number }
 
 export type Anim = "idle" | "walk" | "brew" | "serve" | "sit" | "fix" | "wave" | "talk";
-export type Expression = "normal" | "happy" | "surprised" | "talk";
+export type Expression = "normal" | "happy" | "surprised" | "talk" | "sad";
 
 /** Tỉ lệ chung của nhân vật so với phố (cân lại sau Phase 8: nhỏ hơn để không che xe cà phê). */
 export const CHAR_SCALE = 0.78;
@@ -242,6 +242,7 @@ export class Character extends Container {
     if (reacting) face = "happy";
     else if (speaking || (anim === "talk" && !this.talkMode)) face = Math.floor(t / 0.18) % 2 ? "talk" : "normal";
     else if (anim === "serve" || anim === "wave") face = "happy";
+    if (this.expression === "sad") face = "sad"; // khách không vui thì không cười dù đang vẫy / nhận ly
     if (this.blink > 0 && face === "normal") face = "blink";
     this.setFace(face);
   }

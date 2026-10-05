@@ -108,6 +108,8 @@ export class Customers {
     cu.state = "leaving";
     cu.mood = mood;
     cu.moodT = 2.2;
+    // Phase 26: nét mặt theo tâm trạng lúc rời quầy
+    cu.c.expression = mood === "happy" ? "happy" : mood === "angry" || mood === "meh" ? "sad" : "normal";
     cu.slot = -1;
     const exitLeft = cu.c.wx < this.worldW / 2 ? Math.random() < 0.7 : Math.random() < 0.3;
     const edge = { x: exitLeft ? 60 : this.worldW - 60, y: 1740 };

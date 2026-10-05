@@ -47,6 +47,8 @@ const hook = {
   ambience, mix, chances, brewSound,
   get achievements() { return boot.achievements; },
   get tutorial() { return boot.tutorial; },
+  get fx() { return boot.fx; },
+  get vfx() { return boot.world.vfx; },
   get relations() { return boot.relations; },
   schedules,
   get decor() { return boot.decor; },

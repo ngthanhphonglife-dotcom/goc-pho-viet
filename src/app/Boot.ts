@@ -1,10 +1,11 @@
+import { Fx } from "../ui/Fx";
 import { REP_SALES_DAILY, finalRate } from "../data/economy";
 import { GameState, newGameState, type GameStateData } from "../core/GameState";
 import { AssetLoader, loadImage, type LoadTask } from "../core/preload";
 import { SaveService } from "../core/save";
 import { HUD_SCALE, TEXT_SCALE, SettingsService, type HudSize } from "../core/settings";
 import { ICONS, UI_ART } from "../screens/dom";
-import { Fader, LoadingScreen, MainMenu, NewGamePanel, SettingsPanel, SplashScreen } from "../screens/screens";
+import { Fader, LoadingScreen, MainMenu, Modal, NewGamePanel, SettingsPanel, SplashScreen } from "../screens/screens";
 import { MasterUI, fitTexts } from "../ui/MasterUI";
 import { Controls } from "../ui/Controls";
 import { TimeSystem } from "../core/TimeSystem";
@@ -98,8 +99,11 @@ export class Boot {
   readonly relations = new Relations(this.state);
   readonly achievements = new Achievements(this.state);
   readonly tutorial = new Tutorial(this.state);
+  /** Hiệu ứng trên giao diện (Phase 26). */
+  fx!: Fx;
   private tutBar: HTMLElement | null = null;
   private tutTimer = 0;
+  private tutPaint = 0;
   readonly papers = new Papers(this.state);
   readonly inspections = new Inspections(this.state, this.papers);
   readonly areas = new Areas(this.state);
@@ -338,6 +342,7 @@ export class Boot {
       else this.ui.toast(`${TYPES[c.type].name} đang chờ tới lượt`);
     });
     this.summaryPanel = new DaySummaryPanel(this.hosts.app);
+    this.fx = new Fx(this.hosts.app);
     this.buildTutorialBar();
     this.time.onDayEnd(() => void this.daySummary(false));
 
@@ -345,6 +350,7 @@ export class Boot {
     this.ingredientsPanel = new IngredientsPanel(this.hosts.app, this.biz, () => this.ui.invoke("shop"));
     this.stallPanel = new StallPanel(this.hosts.app, this.biz, (r) => void this.brew(r), () => void this.daySummary(true));
     this.brewPanel = new BrewPanel(this.hosts.app);
+    this.brewPanel.fxOn = () => this.fx.on;
     this.brewPanel.ease = () => this.upgrades.brewEase;
 
     // Phase 13: trang trí + chế độ sắp xếp
@@ -433,7 +439,7 @@ export class Boot {
       if (this.screen !== "game" || !this.world.lifeEnabled || this.fader.busy || this.world.editMode || document.querySelector(".overlay.open, .dialogue.open")) return;
       this.time.update(dt);
     });
-    this.state.subscribe((s) => { if (this.screen === "game") this.world.atmo.set(s.minuteOfDay, this.time.kind); });
+    this.state.subscribe((s) => { if (this.screen === "game") this.world.atmo.set(s.minuteOfDay, this.time.kind); this.world.vfx.open = this.screen !== "game" || (s.minuteOfDay >= 6 * 60 && s.minuteOfDay < 22 * 60); });
     this.time.onNewDay((day) => {
       this.paperNotes = [...this.papers.onNewDay(day), ...this.seasons.notes(day)];
       this.applySeason();
@@ -441,6 +447,7 @@ export class Boot {
       sfx.play("newday");
       this.world.placePlayer();
       this.saveNow(true);
+      void this.fader.run(() => {}).then(() => { if (this.screen === "game") this.fx.dayCard(`Ngày ${day} · ${weekdayOf(day)}`, `${this.seasons.season.name} · chào buổi sáng!`); });
       void this.fader.run(() => {}).then(() => this.ui.toast(`Ngày ${day} · ${weekdayOf(day)} — chào buổi sáng!` + (this.paperNotes.length ? " " + this.paperNotes.join(". ") + "." : ""), this.paperNotes.length ? 4200 : 1800));
     });
 
@@ -468,6 +475,7 @@ export class Boot {
     this.menu.el.hidden = true;
     this.newGamePanel = new NewGamePanel(this.hosts.app);
     this.settingsPanel = new SettingsPanel(this.hosts.app, this.settings);
+    this.settingsPanel.onReplay = () => this.replayTutorial();
     // Phase 23: đổi ngôn ngữ → lưu rồi tải lại trang (chữ được dịch lúc đưa lên màn hình)
     this.settingsPanel.onLang = (lang) => {
       if (this.screen === "game") this.saveNow(true);
@@ -479,6 +487,7 @@ export class Boot {
       this.world.fps = s.fps;
       this.world.setQuality(s.quality);
       this.world.setReduceMotion(s.reduceMotion);
+      this.fx.reduce = s.reduceMotion;
       this.world.customers.colorblind = s.colorblind;
       this.fader.instant = s.reduceMotion;
     });
@@ -563,13 +572,32 @@ export class Boot {
     if (!this.tutBar) return;
     const info = this.screen === "game" ? this.tutorial.info : null;
     this.tutBar.hidden = !info;
-    for (const b of this.hosts.ui.querySelectorAll(".tut-target")) b.classList.remove("tut-target");
-    if (!info) return;
+    if (!info) { for (const b of document.querySelectorAll(".tut-target")) b.classList.remove("tut-target"); window.clearTimeout(this.tutPaint); return; }
     this.tutBar.dataset.step = info.id;
     this.tutBar.querySelector(".tut-step")!.textContent = `Hướng dẫn ${this.tutorial.progress}`;
     this.tutBar.querySelector(".tut-title")!.textContent = info.title;
     this.tutBar.querySelector(".tut-text")!.textContent = info.text;
-    if (info.target) this.hosts.ui.querySelector(`[data-action="${info.target}"]`)?.classList.add("tut-target");
+    // vòng sáng: nút trên màn hình, và khi bảng đang mở thì chỉ tiếp vào nút cần bấm bên trong bảng
+    const inside: Record<string, string[]> = {
+      buy: ['[data-name="Shop"].open [data-panel="buy"]:not(:disabled)', '[data-name="Shop"].open [data-pack="ice"] [data-qty="plus"]'],
+      brew: ['[data-name="Stall"].open [data-brew]:not(:disabled)'],
+      sell: ['[data-name="Orders"].open [data-serve="ready"]:not(:disabled)', '[data-name="Orders"].open [data-serve="brew"]:not(:disabled)'],
+    };
+    let target: Element | null = null;
+    for (const sel of inside[info.id] ?? []) { target = document.querySelector(sel); if (target) break; }
+    if (!target && info.target && !document.querySelector(".overlay.open")) target = this.hosts.ui.querySelector(`[data-action="${info.target}"]`);
+    for (const b of document.querySelectorAll(".tut-target")) if (b !== target) b.classList.remove("tut-target");
+    target?.classList.add("tut-target");
+    window.clearTimeout(this.tutPaint);
+    this.tutPaint = window.setTimeout(() => this.paintTutorial(), 350); // bảng mở/đóng, giỏ hàng đổi → vẽ lại
+  }
+
+  /** Cài đặt › Xem lại hướng dẫn. */
+  replayTutorial(): void {
+    if (this.screen !== "game") return;
+    this.tutorial.restart();
+    this.saveNow();
+    void this.tutorialIntro();
   }
 
   private buildTutorialBar(): void {
@@ -593,6 +621,7 @@ export class Boot {
     this.ui.root.appendChild(bar);
     this.tutBar = bar;
     this.tutorial.onChange = () => this.paintTutorial();
+    Modal.tip = (name) => (this.screen === "game" ? this.tutorial.tip(name) : null);
   }
 
   /** Chú Tư nói một đoạn (chờ lúc màn hình rảnh). */
@@ -615,6 +644,11 @@ export class Boot {
     this.tutorial.event("intro");
     sfx.play("quest");
     this.saveNow();
+    // đã nghe Chú Tư nói rồi thì nhiệm vụ "Nói chuyện với chú Tư" coi như xong (không phải đi tìm chú lần nữa)
+    if (this.quests.isActive("talk-chu-tu")) {
+      this.relations.talk("chutu");
+      await this.reward([this.quests.def("talk-chu-tu")]);
+    }
   }
 
   skipTutorial(): void {
@@ -630,7 +664,7 @@ export class Boot {
     this.saveNow();
     if (e === "brewed") this.tutorialCustomer();
     else if (e === "sold") void this.chuTuSays(firstSaleScript());
-    else if (e === "newDay") window.setTimeout(() => { if (this.screen === "game") this.ui.toast("Xong hướng dẫn! Từ giờ quán là của bạn.", 2600); }, 2400); // sau lời chào ngày mới
+    else if (e === "newDay") window.setTimeout(() => { if (this.screen === "game") { this.fx.confetti(); this.ui.toast("Xong hướng dẫn! Từ giờ quán là của bạn.", 2600); } }, 2400); // sau lời chào ngày mới
   }
 
   /** Vị khách đầu tiên: gọi đúng món đang có trên khay, chờ rất lâu. */
@@ -751,6 +785,13 @@ export class Boot {
       return;
     }
     const sale = settle(r, q, front.patience / front.max, tipBonus(this.biz.level));
+    // Phase 26: tiền bay về ví, số tiền nổi lên, tim / sao quanh khách
+    const at = { x: front.c.wx, y: front.c.wy - 300 * front.c.size };
+    const scr = this.world.toScreen(at.x, at.y), host = this.hosts.app.getBoundingClientRect();
+    this.fx.coins(host.left + scr.x, host.top + scr.y, this.hosts.ui.querySelector<HTMLElement>('[data-name="MoneyPanel"]'), sale.tip ? 5 : 3);
+    this.fx.float(host.left + scr.x, host.top + scr.y - 40, "+" + formatMoney(sale.price + sale.tip));
+    if (sale.mood === "happy") this.world.vfx.emit("heart", at.x, at.y - 60, 3);
+    if (q === 3) this.world.vfx.emit("spark", at.x, at.y + 60, 10);
     cs.serve(uid, sale.mood);
     let capped = false;
     this.state.update((s) => {
@@ -806,6 +847,7 @@ export class Boot {
           const next = (s.repLevel ?? 1) + 1;
           this.state.update({ repLevel: next });
           sfx.play("quest");
+          this.fx.confetti();
           await this.levelUpPanel.show(next);
           this.applyZones(true);
           this.saveNow();
@@ -1149,7 +1191,9 @@ export class Boot {
     this.ordersPanel.close();
     const me = this.world.player.c;
     me.play("brew");
+    this.world.vfx.brewing = true;
     const q = await this.brewPanel.show(r);
+    this.world.vfx.brewing = false;
     me.play("idle");
     if (this.abortTalk || this.screen !== "game") return;
     if (q !== null && this.biz.consume(r)) {
@@ -1163,7 +1207,10 @@ export class Boot {
   async brew(r: Recipe): Promise<void> {
     const me = this.world.player.c;
     if (this.world.player.atHome) me.play("brew");
+    this.world.vfx.brewing = true;
     const q = await this.brewPanel.show(r);
+    this.world.vfx.brewing = false;
+    if (q === 3) this.world.player.c.react(1.4);
     if (this.world.player.atHome) me.play("idle");
     if (this.abortTalk || this.screen !== "game") return;
     if (q !== null && this.biz.finishBrew(r, q)) {

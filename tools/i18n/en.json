@@ -973,7 +973,6 @@
 "Chạm Quầy hàng, chọn một món rồi bấm Pha chế. Chạm đúng lúc kim vào vùng xanh để ly ngon hơn.": "Tap Stall, pick a drink and press Brew. Tap just as the needle enters the green zone for a better cup.",
 "Bán ly đầu tiên": "Sell your first cup",
 "Có khách tới rồi! Chạm nút Bán hàng ở giữa, rồi giao ly cho khách.": "A customer is here! Tap the Sell button in the middle, then hand over the cup.",
-"Hết Ngày 1": "End of Day 1",
 "Cứ bán tiếp tới tối. Muốn nghỉ sớm: Quầy hàng › Đóng quầy, xem tổng kết ngày.": "Keep selling until evening. To finish early: Stall › Close the stall, see the day summary.",
 "Ủa, {0} đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con về nhận lại cái xe cà phê của ngoại, chú mừng lắm!": "Oh, is that {0}? I'm Uncle Tư, I fix bikes right next door. I hear you've come back to take over your grandma's coffee cart — that makes me happy!",
 "Dạ con chào chú Tư! Con tính mở lại quán, đặt tên là “{0}”. Mà con chưa biết bắt đầu từ đâu…": "Hello Uncle Tư! I'm reopening the stall and calling it “{0}”. But I don't know where to begin…",
@@ -983,5 +982,18 @@
 "Dạ con biết rồi, để con tự làm ạ. (Bỏ qua hướng dẫn)": "I know how already, I'll manage on my own. (Skip the guide)",
 "Đó, mở hàng rồi đó! Khách vui thì quán có thêm uy tín, uy tín cao thì mở được món mới với nâng cấp quầy.": "There, your first sale! Happy customers bring reputation, and reputation unlocks new drinks and stall upgrades.",
 "Giờ cứ bán tới tối. Hết nguyên liệu thì qua Cô Ba. Lát rảnh ghé tiệm chú chơi nghen!": "Now just keep selling until evening. When supplies run out, go to Auntie Ba. Drop by my shop when you're free!",
-"Dạ, con cảm ơn chú Tư!": "Thank you, Uncle Tư!"
+"Dạ, con cảm ơn chú Tư!": "Thank you, Uncle Tư!",
+"Kết thúc ngày": "End of the day",
+"Mỗi hạng mục có 3 mức. Mức 1 mua được ngay; mức cao hơn cần uy tín và giấy tờ. Cả bốn hạng mục cùng lên mức thì quầy lên cấp.": "Each item has 3 tiers. Tier 1 can be bought right away; higher tiers need reputation and paperwork. When all four items reach a tier, the stall levels up.",
+"Mua đồ rồi bấm Đặt để bày ra vỉa hè. Mỗi điểm sức hút thêm 1% khách. Bày đồ trên vỉa hè cần Giấy phép vỉa hè còn hạn.": "Buy an item, then press Place to put it on the pavement. Each charm point brings 1% more customers. Placing items on the pavement needs a valid Pavement permit.",
+"Chạm một khu để đi tới đó. Khu mới mở dần theo cấp uy tín; có khu cho dời quầy tới bán, mỗi nơi đông khách vào giờ khác nhau.": "Tap an area to go there. New areas open as your reputation level rises; some let you move the stall there, each busy at different hours.",
+"Làm giấy tờ ở đây trong giờ làm việc. Nâng quầy lên mức 2 cần Đăng ký hộ kinh doanh; có đăng ký thì mỗi tuần nộp thuế một lần.": "Do your paperwork here during office hours. Upgrading the stall to tier 2 needs a Business registration; once registered you pay tax once a week.",
+"Ô viền đỏ là sắp hết. Hết nguyên liệu thì không pha được — ghé tạp hoá Cô Ba trước giờ đông khách.": "A red border means running low. Without ingredients you can't brew — visit Auntie Ba's shop before the rush.",
+"Khách hài lòng thì uy tín tăng, khách bỏ đi thì giảm. Uy tín từ bán hàng tối đa +12 mỗi ngày; nhiệm vụ và câu chuyện hàng xóm cho thêm.": "Happy customers raise reputation, customers who leave lower it. Reputation from sales is capped at +12 a day; quests and neighbours' stories give more.",
+"Túi đồ gom mọi thứ của bạn: nguyên liệu, giấy tờ, thành tựu và hồ sơ (đổi tên ở đây).": "The bag holds everything you own: ingredients, paperwork, achievements and your profile (rename here).",
+"Việc hằng ngày đổi mỗi sáng. Làm xong nhớ bấm nhận thưởng trước khi sang ngày mới.": "Daily tasks change every morning. Remember to claim the reward before the next day starts.",
+"Đã hiểu": "Got it",
+"Xem lại hướng dẫn": "Replay the guide",
+"{0} · chào buổi sáng!": "{0} · good morning!",
+"đá": "ice"
 }

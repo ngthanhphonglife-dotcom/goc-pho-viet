@@ -156,6 +156,7 @@ export class BrewPanel extends Modal {
     sfx.play(pts === 2 ? "perfect" : pts === 1 ? "good" : "miss");
     this.verdict.textContent = pts === 2 ? "Chuẩn luôn!" : pts === 1 ? "Được đó." : "Hơi lệch tay…";
     this.verdict.dataset.pts = String(pts);
+    this.splash(this.recipe.steps[this.step].label, pts);
     this.step++;
     this.t0 = performance.now();
     this.render();
@@ -165,6 +166,39 @@ export class BrewPanel extends Modal {
       this.verdict.textContent = `${this.recipe.name}: ${QUALITY[q]}!`;
       sfx.play("done");
       window.setTimeout(() => this.finish(q), this.debugPos !== null ? 0 : 650);
+    }
+  }
+
+  /** Số hiệu ứng đã chạy theo loại (cho test). */
+  readonly fxCount: Record<string, number> = { ice: 0, steam: 0, drop: 0, star: 0 };
+  /** Tắt hiệu ứng (test cũ / Giảm chuyển động). */
+  fxOn: () => boolean = () => true;
+
+  /** Phase 26: hiệu ứng trên ly theo thao tác — đá rơi, khói bốc, giọt rơi; chạm chuẩn thì có sao. */
+  private splash(label: string, pts: number): void {
+    const cup = this.fill?.parentElement;
+    if (!cup || !this.fxOn()) return;
+    const l = label.toLowerCase();
+    const kind = l.includes("đá") ? "ice" : /sôi|nhỏ giọt|pha |hâm|nóng/.test(l + " ") ? "steam" : "drop";
+    const n = kind === "ice" ? 4 : 3;
+    for (let i = 0; i < n; i++) {
+      const e = el("i", "brew-fx " + kind, cup);
+      e.style.left = 30 + i * (40 / (n - 1)) + (Math.random() - 0.5) * 6 + "%";
+      e.style.animationDelay = i * 70 + "ms";
+      e.addEventListener("animationend", () => e.remove());
+      window.setTimeout(() => e.remove(), 1600);
+      this.fxCount[kind]++;
+    }
+    if (pts === 2) {
+      for (let i = 0; i < 5; i++) {
+        const s = el("i", "brew-fx star", cup, "★");
+        s.style.setProperty("--dx", Math.cos((i / 5) * Math.PI * 2 - 1.57) * 130 + "%");
+        s.style.setProperty("--dy", Math.sin((i / 5) * Math.PI * 2 - 1.57) * 130 + "%");
+        s.addEventListener("animationend", () => s.remove());
+        window.setTimeout(() => s.remove(), 1200);
+        this.fxCount.star++;
+      }
+      cup.classList.remove("pop"); void cup.offsetWidth; cup.classList.add("pop");
     }
   }
 
