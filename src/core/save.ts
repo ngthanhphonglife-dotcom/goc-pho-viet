@@ -65,6 +65,41 @@ export function validate(raw: unknown): SaveFile | null {
   return f as SaveFile;
 }
 
+/** Số ô lưu (Phase 22). Ô 1 dùng khoá cũ "gpv.save" để save của các bản trước vẫn mở được. */
+export const SLOT_COUNT = 3;
+/** Số bản sao lưu theo ngày giữ lại cho mỗi ô. */
+export const DAILY_KEEP = 3;
+const SLOT_KEY = "gpv.slot";
+const keyOf = (slot: number) => (slot === 1 ? KEY : KEY + "." + slot);
+const bakOf = (slot: number) => (slot === 1 ? BACKUP : KEY + "." + slot + ".bak");
+const metaOf = (slot: number) => "gpv.meta." + slot;
+const dailyOf = (slot: number) => "gpv.daily." + slot;
+
+export interface SlotInfo {
+  slot: number;
+  status: "empty" | "ok" | "corrupt";
+  active: boolean;
+  savedAt?: string;
+  day?: number;
+  money?: number;
+  reputation?: number;
+  name?: string;
+  /** Ảnh thu nhỏ (data URL) chụp lúc lưu gần nhất. */
+  thumb?: string;
+  /** Số bản sao lưu theo ngày đang có. */
+  backups: number;
+}
+export interface DailyInfo { index: number; savedAt: string; day: number; money: number; reputation: number }
+export type ImportResult = { ok: true; day: number } | { ok: false; error: string };
+
+/** Mã kiểm tra nội dung (FNV-1a) — để nhận ra file xuất bị hỏng / bị sửa dở khi nhập lại. */
+export function checksum(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+const EXPORT_APP = "goc-pho-viet";
+
 export class SaveService {
   lastError: string | null = null;
 
@@ -75,13 +110,25 @@ export class SaveService {
     try { return validate(JSON.parse(text)); } catch { return null; }
   }
 
-  hasSave(): boolean {
-    return this.store.read(KEY) !== null || this.store.read(BACKUP) !== null;
+  // ------------------------------------------------------------ ô lưu
+
+  /** Ô đang chơi (1–3). */
+  get slot(): number {
+    const n = Number(this.store.read(SLOT_KEY));
+    return Number.isInteger(n) && n >= 1 && n <= SLOT_COUNT ? n : 1;
+  }
+  set slot(n: number) {
+    if (!Number.isInteger(n) || n < 1 || n > SLOT_COUNT) return;
+    try { this.store.write(SLOT_KEY, String(n)); } catch { /* bỏ qua */ }
   }
 
-  load(): LoadResult {
-    const main = this.store.read(KEY);
-    const bak = this.store.read(BACKUP);
+  hasSave(slot = this.slot): boolean {
+    return this.store.read(keyOf(slot)) !== null || this.store.read(bakOf(slot)) !== null;
+  }
+
+  load(slot = this.slot): LoadResult {
+    const main = this.store.read(keyOf(slot));
+    const bak = this.store.read(bakOf(slot));
     if (main === null && bak === null) return { status: "none" };
     const m = this.parse(main);
     if (m) return { status: "ok", file: m, fromBackup: false };
@@ -93,24 +140,116 @@ export class SaveService {
     return { status: "corrupt" };
   }
 
-  /** Ghi save; bản cũ (nếu hợp lệ) được giữ làm dự phòng. Trả về false nếu không ghi được. */
-  save(state: GameStateData): boolean {
+  /** Ghi save vào ô đang chơi; bản cũ (nếu hợp lệ) được giữ làm dự phòng. thumb = ảnh thu nhỏ mới (không truyền thì giữ ảnh cũ). Trả về false nếu không ghi được. */
+  save(state: GameStateData, thumb?: string | null): boolean {
+    const slot = this.slot;
     const file: SaveFile = { version: SAVE_VERSION, savedAt: new Date().toISOString(), state: structuredClone(state) };
     try {
-      const prev = this.store.read(KEY);
-      if (prev !== null && this.parse(prev)) this.store.write(BACKUP, prev);
-      this.store.write(KEY, JSON.stringify(file));
+      const prev = this.store.read(keyOf(slot));
+      if (prev !== null && this.parse(prev)) this.store.write(bakOf(slot), prev);
+      this.store.write(keyOf(slot), JSON.stringify(file));
       this.lastError = null;
-      return true;
     } catch (e) {
       this.lastError = e instanceof Error ? e.message : String(e);
       console.warn("[Save] Không lưu được:", this.lastError);
       return false;
     }
+    if (thumb) { try { this.store.write(metaOf(slot), JSON.stringify({ thumb })); } catch { /* ảnh thu nhỏ không quan trọng bằng save */ } }
+    return true;
   }
 
-  clear(): void {
-    this.store.remove(KEY);
-    this.store.remove(BACKUP);
+  /** Xoá một ô (mặc định ô đang chơi): save, bản dự phòng, ảnh thu nhỏ, các bản sao lưu theo ngày. */
+  clear(slot = this.slot): void {
+    for (const k of [keyOf(slot), bakOf(slot), metaOf(slot), dailyOf(slot)]) this.store.remove(k);
+  }
+
+  /** Xoá toàn bộ dữ liệu ván chơi ở mọi ô (không đụng tới Cài đặt). */
+  clearAll(): void {
+    for (let s = 1; s <= SLOT_COUNT; s++) this.clear(s);
+    this.store.remove(SLOT_KEY);
+  }
+
+  private thumbOf(slot: number): string | undefined {
+    try { const m = JSON.parse(this.store.read(metaOf(slot)) ?? "null"); return typeof m?.thumb === "string" && m.thumb.startsWith("data:image/") ? m.thumb : undefined; } catch { return undefined; }
+  }
+
+  info(slot: number): SlotInfo {
+    const r = this.load(slot), active = slot === this.slot, backups = this.dailies(slot).length;
+    if (r.status === "none") return { slot, status: "empty", active, backups };
+    if (r.status === "corrupt") return { slot, status: "corrupt", active, backups };
+    const st = r.file.state;
+    return { slot, status: "ok", active, savedAt: r.file.savedAt, day: st.day, money: st.money, reputation: st.reputation, name: st.profile?.name, thumb: this.thumbOf(slot), backups };
+  }
+  list(): SlotInfo[] { return Array.from({ length: SLOT_COUNT }, (_, i) => this.info(i + 1)); }
+
+  // ------------------------------------------------------------ sao lưu theo ngày
+
+  private readDaily(slot: number): SaveFile[] {
+    try {
+      const a = JSON.parse(this.store.read(dailyOf(slot)) ?? "[]");
+      return Array.isArray(a) ? a.map((x) => validate(x)).filter((x): x is SaveFile => !!x) : [];
+    } catch { return []; }
+  }
+  /** Giữ một bản sao của ván ở ô đang chơi (gọi mỗi sáng): mỗi ngày một bản, giữ DAILY_KEEP bản gần nhất. */
+  backupDaily(state: GameStateData): boolean {
+    const slot = this.slot;
+    const list = this.readDaily(slot).filter((f) => f.state.day !== state.day);
+    list.push({ version: SAVE_VERSION, savedAt: new Date().toISOString(), state: structuredClone(state) });
+    try { this.store.write(dailyOf(slot), JSON.stringify(list.slice(-DAILY_KEEP))); return true; } catch { return false; }
+  }
+  /** Các bản sao lưu theo ngày của một ô, mới nhất trước. */
+  dailies(slot = this.slot): DailyInfo[] {
+    return this.readDaily(slot).map((f, index) => ({ index, savedAt: f.savedAt, day: f.state.day, money: f.state.money, reputation: f.state.reputation })).reverse();
+  }
+  /** Khôi phục một bản sao lưu vào ô đó (bản đang có trở thành bản dự phòng). */
+  restoreDaily(slot: number, index: number): boolean {
+    const f = this.readDaily(slot)[index];
+    if (!f) return false;
+    try {
+      const prev = this.store.read(keyOf(slot));
+      if (prev !== null && this.parse(prev)) this.store.write(bakOf(slot), prev);
+      this.store.write(keyOf(slot), JSON.stringify({ ...f, savedAt: new Date().toISOString() }));
+      return true;
+    } catch { return false; }
+  }
+
+  // ------------------------------------------------------------ xuất / nhập file
+
+  /** Nội dung file xuất của một ô (null = ô trống / hỏng). */
+  exportText(slot = this.slot): string | null {
+    const r = this.load(slot);
+    if (r.status !== "ok") return null;
+    const body = JSON.stringify(r.file.state);
+    return JSON.stringify({ app: EXPORT_APP, version: r.file.version, savedAt: r.file.savedAt, check: checksum(body), state: r.file.state }, null, 1);
+  }
+  exportName(slot = this.slot): string {
+    const r = this.load(slot);
+    return `goc-pho-viet-o${slot}-ngay${r.status === "ok" ? r.file.state.day : 0}.json`;
+  }
+  /** Nhập file vào một ô (ghi đè; bản đang có ở ô đó trở thành bản dự phòng). */
+  importText(text: string, slot: number): ImportResult {
+    if (text.length > 2_000_000) return { ok: false, error: "File quá lớn, không phải file lưu của game." };
+    let raw: { app?: unknown; check?: unknown; state?: unknown; version?: unknown; savedAt?: unknown };
+    try { raw = JSON.parse(text); } catch { return { ok: false, error: "File không đọc được (không phải file lưu của game)." }; }
+    if (!raw || typeof raw !== "object" || raw.app !== EXPORT_APP) return { ok: false, error: "Đây không phải file lưu của Góc Phố Việt." };
+    const file = validate({ version: raw.version, savedAt: raw.savedAt, state: raw.state });
+    if (!file) return { ok: false, error: "File lưu bị thiếu dữ liệu hoặc thuộc bản game mới hơn." };
+    if (typeof raw.check !== "string" || raw.check !== checksum(JSON.stringify(file.state))) return { ok: false, error: "File lưu bị hỏng (nội dung không khớp mã kiểm tra)." };
+    try {
+      const prev = this.store.read(keyOf(slot));
+      if (prev !== null && this.parse(prev)) this.store.write(bakOf(slot), prev);
+      this.store.write(keyOf(slot), JSON.stringify({ version: file.version, savedAt: new Date().toISOString(), state: file.state }));
+      this.store.remove(metaOf(slot));       // ảnh thu nhỏ cũ không còn đúng
+      return { ok: true, day: file.state.day };
+    } catch (e) {
+      return { ok: false, error: "Không ghi được vào bộ nhớ: " + (e instanceof Error ? e.message : String(e)) };
+    }
+  }
+
+  /** Dung lượng dữ liệu ván chơi đang chiếm (byte, ước lượng theo số ký tự). */
+  usage(): number {
+    let n = 0;
+    for (let s = 1; s <= SLOT_COUNT; s++) for (const k of [keyOf(s), bakOf(s), metaOf(s), dailyOf(s)]) n += this.store.read(k)?.length ?? 0;
+    return n;
   }
 }

@@ -54,6 +54,7 @@ import { OfficesPanel, QuizPanel } from "../screens/OfficePanels";
 import { QUIZ_PASS, paper, type PaperId } from "../data/papers";
 import { Areas } from "../core/Areas";
 import { Seasons } from "../core/Seasons";
+import { SavesPanel } from "../screens/SavesPanel";
 import { ambience } from "../core/Ambience";
 import type { WeatherKind } from "../core/weather";
 import { trafficRate } from "../world/Traffic";
@@ -98,6 +99,7 @@ export class Boot {
   readonly areas = new Areas(this.state);
   readonly seasons = new Seasons(this.state);
   seasonPanel!: SeasonPanel;
+  savesPanel!: SavesPanel;
   mapPanel!: MapPanel;
   /** Test các phase cũ giữ phố ở bề rộng ban đầu (qua sessionStorage). */
   private streetOnly = (() => { try { return sessionStorage.getItem("gpv.test.street") === "1"; } catch { return false; } })();
@@ -223,7 +225,7 @@ export class Boot {
     window.addEventListener("resize", () => fitTexts(this.ui.root));
     this.ui.onAction((id) => {
       if (id === "settings") {
-        this.settingsPanel.show(() => void this.backToMenu());
+        this.settingsPanel.show(() => void this.backToMenu(), () => this.saveManually());
         return true;
       }
       if (id === "shop" || id === "addMoney") {
@@ -421,9 +423,10 @@ export class Boot {
     this.time.onNewDay((day) => {
       this.paperNotes = [...this.papers.onNewDay(day), ...this.seasons.notes(day)];
       this.applySeason();
+      this.saves.backupDaily(this.state.value);   // Phase 22: mỗi sáng giữ một bản sao lưu
       sfx.play("newday");
       this.world.placePlayer();
-      this.saveNow();
+      this.saveNow(true);
       void this.fader.run(() => {}).then(() => this.ui.toast(`Ngày ${day} · ${weekdayOf(day)} — chào buổi sáng!` + (this.paperNotes.length ? " " + this.paperNotes.join(". ") + "." : ""), this.paperNotes.length ? 4200 : 1800));
     });
 
@@ -440,7 +443,14 @@ export class Boot {
       newGame: () => this.newGamePanel.show(this.saves.hasSave() && !this.corruptSave, () => void this.startNewGame()),
       continueGame: () => void this.continueGame(),
       settings: () => this.settingsPanel.show(null),
+      saves: () => this.savesPanel.show(),
     }, VERSION);
+    // Phase 22: quản lý ván đã lưu (3 ô, xuất / nhập file, sao lưu, xoá)
+    this.savesPanel = new SavesPanel(this.hosts.app, this.saves, {
+      play: (slot) => { this.saves.slot = slot; void this.continueGame(); },
+      newGame: (slot) => { this.saves.slot = slot; this.refreshMenu(); this.newGamePanel.show(false, () => void this.startNewGame()); },
+      changed: () => this.refreshMenu(),
+    });
     this.menu.el.hidden = true;
     this.newGamePanel = new NewGamePanel(this.hosts.app);
     this.settingsPanel = new SettingsPanel(this.hosts.app, this.settings);
@@ -453,7 +463,7 @@ export class Boot {
   private refreshMenu(): void {
     const r = this.saves.load();
     this.corruptSave = r.status === "corrupt";
-    this.menu.setSave(r.status === "ok" ? r.file.state : null, this.corruptSave);
+    this.menu.setSave(r.status === "ok" ? r.file.state : null, this.corruptSave, this.saves.slot);
   }
 
   private showMenu(): void {
@@ -509,6 +519,7 @@ export class Boot {
     this.saves.save(data); // lưu ngay khi bắt đầu ván
     this.corruptSave = false;
     await this.enterGame(data);
+    this.saveNow(true); // có ảnh thu nhỏ ngay từ đầu
     this.ui.toast("Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hoa Sữa");
   }
 
@@ -1127,12 +1138,25 @@ export class Boot {
     else this.ui.toast(h.name);
   }
 
-  saveNow(): boolean {
+  /** Người chơi bấm "Lưu game" trong Cài đặt. */
+  saveManually(): void {
+    const ok = this.saveNow(true);
+    sfx.play(ok ? "done" : "error");
+    this.ui.toast(ok ? `Đã lưu vào ô ${this.saves.slot}` : "Không lưu được — bộ nhớ trình duyệt đầy hoặc đang bị chặn (chế độ riêng tư).", ok ? 1800 : 4200);
+  }
+
+  private saveWarned = false;
+  /** Lưu ván vào ô đang chơi. thumb = chụp lại ảnh thu nhỏ của ô. */
+  saveNow(thumb = false): boolean {
     if (this.screen === "game") {
       const p = this.world.player;
       this.state.patchQuiet({ player: p.atHome ? undefined : { x: Math.round(p.pos.x), y: Math.round(p.pos.y) } });
     }
-    return this.saves.save(this.state.value);
+    const ok = this.saves.save(this.state.value, thumb && this.screen === "game" ? this.world.thumbnail() : undefined);
+    // tự lưu hỏng: báo một lần (không báo dồn mỗi phút)
+    if (!ok && !this.saveWarned && this.screen === "game") { this.saveWarned = true; this.ui.toast("Game không tự lưu được — bộ nhớ trình duyệt đầy hoặc đang bị chặn.", 4200); }
+    if (ok) this.saveWarned = false;
+    return ok;
   }
 
   async backToMenu(): Promise<void> {
@@ -1155,7 +1179,7 @@ export class Boot {
     this.seasonPanel.close();
     this.endEdit();
     this.world.customers.clear();
-    this.saveNow();
+    this.saveNow(true);
     window.clearInterval(this.autosaveTimer);
     await this.fader.run(() => this.showMenu());
   }

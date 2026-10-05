@@ -1,3 +1,4 @@
+import { checksum } from "./core/save";
 import { ambience, chances, mix } from "./core/Ambience";
 import { brewSound } from "./core/Sfx";
 import { forecast } from "./core/weather";
@@ -34,7 +35,8 @@ const hook = {
   get papers() { return boot.papers; },
   get areas() { return boot.areas; },
   get seasons() { return boot.seasons; },
-  forecast,
+  get saves() { return boot.saves; },
+  forecast, checksum,
   ambience, mix, chances, brewSound,
   get achievements() { return boot.achievements; },
   get relations() { return boot.relations; },
