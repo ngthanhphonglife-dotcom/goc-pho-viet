@@ -1,6 +1,6 @@
 import { Perf } from "../core/Perf";
 import { Vfx } from "./Vfx";
-import { Application, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
+import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
 import type { Character, CharInfo, CharTextures, PartCell, Rig } from "./Character";
 import { StreetLife } from "./StreetLife";
 import { NavGrid, type Box } from "./Nav";
@@ -221,6 +221,33 @@ export class World {
   private fx = new Graphics();
   /** Hiệu ứng trên phố (Phase 26). */
   readonly vfx = new Vfx();
+  // ---- Phase 29: tên thương hiệu viết trên thân xe + bộ hình chủ quầy ----
+  private brandText: Text | null = null;
+  private brand = { label: "GÓC PHỐ", color: 0x4a2e22 };
+  /** Viết tên thương hiệu lên thân xe (dòng thứ hai, dưới chữ CÀ PHÊ). */
+  setBrand(label: string, color = 0x4a2e22): void { this.brand = { label, color }; this.placeBrand(); this.dirty = true; }
+  get brandShown() { const t = this.brandText; return { label: this.brand.label, x: t ? t.x / (this.rasterScale || 1) : 0, y: t ? t.y / (this.rasterScale || 1) : 0, width: t ? t.width / (this.rasterScale || 1) : 0, visible: !!t?.visible }; }
+  private placeBrand(): void {
+    const rs = this.rasterScale;
+    if (!rs || !this.player) return;
+    if (!this.brandText) {
+      this.brandText = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 48, fill: 0x4a2e22 } });
+      this.brandText.anchor.set(0.5);
+      this.brandText.label = "brand";
+      this.actors.addChild(this.brandText);
+    }
+    const t = this.brandText;
+    t.text = this.brand.label;
+    t.style.fill = this.brand.color;
+    t.scale.set(1);
+    const k = Math.min(0.5, 250 / Math.max(1, t.width));      // vừa bề ngang thân xe (250 đơn vị), chữ cao tối đa 24
+    t.scale.set(k * rs);
+    t.position.set((this.player.home.x - 37) * rs, 1453 * rs);
+    t.zIndex = 1535;                                           // ngay trên thân xe (xe xếp lớp ở y 1534), dưới khách đứng trước xe
+  }
+  /** Chủ quầy nam ("player") hay nữ ("player_f"). */
+  setPlayerLook(id: string): void { this.life.setPlayerLook(id); this.dirty = true; }
+
   /** Kích thước khung vẽ thật (điểm ảnh). */
   get canvasSize() { return { w: this.app.canvas.width, h: this.app.canvas.height }; }
   /** Đo khung hình (Phase 27). */
@@ -554,6 +581,7 @@ export class World {
     this.meta.hotspots = this.baseHotspots.map((h) => !h.stall ? h : { ...h, rect: [h.rect[0] + dx, h.rect[1], h.rect[2] + dx, h.rect[3]], stand: [h.stand[0] + dx, h.stand[1]] });
     for (const l of this.meta.lights) if (l.stall) l.x = (l.bx ?? l.x) + dx;
     this.player.home.x = this.homeBase + dx;
+    this.placeBrand();
     this.customers.dx = dx;
     this.patrol.stallDX = dx;
     this.life.setStall(dx);
@@ -1139,6 +1167,7 @@ export class World {
     const tex = new Map<string, CharTextures>();
     for (const c of this.charMeta.chars) tex.set(c.id, { parts: cut("char:" + c.id, c.w, c.h, c.parts), faces, faceCells: f.parts, rs });
     this.life.setTextures(tex);
+    this.placeBrand();
     this.patrol.setTextures(tex);
     const veh = new Map<string, Texture>();
     for (const [id, m] of Object.entries(this.vehMeta)) {

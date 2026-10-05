@@ -617,3 +617,39 @@
 .plan-name { font-size: calc(32 * var(--u)); color: var(--ink); }
 .plan-face { width: calc(110 * var(--u)); height: calc(110 * var(--u)); flex: none; border-radius: 50%; background: #fff; border: calc(3 * var(--u)) solid var(--border); }
 .up-plans { display: block; width: 100%; margin-top: calc(16 * var(--u)); }
+/* Phase 29: màn mở đầu cốt truyện */
+.prologue { position: absolute; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; background: #2a2230; opacity: 0; transition: opacity 300ms; padding: calc(24 * var(--u) + var(--safe-t, 0px)) calc(24 * var(--u)) calc(24 * var(--u) + var(--safe-b, 0px)); }
+.prologue.open { opacity: 1; }
+.prologue[hidden] { display: none; }
+.pro-card { width: 100%; max-width: calc(1040 * var(--u)); max-height: 100%; display: flex; flex-direction: column; gap: calc(18 * var(--u)); background: var(--cream, #f8f1e4); border-radius: calc(36 * var(--u)); border: calc(5 * var(--u)) solid #4b2e2e; padding: calc(22 * var(--u)); overflow: hidden; }
+.pro-top { display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--u)); }
+.pro-dots { display: flex; gap: calc(10 * var(--u)); }
+.pro-dots i { width: calc(34 * var(--u)); height: calc(10 * var(--u)); border-radius: calc(6 * var(--u)); background: rgba(75, 46, 46, 0.2); }
+.pro-dots i.on { background: var(--primary); }
+.pro-skip { min-height: calc(88 * var(--u)); padding: 0 calc(22 * var(--u)); border-radius: calc(18 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.35); background: #fff; color: var(--sub); font-weight: 700; font-size: calc(26 * var(--u)); }
+.pro-art { width: 100%; aspect-ratio: 1080 / 680; flex: 0 1 auto; min-height: 0; object-fit: cover; border-radius: calc(24 * var(--u)); border: calc(4 * var(--u)) solid #4b2e2e; background: #e9d8b8; }
+.pro-text { flex: 1 1 auto; min-height: calc(150 * var(--u)); overflow-y: auto; font-size: calc(34 * var(--u)); line-height: 1.35; color: #4b2e2e; }
+.pro-text p { margin: 0 0 calc(12 * var(--u)); opacity: 0.62; }
+.pro-text p.new { opacity: 1; animation: pro-in 320ms ease-out; }
+.pro-text p.reply { font-style: italic; color: var(--primary); }
+@keyframes pro-in { from { opacity: 0; transform: translateY(calc(10 * var(--u))); } to { opacity: 1; transform: none; } }
+.pro-choices { display: grid; gap: calc(12 * var(--u)); }
+.pro-choices:empty { display: none; }
+.pro-choice { min-height: calc(100 * var(--u)); padding: calc(14 * var(--u)) calc(22 * var(--u)); border-radius: calc(22 * var(--u)); border: calc(4 * var(--u)) solid #4b2e2e; background: #fff; color: #4b2e2e; font-weight: 700; font-size: calc(30 * var(--u)); text-align: left; }
+.pro-brand { display: grid; gap: calc(8 * var(--u)); font-size: calc(28 * var(--u)); color: var(--sub); font-weight: 700; }
+.pro-brand input { min-height: calc(104 * var(--u)); padding: 0 calc(22 * var(--u)); border-radius: calc(20 * var(--u)); border: calc(4 * var(--u)) solid #e0a23a; background: #fff; font: inherit; font-size: calc(38 * var(--u)); color: #4b2e2e; }
+.pro-next { min-height: calc(110 * var(--u)); width: 100%; }
+.pro-next[hidden] { display: none; }
+@media (orientation: landscape) {
+  .pro-card { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: calc(24 * var(--u)); max-width: calc(1900 * var(--u)); }
+  .pro-top { grid-column: 1 / -1; }
+  .pro-art { grid-row: 2 / 5; align-self: center; }
+  .pro-text, .pro-choices, .pro-next { grid-column: 2; }
+}
+/* Phase 29: chọn nhân vật nam / nữ ở bảng Chơi mới */
+.ng-gender { display: grid; grid-template-columns: 1fr 1fr; gap: calc(14 * var(--u)); margin-top: calc(16 * var(--u)); }
+.ng-gender button { display: flex; align-items: center; gap: calc(14 * var(--u)); min-height: calc(120 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); border-radius: calc(22 * var(--u)); border: calc(4 * var(--u)) solid rgba(75, 46, 46, 0.25); background: #fff; font-weight: 700; font-size: calc(32 * var(--u)); color: #4b2e2e; }
+.ng-gender button.on { border-color: var(--primary); background: #fff3f4; }
+.ng-gender img { width: calc(96 * var(--u)); height: calc(96 * var(--u)); border-radius: 50%; }
+.pro-next { border-radius: calc(26 * var(--u)); border: calc(4 * var(--u)) solid rgba(75, 46, 46, 0.5); background: var(--primary); color: #fff; font-weight: 700; font-size: calc(40 * var(--u)); }
+.pro-choice:active, .pro-next:active { transform: scale(0.98); }

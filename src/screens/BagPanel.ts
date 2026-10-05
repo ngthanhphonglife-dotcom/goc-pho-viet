@@ -19,6 +19,8 @@ const TABS: [BagTab, string][] = [["bag", "Túi đồ"], ["profile", "Hồ sơ"]
 
 /** Túi đồ · Hồ sơ người chơi · Thành tựu (Phase 16) — ba thẻ trong một bảng. */
 export class BagPanel extends Modal {
+  /** Chân dung chủ quầy theo giới tính (Phase 29). */
+  playerLook: () => string = () => "player";
   private tab: BagTab = "bag";
   constructor(host: HTMLElement, private biz: Business, private decor: Decor, private ach: Achievements, private onRename: () => void,
     private papers: Papers | null = null, private goOffices: () => void = () => {}) { super(host, "Túi đồ", "Bag"); }
@@ -77,7 +79,7 @@ export class BagPanel extends Modal {
   private profile(page: HTMLElement): void {
     const m = this.ach.metrics, p = this.ach.profile;
     const head = el("div", "pf-head", page);
-    img(CHARS + "portrait_player.svg", "fr-portrait", head, "Chủ quán");
+    img(CHARS + "portrait_" + this.playerLook() + ".svg", "fr-portrait", head, "Chủ quán");
     const t = el("div", "pf-names", head);
     for (const [key, label, value] of [["name", "Tên của bạn", p.name], ["shop", "Tên quán", p.shop]] as const) {
       const row = el("label", "pf-field", t);
