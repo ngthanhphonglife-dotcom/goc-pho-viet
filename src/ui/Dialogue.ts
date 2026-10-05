@@ -1,5 +1,6 @@
 import type { Choice, Effect, Script } from "../data/dialogues";
 import { sfx } from "../core/Sfx";
+import { getLang, tr } from "../i18n";
 import { voice } from "../core/Voice";
 
 /**
@@ -55,8 +56,9 @@ export class Dialogue {
 
   /** Chạy kịch bản; kết quả là các hiệu ứng (hoàn thành / giao nhiệm vụ / mở bảng) theo thứ tự xuất hiện. */
   run(speaker: { id: string; name: string }, script: Script): Promise<Effect[]> {
-    this.speaker = speaker;
-    this.script = script;
+    // Phase 23: bản tiếng Anh dịch cả kịch bản trước khi chạy chữ (chữ hiện từng ký tự nên không dịch muộn được)
+    this.speaker = getLang() === "vi" ? speaker : { id: speaker.id, name: tr(speaker.name) };
+    this.script = getLang() === "vi" ? script : { start: script.start, nodes: Object.fromEntries(Object.entries(script.nodes).map(([k, n]) => [k, { ...n, text: tr(n.text), choices: n.choices?.map((c) => ({ ...c, text: tr(c.text) })) }])) };
     this.effects = [];
     this.el.hidden = false;
     requestAnimationFrame(() => this.el.classList.add("open"));

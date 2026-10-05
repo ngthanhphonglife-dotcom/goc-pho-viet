@@ -13,11 +13,29 @@ export interface Settings {
   voice: "tts" | "off";
   /** Cỡ nút trên màn hình chơi: nhỏ / vừa / lớn (lớn = cỡ gốc của Master UI). */
   hud: HudSize;
+  // ---- Phase 23: ngôn ngữ, đồ hoạ, trợ năng ----
+  lang: "vi" | "en";
+  /** Chất lượng hình: thấp (nhẹ máy) / vừa / cao. */
+  quality: Quality;
+  /** Số khung hình mỗi giây tối đa. */
+  fps: 30 | 60;
+  /** Cỡ chữ trong bảng và hội thoại: 0 = thường, 1 = lớn, 2 = rất lớn. */
+  text: 0 | 1 | 2;
+  /** Tương phản cao: chữ đậm hơn, viền rõ hơn, nền bảng đặc. */
+  contrast: boolean;
+  /** Giảm chuyển động: bỏ hiệu ứng trượt, mờ dần, cánh hoa bay. */
+  reduceMotion: boolean;
+  /** Hỗ trợ mù màu: thêm hoa văn / ký hiệu, đổi cặp xanh lá – đỏ sang xanh dương – cam. */
+  colorblind: boolean;
 }
+export type Quality = "low" | "med" | "high";
+export const TEXT_SCALE = [1, 1.15, 1.3] as const;
 export type HudSize = "s" | "m" | "l";
 export const HUD_SCALE: Record<HudSize, number> = { s: 0.74, m: 0.86, l: 1 };
 
-export const DEFAULT_SETTINGS: Settings = { music: 70, sfx: 80, ambience: 70, vibration: true, voice: "tts", hud: "m" }; // mặc định nói tiếng Việt bằng giọng đọc của máy; máy không có thì dùng file giọng nói có sẵn
+export const DEFAULT_SETTINGS: Settings = { music: 70, sfx: 80, ambience: 70, vibration: true, voice: "tts", hud: "m",
+  lang: "vi", quality: "high", fps: 60, text: 0, contrast: false,
+  reduceMotion: (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })(), colorblind: false }; // mặc định nói tiếng Việt bằng giọng đọc của máy; máy không có thì dùng file giọng nói có sẵn
 const KEY = "gpv.settings";
 
 function clamp(v: unknown, d: number): number {
@@ -39,6 +57,13 @@ export class SettingsService {
       vibration: typeof raw.vibration === "boolean" ? raw.vibration : DEFAULT_SETTINGS.vibration,
       voice: raw.voice === "off" ? "off" : "tts", // bản cũ lưu "babble" (líu lo, đã bỏ) → Tiếng Việt
       hud: raw.hud === "s" || raw.hud === "l" ? raw.hud : "m",
+      lang: raw.lang === "en" ? "en" : "vi",
+      quality: raw.quality === "low" || raw.quality === "med" ? raw.quality : "high",
+      fps: raw.fps === 30 ? 30 : 60,
+      text: raw.text === 1 || raw.text === 2 ? raw.text : 0,
+      contrast: raw.contrast === true,
+      reduceMotion: typeof raw.reduceMotion === "boolean" ? raw.reduceMotion : DEFAULT_SETTINGS.reduceMotion,
+      colorblind: raw.colorblind === true,
     };
   }
 
@@ -54,6 +79,13 @@ export class SettingsService {
       vibration: patch.vibration ?? this.data.vibration,
       voice: patch.voice ?? this.data.voice,
       hud: patch.hud ?? this.data.hud,
+      lang: patch.lang ?? this.data.lang,
+      quality: patch.quality ?? this.data.quality,
+      fps: patch.fps ?? this.data.fps,
+      text: patch.text ?? this.data.text,
+      contrast: patch.contrast ?? this.data.contrast,
+      reduceMotion: patch.reduceMotion ?? this.data.reduceMotion,
+      colorblind: patch.colorblind ?? this.data.colorblind,
     };
     try { this.store.write(KEY, JSON.stringify(this.data)); } catch (e) { console.warn("[Settings] Không lưu được", e); }
     for (const fn of this.listeners) fn(this.data);

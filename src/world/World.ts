@@ -308,6 +308,8 @@ export class World {
     this.bindInput();
     let last = performance.now();
     const loop = (now: number) => {
+      // Phase 23: giới hạn 30 khung hình/giây thì bỏ qua khung đến quá sớm
+      if (this.fps < 60 && now - last < 1000 / this.fps - 4) { requestAnimationFrame(loop); return; }
       const dirty = this.tick((now - last) / 1000);
       last = now;
       if (dirty || this.dirty) {
@@ -405,6 +407,37 @@ export class World {
     }
   }
 
+  // ------------------------------------------------------------------ đồ hoạ & trợ năng (Phase 23)
+
+  /** Số khung hình mỗi giây tối đa (30 hoặc 60). */
+  fps = 60;
+  /** Giảm chuyển động: camera nhảy thẳng tới nơi, không có cánh hoa bay. */
+  reduceMotion = false;
+  private quality: "low" | "med" | "high" = "high";
+  get graphics() { return { quality: this.quality, resolution: this.app.renderer.resolution, fps: this.fps, reduceMotion: this.reduceMotion, petals: this.petals.length }; }
+
+  /** Chất lượng hình: thấp = tối đa 1,5 điểm ảnh thật mỗi điểm màn hình, vừa = 2, cao = 3 (máy có bao nhiêu dùng bấy nhiêu). */
+  setQuality(q: "low" | "med" | "high"): void {
+    const want = Math.min(window.devicePixelRatio || 1, q === "low" ? 1.5 : q === "med" ? 2 : 3);
+    const r = this.app.renderer;
+    const changed = Math.abs(r.resolution - want) > 0.01;
+    this.quality = q;
+    if (changed) { r.resolution = want; this.rasterScale = 0; this.layout(true); }
+    this.refillPetals();
+    this.dirty = true;
+  }
+  setReduceMotion(on: boolean): void {
+    this.reduceMotion = on;
+    this.refillPetals();
+    this.dirty = true;
+  }
+  private refillPetals(): void {
+    const n = this.seasonLook.petals === null || this.reduceMotion ? 0 : this.quality === "low" ? 10 : this.quality === "med" ? 18 : 26;
+    this.petals = [];
+    for (let i = 0; i < n; i++) this.petals.push(this.newPetal(Math.random()));
+    this.drawPetals();
+  }
+
   // ------------------------------------------------------------------ mùa & sự kiện (Phase 20)
 
   private seasonLook: SeasonLook = { tint: 0xffffff, alpha: 0, petals: null, deco: null };
@@ -419,10 +452,8 @@ export class World {
     const s = this.seasonLook;
     if (s.tint === look.tint && s.alpha === look.alpha && s.petals === look.petals && s.deco === look.deco) return;
     this.seasonLook = { ...look };
-    this.petals = [];
-    if (look.petals !== null) for (let i = 0; i < 26; i++) this.petals.push(this.newPetal(Math.random()));
+    this.refillPetals();
     this.drawSeason();
-    this.drawPetals();
     if (this.rasterScale) this.drawDeco(this.rasterScale);
     this.dirty = true;
   }
@@ -538,7 +569,7 @@ export class World {
   /** Đưa tâm khung nhìn tới toạ độ x của phố; animate = trượt mượt. */
   centerOn(worldX: number, animate = true): void {
     const x = this.clamp(worldX - this.viewW / 2);
-    if (animate) { this.target = x; this.vel = 0; } else this.setCamera(x);
+    if (animate && !this.reduceMotion) { this.target = x; this.vel = 0; } else this.setCamera(x);
   }
 
   /** Về giữa phố (xe cà phê). */

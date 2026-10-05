@@ -1,7 +1,7 @@
 import { GameState, newGameState, type GameStateData } from "../core/GameState";
 import { AssetLoader, loadImage, type LoadTask } from "../core/preload";
 import { SaveService } from "../core/save";
-import { HUD_SCALE, SettingsService, type HudSize } from "../core/settings";
+import { HUD_SCALE, TEXT_SCALE, SettingsService, type HudSize } from "../core/settings";
 import { ICONS, UI_ART } from "../screens/dom";
 import { Fader, LoadingScreen, MainMenu, NewGamePanel, SettingsPanel, SplashScreen } from "../screens/screens";
 import { MasterUI, fitTexts } from "../ui/MasterUI";
@@ -153,6 +153,12 @@ export class Boot {
     // cỡ nút (Cài đặt › Cỡ nút). Test các phase cũ ép cỡ "lớn" = bố cục gốc của Master UI.
     const forcedHud = (() => { try { return sessionStorage.getItem("gpv.test.hud"); } catch { return null; } })();
     this.settings.subscribe((s) => {
+      const root = document.documentElement;
+      // Phase 23: cỡ chữ, tương phản, giảm chuyển động, mù màu
+      root.style.setProperty("--text", String(TEXT_SCALE[s.text] ?? 1));
+      root.dataset.contrast = s.contrast ? "high" : "";
+      root.dataset.motion = s.reduceMotion ? "reduce" : "";
+      root.dataset.cb = s.colorblind ? "1" : "";
       document.documentElement.style.setProperty("--hud", String(HUD_SCALE[(forcedHud as HudSize) || s.hud] ?? 1));
       if (this.ui) requestAnimationFrame(() => fitTexts(this.ui.root));
     });
@@ -454,6 +460,20 @@ export class Boot {
     this.menu.el.hidden = true;
     this.newGamePanel = new NewGamePanel(this.hosts.app);
     this.settingsPanel = new SettingsPanel(this.hosts.app, this.settings);
+    // Phase 23: đổi ngôn ngữ → lưu rồi tải lại trang (chữ được dịch lúc đưa lên màn hình)
+    this.settingsPanel.onLang = (lang) => {
+      if (this.screen === "game") this.saveNow(true);
+      this.settings.set({ lang });
+      window.setTimeout(() => location.reload(), 60);
+    };
+    // đồ hoạ & trợ năng tác động lên phố (gắn sau khi phố dựng xong)
+    this.settings.subscribe((s) => {
+      this.world.fps = s.fps;
+      this.world.setQuality(s.quality);
+      this.world.setReduceMotion(s.reduceMotion);
+      this.world.customers.colorblind = s.colorblind;
+      this.fader.instant = s.reduceMotion;
+    });
 
     const save = () => { if (this.screen === "game") this.saveNow(); };
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
