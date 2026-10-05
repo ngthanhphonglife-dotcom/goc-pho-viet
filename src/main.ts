@@ -46,6 +46,7 @@ const hook = {
   forecast, checksum, tr, getLang, untranslated,
   ambience, mix, chances, brewSound,
   get achievements() { return boot.achievements; },
+  get tutorial() { return boot.tutorial; },
   get relations() { return boot.relations; },
   schedules,
   get decor() { return boot.decor; },

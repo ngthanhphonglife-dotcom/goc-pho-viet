@@ -305,3 +305,14 @@ body {
 }
 .interact:active { transform: scale(0.95); }
 .interact svg { width: calc(84 * var(--u)); height: calc(84 * var(--u)); }
+
+/* ---------------- Hướng dẫn ngày đầu (Phase 25) ---------------- */
+.tut { position: absolute; left: calc(20 * var(--u)); top: calc(496 * var(--u)); width: calc(800 * var(--u)); padding: calc(18 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u)); border-radius: calc(24 * var(--u)); background: rgba(255, 249, 235, 0.97); border: calc(4 * var(--u)) solid #e0a23a; box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(75, 46, 46, 0.28); pointer-events: auto; z-index: 3; }
+.tut[hidden] { display: none; }
+.tut-head { display: flex; align-items: center; gap: calc(14 * var(--u)); }
+.tut-step { flex: none; padding: calc(4 * var(--u)) calc(14 * var(--u)); border-radius: calc(20 * var(--u)); background: #e0a23a; color: #fff; font-weight: 700; font-size: calc(24 * var(--u)); white-space: nowrap; }
+.tut-title { flex: 1; min-width: 0; font-weight: 700; font-size: calc(34 * var(--u)); color: var(--primary); }
+.tut-skip { flex: none; min-height: calc(100 * var(--u)); min-width: calc(150 * var(--u)); padding: 0 calc(20 * var(--u)); border-radius: calc(18 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.35); background: #fff; color: var(--sub); font-weight: 700; font-size: calc(26 * var(--u)); }
+.tut-text { margin: calc(10 * var(--u)) 0 0; font-size: calc(28 * var(--u)); line-height: 1.3; color: var(--ink, #4b2e2e); }
+.tut-target { animation: tut-pulse 1.3s ease-in-out infinite; outline: calc(8 * var(--u)) solid #f2b63c; outline-offset: calc(4 * var(--u)); }
+@keyframes tut-pulse { 0%, 100% { outline-color: #f2b63c; box-shadow: 0 0 0 0 rgba(242, 182, 60, 0.7); } 50% { outline-color: #fff1c4; box-shadow: 0 0 0 calc(22 * var(--u)) rgba(242, 182, 60, 0); } }

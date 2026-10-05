@@ -1,0 +1,85 @@
+import type { Script } from "../data/dialogues";
+import type { GameState } from "./GameState";
+
+/**
+ * Hướng dẫn ngày đầu tiên (Phase 25): Chú Tư chào → mua hàng → pha ly đầu → bán ly đầu → hết Ngày 1.
+ * Chỉ chạy ở ván mới; save cũ không có mục này nên không bị làm phiền. Bỏ qua được bất cứ lúc nào.
+ */
+export type TutStep = "intro" | "buy" | "brew" | "sell" | "day" | "done";
+export type TutEvent = "intro" | "bought" | "brewed" | "sold" | "newDay";
+export interface TutorialState { step: TutStep; skipped?: boolean }
+
+export interface TutStepInfo { id: TutStep; title: string; text: string; /** nút trên màn hình cần chỉ vào */ target?: "shop" | "stall" | "sell" }
+export const TUT_STEPS: TutStepInfo[] = [
+  { id: "buy", title: "Mua nguyên liệu", text: "Chạm nút Cửa hàng để qua tạp hoá Cô Ba. Bấm + chọn một món (ví dụ một bịch đá) rồi bấm Mua hàng.", target: "shop" },
+  { id: "brew", title: "Pha ly đầu tiên", text: "Chạm Quầy hàng, chọn một món rồi bấm Pha chế. Chạm đúng lúc kim vào vùng xanh để ly ngon hơn.", target: "stall" },
+  { id: "sell", title: "Bán ly đầu tiên", text: "Có khách tới rồi! Chạm nút Bán hàng ở giữa, rồi giao ly cho khách.", target: "sell" },
+  { id: "day", title: "Hết Ngày 1", text: "Cứ bán tiếp tới tối. Muốn nghỉ sớm: Quầy hàng › Đóng quầy, xem tổng kết ngày." },
+];
+const ORDER: TutStep[] = ["intro", "buy", "brew", "sell", "day", "done"];
+const NEXT: Record<TutEvent, [TutStep, TutStep]> = { intro: ["intro", "buy"], bought: ["buy", "brew"], brewed: ["brew", "sell"], sold: ["sell", "day"], newDay: ["day", "done"] };
+
+/** Lời mở đầu của Chú Tư (có tên người chơi và tên quán). */
+export function introScript(name: string, shop: string): Script {
+  return {
+    start: "a",
+    nodes: {
+      a: { who: "npc", text: `Ủa, ${name} đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con về nhận lại cái xe cà phê của ngoại, chú mừng lắm!`, goto: "b" },
+      b: { who: "me", text: `Dạ con chào chú Tư! Con tính mở lại quán, đặt tên là “${shop}”. Mà con chưa biết bắt đầu từ đâu…`, goto: "c" },
+      c: { who: "npc", text: "Dễ ợt hà! Sáng mua nguyên liệu ở tạp hoá Cô Ba, về quầy pha, rồi bán cho bà con. Tối coi sổ lời lỗ là xong một ngày.", goto: "d" },
+      d: { who: "npc", text: "Giờ con làm thử một lượt nghen: mua một món, pha một ly, bán một ly. Chú đứng đây coi cho.", choices: [{ text: "Dạ, con làm thử liền!" }, { text: "Dạ con biết rồi, để con tự làm ạ. (Bỏ qua hướng dẫn)", effects: [{ type: "action", id: "tutorial-skip" }] }] },
+    },
+  };
+}
+/** Lời khen sau ly đầu tiên. */
+export function firstSaleScript(): Script {
+  return {
+    start: "a",
+    nodes: {
+      a: { who: "npc", text: "Đó, mở hàng rồi đó! Khách vui thì quán có thêm uy tín, uy tín cao thì mở được món mới với nâng cấp quầy.", goto: "b" },
+      b: { who: "npc", text: "Giờ cứ bán tới tối. Hết nguyên liệu thì qua Cô Ba. Lát rảnh ghé tiệm chú chơi nghen!", choices: [{ text: "Dạ, con cảm ơn chú Tư!" }] },
+    },
+  };
+}
+
+export class Tutorial {
+  /** Tắt hẳn (test các phase cũ). */
+  enabled = (() => { try { return sessionStorage.getItem("gpv.test.notut") !== "1"; } catch { return true; } })();
+  onChange: () => void = () => {};
+
+  constructor(private state: GameState) {}
+
+  get step(): TutStep { return this.state.value.tutorial?.step ?? "done"; }
+  /** Đang trong hướng dẫn. */
+  get active(): boolean { return this.enabled && this.step !== "done"; }
+  get skipped(): boolean { return !!this.state.value.tutorial?.skipped; }
+  /** Bước đang hiện trên bảng hướng dẫn (null = chưa tới / đã xong). */
+  get info(): TutStepInfo | null { return this.active ? TUT_STEPS.find((s) => s.id === this.step) ?? null : null; }
+  /** "2/4". */
+  get progress(): string { const i = TUT_STEPS.findIndex((s) => s.id === this.step); return i < 0 ? "" : `${i + 1}/${TUT_STEPS.length}`; }
+  /** Khách tự đến chỉ bắt đầu sau khi bán xong ly đầu (để người mới không bị mất khách khi đang học). */
+  get holdCustomers(): boolean { return this.active && ORDER.indexOf(this.step) < ORDER.indexOf("day"); }
+
+  /** Bắt đầu ở ván mới. */
+  start(): boolean {
+    if (!this.enabled) return false;
+    this.state.update((s) => { s.tutorial = { step: "intro" }; });
+    this.onChange();
+    return true;
+  }
+
+  /** Báo một việc vừa xảy ra; đúng bước đang chờ thì sang bước sau. Trả về true nếu vừa chuyển bước. */
+  event(e: TutEvent): boolean {
+    const [from, to] = NEXT[e];
+    if (!this.active || this.step !== from) return false;
+    this.state.update((s) => { s.tutorial = { ...s.tutorial, step: to }; });
+    this.onChange();
+    return true;
+  }
+
+  skip(): void {
+    if (this.step === "done") return;
+    this.state.update((s) => { s.tutorial = { step: "done", skipped: true }; });
+    this.onChange();
+  }
+}
