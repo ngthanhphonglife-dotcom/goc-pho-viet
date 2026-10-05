@@ -22,7 +22,7 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hoa 
 | **Tiến trình** | Uy tín Lv.1–5, mở khoá món và khách mới, nhiệm vụ chính / phụ / hằng ngày, nâng cấp quầy Lv.1 → Lv.4, trang trí quầy (di chuyển / xoay / xoá), thành tựu, hồ sơ người chơi, túi đồ |
 | **Thế giới sống** | NPC có lịch trình theo giờ và biết tìm đường, người qua đường, xe cộ, xe buýt, phản ứng với thời tiết, quan hệ thân thiết với từng NPC, quà tặng, câu chuyện cá nhân, nhật ký |
 | **Quy định đời thật (đơn giản hoá)** | Giấy phép và giấy tờ bán hàng, các cơ quan phường có giờ làm việc, thuế hằng tuần, công an phường và đoàn kiểm tra đi tuần, nhắc nhở hoặc xử phạt khi thiếu giấy tờ |
-| **Âm thanh** | Nhạc nền lo-fi đổi theo giờ, thời tiết và dịp lễ; âm môi trường nhiều lớp (tiếng phố, xe cộ, gió, nước, chim, dế, sấm); tiếng từng thao tác pha chế. Tất cả tự tổng hợp bằng Web Audio, không dùng file nhạc nào. Lồng tiếng nhân vật đang tạm tắt (`VOICE_ENABLED = false` trong `src/core/Voice.ts`) |
+| **Âm thanh** | Nhạc nền lo-fi đổi theo giờ, thời tiết và dịp lễ; âm môi trường nhiều lớp (tiếng phố, xe cộ, gió, nước, chim, dế, sấm); tiếng từng thao tác pha chế. Nhạc nền, âm môi trường và hiệu ứng đều tự tổng hợp bằng Web Audio, không dùng file nhạc nào. Lồng tiếng nhân vật đang tạm tắt (`VOICE_ENABLED = false` trong `src/core/Voice.ts`); muốn bật lại thì chạy `tools/voice/gen.py` để tạo lại file giọng nói trước |
 | **Lưu game** | 3 ô lưu có ảnh thu nhỏ, tự lưu, sao lưu tự động mỗi sáng (giữ 3 ngày), xuất / nhập file `.json` có mã kiểm tra, khôi phục và xoá có xác nhận; save của bản cũ vẫn dùng được |
 | **Cài đặt & trợ năng** | Chất lượng hình Thấp / Vừa / Cao, 30 / 60 khung hình, cỡ chữ, tương phản cao, giảm chuyển động, hỗ trợ mù màu, Tiếng Việt / English (khoảng 1.050 câu), âm lượng nhạc / hiệu ứng / môi trường |
 | **Kinh tế** | Bảng số chung `src/data/economy.ts`, lãi mỗi ly 53–77%, chi phí cố định mỗi ngày, trần khách và trần uy tín mỗi ngày, chống lỗi tiền; mô phỏng 90 ngày bằng `npm run sim` |
@@ -65,7 +65,7 @@ Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase27`) c
 | `src/version.ts` | Số phiên bản hiển thị ở Menu chính, tăng mỗi phase |
 | `public/art` | Art vector gốc: nhân vật, khu phố theo lớp, vật phẩm, đồ trang trí, xe cộ, icon giao diện |
 | `public/fonts`, `public/icons` | Font Be Vietnam Pro và icon app / PWA |
-| `public/voice` | Giọng nói đã tạo sẵn (đang không dùng vì lồng tiếng tạm tắt) |
+| `public/voice` | Không còn trên kho mã (đã gỡ vì lồng tiếng tạm tắt); chạy `tools/voice/gen.py` để tạo lại khi cần bật lồng tiếng |
 | `tools/art` | Script vẽ art bằng Python |
 | `tools/voice` | Script tạo giọng nói (`gen.py`) |
 | `tools/i18n` | Trích chuỗi và dựng bản dịch (`extract.py`, `build.py`, `en.json`) |
@@ -123,4 +123,6 @@ Việc còn lại: đo hiệu năng trên iPhone thật (nút **Cài đặt › 
 - Font **Be Vietnam Pro** dùng giấy phép SIL OFL (`public/fonts/OFL.txt`).
 - Nhạc nền và hiệu ứng âm thanh tự tổng hợp trong mã, không dùng âm thanh có bản quyền của bên khác.
 - Art trong game vẽ mới hoàn toàn bằng mã (SVG), không cắt từ ảnh tham chiếu.
-- Kho mã này chưa kèm giấy phép mã nguồn mở nào, nên mặc định mọi quyền được bảo lưu.
+- Thư viện **PixiJS** dùng giấy phép MIT.
+- Giọng nói nhân vật (đang tắt) tạo bằng espeak-ng (GPLv3) qua `tools/voice/gen.py`. Các file mp3 không đưa lên kho mã; cần thì tự tạo lại bằng script.
+- **Bản quyền: Nguyen Thanh Phong, bảo lưu mọi quyền** (xem file `LICENSE`). Kho mã công khai chỉ để xem và chạy bản web; không được sao chép, sửa đổi hay phân phối lại nếu chưa có sự đồng ý bằng văn bản. Xin phép: ngthanhphong.life@gmail.com.

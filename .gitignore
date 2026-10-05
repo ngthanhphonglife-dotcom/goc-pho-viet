@@ -4,3 +4,8 @@ test-results/
 playwright-report/
 .DS_Store
 __pycache__/
+
+# File giọng nói tạo bằng tools/voice/gen.py (espeak-ng); lồng tiếng đang tắt nên không đưa lên repo
+public/voice/
+# Ảnh chụp màn hình do test Playwright tạo ra
+docs/screens/
