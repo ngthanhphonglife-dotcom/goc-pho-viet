@@ -1,3 +1,4 @@
+import type { PlansState } from "./Plans";
 import type { TutorialState } from "./Tutorial";
 import type { SeasonsState } from "./Seasons";
 import { cleanMoney, cleanReputation } from "../data/economy";
@@ -71,6 +72,8 @@ export interface GameStateData {
   areas?: AreasState;
   /** Hướng dẫn ngày đầu (Phase 25). Không có = không chạy hướng dẫn (save cũ). */
   tutorial?: TutorialState;
+  /** Kế hoạch lớn: Mai phụ bán, công trình đã góp. */
+  plans?: PlansState;
   /** Mẹo lần đầu đã xem (tên bảng). */
   tips?: string[];
   /** Quà sự kiện đã nhận (Phase 20). */

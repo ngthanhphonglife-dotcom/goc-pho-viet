@@ -1,3 +1,5 @@
+import { HELPER, PROJECT_REP, Plans } from "../core/Plans";
+import { PlansPanel } from "../screens/PlansPanel";
 import { advise, lowerQuality, slowBelow, type Quality } from "../core/Perf";
 import { PerfPanel, type BenchResult } from "../screens/PerfPanel";
 import { Fx } from "../ui/Fx";
@@ -101,6 +103,9 @@ export class Boot {
   readonly relations = new Relations(this.state);
   readonly achievements = new Achievements(this.state);
   readonly tutorial = new Tutorial(this.state);
+  readonly plans = new Plans(this.state);
+  plansPanel!: PlansPanel;
+  private helperT = 0;
   // ---- Phase 27: hiệu năng ----
   perfPanel!: PerfPanel;
   private fpsBadge!: HTMLElement;
@@ -376,7 +381,9 @@ export class Boot {
     this.world.onDecorMove = (uid, x, y) => { this.decor.move(uid, x - this.world.stallDX, y); this.showDecor(); };
 
     // Phase 12: nâng cấp quầy
-    this.upgradePanel = new UpgradePanel(this.hosts.app, this.upgrades, () => this.state.value.money, (id) => this.buyUpgrade(id));
+    this.upgradePanel = new UpgradePanel(this.hosts.app, this.upgrades, () => this.state.value.money, (id) => this.buyUpgrade(id), () => this.plansPanel.show());
+    this.plans.stallLevel = () => this.upgrades.stallLevel;
+    this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id) });
 
     // Phase 6: hội thoại + nhiệm vụ
     this.dialogue = new Dialogue(this.hosts.app, import.meta.env.BASE_URL + "art/chars/");
@@ -426,6 +433,7 @@ export class Boot {
 
     // Phase 5: đồng hồ chạy khi đang trong game và không mở bảng nào; ánh sáng + thời tiết theo trạng thái
     this.weatherPanel = new WeatherPanel(this.hosts.app);
+    this.world.onTick((dt) => this.helperTick(dt));
     this.world.onTick((dt) => {
       sfx.setRain(this.screen === "game" ? this.world.atmo.rain : 0);
       // không khí nhạc theo buổi và thời tiết
@@ -581,6 +589,40 @@ export class Boot {
     this.saveNow(true); // có ảnh thu nhỏ ngay từ đầu
     if (guided) void this.tutorialIntro();
     else this.ui.toast("Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hoa Sữa");
+  }
+
+  // ---------------------------------------------------------------- kế hoạch lớn
+
+  setHelper(on: boolean): void {
+    if (!this.plans.setHelper(on)) { sfx.play("error"); this.ui.toast(this.plans.helperBlocked ?? "Chưa nhờ được."); return; }
+    sfx.play(on ? "quest" : "close");
+    this.ui.toast(on ? "Mai nhận lời phụ bán! Cứ pha sẵn lên khay, Mai giao cho khách." : "Mai nghỉ phụ bán. Hôm nào cần cứ gọi.");
+    this.saveNow();
+    this.plansPanel.show();
+  }
+
+  fundProject(id: string): void {
+    const p = this.plans.fund(id);
+    if (!p) { sfx.play("error"); this.ui.toast(this.plans.blockedText(id) || "Chưa góp được."); return; }
+    sfx.play("quest");
+    this.settings.haptic(30);
+    this.fx.confetti();
+    this.ui.toast(`Cả phố cảm ơn bạn: ${p.name}! +${PROJECT_REP} uy tín`, 3200);
+    this.saveNow();
+    this.plansPanel.show();
+    void this.progress();
+  }
+
+  /** Mai phụ bán: cứ vài giây giao một ly pha sẵn cho khách đầu hàng (nếu khay có đúng món). */
+  private helperTick(dt: number): void {
+    if (!this.plans.helper || this.screen !== "game" || this.summarizing || this.talking) return;
+    this.helperT += dt;
+    if (this.helperT < HELPER.every) return;
+    const front = this.world.customers.front;
+    if (!front || front.state !== "waiting" || !this.biz.ready.some((c) => c.recipe === front.recipe)) return;
+    this.helperT = 0;
+    this.state.update((s) => { this.today(s).helperUsed = true; });
+    this.serveReady(front.uid);
   }
 
   // ---------------------------------------------------------------- hiệu năng (Phase 27)
@@ -787,9 +829,10 @@ export class Boot {
     const rec = summarize(this.state.value);
     // Phase 24: chi phí cố định của ngày có mở bán — trừ một lần khi sang ngày mới, không bao giờ làm tiền âm
     const upkeep = Math.min(rec.upkeep ?? 0, this.state.value.money);
+    const wage = Math.min(rec.wage ?? 0, this.state.value.money - upkeep); // tiền công Mai (nếu hôm nay có phụ)
     this.state.patchQuiet({
-      money: this.state.value.money - upkeep,
-      history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups, upkeep }].slice(-HISTORY_MAX),
+      money: this.state.value.money - upkeep - wage,
+      history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups, upkeep, ...(wage ? { wage } : {}) }].slice(-HISTORY_MAX),
       today: undefined,
     });
     this.world.customers.clear();
@@ -800,7 +843,7 @@ export class Boot {
 
   /** Các ưu đãi "khách đông hơn" đang có; nhân lại và chặn trần trong finalRate() (Phase 24). */
   rateParts(): number[] {
-    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul()];
+    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul];
   }
 
   /** Khách chọn món: sở thích loại khách × thời tiết, chỉ trong các món đã mở. */

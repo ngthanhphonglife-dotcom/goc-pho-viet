@@ -49,6 +49,7 @@ const hook = {
   get achievements() { return boot.achievements; },
   get tutorial() { return boot.tutorial; },
   get fx() { return boot.fx; },
+  get plans() { return boot.plans; },
   get perf() { return boot.world.perf; },
   perfTools: { advise, lowerQuality, slowBelow, Perf },
   get vfx() { return boot.world.vfx; },

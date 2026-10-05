@@ -1,3 +1,4 @@
+import { HELPER } from "./Plans";
 import type { GameStateData } from "./GameState";
 import { upkeepOf } from "../data/economy";
 
@@ -13,8 +14,10 @@ export interface DayStats {
   repStart?: number;
   /** Uy tín đã nhận từ bán hàng trong ngày (có mức tối đa mỗi ngày — Phase 24). */
   repSales?: number;
+  /** Hôm nay Mai có giao ly giúp (tính tiền công cuối ngày). */
+  helperUsed?: boolean;
 }
-export interface DayRecord { day: number; revenue: number; tips: number; cost: number; profit: number; cups: number; upkeep?: number }
+export interface DayRecord { day: number; revenue: number; tips: number; cost: number; profit: number; cups: number; upkeep?: number; wage?: number }
 export const HISTORY_MAX = 7;
 export const HOURS = 18;
 
@@ -38,13 +41,14 @@ export function summarize(s: Readonly<GameStateData>): Summary {
   const t: DayStats = s.today ?? { cups: 0, revenue: 0, tips: 0, happy: 0, okay: 0, lost: 0 };
   const cost = t.cost ?? 0;
   const up = s.upgrades ?? {};
+  const wage = t.helperUsed ? HELPER.wage : 0;
   const upkeep = upkeepOf(1 + Math.min(up.canopy ?? 0, up.machine ?? 0, up.menu ?? 0, up.seats ?? 0), t.cups);
   const total = t.happy + t.okay + t.lost;
   let best: string | null = null;
   for (const [id, n] of Object.entries(t.byRecipe ?? {})) if (n > 0 && (!best || n > (t.byRecipe![best] ?? 0))) best = id;
   const byHour = Array.from({ length: HOURS }, (_, i) => t.byHour?.[i] ?? 0);
   return {
-    day: s.day, revenue: t.revenue, tips: t.tips, cost, upkeep, profit: t.revenue + t.tips - cost - upkeep, cups: t.cups,
+    day: s.day, revenue: t.revenue, tips: t.tips, cost, upkeep, ...(wage ? { wage } : {}), profit: t.revenue + t.tips - cost - upkeep - wage, cups: t.cups,
     served: t.happy + t.okay, happy: t.happy, okay: t.okay, lost: t.lost,
     satisfaction: total ? Math.round((t.happy / total) * 100) : null,
     repDelta: s.reputation - (t.repStart ?? s.reputation), best, byHour,
