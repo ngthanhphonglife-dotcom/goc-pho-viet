@@ -218,8 +218,24 @@ export abstract class Modal {
     return !this.el.hidden;
   }
 
+  /** Mẹo lần đầu (Phase 25): Boot cho biết bảng `name` có mẹo chưa xem hay không. */
+  static tip: ((name: string) => string | null) | null = null;
+
   open(): void {
-    if (this.el.hidden) sfx.play("open");
+    if (this.el.hidden) {
+      sfx.play("open");
+      this.card.querySelector(".tip")?.remove();
+      const text = Modal.tip?.(this.el.dataset.name ?? "");
+      if (text) {
+        const tip = el("div", "tip");
+        tip.dataset.tip = this.el.dataset.name ?? "";
+        el("span", "tip-text", tip, text);
+        const ok = el("button", "tip-ok", tip, "Đã hiểu");
+        ok.type = "button";
+        ok.addEventListener("click", () => tip.remove());
+        this.card.insertBefore(tip, this.body);
+      }
+    }
     this.el.hidden = false;
     document.addEventListener("keydown", this.keyHandler);
     requestAnimationFrame(() => this.el.classList.add("open"));
@@ -304,6 +320,9 @@ export class SettingsPanel extends Modal {
   /** Người chơi chọn ngôn ngữ khác (Boot lưu game rồi tải lại trang). */
   onLang: ((lang: "vi" | "en") => void) | null = null;
   private saveBtn!: HTMLButtonElement;
+  private replayBtn!: HTMLButtonElement;
+  /** Chơi lại phần hướng dẫn (chỉ có khi đang trong game). */
+  onReplay: (() => void) | null = null;
 
   constructor(host: HTMLElement, settings: SettingsService) {
     super(host, "Cài đặt", "SettingsPanel");
@@ -421,6 +440,8 @@ export class SettingsPanel extends Modal {
     const actions = el("div", "modal-actions", this.body);
     this.saveBtn = button("", actions, "Lưu game", () => this.onSave?.());
     this.saveBtn.dataset.panel = "save-now";
+    this.replayBtn = button("", actions, "Xem lại hướng dẫn", () => { this.close(); this.onReplay?.(); });
+    this.replayBtn.dataset.panel = "replay-tutorial";
     this.toMenu = button("", actions, "Về Menu", () => { this.close(); this.onMenu?.(); });
     this.toMenu.dataset.panel = "to-menu";
     button("primary", actions, "Đóng", () => this.close()).dataset.panel = "close";
@@ -432,6 +453,7 @@ export class SettingsPanel extends Modal {
     this.onSave = onSave;
     this.toMenu.hidden = !onMenu;
     this.saveBtn.hidden = !onSave;
+    this.replayBtn.hidden = !onMenu || !this.onReplay;
     this.repaintVoice(); // danh sách giọng của máy nạp chậm → kiểm tra lại mỗi lần mở
     this.open();
   }

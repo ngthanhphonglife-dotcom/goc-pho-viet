@@ -1,3 +1,4 @@
+import { Vfx } from "./Vfx";
 import { Application, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 import type { Character, CharInfo, CharTextures, PartCell, Rig } from "./Character";
 import { StreetLife } from "./StreetLife";
@@ -67,6 +68,8 @@ export interface WorldStats {
 }
 
 /** Vẻ ngoài theo mùa / sự kiện (Phase 20). */
+/** Đồ trang trí có đèn: quầng sáng nằm ở tỉ lệ `at` chiều cao tính từ trên xuống, bán kính r. */
+const DECOR_LIGHTS: Record<string, { at: number; r: number }> = { lantern_stand: { at: 0.3, r: 170 }, light_pole: { at: 0.22, r: 230 }, star_lantern: { at: 0.35, r: 180 } };
 export interface SeasonLook { tint: number; alpha: number; petals: number | null; deco: "flags" | "lanterns" | "tet" | null }
 
 export class World {
@@ -133,6 +136,11 @@ export class World {
     return best;
   }
   private buildDecor(): void {
+    // đèn trang trí phát sáng ban đêm: tâm quầng sáng nằm ở phần trên của món đồ
+    this.vfx.setGlows(this.decorItems.filter((i) => DECOR_LIGHTS[i.id] && this.decorMeta[i.id]).map((i) => {
+      const m = this.decorMeta[i.id], L = DECOR_LIGHTS[i.id];
+      return { x: i.x + (i.flip ? -1 : 1) * (0.5 - m.ax) * m.w, y: i.y - m.h * m.ay + m.h * L.at, r: L.r };
+    }));
     for (const sp of this.decorSprites.values()) { this.actors.removeChild(sp); sp.destroy(); }
     this.decorSprites.clear();
     const rs = this.rasterScale;
@@ -210,6 +218,8 @@ export class World {
   /** Bật/tắt chuyển động nhân vật (tắt thì chỉ vẽ lại khi camera đổi). */
   lifeEnabled = true;
   private fx = new Graphics();
+  /** Hiệu ứng trên phố (Phase 26). */
+  readonly vfx = new Vfx();
   private textures: Texture[] = [];
   private rasterScale = 0;
   private resizeTimer = 0;
@@ -279,6 +289,7 @@ export class World {
         this.actors.sortableChildren = true;
         this.stage.addChild(this.actors);
         this.stage.addChild(this.fx);
+        this.stage.addChild(this.vfx.glowLayer, this.vfx.layer);
       }
     }
     // Phase 5: ánh sáng, đèn, mưa
@@ -422,12 +433,14 @@ export class World {
     const r = this.app.renderer;
     const changed = Math.abs(r.resolution - want) > 0.01;
     this.quality = q;
+    this.vfx.quality = q;
     if (changed) { r.resolution = want; this.rasterScale = 0; this.layout(true); }
     this.refillPetals();
     this.dirty = true;
   }
   setReduceMotion(on: boolean): void {
     this.reduceMotion = on;
+    this.vfx.reduce = on;
     this.refillPetals();
     this.dirty = true;
   }
@@ -633,6 +646,11 @@ export class World {
       this.traffic.update(dt);
       this.patrol.update(dt);
       this.customers.update(dt, !this.interactive || this.isPaused());
+      // Phase 26: khói ở quầy, lá rơi, quầng sáng đèn trang trí theo độ tối
+      this.vfx.stall.x = this.player.home.x - 96;
+      this.vfx.stall.y = this.player.home.y - 286;
+      this.vfx.night = this.atmo.lights.visible ? Math.min(1, this.atmo.lights.alpha / 0.55) : 0;
+      this.vfx.update(dt, this.rasterScale);
       moved = true;
     }
     return moved;
@@ -661,6 +679,7 @@ export class World {
     const mainX = Math.round(-this.camX * rs);
     this.actors.x = mainX;
     this.fx.x = mainX;
+    this.vfx.layer.x = this.vfx.glowLayer.x = mainX;
     this.atmo.lights.x = mainX;
     this.dirty = true;
   }

@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 export type Safe = { top: number; bottom: number } | undefined;
 
 /** Mở trang, gom mọi lỗi console/mạng, chờ boot xong (đang ở Menu chính). */
-export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean; achievements?: boolean; traffic?: boolean; patrol?: boolean; hud?: boolean; zones?: boolean; tutorial?: boolean; seasons?: boolean } = {}) {
+export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean; achievements?: boolean; traffic?: boolean; patrol?: boolean; hud?: boolean; zones?: boolean; tutorial?: boolean; fx?: boolean; seasons?: boolean } = {}) {
   const errors: string[] = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(e.message));
@@ -28,6 +28,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!opts.seasons) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noseason", "1"));
   // Phase 25: hướng dẫn ngày đầu tự mở hội thoại và giữ khách lại → test các phase cũ tắt đi
   if (!opts.tutorial) await page.addInitScript(() => sessionStorage.setItem("gpv.test.notut", "1"));
+  // Phase 26: hiệu ứng (khói, lá, tiền bay, thẻ ngày mới) chạy liên tục → test các phase cũ tắt đi
+  if (!opts.fx) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nofx", "1"));
   if (!opts.hud) await page.addInitScript(() => sessionStorage.setItem("gpv.test.hud", "l"));
   if (opts.clear !== false) await page.addInitScript(() => { if (!sessionStorage.getItem("gpv.test.keep")) localStorage.clear(); });
   await page.goto("./");

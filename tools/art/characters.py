@@ -39,6 +39,8 @@ FACES = {
                        path("M2,-36 Q14,-18 26,-36 Z", "#8A2F2A", 'stroke="%s" stroke-width="3" stroke-linejoin="round"' % O)),
     "surprised": lambda: j(blush(), eye(EYES[0][0], EYES[0][1], 1.25), eye(EYES[1][0], EYES[1][1], 1.25),
                            ellipse(14, -30, 6, 8, "#8A2F2A", 'stroke="%s" stroke-width="3"' % O)),
+    "sad": lambda: j(blush(), stroke("M-17,-66 L-2,-61", O, 3.5), stroke("M43,-66 L28,-61", O, 3.5), eye(EYES[0][0], EYES[0][1] + 2, 0.9), eye(EYES[1][0], EYES[1][1] + 2, 0.9),
+                     stroke("M4,-27 Q14,-36 24,-27", O, 3.5)),
     "blink": lambda: j(blush(), stroke("M-15,-57 L-1,-57", O, 3.5), stroke("M27,-57 L41,-57", O, 3.5), stroke("M4,-34 Q14,-27 24,-34", O, 3)),
     "talk": lambda: j(blush(), eye(*EYES[0]), eye(*EYES[1]), ellipse(14, -31, 9, 7, "#8A2F2A", 'stroke="%s" stroke-width="3"' % O)),
 }

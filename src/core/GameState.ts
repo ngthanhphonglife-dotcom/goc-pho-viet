@@ -71,6 +71,8 @@ export interface GameStateData {
   areas?: AreasState;
   /** Hướng dẫn ngày đầu (Phase 25). Không có = không chạy hướng dẫn (save cũ). */
   tutorial?: TutorialState;
+  /** Mẹo lần đầu đã xem (tên bảng). */
+  tips?: string[];
   /** Quà sự kiện đã nhận (Phase 20). */
   seasons?: SeasonsState;
   upgrades?: Partial<Record<"canopy" | "machine" | "menu" | "seats", number>>;

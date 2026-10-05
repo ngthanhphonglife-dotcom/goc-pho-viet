@@ -316,3 +316,15 @@ body {
 .tut-text { margin: calc(10 * var(--u)) 0 0; font-size: calc(28 * var(--u)); line-height: 1.3; color: var(--ink, #4b2e2e); }
 .tut-target { animation: tut-pulse 1.3s ease-in-out infinite; outline: calc(8 * var(--u)) solid #f2b63c; outline-offset: calc(4 * var(--u)); }
 @keyframes tut-pulse { 0%, 100% { outline-color: #f2b63c; box-shadow: 0 0 0 0 rgba(242, 182, 60, 0.7); } 50% { outline-color: #fff1c4; box-shadow: 0 0 0 calc(22 * var(--u)) rgba(242, 182, 60, 0); } }
+
+/* ---------------- Hiệu ứng giao diện (Phase 26) ---------------- */
+.fx-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 40; }
+.fx-layer > * { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+.fx-coin { width: calc(52 * var(--u)); height: calc(52 * var(--u)); margin: calc(-26 * var(--u)) 0 0 calc(-26 * var(--u)); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b0, #f2b63c 55%, #c98a1c); border: calc(4 * var(--u)) solid #8a5a12; color: #7a4b0c; font-weight: 800; font-size: calc(30 * var(--u)); line-height: calc(44 * var(--u)); text-align: center; }
+.fx-float { padding: calc(6 * var(--u)) calc(18 * var(--u)); border-radius: calc(26 * var(--u)); background: rgba(255, 250, 235, 0.95); border: calc(3 * var(--u)) solid #4b2e2e; color: #2f7d3a; font-weight: 800; font-size: calc(36 * var(--u)); white-space: nowrap; }
+.fx-float.tip { color: #a6192e; }
+.fx-day { left: 50% !important; top: 42% !important; min-width: calc(620 * var(--u)); padding: calc(34 * var(--u)) calc(50 * var(--u)); border-radius: calc(40 * var(--u)); background: rgba(255, 249, 235, 0.97); border: calc(5 * var(--u)) solid #4b2e2e; box-shadow: 0 calc(14 * var(--u)) calc(40 * var(--u)) rgba(75, 46, 46, 0.35); text-align: center; display: flex; flex-direction: column; align-items: center; gap: calc(10 * var(--u)); }
+.fx-day i { width: calc(110 * var(--u)); height: calc(110 * var(--u)); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff3b0, #f6b93b 60%, #ee9a2b); box-shadow: 0 0 0 calc(14 * var(--u)) rgba(246, 185, 59, 0.25), 0 0 0 calc(30 * var(--u)) rgba(246, 185, 59, 0.12); margin-bottom: calc(16 * var(--u)); }
+.fx-day strong { font-size: calc(56 * var(--u)); color: var(--primary); }
+.fx-day span { font-size: calc(30 * var(--u)); color: var(--sub); }
+.fx-confetti { width: calc(18 * var(--u)); height: calc(30 * var(--u)); border-radius: calc(4 * var(--u)); }
