@@ -12,6 +12,7 @@ import { PAPERS, TAX_FREE_UNDER, TAX_RATE, TRUST_BONUS } from "../data/papers";
 import { eventOf, seasonOf, yearOf } from "../data/seasons";
 import { FLYER_RATE, MARKET_MUL, PARK_RATE, RIVER_HOURS, RIVER_RATE, SUNSET_REP, ZONES } from "../data/zones";
 import { TYPES } from "../world/customerTypes";
+import { HELPER, PROJECTS, PROJECT_RATE, PROJECT_REP } from "../core/Plans";
 
 /**
  * Mô phỏng kinh tế (Phase 24): chạy N ngày bằng đúng các bảng số của game, không cần mở game.
@@ -31,7 +32,7 @@ export interface SimDay { day: number; money: number; reputation: number; repLev
 export interface SimResult {
   style: Style; days: SimDay[];
   /** Ngày đạt từng mốc (null = chưa đạt trong thời gian mô phỏng). */
-  milestones: { rep2: number | null; rep3: number | null; rep4: number | null; rep5: number | null; stall2: number | null; stall3: number | null; stall4: number | null; decorFull: number | null; allBought: number | null };
+  milestones: { rep2: number | null; rep3: number | null; rep4: number | null; rep5: number | null; stall2: number | null; stall3: number | null; stall4: number | null; decorFull: number | null; allBought: number | null; projects: number | null };
   totals: { revenue: number; tips: number; cost: number; rewards: number; spent: number; cups: number; lost: number; tax: number; upkeep: number };
   final: { money: number; reputation: number };
   /** Thu nhập ròng trung bình mỗi ngày ở 7 ngày cuối. */
@@ -53,10 +54,10 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
   const done = new Set<string>();
   const gifts = new Set<string>();
   const chain = ["sell-20-coffee", "rep-30", "sell-bacxiu-10", "rep-80", "sell-tradao-10", "happy-50", "rep-160", "rep-280"];
-  let chainAt = 0, chainCount = 0;
+  let chainAt = 0, chainCount = 0, projects = 0;
   const weekRevenue: number[] = [];
   const out: SimDay[] = [];
-  const ms: SimResult["milestones"] = { rep2: null, rep3: null, rep4: null, rep5: null, stall2: null, stall3: null, stall4: null, decorFull: null, allBought: null };
+  const ms: SimResult["milestones"] = { rep2: null, rep3: null, rep4: null, rep5: null, stall2: null, stall3: null, stall4: null, decorFull: null, allBought: null, projects: null };
   const totals = { revenue: 0, tips: 0, cost: 0, rewards: 0, spent: 0, cups: 0, lost: 0, tax: 0, upkeep: 0 };
 
   const stallLevel = () => 1 + Math.min(...UPGRADES.map((u) => tier[u.id]));
@@ -108,6 +109,9 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
         }
       }
       const upgradesDone = UPGRADES.every((u) => tier[u.id] >= 3);
+      // công trình cho phố: làm lần lượt, sau khi quầy đã tối đa
+      const proj = PROJECTS[projects];
+      if (upgradesDone && proj && repLevel >= proj.needRep) options.push({ cost: proj.cost, run: () => { projects++; rep += PROJECT_REP; } });
       if (upgradesDone) for (const s of STYLES) if (!styles.has(s.id)) options.push({ cost: s.price, run: () => { styles.add(s.id); } });
       options.sort((a, b) => a.cost - b.cost);
       const pick = options[0];
@@ -134,15 +138,17 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     const tip3 = settle({ ...sample, price: Math.round(avgPrice / 1000) * 1000 }, 3, 0.8, bonus).tip;
     const tip2 = (settle(sample, 2, 0.8, bonus).tip + settle(sample, 2, 0.5, bonus).tip) / 2;
     // chọn chỗ đặt quầy tốt nhất trong ngày (người chơi "đều tay" trở lên mới dời quầy)
+    // Mai phụ bán: người chơi "đều tay" trở lên nhờ khi đủ điều kiện → phục vụ nhanh hơn 25%, trả công theo ngày
+    const helper = P.smart && repLevel >= HELPER.needRep && stallLevel() >= HELPER.needStall;
     const zones = ZONES.filter((z) => z.stall && unlocked(z.level));
     const dayOf = (z: (typeof zones)[number]) => {
       let cups = 0, lost = 0;
       for (let m = 360; m < 1320; m += STEP) {
         const base = customerRate(m, kinds[slotOf(m)], rep, tier.canopy * 0.25);
         const parts = [1 + tier.menu * 0.08, 1 + charm(day) / 100, trust, unlocked(3) ? PARK_RATE * (flyer ? FLYER_RATE : 1) : 1,
-          unlocked(4) && m >= RIVER_HOURS[0] && m < RIVER_HOURS[1] ? RIVER_RATE : 1, z.stall!.rate(m), season.rate, event ? event.rate(m) : 1];
+          unlocked(4) && m >= RIVER_HOURS[0] && m < RIVER_HOURS[1] ? RIVER_RATE : 1, z.stall!.rate(m), season.rate, event ? event.rate(m) : 1, 1 + PROJECT_RATE * projects];
         const arrive = finalRate(base, parts, T.rateMax, T.bonusMax) * REAL_MIN * P.attend;
-        const cap = P.speed * REAL_MIN * P.attend;
+        const cap = P.speed * (helper ? 1.25 : 1) * REAL_MIN * P.attend;
         const served = Math.min(arrive, cap);
         cups += served;
         lost += Math.max(0, arrive - cap) * 0.3 / (1 + tier.seats * 0.15); // hàng đầy thì khách mới không vào; một phần khách chờ lâu bỏ đi
@@ -157,7 +163,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     const market = P.smart && unlocked(2) ? (1 + MARKET_MUL) / 2 : 1; // mua một nửa ở sạp sỉ
     const cost = Math.round((cups * avgCost * market * 1.05) / 500) * 500; // +5% hao hụt, ly pha hỏng
     const happy = Math.round(cups * (q3 + q2 * 0.85)), okay = cups - happy;
-    const upkeep = Math.min(upkeepOf(stallLevel(), cups), Math.max(0, money + revenue + tips - cost));
+    const upkeep = Math.min(upkeepOf(stallLevel(), cups) + (helper && cups > 0 ? HELPER.wage : 0), Math.max(0, money + revenue + tips - cost));
     money += revenue + tips - cost - upkeep;
     totals.upkeep += upkeep;
     const repSales = Math.min(T.repDaily, happy * 2 + Math.round(okay * 0.6));
@@ -191,6 +197,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     if (sl >= 2) ms.stall2 ??= day; if (sl >= 3) ms.stall3 ??= day; if (sl >= 4) ms.stall4 ??= day;
     if (charm(day) >= CHARM_MAX) ms.decorFull ??= day;
     if (sl >= 4 && charm(day) >= CHARM_MAX && styles.size === STYLES.length) ms.allBought ??= day;
+    if (projects >= PROJECTS.length) ms.projects ??= day;
     out.push({ day, money, reputation: rep, repLevel, stallLevel: sl, cups, lost, revenue, tips, cost, rewards, spent, profit: revenue + tips - cost - upkeep, charm: charm(day) });
   }
   const tail = out.slice(-7);

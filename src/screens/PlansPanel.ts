@@ -1,0 +1,53 @@
+import { formatMoney } from "../core/GameState";
+import { HELPER, PROJECTS, PROJECT_RATE, PROJECT_REP, type Plans } from "../core/Plans";
+import { button, el, img } from "./dom";
+import { Modal } from "./screens";
+
+const CHARS = import.meta.env.BASE_URL + "art/chars/";
+
+/** Bảng Kế hoạch lớn: nhờ Mai phụ bán + góp sức cho phố. */
+export class PlansPanel extends Modal {
+  constructor(host: HTMLElement, private plans: Plans, private money: () => number, private act: { helper: (on: boolean) => void; fund: (id: string) => void }) { super(host, "Kế hoạch lớn", "Plans"); }
+
+  show(): void {
+    this.body.replaceChildren();
+    const head = el("div", "up-head", this.body);
+    el("strong", "up-stall", head, "Việc lớn cho quán và cho phố");
+    el("span", "up-money", head, "Đang có: " + formatMoney(this.money())).dataset.plan = "money";
+
+    el("h3", "q-section", this.body, "Người phụ bán");
+    const h = el("div", "plan-card" + (this.plans.helper ? " on" : ""), this.body);
+    h.dataset.plan = "helper";
+    img(CHARS + "portrait_mai.svg", "plan-face", h, "Mai");
+    const hi = el("div", "up-info", h);
+    el("strong", "plan-name", hi, "Nhờ Mai phụ bán");
+    el("span", "up-tier", hi, `Mai tự giao ly pha sẵn trên khay cho khách đang chờ. Trả công ${formatMoney(HELPER.wage)} cho mỗi ngày Mai có giao ly.`);
+    const why = this.plans.helperBlocked;
+    if (why) el("span", "up-why", hi, why);
+    const hb = button(this.plans.helper ? "" : "primary", h, this.plans.helper ? "Cho Mai nghỉ" : "Nhờ Mai", () => this.act.helper(!this.plans.helper));
+    hb.dataset.plan = "helper-toggle";
+    hb.disabled = !!why;
+
+    el("h3", "q-section", this.body, `Góp sức cho phố (${this.plans.done.length}/${PROJECTS.length})`);
+    el("p", "note", this.body, `Làm lần lượt từng công trình. Mỗi công trình: +${PROJECT_REP} uy tín và khách ghé đông hơn ${Math.round(PROJECT_RATE * 100)}%.`);
+    const list = el("div", "plan-list", this.body);
+    for (const p of PROJECTS) {
+      const b = this.plans.blocked(p.id);
+      const c = el("div", "plan-card" + (b === "done" ? " done" : b === "order" ? " later" : ""), list);
+      c.dataset.project = p.id;
+      const info = el("div", "up-info", c);
+      el("strong", "plan-name", info, p.name);
+      el("span", "up-tier", info, p.desc);
+      if (b === "rep" || b === "money") el("span", "up-why", info, this.plans.blockedText(p.id));
+      if (b === "done") el("span", "up-done", c, "✓ Xong");
+      else {
+        const btn = button("primary", c, formatMoney(p.cost), () => this.act.fund(p.id));
+        btn.dataset.fund = p.id;
+        btn.disabled = b !== null;
+      }
+    }
+    const row = el("div", "modal-actions", this.body);
+    button("", row, "Đóng", () => this.close()).dataset.panel = "close";
+    this.open();
+  }
+}

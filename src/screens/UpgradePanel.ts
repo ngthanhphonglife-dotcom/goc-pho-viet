@@ -7,7 +7,7 @@ const ITEMS = import.meta.env.BASE_URL + "art/items/";
 
 /** Bảng Nâng cấp quầy (Phase 12). */
 export class UpgradePanel extends Modal {
-  constructor(host: HTMLElement, private up: Upgrades, private money: () => number, private onBuy: (id: UpgradeId) => void) { super(host, "Nâng cấp quầy", "Upgrade"); }
+  constructor(host: HTMLElement, private up: Upgrades, private money: () => number, private onBuy: (id: UpgradeId) => void, private onPlans: () => void = () => {}) { super(host, "Nâng cấp quầy", "Upgrade"); }
 
   show(): void {
     this.body.replaceChildren();
@@ -39,6 +39,9 @@ export class UpgradePanel extends Modal {
         b.disabled = why !== null;
       }
     }
+    const plans = button("", this.body, "Kế hoạch lớn: người phụ bán, góp sức cho phố ›", () => { this.close(); this.onPlans(); });
+    plans.dataset.panel = "plans";
+    plans.classList.add("up-plans");
     const row = el("div", "modal-actions", this.body);
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";
     this.open();

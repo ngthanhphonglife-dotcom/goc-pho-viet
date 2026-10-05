@@ -21,7 +21,7 @@ for (const n of [30, 90]) {
   const row = (label: string, f: (r: (typeof rs)[number]) => string) => { md += `| ${label} | ${rs.map(f).join(" | ")} |\n`; };
   row("Uy tín Lv.2", (r) => d(r.milestones.rep2)); row("Uy tín Lv.3", (r) => d(r.milestones.rep3)); row("Uy tín Lv.4", (r) => d(r.milestones.rep4)); row("Uy tín Lv.5", (r) => d(r.milestones.rep5));
   row("Quầy Lv.2", (r) => d(r.milestones.stall2)); row("Quầy Lv.3", (r) => d(r.milestones.stall3)); row("Quầy Lv.4 (tối đa)", (r) => d(r.milestones.stall4));
-  row("Trang trí đủ sức hút", (r) => d(r.milestones.decorFull)); row("Mua hết mọi thứ", (r) => d(r.milestones.allBought));
+  row("Trang trí đủ sức hút", (r) => d(r.milestones.decorFull)); row("Mua hết mọi thứ", (r) => d(r.milestones.allBought)); row("Xong 6 công trình cho phố", (r) => d(r.milestones.projects));
   row("Số ly đã bán", (r) => String(r.totals.cups)); row("Khách bỏ đi", (r) => String(r.totals.lost));
   row("Doanh thu", (r) => vnd(r.totals.revenue)); row("Tiền tip", (r) => vnd(r.totals.tips)); row("Tiền nguyên liệu", (r) => vnd(r.totals.cost));
   row("Tiền thưởng", (r) => vnd(r.totals.rewards)); row("Đã chi (nâng cấp, trang trí, giấy tờ, thuế)", (r) => vnd(r.totals.spent)); row("Trong đó thuế", (r) => vnd(r.totals.tax)); row("Chi phí cố định hằng ngày", (r) => vnd(r.totals.upkeep));

@@ -302,7 +302,7 @@ test("Phase 25: bảng hướng dẫn ở cỡ nút mặc định và khi xoay n
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await waitDialogue(page);
   const lines = await readAll(page, [0]);
-  expect(lines[0]).toContain("Uncle Tư: Oh, is that Phong?");
+  expect(lines[0]).toContain("Uncle Tư: Well, is that Phong?");
   expect(lines[1]).toContain("You: ");
   await page.locator('[data-name="QuestDone"] [data-panel="claim"]').tap();
   await expect(page.locator('[data-name="QuestDone"]')).toBeHidden();
