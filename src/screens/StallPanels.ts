@@ -3,7 +3,7 @@ import { formatMoney } from "../core/GameState";
 import { INGREDIENTS, QUALITY, READY_MAX, type Recipe } from "../data/items";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
-import { sfx } from "../core/Sfx";
+import { sfx, brewSound } from "../core/Sfx";
 
 const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const ing = (id: string) => INGREDIENTS.find((i) => i.id === id)!;
@@ -150,6 +150,7 @@ export class BrewPanel extends Modal {
     const z = this.zones;
     const pts = d <= z.perfect ? 2 : d <= z.good ? 1 : 0;
     this.score += pts;
+    sfx.play(brewSound(this.recipe.steps[this.step].label));   // tiếng của thao tác vừa làm (rót, khuấy, thêm đá…)
     sfx.play(pts === 2 ? "perfect" : pts === 1 ? "good" : "miss");
     this.verdict.textContent = pts === 2 ? "Chuẩn luôn!" : pts === 1 ? "Được đó." : "Hơi lệch tay…";
     this.verdict.dataset.pts = String(pts);

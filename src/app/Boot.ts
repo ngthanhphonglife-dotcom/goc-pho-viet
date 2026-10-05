@@ -54,6 +54,9 @@ import { OfficesPanel, QuizPanel } from "../screens/OfficePanels";
 import { QUIZ_PASS, paper, type PaperId } from "../data/papers";
 import { Areas } from "../core/Areas";
 import { Seasons } from "../core/Seasons";
+import { ambience } from "../core/Ambience";
+import type { WeatherKind } from "../core/weather";
+import { trafficRate } from "../world/Traffic";
 import { seasonsOn } from "../data/seasons";
 import { SeasonPanel } from "../screens/SeasonPanel";
 import { MapPanel } from "../screens/MapPanel";
@@ -153,6 +156,7 @@ export class Boot {
     });
     sfx.volume = () => this.settings.value.sfx / 100;
     music.volume = () => this.settings.value.music / 100;
+    ambience.volume = () => this.settings.value.ambience / 100;
     voice.volume = () => this.settings.value.sfx / 100;
     // chọn "Tiếng Việt" mà máy không có giọng đọc tiếng Việt → tự dùng giọng líu lo
     voice.mode = () => (VOICE_ENABLED ? this.settings.value.voice : "off"); // "Tiếng Việt" luôn là tiếng nói thật (giọng máy hoặc file có sẵn), không tự rơi về líu lo
@@ -407,7 +411,9 @@ export class Boot {
       // Phase 16: thành tựu — mỗi giây xét một lần khi đang chơi và không mở bảng nào
       this.achTimer -= dt;
       if (this.achTimer <= 0) { this.achTimer = 1; if (this.achievementsAuto && inGame && !this.fader.busy && !document.querySelector(".overlay.open, .dialogue.open")) this.checkAchievements(); }
-      music.mood = this.screen !== "game" ? "day" : this.world.atmo.rain > 0.3 ? "rain" : isNight(m) ? "night" : m >= 17 * 60 ? "evening" : "day";
+      music.mood = this.screen !== "game" ? "day" : this.world.atmo.rain > 0.3 ? "rain" : isNight(m) ? "night" : this.seasons.event ? "festival"
+        : m >= 17 * 60 ? "evening" : m >= 5 * 60 + 30 && m < 8 * 60 + 30 ? "morning" : "day";
+      this.soundscape(dt, inGame ? m : 9 * 60, kind, inGame);
       if (this.screen !== "game" || !this.world.lifeEnabled || this.fader.busy || this.world.editMode || document.querySelector(".overlay.open, .dialogue.open")) return;
       this.time.update(dt);
     });
@@ -753,6 +759,33 @@ export class Boot {
   goOffices(): void {
     if (this.screen !== "game") return;
     this.world.walkToHotspot("ubnd", () => { if (this.screen === "game") this.officesPanel.show(); });
+  }
+
+  // ---------------------------------------------------------------- âm thanh & không khí (Phase 21)
+
+  private passSide = new Map<number, number>();
+  private stepT = 0;
+  /** Cập nhật âm môi trường theo hoàn cảnh: nơi đang nhìn, giờ, thời tiết, mùa, người và xe trên phố. */
+  private soundscape(dt: number, minute: number, kind: WeatherKind, inGame: boolean): void {
+    const w = this.world, cam = w.camera, t = w.traffic;
+    ambience.update(dt, {
+      minute, kind, inGame, place: zoneAt(cam.center).id,
+      crowd: w.lifeEnabled ? w.life.crowd.length + w.customers.queue.length : 0,
+      traffic: t.enabled && w.lifeEnabled ? trafficRate(minute, kind) : 0,
+      season: this.seasons.season.id, festive: !!this.seasons.event,
+    });
+    if (!inGame || !w.lifeEnabled) { this.passSide.clear(); return; }
+    // xe chạy ngang giữa khung nhìn → tiếng lướt qua, đi từ bên xe tới sang bên xe đi
+    const seen = new Set<number>();
+    for (const v of t.vehicles) {
+      seen.add(v.uid);
+      const side = Math.sign(v.x - cam.center) || 1, was = this.passSide.get(v.uid);
+      if (was !== undefined && was !== side && Math.abs(v.speed) > 40) ambience.play(v.id === "bus" ? "bus" : "pass", v.dir === 1 ? -0.85 : 0.85);
+      this.passSide.set(v.uid, side);
+    }
+    for (const id of this.passSide.keys()) if (!seen.has(id)) this.passSide.delete(id);
+    // bước chân của chủ quầy
+    if (w.player.moving) { this.stepT -= dt; if (this.stepT <= 0) { this.stepT = 0.3; sfx.play("step"); } } else this.stepT = 0;
   }
 
   // ---------------------------------------------------------------- mùa & sự kiện (Phase 20)

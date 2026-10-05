@@ -274,7 +274,7 @@ export class SettingsPanel extends Modal {
 
   constructor(host: HTMLElement, settings: SettingsService) {
     super(host, "Cài đặt", "SettingsPanel");
-    const slider = (label: string, key: "music" | "sfx") => {
+    const slider = (label: string, key: "music" | "sfx" | "ambience") => {
       const r = el("label", "set-row", this.body);
       el("span", "set-label", r, label);
       const input = el("input", "range", r);
@@ -289,6 +289,7 @@ export class SettingsPanel extends Modal {
     };
     slider("Âm nhạc", "music");
     slider("Hiệu ứng", "sfx");
+    slider("Âm môi trường", "ambience");
     const r = el("label", "set-row", this.body);
     el("span", "set-label", r, "Rung");
     const sw = el("input", "switch", r);
