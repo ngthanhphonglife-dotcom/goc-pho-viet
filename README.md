@@ -2,14 +2,14 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hoa Sữa. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản hiện tại: 0.27.0 (Phase 27).**
+**Phiên bản web hiện tại: 0.28.0.** Bản app trên App Store đánh số riêng: 1.0 đã phát hành, 1.1 đang chờ Apple duyệt.
 
 - **Chơi:** https://ngthanhphonglife-dotcom.github.io/goc-pho-viet/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
-- **Bản app iOS:** đã gửi Apple duyệt trên App Store; mỗi bản mới tự lên TestFlight (xem mục [Phát hành](#phát-hành)).
+- **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (miễn phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản 0.27.0)
+## Game có gì (đến bản web 0.28.0)
 
 | Nhóm | Nội dung |
 |---|---|
