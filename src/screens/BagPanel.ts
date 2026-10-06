@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { ACHIEVEMENTS, NAME_MAX, type Achievements } from "../core/Achievements";
 import type { Business } from "../core/Business";
 import type { Decor } from "../core/Decor";
@@ -21,6 +22,8 @@ const TABS: [BagTab, string][] = [["bag", "Túi đồ"], ["profile", "Hồ sơ"]
 export class BagPanel extends Modal {
   /** Chân dung chủ quầy theo giới tính (Phase 29). */
   playerLook: () => string = () => "player";
+  /** Lý do ra bán cà phê (cốt truyện) — hiện trong Hồ sơ. */
+  motive: () => string = () => "";
   private tab: BagTab = "bag";
   constructor(host: HTMLElement, private biz: Business, private decor: Decor, private ach: Achievements, private onRename: () => void,
     private papers: Papers | null = null, private goOffices: () => void = () => {}) { super(host, "Túi đồ", "Bag"); }
@@ -81,7 +84,7 @@ export class BagPanel extends Modal {
     const head = el("div", "pf-head", page);
     img(CHARS + "portrait_" + this.playerLook() + ".svg", "fr-portrait", head, "Chủ quán");
     const t = el("div", "pf-names", head);
-    for (const [key, label, value] of [["name", "Tên của bạn", p.name], ["shop", "Tên quán", p.shop]] as const) {
+    for (const [key, label, value] of [["name", "Tên của bạn", p.name], ["shop", "Tên thương hiệu", p.shop]] as const) {
       const row = el("label", "pf-field", t);
       el("span", "", row, label);
       const input = el("input", "pf-input", row);
@@ -92,6 +95,7 @@ export class BagPanel extends Modal {
       input.setAttribute("aria-label", label);
       input.addEventListener("change", () => { const next = this.ach.rename({ [key]: input.value }); input.value = next[key]; this.onRename(); });
     }
+    if (this.motive()) { const mv = el("p", "pf-motive", page, `Vì sao ra bán cà phê: ${tr(this.motive())}`); mv.dataset.field = "motive"; }
     const rows: [string, string, string][] = [
       ["days", "Ngày mở quán", "Ngày " + m.days],
       ["rep", "Uy tín", `Lv.${m.repLevel} — ${levelInfo(m.repLevel).name}`],
