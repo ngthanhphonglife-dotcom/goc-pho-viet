@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 export type Safe = { top: number; bottom: number } | undefined;
 
 /** Mở trang, gom mọi lỗi console/mạng, chờ boot xong (đang ở Menu chính). */
-export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean; achievements?: boolean; traffic?: boolean; patrol?: boolean; hud?: boolean; zones?: boolean; tutorial?: boolean; fx?: boolean; auto?: boolean; seasons?: boolean } = {}) {
+export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean; achievements?: boolean; traffic?: boolean; patrol?: boolean; hud?: boolean; zones?: boolean; tutorial?: boolean; fx?: boolean; auto?: boolean; prologue?: boolean; seasons?: boolean } = {}) {
   const errors: string[] = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(e.message));
@@ -32,6 +32,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!opts.fx) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nofx", "1"));
   // Phase 27: tự hạ chất lượng hình khi giật — máy test vẽ rất chậm nên mặc định tắt
   if (!opts.auto) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noauto", "1"));
+  // Phase 29: màn mở đầu cốt truyện chạy trước lời Chú Tư → test các phase cũ tắt đi
+  if (!opts.prologue) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noprologue", "1"));
   if (!opts.hud) await page.addInitScript(() => sessionStorage.setItem("gpv.test.hud", "l"));
   if (opts.clear !== false) await page.addInitScript(() => { if (!sessionStorage.getItem("gpv.test.keep")) localStorage.clear(); });
   await page.goto("./");

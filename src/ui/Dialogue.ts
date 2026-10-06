@@ -25,6 +25,8 @@ export class Dialogue {
   private speaker = { id: "", name: "" };
   /** Gọi khi nhân vật bắt đầu / ngừng nói (để làm động tác nói). */
   onSpeaking: (speaking: boolean) => void = () => {};
+  /** Chân dung của người chơi: "player" (nam) hoặc "player_f" (nữ) — Phase 29. */
+  playerLook = "player";
 
   constructor(host: HTMLElement, private artBase: string) {
     const mk = (tag: string, cls: string, parent: HTMLElement) => { const e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; };
@@ -72,7 +74,7 @@ export class Dialogue {
     this.nodeId = id;
     const n = this.node;
     const me = n.who === "me";
-    this.portrait.src = this.artBase + "portrait_" + (me ? "player" : this.speaker.id) + ".svg";
+    this.portrait.src = this.artBase + "portrait_" + (me ? this.playerLook : this.speaker.id) + ".svg";
     this.nameEl.textContent = me ? "Bạn" : this.speaker.name;
     this.el.classList.toggle("me", me);
     this.choicesEl.replaceChildren();

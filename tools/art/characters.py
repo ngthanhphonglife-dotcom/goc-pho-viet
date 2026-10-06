@@ -69,6 +69,14 @@ def head_player(c):
     return j(outlined([path("M-56,-70 Q-60,-40 -44,-26 L-38,-66 Z", c["hair"])], 3), head_base(c["skin"]), cap("#2E2B2B", "#4A4545"))
 
 
+def head_player_f(c):
+    """Chủ quầy nữ: tóc cột đuôi ngựa thò ra sau nón, mái bên tai."""
+    h = c["hair"]
+    tail = outlined([path("M-58,-92 Q-104,-86 -98,-34 Q-94,-8 -74,-2 Q-82,-40 -62,-70 Z", h)], 3)
+    side = outlined([path("M-56,-70 Q-64,-30 -46,-12 L-36,-62 Z", h), path("M44,-74 Q60,-50 52,-30 L46,-58 Z", h)], 3)
+    return j(tail, side, head_base(c["skin"]), cap("#A6192E", "#7D1322"), outlined([circle(-60, -90, 8, "#F2C14E")], 2))
+
+
 def head_chutu(c):
     wr = j(stroke("M-22,-70 q6,-3 12,0", "#C98F68", 2.5), stroke("M28,-70 q6,-3 12,0", "#C98F68", 2.5), stroke("M50,-52 q4,3 2,8", "#C98F68", 2.5))
     mus = outlined([path("M-4,-42 Q14,-52 32,-42 Q14,-36 -4,-42 Z", "#D8D4CC")], 2)
@@ -437,6 +445,12 @@ def pack(parts):
     W, H = maxw, y + rowh + PAD
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">\n<title>Góc Phố Việt — nhân vật (original vector art)</title>\n%s\n</svg>\n'
             % (W, H, W, H, "\n".join(body))), cells, W, H
+
+
+# Phase 29: chủ quầy nữ (người chơi chọn nam / nữ)
+CHARS += [
+    dict(id="player_f", name="Bạn", role="Chủ quầy cà phê", skin=SKIN, hair="#3A2A22", top="#F6D9C8", sleeve="short", pants="#3B3A40", shoes="#2E2B2B", head=head_player_f, torso=t_player),
+]
 
 
 def standing(c, parts, face="normal", ox=0, oy=0):

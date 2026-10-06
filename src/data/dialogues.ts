@@ -21,7 +21,7 @@ function chuTu(q: QuestSystem, seed: number): Script {
     return {
       start: "a",
       nodes: {
-        a: { who: "npc", text: "Ủa, con là đứa mới nhận lại cái xe cà phê đầu hẻm hả? Chú là Tư, sửa xe ở đây hai chục năm rồi.", choices: [
+        a: { who: "npc", text: "Ủa, con là đứa mới đẩy cái xe cà phê ra đầu hẻm bán hả? Chú là Tư, sửa xe ở đây hai chục năm rồi.", choices: [
           { text: "Dạ, con chào chú Tư ạ!", goto: "b" },
           { text: "Dạ, con mới dọn về. Mong chú chỉ bảo thêm!", goto: "b" },
         ] },
