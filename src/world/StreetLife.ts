@@ -22,6 +22,7 @@ const STATIONED: Stationed[] = [
   { id: "coba", x: CX + 960, y: 1325, dir: -1, script: [["idle", 5], ["wave", 1.6], ["idle", 4], ["talk", 2.2]] },
   { id: "mai", x: CX + 470, y: 1641, dir: 1, script: [["sit", 6], ["talk", 2]] },
   // Phase 19: người ở các khu mới (lịch theo giờ trong data/schedules.ts)
+  { id: "dichin", x: 2396, y: 1800, dir: 1, script: [["idle", 5], ["wave", 1.6]] },
   { id: "cosau", x: 4825, y: 1332, dir: 1, script: [["idle", 5], ["wave", 1.6]] },
   { id: "chunam", x: 5090, y: 1332, dir: -1, script: [["idle", 5], ["talk", 2]] },
   { id: "ongbay", x: 6140, y: 1422, dir: 1, script: [["sit", 6]] },

@@ -17,13 +17,15 @@ for (const r of priceTable()) md += `| ${r.name} | ${vnd(r.price)} | ${vnd(r.cos
 
 for (const n of [30, 90]) {
   md += `\n## ${n} ngày\n\n| | ${styles.map((s) => STYLES_OF_PLAY[s].name).join(" | ")} |\n|---|${styles.map(() => "---:").join("|")}|\n`;
-  const rs = styles.map((s) => simulate(n, s, before ?? {}));
+  const rs = styles.map((s) => simulate(n, s, { ...(before ?? {}), events: true }));
+  const plain = styles.map((s) => simulate(n, s, before ?? {}));
   const row = (label: string, f: (r: (typeof rs)[number]) => string) => { md += `| ${label} | ${rs.map(f).join(" | ")} |\n`; };
   row("Uy tín Lv.2", (r) => d(r.milestones.rep2)); row("Uy tín Lv.3", (r) => d(r.milestones.rep3)); row("Uy tín Lv.4", (r) => d(r.milestones.rep4)); row("Uy tín Lv.5", (r) => d(r.milestones.rep5));
   row("Quầy Lv.2", (r) => d(r.milestones.stall2)); row("Quầy Lv.3", (r) => d(r.milestones.stall3)); row("Quầy Lv.4 (tối đa)", (r) => d(r.milestones.stall4));
   row("Trang trí đủ sức hút", (r) => d(r.milestones.decorFull)); row("Mua hết mọi thứ", (r) => d(r.milestones.allBought)); row("Xong 6 công trình cho phố", (r) => d(r.milestones.projects));
   row("Số ly đã bán", (r) => String(r.totals.cups)); row("Khách bỏ đi", (r) => String(r.totals.lost));
   row("Doanh thu", (r) => vnd(r.totals.revenue)); row("Tiền tip", (r) => vnd(r.totals.tips)); row("Tiền nguyên liệu", (r) => vnd(r.totals.cost));
+  row("Tổng số ly: có chuyện đời sống / không có", (r) => `${r.totals.cups} / ${plain[rs.indexOf(r)].totals.cups}`);
   row("Tiền thưởng", (r) => vnd(r.totals.rewards)); row("Đã chi (nâng cấp, trang trí, giấy tờ, thuế)", (r) => vnd(r.totals.spent)); row("Trong đó thuế", (r) => vnd(r.totals.tax)); row("Chi phí cố định hằng ngày", (r) => vnd(r.totals.upkeep)); row("Tiền trọ (mỗi tuần)", (r) => vnd(r.totals.rent));
   row("Tiền cuối kỳ", (r) => vnd(r.final.money)); row("Lãi mỗi ngày (7 ngày cuối)", (r) => vnd(r.lateIncome));
   row("Ly mỗi ngày: ngày 1 → ngày cuối", (r) => `${r.days[0].cups} → ${r.days[n - 1].cups}`);

@@ -686,3 +686,17 @@
 .ev-why { display: block; font-size: calc(23 * var(--u)); font-weight: 600; color: var(--primary); }
 .ev-notes { margin: 0 0 calc(18 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)) calc(48 * var(--u)); background: #f2f8e9; border-radius: calc(18 * var(--u)); font-size: calc(27 * var(--u)); font-weight: 700; color: var(--ink); text-align: left; }
 .debt-mods { margin: 0; padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)) calc(48 * var(--u)); background: #fffaf1; border-radius: calc(18 * var(--u)); font-size: calc(26 * var(--u)); color: var(--ink); text-align: left; }
+
+/* Phase 32: Sổ trật tự khu phố */
+.law-rules, .law-list { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
+.law-rule { display: flex; justify-content: space-between; gap: calc(14 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u)); background: #fffaf1; border-radius: calc(16 * var(--u)); font-size: calc(26 * var(--u)); text-align: left; }
+.law-rule span { color: var(--sub); text-align: right; flex: none; max-width: 55%; }
+.law-rule.me, .law-case.me { border-left: calc(8 * var(--u)) solid var(--primary); }
+.law-case { display: grid; grid-template-columns: 1fr 1.25fr; gap: calc(4 * var(--u)) calc(14 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)); background: #fffaf1; border-radius: calc(18 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.14); font-size: calc(25 * var(--u)); text-align: left; }
+.law-case.fined { background: #fdf3ea; }
+.law-who, .law-what { display: flex; flex-direction: column; min-width: 0; }
+.law-who strong { font-size: calc(28 * var(--u)); color: var(--ink); }
+.law-who span, .law-when { color: var(--sub); font-size: calc(22 * var(--u)); }
+.law-what strong { color: var(--primary); }
+.law-when { grid-column: 1 / -1; }
+.of-law { width: 100%; margin-top: calc(14 * var(--u)); }

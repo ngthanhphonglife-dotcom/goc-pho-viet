@@ -1,3 +1,4 @@
+import type { LawState } from "./Law";
 import type { EventsState } from "./Events";
 import type { DebtState } from "./Debt";
 import type { StoryState } from "./Story";
@@ -83,6 +84,8 @@ export interface GameStateData {
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */
   events?: EventsState;
+  /** Sổ trật tự khu phố (Phase 32): các vụ vi phạm đã bị xử lý, của mọi người trên phố và của người chơi. */
+  law?: LawState;
   /** Mẹo lần đầu đã xem (tên bảng). */
   tips?: string[];
   /** Quà sự kiện đã nhận (Phase 20). */

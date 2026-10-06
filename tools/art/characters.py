@@ -453,6 +453,12 @@ CHARS += [
 ]
 
 
+# Dì Chín bán trái cây: người đẩy và đứng bán chiếc xe trái cây trên phố Hoa Sữa
+CHARS += [
+    dict(id="dichin", name="Dì Chín", role="Bán trái cây", skin="#EBB98F", hair="#3B2A28", top="#D9703E", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=head_bun, torso=t_woman),
+]
+
+
 def standing(c, parts, face="normal", ox=0, oy=0):
     """Ghép dáng đứng (để xem trước)."""
     r = RIG

@@ -1,4 +1,4 @@
-import type { Ctx, EventDef, Events, Mod, Outcome } from "../core/Events";
+import { modText, type Ctx, type EventDef, type Events, type Mod, type Outcome } from "../core/Events";
 import { sfx } from "../core/Sfx";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
@@ -70,5 +70,5 @@ export class EventPanel extends Modal {
 
 /** Danh sách "chuyện đang ảnh hưởng tới quán" — dùng trong Sổ thu chi. */
 export function modLines(mods: Mod[], day: number): string[] {
-  return mods.map((m) => `${m.note}: ${m.rate >= 1 ? "+" : "−"}${Math.round(Math.abs(m.rate - 1) * 100)}% khách, còn ${m.until - day + 1} ngày`);
+  return mods.map((m) => `${m.note}: ${modText(m)}, còn ${m.until - day + 1} ngày`);
 }

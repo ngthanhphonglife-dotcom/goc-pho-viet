@@ -27,6 +27,9 @@ const BA = { x: CX + 960, y: 1325, dir: -1 as const };
 const MAI = { x: CX + 470, y: 1641, dir: 1 as const, stall: true };
 const SHELTER_SCRIPT: Script = [["idle", 5], ["talk", 2]];
 
+/** Chỗ Dì Chín đứng bán: trên vỉa hè, sát bên trái chiếc xe trái cây (xe ở x 2430–2666, đậu sát lề). */
+export const FRUIT_SPOT = { x: 2396, y: 1800 };
+
 export const ROUTINES: Record<string, Routine> = {
   chutu: {
     door: { x: CX + 300, y: 1322 },
@@ -61,6 +64,14 @@ export const ROUTINES: Record<string, Routine> = {
     slots: [
       { from: H(6), to: H(12), what: "Bán rau", x: 4825, y: 1332, dir: 1, script: [["idle", 5], ["wave", 1.6], ["idle", 4], ["talk", 2]] },
       { from: H(12), to: H(30), what: "Dọn hàng về", x: 4825, y: 1332, dir: 1, script: [["idle", 5]], away: true },
+    ],
+  },
+  // Dì Chín đẩy xe trái cây ra phố lúc 6 giờ, đứng bán sau xe, 18:30 đẩy xe về (chiếc xe đi theo dì — xem World.updateFruitCart)
+  dichin: {
+    door: { x: -200, y: FRUIT_SPOT.y },
+    slots: [
+      { from: H(6), to: H(18, 30), what: "Bán trái cây", ...FRUIT_SPOT, dir: 1, script: [["idle", 5], ["wave", 1.6], ["idle", 4], ["talk", 2]] },
+      { from: H(18, 30), to: H(30), what: "Đẩy xe về", ...FRUIT_SPOT, dir: 1, script: [["idle", 5]], away: true },
     ],
   },
   chunam: {

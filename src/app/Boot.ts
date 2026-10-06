@@ -3,6 +3,9 @@ import { Prologue } from "../screens/Prologue";
 import { HELPER, PROJECT_REP, Plans } from "../core/Plans";
 import { Debt, FAMILY, HELP, RENT, YARD, isDueDay, type LoanKind } from "../core/Debt";
 import { Events } from "../core/Events";
+import { FORCE_NAME, LAW, LAW_RULES, Law, PEOPLE, person, resultText, type LawKind } from "../core/Law";
+import { LawPanel } from "../screens/LawPanel";
+import { tr } from "../i18n";
 import { EVENTS } from "../data/events";
 import { EventPanel, modLines } from "../screens/EventPanel";
 import { INGREDIENTS } from "../data/items";
@@ -121,6 +124,14 @@ export class Boot {
   debtPanel!: DebtPanel;
   readonly events = new Events(this.state, EVENTS, this.debt, this.relations);
   eventPanel!: EventPanel;
+  readonly law = new Law(this.state);
+  lawPanel!: LawPanel;
+  /** Vụ đang dựng cảnh trên phố, và phút (game) sẽ có vụ tự phát kế tiếp. */
+  private lawNow: { who: string; kind: LawKind } | null = null;
+  lawNext = -1;
+  /** Cho các vụ tự phát xảy ra theo giờ (bài kiểm tra tắt đi để tự điều khiển). */
+  lawAuto = true;
+  lawRng: () => number = Math.random;
   private eventTimer = 0;
   /** Vì sao chuyện đang chờ chưa hiện (để chẩn đoán). */
   eventWait = "";
@@ -418,6 +429,12 @@ export class Boot {
     this.events.itemName = (id) => INGREDIENTS.find((x) => x.id === id)?.name ?? id;
     this.events.whoName = (id) => friend(id)?.name ?? id;
     this.eventPanel = new EventPanel(this.hosts.app, this.events, () => { this.saveNow(); });
+    this.biz.costMul = () => this.events.costMul;
+    // Phase 32: luật chung cho mọi người
+    try { if (sessionStorage.getItem("gpv.test.nolaw") === "1") { this.law.enabled = false; this.world.law.enabled = false; } } catch { /* bỏ qua */ }
+    this.lawPanel = new LawPanel(this.hosts.app, this.law, () => this.state.value.day);
+    this.events.onLaw = (who, kind) => this.stageLaw(who, kind);
+    this.world.law.onHandle = (who) => { const k = this.lawNow; this.lawNow = null; return k && k.who === who ? this.settleLaw(k.who, k.kind) : { text: "", fine: false }; };
     this.debtPanel.mods = () => (this.events.enabled ? modLines(this.events.mods, this.state.value.day) : []);
     this.summaryPanel.dues = () => (this.debt.enabled && isDueDay(this.state.value.day) ? this.debt.dues() : []);
     this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id) });
@@ -449,6 +466,7 @@ export class Boot {
     this.upgrades.needPaper = (id, next) => this.papers.upgradeNeeds(id, next);
     this.officesPanel = new OfficesPanel(this.hosts.app, this.papers, () => ({ day: this.state.value.day, minute: this.state.value.minuteOfDay, money: this.state.value.money }), {
       apply: (id) => this.applyPaper(id), quiz: () => void this.takeQuiz(), tax: () => this.payTax(),
+      ...(this.law.enabled ? { law: () => { this.officesPanel.close(); this.openLaw(); } } : {}),
     });
     this.quizPanel = new QuizPanel(this.hosts.app, this.papers);
 
@@ -484,6 +502,7 @@ export class Boot {
       this.world.life.setClock(inGame ? m : 9 * 60, kind);
       this.world.traffic.setClock(inGame ? m : 9 * 60, kind);
       this.world.patrol.setClock(inGame ? m : 12 * 60, inGame ? this.state.value.day : 1, kind); // menu: giữa trưa, không có lượt tuần tra nào
+      if (inGame && !this.fader.busy && !this.summarizing) { if (this.lawAuto) this.lawTick(m); if (!this.tutorial.active && this.events.tick(m)) this.showEvent(0); }
       const wet = kind === "lightRain" || kind === "heavyRain";
       this.world.customers.raining = wet;
       this.world.player.c.umbrella = wet && !this.world.player.atHome;
@@ -503,6 +522,9 @@ export class Boot {
       // Phase 31: khất tiền trọ từ 3 tuần → mất chỗ gửi xe trong sân, mở quầy trễ; rồi xét chuyện của hôm nay
       if (this.debt.yardLost) { this.time.set(day, YARD.open); this.paperNotes.push(`Xe gửi ngoài bãi xa, ${YARD.open / 60} giờ mới mở quầy được`); }
       this.paperNotes.push(...this.events.notes(day));
+      this.world.law.clear();
+      this.lawNow = null;
+      this.lawNext = -1;
       if (!this.tutorial.active && this.events.roll(day)) this.showEvent(2600);
       if (this.debt.enabled && this.state.value.money < HELP.moneyUnder && !this.canBrewAny() && !this.debt.helpBlocked(false)) this.paperNotes.push("Cạn vốn rồi? Chạm vào số tiền để mở Sổ thu chi, Cô Ba cho mua chịu");
       this.applySeason();
@@ -583,6 +605,9 @@ export class Boot {
     this.prologue?.abort();
     window.clearTimeout(this.eventTimer);
     this.eventPanel?.abort();
+    this.world.law?.clear();
+    this.lawNow = null;
+    this.lawNext = -1;
     this.paintTutorial();
     this.world.interactive = false;
     this.hosts.controls.classList.add("hidden");
@@ -943,6 +968,46 @@ export class Boot {
     this.tutorialEvent("newDay");
   }
 
+  // ---------------------------------------------------------------- luật chung cho mọi người (Phase 32)
+
+  /** Dựng cảnh xử lý một vụ trên phố; không dựng được (đang có cảnh khác, phố chưa sẵn sàng) thì xử lý ngay. */
+  stageLaw(who: string, kind: LawKind): boolean {
+    const p = person(who);
+    if (!this.law.enabled || !p || !LAW[kind]) return false;
+    const agent = who === "player" ? this.world.player.c : p.agent ? this.world.life.get(p.agent) ?? null : null;
+    const ok = this.world.lifeEnabled && this.world.law.start({ who, label: tr(LAW[kind].name), officer: LAW[kind].by, look: p.look, veh: p.veh, agent });
+    if (ok) this.lawNow = { who, kind }; else this.settleLaw(who, kind);
+    return ok;
+  }
+  /** Lực lượng đã tới nơi: xử lý theo luật chung, ghi sổ, báo cho người chơi. */
+  private settleLaw(who: string, kind: LawKind): { text: string; fine: boolean } {
+    const c = this.law.handle(who, kind), p = person(who)!;
+    if (!c) return { text: "", fine: false };
+    if (who === "chutu" && c.fine) this.events.mark("chutu-fined", true);
+    const res = resultText(c);
+    if (this.screen === "game") {
+      sfx.play(who === "player" ? (c.fine ? "error" : "lost") : "tap");
+      this.ui.toast(who === "player" ? `${FORCE_NAME[LAW[kind].by]} xử lý quầy của bạn: ${LAW[kind].name}. ${res}.` : `${FORCE_NAME[LAW[kind].by]} xử lý ${p.name} (${p.cls}): ${LAW[kind].name}. ${res}.`, 4200);
+    }
+    this.saveNow();
+    return { text: tr(res), fine: c.fine > 0 };
+  }
+  /** Mỗi nhịp đồng hồ: tới giờ thì có một người / xe trên phố tự phạm lỗi và bị xử lý. */
+  lawTick(minute: number): void {
+    if (!this.law.enabled || !this.world.lifeEnabled) return;
+    const [a, b] = LAW_RULES.gap, next = () => minute + a + this.lawRng() * (b - a);
+    if (this.lawNext < 0 || this.lawNext - minute > b + 5) this.lawNext = Math.max(minute, LAW_RULES.from) + this.lawRng() * a;
+    if (minute < this.lawNext || minute < LAW_RULES.from || minute > LAW_RULES.to || this.world.law.busy) return;
+    this.lawNext = next();
+    const late = minute >= 21 * 60;
+    // ai cũng có thể vi phạm: chọn đều trong mọi tầng lớp (trừ người chơi — lỗi của người chơi do người chơi tự chọn)
+    const pool = PEOPLE.filter((p) => p.id !== "player" && (!p.agent || !this.world.life.agent(p.agent)?.away)).flatMap((p) => p.kinds.filter((k) => (k === "noise") === late).map((kind) => ({ who: p.id, kind })));
+    if (!pool.length) return;
+    const pick = pool[Math.min(pool.length - 1, Math.floor(this.lawRng() * pool.length))];
+    this.stageLaw(pick.who, pick.kind);
+  }
+  openLaw(): void { if (this.law.enabled && this.screen === "game") { sfx.play("tap"); this.lawPanel.show(); } }
+
   // ---------------------------------------------------------------- chuyện đời sống (Phase 31)
 
   /** Hiện chuyện đang chờ trả lời, đợi tới khi màn hình rảnh (không mở bảng, không đang nói chuyện, không chuyển cảnh). */
@@ -1052,6 +1117,7 @@ export class Boot {
       return;
     }
     const sale = settle(r, q, front.patience / front.max, tipBonus(this.biz.level));
+    if (sale.tip && this.events.tipMul !== 1) sale.tip = Math.round((sale.tip * this.events.tipMul) / 1000) * 1000; // Phase 32: chuyện đời sống làm khách boa nhiều / ít hơn
     // Phase 26: tiền bay về ví, số tiền nổi lên, tim / sao quanh khách
     const at = { x: front.c.wx, y: front.c.wy - 300 * front.c.size };
     const scr = this.world.toScreen(at.x, at.y), host = this.hosts.app.getBoundingClientRect();
@@ -1409,6 +1475,8 @@ export class Boot {
       sfx.play(out.result === "fine" ? "error" : out.result === "warn" ? "lost" : "quest");
       await this.dialogue.run(who, { start: "n0", nodes });
       if (this.screen !== "game") return out;
+      // Phase 32: người chơi cũng nằm trong cùng một cuốn sổ với mọi người trên phố
+      if (kind === "sidewalk" && (out.result === "fine" || out.result === "warn")) this.law.note("player", "sidewalk", out.result, out.result === "fine" ? out.fine : 0);
       this.ui.toast(out.result === "fine" ? `Bị phạt ${formatMoney(out.fine)} · uy tín ${out.reputation}` : out.result === "warn" ? "Bị nhắc nhở — xem Túi đồ › Giấy tờ để biết cần làm gì" : out.reputation ? `Kiểm tra đạt · +${out.reputation} uy tín` : "Kiểm tra đạt", 3000);
       this.saveNow();
       return out;

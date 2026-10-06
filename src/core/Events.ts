@@ -1,4 +1,5 @@
 import type { Debt, LoanKind } from "./Debt";
+import type { LawKind } from "./Law";
 import type { GameState, GameStateData } from "./GameState";
 import type { Relations } from "./Relations";
 import { currentLevel } from "./Reputation";
@@ -25,7 +26,9 @@ export interface Ctx {
 export type Effect =
   | { t: "money"; n: number } | { t: "rep"; n: number } | { t: "stock"; id: string; n: number } | { t: "heart"; who: string; n: number }
   /** hậu quả kéo dài: lượng khách × rate trong `days` ngày */
-  | { t: "mod"; id: string; rate: number; days: number; note: string }
+  | { t: "mod"; id: string; rate: number; days: number; note: string; /** tiền tip × */ tip?: number; /** giá nhập nguyên liệu × */ cost?: number }
+  /** một vụ vi phạm được lực lượng xử lý ngay trên phố (Phase 32) */
+  | { t: "law"; who: string; kind: LawKind }
   | { t: "flag"; id: string }
   /** một chuyện khác sẽ tới sau `days` ngày */
   | { t: "later"; event: string; days: number }
@@ -41,14 +44,15 @@ export interface EventDef {
   text: (c: Ctx) => string;
   /** điều kiện để chuyện có thể tự xảy ra (chuyện chỉ tới theo hẹn thì để trống) */
   when?: (c: Ctx) => boolean;
+  /** "day" = chuyện xảy ra giữa buổi bán (mặc định: buổi sáng) */ slot?: "day";
   weight?: number; once?: boolean; /** số ngày tối thiểu giữa hai lần */ cooldown?: number;
   choices: Choice[];
 }
-export interface Mod { id: string; rate: number; until: number; note: string }
-export interface EventsState { last?: number; seen?: Record<string, number>; flags?: string[]; mods?: Mod[]; queue?: { id: string; day: number }[]; pending?: string; log?: { day: number; id: string; choice: number }[] }
+export interface Mod { id: string; rate: number; until: number; note: string; tip?: number; cost?: number }
+export interface EventsState { last?: number; seen?: Record<string, number>; flags?: string[]; mods?: Mod[]; queue?: { id: string; day: number }[]; pending?: string; /** giờ hẹn cho chuyện giữa buổi của hôm nay */ dayAt?: { day: number; minute: number }; log?: { day: number; id: string; choice: number }[] }
 
 /** Ngày đầu chưa có chuyện gì (còn học việc); sau đó cách ít nhất một ngày mới có chuyện mới. */
-export const EVENT_RULES = { firstDay: 3, gap: 2, chance: 0.6, logMax: 30, rateMin: 0.6, rateMax: 1.4 };
+export const EVENT_RULES = { firstDay: 3, gap: 2, chance: 0.6, logMax: 30, rateMin: 0.6, rateMax: 1.4, /** chuyện giữa buổi: khả năng mỗi ngày, khung giờ */ dayChance: 0.45, dayFrom: 9 * 60, dayTo: 17 * 60, tipMin: 0.5, tipMax: 2, costMin: 0.8, costMax: 1.3 };
 
 export interface Outcome { event: EventDef; choice: Choice; index: number; notes: string[] }
 
@@ -80,6 +84,12 @@ export class Events {
     return Math.max(EVENT_RULES.rateMin, Math.min(EVENT_RULES.rateMax, this.mods.reduce((n, m) => n * m.rate, 1)));
   }
 
+  /** Hệ số tiền tip và giá nhập nguyên liệu do các chuyện đang diễn ra. */
+  get tipMul(): number { return this.enabled ? Math.max(EVENT_RULES.tipMin, Math.min(EVENT_RULES.tipMax, this.mods.reduce((n, m) => n * (m.tip ?? 1), 1))) : 1; }
+  get costMul(): number { return this.enabled ? Math.max(EVENT_RULES.costMin, Math.min(EVENT_RULES.costMax, this.mods.reduce((n, m) => n * (m.cost ?? 1), 1))) : 1; }
+  /** Boot cung cấp: dựng cảnh xử lý vi phạm trên phố. */
+  onLaw: (who: string, kind: LawKind) => void = () => {};
+
   ctx(): Ctx {
     const s = this.state.value, y = (s.history ?? []).find((h) => h.day === s.day - 1), bank = this.debt.loan("bank");
     return {
@@ -93,9 +103,9 @@ export class Events {
   }
 
   /** Những chuyện có thể tự xảy ra hôm nay. */
-  eligible(c = this.ctx()): EventDef[] {
+  eligible(c = this.ctx(), slot: "morning" | "day" = "morning"): EventDef[] {
     const seen = this.d.seen ?? {};
-    return this.defs.filter((e) => e.when && !(e.once && seen[e.id] !== undefined) && (seen[e.id] === undefined || c.day - seen[e.id] >= (e.cooldown ?? 10)) && e.when(c));
+    return this.defs.filter((e) => e.when && (e.slot ?? "morning") === slot && !(e.once && seen[e.id] !== undefined) && (seen[e.id] === undefined || c.day - seen[e.id] >= (e.cooldown ?? 10)) && e.when(c));
   }
 
   /** Hẹn một chuyện vào ngày `day` (không hẹn trùng). */
@@ -119,7 +129,22 @@ export class Events {
       pick ??= pool[pool.length - 1] ?? null;
     }
     if (pick) this.start(pick.id);
+    // hẹn giờ cho chuyện giữa buổi (nếu hôm nay có)
+    const at = day >= EVENT_RULES.firstDay && this.rng() < EVENT_RULES.dayChance ? Math.round(EVENT_RULES.dayFrom + this.rng() * (EVENT_RULES.dayTo - EVENT_RULES.dayFrom)) : null;
+    this.write((e) => { if (at === null) delete e.dayAt; else e.dayAt = { day, minute: at }; });
     return pick;
+  }
+
+  /** Giữa buổi bán: tới giờ hẹn thì cho một chuyện hợp hoàn cảnh xảy ra (mỗi ngày tối đa một lần). */
+  tick(minute: number): EventDef | null {
+    const at = this.d.dayAt, day = this.state.value.day;
+    if (!this.enabled || !at || this.pending || at.day !== day || minute < at.minute) return null;
+    this.write((e) => { delete e.dayAt; });
+    const pool = this.eligible(this.ctx(), "day");
+    if (!pool.length) return null;
+    let x = this.rng() * pool.reduce((n, e) => n + (e.weight ?? 1), 0), pick = pool[pool.length - 1];
+    for (const e of pool) { x -= e.weight ?? 1; if (x <= 0) { pick = e; break; } }
+    return this.start(pick.id);
   }
 
   /** Cho một chuyện xảy ra ngay (bộ máy hoặc bài kiểm tra gọi). */
@@ -143,11 +168,13 @@ export class Events {
     if (!event || this.blocked(i)) return null;
     const choice = event.choices[i], day = this.state.value.day, notes: string[] = [];
     let skip: number | null = null;
+    const laws: { who: string; kind: LawKind }[] = [];
     for (const f of choice.effects) {
       if (f.t === "heart") { this.relations.boost(f.who, f.n); notes.push(`${this.whoName(f.who)} quý bạn hơn`); }
       else if (f.t === "arrears") { const before = this.debt.arrears; this.debt.forgive(-f.n); if (before !== this.debt.arrears) notes.push(`Tiền trọ còn thiếu ${fmt(this.debt.arrears - before)}`); }
       else if (f.t === "extend") { if (this.debt.extend(f.kind, f.days)) notes.push(`Được hẹn thêm ${f.days} ngày`); }
       else if (f.t === "stretch") { if (this.debt.stretchBank()) notes.push("Quỹ tín dụng lập lại lịch trả, mỗi kỳ nhẹ hơn"); }
+      else if (f.t === "law") laws.push({ who: f.who, kind: f.kind });
       else if (f.t === "skip") { skip = f.to; notes.push(`Mất buổi sáng, ${hm(f.to)} mới mở quầy`); }
     }
     this.write((d, s) => {
@@ -155,7 +182,8 @@ export class Events {
         if (f.t === "money") { const n = Math.max(-s.money, f.n); s.money += n; if (n) notes.push(`Tiền ${fmt(n)}`); }
         else if (f.t === "rep") { const n = Math.max(-s.reputation, f.n); s.reputation += n; if (n) notes.push(`Uy tín ${n > 0 ? "+" : "−"}${Math.abs(n)}`); }
         else if (f.t === "stock") { const st = (s.stock ??= {}); const n = Math.max(-(st[f.id] ?? 0), f.n); st[f.id] = (st[f.id] ?? 0) + n; if (n) notes.push(`${this.itemName(f.id)} ${n > 0 ? "+" : "−"}${Math.abs(n)}`); }
-        else if (f.t === "mod") { d.mods = [...(d.mods ?? []).filter((m) => m.id !== f.id), { id: f.id, rate: f.rate, until: day + f.days - 1, note: f.note }]; notes.push(`${f.note}: ${pct(f.rate)} khách trong ${f.days} ngày`); }
+        else if (f.t === "mod") { d.mods = [...(d.mods ?? []).filter((m) => m.id !== f.id), { id: f.id, rate: f.rate, until: day + f.days - 1, note: f.note, ...(f.tip ? { tip: f.tip } : {}), ...(f.cost ? { cost: f.cost } : {}) }];
+          notes.push(f.tip ? `${f.note}: ${pct(f.tip)} tiền tip trong ${f.days} ngày` : f.cost ? `${f.note}: giá nhập ${pct(f.cost)} trong ${f.days} ngày` : `${f.note}: ${pct(f.rate)} khách trong ${f.days} ngày`); }
         else if (f.t === "flag") { if (!(d.flags ?? []).includes(f.id)) d.flags = [...(d.flags ?? []), f.id]; }
         else if (f.t === "later") { if (!(d.queue ?? []).some((q) => q.id === f.event)) d.queue = [...(d.queue ?? []), { id: f.event, day: day + f.days }]; }
       }
@@ -163,6 +191,7 @@ export class Events {
       d.log = [...(d.log ?? []), { day, id: event.id, choice: i }].slice(-EVENT_RULES.logMax);
     });
     if (skip !== null) this.skipTo(skip);
+    for (const l of laws) this.onLaw(l.who, l.kind);
     return { event, choice, index: i, notes };
   }
 
@@ -175,11 +204,13 @@ export class Events {
   /** Lời nhắc buổi sáng về những chuyện còn đang ảnh hưởng. */
   notes(day: number): string[] {
     if (!this.enabled) return [];
-    return this.mods.map((m) => `${m.note} (${pct(m.rate)} khách, còn ${m.until - day + 1} ngày)`);
+    return this.mods.map((m) => `${m.note} (${modText(m)}, còn ${m.until - day + 1} ngày)`);
   }
 }
 
 const fmt = (n: number) => (n > 0 ? "+" : "−") + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "đ";
+/** Tác động của một hậu quả, viết ngắn. */
+export const modText = (m: Pick<Mod, "rate" | "tip" | "cost">): string => (m.tip ? `${pct(m.tip)} tiền tip` : m.cost ? `giá nhập ${pct(m.cost)}` : `${pct(m.rate)} khách`);
 const pct = (r: number) => (r >= 1 ? "+" : "−") + Math.round(Math.abs(r - 1) * 100) + "%";
 const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 
@@ -191,9 +222,10 @@ export function cleanEvents(raw: unknown, known: (id: string) => boolean): Event
   if (num(r.last)) out.last = Math.round(r.last!);
   if (r.seen && typeof r.seen === "object") { const seen: Record<string, number> = {}; for (const [k, v] of Object.entries(r.seen)) if (known(k) && num(v)) seen[k] = Math.round(v); if (Object.keys(seen).length) out.seen = seen; }
   if (Array.isArray(r.flags)) { const f = [...new Set(r.flags.filter((x) => typeof x === "string" && x.length < 40))].slice(0, 80); if (f.length) out.flags = f; }
-  if (Array.isArray(r.mods)) { const m = r.mods.filter((x) => x && typeof x.id === "string" && num(x.rate) && num(x.until) && typeof x.note === "string").map((x) => ({ id: x.id, rate: Math.max(0.5, Math.min(1.5, x.rate)), until: Math.round(x.until), note: x.note.slice(0, 80) })).slice(0, 12); if (m.length) out.mods = m; }
+  if (Array.isArray(r.mods)) { const m = r.mods.filter((x) => x && typeof x.id === "string" && num(x.rate) && num(x.until) && typeof x.note === "string").map((x) => ({ id: x.id, rate: Math.max(0.5, Math.min(1.5, x.rate)), until: Math.round(x.until), note: x.note.slice(0, 80), ...(num(x.tip) ? { tip: Math.max(0.5, Math.min(2, x.tip!)) } : {}), ...(num(x.cost) ? { cost: Math.max(0.8, Math.min(1.3, x.cost!)) } : {}) })).slice(0, 12); if (m.length) out.mods = m; }
   if (Array.isArray(r.queue)) { const q = r.queue.filter((x) => x && known(x.id) && num(x.day)).map((x) => ({ id: x.id, day: Math.round(x.day) })).slice(0, 12); if (q.length) out.queue = q; }
   if (typeof r.pending === "string" && known(r.pending)) out.pending = r.pending;
+  if (r.dayAt && num(r.dayAt.day) && num(r.dayAt.minute)) out.dayAt = { day: Math.round(r.dayAt.day), minute: Math.max(0, Math.min(1439, Math.round(r.dayAt.minute))) };
   if (Array.isArray(r.log)) { const l = r.log.filter((x) => x && known(x.id) && num(x.day) && num(x.choice)).map((x) => ({ day: Math.round(x.day), id: x.id, choice: Math.round(x.choice) })).slice(-EVENT_RULES.logMax); if (l.length) out.log = l; }
   return out;
 }
