@@ -34,11 +34,12 @@ const ORDER: TutStep[] = ["intro", "buy", "brew", "sell", "day", "done"];
 const NEXT: Record<TutEvent, [TutStep, TutStep]> = { intro: ["intro", "buy"], bought: ["buy", "brew"], brewed: ["brew", "sell"], sold: ["sell", "day"], newDay: ["day", "done"] };
 
 /** Lời mở đầu của Chú Tư (có tên người chơi và tên quán). */
-export function introScript(name: string, shop: string): Script {
+export function introScript(name: string, shop: string, hello = ""): Script {
   return {
     start: "a",
     nodes: {
-      a: { who: "npc", text: `Ủa, ${name} đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con bỏ việc văn phòng ra đây bán cà phê hả? Gan dữ! Chú ưng mấy đứa dám làm lắm.`, goto: "b" },
+      a: { who: "npc", text: `Ủa, ${name} đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con bỏ việc văn phòng ra đây bán cà phê hả? Gan dữ! Chú ưng mấy đứa dám làm lắm.`, goto: hello ? "a2" : "b" },
+      ...(hello ? { a2: { who: "npc" as const, text: hello, goto: "b" } } : {}),
       b: { who: "me", text: `Dạ con chào chú Tư! Con mới mua lại chiếc xe cũ, đặt tên là “${shop}”. Mà con chưa biết bắt đầu từ đâu…`, goto: "c" },
       c: { who: "npc", text: "Dễ ợt hà! Sáng mua nguyên liệu ở tạp hoá Cô Ba, về quầy pha, rồi bán cho bà con. Tối coi sổ lời lỗ là xong một ngày.", goto: "d" },
       d: { who: "npc", text: "Giờ con làm thử một lượt nghen: mua một món, pha một ly, bán một ly. Chú đứng đây coi cho.", choices: [{ text: "Dạ, con làm thử liền!" }, { text: "Dạ con biết rồi, để con tự làm ạ. (Bỏ qua hướng dẫn)", effects: [{ type: "action", id: "tutorial-skip" }] }] },

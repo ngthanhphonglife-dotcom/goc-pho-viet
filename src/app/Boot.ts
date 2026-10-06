@@ -1,4 +1,4 @@
-import { CARTS, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
+import { CARTS, MOTIVES, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
 import { Prologue } from "../screens/Prologue";
 import { HELPER, PROJECT_REP, Plans } from "../core/Plans";
 import { PlansPanel } from "../screens/PlansPanel";
@@ -362,6 +362,7 @@ export class Boot {
       else this.ui.toast(`${TYPES[c.type].name} đang chờ tới lượt`);
     });
     this.summaryPanel = new DaySummaryPanel(this.hosts.app);
+    this.summaryPanel.brand = () => this.achievements.profile.shop;
     this.fx = new Fx(this.hosts.app);
     this.buildTutorialBar();
     this.time.onDayEnd(() => void this.daySummary(false));
@@ -401,6 +402,7 @@ export class Boot {
     // Phase 16: túi đồ + hồ sơ + thành tựu
     this.bagPanel = new BagPanel(this.hosts.app, this.biz, this.decor, this.achievements, () => { this.applyLook(); this.saveNow(); }, this.papers, () => this.goOffices());
     this.bagPanel.playerLook = () => this.story.look;
+    this.bagPanel.motive = () => (this.story.motive ? MOTIVES[this.story.motive].name : "");
     this.prologue = new Prologue(this.hosts.app);
 
     // Phase 18: người kiểm tra tới trước quầy → hội thoại + kết quả, xong thì họ rời đi
@@ -702,7 +704,7 @@ export class Boot {
   /** Chạy màn mở đầu rồi áp các lựa chọn: chiếc xe đã mua quyết định tiền mặt và nguyên liệu ban đầu. */
   async runPrologue(): Promise<void> {
     const p = this.achievements.profile;
-    const r = await this.prologue.run(p.name, p.shop);
+    const r = await this.prologue.run(p.name, p.shop, this.story.gender);
     if (this.screen !== "game") return;
     const cart: CartChoice = r.cart ?? "old";
     if (r.shop !== undefined) this.achievements.rename({ shop: r.shop });
@@ -711,6 +713,13 @@ export class Boot {
       s.money = CARTS[cart].left;
       if (CARTS[cart].stockMul !== 1 && s.stock) for (const k of Object.keys(s.stock)) s.stock[k] = Math.round(s.stock[k] * CARTS[cart].stockMul);
     });
+    // lý do nghỉ việc cho một món khởi đầu nhỏ (bỏ qua mở đầu thì không có)
+    const m = r.motive ? MOTIVES[r.motive] : null;
+    if (m) {
+      this.state.update((s) => { if (m.money) s.money += m.money; if (m.beans && s.stock) s.stock.beans = (s.stock.beans ?? 0) + m.beans; });
+      if (m.friends) for (const id of ["chutu", "coba"]) this.relations.boost(id, m.friends);
+      this.ui.toast(m.gift, 3600);
+    }
     this.applyLook();
     this.saveNow(true);
   }
@@ -786,7 +795,7 @@ export class Boot {
   async tutorialIntro(): Promise<void> {
     if (this.tutorial.step !== "intro") return;
     const p = this.achievements.profile;
-    const effects = await this.chuTuSays(introScript(p.name, p.shop));
+    const effects = await this.chuTuSays(introScript(p.name, p.shop, this.story.motive ? MOTIVES[this.story.motive].hello : ""));
     if (this.screen !== "game" || this.abortTalk) return;
     if (effects.some((e) => e.type === "action" && e.id === "tutorial-skip")) { this.skipTutorial(); return; }
     this.tutorial.event("intro");

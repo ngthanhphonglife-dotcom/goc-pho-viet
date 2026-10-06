@@ -1,4 +1,4 @@
-"""Tranh minh hoạ cho phần mở đầu (Phase 29) — hình vector gốc vẽ bằng mã, không có người (dùng chung cho nhân vật nam / nữ).
+"""Tranh minh hoạ cho phần mở đầu (Phase 29) — hình vector gốc vẽ bằng mã; mỗi cảnh có hai bản (_m / _f) theo nhân vật nam / nữ.
 Chạy: python3 tools/art/story.py  →  public/art/story/*.svg
 """
 import os
@@ -11,6 +11,31 @@ W, H = 1080, 680
 
 def j(*a):
     return "\n".join(x if isinstance(x, str) else "\n".join(x) for x in a)
+
+
+import characters as C
+
+BY_ID = {c["id"]: c for c in C.CHARS}
+# người chỉ có trong phần mở đầu
+EXTRA = {
+    "boss": dict(id="boss", skin="#EBB98F", hair="#55504E", top="#FFFFFF", sleeve="long", pants="#2E3440", shoes="#2E2B2B", head=C.head_grey, torso=C.t_tie("#A6192E"), glasses=True),
+    "mate": dict(id="mate", skin=C.SKIN, hair="#4A3328", top="#DCE9F5", sleeve="long", pants="#55607A", skirt="#55607A", shoes="#2E2B2B", head=C.head_bob, torso=C.t_blazer),
+    "guard": dict(id="guard", skin="#EBB98F", hair="#2E2B2B", top="#7A8894", sleeve="short", pants="#3B3F4A", shoes="#2E2B2B", cap="#3B3F4A", band="#D8D4CC", head=C.head_officer, torso=C.t_polo),
+}
+HERO = "m"
+# trước khi ra bán: còn mặc đồ đi làm
+WORK = {
+    "m": dict(id="work_m", skin=C.SKIN, hair="#2E2B2B", top="#FFFFFF", sleeve="long", pants="#3B3A40", shoes="#2E2B2B", head=C.head_man, torso=C.t_tie("#3F7DB5")),
+    "f": dict(id="work_f", skin=C.SKIN, hair="#3A2A22", top="#F6D9C8", sleeve="long", pants="#3B3A40", skirt="#3B3A40", shoes="#2E2B2B", head=C.head_woman, torso=C.t_blazer),
+}
+
+
+def person(cid, x, y, face="normal", s=1.0, flip=False):
+    """Một người đứng, chân đặt tại (x, y). cid = "hero" → chủ quầy theo giới tính đang vẽ."""
+    if cid == "hero":
+        cid = "player_f" if HERO == "f" else "player"
+    c = WORK[HERO] if cid == "work" else EXTRA.get(cid) or BY_ID[cid]
+    return group(C.standing(c, C.parts_of(c), face), 'transform="translate(%d,%d) scale(%s,%s)"' % (x, y, -s if flip else s, s))
 
 
 def frame(body, title, bg):
@@ -36,20 +61,23 @@ def office():
     cup = j(outlined([path("M720,410 L790,410 L782,470 L728,470 Z", "#FFFFFF")], 5), stroke("M790,424 q26,4 8,30", O, 5), ellipse(755, 414, 30, 7, "#5A3A26"))
     lamp = j(stroke("M880,470 L880,380 Q880,330 930,320", O, 8), outlined([path("M905,300 L975,320 L960,360 L900,342 Z", "#F2B63C")], 5),
              poly([(905, 342), (960, 360), (1010, 470), (850, 470)], "#FFF3C4", 'opacity="0.28"'))
-    return frame(j(rect(0, 0, W, 470, "#3E4763"), rect(0, 380, W, 90, "#37405A"), win, clock, lamp, desk, papers, monitor, cup), "Văn phòng buổi tối", "#3E4763")
+    return frame(j(rect(0, 0, W, 470, "#3E4763"), rect(0, 380, W, 90, "#37405A"), win, clock, lamp, person("work", 770, 640, "sad", 1.25, True), desk, papers, monitor, cup), "Văn phòng buổi tối", "#3E4763")
 
 
 def resign():
     """Lá đơn xin nghỉ việc trên bàn và thùng đồ cá nhân."""
     letter = group(j(outlined([rect(-190, -250, 380, 500, "#FFFDF4", 10)], 6), text("ĐƠN XIN NGHỈ VIỆC", 0, -180, 30, "#A6192E"),
                      [line(-150, -120 + k * 44, 150 - (k % 3) * 40, -120 + k * 44, "#C9BFAE", 6) for k in range(7)],
-                     stroke("M40,200 q30,-40 60,-6 q20,20 50,-20", "#2F65A7", 5), line(30, 214, 170, 214, O, 3)), 'transform="translate(330,330) rotate(-6)"')
-    pen = group(j(outlined([rect(-8, -110, 16, 190, "#2F65A7", 6)], 4), poly([(-8, 80), (8, 80), (0, 108)], "#3B3A40")), 'transform="translate(600,430) rotate(52)"')
-    box = j(outlined([path("M660,330 L1000,330 L980,590 L680,590 Z", "#C99A5B")], 6), outlined([rect(640, 300, 380, 44, "#B5793F", 8)], 6), rect(790, 360, 80, 30, "#A56B33", 8),
+                     stroke("M40,200 q30,-40 60,-6 q20,20 50,-20", "#2F65A7", 5), line(30, 214, 170, 214, O, 3)), 'transform="translate(190,470) rotate(-6) scale(0.5)"')
+    pen = group(j(outlined([rect(-8, -110, 16, 190, "#2F65A7", 6)], 4), poly([(-8, 80), (8, 80), (0, 108)], "#3B3A40")), 'transform="translate(330,520) rotate(52) scale(0.5)"')
+    box = group(j(outlined([path("M660,330 L1000,330 L980,590 L680,590 Z", "#C99A5B")], 6), outlined([rect(640, 300, 380, 44, "#B5793F", 8)], 6), rect(790, 360, 80, 30, "#A56B33", 8),
             outlined([rect(700, 190, 70, 120, "#8FB7E6", 6)], 5), outlined([rect(790, 220, 120, 90, "#FFFDF4", 6)], 5), line(806, 244, 894, 244, "#C9BFAE", 5), line(806, 268, 880, 268, "#C9BFAE", 5),
             outlined([path("M930,300 L920,230 L990,230 L980,300 Z", "#C8553B")], 5),
-            [outlined([ellipse(955 + dx, 200 + dy, 20, 34, "#6FA35A", 'transform="rotate(%d %d %d)"' % (r, 955 + dx, 200 + dy))], 4) for dx, dy, r in [(-22, 0, -24), (0, -18, 0), (22, 0, 24)]])
-    return frame(j(rect(0, 520, W, 160, "#B5793F"), rect(0, 520, W, 14, "#8A5A2B"), letter, pen, box), "Đơn xin nghỉ việc", "#F3E3C0")
+            [outlined([ellipse(955 + dx, 200 + dy, 20, 34, "#6FA35A", 'transform="rotate(%d %d %d)"' % (r, 955 + dx, 200 + dy))], 4) for dx, dy, r in [(-22, 0, -24), (0, -18, 0), (22, 0, 24)]]), 'transform="translate(440,290) scale(0.52)"')
+    wall = j(rect(0, 0, W, 520, "#F3E3C0"), outlined([rect(70, 60, 250, 170, "#FFFDF4", 8)], 5), stroke("M95,200 L150,150 L200,175 L290,90", "#2FA35A", 7), text("QUÝ 3", 195, 100, 22, "#6B5A4A", "Medium"),
+             outlined([rect(830, 40, 190, 480, "#C9A46A", 8)], 6), circle(860, 290, 8, O))
+    people = j(person("mate", 930, 600, "surprised", 1.1, True), person("boss", 420, 640, "surprised", 1.25), person("work", 640, 640, "normal", 1.25, True))
+    return frame(j(wall, people, rect(0, 520, W, 160, "#B5793F"), rect(0, 520, W, 14, "#8A5A2B"), letter, pen, box), "Đơn xin nghỉ việc", "#F3E3C0")
 
 
 def cart():
@@ -64,7 +92,7 @@ def cart():
              [poly([(240 + k * 55, 170), (295 + k * 55, 170), (267 + k * 55, 198)], "#D8D2C6" if k % 2 else "#A6192E", 'stroke="%s" stroke-width="5" stroke-linejoin="round"' % O) for k in range(8)])
     sign = group(j(line(0, -70, 0, -20, O, 5), outlined([rect(-110, -20, 220, 110, "#FFFDF4", 10)], 6), text("BÁN XE", 0, 28, 40, "#A6192E"), text("còn tốt · chính chủ", 0, 66, 20, "#6B5A4A", "Medium")),
                  'transform="translate(460,236) rotate(-4)"')
-    return frame(j(wall, ground, ellipse(465, 566, 250, 18, "#000000", 'opacity="0.14"'), roof, body, sign), "Xe cà phê cũ", "#E9D8B8")
+    return frame(j(wall, ground, ellipse(465, 566, 250, 18, "#000000", 'opacity="0.14"'), roof, body, sign, person("ongbay", 120, 610, "talk", 1.05), person("work", 900, 610, "normal", 1.05, True)), "Xe cà phê cũ", "#E9D8B8")
 
 
 def spot():
@@ -80,7 +108,7 @@ def spot():
              [circle(930 + dx, 150 + dy, 7, "#FFFDF4") for dx, dy in [(-100, -10), (-50, -60), (10, -90), (60, -50), (110, 0), (-20, 20), (40, 40), (-70, 50), (90, 60), (0, -20)]])
     slot = j(rect(430, 448, 300, 120, "none", 12, 'stroke="#A6192E" stroke-width="7" stroke-dasharray="22 14"'), text("?", 580, 536, 90, "#A6192E"))
     board = j(line(250, 470, 250, 560, O, 7), outlined([rect(170, 450, 160, 70, "#2F65A7", 8)], 5), text("HOA SỮA", 250, 496, 26, "#FFFFFF"))
-    return frame(j(sky, houses, pave, tree, board, slot), "Góc phố Hoa Sữa", "#FBE3C0")
+    return frame(j(sky, houses, pave, tree, board, slot, person("chutu", 90, 580, "happy", 0.95), person("work", 820, 585, "surprised", 1.0, True)), "Góc phố Hoa Sữa", "#FBE3C0")
 
 
 def dayone():
@@ -96,7 +124,7 @@ def dayone():
             [stroke("M%d,%d q10,-18 0,-34 q-10,-16 0,-32" % (625 + k * 14, 236), "#FFFFFF", 5, 'opacity="0.9"') for k in (-1, 0, 1)])
     stools = j([j(outlined([rect(x - 34, 500, 68, 16, "#D93A30", 6)], 5), line(x - 24, 516, x - 30, 570, O, 7), line(x + 24, 516, x + 30, 570, O, 7)) for x in (210, 300)])
     sign = j(line(930, 430, 930, 560, O, 7), outlined([rect(860, 380, 150, 80, "#2F3A37", 8)], 5), text("MỞ CỬA", 935, 430, 28, "#F2C14E"))
-    return frame(j(sky, pave, ellipse(595, 566, 260, 18, "#000000", 'opacity="0.14"'), stools, roof, body, kit, sign), "Ngày đầu tiên", "#FFE9C7")
+    return frame(j(sky, pave, ellipse(595, 566, 260, 18, "#000000", 'opacity="0.14"'), person("hero", 95, 600, "happy", 1.05), stools, roof, body, kit, sign), "Ngày đầu tiên", "#FFE9C7")
 
 
 SCENES = {"office": office, "resign": resign, "cart": cart, "spot": spot, "dayone": dayone}
@@ -105,14 +133,17 @@ if __name__ == "__main__":
     import cairosvg
     from PIL import Image
     os.makedirs(OUT, exist_ok=True)
-    sheet = Image.new("RGB", (W // 2 * 3, H // 2 * 2), "white")
-    for i, (name, fn) in enumerate(SCENES.items()):
+    for f in os.listdir(OUT):
+        os.remove(os.path.join(OUT, f))
+    sheet = Image.new("RGB", (W // 2 * 5, H // 2 * 2), "white")
+    for i, (name, fn, g) in enumerate([(n + "_" + g, f, g) for g in "mf" for n, f in SCENES.items()]):
+        HERO = g
         data = fn()
         with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
             f.write(data)
         tmp = os.path.join(OUT, "_" + name + ".png")
         cairosvg.svg2png(bytestring=data.encode("utf-8"), write_to=tmp, output_width=W // 2)
-        sheet.paste(Image.open(tmp).convert("RGB"), ((i % 3) * (W // 2), (i // 3) * (H // 2)))
+        sheet.paste(Image.open(tmp).convert("RGB"), ((i % 5) * (W // 2), (i // 5) * (H // 2)))
         os.remove(tmp)
         print("ok", name, len(data))
     sheet.save(os.path.join(HERE, "..", "..", "docs", "art", "story_preview.png"))

@@ -43,6 +43,7 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   expect(await G(page, "[P.state.scene, P.state.line, S.gender, S.look, d.state.open, T.step]")).toEqual(["office", 0, "f", "player_f", false, "intro"]);
   await expect(pro(page).locator(".pro-text")).toContainText("Cả tầng chỉ còn mình Thảo");
   await expect.poll(() => pro(page).locator(".pro-art").evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(await pro(page).locator(".pro-art").getAttribute("src"), "tranh theo nhân vật nữ").toContain("office_f.svg");
   const pc = (await pro(page).locator(".pro-card").boundingBox())!;
   expect(pc.x).toBeGreaterThanOrEqual(0);
   expect(pc.y).toBeGreaterThanOrEqual(0);
@@ -98,7 +99,7 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   await expect(pro(page)).toBeHidden();
 
   // --- kết quả: xe mới → còn 700.000đ, kho gấp đôi; lưu lại lý do và chiếc xe; tên thương hiệu trên thân xe ---
-  expect(await G(page, "[s.story, s.money, s.stock.beans, s.stock.cup, b.achievements.profile]")).toEqual([{ gender: "f", motive: "dream", cart: "good", prologue: true }, 700_000, 1000, 100, { name: "Thảo", shop: "Cà phê Mộc Miên" }]);
+  expect(await G(page, "[s.story, s.money, s.stock.beans, s.stock.cup, b.achievements.profile]")).toEqual([{ gender: "f", motive: "dream", cart: "good", prologue: true }, 700_000, 1300, 100, { name: "Thảo", shop: "Cà phê Mộc Miên" }]);
   const br = await G(page, "w.brandShown");
   expect(br.label).toBe("MỘC MIÊN");
   expect(br.visible).toBe(true);
@@ -111,6 +112,7 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   expect(await G(page, "d.state.text")).toContain("Ủa, Thảo đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con bỏ việc văn phòng");
   await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 6 && d.state.open && !d.state.text.includes("Con mới mua lại chiếc xe cũ"); i++) { if (d.state.typing) d.advance(); d.advance(); await new Promise((r) => setTimeout(r, 60)); } });
   expect(await G(page, "d.state.text")).toContain("đặt tên là “Cà phê Mộc Miên”");
+  expect(await G(page, "b.story.motive")).toBe("dream");
   expect(await page.locator(".dlg-portrait").getAttribute("src")).toContain("portrait_player_f.svg");
   await page.waitForTimeout(400);
   await page.screenshot({ path: shot(info, "chu_quay_nu") });
@@ -121,6 +123,7 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   const bag = page.locator('[data-name="Bag"]');
   await expect(bag).toBeVisible();
   expect(await bag.locator(".fr-portrait").first().getAttribute("src")).toContain("portrait_player_f.svg");
+  await expect(bag.locator('[data-field="motive"]')).toHaveText("Vì sao ra bán cà phê: Mê cà phê");
   const shopInput = bag.locator('[data-field="shop"]');
   await shopInput.fill("Tiệm Nắng");
   await shopInput.dispatchEvent("change");
@@ -148,7 +151,7 @@ test("Phase 29: nam + xe cũ, bỏ qua mở đầu, thoát giữa chừng, tên 
   await expect(pro(page)).toBeVisible({ timeout: 30_000 });
   for (const pick of ["", "freedom", "old", "hoasua", ""]) { await readScene(page); if (pick) await pro(page).locator(`[data-choice="${pick}"]`).tap(); await next(page).tap(); }
   await expect(pro(page)).toBeHidden();
-  expect(await G(page, "[s.story, s.money, s.stock.beans, b.achievements.profile.shop, w.brandShown.label, w.life.agent('player').c.info.id]")).toEqual([{ gender: "m", motive: "freedom", cart: "old", prologue: true }, 1_000_000, 500, "Xe Cà Phê Ông Ba", "XE CÀ PHÊ ÔNG BA", "player"]);
+  expect(await G(page, "[s.story, s.money, s.stock.beans, b.achievements.profile.shop, w.brandShown.label, w.life.agent('player').c.info.id]")).toEqual([{ gender: "m", motive: "freedom", cart: "old", prologue: true }, 1_150_000, 500, "Xe Cà Phê Ông Ba", "XE CÀ PHÊ ÔNG BA", "player"]);
   expect((await G(page, "w.brandShown")).width, "tên dài tự thu nhỏ cho vừa thân xe").toBeLessThanOrEqual(252);
   await page.waitForFunction(() => (window as any).__gpv.dialogue.state.open === true, null, { timeout: 20_000 });
   await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 40 && d.state.open; i++) { const s = d.state; if (s.typing) d.advance(); else if (s.choices.length) d.choose(1); else d.advance(); await new Promise((r) => setTimeout(r, 30)); } });
@@ -270,4 +273,32 @@ test("Phase 29: màn mở đầu khi xoay ngang và bản tiếng Anh", async ({
   expect(await page.evaluate(() => [...(window as any).__gpv.untranslated]), "Còn chữ chưa dịch").toEqual([]);
 
   expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("0.29.1: tranh có người theo nam / nữ, lý do nghỉ việc có tác dụng, thương hiệu trên sổ", async ({ page }, info) => {
+  const errors = await boot(page, info.project.metadata?.safe as Safe, { tutorial: true, prologue: true });
+  // đủ 10 tranh (5 cảnh × nam / nữ), tranh nào cũng có người (nhóm hình nhân vật có bóng đổ dưới chân)
+  const arts = await page.evaluate(async () => { const out: [string, number, number][] = []; for (const g of ["m", "f"]) for (const n of ["office", "resign", "cart", "spot", "dayone"]) { const r = await fetch(`art/story/${n}_${g}.svg`); const t = await r.text(); out.push([n + "_" + g, r.status, (t.match(/opacity="0.16"/g) ?? []).length]); } return out; });
+  expect(arts.length).toBe(10);
+  for (const [n, status, people] of arts) { expect(status, n).toBe(200); expect(people, n + " phải có người").toBeGreaterThanOrEqual(n.startsWith("resign") ? 3 : n.startsWith("cart") || n.startsWith("spot") ? 2 : 1); }
+
+  // nam, lý do "vì gia đình": Chú Tư và Cô Ba quý sớm hơn; tranh bản nam; Chú Tư nhắc đúng lý do
+  await open(page, "Phong", "m", "Cà phê Sáng");
+  await page.locator('[data-panel="start"]').tap();
+  await expect(pro(page)).toBeVisible({ timeout: 30_000 });
+  expect(await pro(page).locator(".pro-art").getAttribute("src")).toContain("office_m.svg");
+  for (const pick of ["", "family", "old", "hoasua", ""]) { await readScene(page); if (pick) await pro(page).locator(`[data-choice="${pick}"]`).tap(); await next(page).tap(); }
+  await expect(pro(page)).toBeHidden();
+  expect(await G(page, "[s.money, s.stock.beans, b.relations.get('chutu').pts, b.relations.get('coba').pts, b.story.motive]")).toEqual([1_000_000, 500, 12, 12, "family"]);
+  await page.waitForFunction(() => (window as any).__gpv.dialogue.state.open === true, null, { timeout: 20_000 });
+  await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 6 && d.state.open && !d.state.text.includes("gần nhà"); i++) { if (d.state.typing) d.advance(); d.advance(); await new Promise((r) => setTimeout(r, 60)); } });
+  expect(await G(page, "d.state.text")).toContain("tiện lo cho gia đình");
+  await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 40 && d.state.open; i++) { const s = d.state; if (s.typing) d.advance(); else if (s.choices.length) d.choose(1); else d.advance(); await new Promise((r) => setTimeout(r, 30)); } });
+
+  // sổ tổng kết ngày mang tên thương hiệu
+  await G(page, "(void b.summaryPanel.show(s, false), 0)");
+  const sum = page.locator('[data-name="DaySummary"]');
+  await expect(sum.locator('[data-sum="brand"]')).toHaveText("Sổ bán hàng · Cà phê Sáng");
+  await page.screenshot({ path: shot(info, "so_co_thuong_hieu") });
+  expect(errors).toEqual([]);
 });

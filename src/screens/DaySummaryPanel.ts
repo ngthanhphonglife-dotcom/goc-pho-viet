@@ -11,9 +11,13 @@ const signed = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + formatMoney(M
 export class DaySummaryPanel extends Modal {
   constructor(host: HTMLElement) { super(host, "Tổng kết ngày", "DaySummary"); }
 
+  /** Tên thương hiệu — hiện trên đầu sổ. */
+  brand: () => string = () => "";
+
   show(s: Readonly<GameStateData>, early: boolean): Promise<"next" | "stay"> {
     const d = summarize(s);
     this.body.replaceChildren();
+    if (this.brand()) { const b = el("div", "sum-brand", this.body, `Sổ bán hàng · ${this.brand()}`); b.dataset.sum = "brand"; }
     el("strong", "q-title center", this.body, `Ngày ${s.day} · ${weekdayOf(s.day)}`);
 
     const money = el("div", "sum-money", this.body);

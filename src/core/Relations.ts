@@ -45,6 +45,9 @@ export class Relations {
     return { before, after: this.hearts(id) };
   }
 
+  /** Cộng thẳng điểm thân thiết (quà khởi đầu của cốt truyện). */
+  boost(id: string, n: number): void { if (this.isFriend(id) && n > 0) this.add(id, n); }
+
   /** Trò chuyện: mỗi ngày lần đầu được cộng điểm. Trả về điểm vừa cộng (0 nếu hôm nay đã nói rồi). */
   talk(id: string): { gained: number; before: number; after: number } {
     if (!this.isFriend(id) || this.talkedToday(id)) return { gained: 0, before: this.hearts(id), after: this.hearts(id) };
