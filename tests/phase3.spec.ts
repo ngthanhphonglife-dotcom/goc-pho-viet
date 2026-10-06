@@ -19,7 +19,7 @@ test("Phase 3: nhân vật sống trên phố, chuyển động, chạm để ch
     expect(c.face.length, `${c.id} chưa có mặt`).toBeGreaterThan(0);
   }
   const tex = await page.evaluate(() => (window as any).__gpv.world.stats.textures);
-  expect(tex.filter((t: any) => t.name.startsWith("char:")).length).toBe(29); // + Dì Chín bán trái cây (0.32) + chủ quầy nữ (Phase 29) — // 5 người ở khu mới (Phase 19) + 8 nhân vật + 9 khách + 4 người tuần tra/kiểm tra (Phase 18) + bộ mặt
+  expect(tex.filter((t: any) => t.name.startsWith("char:")).length).toBe(32); // + 3 lực lượng mới (Phase 33) + Dì Chín bán trái cây (0.32) + chủ quầy nữ (Phase 29) — // 5 người ở khu mới (Phase 19) + 8 nhân vật + 9 khách + 4 người tuần tra/kiểm tra (Phase 18) + bộ mặt
   for (const t of tex) expect(Math.max(t.width, t.height)).toBeLessThanOrEqual(4096);
 
   // sau một lúc: người đi bộ đã di chuyển đúng hướng, người đứng không trôi, khớp đổi góc

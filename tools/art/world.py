@@ -763,6 +763,31 @@ def road(a=0, c=None):
     return "\n".join(b)
 
 
+# ================================================================ Phase 33 — ngã ba có đèn giao thông
+# Đường nhánh chạy vào giữa "Mặt bằng cho thuê" và UBND phường (đúng ranh hai khu). Toạ độ khớp src/world/Signals.ts.
+JUNCTION = (3160, 3340)
+
+
+def side_street():
+    """Đường nhánh nhìn từ phố chính: mặt nhựa cắt qua vỉa hè rồi hút vào giữa hai dãy nhà; vạch dừng, vạch qua đường."""
+    a, c = JUNCTION
+    b = [poly([(a + 22, 1150), (c - 22, 1150), (c - 14, 1300), (c, 1826), (a, 1826), (a + 14, 1300)], "#7B7D85"),
+         poly([(a + 22, 1150), (c - 22, 1150), (c - 14, 1300), (a + 14, 1300)], "#000000", 'opacity="0.22"'),
+         rect(a + 22, 1090, c - a - 44, 62, "#6A6C74"), rect(a + 22, 1090, c - a - 44, 62, "#000000", 0, 'opacity="0.32"'),
+         # bó vỉa hai bên
+         poly([(a + 2, 1300), (a + 14, 1300), (a, 1826), (a - 14, 1826)], "#BDB3A2", 'stroke="%s" stroke-width="3" stroke-linejoin="round"' % O),
+         poly([(c - 14, 1300), (c - 2, 1300), (c + 14, 1826), (c, 1826)], "#BDB3A2", 'stroke="%s" stroke-width="3" stroke-linejoin="round"' % O)]
+    for k in range(5):                                                   # vạch cho người đi bộ băng qua đường nhánh
+        y = 1470 + k * 46
+        b.append(rect(a + 20, y, c - a - 40, 24, "#F1F0EC", 4, 'opacity="0.9"'))
+    b.append(rect(a + 16, 1760, (c - a) // 2 - 22, 12, "#F1F0EC", 3, 'opacity="0.9"'))      # vạch dừng của đường nhánh (làn đi ra)
+    b.append(line((a + c) // 2, 1320, (a + c) // 2, 1450, "#F2C14E", 5))
+    # vạch dừng trên phố chính: làn gần (xe chạy sang phải) dừng trước ngã ba, làn xa dừng phía bên kia
+    b.append(rect(a - 64, 1846, 14, 214, "#F1F0EC", 3, 'opacity="0.9"'))
+    b.append(rect(c + 50, 2080, 14, 250, "#F1F0EC", 3, 'opacity="0.9"'))
+    return "\n".join(b)
+
+
 # ================================================================ Phase 19 — các khu mới
 
 def sign_board(x, y, w, h, bg, lines, fg="#FFE9A8", r=8):
@@ -1058,7 +1083,8 @@ def layer_main():
     Mỗi mảnh hình ghi khoảng x nó chiếm; khúc nào chạm khoảng đó thì vẽ mảnh đó (cây, dây điện lấn qua mép vẫn liền)."""
     rnd = random.Random(71)
     back = [(0, STREET, "\n".join([left_houses(), right_houses(), shift(layer_main_building(), CX), shift(layer_shops(), CX)]))]
-    front = [(0, STREET, "\n".join([shift(layer_tree(), CX), small_tree(2705, rnd)])),
+    front = [(JUNCTION[0] - 80, JUNCTION[1] + 80, side_street()),
+             (0, STREET, "\n".join([shift(layer_tree(), CX), small_tree(2705, rnd)])),
              (Z_ADMIN[0], Z_ADMIN[1], zone_admin()), (Z_MARKET[0], Z_MARKET[1], zone_market()),
              (Z_PARK[0], Z_PARK[1], zone_park()), (Z_RIVER[0], Z_RIVER[1], zone_river())]
     r2 = random.Random(195)
@@ -1263,7 +1289,7 @@ def build_props():
           outlined([circle(980, 1880, 46, "#3B3534"), circle(1100, 1880, 46, "#3B3534")], 3), circle(980, 1880, 30, "#8E8A82"), circle(1100, 1880, 30, "#8E8A82"),
           circle(980, 1880, 8, STEEL), circle(1100, 1880, 8, STEEL)]
     prop("fruit_cart", b, 1926, CX + 430)      # dời xa quầy cho thoáng
-    hotspot("fruit", "Xe trái cây tươi ngon", CX + 1355, 1640, CX + 1580, 1930)
+    hotspot("fruit", "Xe trái cây Dì Chín — mua tắc, đào tươi", CX + 1300, 1640, CX + 1580, 1930, "fruit", stand=(CX + 1240, 1790))
 
     # ===== cột, biển, thùng rác =====
     for i, dx in enumerate(POLES):

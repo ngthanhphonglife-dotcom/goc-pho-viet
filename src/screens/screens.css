@@ -700,3 +700,16 @@
 .law-what strong { color: var(--primary); }
 .law-when { grid-column: 1 / -1; }
 .of-law { width: 100%; margin-top: calc(14 * var(--u)); }
+
+/* Phase 33: các lực lượng và phương tiện */
+.force-list { display: flex; flex-direction: column; gap: calc(10 * var(--u)); }
+.force-card { padding: calc(12 * var(--u)) calc(16 * var(--u)); background: #fffaf1; border-radius: calc(20 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.16); text-align: left; }
+.force-top { display: flex; align-items: center; gap: calc(14 * var(--u)); }
+.force-face { width: calc(92 * var(--u)); height: calc(92 * var(--u)); flex: none; border-radius: 50%; background: #fff3df; border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); }
+.force-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.force-titles strong { font-size: calc(30 * var(--u)); color: var(--primary); line-height: 1.15; }
+.force-titles span { font-size: calc(23 * var(--u)); color: var(--sub); }
+.force-ride { width: calc(190 * var(--u)); height: calc(100 * var(--u)); flex: none; object-fit: contain; }
+.force-duty { margin: calc(8 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(26 * var(--u)); font-weight: 700; color: var(--ink); }
+.force-tasks { margin: 0 0 calc(6 * var(--u)); padding-left: calc(36 * var(--u)); font-size: calc(24 * var(--u)); color: var(--ink); }
+.force-when { display: block; font-size: calc(22 * var(--u)); color: var(--sub); font-style: italic; }

@@ -3,6 +3,8 @@ import { Prologue } from "../screens/Prologue";
 import { HELPER, PROJECT_REP, Plans } from "../core/Plans";
 import { Debt, FAMILY, HELP, RENT, YARD, isDueDay, type LoanKind } from "../core/Debt";
 import { Events } from "../core/Events";
+import { FORCES, FORCE_ROUNDS, type ForceId } from "../core/Forces";
+import type { SceneAsk } from "../world/StreetLaw";
 import { FORCE_NAME, LAW, LAW_RULES, Law, PEOPLE, person, resultText, type LawKind } from "../core/Law";
 import { LawPanel } from "../screens/LawPanel";
 import { tr } from "../i18n";
@@ -127,7 +129,15 @@ export class Boot {
   readonly law = new Law(this.state);
   lawPanel!: LawPanel;
   /** Vụ đang dựng cảnh trên phố, và phút (game) sẽ có vụ tự phát kế tiếp. */
-  private lawNow: { who: string; kind: LawKind } | null = null;
+  private lawNow: { who: string; kind: LawKind; held?: number } | null = null;
+  /** Phase 33: các lực lượng có xe riêng và lịch ra phố riêng. */
+  forcesOn = true;
+  /** Lượt ra phố đang chờ tới lượt (mỗi lúc phố chỉ diễn một cảnh). */
+  serviceQueue: (SceneAsk & { toast?: string })[] = [];
+  private forceMinute = -1;
+  private forceDay = -1;
+  /** Chiếc xe vượt đèn gần nhất đã bị xử lý (cho test). */
+  lastRunner: { who: string; uid: number } | null = null;
   lawNext = -1;
   /** Cho các vụ tự phát xảy ra theo giờ (bài kiểm tra tắt đi để tự điều khiển). */
   lawAuto = true;
@@ -434,6 +444,15 @@ export class Boot {
     try { if (sessionStorage.getItem("gpv.test.nolaw") === "1") { this.law.enabled = false; this.world.law.enabled = false; } } catch { /* bỏ qua */ }
     this.lawPanel = new LawPanel(this.hosts.app, this.law, () => this.state.value.day);
     this.events.onLaw = (who, kind) => this.stageLaw(who, kind);
+    // Phase 33: đèn giao thông, xe của các lực lượng
+    try {
+      if (sessionStorage.getItem("gpv.test.nolights") === "1") this.world.setSignals(false);
+      if (sessionStorage.getItem("gpv.test.noforces") === "1") this.forcesOn = false;
+    } catch { /* bỏ qua */ }
+    this.lawPanel.showForces = () => this.forcesOn;
+    this.events.onService = (force, label, stay) => this.callForce(force, label, undefined, stay);
+    this.world.traffic.onRunner = (v) => this.caughtRunner(v.uid, v.id);
+    this.world.law.onLeave = () => this.releaseHeld();
     this.world.law.onHandle = (who) => { const k = this.lawNow; this.lawNow = null; return k && k.who === who ? this.settleLaw(k.who, k.kind) : { text: "", fine: false }; };
     this.debtPanel.mods = () => (this.events.enabled ? modLines(this.events.mods, this.state.value.day) : []);
     this.summaryPanel.dues = () => (this.debt.enabled && isDueDay(this.state.value.day) ? this.debt.dues() : []);
@@ -502,7 +521,7 @@ export class Boot {
       this.world.life.setClock(inGame ? m : 9 * 60, kind);
       this.world.traffic.setClock(inGame ? m : 9 * 60, kind);
       this.world.patrol.setClock(inGame ? m : 12 * 60, inGame ? this.state.value.day : 1, kind); // menu: giữa trưa, không có lượt tuần tra nào
-      if (inGame && !this.fader.busy && !this.summarizing) { if (this.lawAuto) this.lawTick(m); if (!this.tutorial.active && this.events.tick(m)) this.showEvent(0); }
+      if (inGame && !this.fader.busy && !this.summarizing) { if (this.lawAuto) { this.lawTick(m); this.forceTick(m, this.state.value.day); } if (!this.tutorial.active && this.events.tick(m)) this.showEvent(0); }
       const wet = kind === "lightRain" || kind === "heavyRain";
       this.world.customers.raining = wet;
       this.world.player.c.umbrella = wet && !this.world.player.atHome;
@@ -522,9 +541,7 @@ export class Boot {
       // Phase 31: khất tiền trọ từ 3 tuần → mất chỗ gửi xe trong sân, mở quầy trễ; rồi xét chuyện của hôm nay
       if (this.debt.yardLost) { this.time.set(day, YARD.open); this.paperNotes.push(`Xe gửi ngoài bãi xa, ${YARD.open / 60} giờ mới mở quầy được`); }
       this.paperNotes.push(...this.events.notes(day));
-      this.world.law.clear();
-      this.lawNow = null;
-      this.lawNext = -1;
+      this.clearStreet();
       if (!this.tutorial.active && this.events.roll(day)) this.showEvent(2600);
       if (this.debt.enabled && this.state.value.money < HELP.moneyUnder && !this.canBrewAny() && !this.debt.helpBlocked(false)) this.paperNotes.push("Cạn vốn rồi? Chạm vào số tiền để mở Sổ thu chi, Cô Ba cho mua chịu");
       this.applySeason();
@@ -605,9 +622,7 @@ export class Boot {
     this.prologue?.abort();
     window.clearTimeout(this.eventTimer);
     this.eventPanel?.abort();
-    this.world.law?.clear();
-    this.lawNow = null;
-    this.lawNext = -1;
+    if (this.world.law) this.clearStreet();
     this.paintTutorial();
     this.world.interactive = false;
     this.hosts.controls.classList.add("hidden");
@@ -975,9 +990,70 @@ export class Boot {
     const p = person(who);
     if (!this.law.enabled || !p || !LAW[kind]) return false;
     const agent = who === "player" ? this.world.player.c : p.agent ? this.world.life.get(p.agent) ?? null : null;
-    const ok = this.world.lifeEnabled && this.world.law.start({ who, label: tr(LAW[kind].name), officer: LAW[kind].by, look: p.look, veh: p.veh, agent });
+    const f = FORCES[LAW[kind].by];
+    const ok = this.world.lifeEnabled && this.world.law.start({ who, label: tr(LAW[kind].name), officer: f.look, look: p.look, veh: p.veh, agent, ...(this.forcesOn ? { ride: f.ride, beacon: f.beacon } : {}) });
     if (ok) this.lawNow = { who, kind }; else this.settleLaw(who, kind);
     return ok;
+  }
+
+  // ---------------------------------------------------------------- các lực lượng và phương tiện (Phase 33)
+
+  /** Thả chiếc xe đang bị yêu cầu dừng (xử lý xong, hoặc cảnh bị dọn giữa chừng). */
+  private releaseHeld(): void { const h = this.lawNow?.held ?? this.heldUid; if (h !== undefined && h !== null) this.world.traffic.release(h); this.heldUid = null; }
+  private heldUid: number | null = null;
+  /** Dọn mọi cảnh trên phố (về menu, sang ngày mới). */
+  clearStreet(): void { this.releaseHeld(); this.world.law?.clear(); this.lawNow = null; this.lawNext = -1; this.serviceQueue.length = 0; this.forceMinute = -1; }
+
+  /** Một xe vừa vượt đèn đỏ: cảnh sát giao thông đi mô tô đuổi theo, yêu cầu tấp vào lề, xử lý như mọi người. */
+  caughtRunner(uid: number, vehId: string): boolean {
+    const who = ({ car_white: "quan", car_blue: "bachu", taxi: "taxi", moto_red: "minh", moto_grey: "canbo", moto_blue: "sinhvien" } as Record<string, string>)[vehId];
+    const t = this.world.traffic, v = t.get(uid);
+    if (!this.law.enabled || !who || !v) return false;
+    const f = FORCES.csgt, stopX = v.x + 460;
+    if (!this.world.lifeEnabled || this.world.law.busy || stopX > this.world.law.worldWidth - 260) { this.settleLaw(who, "redlight"); return false; }
+    t.hold(uid, stopX);
+    const ok = this.world.law.start({ who, label: tr(LAW.redlight.name), officer: f.look, ...(this.forcesOn ? { ride: f.ride, beacon: f.beacon } : {}),
+      live: { x: () => t.get(uid)?.x ?? null, y: () => t.get(uid)?.y ?? 1960, stopped: () => (t.get(uid)?.speed ?? 0) < 3 } });
+    if (!ok) { t.release(uid); this.settleLaw(who, "redlight"); return false; }
+    this.lawNow = { who, kind: "redlight", held: uid };
+    this.heldUid = uid;
+    this.lastRunner = { who, uid };
+    return true;
+  }
+
+  /** Gọi xe của một lực lượng tới làm việc tại chỗ x (không ghi = chỗ trống gần quầy); đang có cảnh khác thì xếp hàng. */
+  callForce(force: ForceId, label: string, x?: number, stay = 7): void {
+    if (!this.forcesOn || !this.world.lifeEnabled) return;
+    const f = FORCES[force];
+    this.serviceQueue.push({ who: "force:" + force, mode: "work", officer: f.look, ride: f.ride, beacon: f.beacon, label: tr(label), stay, x: x ?? Math.max(700, this.world.player.home.x - 520), toast: `${f.rideName} của ${f.name} tới: ${label}.` });
+  }
+  /** Xe tuần tra của một lực lượng chạy chậm dọc phố. */
+  patrolForce(force: ForceId): void {
+    if (!this.forcesOn || !this.world.lifeEnabled) return;
+    const f = FORCES[force];
+    this.serviceQueue.push({ who: "force:" + force, mode: "patrol", officer: f.look, ride: f.ride, label: "" });
+  }
+  /** Quản lý thị trường kiểm tra một điểm bán: tiệm Cô Ba, xe trái cây Dì Chín hoặc quầy của người chơi — ai cũng được kiểm tra như nhau. */
+  marketCheck(pick = this.lawRng()): string | null {
+    if (!this.forcesOn || !this.law.enabled) return null;
+    const targets = ["coba", "dichin", "player"].filter((id) => id === "player" || !this.world.life.agent(id)?.away);
+    const who = targets[Math.min(targets.length - 1, Math.floor(pick * targets.length))];
+    if (who === "player") { if (this.events.enabled && !this.events.pending && !this.tutorial.active && this.events.start("law-qltt")) this.showEvent(0); else return null; }
+    else this.stageLaw(who, "price");
+    return who;
+  }
+  /** Mỗi nhịp đồng hồ: tới giờ thì các lực lượng ra phố theo lịch; phố rảnh thì cho lượt đang chờ diễn ra. */
+  forceTick(minute: number, day: number): void {
+    if (!this.forcesOn || !this.world.lifeEnabled) return;
+    const jump = this.forceMinute < 0 || day !== this.forceDay || Math.abs(minute - this.forceMinute) > 3;
+    if (!jump) for (const r of FORCE_ROUNDS) if (this.forceMinute < r.at && minute >= r.at && (!r.day || r.day(day))) {
+      if (r.kind === "patrol") this.patrolForce(r.force); else if (r.kind === "work") this.callForce(r.force, r.label ?? "", r.x, r.stay); else this.marketCheck();
+    }
+    this.forceMinute = minute; this.forceDay = day;
+    if (this.serviceQueue.length && !this.world.law.busy) {
+      const { toast, ...ask } = this.serviceQueue.shift()!;
+      if (this.world.law.start(ask) && toast && this.screen === "game") this.ui.toast(toast, 3600);
+    }
   }
   /** Lực lượng đã tới nơi: xử lý theo luật chung, ghi sổ, báo cho người chơi. */
   private settleLaw(who: string, kind: LawKind): { text: string; fine: boolean } {
@@ -1001,7 +1077,7 @@ export class Boot {
     this.lawNext = next();
     const late = minute >= 21 * 60;
     // ai cũng có thể vi phạm: chọn đều trong mọi tầng lớp (trừ người chơi — lỗi của người chơi do người chơi tự chọn)
-    const pool = PEOPLE.filter((p) => p.id !== "player" && (!p.agent || !this.world.life.agent(p.agent)?.away)).flatMap((p) => p.kinds.filter((k) => (k === "noise") === late).map((kind) => ({ who: p.id, kind })));
+    const pool = PEOPLE.filter((p) => p.id !== "player" && (!p.agent || !this.world.life.agent(p.agent)?.away)).flatMap((p) => p.kinds.filter((k) => k !== "redlight" && k !== "price" && (k === "noise") === late).map((kind) => ({ who: p.id, kind })));
     if (!pool.length) return;
     const pick = pool[Math.min(pool.length - 1, Math.floor(this.lawRng() * pool.length))];
     this.stageLaw(pick.who, pick.kind);
@@ -1396,6 +1472,13 @@ export class Boot {
     this.shopPanel.show(true);
   }
 
+  /** Mua trái cây ở xe của Dì Chín (chỉ khi dì đang bán). */
+  showFruit(): void {
+    if (this.screen !== "game") return;
+    if (!this.world.fruitCart.visible || this.world.fruitCart.pushed) { sfx.play("error"); this.ui.toast("Dì Chín chưa ra bán (6:00–18:30)."); return; }
+    this.shopPanel.show("fruit");
+  }
+
   /** Dán tờ rơi ở bảng thông báo công viên. */
   postFlyer(): void {
     if (this.areas.flyer()) { sfx.play("quest"); this.ui.toast("Đã dán tờ rơi của quán — hôm nay khách ghé đông hơn 15%!", 2800); this.saveNow(); }
@@ -1659,6 +1742,7 @@ export class Boot {
     if (h.action === "shop") this.showShop(); // đã đứng ở tiệm
     else if (h.action === "offices") this.officesPanel.show();
     else if (h.action === "market") this.showMarket();
+    else if (h.action === "fruit") this.showFruit();
     else if (h.action === "flyer") this.postFlyer();
     else if (h.action === "sunset") await this.watchSunset();
     else if (h.action) this.ui.invoke(h.action as ActionId);

@@ -10,6 +10,7 @@ import { Customers, type Customer } from "./Customers";
 import { Traffic, type VehicleMeta } from "./Traffic";
 import { Patrol } from "./Patrol";
 import { StreetLaw } from "./StreetLaw";
+import { Signals } from "./Signals";
 import { FRUIT_SPOT } from "../data/schedules";
 import { RECIPES } from "../data/items";
 import { loadImage, type LoadTask } from "../core/preload";
@@ -94,6 +95,7 @@ export class World {
   traffic!: Traffic;
   patrol!: Patrol;
   law!: StreetLaw;
+  signals!: Signals;
   private decorTex = new Map<string, Texture>();
   private decorSprites = new Map<number, Sprite>();
   private decorItems: DecorItem[] = [];
@@ -344,6 +346,9 @@ export class World {
     this.patrol.nav = this.nav;
     this.law = new StreetLaw(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.law.nav = this.nav;
+    this.signals = new Signals(this.actors);
+    this.traffic.signals = this.signals;
+    this.signals.onRed = () => { this.traffic.pickRunner(); };
     const me = this.life.agent("player")!;
     this.player = new PlayerController(me.c, this.nav, { x: me.c.wx, y: me.c.wy });
     this.homeBase = me.c.wx;
@@ -687,6 +692,7 @@ export class World {
         this.updateNearby();
       }
       this.life.update(dt);
+      this.signals.update(dt);
       this.traffic.update(dt);
       this.patrol.update(dt);
       this.updateFruitCart();
@@ -878,6 +884,9 @@ export class World {
   toScreen(wx: number, wy: number): { x: number; y: number } {
     return { x: (wx - this.camX) * this.scale, y: wy * this.scale + this.stageY };
   }
+
+  /** Bật / tắt đèn giao thông ở ngã ba (tắt = phố như trước Phase 33). */
+  setSignals(on: boolean): void { this.signals.enabled = on; this.traffic.signals = on ? this.signals : null; this.signals.update(0); this.dirty = true; }
 
   /** Xe trái cây đi theo Dì Chín: dì đứng bán thì xe đứng yên, dì đẩy xe ra / về thì xe đi trước dì, dì về rồi thì không còn xe. */
   fruitCart = { x: 0, visible: true, pushed: false };
@@ -1200,6 +1209,7 @@ export class World {
     }
     this.traffic.setTextures(veh, this.vehMeta, rs);
     this.law.setTextures(tex, veh, this.vehMeta, rs);
+    this.signals.setScale(rs);
     const items = new Map<string, Texture>();
     for (const r of RECIPES) {
       const im = this.images.get("item:" + r.id)!;

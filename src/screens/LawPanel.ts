@@ -1,12 +1,18 @@
 import { formatClock, formatMoney, weekdayOf } from "../core/GameState";
 import { FORCE_NAME, LAW, LAW_RULES, PEOPLE, person, resultText, type Law } from "../core/Law";
 import { tr } from "../i18n";
-import { el } from "./dom";
+import { FORCES } from "../core/Forces";
+import { el, img } from "./dom";
+
+const ART = import.meta.env.BASE_URL + "art/";
 import { Modal } from "./screens";
 
 /** Sổ trật tự khu phố (Phase 32): ai vi phạm, lỗi gì, lực lượng nào xử lý, kết quả — ai cũng như ai. */
 export class LawPanel extends Modal {
   constructor(host: HTMLElement, private law: Law, private day: () => number) { super(host, "Sổ trật tự khu phố", "Law"); }
+
+  /** Có hiện phần giới thiệu các lực lượng không (Boot cung cấp). */
+  showForces: () => boolean = () => true;
 
   show(): void {
     this.body.replaceChildren();
@@ -19,6 +25,27 @@ export class LawPanel extends Modal {
     el("h3", "q-section", this.body, "Các lỗi thường gặp");
     const rules = el("div", "law-rules", this.body);
     for (const [id, r] of Object.entries(LAW)) { const row = el("div", "law-rule", rules); row.dataset.rule = id; el("strong", "", row, r.name); el("span", "", row, `${FORCE_NAME[r.by]} · phạt ${formatMoney(r.fine)}`); }
+
+    // Phase 33: mỗi lực lượng một việc, một lịch, một loại xe
+    if (this.showForces()) {
+      el("h3", "q-section", this.body, "Các lực lượng trên phố");
+      const fl = el("div", "force-list", this.body);
+      fl.dataset.law = "forces";
+      for (const f of Object.values(FORCES)) {
+        const c = el("div", "force-card", fl);
+        c.dataset.force = f.id;
+        const top = el("div", "force-top", c);
+        img(`${ART}chars/portrait_${f.look}.svg`, "force-face", top, f.name);
+        const t = el("div", "force-titles", top);
+        el("strong", "", t, f.name);
+        el("span", "", t, f.rideName);
+        img(`${ART}vehicles/${f.ride}.svg`, "force-ride", top, f.rideName);
+        el("p", "force-duty", c, f.duty);
+        const ul = el("ul", "force-tasks", c);
+        for (const x of f.tasks) el("li", "", ul, x);
+        el("span", "force-when", c, f.schedule);
+      }
+    }
 
     el("h3", "q-section", this.body, "Các vụ gần đây");
     const log = [...this.law.log].reverse();

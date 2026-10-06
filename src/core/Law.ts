@@ -1,3 +1,4 @@
+import { FORCES } from "./Forces";
 import type { GameState, GameStateData } from "./GameState";
 
 /**
@@ -6,31 +7,35 @@ import type { GameState, GameStateData } from "./GameState";
  * học sinh, cán bộ ngoài giờ, và cả người chơi. Lần đầu trong 14 ngày: nhắc nhở. Tái phạm: phạt. Lần thứ ba trở đi: phạt gấp đôi, lập biên bản.
  * Mô phỏng giản lược cho vui, mức phạt là con số của trò chơi, không phải hướng dẫn pháp luật.
  */
-export type LawKind = "park" | "jaywalk" | "sidewalk" | "litter" | "noise";
-export type Force = "csgt" | "tratu" | "congan";
-export const FORCE_NAME: Record<Force, string> = { csgt: "Cảnh sát giao thông", tratu: "Trật tự đô thị", congan: "Công an phường" };
+export type LawKind = "park" | "jaywalk" | "sidewalk" | "litter" | "noise" | "redlight" | "price";
+export type Force = "csgt" | "tratu" | "congan" | "qltt";
+export const FORCE_NAME: Record<Force, string> = { csgt: FORCES.csgt.name, tratu: FORCES.tratu.name, congan: FORCES.congan.name, qltt: FORCES.qltt.name };
 export const LAW: Record<LawKind, { name: string; by: Force; fine: number }> = {
   park: { name: "Đậu xe sai chỗ", by: "csgt", fine: 300_000 },
   jaywalk: { name: "Băng qua đường sai chỗ", by: "csgt", fine: 100_000 },
   sidewalk: { name: "Lấn chiếm vỉa hè", by: "tratu", fine: 200_000 },
   litter: { name: "Xả rác nơi công cộng", by: "tratu", fine: 100_000 },
   noise: { name: "Gây ồn sau 21 giờ", by: "congan", fine: 150_000 },
+  redlight: { name: "Vượt đèn đỏ", by: "csgt", fine: 400_000 },
+  price: { name: "Không niêm yết giá", by: "qltt", fine: 200_000 },
 };
 /** Người có thể vi phạm trên phố: đủ mọi tầng lớp. look = hình người đứng; veh = xe đậu; agent = hàng xóm có sẵn trên phố. */
 export interface Person { id: string; name: string; cls: string; kinds: LawKind[]; look?: string; veh?: string; agent?: string; minor?: boolean }
 export const PEOPLE: Person[] = [
-  { id: "quan", name: "Anh Quân", cls: "Giám đốc công ty", kinds: ["park"], veh: "car_white" },
-  { id: "bachu", name: "Bà chủ tiệm vàng", cls: "Người khá giả", kinds: ["park"], veh: "car_blue" },
-  { id: "taxi", name: "Tài xế taxi", cls: "Người lao động", kinds: ["park"], veh: "taxi" },
-  { id: "minh", name: "Shipper Minh", cls: "Người lao động", kinds: ["park"], veh: "moto_red" },
-  { id: "canbo", name: "Một cán bộ phường (ngoài giờ)", cls: "Cán bộ", kinds: ["park"], veh: "moto_grey" },
-  { id: "coba", name: "Cô Ba", cls: "Tiểu thương", kinds: ["sidewalk"], agent: "coba" },
+  { id: "quan", name: "Anh Quân", cls: "Giám đốc công ty", kinds: ["park", "redlight"], veh: "car_white" },
+  { id: "bachu", name: "Bà chủ tiệm vàng", cls: "Người khá giả", kinds: ["park", "redlight"], veh: "car_blue" },
+  { id: "taxi", name: "Tài xế taxi", cls: "Người lao động", kinds: ["park", "redlight"], veh: "taxi" },
+  { id: "minh", name: "Shipper Minh", cls: "Người lao động", kinds: ["park", "redlight"], veh: "moto_red" },
+  { id: "canbo", name: "Một cán bộ phường (ngoài giờ)", cls: "Cán bộ", kinds: ["park", "redlight"], veh: "moto_grey" },
+  { id: "sinhvien", name: "Một sinh viên", cls: "Sinh viên", kinds: ["redlight"], veh: "moto_blue" },
+  { id: "coba", name: "Cô Ba", cls: "Tiểu thương", kinds: ["sidewalk", "price"], agent: "coba" },
+  { id: "dichin", name: "Dì Chín", cls: "Người bán hàng rong", kinds: ["price"], agent: "dichin" },
   { id: "chutu", name: "Chú Tư", cls: "Thợ sửa xe", kinds: ["sidewalk"], agent: "chutu" },
   { id: "dulich", name: "Một khách du lịch", cls: "Khách vãng lai", kinds: ["litter", "jaywalk"], look: "kh_dl1" },
   { id: "vanphong", name: "Một nhân viên văn phòng", cls: "Dân văn phòng", kinds: ["litter", "jaywalk"], look: "kh_vp1" },
   { id: "hocsinh", name: "Một học sinh", cls: "Học sinh", kinds: ["jaywalk", "litter"], look: "kh_hs1", minor: true },
   { id: "hangxom", name: "Chú hàng xóm", cls: "Người về hưu", kinds: ["noise", "litter"], look: "kh_dl2" },
-  { id: "player", name: "Bạn", cls: "Chủ quầy cà phê", kinds: ["park", "sidewalk", "litter", "noise"] },
+  { id: "player", name: "Bạn", cls: "Chủ quầy cà phê", kinds: ["park", "sidewalk", "litter", "noise", "price"] },
 ];
 export const person = (id: string): Person | undefined => PEOPLE.find((p) => p.id === id);
 

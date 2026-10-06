@@ -1,9 +1,14 @@
 import { Sprite, type Container, type Texture } from "pixi.js";
+import { JUNCTION, type Light } from "./Signals";
 
 /** Xe cộ chạy trên đường (Phase 18): hai làn ngược chiều, mật độ theo giờ và thời tiết, xe buýt tuyến 08 tới trạm mỗi giờ. */
 export interface VehicleMeta { w: number; h: number; ax: number; ay: number }
 type Wx = "sunny" | "cloudy" | "lightRain" | "heavyRain";
-interface Vehicle { uid: number; id: string; sp: Sprite; x: number; y: number; dir: 1 | -1; speed: number; cruise: number; len: number; stopAt?: number; wait: number }
+export interface Vehicle { uid: number; id: string; sp: Sprite; x: number; y: number; dir: 1 | -1; speed: number; cruise: number; len: number; stopAt?: number; wait: number; lane: number;
+  /** Phase 33: xe cố tình vượt đèn đỏ; đã vượt qua ngã ba; đang bị lực lượng yêu cầu tấp vào lề tại x */ runner?: boolean; ranRed?: boolean; held?: number }
+/** Xe từ đường nhánh chạy ra (nhìn từ phía trước). */
+interface SideVehicle { id: string; into: string; sp: Sprite; y: number }
+const SIDE_KINDS: [string, string][] = [["car_front", "car_white"], ["moto_front", "moto_blue"], ["moto_front", "moto_grey"]];
 
 /** Làn gần vỉa hè chạy sang phải, làn xa chạy sang trái (toạ độ chân bánh xe). */
 export const LANES: { y: number; dir: 1 | -1 }[] = [{ y: 2000, dir: 1 }, { y: 2140, dir: -1 }];
@@ -21,6 +26,8 @@ export function trafficRate(minute: number, kind: Wx): number {
 
 export class Traffic {
   enabled = true;
+  /** Tự sinh xe theo giờ (bài kiểm tra tắt đi để tự xếp từng chiếc xe). */
+  auto = true;
   readonly vehicles: Vehicle[] = [];
   private tex = new Map<string, Texture>();
   private meta: Record<string, VehicleMeta> = {};
@@ -33,12 +40,24 @@ export class Traffic {
   private busDue = false;
   /** Số chuyến xe buýt đã tới (cho test). */
   buses = 0;
+  /** Phase 33: đèn giao thông ở ngã ba (null = phố không có đèn — các bài kiểm tra cũ). */
+  signals: { main: Light; side: Light } | null = null;
+  /** Xe vừa vượt đèn đỏ qua khỏi ngã ba. */
+  onRunner: (v: Vehicle) => void = () => {};
+  /** Khả năng có một xe cố vượt mỗi lần đèn chuyển đỏ. */
+  runnerChance = 0.14;
+  rng: () => number = Math.random;
+  readonly side: SideVehicle[] = [];
+  private sideTimer = 9;
+  /** Số xe từ đường nhánh đã nhập vào phố chính (cho test). */
+  merged = 0;
 
   constructor(private layer: Container, public worldWidth: number) {}
 
   setTextures(tex: Map<string, Texture>, meta: Record<string, VehicleMeta>, rs: number): void {
     this.tex = tex; this.meta = meta; this.rs = rs;
     for (const v of this.vehicles) { v.sp.texture = tex.get(v.id)!; this.place(v); }
+    for (const s of this.side) { s.sp.texture = tex.get(s.id)!; this.placeSide(s); }
   }
 
   /** Báo giờ: đúng đầu mỗi giờ (06:00–21:00) có một chuyến xe buýt. Giờ nhảy cóc thì không sinh xe buýt bù. */
@@ -57,7 +76,7 @@ export class Traffic {
   }
 
   /** Thêm một xe ở đầu làn (test có thể gọi trực tiếp). Trả về null nếu đầu làn đang có xe. */
-  spawn(id?: string, lane = Math.floor(Math.random() * LANES.length)): Vehicle | null {
+  spawn(id?: string, lane = Math.floor(Math.random() * LANES.length), anywhere = false): Vehicle | null {
     const L = LANES[lane];
     if (!this.tex.size) return null;
     let pick = id;
@@ -70,11 +89,11 @@ export class Traffic {
     if (!m) return null;
     const x = L.dir === 1 ? -MARGIN : this.worldWidth + MARGIN;
     const len = m.w * SCALE;
-    if (this.vehicles.some((v) => v.y === L.y && Math.abs(v.x - x) < len / 2 + v.len / 2 + 260)) return null;
+    if (!anywhere && this.vehicles.some((v) => v.lane === lane && Math.abs(v.x - x) < len / 2 + v.len / 2 + 260)) return null;
     const cruise = pick === "bus" ? 210 : (KINDS.find((k) => k[0] === pick)?.[2] ?? 260) * (0.9 + Math.random() * 0.25) * (this.kind === "heavyRain" ? 0.8 : 1);
     const sp = new Sprite(this.tex.get(pick)!);
     sp.label = "veh:" + pick;
-    const v: Vehicle = { uid: ++this.uid, id: pick, sp, x, y: L.y, dir: L.dir, speed: cruise, cruise, len, wait: 0, stopAt: pick === "bus" ? BUS_STOP_X : undefined };
+    const v: Vehicle = { uid: ++this.uid, id: pick, sp, x, y: L.y, dir: L.dir, speed: cruise, cruise, len, wait: 0, lane, stopAt: pick === "bus" ? BUS_STOP_X : undefined };
     this.place(v);
     this.layer.addChild(sp);
     this.vehicles.push(v);
@@ -84,14 +103,67 @@ export class Traffic {
   clear(): void {
     for (const v of this.vehicles) { this.layer.removeChild(v.sp); v.sp.destroy(); }
     this.vehicles.length = 0;
+    for (const s of this.side) { this.layer.removeChild(s.sp); s.sp.destroy(); }
+    this.side.length = 0;
     this.busDue = false;
+  }
+
+  // ---------------------------------------------------------------- ngã ba, đèn giao thông (Phase 33)
+  get(uid: number): Vehicle | undefined { return this.vehicles.find((v) => v.uid === uid); }
+  /** Khoảng cách từ đầu xe tới vạch dừng của làn nó đang chạy (âm = đã qua vạch). */
+  toStopLine(v: Vehicle): number { return ((v.dir === 1 ? JUNCTION.stopNear : JUNCTION.stopFar) - v.x) * v.dir - v.len / 2; }
+  /** Đèn vừa chuyển đỏ: có thể có một xe ở làn gần cố vượt (không phải xe buýt). Trả về xe đó. */
+  pickRunner(force = false): Vehicle | null {
+    if (!this.signals || (!force && this.rng() >= this.runnerChance)) return null;
+    const c = this.vehicles.filter((v) => v.dir === 1 && v.id !== "bus" && v.held === undefined && !v.runner && this.toStopLine(v) > 30 && this.toStopLine(v) < 420).sort((a, b) => this.toStopLine(a) - this.toStopLine(b))[0];
+    if (c) c.runner = true;
+    return c ?? null;
+  }
+  /** Yêu cầu xe tấp vào lề tại x (lực lượng xử lý xong thì release). */
+  hold(uid: number, x: number): boolean { const v = this.get(uid); if (!v) return false; v.held = x; return true; }
+  release(uid: number): void { const v = this.get(uid); if (v) { v.held = undefined; v.runner = false; v.y = LANES[v.lane].y; } }
+  /** Một xe từ đường nhánh xuất hiện (test có thể gọi trực tiếp). */
+  spawnSide(kind = SIDE_KINDS[Math.floor(this.rng() * SIDE_KINDS.length)]): SideVehicle | null {
+    if (!this.tex.get(kind[0]) || this.side.length >= 2 || this.side.some((s) => s.y < JUNCTION.sideTop + 170)) return null;
+    const sp = new Sprite(this.tex.get(kind[0])!);
+    sp.label = "veh:" + kind[0];
+    const s: SideVehicle = { id: kind[0], into: kind[1], sp, y: JUNCTION.sideTop };
+    this.layer.addChild(sp);
+    this.side.push(s);
+    this.placeSide(s);
+    return s;
+  }
+  private placeSide(s: SideVehicle): void {
+    const m = this.meta[s.id], k = 0.42 + 0.48 * Math.min(1, (s.y - JUNCTION.sideTop) / (JUNCTION.sideStop - JUNCTION.sideTop));
+    s.sp.anchor.set(m.ax, m.ay);
+    s.sp.scale.set(k);
+    s.sp.position.set(JUNCTION.sideX * this.rs, s.y * this.rs);
+    s.sp.zIndex = s.y;
+  }
+  private updateSide(dt: number): void {
+    if (!this.signals) { if (this.side.length) { for (const s of this.side) { this.layer.removeChild(s.sp); s.sp.destroy(); } this.side.length = 0; } return; }
+    this.sideTimer -= dt;
+    if (this.sideTimer <= 0) { this.sideTimer = 10 + this.rng() * 16; if (this.rng() < trafficRate(this.minute, this.kind) * 2.2) this.spawnSide(); }
+    for (let i = this.side.length - 1; i >= 0; i--) {
+      const s = this.side[i], ahead = this.side.find((o) => o !== s && o.y > s.y);
+      const limit = ahead ? ahead.y - 150 : JUNCTION.sideStop;
+      if (s.y < limit) s.y = Math.min(limit, s.y + 150 * dt);
+      else if (!ahead && this.signals.side === "green" && !this.vehicles.some((v) => v.lane === 0 && v.x > JUNCTION.x0 - 260 && v.x < JUNCTION.x1 + 300)) {
+        // rẽ phải nhập vào làn gần
+        this.layer.removeChild(s.sp); s.sp.destroy(); this.side.splice(i, 1);
+        const v = this.spawn(s.into, 0, true);
+        if (v) { v.x = JUNCTION.x1 - 10; v.speed = 70; this.place(v); this.merged++; }
+        continue;
+      }
+      this.placeSide(s);
+    }
   }
 
   update(dt: number): boolean {
     if (!this.enabled) { if (this.vehicles.length) { this.clear(); return true; } return false; }
     if (this.busDue && this.spawn("bus", 0)) this.busDue = false;
     const rate = trafficRate(this.minute, this.kind);
-    LANES.forEach((_, i) => {
+    if (this.auto) LANES.forEach((_, i) => {
       this.timers[i] -= dt;
       if (this.timers[i] <= 0) { this.timers[i] = (1 / rate) * (0.5 + Math.random()); if (!(i === 0 && this.busDue)) this.spawn(undefined, i); }
     });
@@ -100,7 +172,7 @@ export class Traffic {
       // giữ khoảng cách với xe phía trước cùng làn
       let gap = Infinity, lead: Vehicle | null = null;
       for (const o of this.vehicles) {
-        if (o === v || o.y !== v.y) continue;
+        if (o === v || o.lane !== v.lane || o.held !== undefined) continue;
         const d = (o.x - v.x) * v.dir - (o.len + v.len) / 2;
         if (d > -40 && d < gap) { gap = d; lead = o; }
       }
@@ -112,6 +184,19 @@ export class Traffic {
         if (d <= 0) { if (v.wait === 0) { v.wait = 5; this.buses++; } v.wait -= dt; if (v.wait <= 0) { v.stopAt = undefined; v.wait = 0; } want = 0; v.x = v.stopAt ?? v.x; }
         else if (d < 260) want = Math.min(want, 40 + d * 0.65);
       }
+      // Phase 33: dừng đèn đỏ ở ngã ba (đèn vàng: còn kịp dừng thì dừng, đã sát vạch không kịp dừng thì đi luôn); xe cố vượt thì không dừng
+      if (this.signals && v.held === undefined) {
+        const d = this.toStopLine(v), m = this.signals.main;
+        if (!v.runner && d > -24 && d < 440 && (m === "red" || (m === "yellow" && (v.speed < 90 || d > (v.speed * v.speed) / 840 + 10)))) want = Math.min(want, d < 10 ? 0 : 30 + d * 0.9);
+        if (v.runner && !v.ranRed && v.x > JUNCTION.x1 + 80) { v.ranRed = true; this.onRunner(v); }
+      }
+      // bị yêu cầu dừng: tấp sát lề tại chỗ đã định
+      if (v.held !== undefined) {
+        const d = (v.held - v.x) * v.dir;
+        want = d <= 4 ? 0 : Math.min(want, 40 + d * 0.7);
+        v.y = LANES[v.lane].y - 44 * Math.max(0, Math.min(1, 1 - d / 220));
+        v.sp.zIndex = v.y;
+      }
       v.speed += Math.sign(want - v.speed) * Math.min(Math.abs(want - v.speed), 420 * dt);
       v.x += v.dir * v.speed * dt;
       if ((v.dir === 1 && v.x > this.worldWidth + MARGIN + 60) || (v.dir === -1 && v.x < -MARGIN - 60)) {
@@ -120,8 +205,10 @@ export class Traffic {
       }
       v.sp.position.set(v.x * this.rs, v.y * this.rs);
     }
-    return this.vehicles.length > 0;
+    this.updateSide(dt);
+    return this.vehicles.length > 0 || this.side.length > 0;
   }
 
-  snapshot() { return this.vehicles.map((v) => ({ uid: v.uid, id: v.id, x: v.x, y: v.y, dir: v.dir, speed: v.speed, len: v.len, waiting: v.wait > 0 })); }
+  snapshot() { return this.vehicles.map((v) => ({ uid: v.uid, id: v.id, x: v.x, y: v.y, dir: v.dir, speed: v.speed, len: v.len, waiting: v.wait > 0, lane: v.lane, runner: !!v.runner, held: v.held ?? null, toStop: this.toStopLine(v) })); }
+  sideSnapshot() { return this.side.map((s) => ({ id: s.id, y: s.y, scale: s.sp.scale.x })); }
 }

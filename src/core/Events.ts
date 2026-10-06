@@ -1,5 +1,6 @@
 import type { Debt, LoanKind } from "./Debt";
 import type { LawKind } from "./Law";
+import type { ForceId } from "./Forces";
 import type { GameState, GameStateData } from "./GameState";
 import type { Relations } from "./Relations";
 import { currentLevel } from "./Reputation";
@@ -29,6 +30,8 @@ export type Effect =
   | { t: "mod"; id: string; rate: number; days: number; note: string; /** tiền tip × */ tip?: number; /** giá nhập nguyên liệu × */ cost?: number }
   /** một vụ vi phạm được lực lượng xử lý ngay trên phố (Phase 32) */
   | { t: "law"; who: string; kind: LawKind }
+  /** gọi một lực lượng tới làm việc ngay trên phố (cấp cứu, chữa cháy, sửa điện — Phase 33) */
+  | { t: "service"; force: ForceId; label: string; stay?: number }
   | { t: "flag"; id: string }
   /** một chuyện khác sẽ tới sau `days` ngày */
   | { t: "later"; event: string; days: number }
@@ -89,6 +92,8 @@ export class Events {
   get costMul(): number { return this.enabled ? Math.max(EVENT_RULES.costMin, Math.min(EVENT_RULES.costMax, this.mods.reduce((n, m) => n * (m.cost ?? 1), 1))) : 1; }
   /** Boot cung cấp: dựng cảnh xử lý vi phạm trên phố. */
   onLaw: (who: string, kind: LawKind) => void = () => {};
+  /** Boot cung cấp: gọi xe của một lực lượng tới làm việc. */
+  onService: (force: ForceId, label: string, stay?: number) => void = () => {};
 
   ctx(): Ctx {
     const s = this.state.value, y = (s.history ?? []).find((h) => h.day === s.day - 1), bank = this.debt.loan("bank");
@@ -169,12 +174,14 @@ export class Events {
     const choice = event.choices[i], day = this.state.value.day, notes: string[] = [];
     let skip: number | null = null;
     const laws: { who: string; kind: LawKind }[] = [];
+    const calls: { force: ForceId; label: string; stay?: number }[] = [];
     for (const f of choice.effects) {
       if (f.t === "heart") { this.relations.boost(f.who, f.n); notes.push(`${this.whoName(f.who)} quý bạn hơn`); }
       else if (f.t === "arrears") { const before = this.debt.arrears; this.debt.forgive(-f.n); if (before !== this.debt.arrears) notes.push(`Tiền trọ còn thiếu ${fmt(this.debt.arrears - before)}`); }
       else if (f.t === "extend") { if (this.debt.extend(f.kind, f.days)) notes.push(`Được hẹn thêm ${f.days} ngày`); }
       else if (f.t === "stretch") { if (this.debt.stretchBank()) notes.push("Quỹ tín dụng lập lại lịch trả, mỗi kỳ nhẹ hơn"); }
       else if (f.t === "law") laws.push({ who: f.who, kind: f.kind });
+      else if (f.t === "service") calls.push({ force: f.force, label: f.label, stay: f.stay });
       else if (f.t === "skip") { skip = f.to; notes.push(`Mất buổi sáng, ${hm(f.to)} mới mở quầy`); }
     }
     this.write((d, s) => {
@@ -192,6 +199,7 @@ export class Events {
     });
     if (skip !== null) this.skipTo(skip);
     for (const l of laws) this.onLaw(l.who, l.kind);
+    for (const c of calls) this.onService(c.force, c.label, c.stay);
     return { event, choice, index: i, notes };
   }
 

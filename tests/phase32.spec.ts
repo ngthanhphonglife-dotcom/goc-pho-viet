@@ -72,7 +72,7 @@ test("Phase 32: ai vi phạm cũng bị xử lý như nhau — cảnh trên ph�
   const n = await G(page, "[L.cases, L.fines]");
   expect(n).toEqual([19, 300_000 * 3 * 2 + 100_000 * 3 + 150_000 * 3 + 300_000 + 100_000]);
   await expect(p.locator('[data-law="total"]')).toHaveText(`Đã xử lý 19 vụ · tiền phạt ${n[1].toLocaleString("vi-VN")}đ`);
-  await expect(p.locator("[data-rule]")).toHaveCount(5);
+  await expect(p.locator("[data-rule]")).toHaveCount(7);
   await expect(p.locator("[data-case]").first()).toContainText("Bạn");
   await expect(p.locator("[data-case]").first()).toHaveClass(/me/);
   await expect(p.locator("[data-case]").first()).toContainText("Lấn chiếm vỉa hè · Trật tự đô thị");
@@ -104,7 +104,7 @@ test("Phase 32: chuyện giữa buổi, lựa chọn dẫn tới xử lý trên 
 
   // --- chuyện buổi sáng và chuyện giữa buổi tách riêng; tới giờ hẹn thì tự hiện ---
   const slots = await G(page, "(t.set(6, H(6)), t.forced = 'sunny', st.update((d) => { d.history = [{ day: 5, revenue: 0, tips: 0, cost: 0, profit: 0, cups: 20 }]; }), [E.eligible().filter((e) => e.slot === 'day').length, E.eligible(E.ctx(), 'day').map((e) => e.id).sort(), E.eligible(E.ctx(), 'day').every((e) => e.slot === 'day')])");
-  expect(slots).toEqual([0, ["law-coba", "law-me", "tourists"], true]);
+  expect(slots).toEqual([0, ["faint", "law-coba", "law-me", "tourists"], true]); // + "faint" (Phase 33)
   expect(await G(page, "(E.mark('boss-respect', true), E.eligible(E.ctx(), 'day').some((e) => e.id === 'law-quan'))")).toBe(true);
   // hẹn giờ: rng 0.99 → không có chuyện sáng; 0.1 → có chuyện giữa buổi lúc 9:48
   expect(await G(page, "(() => { const seq = [0.99, 0.1, 0.1]; let i = 0; E.rng = () => seq[Math.min(i++, seq.length - 1)]; const m = E.roll(6); return [m, s.events.dayAt, E.tick(H(9, 30)), E.pending]; })()")).toEqual([null, { day: 6, minute: 588 }, null, null]);
