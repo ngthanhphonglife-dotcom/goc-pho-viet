@@ -135,8 +135,8 @@ export const EVENTS: EventDef[] = [
     when: (c) => c.day >= 5, cooldown: 12,
     text: () => "Bác Sáu tổ trưởng dân phố đi từng nhà phát giấy: Điện lực sửa đường dây, cả dãy phố cúp điện từ sáng tới trưa. Tiệm tạp hoá không làm đá được, đá viên trong xe chỉ còn chừng đó.",
     choices: [
-      { text: "Chạy ra đầu chợ mua thêm đá (40.000đ).", need: need(40_000), effects: [{ t: "money", n: -40_000 }, { t: "stock", id: "ice", n: 60 }, { t: "mod", id: "power", rate: 1.1, days: 1, note: "Cả phố cúp điện, chỉ quầy mình có đồ mát" }], result: "Trời nóng, cả dãy phố không quạt không máy lạnh. Quầy mình có đá, khách kéo tới đông hẳn." },
-      { text: "Bán tới đâu hay tới đó.", effects: [{ t: "mod", id: "power", rate: 0.9, days: 1, note: "Cúp điện, thiếu đá" }], result: "Tới giữa buổi là hết đá. Mấy vị khách quen đành hẹn bữa khác." },
+      { text: "Chạy ra đầu chợ mua thêm đá (40.000đ).", need: need(40_000), effects: [{ t: "service", force: "dienluc", label: "Sửa đường dây điện", stay: 9 }, { t: "money", n: -40_000 }, { t: "stock", id: "ice", n: 60 }, { t: "mod", id: "power", rate: 1.1, days: 1, note: "Cả phố cúp điện, chỉ quầy mình có đồ mát" }], result: "Trời nóng, cả dãy phố không quạt không máy lạnh. Quầy mình có đá, khách kéo tới đông hẳn." },
+      { text: "Bán tới đâu hay tới đó.", effects: [{ t: "service", force: "dienluc", label: "Sửa đường dây điện", stay: 9 }, { t: "mod", id: "power", rate: 0.9, days: 1, note: "Cúp điện, thiếu đá" }], result: "Tới giữa buổi là hết đá. Mấy vị khách quen đành hẹn bữa khác." },
     ],
   },
   {
@@ -315,6 +315,42 @@ export const EVENTS: EventDef[] = [
     choices: [
       { text: "Con không xin vậy được đâu chú. Để con phụ chú kê lại chỗ sửa xe.", effects: [{ t: "heart", who: "chutu", n: 6 }, { t: "rep", n: 2 }, { t: "skip", to: H(7) }], result: "Hai chú cháu kê lại giá đồ, kẻ vạch phấn chừa lối đi. Chú Tư cười: “Ờ, làm đúng thì khỏi phải xin ai.”" },
       { text: "Xin lỗi chú, chuyện này con không giúp được.", effects: [{ t: "rep", n: 1 }], result: "Chú Tư thở dài rồi cũng gật: “Thôi, chú sai thì chú chịu.” Lát sau chú vẫn qua mua ly cà phê như mọi ngày." },
+    ],
+  },
+  // ------------------------------------------------------------ các lực lượng làm việc trên phố (Phase 33)
+  {
+    id: "faint", title: "Có người xây xẩm", who: "chars/portrait_ongbay", name: "Ông Bảy", slot: "day",
+    when: (c) => c.day >= 4 && c.kind === "sunny", cooldown: 14, weight: 2,
+    text: () => "Giữa trưa nắng gắt, ông Bảy đang đi ngang quầy thì lảo đảo, vịn vào thành xe rồi ngồi thụp xuống, mặt tái nhợt. Khách xung quanh nhốn nháo.",
+    choices: [
+      { text: "Gọi 115, dìu ông vào bóng mát, quạt cho ông.", effects: [{ t: "service", force: "yte", label: "Cấp cứu người say nắng", stay: 7 }, { t: "rep", n: 3 }, { t: "mod", id: "kind", rate: 1.06, days: 3, note: "Bà con nhớ ơn quầy cứu người" }], result: "Xe cứu thương tới sau vài phút. Chị y tá đo huyết áp, cho ông uống nước rồi đưa về trạm theo dõi. “May có cháu gọi sớm.”" },
+      { text: "Pha ly nước đường cho ông rồi gọi người nhà.", effects: [{ t: "stock", id: "sugar", n: -20 }, { t: "rep", n: 2 }], result: "Uống hết ly nước, ông Bảy đỡ dần. Con gái ông chạy ra đón, cảm ơn mãi. Lần sau thấy nặng hơn thì phải gọi 115 ngay." },
+      { text: "Nhờ khách đỡ ông, mình đang dở tay.", effects: [{ t: "service", force: "yte", label: "Cấp cứu người say nắng", stay: 7 }, { t: "rep", n: -1 }], result: "Một vị khách gọi 115 giúp. Xe cứu thương tới đưa ông đi. Mấy người đứng quanh nhìn mình, không ai nói gì." },
+    ],
+  },
+  {
+    id: "smoke", title: "Khói ở cột điện", who: "chars/portrait_chutu", name: "Chú Tư",
+    when: (c) => c.day >= 6, cooldown: 20,
+    text: () => "Chú Tư la lớn: “Cháy! Hộp điện trên cột trước tiệm chú bốc khói kìa!” Khói xám cuộn lên từ mớ dây điện, có mùi nhựa khét.",
+    choices: [
+      { text: "Gọi 114 ngay, bảo mọi người tránh xa cột điện.", effects: [{ t: "service", force: "pccc", label: "Dập đám cháy ở hộp điện", stay: 8 }, { t: "rep", n: 3 }, { t: "later", event: "smoke-after", days: 1 }], result: "Xe chữa cháy hú còi tới nơi. Các anh lính cứu hoả cắt điện, dập khói gọn trong vài phút. “Gọi sớm vậy là đúng. Cháy điện tuyệt đối không tạt nước.”" },
+      { text: "Chạy đi tìm bình chữa cháy của tiệm tạp hoá.", effects: [{ t: "service", force: "pccc", label: "Dập đám cháy ở hộp điện", stay: 8 }, { t: "heart", who: "coba", n: 4 }, { t: "later", event: "smoke-after", days: 1 }, { t: "skip", to: H(7) }], result: "Cô Ba đưa bình, mình xịt được vài hơi thì khói bớt. Cô Ba đã kịp gọi 114; xe chữa cháy tới xử lý nốt và kiểm tra lại cả cột." },
+    ],
+  },
+  {
+    id: "smoke-after", title: "Điện lực tới sửa", who: "chars/portrait_dienluc", name: "Thợ điện lực",
+    text: () => "Sáng nay xe thang của Điện lực đậu ngay dưới cột điện hôm qua. Anh thợ gọi vọng xuống: “Tụi anh thay hộp điện mới, chừng một tiếng là có điện lại. Quầy em chịu khó nha!”",
+    choices: [
+      { text: "Mang lên mời các anh mấy ly trà đá.", need: (c) => (c.stock("tea") >= 20 ? null : "Hết trà để pha"), effects: [{ t: "stock", id: "tea", n: -20 }, { t: "service", force: "dienluc", label: "Thay hộp điện", stay: 9 }, { t: "rep", n: 2 }], result: "Mấy anh thợ uống trà, làm nhanh hơn cả hẹn. Trước khi đi còn buộc gọn lại mớ dây lòng thòng trước quầy mình." },
+      { text: "Dạ, em chờ được.", effects: [{ t: "service", force: "dienluc", label: "Thay hộp điện", stay: 9 }, { t: "mod", id: "power", rate: 0.92, days: 1, note: "Mất điện buổi sáng để sửa cột" }], result: "Một tiếng không điện, mấy món đá xay đành báo hết. Bù lại từ nay cột điện trước quầy an toàn hẳn." },
+    ],
+  },
+  {
+    id: "law-qltt", title: "Quản lý thị trường kiểm tra", who: "chars/portrait_qltt", name: "Quản lý thị trường",
+    text: (c) => `Chiếc xe công vụ dừng trước quầy. Anh cán bộ quản lý thị trường chào rồi nói: “Hôm nay đội kiểm tra các điểm bán trên phố Hoa Sữa. Em cho anh xem bảng giá của “${c.shop}” và sổ ghi nhập hàng.”`,
+    choices: [
+      { text: "Dạ, bảng giá em treo đây, sổ nhập hàng em ghi mỗi ngày.", effects: [{ t: "rep", n: 2 }], result: "Anh đối chiếu giá trên bảng với giá mình đang bán, lật vài trang sổ rồi gật đầu: “Rõ ràng, đầy đủ. Cảm ơn em.” Hôm qua anh cũng kiểm tra tiệm Cô Ba y như vậy." },
+      { text: "Bảng giá em có, còn sổ nhập hàng thì em chưa ghi…", effects: [{ t: "law", who: "player", kind: "price" }, { t: "flag", id: "ledger-todo" }], result: "“Bán hàng thì phải cho khách biết giá và mình biết hàng từ đâu ra.” Anh ghi vào biên bản kiểm tra, đúng như với mọi tiệm khác trên phố." },
     ],
   },
 ];

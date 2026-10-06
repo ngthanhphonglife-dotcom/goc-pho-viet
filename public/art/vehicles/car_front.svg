@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="230" viewBox="426 266 248 230">
+<title>car_front — Góc Phố Việt (original vector art)</title>
+<ellipse cx="550.0" cy="480.0" rx="120.0" ry="12.0" fill="#000000" opacity="0.18"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="446.0" y="440.0" width="34.0" height="40.0" rx="8.0" fill="#4B2E2E"/>
+<rect x="620.0" y="440.0" width="34.0" height="40.0" rx="8.0" fill="#4B2E2E"/>
+</g>
+<rect x="446.0" y="440.0" width="34.0" height="40.0" rx="8.0" fill="#2E2B2B"/>
+<rect x="620.0" y="440.0" width="34.0" height="40.0" rx="8.0" fill="#2E2B2B"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<path d="M440,456 L440,370 Q444,350 466,344 L634,344 Q656,350 660,370 L660,456 Z" fill="#4B2E2E"/>
+</g>
+<path d="M440,456 L440,370 Q444,350 466,344 L634,344 Q656,350 660,370 L660,456 Z" fill="#C9CED3"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<path d="M466,344 L486,274 L614,274 L634,344 Z" fill="#4B2E2E"/>
+</g>
+<path d="M466,344 L486,274 L614,274 L634,344 Z" fill="#C9CED3"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="480.0,338.0 494.0,284.0 606.0,284.0 620.0,338.0" fill="#4B2E2E"/>
+</g>
+<polygon points="480.0,338.0 494.0,284.0 606.0,284.0 620.0,338.0" fill="#CFE8F3"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="450.0" y="380.0" width="44.0" height="24.0" rx="8.0" fill="#4B2E2E"/>
+<rect x="606.0" y="380.0" width="44.0" height="24.0" rx="8.0" fill="#4B2E2E"/>
+</g>
+<rect x="450.0" y="380.0" width="44.0" height="24.0" rx="8.0" fill="#FFF2B0"/>
+<rect x="606.0" y="380.0" width="44.0" height="24.0" rx="8.0" fill="#FFF2B0"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="506.0" y="382.0" width="88.0" height="22.0" rx="5.0" fill="#4B2E2E"/>
+</g>
+<rect x="506.0" y="382.0" width="88.0" height="22.0" rx="5.0" fill="#55504E"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="514.0" y="420.0" width="72.0" height="20.0" rx="4.0" fill="#4B2E2E"/>
+</g>
+<rect x="514.0" y="420.0" width="72.0" height="20.0" rx="4.0" fill="#F6F1E6"/>
+<rect x="440.0" y="440.0" width="220.0" height="10.0" rx="0.0" fill="#000000" opacity="0.14"/>
+</svg>

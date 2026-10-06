@@ -914,17 +914,18 @@
   },
   {
    "id": "fruit",
-   "name": "Xe trái cây tươi ngon",
+   "name": "Xe trái cây Dì Chín — mua tắc, đào tươi",
    "rect": [
-    2435,
+    2380,
     1640,
     2660,
     1930
    ],
    "stand": [
-    2547,
-    1770
-   ]
+    2320,
+    1790
+   ],
+   "action": "fruit"
   },
   {
    "id": "bin",

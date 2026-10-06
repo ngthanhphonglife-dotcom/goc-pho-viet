@@ -1,4 +1,6 @@
 import { FORCE_NAME, LAW, PEOPLE, resultText } from "./core/Law";
+import { FORCES, FORCE_ROUNDS } from "./core/Forces";
+import { JUNCTION } from "./world/Signals";
 import { brandLabel } from "./core/Story";
 import { Perf, advise, lowerQuality, slowBelow } from "./core/Perf";
 import { BONUS_MAX, MONEY_MAX, RATE_MAX, REP_SALES_DAILY, UPKEEP, bonusOf, cleanMoney, costOf, finalRate, priceTable, upkeepOf } from "./data/economy";
@@ -56,7 +58,8 @@ const hook = {
   get events() { return boot.events; },
   get law() { return boot.law; },
   /** Mọi chữ của phần luật chung (tên lỗi, người, tầng lớp, lời kết) — cho bài kiểm tra bản dịch. */
-  get lawData() { return [...Object.values(LAW).map((l) => l.name), ...PEOPLE.flatMap((p) => [p.name, p.cls]), ...Object.values(FORCE_NAME), ...(["warn", "school"] as const).map((r) => resultText({ result: r, fine: 0 }))]; },
+  get lawData() { return [...Object.values(LAW).map((l) => l.name), ...PEOPLE.flatMap((p) => [p.name, p.cls]), ...Object.values(FORCE_NAME), ...(["warn", "school"] as const).map((r) => resultText({ result: r, fine: 0 })), ...Object.values(FORCES).flatMap((f) => [f.name, f.rideName, f.duty, f.schedule, ...f.tasks]), ...FORCE_ROUNDS.flatMap((r) => (r.label ? [r.label] : []))]; },
+  FORCES, JUNCTION,
   get story() { return boot.story; },
   get prologue() { return boot.prologue; },
   brandLabel,

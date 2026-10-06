@@ -7,6 +7,9 @@ import { Modal } from "./screens";
 
 const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const MAX_QTY = 20;
+/** Xe trái cây Dì Chín (Phase 33): chỉ bán tắc và đào, rẻ hơn tạp hoá 10%. */
+export const FRUIT_MUL = 0.9;
+export const FRUIT_PACKS = ["kumquat", "peach"];
 
 /** Bảng mua nguyên liệu ở Tạp hoá Cô Ba (Phase 9). */
 export class ShopPanel extends Modal {
@@ -20,12 +23,14 @@ export class ShopPanel extends Modal {
   }
 
   private market = false;
-  /** market = mua ở sạp sỉ chợ Hoa Sữa (giá rẻ hơn). */
-  show(market = false): void {
-    this.market = market;
-    this.biz.priceMul = market ? MARKET_MUL : 1;
-    this.el.dataset.place = market ? "market" : "coba";
-    this.card.querySelector(".head span")!.textContent = market ? "Sạp sỉ chợ Hoa Sữa" : "Tạp hoá Cô Ba";
+  private fruit = false;
+  /** market = mua ở sạp sỉ chợ Hoa Sữa (giá rẻ hơn); "fruit" = xe trái cây Dì Chín (chỉ có tắc và đào, rẻ hơn tạp hoá). */
+  show(market: boolean | "fruit" = false): void {
+    this.fruit = market === "fruit";
+    this.market = market === true;
+    this.biz.priceMul = this.fruit ? FRUIT_MUL : this.market ? MARKET_MUL : 1;
+    this.el.dataset.place = this.fruit ? "fruit" : this.market ? "market" : "coba";
+    this.card.querySelector(".head span")!.textContent = this.fruit ? "Xe trái cây Dì Chín" : this.market ? "Sạp sỉ chợ Hoa Sữa" : "Tạp hoá Cô Ba";
     this.cart = {};
     this.render();
     this.open();
@@ -36,7 +41,7 @@ export class ShopPanel extends Modal {
     this.body.replaceChildren();
     this.moneyEl = el("p", "shop-money", this.body);
     const list = el("div", "shop-list", this.body);
-    for (const p of PACKS) {
+    for (const p of this.fruit ? PACKS.filter((x) => FRUIT_PACKS.includes(x.id)) : PACKS) {
       const ing = INGREDIENTS.find((i) => i.id === p.id)!;
       const base = packPrice(p, s.day);
       const price = this.biz.price(p.id);
@@ -50,7 +55,7 @@ export class ShopPanel extends Modal {
       const pr = el("span", "shop-price" + (price > p.price ? " up" : price < p.price ? " down" : ""), info);
       pr.textContent = formatMoney(price) + (price > p.price ? " ▲" : price < p.price ? " ▼" : "");
       pr.dataset.price = String(price);
-      if (this.market && price < base) el("s", "shop-old", info, formatMoney(base));
+      if ((this.market || this.fruit) && price < base) el("s", "shop-old", info, formatMoney(base));
       const qty = el("div", "shop-qty", row);
       const minus = button("", qty, "−", () => this.change(p.id, -1));
       minus.dataset.qty = "minus";
@@ -64,7 +69,7 @@ export class ShopPanel extends Modal {
     this.totalEl = el("strong", "shop-total", foot);
     this.buyBtn = button("primary", foot, "Mua hàng", () => this.buy());
     this.buyBtn.dataset.panel = "buy";
-    el("p", "note", this.body, this.market ? "Giá chợ: rẻ hơn tạp hoá 15%, chỉ bán buổi sáng (06:00–11:00). Chỉ dùng tiền trong game." : "Giá đổi mỗi ngày (▲ tăng, ▼ giảm). Chỉ dùng tiền trong game.");
+    el("p", "note", this.body, this.fruit ? "Trái cây tươi của Dì Chín: rẻ hơn tạp hoá 10%. Dì bán từ 6:00 tới 18:30. Chỉ dùng tiền trong game." : this.market ? "Giá chợ: rẻ hơn tạp hoá 15%, chỉ bán buổi sáng (06:00–11:00). Chỉ dùng tiền trong game." : "Giá đổi mỗi ngày (▲ tăng, ▼ giảm). Chỉ dùng tiền trong game.");
     this.refresh();
   }
 

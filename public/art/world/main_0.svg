@@ -1628,6 +1628,21 @@
 <rect x="3100.0" y="1822.0" width="110.0" height="18.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="3100.0" y="1822.0" width="110.0" height="18.0" rx="4.0" fill="#4A4B50"/>
+<polygon points="3182.0,1150.0 3318.0,1150.0 3326.0,1300.0 3340.0,1826.0 3160.0,1826.0 3174.0,1300.0" fill="#7B7D85"/>
+<polygon points="3182.0,1150.0 3318.0,1150.0 3326.0,1300.0 3174.0,1300.0" fill="#000000" opacity="0.22"/>
+<rect x="3182.0" y="1090.0" width="136.0" height="62.0" rx="0.0" fill="#6A6C74"/>
+<rect x="3182.0" y="1090.0" width="136.0" height="62.0" rx="0.0" fill="#000000" opacity="0.32"/>
+<polygon points="3162.0,1300.0 3174.0,1300.0 3160.0,1826.0 3146.0,1826.0" fill="#BDB3A2" stroke="#4B2E2E" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="3326.0,1300.0 3338.0,1300.0 3354.0,1826.0 3340.0,1826.0" fill="#BDB3A2" stroke="#4B2E2E" stroke-width="3" stroke-linejoin="round"/>
+<rect x="3180.0" y="1470.0" width="140.0" height="24.0" rx="4.0" fill="#F1F0EC" opacity="0.9"/>
+<rect x="3180.0" y="1516.0" width="140.0" height="24.0" rx="4.0" fill="#F1F0EC" opacity="0.9"/>
+<rect x="3180.0" y="1562.0" width="140.0" height="24.0" rx="4.0" fill="#F1F0EC" opacity="0.9"/>
+<rect x="3180.0" y="1608.0" width="140.0" height="24.0" rx="4.0" fill="#F1F0EC" opacity="0.9"/>
+<rect x="3180.0" y="1654.0" width="140.0" height="24.0" rx="4.0" fill="#F1F0EC" opacity="0.9"/>
+<rect x="3176.0" y="1760.0" width="68.0" height="12.0" rx="3.0" fill="#F1F0EC" opacity="0.9"/>
+<line x1="3250.0" y1="1320.0" x2="3250.0" y2="1450.0" stroke="#F2C14E" stroke-width="5.0" stroke-linecap="round"/>
+<rect x="3096.0" y="1846.0" width="14.0" height="214.0" rx="3.0" fill="#F1F0EC" opacity="0.9"/>
+<rect x="3390.0" y="2080.0" width="14.0" height="250.0" rx="3.0" fill="#F1F0EC" opacity="0.9"/>
 <g transform="translate(1080,0)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M30,1340 C40,1100 20,900 70,760 C100,680 140,620 210,560 L235,585 C175,640 140,700 118,780 C95,880 110,1100 100,1340 Z" fill="#4B2E2E"/>

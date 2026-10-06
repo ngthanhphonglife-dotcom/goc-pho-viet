@@ -4,30 +4,43 @@ import type { NavGrid, Pt } from "./Nav";
 import type { VehicleMeta } from "./Traffic";
 
 /**
- * Cảnh xử lý vi phạm ngay trên phố (Phase 32): người / xe vi phạm có dấu "!" và tên lỗi,
- * người của lực lượng phụ trách đi bộ tới, làm việc vài giây, kết quả hiện ngay tại chỗ rồi ai về việc nấy.
- * Chỉ lo phần hình; ai vi phạm, bị xử lý ra sao do Boot (core/Law) quyết định.
+ * Cảnh các lực lượng làm việc ngay trên phố (Phase 32–33).
+ *  - "law": người / xe vi phạm có biển đỏ ghi tên lỗi; lực lượng phụ trách tới bằng XE RIÊNG của mình (Phase 33), xuống xe, làm việc, kết quả hiện tại chỗ, rồi lên xe rời đi.
+ *  - "work": xe công vụ tới một chỗ để làm việc (cấp cứu, chữa cháy, sửa điện, kiểm tra) rồi rời đi.
+ *  - "patrol": xe tuần tra chạy chậm dọc phố, không dừng.
+ * Chỉ lo phần hình; ai vi phạm, bị xử lý ra sao do Boot (core/Law, core/Forces) quyết định.
  */
-export type SceneStage = "notice" | "coming" | "handling" | "leaving";
-export interface SceneAsk { who: string; label: string; officer: string; look?: string; veh?: string; agent?: Character | null; x?: number }
+export type SceneStage = "notice" | "driving" | "coming" | "handling" | "returning" | "leaving";
+export interface SceneAsk {
+  who: string; label: string; officer: string; mode?: "law" | "work" | "patrol";
+  look?: string; veh?: string; agent?: Character | null; x?: number;
+  /** xe của lực lượng (không ghi = đi bộ tới như Phase 32) và màu đèn nóc chớp */ ride?: string; beacon?: number;
+  /** xe đang chạy bị yêu cầu tấp vào lề: vị trí hiện tại và đã dừng hẳn chưa */ live?: { x: () => number | null; y: () => number; stopped: () => boolean };
+  /** số giây làm việc tại chỗ */ stay?: number;
+}
 interface Scene {
-  ask: SceneAsk; stage: SceneStage; timer: number; x: number; y: number;
+  ask: SceneAsk; stage: SceneStage; timer: number; x: number; y: number; mode: "law" | "work" | "patrol";
   officer: Character; path: Pt[]; mark: Container; text: Text; plate: Graphics;
   actor?: Character; car?: Sprite; carDir: number; result: string;
+  ride?: Sprite; rideX: number; rideY: number; lamp?: Graphics; blink: number;
 }
-const SPEED = 150, EDGE = 220;
-/** Mép vỉa hè sát lòng đường (chỗ xe đậu sai) và làn người đứng. */
-export const KERB_Y = 1938, WALK_Y = 1760;
+const SPEED = 150, EDGE = 220, DRIVE = 360, CRAWL = 190;
+/** Mép vỉa hè sát lòng đường (chỗ xe đậu sai), làn người đứng, và làn xe công vụ chạy tới. */
+export const KERB_Y = 1938, WALK_Y = 1760, SERVICE_Y = 1972;
 
 export class StreetLaw {
   enabled = true;
   nav: NavGrid | null = null;
   /** Lực lượng đã tới nơi: Boot xử lý rồi trả về lời kết để hiện tại chỗ. */
   onHandle: (who: string) => { text: string; fine: boolean } = () => ({ text: "", fine: false });
-  /** Cảnh đã xong (lực lượng rời đi). */
+  /** Làm việc xong, bắt đầu rời đi (Boot thả xe đang bị giữ). */
+  onLeave: (who: string) => void = () => {};
+  /** Cảnh đã xong (lực lượng rời hẳn). */
   onDone: (who: string) => void = () => {};
   /** Chỗ quầy đang đứng — không dựng cảnh đè lên quầy. */
   stallX = 0;
+  /** Số cảnh đã dựng (cho test). */
+  count = 0;
   private scene: Scene | null = null;
   private tex: Map<string, CharTextures> | null = null;
   private veh = new Map<string, Texture>();
@@ -44,11 +57,16 @@ export class StreetLaw {
     s.officer.setTextures(tex.get(s.ask.officer)!);
     if (s.actor && s.ask.look) s.actor.setTextures(tex.get(s.ask.look)!);
     if (s.car && s.ask.veh) s.car.texture = veh.get(s.ask.veh)!;
+    if (s.ride && s.ask.ride) s.ride.texture = veh.get(s.ask.ride)!;
     this.place(s);
   }
 
   get busy(): boolean { return !!this.scene; }
-  get state() { const s = this.scene; return s ? { who: s.ask.who, stage: s.stage, x: s.x, y: s.y, officer: { id: s.ask.officer, x: s.officer.wx, y: s.officer.wy, anim: s.officer.anim }, label: s.text.text, result: s.result, car: !!s.car, actor: s.actor?.info.id ?? null, markVisible: s.mark.visible } : null; }
+  get state() {
+    const s = this.scene;
+    return s ? { who: s.ask.who, mode: s.mode, stage: s.stage, x: s.x, y: s.y, officer: { id: s.ask.officer, x: s.officer.wx, y: s.officer.wy, anim: s.officer.anim, visible: s.officer.visible }, label: s.text.text, result: s.result,
+      car: !!s.car, actor: s.actor?.info.id ?? null, markVisible: s.mark.visible, ride: s.ride ? { id: s.ask.ride!, x: s.rideX, y: s.rideY, lamp: !!s.lamp } : null, live: !!s.ask.live } : null;
+  }
 
   private mk(look: string): Character | null {
     const info = this.byId.get(look), t = this.tex?.get(look);
@@ -75,8 +93,11 @@ export class StreetLaw {
     if (!this.enabled || this.scene || !this.tex) return false;
     const officer = this.mk(ask.officer);
     if (!officer) return false;
+    const mode = ask.mode ?? "law";
     let x: number, y: number, actor: Character | undefined, car: Sprite | undefined;
-    if (ask.agent) { x = ask.agent.wx; y = ask.agent.wy; }
+    if (ask.live) { const lx = ask.live.x(); if (lx === null) { this.drop(officer); return false; } x = lx; y = ask.live.y(); }
+    else if (ask.agent) { x = ask.agent.wx; y = ask.agent.wy; }
+    else if (mode !== "law") { x = ask.x !== undefined ? ask.x : this.spot(); y = WALK_Y; }
     else if (ask.veh && this.veh.get(ask.veh)) {
       x = this.spot(ask.x); y = KERB_Y;
       car = new Sprite(this.veh.get(ask.veh)!);
@@ -87,19 +108,29 @@ export class StreetLaw {
       actor = this.mk(ask.look ?? "kh_vp1") ?? undefined;
       if (actor) { actor.wx = x; actor.wy = y; actor.dir = 1; actor.play("idle"); }
     }
-    const fromLeft = x < this.worldWidth / 2;
+    let ride: Sprite | undefined, lamp: Graphics | undefined;
+    if (ask.ride && this.veh.get(ask.ride)) {
+      ride = new Sprite(this.veh.get(ask.ride)!);
+      ride.label = "law:ride";
+      this.layer.addChild(ride);
+      if (ask.beacon !== undefined) { lamp = new Graphics(); lamp.zIndex = 9050; this.layer.addChild(lamp); }
+    }
+    const fromLeft = ride ? true : x < this.worldWidth / 2;
     officer.wx = fromLeft ? -EDGE : this.worldWidth + EDGE;
     officer.wy = WALK_Y - 18;
     officer.dir = fromLeft ? 1 : -1;
+    officer.visible = !ride;
     const mark = new Container();
     mark.zIndex = 9100;
     const plate = new Graphics(), text = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 44, fill: 0xffffff } });
     text.anchor.set(0.5);
     mark.addChild(plate, text);
     this.layer.addChild(mark);
-    const s: Scene = { ask, stage: "notice", timer: 2.2, x, y, officer, path: [], mark, text, plate, actor, car, carDir: 1, result: "" };
+    const s: Scene = { ask, mode, stage: mode === "law" ? "notice" : "driving", timer: 2.2, x, y, officer, path: [], mark, text, plate, actor, car, carDir: 1, result: "", ride, rideX: -520, rideY: SERVICE_Y, lamp, blink: 0 };
     this.scene = s;
-    this.label(s, "! " + ask.label, 0xb3261e);
+    this.count++;
+    if (mode === "law") this.label(s, "! " + ask.label, 0xb3261e); else { this.label(s, ask.label, 0x2f65a7); s.mark.visible = false; }
+    if (mode !== "law" && !ride) { s.stage = "coming"; this.goTo(s); }
     this.place(s);
     return true;
   }
@@ -120,15 +151,33 @@ export class StreetLaw {
       s.car.position.set(s.x * rs, s.y * rs);
       s.car.zIndex = s.y;
     }
-    const top = s.car ? 210 : 350;
+    if (s.ride && s.ask.ride) {
+      const m = this.vehMeta[s.ask.ride];
+      s.ride.anchor.set(m.ax, m.ay);
+      s.ride.position.set(s.rideX * rs, s.rideY * rs);
+      s.ride.zIndex = s.rideY;
+      if (s.lamp) {
+        const on = Math.floor(s.blink * 5) % 2 === 0 && s.stage !== "leaving";
+        s.lamp.clear().circle(0, 0, (on ? 30 : 12) * rs).fill({ color: s.ask.beacon ?? 0x3f7db5, alpha: on ? 0.55 : 0.9 });
+        s.lamp.position.set(s.rideX * rs, (s.rideY - m.h * m.ay - 6) * rs);
+      }
+    }
+    const top = s.car || s.ask.live ? 230 : 350;
     s.mark.position.set(s.x * rs, (s.y - top) * rs);
   }
 
+  /** Chỗ xe của lực lượng dừng: ngay phía sau chỗ cần tới. */
+  private parkX(s: Scene): number { return s.x - (s.car || s.ask.live ? 430 : 250); }
   private route(s: Scene, to: Pt): void {
     const nav = this.nav, c = s.officer;
     if (!nav) { s.path = [to]; return; }
     const from = nav.free({ x: Math.max(0, Math.min(this.worldWidth, c.wx)), y: c.wy });
     s.path = [from, ...nav.findPath(from, nav.free(to)), to];
+  }
+  /** Người của lực lượng đi tới chỗ làm việc. */
+  private goTo(s: Scene): void {
+    const o = s.officer, road = !!(s.car || s.ask.live);
+    this.route(s, { x: s.x + (o.wx < s.x ? -86 : 86), y: road ? WALK_Y + 60 : s.y - 4 });
   }
   private walk(s: Scene, dt: number): boolean {
     const c = s.officer;
@@ -148,48 +197,81 @@ export class StreetLaw {
     const s = this.scene;
     if (!s) return;
     const o = s.officer;
+    s.blink += dt;
+    if (s.ask.live) { const lx = s.ask.live.x(); if (lx !== null) { s.x = lx; s.y = s.ask.live.y(); } }
     if (s.stage === "notice") {
       s.timer -= dt;
       s.mark.scale.set(1 + 0.06 * Math.sin(s.timer * 9));
-      if (s.timer <= 0) { s.stage = "coming"; s.mark.scale.set(1); this.route(s, { x: s.x + (o.wx < s.x ? -86 : 86), y: s.car ? WALK_Y + 60 : s.y - 4 }); }
+      if (s.timer <= 0) { s.mark.scale.set(1); if (s.ride) s.stage = "driving"; else { s.stage = "coming"; this.goTo(s); } }
+    } else if (s.stage === "driving") {
+      if (s.mode === "patrol") {
+        s.rideX += CRAWL * dt;
+        if (s.rideX > this.worldWidth + 560) { const who = s.ask.who; this.clear(); this.onDone(who); return; }
+      } else {
+        const target = this.parkX(s), d = target - s.rideX;
+        const ready = !s.ask.live || s.ask.live.stopped();
+        s.rideX += Math.sign(d) * Math.min(Math.abs(d), (d > 320 ? DRIVE : 90 + Math.abs(d) * 0.8) * dt);
+        s.rideY = SERVICE_Y - (SERVICE_Y - KERB_Y - 6) * Math.max(0, Math.min(1, 1 - Math.abs(d) / 260));
+        if (Math.abs(target - s.rideX) < 4 && ready) {
+          s.stage = "coming";
+          o.visible = true; o.wx = s.rideX + 70; o.wy = WALK_Y + 56; o.dir = 1;
+          if (s.mode !== "law") s.mark.visible = true;
+          this.goTo(s);
+        }
+      }
     } else if (s.stage === "coming") {
       o.play("walk");
       if (this.walk(s, dt)) {
-        s.stage = "handling"; s.timer = 4.2;
+        s.stage = "handling"; s.timer = s.ask.stay ?? 4.2;
         o.dir = o.wx < s.x ? 1 : -1;
-        o.play("talk");
+        o.play(s.mode === "work" && s.ask.officer !== "yte" ? "fix" : "talk");
         if (s.actor) s.actor.dir = o.wx < s.x ? -1 : 1;
-        const r = this.onHandle(s.ask.who);
-        s.result = r.text;
-        this.label(s, s.result || s.ask.label, r.fine ? 0x1f5c4a : 0xb7791f);
+        if (s.mode === "law") {
+          const r = this.onHandle(s.ask.who);
+          s.result = r.text;
+          this.label(s, s.result || s.ask.label, r.fine ? 0x1f5c4a : 0xb7791f);
+        } else s.mark.visible = true;
       }
     } else if (s.stage === "handling") {
       s.timer -= dt;
       if (s.timer <= 0) {
-        s.stage = "leaving";
         s.mark.visible = false;
-        const right = o.wx > this.worldWidth / 2;
-        this.route(s, { x: right ? this.worldWidth + EDGE : -EDGE, y: WALK_Y - 18 });
-        s.path = [s.path[s.path.length - 1]]; // đi thẳng ra đầu phố
-        if (s.actor) s.actor.dir = right ? -1 : 1;
+        if (s.actor) s.actor.dir = 1;
+        if (s.ride) { s.stage = "returning"; this.route(s, { x: s.rideX + 70, y: WALK_Y + 56 }); }
+        else {
+          s.stage = "leaving";
+          const right = o.wx > this.worldWidth / 2;
+          s.path = [{ x: right ? this.worldWidth + EDGE : -EDGE, y: WALK_Y - 18 }]; // đi thẳng ra đầu phố
+          if (s.actor) s.actor.dir = right ? -1 : 1;
+          this.onLeave(s.ask.who);
+        }
       }
-    } else {
+    } else if (s.stage === "returning") {
       o.play("walk");
-      const gone = this.walk(s, dt);
-      // xe dời đi, người vi phạm đi tiếp
+      if (this.walk(s, dt)) { o.visible = false; s.stage = "leaving"; this.onLeave(s.ask.who); }
+    } else {
+      // xe vi phạm dời đi, người vi phạm đi tiếp; lực lượng lên xe rời phố (hoặc đi bộ ra đầu phố)
       if (s.car) { s.x += 260 * dt * s.carDir; s.car.position.x = s.x * this.rs; }
       if (s.actor) { s.actor.play("walk"); s.actor.wx += s.actor.dir * 110 * dt; s.actor.update(dt); }
+      let gone: boolean;
+      if (s.ride) {
+        s.rideX += DRIVE * 0.8 * dt;
+        s.rideY = Math.min(SERVICE_Y, s.rideY + 30 * dt);
+        gone = s.rideX > this.worldWidth + 560;
+      } else { o.play("walk"); gone = this.walk(s, dt); }
       if (gone) { const who = s.ask.who; this.clear(); this.onDone(who); return; }
     }
-    o.update(dt);
+    if (o.visible) o.update(dt);
     if (s.actor && s.stage !== "leaving") s.actor.update(dt);
+    this.place(s);
   }
 
+  private drop(d: Container): void { this.layer.removeChild(d); d.destroy({ children: true }); }
   /** Dọn cảnh ngay (về menu, đổi ngày, tắt). */
   clear(): void {
     const s = this.scene;
     if (!s) return;
     this.scene = null;
-    for (const d of [s.officer, s.actor, s.car, s.mark]) if (d) { this.layer.removeChild(d); d.destroy({ children: true }); }
+    for (const d of [s.officer, s.actor, s.car, s.mark, s.ride, s.lamp]) if (d) this.drop(d);
   }
 }

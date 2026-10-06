@@ -354,7 +354,7 @@ def head_officer(c):
 
 def head_helmet(c):
     return j(outlined([path("M-54,-66 Q-56,-40 -44,-28 L-40,-62 Z", c["hair"])], 3), head_base(c["skin"]),
-             outlined([path("M-60,-64 Q-66,-136 4,-136 Q70,-136 67,-82 L67,-76 L-60,-64 Z", "#F6F1E6"), path("M40,-92 L88,-84 Q94,-76 86,-74 L44,-78 Z", "#2E2B2B")], 3),
+             outlined([path("M-60,-64 Q-66,-136 4,-136 Q70,-136 67,-82 L67,-76 L-60,-64 Z", c.get("helmet", "#F6F1E6")), path("M40,-92 L88,-84 Q94,-76 86,-74 L44,-78 Z", "#2E2B2B")], 3),
              stroke("M-58,-70 L66,-82", c["band"], 6), stroke("M-34,-66 Q-30,-20 2,-10", "#2E2B2B", 4))
 
 
@@ -452,6 +452,16 @@ CHARS += [
     dict(id="player_f", name="Bạn", role="Chủ quầy cà phê", skin=SKIN, hair="#3A2A22", top="#F6D9C8", sleeve="short", pants="#3B3A40", shoes="#2E2B2B", head=head_player_f, torso=t_player),
 ]
 
+
+# Phase 33: thêm ba lực lượng — đồng phục vẽ giản lược, không dùng phù hiệu thật
+CHARS += [
+    dict(id="qltt", name="Quản lý thị trường", role="Kiểm tra niêm yết giá, nguồn gốc hàng", skin=SKIN, hair="#2E2B2B", top="#A9C7B5", sleeve="short", pants="#34463C", shoes="#2E2B2B",
+         cap="#34463C", band="#F2C14E", epaulet="#34463C", head=head_officer, torso=t_uniform, hand=clipboard),
+    dict(id="pccc", name="Lính cứu hoả", role="Chữa cháy, cứu nạn", skin="#EBB98F", hair="#2E2B2B", top="#27364F", sleeve="long", pants="#27364F", shoes="#2E2B2B",
+         helmet="#F2C14E", band="#C8362E", trim="#F2C14E", epaulet="#F2C14E", head=head_helmet, torso=t_uniform),
+    dict(id="dienluc", name="Thợ điện lực", role="Sửa đường dây điện", skin="#EBB98F", hair="#2E2B2B", top="#F08A2E", sleeve="long", pants="#3B4A63", shoes="#2E2B2B",
+         helmet="#FFFFFF", band="#F08A2E", trim="#FFFFFF", epaulet="#3B4A63", head=head_helmet, torso=t_uniform, hand=wrench),
+]
 
 # Dì Chín bán trái cây: người đẩy và đứng bán chiếc xe trái cây trên phố Hoa Sữa
 CHARS += [
