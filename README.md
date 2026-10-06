@@ -2,14 +2,14 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hoa Sữa. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.30.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.1).
+**Phiên bản web hiện tại: 0.33.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.2).
 
 - **Chơi:** https://ngthanhphonglife-dotcom.github.io/goc-pho-viet/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (miễn phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.30.0)
+## Game có gì (đến bản web 0.33.0)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -17,6 +17,8 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hoa 
 | **Bản đồ & khu vực** | Khu hành chính (mở sẵn), Chợ Hoa Sữa (uy tín Lv.2), Công viên (Lv.3), Bờ sông (Lv.4); có thể dời quầy sang chợ, công viên, bờ sông để bán, mỗi nơi đông khách theo giờ khác nhau |
 | **Cốt truyện mở đầu** | Chọn nhân vật nam / nữ; màn mở đầu 5 cảnh: văn phòng → nghỉ việc → mua xe → tìm chỗ bán ở phố Hoa Sữa → đặt tên thương hiệu xe cà phê (tên hiện trên thân xe). Bỏ qua được bất cứ lúc nào |
 | **Bắt đầu từ số 0** | Tiền trọ hằng tuần, mượn mẹ không lãi, vay Quỹ tín dụng phường (hư cấu), mua chịu ở tạp hoá Cô Ba khi cạn vốn, Sổ thu chi, nhắc việc. Không bao giờ "chết ván": luôn có đường làm lại |
+| **Sự kiện đời sống** | Mỗi ngày có thể có chuyện ngoài ý muốn hợp với hoàn cảnh người chơi (tiền trọ, điện, nợ, hàng xóm...); chuyện nào cũng phải chọn cách xử lý và để lại hệ quả. Khất tiền trọ 3 tuần liền thì bị lùi giờ mở quầy |
+| **Luật chung & các lực lượng** | Ai vi phạm cũng bị xử lý (xe hơi, taxi, tiểu thương, cả người chơi), có Sổ trật tự khu phố; ngã ba có đèn giao thông; 7 lực lượng (cảnh sát giao thông, trật tự đô thị, công an phường, quản lý thị trường, y tế 115, cứu hoả 114, điện lực) đi xe riêng, có lịch làm việc. Mô phỏng giản lược, mức phạt là của trò chơi |
 | **Tiêu tiền cuối game** | Nhờ Mai phụ bán, góp sức xây dựng phố (6 công trình) |
 | **Kinh doanh** | Kho nguyên liệu, công thức, minigame pha chế theo bước, khách hàng có hàng chờ và hẹn giờ, giao món – nhận tiền – tip, mua nguyên liệu ở tạp hoá Cô Ba, tổng kết cuối ngày |
 | **Mùa & sự kiện** | Một năm trong game 28 ngày, 4 mùa (Thu, Đông, Xuân, Hạ mùa mưa) đổi thời tiết, lượng khách và món của mùa; 3 dịp lễ (Lễ hội Hoa Sữa, Trung Thu, Tết Nguyên Đán) có quà và đồ trang trí giới hạn; bảng Lịch mùa xem các mốc sắp tới |
@@ -51,7 +53,7 @@ npm test           # Playwright: 5 màn hình (cần Chromium)
 npm run sim        # mô phỏng kinh tế 90 ngày → docs/balance/SIMULATION.md
 ```
 
-Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase27`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
+Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase33`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
 
 ## Cấu trúc thư mục
 
@@ -107,7 +109,7 @@ Các khoá ký của Apple nằm trong GitHub Secrets (`APPSTORE_*`), không có
 ## Lộ trình
 
 - **Lộ trình 1 (phase 0 đến 27):** xong. Nền web, vòng chơi cà phê, tiến trình, thế giới sống, mùa và sự kiện, âm thanh, lưu game, cài đặt và trợ năng, kinh tế, hướng dẫn, hiệu ứng, hiệu năng. Chi tiết trong `docs/phases/ROADMAP.md`.
-- **Lộ trình 2 (cốt truyện và đời sống khu phố):** đang làm, mỗi phase xong đều chơi được trên link web. Đã xong phase 29 (cốt truyện mở đầu) và phase 30 (bắt đầu từ số 0). Tiếp theo là bộ máy sự kiện đời sống, luật chung cho mọi người trên phố, các lực lượng chức năng và nhân vật có vai trò. Chi tiết trong `docs/phases/ROADMAP_STORY.md`.
+- **Lộ trình 2 (cốt truyện và đời sống khu phố):** đang làm, mỗi phase xong đều chơi được trên link web. Đã xong phase 29 đến 33 (cốt truyện mở đầu, bắt đầu từ số 0, bộ máy sự kiện đời sống, luật chung, các lực lượng và phương tiện). Tiếp theo: phase 34 nhân vật có vai trò, 35 mọi tầng lớp, 36 cơ quan, 37 phát triển thương hiệu, 38 mạch truyện dài, 39 cân bằng lại và thử toàn bộ. Chi tiết trong `docs/phases/ROADMAP_STORY.md`.
 
 Việc còn lại ngoài hai lộ trình: đo hiệu năng trên iPhone thật (nút **Cài đặt › Đo hiệu năng máy này**), Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư) và nhờ người bản ngữ soát bản tiếng Anh.
 
