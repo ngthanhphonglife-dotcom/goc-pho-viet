@@ -1,3 +1,4 @@
+import { cleanDebt } from "./Debt";
 import { STOCK_MAX, cleanMoney, cleanReputation } from "../data/economy";
 import { READY_MAX } from "../data/items";
 import type { GameStateData } from "./GameState";
@@ -68,6 +69,7 @@ export function validate(raw: unknown): SaveFile | null {
   s.money = cleanMoney(s.money);
   s.reputation = cleanReputation(s.reputation);
   if (s.stock && typeof s.stock === "object") for (const k of Object.keys(s.stock)) { const n = s.stock[k]; s.stock[k] = isNum(n) ? Math.min(STOCK_MAX, Math.max(0, Math.floor(n))) : 0; }
+  if (s.debt !== undefined) s.debt = cleanDebt(s.debt);
   if (Array.isArray(s.ready) && s.ready.length > READY_MAX) s.ready = s.ready.slice(0, READY_MAX);
   return f as SaveFile;
 }

@@ -12,6 +12,7 @@ import { PAPERS, TAX_FREE_UNDER, TAX_RATE, TRUST_BONUS } from "../data/papers";
 import { eventOf, seasonOf, yearOf } from "../data/seasons";
 import { FLYER_RATE, MARKET_MUL, PARK_RATE, RIVER_HOURS, RIVER_RATE, SUNSET_REP, ZONES } from "../data/zones";
 import { TYPES } from "../world/customerTypes";
+import { RENT } from "../core/Debt";
 import { HELPER, PROJECTS, PROJECT_RATE, PROJECT_REP } from "../core/Plans";
 
 /**
@@ -33,7 +34,7 @@ export interface SimResult {
   style: Style; days: SimDay[];
   /** Ngày đạt từng mốc (null = chưa đạt trong thời gian mô phỏng). */
   milestones: { rep2: number | null; rep3: number | null; rep4: number | null; rep5: number | null; stall2: number | null; stall3: number | null; stall4: number | null; decorFull: number | null; allBought: number | null; projects: number | null };
-  totals: { revenue: number; tips: number; cost: number; rewards: number; spent: number; cups: number; lost: number; tax: number; upkeep: number };
+  totals: { revenue: number; tips: number; cost: number; rewards: number; spent: number; cups: number; lost: number; tax: number; upkeep: number; rent: number };
   final: { money: number; reputation: number };
   /** Thu nhập ròng trung bình mỗi ngày ở 7 ngày cuối. */
   lateIncome: number;
@@ -58,7 +59,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
   const weekRevenue: number[] = [];
   const out: SimDay[] = [];
   const ms: SimResult["milestones"] = { rep2: null, rep3: null, rep4: null, rep5: null, stall2: null, stall3: null, stall4: null, decorFull: null, allBought: null, projects: null };
-  const totals = { revenue: 0, tips: 0, cost: 0, rewards: 0, spent: 0, cups: 0, lost: 0, tax: 0, upkeep: 0 };
+  const totals = { revenue: 0, tips: 0, cost: 0, rewards: 0, spent: 0, cups: 0, lost: 0, tax: 0, upkeep: 0, rent: 0 };
 
   const stallLevel = () => 1 + Math.min(...UPGRADES.map((u) => tier[u.id]));
   const placedList = () => {
@@ -166,6 +167,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     const upkeep = Math.min(upkeepOf(stallLevel(), cups) + (helper && cups > 0 ? HELPER.wage : 0), Math.max(0, money + revenue + tips - cost));
     money += revenue + tips - cost - upkeep;
     totals.upkeep += upkeep;
+    if (day % 7 === 0) { const rent = Math.min(RENT.weekly, Math.max(0, money)); money -= rent; totals.rent += rent; } // Phase 30: tiền trọ tối Chủ Nhật
     const repSales = Math.min(T.repDaily, happy * 2 + Math.round(okay * 0.6));
     rep = Math.max(0, rep + repSales - lost * LOST_REPUTATION);
     if (P.smart && unlocked(4)) rep += SUNSET_REP;

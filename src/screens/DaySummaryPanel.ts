@@ -11,6 +11,8 @@ const signed = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + formatMoney(M
 export class DaySummaryPanel extends Modal {
   constructor(host: HTMLElement) { super(host, "Tổng kết ngày", "DaySummary"); }
 
+  /** Các khoản phải trả tối nay (tiền trọ, trả góp) — chỉ có vào Chủ Nhật. */
+  dues: () => { key: string; label: string; amount: number }[] = () => [];
   /** Tên thương hiệu — hiện trên đầu sổ. */
   brand: () => string = () => "";
 
@@ -33,6 +35,16 @@ export class DaySummaryPanel extends Modal {
     if (d.upkeep) line("Chi phí cố định (điện nước, vệ sinh)", "−" + formatMoney(d.upkeep), "cost", "upkeep");
     if (d.wage) line("Tiền công Mai phụ bán", "−" + formatMoney(d.wage), "cost", "wage");
     line("Lợi nhuận", signed(d.profit), "profit " + (d.profit >= 0 ? "pos" : "neg"), "profit");
+
+    const dues = this.dues();
+    if (dues.length) {
+      const total = dues.reduce((n, x) => n + x.amount, 0);
+      const box = el("div", "sum-money sum-dues", this.body);
+      box.dataset.sum = "dues";
+      el("strong", "sum-dues-title", box, "Tối nay phải trả");
+      for (const x of dues) { const r = el("div", "sum-line cost", box); r.dataset.sum = "due-" + x.key; el("span", "", r, x.label); el("strong", "", r, "−" + formatMoney(x.amount)); }
+      if (s.money < total) el("span", "sum-dues-warn", box, `Tiền đang có ${formatMoney(s.money)}, còn thiếu ${formatMoney(total - s.money)}. Phần thiếu sẽ ghi vào Sổ thu chi.`);
+    }
 
     const tiles = el("div", "sum-tiles", this.body);
     const tile = (key: string, value: string, label: string) => {

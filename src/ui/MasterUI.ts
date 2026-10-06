@@ -41,6 +41,8 @@ export class MasterUI {
   private toastTimer = 0;
   private lastFocus: HTMLElement | null = null;
   openAction: ActionId | null = null;
+  /** Chạm vào số tiền trên HUD. */
+  onWallet: (() => void) | null = null;
 
   constructor(host: HTMLElement, readonly state: GameState) {
     this.root = el("div", "safe-area", host);
@@ -106,6 +108,10 @@ export class MasterUI {
     money.dataset.name = "MoneyPanel";
     icon("icon_money", money);
     const mVal = el("div", "value fit", money);
+    // Phase 30: chạm vào số tiền → mở Sổ thu chi
+    mVal.dataset.action = "wallet";
+    mVal.setAttribute("role", "button");
+    mVal.addEventListener("click", () => this.onWallet?.());
     const add = this.button("addMoney", "add-money", money);
     add.textContent = "+";
 
