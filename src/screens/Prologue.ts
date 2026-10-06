@@ -1,6 +1,6 @@
 import { NAME_MAX } from "../core/Achievements";
 import { sfx } from "../core/Sfx";
-import { prologue, type CartChoice, type Motive, type Scene } from "../core/Story";
+import { prologue, type CartChoice, type Gender, type Motive, type Scene } from "../core/Story";
 import { tr } from "../i18n";
 
 const ART = import.meta.env.BASE_URL + "art/story/";
@@ -23,6 +23,7 @@ export class Prologue {
   private result: PrologueResult = { skipped: false };
   private done: ((r: PrologueResult) => void) | null = null;
   private shop = "";
+  private gender: Gender = "m";
 
   constructor(host: HTMLElement) {
     const mk = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent: HTMLElement, text = ""): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
@@ -50,7 +51,8 @@ export class Prologue {
   /** Trạng thái hiện tại — cho test. */
   get state() { const s = this.scenes[this.at]; return { open: this.open, scene: s?.id ?? "", line: this.line, lines: s?.lines.length ?? 0, choices: this.open ? [...this.choicesEl.querySelectorAll<HTMLElement>("[data-choice]")].map((b) => b.dataset.choice!) : [], result: { ...this.result } }; }
 
-  run(name: string, shop: string): Promise<PrologueResult> {
+  run(name: string, shop: string, gender: Gender = "m"): Promise<PrologueResult> {
+    this.gender = gender;
     this.scenes = prologue(name);
     this.at = 0;
     this.result = { skipped: false };
@@ -63,7 +65,7 @@ export class Prologue {
   private show(): void {
     const s = this.scenes[this.at];
     this.line = 0;
-    this.img.src = ART + s.art + ".svg";
+    this.img.src = ART + s.art + "_" + this.gender + ".svg";
     this.dots.replaceChildren(...this.scenes.map((_, i) => { const d = document.createElement("i"); if (i <= this.at) d.className = "on"; return d; }));
     this.el.dataset.scene = s.id;
     this.paint();

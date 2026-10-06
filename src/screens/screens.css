@@ -653,3 +653,7 @@
 .ng-gender img { width: calc(96 * var(--u)); height: calc(96 * var(--u)); border-radius: 50%; }
 .pro-next { border-radius: calc(26 * var(--u)); border: calc(4 * var(--u)) solid rgba(75, 46, 46, 0.5); background: var(--primary); color: #fff; font-weight: 700; font-size: calc(40 * var(--u)); }
 .pro-choice:active, .pro-next:active { transform: scale(0.98); }
+
+/* 0.29.1: thương hiệu trên sổ, lý do khởi nghiệp trong Hồ sơ */
+.sum-brand { text-align: center; font-size: calc(26 * var(--u)); font-weight: 700; letter-spacing: 0.04em; color: var(--primary); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-motive { margin: calc(10 * var(--u)) 0; padding: calc(10 * var(--u)) calc(16 * var(--u)); background: #fffaf1; border-radius: calc(18 * var(--u)); font-size: calc(26 * var(--u)); color: var(--ink); text-align: left; }

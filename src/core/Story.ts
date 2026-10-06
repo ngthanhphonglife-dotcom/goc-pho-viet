@@ -15,6 +15,16 @@ export const CARTS: Record<CartChoice, { name: string; price: number; note: stri
   old: { name: "Xe cũ của chú Bảy", price: 4_200_000, note: "Sơn tróc, bánh hơi rơ nhưng khung còn chắc. Còn dư tiền xoay vòng.", left: 1_000_000, stockMul: 1 },
   good: { name: "Xe còn mới ở tiệm", price: 4_500_000, note: "Chạy êm, được tặng kèm một mớ nguyên liệu. Tiền mặt còn lại ít hơn.", left: 700_000, stockMul: 2 },
 };
+/** Lý do nghỉ việc: mỗi lý do cho một món khởi đầu nhỏ và đổi lời hàng xóm chào mình. */
+export const MOTIVES: Record<Motive, { name: string; gift: string; money?: number; beans?: number; friends?: number; hello: string }> = {
+  freedom: { name: "Muốn tự làm chủ", gift: "Bán lại bộ đồ công sở: thêm 150.000đ tiền mặt.", money: 150_000,
+    hello: "Nghe nói con muốn tự làm chủ hả? Làm chủ là cực hơn làm công đó nghen, mà sướng cái là mình tự quyết." },
+  dream: { name: "Mê cà phê", gift: "Mang theo gói hạt rang để dành bấy lâu: thêm 300g cà phê hạt.", beans: 300,
+    hello: "Nghe nói con mê cà phê từ nhỏ hả? Mê thì pha mới ngon. Bữa nào cho chú xin một ly uống thử." },
+  family: { name: "Vì gia đình", gift: "Bà con trong xóm thương: Chú Tư và Cô Ba quý bạn sớm hơn.", friends: 12,
+    hello: "Nghe nói con ra đây bán cho gần nhà, tiện lo cho gia đình hả? Vậy là quý. Xóm này ai cũng thương người có hiếu." },
+};
+
 /** Đồ nghề + nguyên liệu ban đầu (đã tính trong số tiền còn lại). */
 export const TOOLS_COST = 800_000;
 
@@ -76,6 +86,7 @@ export class Story {
   get data(): StoryState { return this.state.value.story ?? { gender: "m" }; }
   get gender(): Gender { return this.data.gender === "f" ? "f" : "m"; }
   /** Bộ hình của chủ quầy theo giới tính. */
+  get motive(): Motive | undefined { return this.data.motive; }
   get look(): string { return this.gender === "f" ? "player_f" : "player"; }
   set(patch: Partial<StoryState>): void { this.state.update((s) => { s.story = { ...(s.story ?? { gender: "m" }), ...patch }; }); }
 }
