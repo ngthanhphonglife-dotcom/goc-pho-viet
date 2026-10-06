@@ -46,12 +46,13 @@ export function renderPapers(page: HTMLElement, papers: Papers, go: () => void):
 /** Khu hành chính phường: 4 cơ quan, giờ làm việc, việc làm được ở từng nơi. */
 export class OfficesPanel extends Modal {
   constructor(host: HTMLElement, private papers: Papers, private clock: () => { day: number; minute: number; money: number },
-    private act: { apply: (id: PaperId) => void; quiz: () => void; tax: () => void }) { super(host, "Khu hành chính phường", "Offices"); }
+    private act: { apply: (id: PaperId) => void; quiz: () => void; tax: () => void; law?: () => void }) { super(host, "Khu hành chính phường", "Offices"); }
 
   show(): void {
     this.body.replaceChildren();
     const k = this.clock();
     el("p", "intro", this.body, `${weekdayOf(k.day)}, Ngày ${k.day} · ${formatClock(k.minute)} · đang có ${formatMoney(k.money)}`).dataset.office = "clock";
+    if (this.act.law) { const b = button("", this.body, "Xem Sổ trật tự khu phố", () => this.act.law!()); b.classList.add("of-law"); b.dataset.office = "law"; }
     const list = el("div", "of-list", this.body);
     for (const o of OFFICES) {
       const open = this.papers.isOpen(o.id);

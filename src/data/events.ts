@@ -261,4 +261,60 @@ export const EVENTS: EventDef[] = [
       { text: "Nhờ Chú Tư chở ba giúp, mình ra bán.", need: (c) => (c.hearts("chutu") >= 1 ? null : "Chưa đủ thân với Chú Tư (cần 1 tim)"), effects: [{ t: "heart", who: "chutu", n: 4 }, { t: "money", n: -50_000 }], result: "Chú Tư gật đầu cái rụp. Mình gửi chú 50.000đ tiền xăng, chú không lấy, phải nhét vô túi áo." },
     ],
   },
+  // ------------------------------------------------------------ giữa buổi bán (Phase 32)
+  {
+    id: "tourists", title: "Đoàn khách hỏi đường", who: "chars/portrait_kh_dl1", name: "Khách du lịch", slot: "day",
+    when: (c) => c.day >= 3 && !["lightRain", "heavyRain"].includes(c.kind), cooldown: 9,
+    text: () => "Một nhóm khách du lịch đứng xớ rớ trước quầy, tay cầm bản đồ: họ lạc đường tới bờ sông. Hàng khách đang chờ thì cũng đang dài.",
+    choices: [
+      { text: "Chỉ đường tận tình, vẽ luôn lên bản đồ cho họ.", effects: [{ t: "mod", id: "tour", rate: 1, tip: 1.5, days: 2, note: "Khách du lịch truyền tai nhau quầy dễ mến" }, { t: "rep", n: 1 }], result: "Cả nhóm cảm ơn rối rít, mua mỗi người một ly mang đi. Hôm sau nhiều khách lạ ghé, ai cũng để lại tiền thừa." },
+      { text: "Chỉ nhanh một câu rồi quay lại pha.", effects: [], result: "Họ gật đầu đi tiếp. Hàng khách không phải chờ thêm phút nào." },
+    ],
+  },
+  {
+    id: "bean-price", title: "Cà phê hạt lên giá", who: "chars/portrait_coba", name: "Cô Ba",
+    when: (c) => c.day >= 9, cooldown: 16,
+    text: () => "Cô Ba báo tin không vui: “Trên rẫy mất mùa, mối hàng nào cũng tăng giá. Từ hôm nay nguyên liệu cô phải bán nhích lên chừng một phần mười, được năm bữa nữa mới về giá cũ.”",
+    choices: [
+      { text: "Dạ, con mua như thường thôi.", effects: [{ t: "mod", id: "cost", rate: 1, cost: 1.12, days: 5, note: "Mối hàng tăng giá" }], result: "Buôn bán có lúc lên lúc xuống. Mấy ngày này tính toán mua vừa đủ dùng." },
+      { text: "Sáng sớm chạy ra chợ đầu mối lấy hàng giá gốc.", effects: [{ t: "mod", id: "cost", rate: 1, cost: 0.94, days: 5, note: "Lấy hàng tận chợ đầu mối" }, { t: "skip", to: H(7, 30) }], result: "Dậy từ bốn giờ, chở hàng về tới nơi đã bảy rưỡi. Cực, nhưng năm ngày tới giá nhập còn rẻ hơn thường lệ." },
+    ],
+  },
+  {
+    id: "law-coba", title: "Thùng hàng của Cô Ba", who: "chars/portrait_coba", name: "Cô Ba", slot: "day",
+    when: (c) => c.day >= 3, cooldown: 10, weight: 2,
+    text: () => "Xe hàng vừa giao tới, Cô Ba bày thùng mì, thùng nước ngọt tràn hết ra vỉa hè, người đi bộ phải bước xuống lòng đường. Đầu phố, anh trật tự đô thị đang đi tới.",
+    choices: [
+      { text: "Chạy qua phụ cô khuân hết vô trong.", effects: [{ t: "heart", who: "coba", n: 8 }, { t: "rep", n: 1 }], result: "Hai cô cháu khuân vừa kịp. Anh trật tự đi ngang gật đầu chào. Cô Ba dúi cho bịch kẹo: “May có con.”" },
+      { text: "Đang đông khách, đành đứng nhìn.", effects: [{ t: "law", who: "coba", kind: "sidewalk" }], result: "Anh trật tự dừng lại trước tiệm tạp hoá, rút sổ ra. Quen biết cả phố, nhưng lỗi nào thì xử lý theo lỗi đó." },
+      { text: "Ra nói đỡ giùm cô với anh trật tự.", effects: [{ t: "law", who: "coba", kind: "sidewalk" }, { t: "heart", who: "coba", n: 3 }], result: "Anh trật tự nghe hết rồi ôn tồn: “Tôi hiểu, nhưng ai tôi cũng làm như nhau, hôm qua tôi vừa lập biên bản một anh đi xe hơi đó.” Cô Ba thì vẫn cảm ơn vì mình đã lên tiếng." },
+    ],
+  },
+  {
+    id: "law-quan", title: "Xe hơi trước quầy", who: "story/p_boss", name: "Anh Quân, sếp cũ", slot: "day",
+    when: (c) => c.day >= 5 && c.flag("boss-respect"), cooldown: 12,
+    text: () => "Chiếc xe hơi của anh Quân tấp ngay vạch cấm đậu trước quầy. Anh hạ kính: “Cho anh hai ly mang đi, nhanh nha, anh đậu tạm một chút thôi.” Cuối phố, chú cảnh sát giao thông đang nhìn về phía này.",
+    choices: [
+      { text: "Nhờ anh dời xe qua chỗ được đậu, em mang ra tận nơi.", effects: [{ t: "rep", n: 1 }, { t: "money", n: 50_000 }], result: "Anh Quân cười: “Ờ, em nói đúng.” Xe dời đi mười mét, mình mang hai ly ra tận cửa xe. Anh trả tiền, khỏi thối." },
+      { text: "Pha thật nhanh cho anh đi.", effects: [{ t: "law", who: "quan", kind: "park" }, { t: "money", n: 50_000 }], result: "Chưa kịp đậy nắp ly thì chú cảnh sát giao thông đã tới bên cửa xe. Giám đốc hay ai thì cũng mời xuất trình giấy tờ như nhau." },
+    ],
+  },
+  {
+    id: "law-me", title: "Xe khách tràn xuống đường", who: "chars/portrait_csgt", name: "Cảnh sát giao thông", slot: "day",
+    when: (c) => c.day >= 4 && c.cups >= 10, cooldown: 8, weight: 2,
+    text: () => "Giờ đông, khách dựng xe máy tràn từ vỉa hè xuống cả lòng đường trước quầy. Chú cảnh sát giao thông đi bộ lại: “Xe của khách quầy mình phải không em? Em sắp xếp lại giúp, kẻo cản đường xe buýt.”",
+    choices: [
+      { text: "Dạ, em ra xếp xe lại liền.", effects: [{ t: "rep", n: 1 }], result: "Mất năm phút xếp xe thành hàng trong vạch. Chú cảnh sát gật đầu: “Vậy là được, cảm ơn em.”" },
+      { text: "Xin chú thông cảm, em đang dở tay pha.", effects: [{ t: "law", who: "player", kind: "park" }], result: "“Tôi nhắc rồi, giờ tôi phải làm đúng quy định.” Chú mở sổ. Chủ quầy hay ai cũng vậy thôi." },
+    ],
+  },
+  {
+    id: "law-ask", title: "Chú Tư nhờ nói giúp", who: "chars/portrait_chutu", name: "Chú Tư",
+    when: (c) => c.flag("chutu-fined"), once: true, weight: 4,
+    text: () => "Chú Tư gãi đầu: “Hôm qua chú để mấy chiếc xe sửa dở tràn ra vỉa hè, bị lập biên bản. Con hay bán cà phê cho mấy anh trật tự, con nói giúp chú một tiếng cho họ bỏ qua được không?”",
+    choices: [
+      { text: "Con không xin vậy được đâu chú. Để con phụ chú kê lại chỗ sửa xe.", effects: [{ t: "heart", who: "chutu", n: 6 }, { t: "rep", n: 2 }, { t: "skip", to: H(7) }], result: "Hai chú cháu kê lại giá đồ, kẻ vạch phấn chừa lối đi. Chú Tư cười: “Ờ, làm đúng thì khỏi phải xin ai.”" },
+      { text: "Xin lỗi chú, chuyện này con không giúp được.", effects: [{ t: "rep", n: 1 }], result: "Chú Tư thở dài rồi cũng gật: “Thôi, chú sai thì chú chịu.” Lát sau chú vẫn qua mua ly cà phê như mọi ngày." },
+    ],
+  },
 ];

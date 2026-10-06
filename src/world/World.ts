@@ -9,6 +9,8 @@ import { Atmosphere, type Light } from "./Atmosphere";
 import { Customers, type Customer } from "./Customers";
 import { Traffic, type VehicleMeta } from "./Traffic";
 import { Patrol } from "./Patrol";
+import { StreetLaw } from "./StreetLaw";
+import { FRUIT_SPOT } from "../data/schedules";
 import { RECIPES } from "../data/items";
 import { loadImage, type LoadTask } from "../core/preload";
 
@@ -91,6 +93,7 @@ export class World {
   /** Xe cộ trên đường + lực lượng tuần tra (Phase 18). */
   traffic!: Traffic;
   patrol!: Patrol;
+  law!: StreetLaw;
   private decorTex = new Map<string, Texture>();
   private decorSprites = new Map<number, Sprite>();
   private decorItems: DecorItem[] = [];
@@ -339,6 +342,8 @@ export class World {
     this.traffic = new Traffic(this.actors, this.meta.width);
     this.patrol = new Patrol(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.patrol.nav = this.nav;
+    this.law = new StreetLaw(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
+    this.law.nav = this.nav;
     const me = this.life.agent("player")!;
     this.player = new PlayerController(me.c, this.nav, { x: me.c.wx, y: me.c.wy });
     this.homeBase = me.c.wx;
@@ -398,6 +403,7 @@ export class World {
     this.life.crowdScale = x / 3240;
     this.traffic.worldWidth = x;
     this.patrol.worldWidth = x;
+    this.law.worldWidth = x;
     this.customers.worldW = x;
     this.layout(true);
     this.dirty = true;
@@ -683,6 +689,9 @@ export class World {
       this.life.update(dt);
       this.traffic.update(dt);
       this.patrol.update(dt);
+      this.updateFruitCart();
+      this.law.stallX = this.player.home.x;
+      this.law.update(dt);
       this.customers.update(dt, !this.interactive || this.isPaused());
       // Phase 26: khói ở quầy, lá rơi, quầng sáng đèn trang trí theo độ tối
       this.vfx.stall.x = this.player.home.x - 96;
@@ -870,11 +879,25 @@ export class World {
     return { x: (wx - this.camX) * this.scale, y: wy * this.scale + this.stageY };
   }
 
+  /** Xe trái cây đi theo Dì Chín: dì đứng bán thì xe đứng yên, dì đẩy xe ra / về thì xe đi trước dì, dì về rồi thì không còn xe. */
+  fruitCart = { x: 0, visible: true, pushed: false };
+  private updateFruitCart(): void {
+    const i = this.meta.props.findIndex((p) => p.id === "fruit_cart"), sp = this.propSprites[i], a = this.life.agent("dichin");
+    if (i < 0 || !sp || !a) return;
+    const p = this.meta.props[i], far = Math.abs(a.c.wx - FRUIT_SPOT.x) > 6;
+    const x = far ? (a.c.dir === 1 ? a.c.wx + 34 : a.c.wx - 34 - p.w) : p.x, visible = !a.away && a.c.visible; // đang đẩy: xe đi ngay trước mặt dì
+    if (x === this.fruitCart.x && visible === this.fruitCart.visible) return;
+    this.fruitCart = { x, visible, pushed: far && visible };
+    sp.visible = visible;
+    sp.position.x = Math.round(x * this.rasterScale);
+  }
+
   /** Điểm tương tác tại toạ độ phố (ưu tiên vùng nhỏ nhất). */
   hotspotAt(wx: number, wy: number): Hotspot | null {
     let best: Hotspot | null = null;
     let area = Infinity;
     for (const h of this.meta.hotspots) {
+      if (h.id === "fruit" && (!this.fruitCart.visible || this.fruitCart.pushed)) continue; // xe không có ở đó thì không chạm được
       const [x0, y0, x1, y1] = h.rect;
       if (wx < x0 || wx > x1 || wy < y0 || wy > y1) continue;
       const a = (x1 - x0) * (y1 - y0);
@@ -1176,6 +1199,7 @@ export class World {
       veh.set(id, this.makeTexture("veh:" + id, pw, ph, (ctx) => ctx.drawImage(im, 0, 0, pw, ph)));
     }
     this.traffic.setTextures(veh, this.vehMeta, rs);
+    this.law.setTextures(tex, veh, this.vehMeta, rs);
     const items = new Map<string, Texture>();
     for (const r of RECIPES) {
       const im = this.images.get("item:" + r.id)!;

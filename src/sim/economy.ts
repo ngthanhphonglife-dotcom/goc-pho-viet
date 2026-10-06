@@ -26,7 +26,7 @@ export const STYLES_OF_PLAY: Record<Style, StyleDef> = {
   steady: { name: "Chơi đều tay", attend: 0.7, speed: 4.5, q3: 0.32, q1: 0.1, dailies: 2, smart: true },
   expert: { name: "Chơi rất giỏi", attend: 0.95, speed: 6, q3: 0.62, q1: 0.03, dailies: 3, smart: true },
 };
-export interface Tuning { rateMax: number; bonusMax: number; repDaily: number; startMoney: number }
+export interface Tuning { rateMax: number; bonusMax: number; repDaily: number; startMoney: number; /** tính cả chuyện đời sống (Phase 31–32) */ events?: boolean }
 export const TUNING: Tuning = { rateMax: RATE_MAX, bonusMax: BONUS_MAX, repDaily: REP_SALES_DAILY, startMoney: 1_000_000 };
 
 export interface SimDay { day: number; money: number; reputation: number; repLevel: number; stallLevel: number; cups: number; lost: number; revenue: number; tips: number; cost: number; rewards: number; spent: number; profit: number; charm: number }
@@ -70,6 +70,12 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
   const charm = (day: number) => (paper.sidewalkUntil >= day ? Math.min(CHARM_MAX, placedList().reduce((a, b) => a + b, 0)) : 0);
   const unlocked = (lv: number) => repLevel >= lv;
 
+  // Phase 31–32: chuyện đời sống — mô phỏng bằng một vòng lặp cố định các kết cục thường gặp (cứ 3 ngày một chuyện, từ ngày 3)
+  const EVENT_SIM: { rate: number; days: number; money: number }[] = P.smart
+    ? [{ rate: 1.1, days: 5, money: 0 }, { rate: 1, days: 0, money: -50_000 }, { rate: 1.15, days: 3, money: 0 }, { rate: 1, days: 0, money: 400_000 }, { rate: 0.96, days: 1, money: -25_000 }, { rate: 1.08, days: 4, money: 0 }, { rate: 1, days: 0, money: -40_000 }]
+    : [{ rate: 1, days: 0, money: 0 }, { rate: 0.85, days: 2, money: 0 }, { rate: 1.07, days: 2, money: 0 }, { rate: 0.9, days: 2, money: 0 }, { rate: 0.88, days: 3, money: 0 }, { rate: 1.05, days: 3, money: 0 }, { rate: 1, days: 0, money: -30_000 }];
+  let evRate = 1, evUntil = 0;
+
   for (let day = 1; day <= daysCount; day++) {
     let spent = 0, rewards = 0;
     const pay = (n: number) => { money -= n; spent += n; };
@@ -82,6 +88,12 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
       const wk = weekRevenue.slice(-7).reduce((a, b) => a + b, 0);
       if (wk >= TAX_FREE_UNDER) { const tax = Math.round((wk * TAX_RATE) / 1000) * 1000; if (money >= tax) { pay(tax); totals.tax += tax; } }
     }
+    if (T.events === true && day >= 3 && day % 3 === 0) {
+      const e = EVENT_SIM[Math.floor(day / 3) % EVENT_SIM.length];
+      if (e.days) { evRate = e.rate; evUntil = day + e.days - 1; }
+      if (e.money > 0) gain(e.money); else if (e.money < 0 && money >= -e.money) pay(-e.money);
+    }
+    const evMul = day <= evUntil ? evRate : 1;
     const fee = (id: string) => PAPERS.find((p) => p.id === id)!.fee;
     const wantDecor = Object.keys(owned).length > 0 || tier.seats > 0;
     if (wantDecor && paper.sidewalkUntil < day && money >= fee("sidewalk")) { pay(fee("sidewalk")); paper.sidewalkUntil = day + 6; }
@@ -147,7 +159,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
       for (let m = 360; m < 1320; m += STEP) {
         const base = customerRate(m, kinds[slotOf(m)], rep, tier.canopy * 0.25);
         const parts = [1 + tier.menu * 0.08, 1 + charm(day) / 100, trust, unlocked(3) ? PARK_RATE * (flyer ? FLYER_RATE : 1) : 1,
-          unlocked(4) && m >= RIVER_HOURS[0] && m < RIVER_HOURS[1] ? RIVER_RATE : 1, z.stall!.rate(m), season.rate, event ? event.rate(m) : 1, 1 + PROJECT_RATE * projects];
+          unlocked(4) && m >= RIVER_HOURS[0] && m < RIVER_HOURS[1] ? RIVER_RATE : 1, z.stall!.rate(m), season.rate, event ? event.rate(m) : 1, 1 + PROJECT_RATE * projects, evMul];
         const arrive = finalRate(base, parts, T.rateMax, T.bonusMax) * REAL_MIN * P.attend;
         const cap = P.speed * (helper ? 1.25 : 1) * REAL_MIN * P.attend;
         const served = Math.min(arrive, cap);
