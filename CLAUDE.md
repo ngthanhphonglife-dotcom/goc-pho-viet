@@ -1,0 +1,18 @@
+# Góc Phố Việt: quy ước làm việc
+
+Người dùng nói tiếng Việt, thích trả lời ngắn, thực dụng. Chạy `npm run build` trước khi đẩy.
+
+## Khi hoàn thành một phase (bắt buộc, làm trước khi báo "xong")
+
+1. Tăng `VERSION` trong `src/version.ts` và `public/sw.js`; viết `docs/phases/PHASE_NN_REPORT.md`; đánh dấu phase trong `docs/phases/ROADMAP_STORY.md`.
+2. **README.md**: cập nhật số "Phiên bản web hiện tại", tiêu đề "Game có gì (đến bản web X)", thêm/sửa hàng trong bảng tính năng, dòng test "đến `phaseNN`", mục Lộ trình (phase đã xong và phase tiếp theo). Số "đang phát hành" của App Store chỉ đổi khi một bản mới được duyệt.
+3. **Chính sách quyền riêng tư** (`public/privacy.html`): chỉ sửa khi phase đổi cách xử lý dữ liệu: thêm SDK, mạng, tài khoản, quảng cáo, thanh toán, quyền thiết bị (mic, camera, vị trí, thông báo), hoặc dữ liệu rời máy. Nếu sửa, đổi "Cập nhật lần cuối" ở cả tiếng Việt và tiếng Anh, cập nhật nội dung hai ngôn ngữ, và nhớ cập nhật mục "Quyền riêng tư của ứng dụng" trong App Store Connect cho khớp. Nếu không đổi gì thì để nguyên, ghi "chính sách riêng tư: không đổi" trong báo cáo phase.
+4. Chạy `npm run check:docs`. Nó báo README lệch phiên bản và quét mã tìm dấu hiệu cần sửa chính sách riêng tư. Phải ra "OK" (hoặc xử lý từng điểm nó nêu) rồi mới báo xong.
+5. Thêm 1 dòng "README: đã cập nhật; chính sách riêng tư: đã sửa / không đổi" vào cuối báo cáo phase.
+
+## Đẩy lên git
+
+- Commit chỉ có tài liệu (`**/*.md`, `docs/**`) không chạy workflow iOS. Commit có mã thì CI tự build TestFlight; bản gửi duyệt vẫn là bước tay duy nhất của người dùng.
+- Muốn tránh build iOS cho một commit có mã, thêm `[skip ci]` vào thông điệp.
+- Không thêm file workflow mới (token mặc định không đẩy được `.github/workflows` khi gộp `main` vào `app-capacitor`).
+- `docs/store/whats-new.json`: khoá `default` luôn là nội dung mới nhất; khi có bản App Store mới, thêm khoá theo số bản.

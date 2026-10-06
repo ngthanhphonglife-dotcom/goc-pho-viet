@@ -10,6 +10,7 @@
     "preview": "vite preview --port 4173",
     "art": "node tools/build-art.mjs",
     "test": "playwright test",
+    "check:docs": "node tools/check-docs.mjs",
     "sim": "vite build --ssr tools/sim/run.ts --outDir node_modules/.sim --logLevel error && node node_modules/.sim/run.js"
   },
   "dependencies": {
