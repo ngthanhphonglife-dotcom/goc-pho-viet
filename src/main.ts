@@ -52,6 +52,7 @@ const hook = {
   get fx() { return boot.fx; },
   get plans() { return boot.plans; },
   get debt() { return boot.debt; },
+  get events() { return boot.events; },
   get story() { return boot.story; },
   get prologue() { return boot.prologue; },
   brandLabel,

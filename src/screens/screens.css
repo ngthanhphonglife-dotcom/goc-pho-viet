@@ -670,3 +670,19 @@
 .sum-dues { margin-top: calc(14 * var(--u)); border-color: var(--primary); }
 .sum-dues-title { display: block; font-size: calc(28 * var(--u)); color: var(--primary); margin-bottom: calc(6 * var(--u)); }
 .sum-dues-warn { display: block; font-size: calc(24 * var(--u)); color: var(--primary); font-weight: 700; margin-top: calc(6 * var(--u)); }
+
+/* Phase 31: Chuyện hôm nay */
+[data-name="Event"] .head .x { display: none; }
+.ev-art { display: block; width: 100%; aspect-ratio: 1080 / 680; object-fit: cover; border-radius: calc(22 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.25); margin-bottom: calc(14 * var(--u)); }
+.ev-head { display: flex; align-items: center; gap: calc(18 * var(--u)); margin-bottom: calc(12 * var(--u)); }
+.ev-face { width: calc(150 * var(--u)); height: calc(150 * var(--u)); flex: none; border-radius: 50%; border: calc(4 * var(--u)) solid rgba(75, 46, 46, 0.25); background: #fff3df; }
+.ev-titles { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+.ev-title { font-size: calc(42 * var(--u)); line-height: 1.15; color: var(--primary); }
+.ev-name { font-size: calc(26 * var(--u)); color: var(--sub); }
+.ev-text { margin: 0 0 calc(16 * var(--u)); font-size: calc(31 * var(--u)); line-height: 1.38; color: var(--ink); text-align: left; }
+.ev-picked { margin: 0 0 calc(10 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u)); background: #fffaf1; border-left: calc(8 * var(--u)) solid var(--primary); border-radius: calc(12 * var(--u)); font-size: calc(27 * var(--u)); font-style: italic; color: var(--sub); text-align: left; }
+.ev-choices { display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
+.modal .ev-choices .btn { min-height: calc(124 * var(--u)); padding: calc(12 * var(--u)) calc(20 * var(--u)); font-size: calc(29 * var(--u)); line-height: 1.25; text-align: left; justify-content: flex-start; flex-direction: column; align-items: flex-start; white-space: normal; }
+.ev-why { display: block; font-size: calc(23 * var(--u)); font-weight: 600; color: var(--primary); }
+.ev-notes { margin: 0 0 calc(18 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)) calc(48 * var(--u)); background: #f2f8e9; border-radius: calc(18 * var(--u)); font-size: calc(27 * var(--u)); font-weight: 700; color: var(--ink); text-align: left; }
+.debt-mods { margin: 0; padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)) calc(48 * var(--u)); background: #fffaf1; border-radius: calc(18 * var(--u)); font-size: calc(26 * var(--u)); color: var(--ink); text-align: left; }

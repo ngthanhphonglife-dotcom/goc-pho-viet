@@ -14,6 +14,9 @@ export const BANK = { amounts: [2_000_000, 5_000_000, 10_000_000], fee: 0.08, we
 /** Cô Ba cho mua chịu một gói nguyên liệu khi cạn vốn: đủ pha chừng 10 ly cà phê đen. */
 export const HELP = { owe: 150_000, days: 7, every: 7, moneyUnder: 60_000, stock: { beans: 200, sugar: 100, ice: 40, cup: 10 } as Record<string, number> };
 
+/** Khất tiền trọ đủ số tuần này thì mất chỗ gửi xe trong sân: mở quầy lúc `open` thay vì 6:00. */
+export const YARD = { weeks: 3, open: 8 * 60 };
+
 export type LoanKind = "family" | "bank" | "coba";
 export const LENDER: Record<LoanKind, string> = { family: "Mẹ", bank: "Quỹ tín dụng phường", coba: "Cô Ba (mua chịu)" };
 export interface Loan { kind: LoanKind; /** còn phải trả */ left: number; /** số tiền mỗi kỳ (quỹ tín dụng) */ weekly?: number; /** ngày hẹn trả xong */ due: number; /** số kỳ đã trễ */ late?: number }
@@ -91,6 +94,30 @@ export class Debt {
     if (!pay) return 0;
     this.write((d, s) => { s.money -= pay; d.arrears = (d.arrears ?? 0) - pay; if (!d.arrears) { delete d.arrears; delete d.lateWeeks; } });
     return pay;
+  }
+
+  // ---------------------------------------------------------------- thương lượng (các chuyện đời sống — Phase 31)
+  /** Khất tiền trọ từ 3 tuần liền: mất chỗ gửi xe trong sân trọ → sáng mở quầy trễ cho tới khi trả hết phần thiếu. */
+  get yardLost(): boolean { return this.enabled && this.arrears > 0 && this.lateWeeks >= YARD.weeks; }
+  /** Bà chủ trọ trừ bớt tiền trọ còn thiếu (đổi công quét dọn, hoặc đã đưa tiền tận tay). */
+  forgive(n: number): number {
+    const cut = Math.max(0, Math.min(Math.floor(n), this.arrears));
+    if (cut) this.write((d) => { d.arrears = (d.arrears ?? 0) - cut; if (!d.arrears) { delete d.arrears; delete d.lateWeeks; } });
+    return cut;
+  }
+  /** Người cho mượn hẹn thêm ngày. */
+  extend(kind: LoanKind, days: number): boolean {
+    if (!this.loan(kind) || days <= 0) return false;
+    this.write((d) => { d.loans = (d.loans ?? []).map((l) => (l.kind === kind ? { ...l, due: Math.max(l.due, this.day) + days } : l)); });
+    return true;
+  }
+  /** Quỹ tín dụng giãn lịch: thêm 2% phí trên phần còn nợ, mỗi kỳ trả còn 60%, xoá ghi nhận trễ hẹn. */
+  stretchBank(): boolean {
+    const b = this.loan("bank");
+    if (!b) return false;
+    const left = b.left + Math.round((b.left * BANK.lateFee) / 1000) * 1000, weekly = Math.max(100_000, Math.ceil(((b.weekly ?? left) * 0.6) / 1000) * 1000);
+    this.write((d) => { d.loans = (d.loans ?? []).map((l) => (l.kind === "bank" ? { kind: l.kind, left, weekly, due: nextDue(this.day) + (Math.ceil(left / weekly) - 1) * 7 } : l)); });
+    return true;
   }
 
   // ---------------------------------------------------------------- tối Chủ Nhật
