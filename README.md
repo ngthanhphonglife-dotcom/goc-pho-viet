@@ -2,19 +2,22 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hoa Sữa. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.28.0.** Bản app trên App Store đánh số riêng: 1.0 đã phát hành, 1.1 đang chờ Apple duyệt.
+**Phiên bản web hiện tại: 0.30.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.1).
 
 - **Chơi:** https://ngthanhphonglife-dotcom.github.io/goc-pho-viet/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (miễn phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.28.0)
+## Game có gì (đến bản web 0.30.0)
 
 | Nhóm | Nội dung |
 |---|---|
 | **Khu phố** | Phố Hoa Sữa dài khoảng 8.800 đơn vị, vẽ nhiều lớp parallax, camera kéo và theo nhân vật, ngày đêm 6 khung giờ, nắng / mây / mưa nhẹ / mưa lớn |
 | **Bản đồ & khu vực** | Khu hành chính (mở sẵn), Chợ Hoa Sữa (uy tín Lv.2), Công viên (Lv.3), Bờ sông (Lv.4); có thể dời quầy sang chợ, công viên, bờ sông để bán, mỗi nơi đông khách theo giờ khác nhau |
+| **Cốt truyện mở đầu** | Chọn nhân vật nam / nữ; màn mở đầu 5 cảnh: văn phòng → nghỉ việc → mua xe → tìm chỗ bán ở phố Hoa Sữa → đặt tên thương hiệu xe cà phê (tên hiện trên thân xe). Bỏ qua được bất cứ lúc nào |
+| **Bắt đầu từ số 0** | Tiền trọ hằng tuần, mượn mẹ không lãi, vay Quỹ tín dụng phường (hư cấu), mua chịu ở tạp hoá Cô Ba khi cạn vốn, Sổ thu chi, nhắc việc. Không bao giờ "chết ván": luôn có đường làm lại |
+| **Tiêu tiền cuối game** | Nhờ Mai phụ bán, góp sức xây dựng phố (6 công trình) |
 | **Kinh doanh** | Kho nguyên liệu, công thức, minigame pha chế theo bước, khách hàng có hàng chờ và hẹn giờ, giao món – nhận tiền – tip, mua nguyên liệu ở tạp hoá Cô Ba, tổng kết cuối ngày |
 | **Mùa & sự kiện** | Một năm trong game 28 ngày, 4 mùa (Thu, Đông, Xuân, Hạ mùa mưa) đổi thời tiết, lượng khách và món của mùa; 3 dịp lễ (Lễ hội Hoa Sữa, Trung Thu, Tết Nguyên Đán) có quà và đồ trang trí giới hạn; bảng Lịch mùa xem các mốc sắp tới |
 | **Hướng dẫn** | Đặt tên người chơi và tên quán; Chú Tư dẫn qua 4 bước (mua, pha, bán ly đầu, hết Ngày 1); mẹo lần đầu cho từng bảng; xem lại hướng dẫn trong Cài đặt |
@@ -103,20 +106,10 @@ Các khoá ký của Apple nằm trong GitHub Secrets (`APPSTORE_*`), không có
 
 ## Lộ trình
 
-Các phase 0 đến 27 đã xong; mỗi phase xong đều chơi được trên link web. Phase gần đây:
+- **Lộ trình 1 (phase 0 đến 27):** xong. Nền web, vòng chơi cà phê, tiến trình, thế giới sống, mùa và sự kiện, âm thanh, lưu game, cài đặt và trợ năng, kinh tế, hướng dẫn, hiệu ứng, hiệu năng. Chi tiết trong `docs/phases/ROADMAP.md`.
+- **Lộ trình 2 (cốt truyện và đời sống khu phố):** đang làm, mỗi phase xong đều chơi được trên link web. Đã xong phase 29 (cốt truyện mở đầu) và phase 30 (bắt đầu từ số 0). Tiếp theo là bộ máy sự kiện đời sống, luật chung cho mọi người trên phố, các lực lượng chức năng và nhân vật có vai trò. Chi tiết trong `docs/phases/ROADMAP_STORY.md`.
 
-| Phase | Nội dung |
-|---|---|
-| 20 | Mùa và sự kiện: 4 mùa, Tết, Lễ hội Hoa Sữa, Trung Thu |
-| 21 | Âm thanh và không khí nhiều lớp |
-| 22 | Lưu game nâng cao: 3 ô, xuất / nhập file, sao lưu |
-| 23 | Cài đặt đầy đủ, trợ năng, Tiếng Việt / English |
-| 24 | Kinh tế và cân bằng |
-| 25 | Hướng dẫn và ngày đầu tiên |
-| 26 | Hiệu ứng, chuyển động và trau chuốt |
-| 27 | Hiệu năng và phát hành |
-
-Việc còn lại: đo hiệu năng trên iPhone thật (nút **Cài đặt › Đo hiệu năng máy này**), Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư), bản tiếng Anh cần người bản ngữ soát, và chỗ tiêu tiền cuối game. Chi tiết từng phase xem `docs/phases/ROADMAP.md`.
+Việc còn lại ngoài hai lộ trình: đo hiệu năng trên iPhone thật (nút **Cài đặt › Đo hiệu năng máy này**), Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư) và nhờ người bản ngữ soát bản tiếng Anh.
 
 ## Giấy phép và ghi công
 
