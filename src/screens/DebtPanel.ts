@@ -1,9 +1,10 @@
-import { BANK, FAMILY, HELP, LENDER, RENT, bankTotal, bankWeekly, type Debt, type LoanKind } from "../core/Debt";
+import { BANK, FAMILY, HELP, LENDER, RENT, YARD, bankTotal, bankWeekly, type Debt, type LoanKind } from "../core/Debt";
 import { formatMoney, weekdayOf } from "../core/GameState";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
+const STORY = "../story/";
 export interface DebtActions { borrow: (kind: "family" | "bank", amount: number) => void; repay: (kind: LoanKind | "rent", all: boolean) => void; help: () => void; shop: () => void }
 /** Mỗi lần "Trả bớt". */
 export const PART = 200_000;
@@ -11,6 +12,9 @@ export const PART = 200_000;
 /** Sổ thu chi (Phase 30): tiền trọ, các khoản đang nợ, vay thêm, mua chịu khi cạn vốn. */
 export class DebtPanel extends Modal {
   constructor(host: HTMLElement, private debt: Debt, private money: () => number, private canBrew: () => boolean, private act: DebtActions) { super(host, "Sổ thu chi", "Debt"); }
+
+  /** Các chuyện đời sống đang ảnh hưởng tới quán (Phase 31). */
+  mods: () => string[] = () => [];
 
   show(): void {
     const d = this.debt, day = d.day, money = this.money();
@@ -56,6 +60,15 @@ export class DebtPanel extends Modal {
       }
     }
 
+    if (d.yardLost) { const y = el("p", "note debt-yard", this.body, `Đã khất tiền trọ ${d.lateWeeks} tuần: mất chỗ gửi xe trong sân trọ, sáng ${YARD.open / 60} giờ mới mở quầy được. Trả hết tiền trọ còn thiếu là được gửi lại.`); y.dataset.debt = "yard"; }
+    const mods = this.mods();
+    if (mods.length) {
+      el("h3", "q-section", this.body, "Chuyện đang ảnh hưởng tới quán");
+      const ul = el("ul", "debt-mods", this.body);
+      ul.dataset.debt = "mods";
+      for (const m of mods) el("li", "", ul, m);
+    }
+
     // ---- vay thêm
     el("h3", "q-section", this.body, "Cần thêm vốn");
     const loans = el("div", "plan-list", this.body);
@@ -71,8 +84,8 @@ export class DebtPanel extends Modal {
       const row = el("div", "debt-amounts", info);
       for (const n of amounts) { const b = button("", row, label(n), () => this.act.borrow(kind, n)); b.dataset.borrow = kind + "-" + n; b.disabled = !!why; }
     };
-    offer("family", "portrait_kh_dl3.svg", "Mượn mẹ", `Mẹ không lấy lãi. Hẹn trả trong ${FAMILY.days} ngày, trả bớt lúc nào cũng được.`, FAMILY.amounts, (n) => formatMoney(n));
-    offer("bank", "portrait_kh_vp2.svg", "Vay Quỹ tín dụng phường", `Phí vay ${Math.round(BANK.fee * 100)}%, trả đều ${BANK.weeks} kỳ vào tối Chủ Nhật. Ví dụ vay ${formatMoney(BANK.amounts[0])}: mỗi kỳ ${formatMoney(bankWeekly(BANK.amounts[0]))}, tổng ${formatMoney(bankTotal(BANK.amounts[0]))}.`, BANK.amounts, (n) => formatMoney(n));
+    offer("family", STORY + "p_me.svg", "Mượn mẹ", `Mẹ không lấy lãi. Hẹn trả trong ${FAMILY.days} ngày, trả bớt lúc nào cũng được.`, FAMILY.amounts, (n) => formatMoney(n));
+    offer("bank", STORY + "p_hanh.svg", "Vay Quỹ tín dụng phường", `Phí vay ${Math.round(BANK.fee * 100)}%, trả đều ${BANK.weeks} kỳ vào tối Chủ Nhật. Ví dụ vay ${formatMoney(BANK.amounts[0])}: mỗi kỳ ${formatMoney(bankWeekly(BANK.amounts[0]))}, tổng ${formatMoney(bankTotal(BANK.amounts[0]))}.`, BANK.amounts, (n) => formatMoney(n));
 
     // ---- làm lại
     el("h3", "q-section", this.body, "Cạn vốn thì làm lại");

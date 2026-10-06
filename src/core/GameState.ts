@@ -1,3 +1,4 @@
+import type { EventsState } from "./Events";
 import type { DebtState } from "./Debt";
 import type { StoryState } from "./Story";
 import type { PlansState } from "./Plans";
@@ -80,6 +81,8 @@ export interface GameStateData {
   plans?: PlansState;
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
+  /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */
+  events?: EventsState;
   /** Mẹo lần đầu đã xem (tên bảng). */
   tips?: string[];
   /** Quà sự kiện đã nhận (Phase 20). */

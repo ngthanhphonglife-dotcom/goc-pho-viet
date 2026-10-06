@@ -22,6 +22,16 @@ EXTRA = {
     "mate": dict(id="mate", skin=C.SKIN, hair="#4A3328", top="#DCE9F5", sleeve="long", pants="#55607A", skirt="#55607A", shoes="#2E2B2B", head=C.head_bob, torso=C.t_blazer),
     "guard": dict(id="guard", skin="#EBB98F", hair="#2E2B2B", top="#7A8894", sleeve="short", pants="#3B3F4A", shoes="#2E2B2B", cap="#3B3F4A", band="#D8D4CC", head=C.head_officer, torso=C.t_polo),
 }
+EXTRA.update({
+    "batam": dict(id="batam", skin="#EBB98F", hair="#8E8A82", top="#7A5AA6", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=C.head_bun, torso=C.t_woman, glasses=True),
+    "me": dict(id="me", skin=C.SKIN, hair="#5A4A42", top="#3F8F7A", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=C.head_coba, torso=C.t_woman, hand=C.basket),
+    "hanh": dict(id="hanh", skin=C.SKIN, hair="#2E2B2B", top="#22497A", sleeve="long", pants="#2E3440", skirt="#2E3440", shoes="#2E2B2B", head=C.head_bob, torso=C.t_blazer, hand=C.clipboard),
+    "totruong": dict(id="totruong", skin="#EBB98F", hair="#BDB8B0", top="#F4F1EA", sleeve="short", pants="#55607A", shoes="#3B2A28", head=C.head_grey, torso=C.t_polo, hand=C.clipboard),
+    "cout": dict(id="cout", skin="#E0A878", hair="#3B2A28", top="#8A9A5B", sleeve="long", pants="#55504E", shoes="#3B2A28", head=C.head_hat, torso=C.t_polo),
+    "khachla": dict(id="khachla", skin=C.SKIN, hair="#4A3328", top="#E6A94B", sleeve="short", pants="#55607A", shoes="#F6F1E6", head=C.head_part, torso=C.t_polo),
+})
+# chân dung dùng trong các chuyện đời sống (Phase 31): public/art/story/p_<id>.svg
+PEOPLE = ["boss", "mate", "guard", "batam", "me", "hanh", "totruong", "khachla", "cout"]
 HERO = "m"
 # trước khi ra bán: còn mặc đồ đi làm
 WORK = {
@@ -127,7 +137,28 @@ def dayone():
     return frame(j(sky, pave, ellipse(595, 566, 260, 18, "#000000", 'opacity="0.14"'), person("hero", 95, 600, "happy", 1.05), stools, roof, body, kit, sign), "Ngày đầu tiên", "#FFE9C7")
 
 
-SCENES = {"office": office, "resign": resign, "cart": cart, "spot": spot, "dayone": dayone}
+def room():
+    """Phòng trọ nhỏ: giường, cửa sổ, chiếc xe cà phê dựng ngoài sân."""
+    wall = j(rect(0, 0, W, 470, "#EFE3CC"), rect(0, 470, W, 210, "#C9A77A"), rect(0, 470, W, 10, "#A8875C"), [line(k * 150, 480, k * 150 - 50, 680, "#B8966A", 3) for k in range(9)])
+    win = j(outlined([rect(620, 80, 360, 250, "#BFE3F5", 10)], 6), line(800, 80, 800, 330, O, 6), line(620, 205, 980, 205, O, 6),
+            group(j(outlined([rect(0, 60, 150, 70, "#E7B866", 8)], 4), outlined([path("M-14,60 L164,60 L150,30 L0,30 Z", "#A6192E")], 4), circle(34, 140, 16, "#3B3A40"), circle(116, 140, 16, "#3B3A40")), 'transform="translate(660,150) scale(0.9)"'),
+            poly([(620, 80), (700, 80), (660, 330), (620, 330)], "#F2C14E", 'opacity="0.55"'), poly([(980, 80), (900, 80), (940, 330), (980, 330)], "#F2C14E", 'opacity="0.55"'))
+    bed = j(outlined([rect(60, 420, 430, 90, "#8A5A2B", 10)], 6), outlined([rect(70, 380, 410, 60, "#FFFDF4", 14)], 5), outlined([rect(84, 350, 120, 50, "#F6D9C8", 16)], 5),
+            outlined([path("M230,384 L480,384 L480,440 L230,440 Z", "#7FA8D9")], 5), rect(80, 510, 24, 50, "#6B4423"), rect(446, 510, 24, 50, "#6B4423"))
+    shelf = j(outlined([rect(80, 150, 260, 18, "#8A5A2B", 4)], 5), outlined([rect(100, 96, 34, 54, "#C8553B", 4)], 4), outlined([rect(140, 106, 28, 44, "#3F7DB5", 4)], 4), outlined([rect(174, 90, 30, 60, "#6FA35A", 4)], 4),
+              outlined([path("M250,150 L242,110 L300,110 L292,150 Z", "#FFFFFF")], 4), ellipse(271, 113, 26, 6, "#5A3A26"))
+    cal = j(outlined([rect(400, 110, 120, 140, "#FFFDF4", 8)], 5), rect(400, 110, 120, 34, "#A6192E", 8), text("CN", 460, 136, 24, "#FFFFFF"), text("TIỀN TRỌ", 460, 200, 20, "#A6192E"), circle(460, 222, 14, "none", 'stroke="#A6192E" stroke-width="4"'))
+    fan = j(line(560, 560, 560, 470, O, 8), outlined([circle(560, 430, 46, "#DCE9F5")], 6), circle(560, 430, 10, O), outlined([rect(530, 556, 60, 14, "#55504E", 6)], 5))
+    return frame(j(wall, win, shelf, cal, bed, fan, person("hero", 880, 640, "normal", 1.1, True)), "Phòng trọ", "#EFE3CC")
+
+
+def portrait(cid):
+    c = EXTRA[cid]
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="-140 -335 280 280">\n<title>%s — Góc Phố Việt (original vector art)</title>\n'
+            '<circle cx="0" cy="-195" r="134" fill="#FFF3DF"/>\n%s\n</svg>\n') % (cid, C.standing(c, C.parts_of(c), "normal").split("\n", 1)[1])
+
+
+SCENES = {"room": room, "office": office, "resign": resign, "cart": cart, "spot": spot, "dayone": dayone}
 
 if __name__ == "__main__":
     import cairosvg
@@ -135,7 +166,10 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         os.remove(os.path.join(OUT, f))
-    sheet = Image.new("RGB", (W // 2 * 5, H // 2 * 2), "white")
+    for cid in PEOPLE:
+        with open(os.path.join(OUT, "p_" + cid + ".svg"), "w", encoding="utf-8") as f:
+            f.write(portrait(cid))
+    sheet = Image.new("RGB", (W // 2 * 6, H // 2 * 2), "white")
     for i, (name, fn, g) in enumerate([(n + "_" + g, f, g) for g in "mf" for n, f in SCENES.items()]):
         HERO = g
         data = fn()
@@ -143,7 +177,7 @@ if __name__ == "__main__":
             f.write(data)
         tmp = os.path.join(OUT, "_" + name + ".png")
         cairosvg.svg2png(bytestring=data.encode("utf-8"), write_to=tmp, output_width=W // 2)
-        sheet.paste(Image.open(tmp).convert("RGB"), ((i % 5) * (W // 2), (i // 5) * (H // 2)))
+        sheet.paste(Image.open(tmp).convert("RGB"), ((i % 6) * (W // 2), (i // 6) * (H // 2)))
         os.remove(tmp)
         print("ok", name, len(data))
     sheet.save(os.path.join(HERE, "..", "..", "docs", "art", "story_preview.png"))

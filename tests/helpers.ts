@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 export type Safe = { top: number; bottom: number } | undefined;
 
 /** Mở trang, gom mọi lỗi console/mạng, chờ boot xong (đang ở Menu chính). */
-export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean; achievements?: boolean; traffic?: boolean; patrol?: boolean; hud?: boolean; zones?: boolean; tutorial?: boolean; fx?: boolean; auto?: boolean; prologue?: boolean; seasons?: boolean; debt?: boolean } = {}) {
+export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean; achievements?: boolean; traffic?: boolean; patrol?: boolean; hud?: boolean; zones?: boolean; tutorial?: boolean; fx?: boolean; auto?: boolean; prologue?: boolean; seasons?: boolean; debt?: boolean; events?: boolean } = {}) {
   const errors: string[] = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(e.message));
@@ -36,6 +36,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!opts.prologue) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noprologue", "1"));
   // Phase 30: tiền trọ hằng tuần, vay nợ → test các phase cũ tắt đi
   if (!opts.debt) await page.addInitScript(() => sessionStorage.setItem("gpv.test.norent", "1"));
+  // Phase 31: chuyện đời sống tự tìm tới mỗi sáng → test các phase cũ tắt đi
+  if (!opts.events) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noevents", "1"));
   if (!opts.hud) await page.addInitScript(() => sessionStorage.setItem("gpv.test.hud", "l"));
   if (opts.clear !== false) await page.addInitScript(() => { if (!sessionStorage.getItem("gpv.test.keep")) localStorage.clear(); });
   await page.goto("./");
