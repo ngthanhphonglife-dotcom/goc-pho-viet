@@ -1,0 +1,28 @@
+Copyright (c) 2026 Nguyen Thanh Phong. All rights reserved.
+
+"Góc Phố Việt" (mã nguồn, art, nội dung, tên và logo của game) là tác phẩm
+của Nguyen Thanh Phong. Kho mã này được công khai chỉ để xem và để chạy bản
+web của game. Không ai được sao chép, sửa đổi, phân phối lại, bán hoặc dùng
+cho sản phẩm khác nếu chưa có sự đồng ý bằng văn bản của tác giả.
+
+Các thành phần bên thứ ba giữ giấy phép riêng của chúng:
+- Font Be Vietnam Pro: SIL Open Font License 1.1 (xem public/fonts/OFL.txt).
+- PixiJS: MIT License.
+
+Liên hệ xin phép: ngthanhphong.life@gmail.com
+
+---
+
+Copyright (c) 2026 Nguyen Thanh Phong. All rights reserved.
+
+The source code, artwork, content, name and logo of "Goc Pho Viet" are the
+work of Nguyen Thanh Phong. This repository is public for viewing and for
+running the web version of the game only. No one may copy, modify,
+redistribute, sell or reuse any part of it in another product without the
+author's prior written permission.
+
+Third-party components keep their own licenses:
+- Be Vietnam Pro font: SIL Open Font License 1.1 (see public/fonts/OFL.txt).
+- PixiJS: MIT License.
+
+To ask for permission: ngthanhphong.life@gmail.com

@@ -18,6 +18,7 @@ export const TUT_STEPS: TutStepInfo[] = [
 ];
 /** Mẹo hiện một lần khi mở bảng lần đầu (tên bảng → câu mẹo). */
 export const TIPS: Record<string, string> = {
+  Debt: "Mỗi tối Chủ Nhật trả tiền trọ. Thiếu vốn thì mượn mẹ hoặc vay quỹ tín dụng; trễ hẹn sẽ mất uy tín và chưa vay thêm được.",
   Upgrade: "Mỗi hạng mục có 3 mức. Mức 1 mua được ngay; mức cao hơn cần uy tín và giấy tờ. Cả bốn hạng mục cùng lên mức thì quầy lên cấp.",
   Decorate: "Mua đồ rồi bấm Đặt để bày ra vỉa hè. Mỗi điểm sức hút thêm 1% khách. Bày đồ trên vỉa hè cần Giấy phép vỉa hè còn hạn.",
   Map: "Chạm một khu để đi tới đó. Khu mới mở dần theo cấp uy tín; có khu cho dời quầy tới bán, mỗi nơi đông khách vào giờ khác nhau.",

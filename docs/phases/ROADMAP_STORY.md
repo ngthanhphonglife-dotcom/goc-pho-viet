@@ -17,7 +17,7 @@ Hướng mới theo yêu cầu của chủ dự án (05/10/2026): game phải c�
 | # | Nội dung | Trạng thái |
 |---|---|---|
 | 29 | **Cốt truyện mở đầu:** chọn nam / nữ, văn phòng → nghỉ việc → mua xe → tìm chỗ → đặt tên thương hiệu; tên thương hiệu hiện trên thân xe | ✅ |
-| 30 | **Bắt đầu từ số 0:** tiền trọ hằng tuần, vay người thân / ngân hàng, áp lực trả nợ, hết tiền thì có đường làm lại | |
+| 30 | **Bắt đầu từ số 0:** tiền trọ hằng tuần, vay người thân / ngân hàng, áp lực trả nợ, hết tiền thì có đường làm lại | Xong (0.30.0) |
 | 31 | **Bộ máy sự kiện đời sống:** mỗi ngày xét hoàn cảnh rồi cho xảy ra chuyện phù hợp; có lựa chọn, có hậu quả kéo dài | |
 | 32 | **Luật chung cho mọi người:** người và xe trên phố tự phạm lỗi; lực lượng phụ trách tới xử lý ngay trên phố, ai cũng như ai | |
 | 33 | **Các lực lượng và phương tiện:** cảnh sát giao thông, trật tự đô thị, quản lý thị trường, y tế, công an phường, phòng cháy, điện lực — việc riêng, lịch riêng, xe riêng | |

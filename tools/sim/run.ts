@@ -24,7 +24,7 @@ for (const n of [30, 90]) {
   row("Trang trí đủ sức hút", (r) => d(r.milestones.decorFull)); row("Mua hết mọi thứ", (r) => d(r.milestones.allBought)); row("Xong 6 công trình cho phố", (r) => d(r.milestones.projects));
   row("Số ly đã bán", (r) => String(r.totals.cups)); row("Khách bỏ đi", (r) => String(r.totals.lost));
   row("Doanh thu", (r) => vnd(r.totals.revenue)); row("Tiền tip", (r) => vnd(r.totals.tips)); row("Tiền nguyên liệu", (r) => vnd(r.totals.cost));
-  row("Tiền thưởng", (r) => vnd(r.totals.rewards)); row("Đã chi (nâng cấp, trang trí, giấy tờ, thuế)", (r) => vnd(r.totals.spent)); row("Trong đó thuế", (r) => vnd(r.totals.tax)); row("Chi phí cố định hằng ngày", (r) => vnd(r.totals.upkeep));
+  row("Tiền thưởng", (r) => vnd(r.totals.rewards)); row("Đã chi (nâng cấp, trang trí, giấy tờ, thuế)", (r) => vnd(r.totals.spent)); row("Trong đó thuế", (r) => vnd(r.totals.tax)); row("Chi phí cố định hằng ngày", (r) => vnd(r.totals.upkeep)); row("Tiền trọ (mỗi tuần)", (r) => vnd(r.totals.rent));
   row("Tiền cuối kỳ", (r) => vnd(r.final.money)); row("Lãi mỗi ngày (7 ngày cuối)", (r) => vnd(r.lateIncome));
   row("Ly mỗi ngày: ngày 1 → ngày cuối", (r) => `${r.days[0].cups} → ${r.days[n - 1].cups}`);
 }

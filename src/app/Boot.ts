@@ -1,6 +1,8 @@
 import { CARTS, MOTIVES, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
 import { Prologue } from "../screens/Prologue";
 import { HELPER, PROJECT_REP, Plans } from "../core/Plans";
+import { Debt, FAMILY, HELP, RENT, isDueDay, type LoanKind } from "../core/Debt";
+import { DebtPanel, PART } from "../screens/DebtPanel";
 import { PlansPanel } from "../screens/PlansPanel";
 import { advise, lowerQuality, slowBelow, type Quality } from "../core/Perf";
 import { PerfPanel, type BenchResult } from "../screens/PerfPanel";
@@ -111,6 +113,8 @@ export class Boot {
   /** Màn mở đầu cốt truyện (test các phase cũ tắt). */
   prologueOn = (() => { try { return sessionStorage.getItem("gpv.test.noprologue") !== "1"; } catch { return true; } })();
   plansPanel!: PlansPanel;
+  readonly debt = new Debt(this.state);
+  debtPanel!: DebtPanel;
   private helperT = 0;
   // ---- Phase 27: hiệu năng ----
   perfPanel!: PerfPanel;
@@ -155,6 +159,8 @@ export class Boot {
   shopPanel!: ShopPanel;
   summaryPanel!: DaySummaryPanel;
   private summarizing = false;
+  /** Kết quả trả tiền trọ / trả góp tối qua (hiện kèm lời chào buổi sáng). */
+  private weekNote = "";
   private badge!: HTMLElement;
   private talking = false;
   private abortTalk = false;
@@ -390,6 +396,12 @@ export class Boot {
     // Phase 12: nâng cấp quầy
     this.upgradePanel = new UpgradePanel(this.hosts.app, this.upgrades, () => this.state.value.money, (id) => this.buyUpgrade(id), () => this.plansPanel.show());
     this.plans.stallLevel = () => this.upgrades.stallLevel;
+    try { if (sessionStorage.getItem("gpv.test.norent") === "1") this.debt.enabled = false; } catch { /* bỏ qua */ }
+    this.debtPanel = new DebtPanel(this.hosts.app, this.debt, () => this.state.value.money, () => this.canBrewAny(), {
+      borrow: (kind, amount) => this.borrowMoney(kind, amount), repay: (kind, all) => this.repayDebt(kind, all), help: () => this.askHelp(), shop: () => this.openShop(),
+    });
+    this.ui.onWallet = () => this.openDebt();
+    this.summaryPanel.dues = () => (this.debt.enabled && isDueDay(this.state.value.day) ? this.debt.dues() : []);
     this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id) });
 
     // Phase 6: hội thoại + nhiệm vụ
@@ -468,7 +480,9 @@ export class Boot {
     });
     this.state.subscribe((s) => { if (this.screen === "game") this.world.atmo.set(s.minuteOfDay, this.time.kind); this.world.vfx.open = this.screen !== "game" || (s.minuteOfDay >= 6 * 60 && s.minuteOfDay < 22 * 60); });
     this.time.onNewDay((day) => {
-      this.paperNotes = [...this.papers.onNewDay(day), ...this.seasons.notes(day)];
+      this.paperNotes = [...this.papers.onNewDay(day), ...this.seasons.notes(day), ...(this.weekNote ? [this.weekNote.replace(/\.$/, "")] : []), ...this.debt.reminders(day)];
+      this.weekNote = "";
+      if (this.debt.enabled && this.state.value.money < HELP.moneyUnder && !this.canBrewAny() && !this.debt.helpBlocked(false)) this.paperNotes.push("Cạn vốn rồi? Chạm vào số tiền để mở Sổ thu chi, Cô Ba cho mua chịu");
       this.applySeason();
       this.saves.backupDaily(this.state.value);   // Phase 22: mỗi sáng giữ một bản sao lưu
       sfx.play("newday");
@@ -606,6 +620,7 @@ export class Boot {
     if (profile) this.achievements.rename({ name: profile.name, shop: profile.shop }); // tên trống thì giữ tên mặc định
     this.story.set({ gender: profile?.gender === "f" ? "f" : "m" });
     this.applyLook();
+    this.debt.firstNotice();
     const guided = this.tutorial.start();
     this.saveNow(true); // có ảnh thu nhỏ ngay từ đầu
     // Phase 29: ván mới mở bằng đoạn truyện (nghỉ việc → mua xe → tìm chỗ → đặt tên thương hiệu), rồi mới tới Chú Tư
@@ -844,6 +859,8 @@ export class Boot {
       return;
     }
     await this.enterGame(r.file.state);
+    // Phase 30: ván cũ lần đầu gặp tiền trọ → báo một lần
+    if (this.debt.firstNotice()) window.setTimeout(() => { if (this.screen === "game") this.ui.toast(`Mới: mỗi tối Chủ Nhật trả ${formatMoney(RENT.weekly)} tiền trọ. Chạm vào số tiền để mở Sổ thu chi.`, 5200); }, 2600);
     if (r.fromBackup) this.ui.toast("Đã khôi phục từ bản lưu dự phòng");
     // đang học dở thì làm tiếp: chưa nghe Chú Tư → nghe lại; đang chờ khách đầu tiên → gọi khách tới
     if (this.tutorial.active) {
@@ -868,7 +885,7 @@ export class Boot {
     if (this.summarizing || this.screen !== "game") return;
     this.summarizing = true;
     this.controls.reset();
-    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel]) p.close();
+    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
     this.endEdit();
     this.ui.closePlaceholder();
     this.saveNow();
@@ -885,10 +902,51 @@ export class Boot {
       history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups, upkeep, ...(wage ? { wage } : {}) }].slice(-HISTORY_MAX),
       today: undefined,
     });
+    // Phase 30: tối Chủ Nhật trả tiền trọ và kỳ góp
+    this.weekNote = "";
+    if (this.debt.enabled && isDueDay(rec.day)) {
+      const w = this.debt.settleWeek();
+      this.weekNote = w.notes.join(" ") + (w.repLost ? ` −${w.repLost} uy tín.` : "");
+    }
     this.world.customers.clear();
     this.time.ended = false;
     this.time.startNewDay();
     this.tutorialEvent("newDay");
+  }
+
+  // ---------------------------------------------------------------- tiền trọ, vay nợ, làm lại (Phase 30)
+
+  /** Còn pha được ít nhất một món (hoặc còn ly pha sẵn trên khay). */
+  canBrewAny(): boolean { return (this.state.value.ready?.length ?? 0) > 0 || this.biz.openRecipes.some((r) => this.biz.canMake(r) >= 1); }
+
+  openDebt(): void {
+    if (!this.debt.enabled || this.screen !== "game" || this.summarizing || this.talking) return;
+    sfx.play("tap");
+    this.debtPanel.show();
+  }
+  borrowMoney(kind: "family" | "bank", amount: number): void {
+    const l = this.debt.borrow(kind, amount);
+    if (!l) { sfx.play("error"); this.ui.toast(this.debt.blocked(kind) ?? "Chưa vay được."); return; }
+    sfx.play("coin");
+    this.ui.toast(kind === "family" ? `Mẹ đưa ${formatMoney(amount)}: “Cầm lấy mà xoay, con. Nhớ giữ sức khoẻ.” Hẹn trả trong ${FAMILY.days} ngày.` : `Đã nhận ${formatMoney(amount)}. Mỗi tối Chủ Nhật trả ${formatMoney(l.weekly ?? 0)}, tổng ${formatMoney(l.left)}.`, 4200);
+    this.saveNow();
+    this.debtPanel.show();
+  }
+  repayDebt(kind: LoanKind | "rent", all: boolean): void {
+    const paid = kind === "rent" ? this.debt.repayRent(all ? Infinity : PART) : this.debt.repay(kind, all ? Infinity : PART);
+    if (!paid) { sfx.play("error"); this.ui.toast("Chưa đủ tiền để trả."); return; }
+    sfx.play("coin");
+    const done = kind === "rent" ? !this.debt.arrears : !this.debt.loan(kind);
+    this.ui.toast(done ? "Đã trả xong khoản này. Nhẹ cả người!" : `Đã trả ${formatMoney(paid)}.`);
+    this.saveNow();
+    this.debtPanel.show();
+  }
+  askHelp(): void {
+    if (!this.debt.help(this.canBrewAny())) { sfx.play("error"); this.ui.toast(this.debt.helpBlocked(this.canBrewAny()) ?? "Chưa xin được."); return; }
+    sfx.play("quest");
+    this.ui.toast(`Cô Ba: “Cầm đi con, bán được rồi trả cô.” Nhận một gói nguyên liệu, ghi sổ ${formatMoney(HELP.owe)}.`, 4200);
+    this.saveNow();
+    this.debtPanel.show();
   }
 
   /** Các ưu đãi "khách đông hơn" đang có; nhân lại và chặn trần trong finalRate() (Phase 24). */

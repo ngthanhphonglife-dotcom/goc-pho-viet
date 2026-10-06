@@ -1,0 +1,97 @@
+import { BANK, FAMILY, HELP, LENDER, RENT, bankTotal, bankWeekly, type Debt, type LoanKind } from "../core/Debt";
+import { formatMoney, weekdayOf } from "../core/GameState";
+import { button, el, img } from "./dom";
+import { Modal } from "./screens";
+
+const CHARS = import.meta.env.BASE_URL + "art/chars/";
+export interface DebtActions { borrow: (kind: "family" | "bank", amount: number) => void; repay: (kind: LoanKind | "rent", all: boolean) => void; help: () => void; shop: () => void }
+/** Mỗi lần "Trả bớt". */
+export const PART = 200_000;
+
+/** Sổ thu chi (Phase 30): tiền trọ, các khoản đang nợ, vay thêm, mua chịu khi cạn vốn. */
+export class DebtPanel extends Modal {
+  constructor(host: HTMLElement, private debt: Debt, private money: () => number, private canBrew: () => boolean, private act: DebtActions) { super(host, "Sổ thu chi", "Debt"); }
+
+  show(): void {
+    const d = this.debt, day = d.day, money = this.money();
+    this.body.replaceChildren();
+    const head = el("div", "up-head", this.body);
+    el("strong", "up-stall", head, d.total ? `Đang nợ: ${formatMoney(d.total)}` : "Không nợ ai đồng nào");
+    el("span", "up-money", head, "Đang có: " + formatMoney(money)).dataset.debt = "money";
+    head.dataset.debt = "head";
+
+    // ---- tối Chủ Nhật phải trả
+    const left = d.rentDue - day;
+    el("h3", "q-section", this.body, left === 0 ? "Tối nay phải trả" : `Tối Chủ Nhật phải trả (còn ${left} ngày)`);
+    const dues = el("div", "sum-money", this.body);
+    dues.dataset.debt = "dues";
+    for (const x of d.dues()) { const r = el("div", "sum-line cost", dues); r.dataset.due = x.key; el("span", "", r, x.label); el("strong", "", r, formatMoney(x.amount)); }
+    const tot = el("div", "sum-line profit " + (money >= d.duesTotal ? "pos" : "neg"), dues);
+    tot.dataset.due = "total";
+    el("span", "", tot, "Tổng cộng");
+    el("strong", "", tot, formatMoney(d.duesTotal));
+    el("p", "note", this.body, money >= d.duesTotal ? "Tiền đang có đủ trả. Cứ yên tâm bán hàng." : `Còn thiếu ${formatMoney(d.duesTotal - money)}. Thiếu tiền trọ thì được khất sang tuần sau nhưng mất ${RENT.lateRep} uy tín.`);
+
+    // ---- các khoản đang nợ
+    if (d.arrears || d.loans.length) {
+      el("h3", "q-section", this.body, "Các khoản đang nợ");
+      const list = el("div", "plan-list", this.body);
+      const card = (key: LoanKind | "rent", name: string, amount: number, note: string, late: boolean) => {
+        const c = el("div", "plan-card debt-card" + (late ? " late" : ""), list);
+        c.dataset.loan = key;
+        const info = el("div", "up-info", c);
+        el("strong", "plan-name", info, `${name}: ${formatMoney(amount)}`);
+        el("span", late ? "up-why" : "up-tier", info, note);
+        const btns = el("div", "debt-btns", c);
+        if (amount > PART) { const p = button("", btns, `Trả ${formatMoney(PART)}`, () => this.act.repay(key, false)); p.dataset.repay = key + "-part"; p.disabled = money < PART; }
+        const a = button("primary", btns, "Trả hết", () => this.act.repay(key, true));
+        a.dataset.repay = key + "-all";
+        a.disabled = money < amount;
+      };
+      if (d.arrears) card("rent", "Tiền trọ còn thiếu", d.arrears, `Đã khất ${d.lateWeeks} tuần. Trả sớm để khỏi mất uy tín thêm.`, true);
+      for (const l of d.loans) {
+        const over = day > l.due || (l.late ?? 0) > 0;
+        const when = over ? "Đã quá hẹn. Trả xong mới vay thêm được." : l.due === day ? "Hẹn trả xong trong hôm nay." : `Hẹn trả xong: ngày ${l.due} (${weekdayOf(l.due)}), còn ${l.due - day} ngày.`;
+        card(l.kind, LENDER[l.kind], l.left, l.kind === "bank" && !over ? `Mỗi tối Chủ Nhật tự trả ${formatMoney(Math.min(l.weekly ?? l.left, l.left))}. ${when}` : when, over);
+      }
+    }
+
+    // ---- vay thêm
+    el("h3", "q-section", this.body, "Cần thêm vốn");
+    const loans = el("div", "plan-list", this.body);
+    const offer = (kind: "family" | "bank", face: string, title: string, desc: string, amounts: number[], label: (n: number) => string) => {
+      const c = el("div", "plan-card debt-offer", loans);
+      c.dataset.offer = kind;
+      img(CHARS + face, "plan-face", c, title);
+      const info = el("div", "up-info", c);
+      el("strong", "plan-name", info, title);
+      el("span", "up-tier", info, desc);
+      const why = this.debt.blocked(kind);
+      if (why) el("span", "up-why", info, why);
+      const row = el("div", "debt-amounts", info);
+      for (const n of amounts) { const b = button("", row, label(n), () => this.act.borrow(kind, n)); b.dataset.borrow = kind + "-" + n; b.disabled = !!why; }
+    };
+    offer("family", "portrait_kh_dl3.svg", "Mượn mẹ", `Mẹ không lấy lãi. Hẹn trả trong ${FAMILY.days} ngày, trả bớt lúc nào cũng được.`, FAMILY.amounts, (n) => formatMoney(n));
+    offer("bank", "portrait_kh_vp2.svg", "Vay Quỹ tín dụng phường", `Phí vay ${Math.round(BANK.fee * 100)}%, trả đều ${BANK.weeks} kỳ vào tối Chủ Nhật. Ví dụ vay ${formatMoney(BANK.amounts[0])}: mỗi kỳ ${formatMoney(bankWeekly(BANK.amounts[0]))}, tổng ${formatMoney(bankTotal(BANK.amounts[0]))}.`, BANK.amounts, (n) => formatMoney(n));
+
+    // ---- làm lại
+    el("h3", "q-section", this.body, "Cạn vốn thì làm lại");
+    const h = el("div", "plan-card debt-offer", this.body);
+    h.dataset.offer = "help";
+    img(CHARS + "portrait_coba.svg", "plan-face", h, "Cô Ba");
+    const hi = el("div", "up-info", h);
+    el("strong", "plan-name", hi, "Cô Ba cho mua chịu");
+    el("span", "up-tier", hi, `Một gói nguyên liệu đủ pha chừng 10 ly cà phê đen. Ghi sổ ${formatMoney(HELP.owe)}, không lãi, hẹn ${HELP.days} ngày.`);
+    const hw = d.helpBlocked(this.canBrew());
+    if (hw) el("span", "up-tier debt-why", hi, hw);
+    const hb = button("primary", h, "Xin mua chịu", () => this.act.help());
+    hb.dataset.debt = "help";
+    hb.disabled = !!hw;
+
+    el("p", "note", this.body, "Mô phỏng cho vui, không phải lời khuyên tài chính. Ngoài đời, đừng vay ở nơi không rõ ràng.");
+    const row = el("div", "modal-actions", this.body);
+    button("", row, "Tới tạp hoá", () => { this.close(); this.act.shop(); }).dataset.debt = "shop";
+    button("", row, "Đóng", () => this.close()).dataset.panel = "close";
+    this.open();
+  }
+}

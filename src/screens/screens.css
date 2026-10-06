@@ -657,3 +657,16 @@
 /* 0.29.1: thương hiệu trên sổ, lý do khởi nghiệp trong Hồ sơ */
 .sum-brand { text-align: center; font-size: calc(26 * var(--u)); font-weight: 700; letter-spacing: 0.04em; color: var(--primary); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-motive { margin: calc(10 * var(--u)) 0; padding: calc(10 * var(--u)) calc(16 * var(--u)); background: #fffaf1; border-radius: calc(18 * var(--u)); font-size: calc(26 * var(--u)); color: var(--ink); text-align: left; }
+
+/* Phase 30: Sổ thu chi */
+.money .value[data-action="wallet"] { cursor: pointer; pointer-events: auto; }
+.debt-card.late { border-color: var(--primary); background: #fdeeee; }
+.debt-btns { display: flex; flex-direction: column; gap: calc(8 * var(--u)); flex: none; }
+.modal .debt-btns .btn { min-width: calc(230 * var(--u)); min-height: calc(124 * var(--u)); font-size: calc(28 * var(--u)); }
+.debt-amounts { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); margin-top: calc(8 * var(--u)); }
+.modal .debt-amounts .btn { flex: 1 1 auto; min-width: calc(180 * var(--u)); min-height: calc(124 * var(--u)); font-size: calc(28 * var(--u)); padding: 0 calc(12 * var(--u)); }
+.debt-why { font-style: italic; }
+.debt-offer { align-items: flex-start; }
+.sum-dues { margin-top: calc(14 * var(--u)); border-color: var(--primary); }
+.sum-dues-title { display: block; font-size: calc(28 * var(--u)); color: var(--primary); margin-bottom: calc(6 * var(--u)); }
+.sum-dues-warn { display: block; font-size: calc(24 * var(--u)); color: var(--primary); font-weight: 700; margin-top: calc(6 * var(--u)); }
