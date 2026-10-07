@@ -69,3 +69,44 @@ test("ảnh App Store", async ({ page }, info) => {
   await settle(4);
   await page.screenshot({ path: out("07_bo_song") });
 });
+
+/**
+ * Ảnh bổ sung bản 1.3 (08–10): màn mở đầu cốt truyện, Sổ thu chi, chuyện đời sống.
+ * Mọi thứ trong ảnh là hình thật của game.
+ */
+const G2 = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, w = g.world, E = g.events, D = g.debt, P = g.prologue, t = g.time, st = g.state, s = g.state.value; const H = (h, m = 0) => h * 60 + m; return ${fn}; })()`) as Promise<any>;
+
+test("ảnh App Store 1.3: cốt truyện, sổ thu chi, chuyện đời sống", async ({ page }, info) => {
+  const out = (n: string) => `docs/store/${info.project.name}/${n}.png`;
+  await boot(page, info.project.metadata?.safe as Safe, { fx: true, life: true, tutorial: true, prologue: true, debt: true, events: true, zones: true });
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-field="name"]').fill("Thảo");
+  await page.locator('[data-gender="f"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  const pro = page.locator('[data-name="Prologue"]');
+  await pro.waitFor({ state: "visible", timeout: 60_000 });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: out("08_cot_truyen") });
+  await pro.locator('[data-pro="skip"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.waitForTimeout(800);
+  await G2(page, "(g.dialogue.close(), g.tutorial.skip(), 0)");
+  await page.waitForTimeout(800);
+  // đóng hết bảng thưởng nhiệm vụ còn treo
+  for (let i = 0; i < 4; i++) {
+    const claim = page.getByRole("button", { name: "Nhận thưởng" }).or(page.locator("button", { hasText: "Nhận thưởng" })).first();
+    if (!(await claim.isVisible().catch(() => false))) break;
+    await claim.tap();
+    await page.waitForTimeout(900);
+  }
+  // 09. Sổ thu chi: có tiền trọ, một khoản mượn mẹ và một khoản vay quỹ
+  await G2(page, "(st.update((d) => { d.money = 1_420_000; d.reputation = 40; d.repLevel = 2; }), D.borrow('family', 1000000), D.borrow('bank', 2000000), b.debtPanel.show(), 0)");
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: out("09_so_thu_chi") });
+  await G2(page, "(b.debtPanel.close(), 0)");
+  // 10. Chuyện hôm nay: bà Tám chủ trọ gõ cửa
+  await G2(page, "(st.update((d) => { d.money = 90_000; }), E.start('rent-late'), b.showEvent(0), 0)");
+  await page.waitForTimeout(3000);
+  console.log("eventWait", await G2(page, "[b.eventWait, b.eventPanel.el.dataset.event]"));
+  await page.screenshot({ path: out("10_chuyen_doi_thuong") });
+});
