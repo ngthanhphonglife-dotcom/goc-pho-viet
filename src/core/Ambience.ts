@@ -83,6 +83,9 @@ export class Ambience {
     return { scene: { ...this.scene }, mix: mix(this.scene), chances: chances(this.scene), volume: this.volume(), running: !!this.master && sfx.context?.state === "running", counts: { ...this.counts } };
   }
 
+  /** AudioContext vừa được tạo lại: dựng lại các lớp âm nền ở lần cập nhật tới. */
+  reset(): void { this.master = null; this.gains.clear(); this.noise = null; }
+
   private setup(ctx: AudioContext): void {
     this.master = ctx.createGain();
     this.master.gain.value = 0;

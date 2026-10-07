@@ -1,3 +1,4 @@
+import { brandLines } from "../core/Story";
 import { Perf } from "../core/Perf";
 import { Vfx } from "./Vfx";
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
@@ -10,7 +11,8 @@ import { Customers, type Customer } from "./Customers";
 import { Traffic, type VehicleMeta } from "./Traffic";
 import { Patrol } from "./Patrol";
 import { StreetLaw } from "./StreetLaw";
-import { Signals } from "./Signals";
+import { CROSSING, Crossing, JUNCTION, Signals } from "./Signals";
+import { Crossers } from "./Crossers";
 import { FRUIT_SPOT } from "../data/schedules";
 import { RECIPES } from "../data/items";
 import { loadImage, type LoadTask } from "../core/preload";
@@ -96,6 +98,8 @@ export class World {
   patrol!: Patrol;
   law!: StreetLaw;
   signals!: Signals;
+  crossing!: Crossing;
+  crossers!: Crossers;
   private decorTex = new Map<string, Texture>();
   private decorSprites = new Map<number, Sprite>();
   private decorItems: DecorItem[] = [];
@@ -236,18 +240,18 @@ export class World {
     const rs = this.rasterScale;
     if (!rs || !this.player) return;
     if (!this.brandText) {
-      this.brandText = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 48, fill: 0x4a2e22 } });
+      this.brandText = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 48, fill: 0x4a2e22, align: "center", lineHeight: 52 } });
       this.brandText.anchor.set(0.5);
       this.brandText.label = "brand";
       this.actors.addChild(this.brandText);
     }
     const t = this.brandText;
-    t.text = this.brand.label;
+    t.text = brandLines(this.brand.label).join("\n");
     t.style.fill = this.brand.color;
     t.scale.set(1);
-    const k = Math.min(0.5, 250 / Math.max(1, t.width));      // vừa bề ngang thân xe (250 đơn vị), chữ cao tối đa 24
+    const k = Math.min(1, 226 / Math.max(1, t.width), 88 / Math.max(1, t.height)); // vừa khung trên thân xe: rộng 226, cao 88 (chừa chỗ cho nhành lá bên trái)
     t.scale.set(k * rs);
-    t.position.set((this.player.home.x - 37) * rs, 1453 * rs);
+    t.position.set((this.player.home.x - 28) * rs, 1421 * rs);
     t.zIndex = 1535;                                           // ngay trên thân xe (xe xếp lớp ở y 1534), dưới khách đứng trước xe
   }
   /** Chủ quầy nam ("player") hay nữ ("player_f"). */
@@ -348,6 +352,11 @@ export class World {
     this.law.nav = this.nav;
     this.signals = new Signals(this.actors);
     this.traffic.signals = this.signals;
+    this.crossing = new Crossing(this.actors);
+    this.crossers = new Crossers(this.charMeta.chars, this.charMeta.rig, this.actors);
+    this.applyStops();
+    // người đi dọc vỉa hè chờ ở miệng đường nhánh khi xe trong đó đang được đi
+    this.life.gate = (x, dir) => this.signals.enabled && this.signals.side !== "red" && (dir === 1 ? x > JUNCTION.x0 - 70 && x < JUNCTION.x0 - 14 : x < JUNCTION.x1 + 70 && x > JUNCTION.x1 + 14);
     this.signals.onRed = () => { this.traffic.pickRunner(); };
     const me = this.life.agent("player")!;
     this.player = new PlayerController(me.c, this.nav, { x: me.c.wx, y: me.c.wy });
@@ -693,6 +702,8 @@ export class World {
       }
       this.life.update(dt);
       this.signals.update(dt);
+      this.crossing.update(dt);
+      this.crossers.update(dt, this.crossing.walk, this.clockMinute >= 6 * 60 && this.clockMinute < 22 * 60);
       this.traffic.update(dt);
       this.patrol.update(dt);
       this.updateFruitCart();
@@ -886,7 +897,18 @@ export class World {
   }
 
   /** Bật / tắt đèn giao thông ở ngã ba (tắt = phố như trước Phase 33). */
-  setSignals(on: boolean): void { this.signals.enabled = on; this.traffic.signals = on ? this.signals : null; this.signals.update(0); this.dirty = true; }
+  setSignals(on: boolean): void {
+    this.signals.enabled = on; this.traffic.signals = on ? this.signals : null; this.signals.update(0);
+    this.crossing.enabled = on; this.crossing.update(0); this.crossers.enabled = on; if (!on) this.crossers.clear();
+    this.applyStops();
+    this.dirty = true;
+  }
+  /** Các chỗ xe phải dừng đèn đỏ trên phố chính: ngã ba và vạch người đi bộ. */
+  private applyStops(): void {
+    this.traffic.stops = this.signals.enabled ? [{ near: JUNCTION.stopNear, far: JUNCTION.stopFar, light: () => this.signals.main }, { near: CROSSING.stopNear, far: CROSSING.stopFar, light: () => this.crossing.main }] : [];
+  }
+  /** Giờ trong game (phút) — Boot báo qua setClock của phố. */
+  clockMinute = 9 * 60;
 
   /** Xe trái cây đi theo Dì Chín: dì đứng bán thì xe đứng yên, dì đẩy xe ra / về thì xe đi trước dì, dì về rồi thì không còn xe. */
   fruitCart = { x: 0, visible: true, pushed: false };
@@ -1210,6 +1232,8 @@ export class World {
     this.traffic.setTextures(veh, this.vehMeta, rs);
     this.law.setTextures(tex, veh, this.vehMeta, rs);
     this.signals.setScale(rs);
+    this.crossing.setScale(rs);
+    this.crossers.setTextures(tex);
     const items = new Map<string, Texture>();
     for (const r of RECIPES) {
       const im = this.images.get("item:" + r.id)!;

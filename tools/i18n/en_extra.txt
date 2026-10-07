@@ -605,3 +605,5 @@ Xe trái cây Dì Chín — mua tắc, đào tươi => Auntie Chín's fruit cart
 Lính cứu hoả => Firefighter
 Chữa cháy, cứu nạn => Firefighting and rescue
 Sửa đường dây điện => Repairing the power line
+Thu gọn hoặc mở rộng bảng nhiệm vụ => Collapse or expand the quest box
+Nhiệm vụ phụ hôm nay => Today's side quests

@@ -4,7 +4,7 @@ import { Graphics } from "pixi.js";
  * Hiệu ứng trên phố (Phase 26): khói cà phê ở quầy, lá rơi từ tán cây, tim / sao khi khách vui, quầng sáng đèn trang trí ban đêm.
  * Vẽ bằng một lớp Graphics theo toạ độ phố (nhân rs = tỉ lệ raster), nhẹ: tối đa vài chục hạt.
  */
-export type FxKind = "steam" | "leaf" | "spark" | "heart" | "ripple" | "drip" | "spray";
+export type FxKind = "steam" | "leaf" | "spark" | "heart" | "ripple" | "drip" | "spray" | "smoke";
 interface P { k: FxKind; x: number; y: number; vx: number; vy: number; t: number; life: number; r: number; a: number; w: number; col: number; ground: number }
 export interface Glow { x: number; y: number; r: number }
 
@@ -59,7 +59,8 @@ export class Vfx {
     for (let i = 0; i < n; i++) {
       if (this.list.length >= MAX[this.quality]) { const j = this.list.findIndex((p) => p.k === "leaf" || p.k === "steam"); if (j < 0) return; this.list.splice(j, 1); }
       const r = Math.random;
-      if (k === "steam") this.list.push({ k, x: x + (r() - 0.5) * 26, y, vx: (r() - 0.5) * 14, vy: -(46 + r() * 26), t: 0, life: 1.9 + r() * 0.8, r: 9 + r() * 5, a: r() * 6, w: 1.4 + r(), col: 0xffffff, ground: 0 });
+      if (k === "smoke") this.list.push({ k: "steam", x: x + (r() - 0.5) * 40, y, vx: (r() - 0.5) * 20, vy: -(60 + r() * 40), t: 0, life: 2.4 + r() * 1.0, r: 20 + r() * 12, a: r() * 6, w: 1.2 + r(), col: 0x5c5a5e, ground: 0 });
+      else if (k === "steam") this.list.push({ k, x: x + (r() - 0.5) * 26, y, vx: (r() - 0.5) * 14, vy: -(46 + r() * 26), t: 0, life: 1.9 + r() * 0.8, r: 9 + r() * 5, a: r() * 6, w: 1.4 + r(), col: 0xffffff, ground: 0 });
       else if (k === "leaf") this.list.push({ k, x, y, vx: 14 + r() * 26, vy: 58 + r() * 34, t: 0, life: 30, r: 8 + r() * 4, a: r() * 6, w: 2 + r() * 2, col: LEAF_COLORS[Math.floor(r() * LEAF_COLORS.length)], ground: 1400 + r() * 380 });
       else if (k === "ripple") { if (this.list.length >= MAX[this.quality] - 6) return; this.list.push({ k, x, y, vx: 0, vy: 0, t: 0, life: 0.55 + r() * 0.2, r: 10 + r() * 10, a: 0, w: 0, col: 0xdcefff, ground: 0 }); }
       else if (k === "drip") this.list.push({ k, x, y, vx: 0, vy: 520 + r() * 120, t: 0, life: 0.5, r: 5, a: 0, w: 0, col: 0xcfe6fb, ground: y + 230 + r() * 40 });

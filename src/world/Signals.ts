@@ -14,6 +14,8 @@ export class Signals {
   enabled = true;
   /** Giây trong chu kỳ. */
   t = 0;
+  /** Giữ nguyên một trạng thái của phố chính (cho test). */
+  hold: Light | null = null;
   /** Số lần phố chính chuyển sang đỏ (cho test và để chọn xe vượt đèn). */
   reds = 0;
   onRed: () => void = () => {};
@@ -22,7 +24,9 @@ export class Signals {
   private last = "";
 
   constructor(layer: Container) {
-    for (const [x, y, side] of [[JUNCTION.x0 - 46, 1818, false], [JUNCTION.x1 + 44, 1818, false], [JUNCTION.x0 + 8, 1330, true]] as [number, number, boolean][]) {
+    // Bố trí (0.33.1): mỗi trụ đứng ngay tại vạch dừng của hướng xe nó điều khiển, sát mép vỉa hè —
+    // làn gần dừng trước ngã ba (trụ bên trái), làn xa dừng phía bên kia (trụ bên phải), đường nhánh có trụ nhỏ ở góc ngay vạch dừng của nó.
+    for (const [x, y, side] of [[JUNCTION.stopNear - 4, 1818, false], [JUNCTION.stopFar + 4, 1818, false], [JUNCTION.x0 - 26, JUNCTION.sideStop + 6, true]] as [number, number, boolean][]) {
       const g = new Graphics();
       g.label = side ? "signal:side" : "signal:main";
       g.zIndex = y;
@@ -31,9 +35,10 @@ export class Signals {
     }
   }
 
-  get main(): Light { if (!this.enabled) return "green"; return this.t < CYCLE.green ? "green" : this.t < CYCLE.green + CYCLE.yellow ? "yellow" : "red"; }
+  get main(): Light { if (!this.enabled) return "green"; if (this.hold) return this.hold; return this.t < CYCLE.green ? "green" : this.t < CYCLE.green + CYCLE.yellow ? "yellow" : "red"; }
   get side(): Light {
     if (!this.enabled) return "red";
+    if (this.hold) return this.hold === "red" ? "green" : "red";
     const s = this.t - CYCLE.green - CYCLE.yellow;
     return s < 0 ? "red" : s < CYCLE.sideGreen ? "green" : "yellow";
   }
@@ -45,7 +50,7 @@ export class Signals {
   update(dt: number): boolean {
     if (!this.enabled) { if (this.last !== "off") { this.last = "off"; for (const p of this.poles) p.g.visible = false; return true; } return false; }
     const before = this.main;
-    this.t = (this.t + dt) % TOTAL;
+    if (!this.hold) this.t = (this.t + dt) % TOTAL;
     if (before !== "red" && this.main === "red") { this.reds++; this.onRed(); }
     return this.draw();
   }
@@ -74,4 +79,71 @@ export class Signals {
   }
 
   get state() { return { main: this.main, side: this.side, t: this.t, reds: this.reds, poles: this.poles.map((p) => ({ x: p.x, y: p.y, visible: p.g.visible })) }; }
+}
+
+/**
+ * Đèn cho người đi bộ ở vạch qua đường trước quầy (0.33.1): xe xanh → vàng → đỏ; lúc xe đỏ thì người đi bộ được băng qua.
+ * Toạ độ khớp vạch qua đường trong tools/art/world.py (x 1640–2070).
+ */
+export const CROSSING = { x0: 1640, x1: 2070, stopNear: 1596, stopFar: 2116, /** chỗ đặt cụm đèn: sau vạch, giữa bảng menu và cột điện */ pole: 2130, /** lối người đi bộ: đầu trên (mép vỉa hè) và đầu dưới (bên kia đường, ngoài khung) */ top: { x: 1850, y: 1796 }, bottom: { x: 1905, y: 2440 } };
+export const CROSS_CYCLE = { green: 18, yellow: 3, walk: 9 };
+const CROSS_TOTAL = CROSS_CYCLE.green + CROSS_CYCLE.yellow + CROSS_CYCLE.walk;
+
+export class Crossing {
+  enabled = true;
+  t = 6;
+  /** Giữ nguyên một trạng thái (cho test). */
+  hold: Light | null = null;
+  private g = new Graphics();
+  private lines = new Graphics();
+  private rs = 1;
+  private last = "";
+
+  constructor(layer: Container) {
+    this.g.label = "signal:crossing";
+    this.g.zIndex = 1818;
+    this.lines.zIndex = 1;
+    layer.addChild(this.lines, this.g);
+  }
+
+  /** Đèn cho xe. */
+  get main(): Light { if (!this.enabled) return "green"; if (this.hold) return this.hold; return this.t < CROSS_CYCLE.green ? "green" : this.t < CROSS_CYCLE.green + CROSS_CYCLE.yellow ? "yellow" : "red"; }
+  /** Người đi bộ được băng qua (xe đang đỏ). */
+  get walk(): boolean { return this.enabled && this.main === "red"; }
+  set(main: Light): void { this.t = main === "green" ? 0 : main === "yellow" ? CROSS_CYCLE.green : CROSS_CYCLE.green + CROSS_CYCLE.yellow; this.draw(); }
+  setScale(rs: number): void { this.rs = rs; this.last = ""; this.draw(); }
+
+  update(dt: number): boolean {
+    if (!this.enabled) { if (this.last !== "off") { this.last = "off"; this.g.visible = this.lines.visible = false; return true; } return false; }
+    if (!this.hold) this.t = (this.t + dt) % CROSS_TOTAL;
+    return this.draw();
+  }
+
+  private draw(): boolean {
+    const key = this.enabled ? this.main : "off";
+    if (key === this.last) return false;
+    this.last = key;
+    const rs = this.rs, g = this.g.clear(), on = this.main;
+    this.g.visible = this.lines.visible = this.enabled;
+    // vạch dừng cho xe ở hai làn
+    this.lines.clear().roundRect((CROSSING.stopNear + 14) * rs, 1846 * rs, 14 * rs, 214 * rs, 3 * rs).fill({ color: 0xf1f0ec, alpha: 0.9 }).roundRect((CROSSING.stopFar - 28) * rs, 2080 * rs, 14 * rs, 250 * rs, 3 * rs).fill({ color: 0xf1f0ec, alpha: 0.9 });
+    // Bố trí (0.33.1): một cụm đèn duy nhất ở đầu bên phải vạch qua đường (phía không có quầy), không còn trụ đứng chắn trước quầy
+    for (const x of [CROSSING.pole]) {
+      const px = x * rs, py = 1818 * rs, u = rs * 0.9;
+      g.ellipse(px, py, 26 * u, 7 * u).fill({ color: 0x000000, alpha: 0.18 });
+      g.roundRect(px - 7 * u, py - 330 * u, 14 * u, 330 * u, 5 * u).fill(0x55504e).stroke({ color: 0x2e2b2b, width: 3 * u });
+      g.roundRect(px - 30 * u, py - 470 * u, 60 * u, 150 * u, 14 * u).fill(0x2e2b2b).stroke({ color: 0x1c1a1a, width: 3 * u });
+      (["red", "yellow", "green"] as Light[]).forEach((c, i) => {
+        const cy = py + (-442 + i * 46) * u;
+        if (c === on) g.circle(px, cy, 26 * u).fill({ color: COLORS[c], alpha: 0.3 });
+        g.circle(px, cy, 17 * u).fill(c === on ? COLORS[c] : 0x4a4644);
+      });
+      // đèn người đi bộ: ô vuông xanh (được đi) / đỏ (chờ)
+      g.roundRect(px - 22 * u, py - 300 * u, 44 * u, 44 * u, 8 * u).fill(0x2e2b2b);
+      g.roundRect(px - 14 * u, py - 292 * u, 28 * u, 28 * u, 5 * u).fill(this.walk ? COLORS.green : COLORS.red);
+    }
+    return true;
+  }
+
+  get state() { return { main: this.main, walk: this.walk, t: this.t, visible: this.g.visible }; }
 }

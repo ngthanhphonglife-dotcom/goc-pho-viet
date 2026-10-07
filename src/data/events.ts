@@ -323,9 +323,9 @@ export const EVENTS: EventDef[] = [
     when: (c) => c.day >= 4 && c.kind === "sunny", cooldown: 14, weight: 2,
     text: () => "Giữa trưa nắng gắt, ông Bảy đang đi ngang quầy thì lảo đảo, vịn vào thành xe rồi ngồi thụp xuống, mặt tái nhợt. Khách xung quanh nhốn nháo.",
     choices: [
-      { text: "Gọi 115, dìu ông vào bóng mát, quạt cho ông.", effects: [{ t: "service", force: "yte", label: "Cấp cứu người say nắng", stay: 7 }, { t: "rep", n: 3 }, { t: "mod", id: "kind", rate: 1.06, days: 3, note: "Bà con nhớ ơn quầy cứu người" }], result: "Xe cứu thương tới sau vài phút. Chị y tá đo huyết áp, cho ông uống nước rồi đưa về trạm theo dõi. “May có cháu gọi sớm.”" },
+      { text: "Gọi 115, dìu ông vào bóng mát, quạt cho ông.", effects: [{ t: "service", force: "yte", label: "Cấp cứu người say nắng", stay: 7, patient: "ongbay" }, { t: "rep", n: 3 }, { t: "mod", id: "kind", rate: 1.06, days: 3, note: "Bà con nhớ ơn quầy cứu người" }], result: "Xe cứu thương tới sau vài phút. Chị y tá đo huyết áp, cho ông uống nước rồi đưa về trạm theo dõi. “May có cháu gọi sớm.”" },
       { text: "Pha ly nước đường cho ông rồi gọi người nhà.", effects: [{ t: "stock", id: "sugar", n: -20 }, { t: "rep", n: 2 }], result: "Uống hết ly nước, ông Bảy đỡ dần. Con gái ông chạy ra đón, cảm ơn mãi. Lần sau thấy nặng hơn thì phải gọi 115 ngay." },
-      { text: "Nhờ khách đỡ ông, mình đang dở tay.", effects: [{ t: "service", force: "yte", label: "Cấp cứu người say nắng", stay: 7 }, { t: "rep", n: -1 }], result: "Một vị khách gọi 115 giúp. Xe cứu thương tới đưa ông đi. Mấy người đứng quanh nhìn mình, không ai nói gì." },
+      { text: "Nhờ khách đỡ ông, mình đang dở tay.", effects: [{ t: "service", force: "yte", label: "Cấp cứu người say nắng", stay: 7, patient: "ongbay" }, { t: "rep", n: -1 }], result: "Một vị khách gọi 115 giúp. Xe cứu thương tới đưa ông đi. Mấy người đứng quanh nhìn mình, không ai nói gì." },
     ],
   },
   {
@@ -333,8 +333,8 @@ export const EVENTS: EventDef[] = [
     when: (c) => c.day >= 6, cooldown: 20,
     text: () => "Chú Tư la lớn: “Cháy! Hộp điện trên cột trước tiệm chú bốc khói kìa!” Khói xám cuộn lên từ mớ dây điện, có mùi nhựa khét.",
     choices: [
-      { text: "Gọi 114 ngay, bảo mọi người tránh xa cột điện.", effects: [{ t: "service", force: "pccc", label: "Dập đám cháy ở hộp điện", stay: 8 }, { t: "rep", n: 3 }, { t: "later", event: "smoke-after", days: 1 }], result: "Xe chữa cháy hú còi tới nơi. Các anh lính cứu hoả cắt điện, dập khói gọn trong vài phút. “Gọi sớm vậy là đúng. Cháy điện tuyệt đối không tạt nước.”" },
-      { text: "Chạy đi tìm bình chữa cháy của tiệm tạp hoá.", effects: [{ t: "service", force: "pccc", label: "Dập đám cháy ở hộp điện", stay: 8 }, { t: "heart", who: "coba", n: 4 }, { t: "later", event: "smoke-after", days: 1 }, { t: "skip", to: H(7) }], result: "Cô Ba đưa bình, mình xịt được vài hơi thì khói bớt. Cô Ba đã kịp gọi 114; xe chữa cháy tới xử lý nốt và kiểm tra lại cả cột." },
+      { text: "Gọi 114 ngay, bảo mọi người tránh xa cột điện.", effects: [{ t: "service", force: "pccc", label: "Dập đám cháy ở hộp điện", stay: 8, fx: "smoke" }, { t: "rep", n: 3 }, { t: "later", event: "smoke-after", days: 1 }], result: "Xe chữa cháy hú còi tới nơi. Các anh lính cứu hoả cắt điện, dập khói gọn trong vài phút. “Gọi sớm vậy là đúng. Cháy điện tuyệt đối không tạt nước.”" },
+      { text: "Chạy đi tìm bình chữa cháy của tiệm tạp hoá.", effects: [{ t: "service", force: "pccc", label: "Dập đám cháy ở hộp điện", stay: 8, fx: "smoke" }, { t: "heart", who: "coba", n: 4 }, { t: "later", event: "smoke-after", days: 1 }, { t: "skip", to: H(7) }], result: "Cô Ba đưa bình, mình xịt được vài hơi thì khói bớt. Cô Ba đã kịp gọi 114; xe chữa cháy tới xử lý nốt và kiểm tra lại cả cột." },
     ],
   },
   {

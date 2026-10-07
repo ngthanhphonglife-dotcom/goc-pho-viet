@@ -111,6 +111,9 @@ export class StreetLife {
     for (const p of this.crowd) p.c.setTextures(tex.get(p.c.info.id)!);
   }
 
+  /** Người đi dọc vỉa hè phải dừng chờ ở x này không (đèn ở miệng đường nhánh — World cung cấp). */
+  gate: ((x: number, dir: 1 | -1) => boolean) | null = null;
+
   get raining(): boolean { return isRain(this.kind); }
 
   // ------------------------------------------------------------------ lịch sinh hoạt (Phase 14)
@@ -251,6 +254,8 @@ export class StreetLife {
     for (let i = this.crowd.length - 1; i >= 0; i--) {
       const p = this.crowd[i], c = p.c;
       c.umbrella = rain;
+      if (this.gate?.(c.wx, c.dir)) { c.play("idle"); c.update(dt); continue; }
+      c.play("walk");
       c.wx += c.dir * p.speed * c.info.scale * (rain ? 1.25 : 1) * dt;
       this.steer(c, p.lane, dt);
       c.update(dt);
@@ -291,6 +296,7 @@ export class StreetLife {
       } else if (a.rest > 0) {
         if (!night) { a.rest -= dt; if (a.rest <= 0) c.dir = c.dir === 1 ? -1 : 1; } // đêm: ở nhà, sáng mới ra
       } else {
+        if (this.gate?.(c.wx, c.dir)) { c.play("idle"); c.update(dt); continue; } // chờ đèn ở miệng đường nhánh
         c.play("walk");
         c.wx += c.dir * a.speed * c.info.scale * (rain ? 1.25 : 1) * dt;
         if (a.lane !== undefined) this.steer(c, a.lane, dt);

@@ -2,487 +2,487 @@
 {
 "id": 0,
 "vi": "Tiếng Việt",
-"at": "app/Boot.ts:236"
+"at": "app/Boot.ts:239"
 },
 {
 "id": 1,
 "vi": "Góc Phố Việt ỹữự",
-"at": "app/Boot.ts:259"
+"at": "app/Boot.ts:269"
 },
 {
 "id": 2,
 "vi": "Không tải được font ",
-"at": "app/Boot.ts:260"
+"at": "app/Boot.ts:270"
 },
 {
 "id": 3,
 "vi": "Đã mua hàng: −{0}",
-"at": "app/Boot.ts:352"
+"at": "app/Boot.ts:363"
 },
 {
 "id": 4,
 "vi": "Đã báo khách hết món.",
-"at": "app/Boot.ts:362"
+"at": "app/Boot.ts:373"
 },
 {
 "id": 5,
 "vi": "Một khách bỏ đi vì chờ lâu…",
-"at": "app/Boot.ts:372"
+"at": "app/Boot.ts:383"
 },
 {
 "id": 6,
 "vi": "Cho {0} một ly {1} nha!",
-"at": "app/Boot.ts:388"
+"at": "app/Boot.ts:399"
 },
 {
 "id": 7,
 "vi": "{0} đang chờ tới lượt",
-"at": "app/Boot.ts:398"
+"at": "app/Boot.ts:409"
 },
 {
 "id": 8,
 "vi": "Đã cất vào kho.",
-"at": "app/Boot.ts:419"
+"at": "app/Boot.ts:430"
 },
 {
 "id": 9,
 "vi": "Phía trước là {0} — mở khi uy tín đạt Lv.{1}",
-"at": "app/Boot.ts:482"
+"at": "app/Boot.ts:497"
 },
 {
 "id": 10,
 "vi": "Xe gửi ngoài bãi xa, {0} giờ mới mở quầy được",
-"at": "app/Boot.ts:542"
+"at": "app/Boot.ts:558"
 },
 {
 "id": 11,
 "vi": "Cạn vốn rồi? Chạm vào số tiền để mở Sổ thu chi, Cô Ba cho mua chịu",
-"at": "app/Boot.ts:546"
+"at": "app/Boot.ts:562"
 },
 {
 "id": 12,
 "vi": "Ngày {0} · {1}",
-"at": "app/Boot.ts:552"
+"at": "app/Boot.ts:568"
 },
 {
 "id": 13,
 "vi": "{0} · chào buổi sáng!",
-"at": "app/Boot.ts:552"
+"at": "app/Boot.ts:568"
 },
 {
 "id": 14,
 "vi": "Ngày {0} · {1} — chào buổi sáng!",
-"at": "app/Boot.ts:553"
+"at": "app/Boot.ts:569"
 },
 {
 "id": 15,
 "vi": "Đã đổi cài đặt hình.",
-"at": "app/Boot.ts:582"
+"at": "app/Boot.ts:598"
 },
 {
 "id": 16,
 "vi": "Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hoa Sữa",
-"at": "app/Boot.ts:694"
+"at": "app/Boot.ts:710"
 },
 {
 "id": 17,
 "vi": "Chưa nhờ được.",
-"at": "app/Boot.ts:700"
+"at": "app/Boot.ts:716"
 },
 {
 "id": 18,
 "vi": "Mai nhận lời phụ bán! Cứ pha sẵn lên khay, Mai giao cho khách.",
-"at": "app/Boot.ts:702"
+"at": "app/Boot.ts:718"
 },
 {
 "id": 19,
 "vi": "Mai nghỉ phụ bán. Hôm nào cần cứ gọi.",
-"at": "app/Boot.ts:702"
+"at": "app/Boot.ts:718"
 },
 {
 "id": 20,
 "vi": "Chưa góp được.",
-"at": "app/Boot.ts:709"
+"at": "app/Boot.ts:725"
 },
 {
 "id": 21,
 "vi": "Cả phố cảm ơn bạn: {0}! +{1} uy tín",
-"at": "app/Boot.ts:713"
+"at": "app/Boot.ts:729"
 },
 {
 "id": 22,
 "vi": "Máy hơi giật nên đã hạ chất lượng hình một bậc. Đổi lại trong Cài đặt.",
-"at": "app/Boot.ts:752"
+"at": "app/Boot.ts:768"
 },
 {
 "id": 23,
 "vi": "Đang đo hiệu năng… cứ để yên vài giây",
-"at": "app/Boot.ts:760"
+"at": "app/Boot.ts:776"
 },
 {
 "id": 24,
 "vi": "Hướng dẫn {0}",
-"at": "app/Boot.ts:813"
+"at": "app/Boot.ts:829"
 },
 {
 "id": 25,
 "vi": "Bỏ qua",
-"at": "app/Boot.ts:851"
+"at": "app/Boot.ts:867"
 },
 {
 "id": 26,
 "vi": "Chú Tư",
-"at": "app/Boot.ts:869"
+"at": "app/Boot.ts:885"
 },
 {
 "id": 27,
 "vi": "Đã bỏ qua hướng dẫn. Chúc bạn buôn may bán đắt!",
-"at": "app/Boot.ts:893"
+"at": "app/Boot.ts:909"
 },
 {
 "id": 28,
 "vi": "Xong hướng dẫn! Từ giờ quán là của bạn.",
-"at": "app/Boot.ts:903"
+"at": "app/Boot.ts:919"
 },
 {
 "id": 29,
 "vi": "Mới: mỗi tối Chủ Nhật trả {0} tiền trọ. Chạm vào số tiền để mở Sổ thu chi.",
-"at": "app/Boot.ts:927"
+"at": "app/Boot.ts:943"
 },
 {
 "id": 30,
 "vi": "Đã khôi phục từ bản lưu dự phòng",
-"at": "app/Boot.ts:928"
+"at": "app/Boot.ts:944"
 },
 {
 "id": 31,
 "vi": " −{0} uy tín.",
-"at": "app/Boot.ts:978"
+"at": "app/Boot.ts:994"
 },
 {
 "id": 32,
 "vi": "{0} của {1} tới: {2}.",
-"at": "app/Boot.ts:1028"
+"at": "app/Boot.ts:1046"
 },
 {
 "id": 33,
 "vi": "{0} xử lý quầy của bạn: {1}. {2}.",
-"at": "app/Boot.ts:1066"
+"at": "app/Boot.ts:1084"
 },
 {
 "id": 34,
 "vi": "{0} xử lý {1} ({2}): {3}. {4}.",
-"at": "app/Boot.ts:1066"
+"at": "app/Boot.ts:1084"
 },
 {
 "id": 35,
 "vi": "Chưa vay được.",
-"at": "app/Boot.ts:1118"
+"at": "app/Boot.ts:1136"
 },
 {
 "id": 36,
 "vi": "Mẹ đưa {0}: “Cầm lấy mà xoay, con. Nhớ giữ sức khoẻ.” Hẹn trả trong {1} ngày.",
-"at": "app/Boot.ts:1120"
+"at": "app/Boot.ts:1138"
 },
 {
 "id": 37,
 "vi": "Đã nhận {0}. Mỗi tối Chủ Nhật trả {1}, tổng {2}.",
-"at": "app/Boot.ts:1120"
+"at": "app/Boot.ts:1138"
 },
 {
 "id": 38,
 "vi": "Chưa đủ tiền để trả.",
-"at": "app/Boot.ts:1126"
+"at": "app/Boot.ts:1144"
 },
 {
 "id": 39,
 "vi": "Đã trả xong khoản này. Nhẹ cả người!",
-"at": "app/Boot.ts:1129"
+"at": "app/Boot.ts:1147"
 },
 {
 "id": 40,
 "vi": "Đã trả {0}.",
-"at": "app/Boot.ts:1129"
+"at": "app/Boot.ts:1147"
 },
 {
 "id": 41,
 "vi": "Chưa xin được.",
-"at": "app/Boot.ts:1134"
+"at": "app/Boot.ts:1152"
 },
 {
 "id": 42,
 "vi": "Cô Ba: “Cầm đi con, bán được rồi trả cô.” Nhận một gói nguyên liệu, ghi sổ {0}.",
-"at": "app/Boot.ts:1136"
+"at": "app/Boot.ts:1154"
 },
 {
 "id": 43,
 "vi": "Tạp hoá Cô Ba đóng cửa rồi (mở 06:00–21:00).",
-"at": "app/Boot.ts:1168"
+"at": "app/Boot.ts:1186"
 },
 {
 "id": 44,
 "vi": "Về quầy để bán hàng…",
-"at": "app/Boot.ts:1182"
+"at": "app/Boot.ts:1200"
 },
 {
 "id": 45,
 "vi": "Khách đi mất rồi — ly để lên khay.",
-"at": "app/Boot.ts:1192"
+"at": "app/Boot.ts:1210"
 },
 {
 "id": 46,
 "vi": "Khách đi mất rồi, khay cũng đầy…",
-"at": "app/Boot.ts:1192"
+"at": "app/Boot.ts:1210"
 },
 {
 "id": 47,
 "vi": "Xong việc hằng ngày: {0} — mở Nhiệm vụ để nhận thưởng",
-"at": "app/Boot.ts:1231"
+"at": "app/Boot.ts:1249"
 },
 {
 "id": 48,
 "vi": "Hôm nay quán đã nhận đủ uy tín từ bán hàng (+{0}). Mai bán tiếp nhé!",
-"at": "app/Boot.ts:1232"
+"at": "app/Boot.ts:1250"
 },
 {
 "id": 49,
 "vi": "Chưa mua được (thiếu tiền hoặc đã đủ số lượng).",
-"at": "app/Boot.ts:1296"
+"at": "app/Boot.ts:1314"
 },
 {
 "id": 50,
 "vi": "Đã mua {0} — bấm \"Đặt\" để đưa ra phố",
-"at": "app/Boot.ts:1298"
+"at": "app/Boot.ts:1316"
 },
 {
 "id": 51,
 "vi": " — xin ở Uỷ ban phường (Túi đồ › Giấy tờ).",
-"at": "app/Boot.ts:1306"
+"at": "app/Boot.ts:1324"
 },
 {
 "id": 52,
 "vi": "Chưa đặt được (hết trong kho hoặc phố đã đủ đồ).",
-"at": "app/Boot.ts:1308"
+"at": "app/Boot.ts:1326"
 },
 {
 "id": 53,
 "vi": "Chưa đủ tiền.",
-"at": "app/Boot.ts:1316"
+"at": "app/Boot.ts:1334"
 },
 {
 "id": 54,
 "vi": "Kiểu quầy: ",
-"at": "app/Boot.ts:1320"
+"at": "app/Boot.ts:1338"
 },
 {
 "id": 55,
 "vi": "Chưa nâng cấp được.",
-"at": "app/Boot.ts:1350"
+"at": "app/Boot.ts:1368"
 },
 {
 "id": 56,
 "vi": "Quầy lên Lv.{0} — {1}!",
-"at": "app/Boot.ts:1356"
+"at": "app/Boot.ts:1374"
 },
 {
 "id": 57,
 "vi": "{0}: nhận {1}!",
-"at": "app/Boot.ts:1410"
+"at": "app/Boot.ts:1428"
 },
 {
 "id": 58,
 "vi": " Vào Trang trí để đặt ra phố.",
-"at": "app/Boot.ts:1410"
+"at": "app/Boot.ts:1428"
 },
 {
 "id": 59,
 "vi": "Bản đồ: mở khu {0}!",
-"at": "app/Boot.ts:1433"
+"at": "app/Boot.ts:1451"
 },
 {
 "id": 60,
 "vi": "Còn khách đang chờ — phục vụ xong rồi hãy dời quầy.",
-"at": "app/Boot.ts:1451"
+"at": "app/Boot.ts:1469"
 },
 {
 "id": 61,
 "vi": "Trễ rồi, để mai hãy dời quầy.",
-"at": "app/Boot.ts:1452"
+"at": "app/Boot.ts:1470"
 },
 {
 "id": 62,
 "vi": "Đã dời quầy tới {0} (mất {1} phút). {2}.",
-"at": "app/Boot.ts:1464"
+"at": "app/Boot.ts:1482"
 },
 {
 "id": 63,
 "vi": "Sạp sỉ chỉ bán buổi sáng (06:00–11:00).",
-"at": "app/Boot.ts:1471"
+"at": "app/Boot.ts:1489"
 },
 {
 "id": 64,
 "vi": "Dì Chín chưa ra bán (6:00–18:30).",
-"at": "app/Boot.ts:1478"
+"at": "app/Boot.ts:1496"
 },
 {
 "id": 65,
 "vi": "Đã dán tờ rơi của quán — hôm nay khách ghé đông hơn 15%!",
-"at": "app/Boot.ts:1484"
+"at": "app/Boot.ts:1502"
 },
 {
 "id": 66,
 "vi": "Hôm nay bạn đã dán tờ rơi rồi. Mai quay lại nhé.",
-"at": "app/Boot.ts:1485"
+"at": "app/Boot.ts:1503"
 },
 {
 "id": 67,
 "vi": "Hoàng hôn trên sông đẹp quá… lòng nhẹ hẳn. +{0} uy tín",
-"at": "app/Boot.ts:1491"
+"at": "app/Boot.ts:1509"
 },
 {
 "id": 68,
 "vi": "Hôm nay bạn đã ngắm hoàng hôn rồi.",
-"at": "app/Boot.ts:1492"
+"at": "app/Boot.ts:1510"
 },
 {
 "id": 69,
 "vi": "Gió sông mát rượi. Hoàng hôn đẹp nhất lúc 17:00–18:30.",
-"at": "app/Boot.ts:1492"
+"at": "app/Boot.ts:1510"
 },
 {
 "id": 70,
 "vi": "Chưa làm được.",
-"at": "app/Boot.ts:1497"
+"at": "app/Boot.ts:1515"
 },
 {
 "id": 71,
 "vi": "Đã nộp hồ sơ {0} — {1} ngày nữa có kết quả",
-"at": "app/Boot.ts:1500"
+"at": "app/Boot.ts:1518"
 },
 {
 "id": 72,
 "vi": "Đúng {0}/3 — đạt! Đã ký cam kết an toàn thực phẩm.",
-"at": "app/Boot.ts:1514"
+"at": "app/Boot.ts:1532"
 },
 {
 "id": 73,
 "vi": "Đúng {0}/3 — chưa đạt, làm lại nhé.",
-"at": "app/Boot.ts:1514"
+"at": "app/Boot.ts:1532"
 },
 {
 "id": 74,
 "vi": "Chưa nộp được.",
-"at": "app/Boot.ts:1523"
+"at": "app/Boot.ts:1541"
 },
 {
 "id": 75,
 "vi": "Đã nộp thuế {0}",
-"at": "app/Boot.ts:1525"
+"at": "app/Boot.ts:1543"
 },
 {
 "id": 76,
 "vi": "Dạ, cảm ơn anh chị.",
-"at": "app/Boot.ts:1555"
+"at": "app/Boot.ts:1573"
 },
 {
 "id": 77,
 "vi": "Dạ, tôi sẽ đi làm ngay.",
-"at": "app/Boot.ts:1555"
+"at": "app/Boot.ts:1573"
 },
 {
 "id": 78,
 "vi": "Bị phạt {0} · uy tín {1}",
-"at": "app/Boot.ts:1563"
+"at": "app/Boot.ts:1581"
 },
 {
 "id": 79,
 "vi": "Bị nhắc nhở — xem Túi đồ › Giấy tờ để biết cần làm gì",
-"at": "app/Boot.ts:1563"
+"at": "app/Boot.ts:1581"
 },
 {
 "id": 80,
 "vi": "Kiểm tra đạt · +{0} uy tín",
-"at": "app/Boot.ts:1563"
+"at": "app/Boot.ts:1581"
 },
 {
 "id": 81,
 "vi": "Kiểm tra đạt",
-"at": "app/Boot.ts:1563"
+"at": "app/Boot.ts:1581"
 },
 {
 "id": 82,
 "vi": "🏆 Thành tựu: {0}",
-"at": "app/Boot.ts:1580"
+"at": "app/Boot.ts:1598"
 },
 {
 "id": 83,
 "vi": " (+{0} thành tựu khác)",
-"at": "app/Boot.ts:1580"
+"at": "app/Boot.ts:1598"
 },
 {
 "id": 84,
 "vi": "+{0} · +{1} uy tín",
-"at": "app/Boot.ts:1592"
+"at": "app/Boot.ts:1610"
 },
 {
 "id": 85,
 "vi": "{0} — {1}! Đã đặt lên khay.",
-"at": "app/Boot.ts:1636"
+"at": "app/Boot.ts:1654"
 },
 {
 "id": 86,
 "vi": "Đã ghi vào Nhật ký: \"{0}\"",
-"at": "app/Boot.ts:1676"
+"at": "app/Boot.ts:1694"
 },
 {
 "id": 87,
 "vi": "Đã nhận nhiệm vụ: ",
-"at": "app/Boot.ts:1687"
+"at": "app/Boot.ts:1705"
 },
 {
 "id": 88,
 "vi": "🎁 Tặng một ly nước",
-"at": "app/Boot.ts:1704"
+"at": "app/Boot.ts:1722"
 },
 {
 "id": 89,
 "vi": "Chào nha!",
-"at": "app/Boot.ts:1705"
+"at": "app/Boot.ts:1723"
 },
 {
 "id": 90,
 "vi": "{0} coi bạn là bạn thân! +{1}, +{2} uy tín",
-"at": "app/Boot.ts:1714"
+"at": "app/Boot.ts:1732"
 },
 {
 "id": 91,
 "vi": "♥ Thân thiết với {0}: {1} tim",
-"at": "app/Boot.ts:1715"
+"at": "app/Boot.ts:1733"
 },
 {
 "id": 92,
 "vi": " — có chuyện mới để nghe!",
-"at": "app/Boot.ts:1715"
+"at": "app/Boot.ts:1733"
 },
 {
 "id": 93,
 "vi": "{0} {1} {2}! +{3} thân thiết",
-"at": "app/Boot.ts:1731"
+"at": "app/Boot.ts:1749"
 },
 {
 "id": 94,
 "vi": "Đã lưu vào ô {0}",
-"at": "app/Boot.ts:1756"
+"at": "app/Boot.ts:1774"
 },
 {
 "id": 95,
 "vi": "Không lưu được — bộ nhớ trình duyệt đầy hoặc đang bị chặn (chế độ riêng tư).",
-"at": "app/Boot.ts:1756"
+"at": "app/Boot.ts:1774"
 },
 {
 "id": 96,
 "vi": "Game không tự lưu được — bộ nhớ trình duyệt đầy hoặc đang bị chặn.",
-"at": "app/Boot.ts:1768"
+"at": "app/Boot.ts:1786"
 },
 {
 "id": 97,
@@ -2101,7 +2101,7 @@
 },
 {
 "id": 420,
-"vi": "GÓC PHỐ",
+"vi": "CÀ PHÊ GÓC PHỐ",
 "at": "core/Story.ts:81"
 },
 {
@@ -6897,22 +6897,22 @@
 {
 "id": 1379,
 "vi": "Bỏ qua mở đầu",
-"at": "screens/Prologue.ts:36"
+"at": "screens/Prologue.ts:37"
 },
 {
 "id": 1380,
 "vi": "Tiếp",
-"at": "screens/Prologue.ts:44"
+"at": "screens/Prologue.ts:50"
 },
 {
 "id": 1381,
 "vi": "Tên thương hiệu xe cà phê",
-"at": "screens/Prologue.ts:98"
+"at": "screens/Prologue.ts:115"
 },
 {
 "id": 1382,
 "vi": "Mở quán thôi!",
-"at": "screens/Prologue.ts:111"
+"at": "screens/Prologue.ts:128"
 },
 {
 "id": 1383,
@@ -7792,27 +7792,27 @@
 {
 "id": 1558,
 "vi": "Ngôn ngữ",
-"at": "screens/screens.ts:454"
+"at": "screens/screens.ts:459"
 },
 {
 "id": 1559,
 "vi": "Đổi ngôn ngữ sẽ lưu rồi tải lại game. Biển hiệu trên phố và tên riêng vẫn là tiếng Việt.",
-"at": "screens/screens.ts:464"
+"at": "screens/screens.ts:469"
 },
 {
 "id": 1560,
 "vi": "Lưu game",
-"at": "screens/screens.ts:467"
+"at": "screens/screens.ts:472"
 },
 {
 "id": 1561,
 "vi": "Xem lại hướng dẫn",
-"at": "screens/screens.ts:469"
+"at": "screens/screens.ts:474"
 },
 {
 "id": 1562,
 "vi": "Về Menu",
-"at": "screens/screens.ts:471"
+"at": "screens/screens.ts:476"
 },
 {
 "id": 1563,
@@ -7841,36 +7841,51 @@
 },
 {
 "id": 1568,
-"vi": "Menu phải",
-"at": "ui/MasterUI.ts:146"
+"vi": "Thu gọn hoặc mở rộng bảng nhiệm vụ",
+"at": "ui/MasterUI.ts:138"
 },
 {
 "id": 1569,
-"vi": "Thanh điều hướng",
-"at": "ui/MasterUI.ts:158"
+"vi": "Menu phải",
+"at": "ui/MasterUI.ts:156"
 },
 {
 "id": 1570,
-"vi": "Tính năng đang được xây dựng",
-"at": "ui/MasterUI.ts:197"
+"vi": "Thanh điều hướng",
+"at": "ui/MasterUI.ts:168"
 },
 {
 "id": 1571,
-"vi": "Sẽ có ở ",
-"at": "ui/MasterUI.ts:213"
+"vi": "Tính năng đang được xây dựng",
+"at": "ui/MasterUI.ts:207"
 },
 {
 "id": 1572,
-"vi": "Trú mưa",
-"at": "world/StreetLife.ts:149"
+"vi": "Sẽ có ở ",
+"at": "ui/MasterUI.ts:223"
 },
 {
 "id": 1573,
+"vi": "Nhiệm vụ phụ hôm nay",
+"at": "ui/MasterUI.ts:304"
+},
+{
+"id": 1574,
+"vi": "Trú mưa",
+"at": "world/StreetLife.ts:152"
+},
+{
+"id": 1575,
+"vi": "GÓC PHỐ",
+"at": "world/World.ts:235"
+},
+{
+"id": 1576,
 "vi": "Khách văn phòng",
 "at": "world/customerTypes.ts:4"
 },
 {
-"id": 1574,
+"id": 1577,
 "vi": "Khách ghé quán",
 "at": "world/customerTypes.ts:7"
 }

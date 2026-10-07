@@ -277,7 +277,6 @@ export const PAIRS: [vi: string, en: string][] = [
   ["Vỉa hè rộng, có ô kẻ vạch cho xe đẩy nhỏ, sát tiệm sửa xe và tạp hoá. Chốt chỗ này!", "A wide pavement with a marked box for small carts, right by the bike shop and the grocery. This is the place!"],
   ["Một tuần sơn sửa, mua phin, mua ly. Chiếc xe đã ra dáng một quán cà phê nhỏ.", "A week of painting, buying filters, buying cups. The cart finally looks like a little café."],
   ["Còn thiếu một thứ: cái tên cho thương hiệu của mình.", "One thing is still missing: a name for my brand."],
-  ["GÓC PHỐ", "GÓC PHỐ"],
   ["Mua nguyên liệu", "Buy supplies"],
   ["Chạm nút Cửa hàng để qua tạp hoá Cô Ba. Bấm + chọn một món (ví dụ một bịch đá) rồi bấm Mua hàng.", "Tap the Shop button to visit Auntie Ba's shop. Press + to pick an item (a bag of ice, say), then press Buy."],
   ["Pha ly đầu tiên", "Brew your first cup"],
@@ -1081,6 +1080,7 @@ export const PAIRS: [vi: string, en: string][] = [
   ["Tính năng đang được xây dựng", "This feature is being built"],
   ["Sẽ có ở ", "Coming in"],
   ["Trú mưa", "Sheltering from the rain"],
+  ["GÓC PHỐ", "GÓC PHỐ"],
   ["Khách văn phòng", "Office worker"],
   ["Khách ghé quán", "Walk-in customer"],
   ["Nhà của bạn", "Your house"],
@@ -1672,4 +1672,6 @@ export const PAIRS: [vi: string, en: string][] = [
   ["Xe trái cây Dì Chín — mua tắc, đào tươi", "Auntie Chín's fruit cart — fresh kumquats and peaches"],
   ["Lính cứu hoả", "Firefighter"],
   ["Chữa cháy, cứu nạn", "Firefighting and rescue"],
+  ["Thu gọn hoặc mở rộng bảng nhiệm vụ", "Collapse or expand the quest box"],
+  ["Nhiệm vụ phụ hôm nay", "Today's side quests"],
 ];

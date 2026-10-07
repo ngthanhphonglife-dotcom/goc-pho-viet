@@ -75,10 +75,17 @@ export function prologue(name: string): Scene[] {
 
 const money = (n: number) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "đ";
 
-/** Tên hiện trên thân xe: bỏ chữ "Cà phê" ở đầu (thân xe đã có sẵn dòng CÀ PHÊ), viết hoa, tối đa 16 ký tự. */
+/** Tên hiện trên thân xe: đúng tên thương hiệu người chơi đặt, viết hoa (0.33.1: không còn dòng "CÀ PHÊ" cố định). */
 export function brandLabel(shop: string): string {
-  const t = shop.replace(/\s+/g, " ").trim().replace(/^(cà phê|ca phe|cafe|café|coffee)\s+/i, "");
-  return (t || shop.trim() || "GÓC PHỐ").toLocaleUpperCase("vi").slice(0, 16);
+  const t = shop.replace(/\s+/g, " ").trim();
+  return (t || "CÀ PHÊ GÓC PHỐ").toLocaleUpperCase("vi").slice(0, 24);
+}
+/** Chia tên thành tối đa hai dòng cho vừa thân xe: tên ngắn một dòng, tên dài ngắt ở khoảng trắng gần giữa nhất. */
+export function brandLines(label: string): string[] {
+  if (label.length <= 10 || !label.includes(" ")) return [label];
+  let best = -1;
+  for (let i = 0; i < label.length; i++) if (label[i] === " " && (best < 0 || Math.abs(i - label.length / 2) < Math.abs(best - label.length / 2))) best = i;
+  return [label.slice(0, best), label.slice(best + 1)];
 }
 
 export class Story {

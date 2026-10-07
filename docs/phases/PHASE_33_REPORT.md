@@ -63,3 +63,31 @@ Tổng cộng 37 chuyện.
 - Cấp cứu, chữa cháy mới là **cảnh xem**: chưa có người bệnh nằm cáng, chưa có lửa khói vẽ trên phố.
 - Bác sĩ, kỹ sư, giáo viên… "đủ các chuyên ngành" chưa có; mới có các lực lượng công vụ. Phần này thuộc Phase 34–36.
 - Tần suất vụ việc, mức phạt và tiền trọ vẫn cần người chơi thật thử (Phase 39).
+
+---
+
+## Bổ sung 0.33.1 — khắc phục tồn tại của Phase 33
+
+| Tồn tại | Đã xử lý |
+|---|---|
+| Mới có một ngã ba; các chỗ khác chưa có đèn | Thêm **đèn cho người đi bộ ở vạch qua đường ngay trước quầy**: xe xanh 18 giây → vàng 3 giây → đỏ 9 giây (lúc đó người đi bộ được qua). Xe hai làn dừng trước vạch. **Chưa thêm được ngã ba / ngã tư thứ hai**: các dãy nhà ở những khu còn lại vẽ liền nhau, không có khe đủ rộng cho một con đường; muốn có phải vẽ lại cả dãy nhà của khu đó. |
+| Người đi bộ chưa chờ đèn để băng qua | Có **người băng qua đường**: đứng chờ ở mép vỉa hè lúc xe đang chạy, đèn người đi bộ xanh mới bước xuống; người từ bên kia đường cũng chỉ sang khi đèn xanh. Người đi dọc vỉa hè (kể cả anh Hoàng, Lan, Nam, Minh) **dừng chờ ở miệng đường nhánh** khi xe trong đó đang được đi. |
+| Xe trên phố chính chưa rẽ vào đường nhánh | Khoảng 12% xe con và xe máy ở làn gần **rẽ vào đường nhánh**: chậm lại trước ngã ba, đổi sang hình nhìn từ phía sau, chạy hút vào trong. Xe buýt không rẽ. |
+| Xe của lực lượng chưa dừng đèn đỏ | Xe tuần tra, xe đi xử lý vi phạm, xe diễn tập / bảo trì **dừng đèn đỏ như mọi xe**. Xe cứu thương, xe chữa cháy đang đi theo cuộc gọi và mô tô đang đuổi xe vượt đèn là **xe ưu tiên**: không dừng. Xe của lực lượng vẫn **chưa tránh xe khác** trên đường. |
+| Chưa có còi hụ; đèn nóc chỉ là một chấm | Xe ưu tiên có **còi hai tiếng** (ngắn, nhỏ, tổng hợp bằng Web Audio) và **đèn đỏ – xanh chớp luân phiên**. |
+| Cấp cứu, chữa cháy mới là cảnh xem | Cấp cứu: **người bệnh ngồi tại chỗ**, y tá tới chăm sóc rồi đưa lên xe. Chữa cháy: **khói bốc lên** ở chỗ cháy cho tới khi dập xong. Vẫn chưa có cáng, chưa vẽ lửa và vòi nước. |
+| Người vi phạm là hình đại diện | Xả rác: có **rác dưới chân**, xử lý xong rác được nhặt. Băng qua đường sai chỗ: người đó **đứng dưới lòng đường**, xử lý xong quay lên vỉa hè. Gây ồn: người đó đang nói / hát, có nốt nhạc bay quanh. Vẫn chưa có động tác vứt rác hay bước qua đường. |
+| "Đủ các chuyên ngành" (bác sĩ, giáo viên, kỹ sư…) | Không làm ở đây — thuộc Phase 34–36. |
+| Tần suất, mức phạt, tiền trọ cần người chơi thật thử | Chưa xử lý được — Phase 39. |
+
+Kiểm tra: `tests/phase33b.spec.ts` (3 bài × 5 cỡ màn hình).
+
+### Bổ sung 0.33.1 — góp ý ngày 07/10
+
+- **Tên trên xe theo tên đã đặt**: bỏ chữ "CÀ PHÊ" vẽ cứng trên thân xe (tranh mở đầu và xe ngoài phố); chữ trên xe là đúng tên thương hiệu, đổi ngay khi đang gõ; tên dài tự chia hai dòng.
+- **Bảng nhiệm vụ**: ba cách hiện — gọn (một thanh), nhiệm vụ chính (như cũ), đầy đủ (thêm ba nhiệm vụ phụ hôm nay). Bấm nút ở góc bảng hoặc tiêu đề để đổi; game nhớ lựa chọn.
+- **Cài đặt gọn**: chỉ còn âm nhạc, hiệu ứng, âm môi trường, rung, ngôn ngữ và bốn nút (xếp 2×2, không còn bị cắt). Cỡ nút, chất lượng hình, khung hình, trợ năng… đã ẩn (vẫn giữ giá trị đang có).
+- **Âm thanh sau khi thoát đa nhiệm**: khi quay lại game tự đánh thức âm thanh; nếu hệ thống đã đóng hẳn thì dựng lại ở lần chạm đầu tiên (nhạc và âm môi trường chạy lại).
+- **Đèn giao thông**: trụ đèn ngã ba đứng ngay vạch dừng của hướng nó điều khiển; vạch qua đường còn một trụ đặt sát vạch dừng, không chắn trước quầy.
+- **Cột điện**: dời khỏi miệng đường nhánh và khỏi cụm đèn; cột đứng ở ranh giữa hai nhà thay vì trước cửa.
+- Kiểm thử mới `tests/ux0331.spec.ts`: 15/15 trên 5 cỡ màn hình. Còn tồn tại: `phase26` (thẻ "Ngày mới") trượt cả trên bản 0.33.0 — chưa xử lý; chưa thêm được ngã tư thứ hai; máy thật chưa thử phần âm thanh.

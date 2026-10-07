@@ -119,27 +119,29 @@ def v_csgt_moto():
     return [motorbike(FX, FY, "#F2F0EA")] + [rect(FX - 70, FY - 96, 120, 12, "#2F65A7")] + rider("#D8B56A", "#FFFFFF") + beacon(FX - 96, FY - 130, "#3F7DB5")
 
 
-def v_car_front(body):
-    """Xe con nhìn từ phía trước (xe từ đường nhánh chạy ra)."""
+def v_car_front(body, back=False):
+    """Xe con nhìn từ phía trước (xe từ đường nhánh chạy ra); back=True: nhìn từ phía sau (xe rẽ vào đường nhánh)."""
     x, y = FX, FY
+    lamp, glass = ("#D9463B", "#9FB9C8") if back else ("#FFF2B0", "#CFE8F3")
     return [ellipse(x, y, 120, 12, "#000000", 'opacity="0.18"'),
             outlined([rect(x - 104, y - 40, 34, 40, "#2E2B2B", 8), rect(x + 70, y - 40, 34, 40, "#2E2B2B", 8)], 3),
             outlined([path("M%d,%d L%d,%d Q%d,%d %d,%d L%d,%d Q%d,%d %d,%d L%d,%d Z" % (x - 110, y - 24, x - 110, y - 110, x - 106, y - 130, x - 84, y - 136, x + 84, y - 136, x + 106, y - 130, x + 110, y - 110, x + 110, y - 24), body)], 4),
             outlined([path("M%d,%d L%d,%d L%d,%d L%d,%d Z" % (x - 84, y - 136, x - 64, y - 206, x + 64, y - 206, x + 84, y - 136), body)], 4),
-            outlined([poly([(x - 70, y - 142), (x - 56, y - 196), (x + 56, y - 196), (x + 70, y - 142)], "#CFE8F3")], 3),
-            outlined([rect(x - 100, y - 100, 44, 24, "#FFF2B0", 8), rect(x + 56, y - 100, 44, 24, "#FFF2B0", 8)], 3),
+            outlined([poly([(x - 70, y - 142), (x - 56, y - 196), (x + 56, y - 196), (x + 70, y - 142)], glass)], 3),
+            outlined([rect(x - 100, y - 100, 44, 24, lamp, 8), rect(x + 56, y - 100, 44, 24, lamp, 8)], 3),
             outlined([rect(x - 44, y - 98, 88, 22, "#55504E", 5)], 3), outlined([rect(x - 36, y - 60, 72, 20, "#F6F1E6", 4)], 2), rect(x - 110, y - 40, 220, 10, "#000000", 0, 'opacity="0.14"')]
 
 
-def v_moto_front(col, jacket, helmet):
-    """Xe máy nhìn từ phía trước."""
+def v_moto_front(col, jacket, helmet, back=False):
+    """Xe máy nhìn từ phía trước; back=True: nhìn từ phía sau (không thấy mặt, đèn hậu đỏ)."""
     x, y = FX, FY
     return [ellipse(x, y, 60, 10, "#000000", 'opacity="0.18"'), outlined([rect(x - 14, y - 78, 28, 78, "#2E2B2B", 12)], 3),
             outlined([path("M%d,%d Q%d,%d %d,%d L%d,%d Q%d,%d %d,%d Z" % (x - 36, y - 70, x - 44, y - 150, x, y - 156, x, y - 156, x + 44, y - 150, x + 36, y - 70), col)], 4),
             outlined([circle(x, y - 122, 16, "#FFF2B0")], 3), outlined([rect(x - 74, y - 172, 148, 12, "#3B3F4A", 6)], 3),
             outlined([path("M%d,%d Q%d,%d %d,%d L%d,%d L%d,%d Z" % (x - 44, y - 170, x - 50, y - 262, x, y - 268, x + 50, y - 262, x + 44, y - 170), jacket)], 3),
             outlined([circle(x, y - 296, 34, "#F6C9A0")], 3), outlined([path("M%d,%d Q%d,%d %d,%d Q%d,%d %d,%d Z" % (x - 38, y - 296, x - 40, y - 344, x, y - 344, x + 40, y - 344, x + 38, y - 296), helmet)], 3),
-            circle(x - 12, y - 290, 4, "#3B2A28"), circle(x + 12, y - 290, 4, "#3B2A28")]
+            ] + ([outlined([path("M%d,%d Q%d,%d %d,%d Q%d,%d %d,%d Z" % (x - 36, y - 280, x - 40, y - 344, x, y - 344, x + 40, y - 344, x + 36, y - 280), helmet)], 3), outlined([circle(x, y - 122, 14, "#D9463B")], 3)]
+                 if back else [circle(x - 12, y - 290, 4, "#3B2A28"), circle(x + 12, y - 290, 4, "#3B2A28")])
 
 
 ITEMS = {
@@ -160,13 +162,15 @@ ITEMS = {
     "dienluc_truck": v_dienluc,
     "car_front": lambda: v_car_front("#C9CED3"),
     "moto_front": lambda: v_moto_front("#4F9D5B", "#E6A94B", "#2E2B2B"),
+    "car_back": lambda: v_car_front("#F2F0EA", back=True),
+    "moto_back": lambda: v_moto_front("#D9463B", "#3F7DB5", "#F6F1E6", back=True),
 }
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
     meta = {}
-    sheet = Image.new("RGBA", (330 * 8, 170 * 2), (138, 140, 146, 255))
+    sheet = Image.new("RGBA", (330 * 8, 170 * 3), (138, 140, 146, 255))
     for i, (name, fn) in enumerate(ITEMS.items()):
         body = "\n".join(x if isinstance(x, str) else "\n".join(x) for x in fn())
         full = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (CW, CH, CW, CH, body)

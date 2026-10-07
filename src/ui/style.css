@@ -328,3 +328,12 @@ body {
 .fx-day strong { font-size: calc(56 * var(--u)); color: var(--primary); }
 .fx-day span { font-size: calc(30 * var(--u)); color: var(--sub); }
 .fx-confetti { width: calc(18 * var(--u)); height: calc(30 * var(--u)); border-radius: calc(4 * var(--u)); }
+
+/* 0.33.1: bảng nhiệm vụ thu gọn / mở rộng, có nhiệm vụ phụ trong ngày */
+.quest { transition: height 160ms ease; overflow: hidden; pointer-events: auto; }
+.quest .title { cursor: pointer; pointer-events: auto; }
+.quest-toggle { min-width: 30px; min-height: 24px; position: absolute; right: calc(10 * var(--u)); top: calc(8 * var(--u)); width: calc(92 * var(--u)); height: calc(58 * var(--u)); border: 0; border-radius: calc(16 * var(--u)); background: rgba(166, 25, 46, 0.1); color: var(--primary); font: inherit; font-weight: 800; font-size: calc(34 * var(--u)); line-height: 1; padding: 0; cursor: pointer; pointer-events: auto; z-index: 2; }
+.quest[data-mode="mini"] .quest-toggle { background: transparent; }
+.quest .title { right: calc(110 * var(--u)); }
+.quest-sum { position: absolute; right: calc(112 * var(--u)); top: calc(12 * var(--u)); height: calc(50 * var(--u)); display: flex; align-items: center; font-weight: 700; font-size: calc(28 * var(--u)); color: var(--ink, #4b2e2e); }
+.quest-sub { position: absolute; left: calc(20 * var(--u)); right: calc(20 * var(--u)); height: calc(40 * var(--u)); display: flex; align-items: center; font-weight: 700; font-size: calc(24 * var(--u)); color: var(--primary); border-top: calc(2 * var(--u)) dashed rgba(75, 46, 46, 0.25); padding-top: calc(6 * var(--u)); }

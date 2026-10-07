@@ -448,7 +448,12 @@ export class SettingsPanel extends Modal {
     toggle("Tương phản cao", "contrast", "Chữ đậm hơn, viền rõ hơn, nền bảng không trong suốt.");
     toggle("Giảm chuyển động", "reduceMotion", "Bỏ hiệu ứng trượt, mờ dần và cánh hoa bay.");
     toggle("Hỗ trợ mù màu", "colorblind", "Thêm hoa văn và ký hiệu ở những chỗ đang phân biệt bằng màu xanh lá – đỏ.");
-    el("h3", "q-section set-sec", this.body, "Ngôn ngữ / Language");
+    const langHead = el("h3", "q-section set-sec", this.body, "Ngôn ngữ / Language");
+    // 0.33.1: bảng Cài đặt chỉ giữ phần cơ bản (âm thanh, rung, ngôn ngữ, các nút); phần còn lại ẩn đi
+    if (!sessionStorage.getItem("gpv.test.fullset")) {
+      for (let n = hr as Element | null; n && n !== langHead; n = n.nextElementSibling) (n as HTMLElement).classList.add("set-extra");
+      this.body.dataset.basic = "1";
+    }
     {
       const row = el("div", "set-row", this.body);
       el("span", "set-label", row, "Ngôn ngữ");

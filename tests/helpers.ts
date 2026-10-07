@@ -35,6 +35,7 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   // Phase 29: màn mở đầu cốt truyện chạy trước lời Chú Tư → test các phase cũ tắt đi
   if (!opts.prologue) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noprologue", "1"));
   // Phase 30: tiền trọ hằng tuần, vay nợ → test các phase cũ tắt đi
+  if (!opts.basicSettings) await page.addInitScript(() => sessionStorage.setItem("gpv.test.fullset", "1"));
   if (!opts.debt) await page.addInitScript(() => sessionStorage.setItem("gpv.test.norent", "1"));
   // Phase 31: chuyện đời sống tự tìm tới mỗi sáng → test các phase cũ tắt đi
   // Phase 32: người và xe trên phố tự phạm lỗi, lực lượng tới xử lý → test các phase cũ tắt đi
