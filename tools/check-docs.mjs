@@ -72,7 +72,7 @@ if (!vi || !en) problems.push('public/privacy.html thiếu dòng "Cập nhật l
 if (!/ngthanhphong\.life@gmail\.com/.test(privacy)) problems.push("public/privacy.html thiếu email liên hệ.");
 if (vi) warns.push(`Chính sách riêng tư cập nhật lần cuối ${vi}. Nếu phase này đổi cách xử lý dữ liệu thì sửa nội dung và đổi ngày (cả hai ngôn ngữ).`);
 
-if (vi) warns.push('Kho goc-pho-viet-site (địa chỉ App Store đang dùng) có bản privacy.html và support.html riêng: nếu sửa chính sách ở đây thì phải sửa cả bên đó.');
+if (vi) warns.push('Kho goc-pho-viet-site (địa chỉ App Store đang dùng) có bản privacy.html và support.html riêng: sau khi sửa chạy `npm run sync:site` rồi đẩy kho đó.');
 console.log(`Phiên bản web ${version}; phase mới nhất có báo cáo: ${latestPhase ?? "?"}; ${files.length} file mã đã quét.`);
 for (const w of warns) console.log("  Lưu ý:", w);
 if (problems.length) {
