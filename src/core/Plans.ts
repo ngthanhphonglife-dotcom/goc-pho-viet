@@ -10,11 +10,11 @@ export const HELPER = { wage: 150_000, needRep: 3, needStall: 2, /** giây giữ
 export interface ProjectDef { id: string; name: string; desc: string; cost: number; needRep: number }
 export const PROJECTS: ProjectDef[] = [
   { id: "lamp", name: "Sửa đèn đường đầu hẻm", desc: "Tối về bà con đi lại đỡ vấp, quán cũng sáng sủa hơn.", cost: 1_000_000, needRep: 3 },
-  { id: "trees", name: "Trồng thêm cây hoa sữa", desc: "Thêm bóng mát dọc vỉa hè cho người đi bộ.", cost: 2_000_000, needRep: 3 },
+  { id: "trees", name: "Trồng thêm cây hoa sứ", desc: "Thêm bóng mát dọc vỉa hè cho người đi bộ.", cost: 2_000_000, needRep: 3 },
   { id: "board", name: "Làm mới bảng tin khu phố", desc: "Bảng tin có mái che, ai cần gì cũng ra đây coi.", cost: 3_000_000, needRep: 4 },
   { id: "bench", name: "Ghế đá cho công viên", desc: "Mấy cụ đi bộ buổi sáng có chỗ ngồi nghỉ.", cost: 5_000_000, needRep: 4 },
   { id: "playground", name: "Sân chơi cho trẻ em", desc: "Cầu trượt, xích đu ở góc công viên cho tụi nhỏ.", cost: 8_000_000, needRep: 5 },
-  { id: "festival", name: "Tài trợ Lễ hội Hoa Sữa", desc: "Cả phố treo đèn kết hoa, năm nào cũng nhắc tên quán.", cost: 12_000_000, needRep: 5 },
+  { id: "festival", name: "Tài trợ Lễ hội Hiên Nhà", desc: "Cả phố treo đèn kết hoa, năm nào cũng nhắc tên quán.", cost: 12_000_000, needRep: 5 },
 ];
 /** Mỗi công trình: +5 uy tín (một lần) và +2% khách (mãi mãi). */
 export const PROJECT_REP = 5;

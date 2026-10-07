@@ -6,7 +6,7 @@ export type OfficeId = "ubnd" | "yte" | "thue" | "congan";
 export interface OfficeDef { id: OfficeId; name: string; desk: string; hours: string; /** [mở, đóng] theo phút, có thể nhiều ca */ shifts: [number, number][]; weekend: boolean }
 const H = (h: number, m = 0) => h * 60 + m;
 export const OFFICES: OfficeDef[] = [
-  { id: "ubnd", name: "Uỷ ban phường Hoa Sữa", desk: "Bộ phận Một cửa", hours: "Thứ Hai – Thứ Sáu · 07:30–11:30, 13:30–17:00", shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false },
+  { id: "ubnd", name: "Uỷ ban phường Hiên Nhà", desk: "Bộ phận Một cửa", hours: "Thứ Hai – Thứ Sáu · 07:30–11:30, 13:30–17:00", shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false },
   { id: "yte", name: "Trạm y tế phường", desk: "Phòng khám & tập huấn", hours: "Thứ Hai – Thứ Sáu · 07:30–11:30, 13:30–17:00", shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false },
   { id: "thue", name: "Đội thuế phường", desk: "Quầy nộp thuế", hours: "Thứ Hai – Thứ Sáu · 07:30–11:30, 13:30–17:00", shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false },
   { id: "congan", name: "Công an phường", desk: "Trực ban", hours: "Mỗi ngày · 07:00–21:00", shifts: [[H(7), H(21)]], weekend: true },
@@ -45,7 +45,7 @@ export const TAX_FREE_UNDER = 1_000_000;
 export const TAX_LATE = 0.1;
 export const TRUST_BONUS = 0.05;
 
-/** Nội quy bán hàng ở phố Hoa Sữa (hiện trong thẻ Giấy tờ). */
+/** Nội quy bán hàng ở phố Hiên Nhà (hiện trong thẻ Giấy tờ). */
 export const RULES: string[] = [
   "Xe đẩy nhỏ được bán trong ô vỉa hè đã kẻ vạch; không lấn xuống lòng đường, chừa lối cho người đi bộ.",
   "Bày thêm bàn ghế, đồ trang trí trên vỉa hè phải có Giấy phép sử dụng tạm thời vỉa hè còn hạn.",

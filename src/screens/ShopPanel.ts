@@ -24,13 +24,13 @@ export class ShopPanel extends Modal {
 
   private market = false;
   private fruit = false;
-  /** market = mua ở sạp sỉ chợ Hoa Sữa (giá rẻ hơn); "fruit" = xe trái cây Dì Chín (chỉ có tắc và đào, rẻ hơn tạp hoá). */
+  /** market = mua ở sạp sỉ chợ Hiên Nhà (giá rẻ hơn); "fruit" = xe trái cây Dì Chín (chỉ có tắc và đào, rẻ hơn tạp hoá). */
   show(market: boolean | "fruit" = false): void {
     this.fruit = market === "fruit";
     this.market = market === true;
     this.biz.priceMul = this.fruit ? FRUIT_MUL : this.market ? MARKET_MUL : 1;
     this.el.dataset.place = this.fruit ? "fruit" : this.market ? "market" : "coba";
-    this.card.querySelector(".head span")!.textContent = this.fruit ? "Xe trái cây Dì Chín" : this.market ? "Sạp sỉ chợ Hoa Sữa" : "Tạp hoá Cô Ba";
+    this.card.querySelector(".head span")!.textContent = this.fruit ? "Xe trái cây Dì Chín" : this.market ? "Sạp sỉ chợ Hiên Nhà" : "Tạp hoá Cô Ba";
     this.cart = {};
     this.render();
     this.open();

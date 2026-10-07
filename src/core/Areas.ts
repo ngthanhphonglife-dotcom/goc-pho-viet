@@ -10,7 +10,7 @@ export interface AreasState {
   flyerDay?: number;
   /** Ngày đã ngắm hoàng hôn ở bờ sông. */
   sunsetDay?: number;
-  /** Khu đang đặt quầy (không ghi = phố Hoa Sữa). */
+  /** Khu đang đặt quầy (không ghi = phố Hiên Nhà). */
   stall?: ZoneId;
 }
 

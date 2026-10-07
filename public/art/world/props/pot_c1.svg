@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="92" height="142" viewBox="2248 1222 92 142">
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="142" viewBox="2240 1222 92 142">
 <title>pot_c1 — Góc Phố Việt (original vector art)</title>
 <ellipse cx="2290.0" cy="1350.0" rx="36.0" ry="7.2" fill="#000000" opacity="0.15"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <polygon points="2259.4,1296.0 2320.6,1296.0 2313.4,1350.0 2266.6,1350.0" fill="#4B2E2E"/>
 </g>
 <polygon points="2259.4,1296.0 2320.6,1296.0 2313.4,1350.0 2266.6,1350.0" fill="#8FA8B5"/>
-<circle cx="2296.0" cy="1294.1" r="14.3" fill="#93C36F"/>
-<circle cx="2304.0" cy="1280.8" r="15.2" fill="#93C36F"/>
-<circle cx="2304.8" cy="1244.3" r="14.4" fill="#6FA35A"/>
-<circle cx="2295.5" cy="1295.4" r="15.6" fill="#4F8443"/>
-<circle cx="2278.1" cy="1281.2" r="14.2" fill="#93C36F"/>
-<circle cx="2300.1" cy="1252.9" r="14.5" fill="#93C36F"/>
-<circle cx="2279.4" cy="1245.4" r="14.8" fill="#6FA35A"/>
-<circle cx="2315.3" cy="1258.8" r="17.9" fill="#4F8443"/>
+<circle cx="2288.7" cy="1278.9" r="15.2" fill="#93C36F"/>
+<circle cx="2267.8" cy="1282.2" r="17.7" fill="#93C36F"/>
+<circle cx="2280.3" cy="1274.2" r="15.6" fill="#4F8443"/>
+<circle cx="2280.8" cy="1264.8" r="12.6" fill="#6FA35A"/>
+<circle cx="2304.2" cy="1262.3" r="17.8" fill="#6FA35A"/>
+<circle cx="2307.5" cy="1245.8" r="17.7" fill="#4F8443"/>
+<circle cx="2290.9" cy="1247.8" r="14.0" fill="#4F8443"/>
+<circle cx="2263.2" cy="1255.6" r="16.9" fill="#4F8443"/>
 </svg>

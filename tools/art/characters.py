@@ -463,7 +463,7 @@ CHARS += [
          helmet="#FFFFFF", band="#F08A2E", trim="#FFFFFF", epaulet="#3B4A63", head=head_helmet, torso=t_uniform, hand=wrench),
 ]
 
-# Dì Chín bán trái cây: người đẩy và đứng bán chiếc xe trái cây trên phố Hoa Sữa
+# Dì Chín bán trái cây: người đẩy và đứng bán chiếc xe trái cây trên phố Hiên Nhà
 CHARS += [
     dict(id="dichin", name="Dì Chín", role="Bán trái cây", skin="#EBB98F", hair="#3B2A28", top="#D9703E", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=head_bun, torso=t_woman),
 ]

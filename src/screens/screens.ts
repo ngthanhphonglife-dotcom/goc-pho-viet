@@ -12,7 +12,7 @@ export const TIPS = [
   "Mẹo nhỏ: khách quen thích ghé quầy vào buổi sáng sớm.",
   "Mẹo nhỏ: trời nắng nóng, trà tắc bán chạy hơn cà phê nóng.",
   "Mẹo nhỏ: nhớ ghé tạp hoá Cô Ba nhập đá và sữa trước giờ đông khách.",
-  "Mẹo nhỏ: chú Tư sửa xe hay kể chuyện cũ của khu phố Hoa Sữa.",
+  "Mẹo nhỏ: chú Tư sửa xe hay kể chuyện cũ của khu phố Hiên Nhà.",
   "Mẹo nhỏ: uy tín càng cao, càng mở khoá được nhiều khu phố mới.",
   "Mẹo nhỏ: trang trí quầy đẹp giúp khách ở lại lâu hơn.",
 ];
@@ -281,7 +281,7 @@ export class NewGamePanel extends Modal {
       el("span", "sv-label", r, label);
       el("strong", "sv-value", r, value);
     }
-    el("p", "intro", this.body, "Bạn nghỉ việc văn phòng, dồn tiền tiết kiệm mua một chiếc xe cà phê cũ và bắt đầu lại từ con số 0 ở góc phố Hoa Sữa.");
+    el("p", "intro", this.body, "Bạn nghỉ việc văn phòng, dồn tiền tiết kiệm mua một chiếc xe cà phê cũ và bắt đầu lại từ con số 0 ở góc phố Hiên Nhà.");
     // Phase 29: chọn nhân vật nam / nữ
     const g = el("div", "ng-gender", this.body);
     for (const [v, label, look] of [["m", "Nam giới", "player"], ["f", "Nữ giới", "player_f"]] as const) {

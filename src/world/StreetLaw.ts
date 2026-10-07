@@ -10,7 +10,7 @@ import type { VehicleMeta } from "./Traffic";
  *  - "patrol": xe tuần tra chạy chậm dọc phố, không dừng.
  * Chỉ lo phần hình; ai vi phạm, bị xử lý ra sao do Boot (core/Law, core/Forces) quyết định.
  */
-export type SceneStage = "notice" | "driving" | "coming" | "handling" | "returning" | "leaving";
+export type SceneStage = "arrive" | "notice" | "driving" | "coming" | "handling" | "returning" | "leaving";
 export interface SceneAsk {
   who: string; label: string; officer: string; mode?: "law" | "work" | "patrol";
   look?: string; veh?: string; agent?: Character | null; x?: number;
@@ -28,6 +28,7 @@ interface Scene {
   actor?: Character; car?: Sprite; carDir: number; result: string;
   ride?: Sprite; rideX: number; rideY: number; lamp?: Graphics; blink: number;
   prop?: Graphics; patient?: Character; fxT: number;
+  /** chỗ xảy ra vi phạm (xe / người đang trên đường tới đó) */ homeX: number; homeY: number; wait?: number;
 }
 const SPEED = 150, EDGE = 220, DRIVE = 360, CRAWL = 190;
 /** Mép vỉa hè sát lòng đường (chỗ xe đậu sai), làn người đứng, và làn xe công vụ chạy tới. */
@@ -47,6 +48,10 @@ export class StreetLaw {
   /** Phát hiệu ứng tại chỗ (khói, nốt nhạc) và còi xe ưu tiên — Boot nối với Vfx / Sfx. */
   onFx: (kind: "smoke" | "spark", x: number, y: number) => void = () => {};
   onSiren: () => void = () => {};
+  /** 0.34: người / xe vi phạm đi tới chỗ đó rồi mới bị nhắc, xong việc thì đi khuất hẳn mới dọn cảnh (không tự nhiên hiện ra / biến mất). Bài kiểm tra cũ tắt đi. */
+  walkIn = true;
+  /** Một điểm trên phố có đang nằm trong khung nhìn không (World cung cấp). */
+  inView: (x: number) => boolean = () => false;
   /** Chỗ quầy đang đứng — không dựng cảnh đè lên quầy. */
   stallX = 0;
   /** Số cảnh đã dựng (cho test). */
@@ -148,7 +153,15 @@ export class StreetLaw {
     text.anchor.set(0.5);
     mark.addChild(plate, text);
     this.layer.addChild(mark);
-    const s: Scene = { ask, mode, stage: mode === "law" ? "notice" : "driving", timer: 2.2, x, y, officer, path: [], mark, text, plate, actor, car, carDir: 1, result: "", ride, rideX: -520, rideY: SERVICE_Y, lamp, blink: 0, prop, patient, fxT: 0 };
+    // xe / người vi phạm đi từ đầu phố gần nhất tới chỗ đó
+    const arrive = this.walkIn && mode === "law" && !ask.live && !ask.agent && !!(car || actor);
+    const homeX = x, homeY = actor ? actor.wy : y;
+    if (arrive) {
+      if (car) x = -420;
+      else if (actor) { const left = homeX < this.worldWidth / 2; actor.wx = left ? -EDGE : this.worldWidth + EDGE; actor.wy = WALK_Y; actor.dir = left ? 1 : -1; actor.play("walk"); }
+    }
+    const s: Scene = { ask, mode, stage: arrive ? "arrive" : mode === "law" ? "notice" : "driving", timer: 2.2, x, y, officer, path: [], mark, text, plate, actor, car, carDir: 1, result: "", ride, rideX: -520, rideY: SERVICE_Y, lamp, blink: 0, prop, patient, fxT: 0, homeX, homeY };
+    if (arrive) { s.mark.visible = false; if (prop) prop.visible = false; }
     if (ask.emergency && ride) this.onSiren();
     this.scene = s;
     this.count++;
@@ -234,7 +247,23 @@ export class StreetLaw {
     // xe công vụ không khẩn cấp dừng đèn đỏ như mọi xe
     const before = s.rideX;
     if (s.ask.live) { const lx = s.ask.live.x(); if (lx !== null) { s.x = lx; s.y = s.ask.live.y(); } }
-    if (s.stage === "notice") {
+    if (s.stage === "arrive") {
+      let there = false;
+      if (s.car) {
+        const d = s.homeX - s.x;
+        s.x += Math.min(d, (d > 300 ? DRIVE * 0.8 : 80 + d * 0.8) * dt);
+        s.y = SERVICE_Y - (SERVICE_Y - KERB_Y) * Math.max(0, Math.min(1, 1 - d / 260)); // gần tới thì tấp vào sát lề
+        there = s.homeX - s.x < 3;
+        if (there) { s.x = s.homeX; s.y = KERB_Y; }
+      } else if (s.actor) {
+        const a = s.actor, dx = s.homeX - a.wx, dy = s.homeY - a.wy;
+        if (Math.abs(dx) > 4) { a.dir = dx > 0 ? 1 : -1; a.wx += Math.sign(dx) * Math.min(Math.abs(dx), SPEED * dt); }
+        else if (Math.abs(dy) > 3) a.wy += Math.sign(dy) * Math.min(Math.abs(dy), 110 * dt); // bước xuống lòng đường (băng qua sai chỗ)
+        else there = true;
+        if (there) { a.wx = s.homeX; a.wy = s.homeY; a.dir = 1; a.play(s.ask.kind === "noise" ? "talk" : "idle"); }
+      } else there = true;
+      if (there) { s.stage = "notice"; s.timer = 2.2; s.mark.visible = true; if (s.prop) s.prop.visible = true; }
+    } else if (s.stage === "notice") {
       s.timer -= dt;
       s.mark.scale.set(1 + 0.06 * Math.sin(s.timer * 9));
       if (s.timer <= 0) { s.mark.scale.set(1); if (s.ride) s.stage = "driving"; else { s.stage = "coming"; this.goTo(s); } }
@@ -288,13 +317,15 @@ export class StreetLaw {
     } else {
       // xe vi phạm dời đi, người vi phạm đi tiếp; lực lượng lên xe rời phố (hoặc đi bộ ra đầu phố)
       if (s.car) { s.x += 260 * dt * s.carDir; s.car.position.x = s.x * this.rs; }
-      if (s.actor) { s.actor.play("walk"); s.actor.wx += s.actor.dir * 110 * dt; if (s.actor.wy > WALK_Y) s.actor.wy = Math.max(WALK_Y, s.actor.wy - 90 * dt); s.actor.update(dt); }
+      if (s.actor) { s.actor.play("walk"); s.actor.wx += s.actor.dir * SPEED * dt; if (s.actor.wy > WALK_Y) s.actor.wy = Math.max(WALK_Y, s.actor.wy - 90 * dt); s.actor.update(dt); }
       let gone: boolean;
       if (s.ride) {
         s.rideX += DRIVE * 0.8 * dt;
         s.rideY = Math.min(SERVICE_Y, s.rideY + 30 * dt);
         gone = s.rideX > this.worldWidth + 560;
-      } else { o.play("walk"); gone = this.walk(s, dt); }
+      } else { if (s.path.length) o.play("walk"); gone = this.walk(s, dt); if (gone) o.visible = false; }
+      // người / xe vi phạm còn trong khung nhìn thì chưa dọn cảnh, kẻo họ biến mất trước mắt người chơi
+      if (gone && this.walkIn) { s.wait = (s.wait ?? 0) + dt; if (s.wait < 45 && ((s.actor && s.actor.wx > -EDGE && s.actor.wx < this.worldWidth + EDGE && this.inView(s.actor.wx)) || (s.car && s.x < this.worldWidth + 400 && this.inView(s.x)))) gone = false; }
       if (gone) { const who = s.ask.who; this.clear(); this.onDone(who); return; }
     }
     if (s.ride && !s.ask.emergency && s.rideX > before) for (const p of this.stops()) { const lim = p.x - 230; if (p.red && before <= lim && s.rideX > lim) s.rideX = lim; }

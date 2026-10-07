@@ -28,10 +28,13 @@ EXTRA.update({
     "hanh": dict(id="hanh", skin=C.SKIN, hair="#2E2B2B", top="#22497A", sleeve="long", pants="#2E3440", skirt="#2E3440", shoes="#2E2B2B", head=C.head_bob, torso=C.t_blazer, hand=C.clipboard),
     "totruong": dict(id="totruong", skin="#EBB98F", hair="#BDB8B0", top="#F4F1EA", sleeve="short", pants="#55607A", shoes="#3B2A28", head=C.head_grey, torso=C.t_polo, hand=C.clipboard),
     "cout": dict(id="cout", skin="#E0A878", hair="#3B2A28", top="#8A9A5B", sleeve="long", pants="#55504E", shoes="#3B2A28", head=C.head_hat, torso=C.t_polo),
+    # Phase 34: đối thủ đầu phố và mối hàng chợ đầu mối
+    "khoa": dict(id="khoa", skin=C.SKIN, hair="#2E2B2B", top="#2F7F8A", sleeve="short", pants="#3B3A40", shoes="#F6F1E6", head=C.head_spiky, torso=C.t_polo),
+    "hai": dict(id="hai", skin="#E0A878", hair="#3B2A28", top="#C9643B", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=C.head_woman, torso=C.t_woman, hand=C.basket),
     "khachla": dict(id="khachla", skin=C.SKIN, hair="#4A3328", top="#E6A94B", sleeve="short", pants="#55607A", shoes="#F6F1E6", head=C.head_part, torso=C.t_polo),
 })
 # chân dung dùng trong các chuyện đời sống (Phase 31): public/art/story/p_<id>.svg
-PEOPLE = ["boss", "mate", "guard", "batam", "me", "hanh", "totruong", "khachla", "cout"]
+PEOPLE = ["boss", "mate", "guard", "batam", "me", "hanh", "totruong", "khachla", "cout", "khoa", "hai"]
 HERO = "m"
 # trước khi ra bán: còn mặc đồ đi làm
 WORK = {
@@ -106,7 +109,7 @@ def cart():
 
 
 def spot():
-    """Góc phố Hoa Sữa buổi sớm: gốc cây, vỉa hè, một ô trống kẻ vạch chờ chiếc xe."""
+    """Góc phố Hiên Nhà buổi sớm: gốc cây, vỉa hè, một ô trống kẻ vạch chờ chiếc xe."""
     sky = j(rect(0, 0, W, 420, "#FBE3C0"), circle(860, 210, 70, "#FFD98A"), circle(860, 210, 110, "#FFE7B0", 'opacity="0.5"'))
     houses = j(outlined([rect(40, 130, 250, 290, "#E7B866", 8)], 6), outlined([rect(300, 90, 280, 330, "#F1DFC0", 8)], 6), outlined([rect(590, 150, 240, 270, "#C98A7A", 8)], 6),
                [outlined([rect(x, y, 60, 80, "#8FB7E6", 6)], 5) for x, y in [(80, 180), (190, 180), (340, 140), (470, 140), (340, 260), (630, 200), (730, 200)]],
@@ -117,8 +120,8 @@ def spot():
              [outlined([circle(930 + dx, 150 + dy, r, "#6FA35A")], 6) for dx, dy, r in [(-80, 10, 70), (0, -40, 86), (80, 10, 70), (-30, 50, 60), (50, 56, 58)]],
              [circle(930 + dx, 150 + dy, 7, "#FFFDF4") for dx, dy in [(-100, -10), (-50, -60), (10, -90), (60, -50), (110, 0), (-20, 20), (40, 40), (-70, 50), (90, 60), (0, -20)]])
     slot = j(rect(430, 448, 300, 120, "none", 12, 'stroke="#A6192E" stroke-width="7" stroke-dasharray="22 14"'), text("?", 580, 536, 90, "#A6192E"))
-    board = j(line(250, 470, 250, 560, O, 7), outlined([rect(170, 450, 160, 70, "#2F65A7", 8)], 5), text("HOA SỮA", 250, 496, 26, "#FFFFFF"))
-    return frame(j(sky, houses, pave, tree, board, slot, person("chutu", 90, 580, "happy", 0.95), person("work", 820, 585, "surprised", 1.0, True)), "Góc phố Hoa Sữa", "#FBE3C0")
+    board = j(line(250, 470, 250, 560, O, 7), outlined([rect(170, 450, 160, 70, "#2F65A7", 8)], 5), text("HIÊN NHÀ", 250, 496, 26, "#FFFFFF"))
+    return frame(j(sky, houses, pave, tree, board, slot, person("chutu", 90, 580, "happy", 0.95), person("work", 820, 585, "surprised", 1.0, True)), "Góc phố Hiên Nhà", "#FBE3C0")
 
 
 def dayone():

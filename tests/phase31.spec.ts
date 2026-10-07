@@ -39,7 +39,7 @@ test("Phase 31: chuyện tìm tới, phải chọn, hậu quả ngay và kéo d�
   const errors = await boot(page, info.project.metadata?.safe as Safe, { events: true });
   await newGame(page);
   const vp = page.viewportSize()!;
-  expect(await G(page, "[E.enabled, E.all.length >= 24, E.pending, E.rateMul, b.rateParts().length, E.roll(1), E.roll(2)]")).toEqual([true, true, null, 1, 8, null, null]);
+  expect(await G(page, "[E.enabled, E.all.length >= 24, E.pending, E.rateMul, b.rateParts().length, E.roll(1), E.roll(2)]")).toEqual([true, true, null, 1, 9, null, null]);
 
   // --- sếp cũ đi ngang: bảng không có nút đóng, chạm nền / Esc không thoát được ---
   await start(page, "old-boss");
@@ -256,7 +256,7 @@ test("Phase 31: bản tiếng Anh, xoay ngang, tắt được cho test cũ, khô
   await done(page);
   const left: string[] = await page.evaluate(() => {
     const g = (window as any).__gpv, E = g.events, out: string[] = [];
-    const check = (vi: string) => { const en = g.tr(vi); if (/[ăâêôơưđ]|[àáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ][a-z]*\s[a-zà-ỹ]+\s[a-zà-ỹ]*[àáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụ]/i.test(en.replace(/Tám|Hạnh|Quân|Tín|Sáu|Bảy|Út|Tư|[0-9.]+đ/g, "")) || (en === vi && /[À-ỹ]/.test(vi))) out.push(vi.slice(0, 60)); };
+    const check = (vi: string) => { const en = g.tr(vi); if (/[ăâêôơưđ]|[àáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ][a-z]*\s[a-zà-ỹ]+\s[a-zà-ỹ]*[àáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụ]/i.test(en.replace(/Hiên Nhà|Tám|Hạnh|Quân|Tín|Sáu|Bảy|Út|Tư|[0-9.]+đ/g, "")) || (en === vi && /[À-ỹ]/.test(vi))) out.push(vi.slice(0, 60)); };
     g.state.update((d: any) => { d.money = 0; d.stock = {}; });
     for (const e of E.all) {
       check(e.title); if (e.name) check(e.name);

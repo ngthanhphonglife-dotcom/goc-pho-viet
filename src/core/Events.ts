@@ -5,6 +5,7 @@ import type { GameState, GameStateData } from "./GameState";
 import type { Relations } from "./Relations";
 import { currentLevel } from "./Reputation";
 import type { CartChoice, Gender, Motive } from "./Story";
+import type { RoleId, Roles } from "./Roles";
 
 /**
  * Bộ máy sự kiện đời sống (Phase 31).
@@ -22,6 +23,7 @@ export interface Ctx {
   /** số liệu hôm qua (0 nếu chưa có) */ cups: number; lost: number; profit: number;
   hearts: (id: string) => number; stock: (id: string) => number; canopy: number;
   flag: (id: string) => boolean; name: string; shop: string;
+  /** mức tin cậy 0–5 của một người có vai trò (Phase 34) */ trust: (id: RoleId) => number;
 }
 
 export type Effect =
@@ -32,6 +34,8 @@ export type Effect =
   | { t: "law"; who: string; kind: LawKind }
   /** gọi một lực lượng tới làm việc ngay trên phố (cấp cứu, chữa cháy, sửa điện — Phase 33) */
   | { t: "service"; force: ForceId; label: string; stay?: number; /** người cần giúp ngồi tại chỗ */ patient?: string; /** khói bốc lên tại chỗ */ fx?: "smoke" }
+  /** đổi mức tin cậy của một người có vai trò (Phase 34) */
+  | { t: "role"; who: RoleId; n: number }
   | { t: "flag"; id: string }
   /** một chuyện khác sẽ tới sau `days` ngày */
   | { t: "later"; event: string; days: number }
@@ -69,6 +73,8 @@ export class Events {
   skipTo: (minute: number) => void = () => {};
   itemName: (id: string) => string = (id) => id;
   whoName: (id: string) => string = (id) => id;
+  /** Phase 34: những người có vai trò (Boot gắn). */
+  roles: Roles | null = null;
 
   constructor(private state: GameState, private defs: EventDef[], private debt: Debt, private relations: Relations) {}
 
@@ -103,6 +109,7 @@ export class Events {
       motive: s.story?.motive, cart: s.story?.cart, gender: s.story?.gender === "f" ? "f" : "m",
       cups: y?.cups ?? 0, lost: s.events?.flags?.includes("_lost3") ? 3 : 0, profit: y?.profit ?? 0,
       hearts: (id) => this.relations.hearts(id), stock: (id) => s.stock?.[id] ?? 0, canopy: this.canopy(),
+      trust: (id) => this.roles?.trust(id) ?? 2,
       flag: (id) => this.flag(id), name: s.profile?.name ?? "bạn", shop: s.profile?.shop ?? "quán",
     };
   }
@@ -180,6 +187,7 @@ export class Events {
       else if (f.t === "arrears") { const before = this.debt.arrears; this.debt.forgive(-f.n); if (before !== this.debt.arrears) notes.push(`Tiền trọ còn thiếu ${fmt(this.debt.arrears - before)}`); }
       else if (f.t === "extend") { if (this.debt.extend(f.kind, f.days)) notes.push(`Được hẹn thêm ${f.days} ngày`); }
       else if (f.t === "stretch") { if (this.debt.stretchBank()) notes.push("Quỹ tín dụng lập lại lịch trả, mỗi kỳ nhẹ hơn"); }
+      else if (f.t === "role") { const n = this.roles?.change(f.who, f.n, event.title) ?? 0; if (n) { const nm = this.roles!.def(f.who).name, ef = this.roles!.effect(f.who); notes.push(n > 0 ? `${nm} tin bạn hơn (${ef})` : `${nm} kém tin bạn (${ef})`); } }
       else if (f.t === "law") laws.push({ who: f.who, kind: f.kind });
       else if (f.t === "service") calls.push({ force: f.force, label: f.label, stay: f.stay, patient: f.patient, fx: f.fx });
       else if (f.t === "skip") { skip = f.to; notes.push(`Mất buổi sáng, ${hm(f.to)} mới mở quầy`); }

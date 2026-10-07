@@ -57,7 +57,7 @@ export const QUESTS: Record<string, QuestDef> = {
   },
   "rep-280": {
     id: "rep-280", title: "Đạt 280 uy tín", giver: "player", giverName: "Mục tiêu của quán",
-    desc: "Trở thành quán cà phê nổi tiếng nhất phố Hoa Sữa (uy tín Lv.5).", steps: [], count: { key: "rep", target: 280 },
+    desc: "Trở thành quán cà phê nổi tiếng nhất phố Hiên Nhà (uy tín Lv.5).", steps: [], count: { key: "rep", target: 280 },
     reward: { money: 300_000, reputation: 5 }, kind: "main",
   },
   "talk-chu-tu": {
@@ -73,7 +73,7 @@ export const QUESTS: Record<string, QuestDef> = {
     reward: { money: 30_000, reputation: 3 },
   },
   "walk-street": {
-    id: "walk-street", title: "Dạo một vòng phố Hoa Sữa", giver: "coba", giverName: "Cô Ba",
+    id: "walk-street", title: "Dạo một vòng phố Hiên Nhà", giver: "coba", giverName: "Cô Ba",
     desc: "Cô Ba dặn đi cho biết phố: ghé nhà mình, ra trạm xe buýt, rồi coi lối ra bờ sông.",
     steps: [{ kind: "visit", id: "home", label: "Ghé Nhà của bạn" }, { kind: "visit", id: "bus", label: "Ra Trạm xe buýt" }, { kind: "visit", id: "river", label: "Xem biển Bờ sông" }],
     reward: { money: 40_000, reputation: 4 },

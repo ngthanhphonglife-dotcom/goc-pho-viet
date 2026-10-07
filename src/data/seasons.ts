@@ -27,7 +27,7 @@ export interface SeasonDef {
 }
 
 export const SEASONS: SeasonDef[] = [
-  { id: "thu", name: "Mùa thu", blurb: "Hoa sữa nở trắng phố, trời mát.", weather: "Nắng nhẹ, thỉnh thoảng mưa chiều", temp: 0, rate: 1, recipe: "com",
+  { id: "thu", name: "Mùa thu", blurb: "Hoa sứ nở trắng phố, trời mát.", weather: "Nắng nhẹ, thỉnh thoảng mưa chiều", temp: 0, rate: 1, recipe: "com",
     tint: [0xffffff, 0], petals: 0xfffdf4, wx: { m: 0.72, a: 0.5, b: 0.75, c: 0.9 } },
   { id: "dong", name: "Mùa đông", blurb: "Trời se lạnh, khách thích đồ nóng.", weather: "Nhiều mây, lạnh, ít mưa to", temp: -8, rate: 0.92, recipe: "cacao",
     tint: [0x9fb4d6, 0.1], petals: null, wx: { m: 0.45, a: 0.3, b: 0.75, c: 0.93 } },
@@ -56,7 +56,7 @@ export interface EventDef {
 
 const H = (h: number) => h * 60;
 export const EVENTS: EventDef[] = [
-  { id: "hoasua", name: "Lễ hội Hoa Sữa", from: 5, to: 6, blurb: "Cả phố treo cờ, bà con đi chơi hội.", rate: () => 1.3, effect: "Khách đông hơn 30% cả ngày",
+  { id: "hoasua", name: "Lễ hội Hiên Nhà", from: 5, to: 6, blurb: "Cả phố treo cờ, bà con đi chơi hội.", rate: () => 1.3, effect: "Khách đông hơn 30% cả ngày",
     gift: { reputation: 5, text: "+5 uy tín" }, deco: "flags", decor: "fest_flag" },
   { id: "trungthu", name: "Tết Trung Thu", from: 7, to: 7, blurb: "Đêm rước đèn, trẻ con ra phố.", rate: (m) => (m >= H(17) ? 1.5 : 1.1), effect: "Khách +10% ban ngày, +50% từ 17:00",
     gift: { decor: "star_lantern", text: "1 đèn ông sao" }, deco: "lanterns", decor: "star_lantern" },

@@ -128,7 +128,7 @@ def svg(w, h, body, title, defs=""):
 
 
 def flower(cx, cy, r, petals=6, color="#FFFDF4", center="#F3D36B", rot=0, extra=""):
-    """Hoa sữa: chùm cánh trắng nhỏ."""
+    """Hoa sứ: chùm cánh trắng nhỏ."""
     out = []
     for i in range(petals):
         a = math.radians(rot + i * 360.0 / petals)

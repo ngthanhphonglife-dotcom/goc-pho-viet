@@ -56,7 +56,7 @@ def v_bus():
         b.append(outlined([rect(FX - 420 + k * 128, FY - 268, 108, 96, "#CFE8F3", 10)], 3))
     b += [outlined([rect(FX + 356, FY - 268, 84, 180, "#CFE8F3", 10)], 3), line(FX + 398, FY - 268, FX + 398, FY - 88, O, 3),
           outlined([rect(FX + 300, FY - 322, 150, 30, "#2E2B2B", 8)], 3), text("TUYẾN 08", FX + 375, FY - 300, 20, "#FFE08A", "Bold"),
-          text("XE BUÝT HOA SỮA", FX - 60, FY - 110, 30, "#2E6B4F", "Bold"),
+          text("XE BUÝT HIÊN NHÀ", FX - 60, FY - 110, 30, "#2E6B4F", "Bold"),
           outlined([rect(FX + 440, FY - 96, 22, 22, "#FFF2B0", 5)], 2), outlined([rect(FX - 462, FY - 96, 14, 24, "#D9463B", 4)], 2)]
     return b + wheel(FX - 290, 46) + wheel(FX + 280, 46)
 

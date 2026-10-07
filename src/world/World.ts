@@ -18,7 +18,7 @@ import { RECIPES } from "../data/items";
 import { loadImage, type LoadTask } from "../core/preload";
 
 /**
- * World Area (tách khỏi UI): phố Hoa Sữa vẽ vector, dài 3 màn hình, nhiều lớp parallax.
+ * World Area (tách khỏi UI): phố Hiên Nhà vẽ vector, dài 3 màn hình, nhiều lớp parallax.
  *
  * - Mỗi lớp/đạo cụ là SVG, được raster đúng độ phân giải màn hình thật (kích thước hiển thị × devicePixelRatio)
  *   nên không mờ; đổi kích thước màn hình thì raster lại. Lớp rộng được chia ô ≤ 1080 đơn vị để texture ≤ 4096.
@@ -47,7 +47,7 @@ const CHARS = import.meta.env.BASE_URL + "art/chars/";
 const MAX_TEX = 4096;
 /** Trần tổng số điểm ảnh của lớp phố chính (thế giới dài 8820 đơn vị — giữ bộ nhớ ngang bản một phố). */
 const MAX_MAIN_PX = 18e6;
-/** Tâm phố Hoa Sữa (xe cà phê) — camera về đây khi "về quầy". */
+/** Tâm phố Hiên Nhà (xe cà phê) — camera về đây khi "về quầy". */
 const HOME_X = 1620;
 const TILE = 1080;
 /** Vị trí điểm nhìn (xe cà phê) trên màn hình, tính theo chiều cao. */
@@ -306,7 +306,7 @@ export class World {
     this.vehMeta = await (await fetch(VEH_BASE + "vehicles.json")).json();
     this.baseHotspots = this.meta.hotspots.map((h) => ({ ...h, rect: [...h.rect] as Hotspot["rect"], stand: [...h.stand] as Hotspot["stand"] }));
     for (const l of this.meta.lights) l.bx = l.x;
-    // lớp chia khúc: lúc đầu chỉ tải phố Hoa Sữa + khu hành chính (luôn mở); các khu khác tải khi mở tới
+    // lớp chia khúc: lúc đầu chỉ tải phố Hiên Nhà + khu hành chính (luôn mở); các khu khác tải khi mở tới
     const layerFiles = this.meta.layers.flatMap((l) => l.chunks ? l.chunks.slice(0, 2).map((c) => [l.name + "#" + c.file, BASE + c.file + ".svg"]) : [[l.name, BASE + l.name + ".svg"]]);
     const files = [...layerFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + "props/" + p.id + ".svg"]),
       ...RECIPES.map((r) => ["item:" + r.id, import.meta.env.BASE_URL + "art/items/" + r.icon + ".svg"]),
@@ -349,6 +349,7 @@ export class World {
     this.patrol = new Patrol(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.patrol.nav = this.nav;
     this.law = new StreetLaw(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
+    this.law.inView = (x) => x > this.camX - 160 && x < this.camX + this.viewW + 160;
     this.law.nav = this.nav;
     this.signals = new Signals(this.actors);
     this.traffic.signals = this.signals;
@@ -583,7 +584,7 @@ export class World {
   private baseHotspots: Hotspot[] = [];
   private homeBase = 0;
   private stallOff = 0;
-  /** Quầy đang lệch bao nhiêu (đơn vị thiết kế) so với chỗ gốc ở phố Hoa Sữa. */
+  /** Quầy đang lệch bao nhiêu (đơn vị thiết kế) so với chỗ gốc ở phố Hiên Nhà. */
   get stallDX(): number { return this.stallOff; }
 
   /** Vật cản trên vỉa hè: gốc cây, cột, chân đạo cụ (đạo cụ của quầy tính theo chỗ quầy đang đứng), người đứng tại chỗ. */
@@ -897,15 +898,19 @@ export class World {
   }
 
   /** Bật / tắt đèn giao thông ở ngã ba (tắt = phố như trước Phase 33). */
+  /** Đèn và người băng qua ở vạch trước quầy (mặc định tắt từ 0.34; bài kiểm tra cũ bật lại). */
+  crossingOn = false;
   setSignals(on: boolean): void {
     this.signals.enabled = on; this.traffic.signals = on ? this.signals : null; this.signals.update(0);
-    this.crossing.enabled = on; this.crossing.update(0); this.crossers.enabled = on; if (!on) this.crossers.clear();
+    // 0.34: bỏ đèn và người băng qua ở vạch trước quầy (bên kia đường không có vỉa hè nên người sang đường đi khuất rất vô lý); chỉ còn cụm đèn ở ngã ba
+    const cross = on && this.crossingOn;
+    this.crossing.enabled = cross; this.crossing.update(0); this.crossers.enabled = cross; if (!cross) this.crossers.clear();
     this.applyStops();
     this.dirty = true;
   }
   /** Các chỗ xe phải dừng đèn đỏ trên phố chính: ngã ba và vạch người đi bộ. */
   private applyStops(): void {
-    this.traffic.stops = this.signals.enabled ? [{ near: JUNCTION.stopNear, far: JUNCTION.stopFar, light: () => this.signals.main }, { near: CROSSING.stopNear, far: CROSSING.stopFar, light: () => this.crossing.main }] : [];
+    this.traffic.stops = this.signals.enabled ? [{ near: JUNCTION.stopNear, far: JUNCTION.stopFar, light: () => this.signals.main }, ...(this.crossing.enabled ? [{ near: CROSSING.stopNear, far: CROSSING.stopFar, light: () => this.crossing.main }] : [])] : [];
   }
   /** Giờ trong game (phút) — Boot báo qua setClock của phố. */
   clockMinute = 9 * 60;

@@ -47,7 +47,7 @@ export class LevelUpPanel extends Modal {
     img(ICONS + "icon_star.svg", "", badge);
     el("strong", "", badge, String(level));
     el("strong", "q-title center", this.body, `Lv.${level} — ${info.name}`);
-    el("p", "intro", this.body, level >= MAX_LEVEL ? "Quán của bạn đã nổi tiếng nhất phố Hoa Sữa!" : "Bà con khu phố ngày càng quý quán của bạn. Vừa mở thêm:");
+    el("p", "intro", this.body, level >= MAX_LEVEL ? "Quán của bạn đã nổi tiếng nhất phố Hiên Nhà!" : "Bà con khu phố ngày càng quý quán của bạn. Vừa mở thêm:");
     const ul = el("ul", "q-steps", this.body);
     for (const u of info.unlocks) { const li = el("li", "ok", ul); el("span", "tick", li, "✓"); el("span", "", li, u); }
     return new Promise((resolve) => {

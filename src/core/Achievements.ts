@@ -50,7 +50,7 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   A("hearts-15", "Người của phố", "Tổng cộng 15 tim thân thiết", "hearts", 15, 80_000),
   A("friend-1", "Bạn thân đầu tiên", "Có một người bạn 5 tim", "bestFriends", 1, 50_000),
   A("stories-6", "Người biết lắng nghe", "Nghe 6 câu chuyện", "stories", 6, 30_000),
-  A("stories-24", "Thuộc lòng phố Hoa Sữa", "Nghe hết 24 câu chuyện", "stories", 24, 150_000),
+  A("stories-24", "Thuộc lòng phố Hiên Nhà", "Nghe hết 24 câu chuyện", "stories", 24, 150_000),
   A("gifts-10", "Quà của quán", "Tặng nước 10 lần", "gifts", 10, 20_000),
   A("dailies-10", "Chăm chỉ mỗi ngày", "Nhận thưởng 10 việc hằng ngày", "dailies", 10, 40_000),
   A("days-7", "Một tuần mở quán", "Tới Ngày 7", "days", 7, 30_000),

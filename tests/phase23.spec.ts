@@ -196,7 +196,7 @@ test("Phase 23: English — menu, HUD, các bảng, hội thoại, thông báo; 
     ["upgrade", "Upgrade", ["Canopy", "Brewer", "Menu board", "Seating"]],
     ["decorate", "Decorate", ["Cart style", "Small potted plant", "Place"]],
     ["quests", "QuestLog", ["Quest log"]],
-    ["map", "Map", ["Hoa Sữa Street", "Civic area", "Hoa Sữa Market", "Riverside", "Move cart here"]],
+    ["map", "Map", ["Hiên Nhà Street", "Civic area", "Hiên Nhà Market", "Riverside", "Move cart here"]],
     ["weather", "WeatherForecast", ["Today's forecast", "Morning"]],
     ["settings", "SettingsPanel", ["Music", "Effects", "Ambience", "Button size", "Graphics quality", "Text size", "High contrast", "Reduce motion", "Colour-blind support", "Language", "Save game"]],
   ];
@@ -219,7 +219,7 @@ test("Phase 23: English — menu, HUD, các bảng, hội thoại, thông báo; 
   // lịch mùa (ngày 5: lễ hội), uy tín, cơ quan, cửa hàng, ván đã lưu
   await page.locator('[data-name="CalendarPanel"]').tap();
   await expect(page.locator('[data-name="Season"]')).toContainText("Autumn");
-  await expect(page.locator('[data-name="Season"]')).toContainText("Happening now: Hoa Sữa Festival");
+  await expect(page.locator('[data-name="Season"]')).toContainText("Happening now: Hiên Nhà Festival");
   await expect(page.locator('[data-name="Season"]')).toContainText("Claim gift: +5 reputation");
   await page.screenshot({ path: shot(info, "en_season") });
   await close(page, "Season");
@@ -227,7 +227,7 @@ test("Phase 23: English — menu, HUD, các bảng, hội thoại, thông báo; 
   await expect(page.locator('[data-name="Reputation"]')).toContainText("Café reputation");
   await close(page, "Reputation");
   await G(page, "(t.set(5, H(9)), b.officesPanel.show(), 0)");
-  await expect(page.locator('[data-name="Offices"]')).toContainText("Hoa Sữa Ward Office");
+  await expect(page.locator('[data-name="Offices"]')).toContainText("Hiên Nhà Ward Office");
   await close(page, "Offices");
   await G(page, "(b.shopPanel.show(), 0)");
   await expect(page.locator('[data-name="Shop"]')).toContainText("Auntie Ba's grocery");
@@ -240,10 +240,10 @@ test("Phase 23: English — menu, HUD, các bảng, hội thoại, thông báo; 
   // --- thông báo có chèn số và tên ---
   const toast = async (js: string) => { await G(page, `(b.ui.toast(${js}, 900), 0)`); return (await page.locator(".toast").innerText()).trim(); };
   expect(await toast("`Đã mua hàng: −60.000đ`")).toBe("Bought supplies: −60.000đ");
-  expect(await toast("`Đã dời quầy tới Chợ Hoa Sữa (mất 30 phút). Bán ở đây: sáng rất đông (+35%), sau 11:00 vắng (−20%).`")).toBe("Moved the cart to Hoa Sữa Market (took 30 minutes). Selling here: very busy mornings (+35%), quiet after 11:00 (−20%).");
+  expect(await toast("`Đã dời quầy tới Chợ Hiên Nhà (mất 30 phút). Bán ở đây: sáng rất đông (+35%), sau 11:00 vắng (−20%).`")).toBe("Moved the cart to Hiên Nhà Market (took 30 minutes). Selling here: very busy mornings (+35%), quiet after 11:00 (−20%).");
   expect(await toast("`♥ Thân thiết với Chú Tư: 3 tim — có chuyện mới để nghe!`")).toBe("♥ Friendship with Uncle Tư: 3 hearts — there's a new story to hear!");
   expect(await toast("`🏆 Thành tựu: Ly đầu tiên (+2 thành tựu khác)`")).toBe("🏆 Achievement: First cup (+2 more achievements)");
-  expect(await toast("`Phía trước là Công viên Hoa Sữa — mở khi uy tín đạt Lv.3`")).toBe("Ahead is Hoa Sữa Park — opens at reputation Lv.3");
+  expect(await toast("`Phía trước là Công viên Hiên Nhà — mở khi uy tín đạt Lv.3`")).toBe("Ahead is Hiên Nhà Park — opens at reputation Lv.3");
   expect(await toast("`Ngày 8 · Thứ Hai — chào buổi sáng! Sang mùa đông! Trời se lạnh, khách thích đồ nóng.`")).toContain("Day 8 · Monday — good morning!");
 
   // --- hội thoại: dịch cả lời thoại và lựa chọn ---
@@ -254,7 +254,7 @@ test("Phase 23: English — menu, HUD, các bảng, hội thoại, thông báo; 
   expect(d.speaker).toBe("Uncle Tư");
   expect(d.text).toContain("been fixing bikes here for twenty years");
   expect(d.choices.length).toBeGreaterThan(0);
-  for (const c of d.choices) expect(/[ăâêôơưđ]|[àáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]/i.test(c.replace(/Tư|Hoa Sữa/g, "")), "lựa chọn chưa dịch: " + c).toBe(false);
+  for (const c of d.choices) expect(/[ăâêôơưđ]|[àáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]/i.test(c.replace(/Tư|Hiên Nhà/g, "")), "lựa chọn chưa dịch: " + c).toBe(false);
   await page.screenshot({ path: shot(info, "en_dialogue") });
   for (let i = 0; i < 10 && (await G(page, "g.dialogue.state.open")); i++) { const st = await G(page, "g.dialogue.state"); if (st.typing) await G(page, "g.dialogue.advance()"); else if (st.choices.length) await G(page, "g.dialogue.choose(0)"); else await G(page, "g.dialogue.advance()"); await page.waitForTimeout(80); }
   await page.waitForTimeout(400);

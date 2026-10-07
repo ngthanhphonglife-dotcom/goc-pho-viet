@@ -7,7 +7,7 @@ rows = json.load(open(os.path.join(HERE, "strings.json"), encoding="utf-8"))
 # en.json: {câu tiếng Việt: bản dịch} — khoá theo chính câu gốc nên thêm / bớt chuỗi trong mã không làm lệch bản dịch
 en = json.load(open(os.path.join(HERE, "en.json"), encoding="utf-8"))
 # chuỗi không cần dịch: thử font, hậu tố tiền, tên riêng ghép, ghi chú giọng nói đang tắt
-SKIP = {"Góc Phố Việt ỹữự", "Không tải được font ", "đ", " Hoa Sữa"}
+SKIP = {"Góc Phố Việt ỹữự", "Không tải được font ", "đ", " Hiên Nhà"}
 pairs, missing = [], []
 for r in rows:
     if r["vi"] in SKIP:
