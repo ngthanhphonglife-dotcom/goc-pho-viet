@@ -36,11 +36,11 @@ export function renderPapers(page: HTMLElement, papers: Papers, go: () => void):
   el("span", "pp-chip " + (w ? "expired" : "valid"), hh, w ? "Đang bị nhắc" : "Chấp hành tốt");
   el("span", "pp-status", chk, `Đã được kiểm tra ${d.checks ?? 0} lần · tổng tiền phạt ${formatMoney(d.fines ?? 0)}`);
   el("span", "pp-why", chk, "Trật tự đô thị ghé 10:00 và 15:30 xem việc dùng vỉa hè; y tế phường kiểm tra an toàn thực phẩm 5 ngày một lần lúc 14:00. Lần đầu thiếu giấy chỉ nhắc nhở, lần sau còn thiếu mới phạt; đủ giấy thì được cộng uy tín.");
-  el("h3", "q-section", page, "Nội quy bán hàng ở phố Hoa Sữa");
+  el("h3", "q-section", page, "Nội quy bán hàng ở phố Hiên Nhà");
   const ol = el("ol", "pp-rules", page);
   for (const r of RULES) el("li", "", ol, r);
   const row = el("div", "pp-go", page);
-  button("primary", row, "Đi tới khu hành chính (bên phải phố Hoa Sữa)", go).dataset.panel = "offices";
+  button("primary", row, "Đi tới khu hành chính (bên phải phố Hiên Nhà)", go).dataset.panel = "offices";
 }
 
 /** Khu hành chính phường: 4 cơ quan, giờ làm việc, việc làm được ở từng nơi. */

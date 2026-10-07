@@ -87,7 +87,7 @@ test("Phase 21: âm môi trường theo nơi, giờ, thời tiết, mùa; nhạc
   expect(await mood(2, 17 * 60 + 30, "sunny")).toBe("evening");
   expect(await mood(2, 21 * 60, "sunny")).toBe("night");
   expect(await mood(2, 14 * 60, "heavyRain")).toBe("rain");
-  expect(await mood(5, 10 * 60, "sunny")).toBe("festival");       // ngày 5: Lễ hội Hoa Sữa
+  expect(await mood(5, 10 * 60, "sunny")).toBe("festival");       // ngày 5: Lễ hội Hiên Nhà
   expect(await mood(5, 21 * 60, "sunny")).toBe("night");          // đêm lễ hội vẫn là nhạc đêm
   await mood(2, 10 * 60, "sunny");
 

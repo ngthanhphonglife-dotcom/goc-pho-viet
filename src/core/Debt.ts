@@ -25,8 +25,9 @@ export interface DebtState { /** tiền trọ còn thiếu của các tuần tr�
 /** Ngày tối Chủ Nhật kế tiếp tính từ `day` (ngày 1 là Thứ Hai → ngày 7, 14, 21… là Chủ Nhật). */
 export const nextDue = (day: number): number => Math.ceil(day / 7) * 7;
 export const isDueDay = (day: number): boolean => day % 7 === 0;
-export const bankTotal = (amount: number): number => Math.round((amount * (1 + BANK.fee)) / 1000) * 1000;
-export const bankWeekly = (amount: number): number => Math.ceil(bankTotal(amount) / BANK.weeks / 1000) * 1000;
+/** `mul`: hệ số phí vay theo mức tin cậy của Quỹ tín dụng (Phase 34). */
+export const bankTotal = (amount: number, mul = 1): number => Math.round((amount * (1 + BANK.fee * mul)) / 1000) * 1000;
+export const bankWeekly = (amount: number, mul = 1): number => Math.ceil(bankTotal(amount, mul) / BANK.weeks / 1000) * 1000;
 
 export interface Due { key: "rent" | "arrears" | "bank"; label: string; amount: number }
 export interface Settle { paid: number; rentShort: number; bankShort: number; lateFee: number; repLost: number; notes: string[] }
@@ -34,6 +35,13 @@ export interface Settle { paid: number; rentShort: number; bankShort: number; la
 export class Debt {
   /** Tắt hẳn (cho các bài kiểm tra cũ). */
   enabled = true;
+  /** Phase 34: bà chủ trọ bớt / thêm tiền trọ, Quỹ tín dụng tính phí vay nhẹ / nặng theo mức tin cậy. */
+  rentMul: () => number = () => 1;
+  feeMul: () => number = () => 1;
+  /** Tiền trọ mỗi tuần đang áp dụng. */
+  get rent(): number { return Math.round((RENT.weekly * this.rentMul()) / 1000) * 1000; }
+  /** Phí vay Quỹ tín dụng đang áp dụng (phần trăm, làm tròn 1 số lẻ). */
+  get feePct(): number { return Math.round(BANK.fee * this.feeMul() * 1000) / 10; }
   constructor(private state: GameState) {}
 
   private get d(): DebtState { return this.state.value.debt ?? {}; }
@@ -52,7 +60,7 @@ export class Debt {
   /** Những khoản phải trả vào tối Chủ Nhật tới. */
   dues(): Due[] {
     if (!this.enabled) return [];
-    const out: Due[] = [{ key: "rent", label: "Tiền trọ tuần này", amount: RENT.weekly }];
+    const out: Due[] = [{ key: "rent", label: "Tiền trọ tuần này", amount: this.rent }];
     if (this.arrears) out.push({ key: "arrears", label: "Tiền trọ còn thiếu", amount: this.arrears });
     const b = this.loan("bank");
     if (b) out.push({ key: "bank", label: "Trả góp Quỹ tín dụng", amount: Math.min(b.weekly ?? b.left, b.left) });
@@ -71,7 +79,7 @@ export class Debt {
   borrow(kind: "family" | "bank", amount: number): Loan | null {
     if (!this.enabled || this.blocked(kind) || !(kind === "family" ? FAMILY : BANK).amounts.includes(amount)) return null;
     const day = this.day;
-    const loan: Loan = kind === "family" ? { kind, left: amount, due: day + FAMILY.days } : { kind, left: bankTotal(amount), weekly: bankWeekly(amount), due: nextDue(day) + (BANK.weeks - 1) * 7 };
+    const loan: Loan = kind === "family" ? { kind, left: amount, due: day + FAMILY.days } : { kind, left: bankTotal(amount, this.feeMul()), weekly: bankWeekly(amount, this.feeMul()), due: nextDue(day) + (BANK.weeks - 1) * 7 };
     this.write((d, s) => { d.loans = [...(d.loans ?? []), loan]; s.money += amount; });
     return loan;
   }
@@ -126,7 +134,7 @@ export class Debt {
     const r: Settle = { paid: 0, rentShort: 0, bankShort: 0, lateFee: 0, repLost: 0, notes: [] };
     if (!this.enabled) return r;
     this.write((d, s) => {
-      const need = RENT.weekly + (d.arrears ?? 0);
+      const need = this.rent + (d.arrears ?? 0);
       const pay = Math.min(need, s.money);
       s.money -= pay;
       r.paid += pay;

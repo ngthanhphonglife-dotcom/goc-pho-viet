@@ -64,7 +64,7 @@ export function prologue(name: string): Scene[] {
     ], choices: [
       { key: "spot", value: "office", text: "Trước cổng toà nhà văn phòng cũ", reply: "Bảo vệ ra nhắc ngay: không được bán hàng trước cơ quan. Đành đi chỗ khác." },
       { key: "spot", value: "rent", text: "Thuê một mặt bằng nhỏ ngoài mặt đường lớn", reply: "Chủ nhà đòi 8 triệu một tháng, cọc ba tháng. Tiền đâu ra…" },
-      { key: "spot", value: "hoasua", text: "Góc vỉa hè có kẻ vạch ở phố Hoa Sữa", reply: "Vỉa hè rộng, có ô kẻ vạch cho xe đẩy nhỏ, sát tiệm sửa xe và tạp hoá. Chốt chỗ này!", ok: true },
+      { key: "spot", value: "hoasua", text: "Góc vỉa hè có kẻ vạch ở phố Hiên Nhà", reply: "Vỉa hè rộng, có ô kẻ vạch cho xe đẩy nhỏ, sát tiệm sửa xe và tạp hoá. Chốt chỗ này!", ok: true },
     ] },
     { id: "dayone", art: "dayone", lines: [
       "Một tuần sơn sửa, mua phin, mua ly. Chiếc xe đã ra dáng một quán cà phê nhỏ.",

@@ -21,7 +21,7 @@ Hướng mới theo yêu cầu của chủ dự án (05/10/2026): game phải c�
 | 31 | **Bộ máy sự kiện đời sống:** mỗi ngày xét hoàn cảnh rồi cho xảy ra chuyện phù hợp; có lựa chọn, có hậu quả kéo dài | Xong (0.31.0) |
 | 32 | **Luật chung cho mọi người:** người và xe trên phố tự phạm lỗi; lực lượng phụ trách tới xử lý ngay trên phố, ai cũng như ai | Xong (0.32.0) |
 | 33 | **Các lực lượng và phương tiện:** cảnh sát giao thông, trật tự đô thị, quản lý thị trường, y tế, công an phường, phòng cháy, điện lực — việc riêng, lịch riêng, xe riêng. **Thêm theo góp ý 06/10:** ngã ba / ngã tư có đèn giao thông, xe dừng đèn đỏ, xe vượt đèn bị xử lý | Xong (0.33.0) |
-| 34 | **Nhân vật có vai trò:** chủ trọ, đối thủ, mối hàng, người cho vay, sếp cũ / đồng nghiệp cũ — tác động thật tới việc làm ăn | |
+| 34 | **Nhân vật có vai trò:** chủ trọ, đối thủ, mối hàng, người cho vay, sếp cũ / đồng nghiệp cũ — tác động thật tới việc làm ăn | Xong (0.34.0) |
 | 35 | **Đủ các tầng lớp:** thêm công nhân, xe ôm, vé số, đồng nát, sinh viên, chủ doanh nghiệp, khách du lịch… mỗi nhóm một thói quen | |
 | 36 | **Cơ quan, đơn vị:** ngân hàng, bệnh viện, quản lý thị trường, trường học, điện lực — trụ sở, giờ làm, việc cần tới đó | |
 | 37 | **Phát triển thương hiệu:** độ nhận biết, bảng hiệu, ly in tên, khách quen theo thương hiệu, tin đồn tốt / xấu | |

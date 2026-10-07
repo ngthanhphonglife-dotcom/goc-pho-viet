@@ -66,14 +66,6 @@ export const ROUTINES: Record<string, Routine> = {
       { from: H(12), to: H(30), what: "Dọn hàng về", x: 4825, y: 1332, dir: 1, script: [["idle", 5]], away: true },
     ],
   },
-  // Dì Chín đẩy xe trái cây ra phố lúc 6 giờ, đứng bán sau xe, 18:30 đẩy xe về (chiếc xe đi theo dì — xem World.updateFruitCart)
-  dichin: {
-    door: { x: -200, y: FRUIT_SPOT.y },
-    slots: [
-      { from: H(6), to: H(18, 30), what: "Bán trái cây", ...FRUIT_SPOT, dir: 1, script: [["idle", 5], ["wave", 1.6], ["idle", 4], ["talk", 2]] },
-      { from: H(18, 30), to: H(30), what: "Đẩy xe về", ...FRUIT_SPOT, dir: 1, script: [["idle", 5]], away: true },
-    ],
-  },
   chunam: {
     door: { x: 5180, y: 1312 },
     slots: [

@@ -12,7 +12,7 @@ test("Phase 3: nhân vật sống trên phố, chuyển động, chạm để ch
 
   // đủ 8 nhân vật, đủ bộ phận, nằm trong lớp đạo cụ
   const a = await snap(page);
-  expect(a.map((c) => c.id).sort()).toEqual(["anhphong", "bena", "chunam", "chutu", "coba", "cosau", "dichin", "hoang", "lan", "mai", "minh", "nam", "ongbay", "player"]); // + 5 người ở các khu mới (Phase 19)
+  expect(a.map((c) => c.id).sort()).toEqual(["anhphong", "bena", "chunam", "chutu", "coba", "cosau", "hoang", "lan", "mai", "minh", "nam", "ongbay", "player"]); // + 5 người ở các khu mới (Phase 19)
   for (const c of a) {
     expect(c.parts, `${c.id} thiếu bộ phận`).toBeGreaterThanOrEqual(5);
     expect(c.inLayer).toBe(true);
@@ -45,12 +45,11 @@ test("Phase 3: nhân vật sống trên phố, chuyển động, chạm để ch
     const w = (window as any).__gpv.world;
     const kids = w.life.agents[0].c.parent.children as any[];
     const of = (label: string) => kids.find((k) => k.label === label).zIndex;
-    return { cart: of("cart"), stool: of("stool_b"), pole: of("pole_1"), fruit: of("fruit_cart") };
+    return { cart: of("cart"), stool: of("stool_b"), pole: of("pole_1") };
   });
   expect(by(b, "player").z).toBeLessThan(z.cart);
   expect(by(b, "hoang").z).toBeGreaterThan(z.stool);
   expect(by(b, "hoang").z).toBeGreaterThan(z.pole);
-  expect(by(b, "hoang").z).toBeLessThan(z.fruit);
 
   await page.screenshot({ path: `docs/screens/life_${info.project.name.replace(/[^\w]+/g, "_")}.png` });
 

@@ -125,7 +125,7 @@ test("Phase 6: hội thoại, nhận và hoàn thành nhiệm vụ, sổ nhiệm
   await talkTo(page, "coba");
   await finish(page, [1]); // "Cô có cần con giúp gì không?"
   await expect(offer).toBeVisible();
-  await expect(offer).toContainText("Dạo một vòng phố Hoa Sữa");
+  await expect(offer).toContainText("Dạo một vòng phố Hiên Nhà");
   await offer.locator('[data-panel="later"]').tap();
   await expect(offer).toBeHidden();
   expect(await G(page, "q.isNew('walk-street')")).toBe(true);
@@ -146,7 +146,7 @@ test("Phase 6: hội thoại, nhận và hoàn thành nhiệm vụ, sổ nhiệm
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await page.waitForTimeout(400);
-  await expect(hud).toContainText("Dạo một vòng phố Hoa Sữa");
+  await expect(hud).toContainText("Dạo một vòng phố Hiên Nhà");
   await expect(hud).toContainText("1/3");
   expect(await G(page, "[q.isDone('talk-chu-tu'), q.isDone('meet-neighbors'), q.flags('walk-street')]")).toEqual([true, true, ["visit:home"]]);
   await visit(page, "bus");

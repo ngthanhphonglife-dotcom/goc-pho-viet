@@ -29,7 +29,6 @@ export const PEOPLE: Person[] = [
   { id: "canbo", name: "Một cán bộ phường (ngoài giờ)", cls: "Cán bộ", kinds: ["park", "redlight"], veh: "moto_grey" },
   { id: "sinhvien", name: "Một sinh viên", cls: "Sinh viên", kinds: ["redlight"], veh: "moto_blue" },
   { id: "coba", name: "Cô Ba", cls: "Tiểu thương", kinds: ["sidewalk", "price"], agent: "coba" },
-  { id: "dichin", name: "Dì Chín", cls: "Người bán hàng rong", kinds: ["price"], agent: "dichin" },
   { id: "chutu", name: "Chú Tư", cls: "Thợ sửa xe", kinds: ["sidewalk"], agent: "chutu" },
   { id: "dulich", name: "Một khách du lịch", cls: "Khách vãng lai", kinds: ["litter", "jaywalk"], look: "kh_dl1" },
   { id: "vanphong", name: "Một nhân viên văn phòng", cls: "Dân văn phòng", kinds: ["litter", "jaywalk"], look: "kh_vp1" },

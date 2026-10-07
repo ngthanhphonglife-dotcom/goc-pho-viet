@@ -32,7 +32,7 @@ export class MapPanel extends Modal {
       const seg = el("div", "map-seg " + z.id + (open ? "" : " locked") + (z.id === here ? " here" : ""), strip);
       seg.dataset.seg = z.id;
       seg.style.flexGrow = String(z.x1 - z.x0);
-      el("span", "map-seg-name", seg, z.name.replace(" Hoa Sữa", ""));
+      el("span", "map-seg-name", seg, z.name.replace(" Hiên Nhà", ""));
       if (z.id === here) el("span", "map-pin", seg, "Bạn");
       else if (q && q.zone === z.id) el("span", "map-pin q", seg, "!");
       if (!open) el("span", "map-lock", seg, `Lv.${z.level}`);

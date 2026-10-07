@@ -19,7 +19,7 @@ test("Phase 20: bốn mùa, món theo mùa, sự kiện và quà, đồ trang tr
   const errors = await boot(page, info.project.metadata?.safe as Safe, { seasons: true });
   await newGame(page);
 
-  // --- ngày 1: mùa thu, hoa sữa rơi, chưa có sự kiện ---
+  // --- ngày 1: mùa thu, hoa sứ rơi, chưa có sự kiện ---
   expect(await G(page, "[S.season.id, S.dayInSeason, S.daysLeft, S.year, S.event, S.rateMul()]")).toEqual(["thu", 1, 6, 1, null, 1]);
   expect(await G(page, "w.season")).toEqual({ tint: 0xffffff, alpha: 0, petals: 0xfffdf4, deco: null });
   expect(await G(page, "b.biz.openRecipes.map((r) => r.id)")).toEqual(["den", "sua", "tratac", "com"]);
@@ -35,7 +35,7 @@ test("Phase 20: bốn mùa, món theo mùa, sự kiện và quà, đồ trang tr
   await expect(panel.locator(".ss-event")).toHaveCount(0);
   const rows = await panel.locator(".ss-row").allInnerTexts();
   expect(rows.map((r) => r.replace(/\s+/g, " ").trim().split(" ").slice(0, 3).join(" "))).toEqual(["Còn 4 ngày", "Còn 6 ngày", "Còn 7 ngày", "Còn 14 ngày", "Còn 14 ngày"]);
-  await expect(panel.locator(".ss-row").nth(0)).toContainText("Lễ hội Hoa Sữa");
+  await expect(panel.locator(".ss-row").nth(0)).toContainText("Lễ hội Hiên Nhà");
   await expect(panel.locator(".ss-row").nth(1)).toContainText("Tết Trung Thu");
   await expect(panel.locator(".ss-row").nth(2)).toContainText("Mùa đông");
   const vp = page.viewportSize()!;
@@ -53,20 +53,20 @@ test("Phase 20: bốn mùa, món theo mùa, sự kiện và quà, đồ trang tr
   await expect(stall).toContainText("chỉ bán vào mùa đông");
   await closePanel(page, "Stall");
 
-  // --- ngày 5: Lễ hội Hoa Sữa — dây cờ, khách +30%, quà +5 uy tín, cờ hội chỉ bán dịp này ---
+  // --- ngày 5: Lễ hội Hiên Nhà — dây cờ, khách +30%, quà +5 uy tín, cờ hội chỉ bán dịp này ---
   await G(page, "go(5)");
-  expect(await G(page, "[S.event.id, w.season.deco, S.rateMul(), S.notes(5)[0]]")).toEqual(["hoasua", "flags", 1.3, "Hôm nay bắt đầu Lễ hội Hoa Sữa — chạm vào tờ lịch để nhận quà"]);
+  expect(await G(page, "[S.event.id, w.season.deco, S.rateMul(), S.notes(5)[0]]")).toEqual(["hoasua", "flags", 1.3, "Hôm nay bắt đầu Lễ hội Hiên Nhà — chạm vào tờ lịch để nhận quà"]);
   expect(await G(page, "D.catalog.filter((d) => d.event).map((d) => d.id)")).toEqual(["fest_flag"]);
   await page.waitForTimeout(500);
   await page.screenshot({ path: shot(info, "le_hoi_hoa_sua") });
   const rep0 = await G(page, "s.reputation");
   await page.locator('[data-name="CalendarPanel"]').tap();
-  await expect(panel.locator(".ss-event")).toContainText("Đang diễn ra: Lễ hội Hoa Sữa");
+  await expect(panel.locator(".ss-event")).toContainText("Đang diễn ra: Lễ hội Hiên Nhà");
   const gift = panel.locator('[data-panel="gift"]');
   await expect(gift).toHaveText(/Nhận quà: \+5 uy tín/);
   await page.waitForTimeout(300);
   await gift.tap();
-  await expect(page.locator(".toast")).toContainText("Lễ hội Hoa Sữa: nhận +5 uy tín");
+  await expect(page.locator(".toast")).toContainText("Lễ hội Hiên Nhà: nhận +5 uy tín");
   expect(await G(page, "[s.reputation, S.giftClaimed(), s.seasons.claimed]")).toEqual([rep0 + 5, true, ["hoasua-1"]]);
   await expect(gift).toBeDisabled();
   await expect(gift).toHaveText(/Đã nhận quà/);

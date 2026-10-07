@@ -94,8 +94,8 @@ test("Phase 33: mỗi lực lượng một xe, một việc, một lịch — x�
   expect(seq[1].slice(1)).toEqual([true, true]);
   expect(seq[2]).toBe(false);
   expect([seq[3].who, seq[3].kind, seq[3].result]).toEqual(["quan", "park", "warn"]);
-  const rides = await G(page, "(() => { const out = []; for (const [who, kind] of [['coba', 'sidewalk'], ['hangxom', 'noise'], ['dichin', 'price'], ['dulich', 'litter'], ['hocsinh', 'jaywalk']]) { W.clear(); b.stageLaw(who, kind); const x = W.state; until('handling'); out.push([who, x.officer.id, x.ride.id, W.state.result]); until(null); } return out; })()");
-  expect(rides).toEqual([["coba", "tratu", "tratu_truck", "Nhắc nhở"], ["hangxom", "congan", "congan_car", "Nhắc nhở"], ["dichin", "qltt", "qltt_car", "Nhắc nhở"], ["dulich", "tratu", "tratu_truck", "Nhắc nhở"], ["hocsinh", "csgt", "csgt_moto", "Nhắc nhở, báo về nhà trường"]]);
+  const rides = await G(page, "(() => { const out = []; for (const [who, kind] of [['coba', 'sidewalk'], ['hangxom', 'noise'], ['dulich', 'litter'], ['hocsinh', 'jaywalk']]) { W.clear(); b.stageLaw(who, kind); const x = W.state; until('handling'); out.push([who, x.officer.id, x.ride.id, W.state.result]); until(null); } return out; })()");
+  expect(rides).toEqual([["coba", "tratu", "tratu_truck", "Nhắc nhở"], ["hangxom", "congan", "congan_car", "Nhắc nhở"], ["dulich", "tratu", "tratu_truck", "Nhắc nhở"], ["hocsinh", "csgt", "csgt_moto", "Nhắc nhở, báo về nhà trường"]]);
 
   // --- gọi cấp cứu: xe cứu thương tới, y tá xuống làm việc, biển xanh ghi việc đang làm, không ghi vào sổ vi phạm ---
   const n0 = await G(page, "L.cases");
@@ -125,7 +125,6 @@ test("Phase 33: mỗi lực lượng một xe, một việc, một lịch — x�
 
   // --- Quản lý thị trường: kiểm tra tiệm Cô Ba, xe trái cây, và cả quầy của mình ---
   expect(await G(page, "(W.clear(), b.marketCheck(0), [W.state.who, W.state.officer.id, W.state.ride.id, W.state.label])")).toEqual(["coba", "qltt", "qltt_car", "! Không niêm yết giá"]);
-  expect(await G(page, "(until(null), W.clear(), b.marketCheck(0.5), W.state.who)")).toBe("dichin");
   await G(page, "(until(null), b.marketCheck(0.99), 0)");
   const p = page.locator('[data-name="Event"]');
   await expect(p).toBeVisible();
@@ -162,24 +161,6 @@ test("Phase 33: mỗi lực lượng một xe, một việc, một lịch — x�
   await page.screenshot({ path: shot(info, "cac_luc_luong") });
   await G(page, "(b.lawPanel.close(), 0)");
 
-  // --- mua trái cây của Dì Chín: chỉ tắc và đào, rẻ hơn 10%; dì về rồi thì không mua được ---
-  await G(page, "(st.update((d) => { d.money = 500000; }), b.showFruit(), 0)");
-  const shop = page.locator('[data-name="Shop"]');
-  await expect(shop).toBeVisible();
-  await expect(shop).toHaveAttribute("data-place", "fruit");
-  await expect(shop.locator(".head")).toContainText("Xe trái cây Dì Chín");
-  const base = await G(page, "(() => { const m = b.biz.priceMul; b.biz.priceMul = 1; const r = ['kumquat', 'peach'].map((id) => b.biz.price(id)); b.biz.priceMul = m; return r; })()");
-  const want = base.map((x: number) => Math.round((x * 0.9) / 500) * 500);
-  expect(await shop.locator("[data-pack]").evaluateAll((els) => els.map((e) => [(e as HTMLElement).dataset.pack, Number(e.querySelector("[data-price]")!.getAttribute("data-price"))]))).toEqual([["kumquat", want[0]], ["peach", want[1]]]);
-  expect(want[0], "rẻ hơn tạp hoá").toBeLessThan(base[0]);
-  await page.screenshot({ path: shot(info, "mua_trai_cay") });
-  const k0 = await G(page, "s.stock.kumquat");
-  await shop.locator('[data-pack="kumquat"] [data-qty="plus"]').tap();
-  await shop.locator('[data-panel="buy"]').tap();
-  expect(await G(page, "[s.stock.kumquat, s.money]")).toEqual([k0 + 20, 500_000 - want[0]]);
-  await G(page, "(b.shopPanel.close(), t.set(3, H(23)), w.step(0.2), b.showFruit(), 0)");
-  await expect(page.locator(".toast")).toContainText("Dì Chín chưa ra bán");
-  await expect(shop).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -225,7 +206,7 @@ test("Phase 33: bản tiếng Anh, xoay ngang", async ({ page }, info) => {
     const check = (vi: string) => { const en = g.tr(vi); if (en === vi && /[À-ỹ]/.test(vi)) out.push(vi.slice(0, 50)); };
     for (const v of g.lawData) check(v);
     for (const id of ["faint", "smoke", "smoke-after", "law-qltt"]) { const e = E.def(id); check(e.title); check(e.name); check(e.text(E.ctx())); for (const c of e.choices) { check(c.text); check(c.result); for (const f of c.effects) { if (f.t === "mod") check(f.note); if (f.t === "service") check(f.label); } } }
-    for (const v of ["Xe trái cây Dì Chín", "Dì Chín chưa ra bán (6:00–18:30).", "Các lực lượng trên phố"]) check(v);
+    for (const v of ["Các lực lượng trên phố"]) check(v);
     return out;
   });
   expect(left, "còn chữ chưa dịch").toEqual([]);

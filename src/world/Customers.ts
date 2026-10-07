@@ -36,7 +36,7 @@ export class Customers {
   autoSpawn = true;
   /** Hỗ trợ mù màu (Phase 23): thanh kiên nhẫn dùng xanh dương → cam → nâu sẫm thay cho xanh lá → vàng → đỏ. */
   colorblind = false;
-  /** Quầy đang lệch bao nhiêu so với chỗ gốc ở phố Hoa Sữa (Phase 19). */
+  /** Quầy đang lệch bao nhiêu so với chỗ gốc ở phố Hiên Nhà (Phase 19). */
   dx = 0;
   /** Trời đang mưa → khách che ô (Phase 14). */
   raining = false;

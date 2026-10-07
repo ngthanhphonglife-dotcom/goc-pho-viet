@@ -724,3 +724,26 @@
 .set-extra { display: none !important; }
 .modal-body[data-basic] .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .modal-body[data-basic] .modal-actions > button { min-height: 46px; min-width: 0; width: 100%; white-space: normal; }
+
+/* Phase 34: Người làm ăn với quán */
+.role-list { display: grid; gap: 10px; }
+.role-card { background: #fffdf6; border: 2px solid #e6d9c2; border-radius: 14px; padding: 10px 12px; }
+.role-top { display: flex; align-items: center; gap: 10px; }
+.role-face { width: 46px; height: 46px; border-radius: 50%; background: #fff3df; flex: none; }
+.role-names { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.2; }
+.role-names strong { font-size: 1.02em; }
+.role-names span { font-size: 0.85em; opacity: 0.75; }
+.role-effect { flex: none; max-width: 46%; text-align: right; font-weight: 700; font-size: 0.86em; padding: 4px 8px; border-radius: 10px; background: #efe6d6; }
+.role-effect.good { background: #dcefd6; color: #2e6b2a; }
+.role-effect.bad { background: #f7dcdc; color: #a6192e; }
+.role-bar { display: flex; align-items: center; gap: 5px; margin: 8px 0 4px; }
+.role-bar i { width: 22px; height: 9px; border-radius: 5px; background: #e6d9c2; }
+.role-bar i.on { background: #d9a441; }
+.role-bar em { margin-left: 6px; font-style: normal; font-size: 0.86em; font-weight: 700; }
+.role-about { margin: 0; font-size: 0.86em; opacity: 0.85; line-height: 1.35; }
+.role-log { display: grid; gap: 4px; font-size: 0.86em; }
+.role-log-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.role-log-row.up em { color: #2e6b2a; font-style: normal; font-weight: 700; }
+.role-log-row.down em { color: #a6192e; font-style: normal; font-weight: 700; }
+.role-log-row .why { opacity: 0.7; }
+.debt-roles { width: 100%; margin: 8px 0 2px; }

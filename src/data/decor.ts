@@ -13,7 +13,7 @@ export const DECOR: DecorDef[] = [
   { id: "sign_welcome", name: "Biển Xin chào", kind: "Bảng", price: 200_000, charm: 2 },
   { id: "bench_wood", name: "Ghế băng gỗ", kind: "Đồ ngồi", price: 330_000, charm: 3 },
   { id: "bike_flower", name: "Xe đạp hoa", kind: "Đồ ngồi", price: 600_000, charm: 5 },
-  { id: "fest_flag", name: "Cờ hội Hoa Sữa", kind: "Bảng", price: 180_000, charm: 3, event: "hoasua" },
+  { id: "fest_flag", name: "Cờ hội Hiên Nhà", kind: "Bảng", price: 180_000, charm: 3, event: "hoasua" },
   { id: "star_lantern", name: "Đèn ông sao", kind: "Đèn", price: 250_000, charm: 4, event: "trungthu" },
   { id: "peach_branch", name: "Cành đào Tết", kind: "Cây", price: 400_000, charm: 5, event: "tet" },
 ];

@@ -74,7 +74,7 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   await page.screenshot({ path: shot(info, "mo_dau_mua_xe") });
   await next(page).tap();
 
-  // --- cảnh 4: tìm chỗ — hai chỗ sai có lý do và phải chọn lại; chỉ phố Hoa Sữa mới đi tiếp ---
+  // --- cảnh 4: tìm chỗ — hai chỗ sai có lý do và phải chọn lại; chỉ phố Hiên Nhà mới đi tiếp ---
   await readScene(page);
   expect(await G(page, "[P.state.scene, P.state.choices]")).toEqual(["spot", ["office", "rent", "hoasua"]]);
   await pro(page).locator('[data-choice="office"]').tap();

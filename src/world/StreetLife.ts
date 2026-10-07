@@ -22,7 +22,6 @@ const STATIONED: Stationed[] = [
   { id: "coba", x: CX + 960, y: 1325, dir: -1, script: [["idle", 5], ["wave", 1.6], ["idle", 4], ["talk", 2.2]] },
   { id: "mai", x: CX + 470, y: 1641, dir: 1, script: [["sit", 6], ["talk", 2]] },
   // Phase 19: người ở các khu mới (lịch theo giờ trong data/schedules.ts)
-  { id: "dichin", x: 2396, y: 1800, dir: 1, script: [["idle", 5], ["wave", 1.6]] },
   { id: "cosau", x: 4825, y: 1332, dir: 1, script: [["idle", 5], ["wave", 1.6]] },
   { id: "chunam", x: 5090, y: 1332, dir: -1, script: [["idle", 5], ["talk", 2]] },
   { id: "ongbay", x: 6140, y: 1422, dir: 1, script: [["sit", 6]] },
@@ -70,6 +69,8 @@ export class StreetLife {
   crowdEnabled = true;
   /** Phố dài hơn thì người qua đường nhiều hơn tương ứng (Phase 19). */
   crowdScale = 1;
+  /** 0.34: độ đông của người qua đường (1 = như các bản trước). */
+  calm = 1;
   /** Quầy đang lệch bao nhiêu so với chỗ gốc; khách quen ngồi ở quầy đi theo. */
   stallDX = 0;
   setStall(dx: number): void {
@@ -226,7 +227,7 @@ export class StreetLife {
 
   /** Thêm một người qua đường ở đầu phố (test có thể gọi trực tiếp). */
   spawnPasser(fromLeft = Math.random() < 0.5): Passer | null {
-    if (!this.tex || this.crowd.length >= Math.round(CROWD_MAX * this.crowdScale)) return null;
+    if (!this.tex || this.crowd.length >= Math.round(CROWD_MAX * this.crowdScale * this.calm)) return null;
     const look = CROWD_LOOKS[Math.floor(Math.random() * CROWD_LOOKS.length)];
     const c = new Character(this.byId.get(look)!, this.rig);
     c.tappable = false;
@@ -248,7 +249,7 @@ export class StreetLife {
     this.crowdTimer -= dt;
     if (this.crowdTimer <= 0) {
       this.crowdTimer = 1.5 + Math.random() * 2.5;
-      if (this.crowd.length < Math.round(crowdTarget(this.minute, this.kind) * this.crowdScale)) this.spawnPasser();
+      if (this.crowd.length < Math.round(crowdTarget(this.minute, this.kind) * this.crowdScale * this.calm)) this.spawnPasser();
     }
     const rain = this.raining;
     for (let i = this.crowd.length - 1; i >= 0; i--) {

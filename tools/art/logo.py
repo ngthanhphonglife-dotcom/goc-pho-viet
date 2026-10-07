@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Logo GÓC PHỐ VIỆT — vector gốc: mái hiên sọc đỏ–kem, chữ Be Vietnam Pro viền nâu, ly cà phê, hoa sữa."""
+"""Logo GÓC PHỐ VIỆT — vector gốc: mái hiên sọc đỏ–kem, chữ Be Vietnam Pro viền nâu, ly cà phê, hoa sứ."""
 import os, random
 from svgkit import O, circle, flower, line, outlined, path, rect, svg, text
 
@@ -42,7 +42,7 @@ def main():
     b.append('<ellipse cx="255" cy="397" rx="62" ry="14" fill="#5B3A29"/>')
     for k, x in enumerate((230, 262)):
         b.append('<path d="M%d,375 C%d,350 %d,345 %d,320" fill="none" stroke="#B9A48A" stroke-width="8" stroke-linecap="round" opacity="0.8"/>' % (x, x - 14, x + 14, x))
-    # hoa sữa
+    # hoa sứ
     rnd = random.Random(4)
     for (cx, cy, r) in [(110, 230, 26), (790, 230, 24), (840, 300, 18), (70, 300, 16), (800, 420, 20)]:
         b.append(flower(cx, cy, r, rot=rnd.uniform(0, 60), extra='stroke="%s" stroke-width="2"' % INK))

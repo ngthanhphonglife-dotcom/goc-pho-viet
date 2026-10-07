@@ -30,14 +30,14 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   const errors = await boot(page, info.project.metadata?.safe as Safe, { zones: true });
   await newGame(page);
 
-  // --- lúc đầu chỉ tải hình phố Hoa Sữa + khu hành chính; mở khu nào tải khu đó ---
+  // --- lúc đầu chỉ tải hình phố Hiên Nhà + khu hành chính; mở khu nào tải khu đó ---
   expect(await G(page, "w.chunksLoaded")).toEqual(["main_0", "main_1"]);
   await openAll(page);
   expect(await G(page, "w.chunksLoaded")).toEqual(["main_0", "main_1", "main_2", "main_3", "main_4"]);
   const tiles = await G(page, "w.stats.textures.filter((x) => x.name === 'main').reduce((n, x) => n + x.width, 0) / w.stats.rasterScale");
   expect(Math.abs(tiles - 8820), "Lớp phố chính phải phủ hết chiều dài đã mở").toBeLessThan(6);
 
-  // --- bản đồ: phố Hoa Sữa đang có quầy; 3 khu dời tới được; khu hành chính không cho bán ---
+  // --- bản đồ: phố Hiên Nhà đang có quầy; 3 khu dời tới được; khu hành chính không cho bán ---
   expect(await G(page, "[A.stall.id, A.stallDX, w.stallDX, A.stallRate(H(8))]")).toEqual(["hoasua", 0, 0, 1]);
   await page.locator('[data-action="map"]').tap();
   const map = page.locator('[data-name="Map"]');
@@ -69,7 +69,7 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   await G(page, "t.set(s.day, H(8))");
   await moveStall(page, "cho");
   expect(await G(page, "[A.stall.id, w.stallDX, s.minuteOfDay, s.areas.stall]")).toEqual(["cho", 3640, 8 * 60 + 30, "cho"]);
-  await expect(page.locator(".toast")).toContainText("Đã dời quầy tới Chợ Hoa Sữa");
+  await expect(page.locator(".toast")).toContainText("Đã dời quầy tới Chợ Hiên Nhà");
   const home1 = await G(page, "({ ...w.player.home })");
   expect([home1.x - home0.x, home1.y - home0.y]).toEqual([3640, 0]);
   expect(await G(page, "w.player.atHome")).toBe(true);
@@ -112,7 +112,7 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   expect(await G(page, "[A.stall.id, w.stallDX, w.chunksLoaded.length]")).toEqual(["cho", 3640, 5]);
   expect(await G(page, "w.hotspots.find((h) => h.id === 'cart').rect[0]")).toBe(cart0[0] + 3640);
 
-  // --- dời tiếp sang Bờ sông rồi về lại phố Hoa Sữa ---
+  // --- dời tiếp sang Bờ sông rồi về lại phố Hiên Nhà ---
   await G(page, "t.set(s.day, H(17))");
   await moveStall(page, "bosong");
   expect(await G(page, "[A.stall.id, w.stallDX, A.stallRate(H(18)), A.stallRate(H(10))]")).toEqual(["bosong", 6510, 1.4, 0.75]);
@@ -186,7 +186,7 @@ for (const [vw, vh, label] of [[844, 390, "điện thoại ngang 844×390"], [13
     test("khung nhìn, kéo tới cuối phố, bản đồ, dời quầy", async ({ page }) => {
       const errors = await boot(page, undefined, { zones: true, hud: true });
       await newGame(page);
-      // lúc đầu (phố Hoa Sữa + khu hành chính = 4500): thấy rộng hơn phố cũ, không vượt phần đã mở
+      // lúc đầu (phố Hiên Nhà + khu hành chính = 4500): thấy rộng hơn phố cũ, không vượt phần đã mở
       let cam = await G(page, "w.camera");
       expect(await G(page, "w.landscape")).toBe(true);
       expect(cam.worldWidth).toBe(4500);

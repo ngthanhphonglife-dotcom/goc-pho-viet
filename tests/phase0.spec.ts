@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { boot, enterDemo, type Safe } from "./helpers";
 
-// PHASE 0 — Master UI + khu phố Hoa Sữa (web). Chạy trên 5 màn hình trong playwright.config.ts.
+// PHASE 0 — Master UI + khu phố Hiên Nhà (web). Chạy trên 5 màn hình trong playwright.config.ts.
 
 const ACTIONS = ["map", "quests", "inventory", "shop", "settings", "addMoney", "weather", "stall", "ingredients", "sell", "upgrade", "decorate"];
 const BLOCKS = ["CalendarPanel", "WeatherPanel", "MoneyPanel", "ReputationPanel", "SettingsButton", "QuestPanel", "RightActionMenu", "BottomNavigation"];

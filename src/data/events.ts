@@ -1,4 +1,5 @@
 import type { Ctx, EventDef } from "../core/Events";
+import { ROLE_EVENTS } from "./roleEvents";
 
 /**
  * Các chuyện đời sống (Phase 31). Viết theo lối đời thường, không bạo lực, không đút lót;
@@ -347,10 +348,12 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: "law-qltt", title: "Quản lý thị trường kiểm tra", who: "chars/portrait_qltt", name: "Quản lý thị trường",
-    text: (c) => `Chiếc xe công vụ dừng trước quầy. Anh cán bộ quản lý thị trường chào rồi nói: “Hôm nay đội kiểm tra các điểm bán trên phố Hoa Sữa. Em cho anh xem bảng giá của “${c.shop}” và sổ ghi nhập hàng.”`,
+    text: (c) => `Chiếc xe công vụ dừng trước quầy. Anh cán bộ quản lý thị trường chào rồi nói: “Hôm nay đội kiểm tra các điểm bán trên phố Hiên Nhà. Em cho anh xem bảng giá của “${c.shop}” và sổ ghi nhập hàng.”`,
     choices: [
       { text: "Dạ, bảng giá em treo đây, sổ nhập hàng em ghi mỗi ngày.", effects: [{ t: "rep", n: 2 }], result: "Anh đối chiếu giá trên bảng với giá mình đang bán, lật vài trang sổ rồi gật đầu: “Rõ ràng, đầy đủ. Cảm ơn em.” Hôm qua anh cũng kiểm tra tiệm Cô Ba y như vậy." },
       { text: "Bảng giá em có, còn sổ nhập hàng thì em chưa ghi…", effects: [{ t: "law", who: "player", kind: "price" }, { t: "flag", id: "ledger-todo" }], result: "“Bán hàng thì phải cho khách biết giá và mình biết hàng từ đâu ra.” Anh ghi vào biên bản kiểm tra, đúng như với mọi tiệm khác trên phố." },
     ],
   },
+  // Phase 34: chuyện với những người có vai trò
+  ...ROLE_EVENTS,
 ];

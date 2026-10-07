@@ -5,7 +5,7 @@ import { Modal } from "./screens";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 const STORY = "../story/";
-export interface DebtActions { borrow: (kind: "family" | "bank", amount: number) => void; repay: (kind: LoanKind | "rent", all: boolean) => void; help: () => void; shop: () => void }
+export interface DebtActions { borrow: (kind: "family" | "bank", amount: number) => void; repay: (kind: LoanKind | "rent", all: boolean) => void; help: () => void; shop: () => void; /** Phase 34: mở bảng Người làm ăn với quán */ roles?: () => void }
 /** Mỗi lần "Trả bớt". */
 export const PART = 200_000;
 
@@ -23,6 +23,7 @@ export class DebtPanel extends Modal {
     el("strong", "up-stall", head, d.total ? `Đang nợ: ${formatMoney(d.total)}` : "Không nợ ai đồng nào");
     el("span", "up-money", head, "Đang có: " + formatMoney(money)).dataset.debt = "money";
     head.dataset.debt = "head";
+    if (this.act.roles) { const b = button("", this.body, "Người làm ăn với quán", () => this.act.roles!()); b.classList.add("debt-roles"); b.dataset.debt = "roles"; }
 
     // ---- tối Chủ Nhật phải trả
     const left = d.rentDue - day;
@@ -85,7 +86,7 @@ export class DebtPanel extends Modal {
       for (const n of amounts) { const b = button("", row, label(n), () => this.act.borrow(kind, n)); b.dataset.borrow = kind + "-" + n; b.disabled = !!why; }
     };
     offer("family", STORY + "p_me.svg", "Mượn mẹ", `Mẹ không lấy lãi. Hẹn trả trong ${FAMILY.days} ngày, trả bớt lúc nào cũng được.`, FAMILY.amounts, (n) => formatMoney(n));
-    offer("bank", STORY + "p_hanh.svg", "Vay Quỹ tín dụng phường", `Phí vay ${Math.round(BANK.fee * 100)}%, trả đều ${BANK.weeks} kỳ vào tối Chủ Nhật. Ví dụ vay ${formatMoney(BANK.amounts[0])}: mỗi kỳ ${formatMoney(bankWeekly(BANK.amounts[0]))}, tổng ${formatMoney(bankTotal(BANK.amounts[0]))}.`, BANK.amounts, (n) => formatMoney(n));
+    offer("bank", STORY + "p_hanh.svg", "Vay Quỹ tín dụng phường", `Phí vay ${String(d.feePct).replace(".", ",")}%, trả đều ${BANK.weeks} kỳ vào tối Chủ Nhật. Ví dụ vay ${formatMoney(BANK.amounts[0])}: mỗi kỳ ${formatMoney(bankWeekly(BANK.amounts[0], d.feeMul()))}, tổng ${formatMoney(bankTotal(BANK.amounts[0], d.feeMul()))}.`, BANK.amounts, (n) => formatMoney(n));
 
     // ---- làm lại
     el("h3", "q-section", this.body, "Cạn vốn thì làm lại");

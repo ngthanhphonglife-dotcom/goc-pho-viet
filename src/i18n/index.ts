@@ -95,7 +95,7 @@ export function tr(s: string): string {
 export const untranslated = new Set<string>();
 
 /** Chỉ gồm số tiền ("1.000.000đ"), tên riêng giữ nguyên tiếng Việt, ký hiệu → không tính là chưa dịch. */
-const NAME_ONLY = /^(?:[\d.,:+\-−–★♥✓▲▼%/()\s·]|đ|Góc Phố Việt|Hoa Sữa|Chú Tư|Cô Ba|Bạc xỉu|Tết|Bánh mì|Tư|Sáu|Năm|Bảy|Hoàng|Đà Nẵng)+$/u;
+const NAME_ONLY = /^(?:[\d.,:+\-−–★♥✓▲▼%/()\s·]|đ|Góc Phố Việt|Hiên Nhà|Chú Tư|Cô Ba|Bạc xỉu|Tết|Bánh mì|Tư|Sáu|Năm|Bảy|Hoàng|Đà Nẵng)+$/u;
 const ATTRS = ["aria-label", "alt", "placeholder", "title"];
 function translateNode(n: Node): void {
   if (n.nodeType === Node.TEXT_NODE) {

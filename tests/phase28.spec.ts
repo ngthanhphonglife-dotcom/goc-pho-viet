@@ -105,12 +105,12 @@ test("Kế hoạch lớn: nhờ Mai phụ bán, tiền công cuối ngày, sáu 
   await G(page, "(st.update((d) => { d.money = 1_500_000; }), 0)");
   const r0 = await G(page, "s.reputation");
   expect(await G(page, "[PL.blocked('lamp'), PL.fund('trees'), PL.fund('lamp').id, s.money, s.reputation, PL.done, PL.rateMul, PL.fund('lamp'), PL.blocked('lamp'), PL.blocked('trees'), b.rateParts().length, b.rateParts()[6]]"))
-    .toEqual([null, null, "lamp", 500_000, r0 + 5, ["lamp"], 1.02, null, "done", "money", 8, 1.02]);
+    .toEqual([null, null, "lamp", 500_000, r0 + 5, ["lamp"], 1.02, null, "done", "money", 9, 1.02]);
   // qua bảng: công trình thứ hai cần đủ tiền; uy tín Lv.3 chưa đủ cho công trình thứ ba
   await G(page, "(st.update((d) => { d.money = 6_000_000; }), b.plansPanel.show(), 0)");
   await expect(panel.locator('[data-project="lamp"]')).toContainText("✓ Xong");
   await panel.locator('[data-fund="trees"]').tap();
-  await expect(page.locator(".toast")).toContainText("Cả phố cảm ơn bạn: Trồng thêm cây hoa sữa! +5 uy tín");
+  await expect(page.locator(".toast")).toContainText("Cả phố cảm ơn bạn: Trồng thêm cây hoa sứ! +5 uy tín");
   await expect(panel.locator('[data-project="trees"]')).toContainText("✓ Xong");
   await expect(panel.locator('[data-project="board"]')).toContainText("Cần uy tín Lv.4");
   await expect(panel.locator('[data-fund="board"]')).toBeDisabled();

@@ -36,7 +36,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   const errors = await boot(page, info.project.metadata?.safe as Safe, { zones: true });
   await newGame(page);
 
-  // --- lúc đầu: phố Hoa Sữa + khu hành chính mở; chợ, công viên, bờ sông còn khoá ---
+  // --- lúc đầu: phố Hiên Nhà + khu hành chính mở; chợ, công viên, bờ sông còn khoá ---
   let cam = await G(page, "w.camera");
   expect([cam.fullWidth, cam.worldWidth]).toEqual([8820, 4500]);
   expect(Math.abs(cam.center - 1620), "Vào game nhìn xe cà phê").toBeLessThan(1);
@@ -53,7 +53,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   await expect(map.locator('.map-card[data-zone="hoasua"]')).toContainText("Bạn đang ở đây");
   await expect(map.locator('.map-card[data-zone="cho"]')).toContainText("Mở khi uy tín đạt Lv.2");
   await expect(map.locator('.map-card[data-zone="bosong"]')).toContainText("Lv.4");
-  await expect(map.locator(".map-quest")).toContainText("Bán 20 ly cà phê — ở Phố Hoa Sữa");
+  await expect(map.locator(".map-quest")).toContainText("Bán 20 ly cà phê — ở Phố Hiên Nhà");
   await expect(map.locator("[data-go]")).toHaveCount(1);
   for (const im of await map.locator(".map-thumb").all()) expect(await im.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
   // bảng nằm gọn trong màn hình, các thẻ không tràn ngang
@@ -93,7 +93,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
 
   // --- uy tín Lv.2 → mở Chợ ---
   await reach(page, 30, 1);
-  await expect(page.locator(".toast")).toContainText("mở khu Chợ Hoa Sữa");
+  await expect(page.locator(".toast")).toContainText("mở khu Chợ Hiên Nhà");
   expect(await G(page, "[w.camera.worldWidth, A.unlocked('cho'), s.areas.seen.includes('cho'), A.next.id]")).toEqual([5940, true, true, "congvien"]);
   await travel(page, "cho");
   me = await G(page, "w.player.pos");
@@ -108,7 +108,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   const shop = page.locator('[data-name="Shop"]');
   await expect(shop).toBeVisible();
   await expect(shop).toHaveAttribute("data-place", "market");
-  await expect(shop.locator(".head span")).toHaveText("Sạp sỉ chợ Hoa Sữa");
+  await expect(shop.locator(".head span")).toHaveText("Sạp sỉ chợ Hiên Nhà");
   const cheap = Math.round((base * 0.85) / 500) * 500;
   expect(cheap).toBeLessThan(base);
   expect(await shop.locator('[data-pack="beans"] [data-price]').getAttribute("data-price")).toBe(String(cheap));
@@ -211,7 +211,7 @@ test("Phase 19: đi bộ tới mép khu chưa mở thì dừng; người và xe 
   const me = await G(page, "w.player.pos");
   expect(me.x).toBeGreaterThan(4420);
   expect(me.x).toBeLessThanOrEqual(4460.5);
-  await expect(page.locator(".toast")).toContainText("Phía trước là Chợ Hoa Sữa — mở khi uy tín đạt Lv.2");
+  await expect(page.locator(".toast")).toContainText("Phía trước là Chợ Hiên Nhà — mở khi uy tín đạt Lv.2");
 
   // chạm để đi sang khu hành chính: tìm được đường qua chỗ nối hai khu, không xuyên vật cản
   const path = await G(page, "w.nav.findPath({ x: 1742, y: 1620 }, { x: 3600, y: 1400 })");

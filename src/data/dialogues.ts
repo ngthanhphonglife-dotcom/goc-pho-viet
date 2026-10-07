@@ -75,7 +75,7 @@ function mai(_q: QuestSystem, seed: number): Script {
   return {
     start: "a",
     nodes: {
-      a: { who: "npc", text: pick(["Chào chủ quán! Em là Mai, ngày nào em cũng ngồi đây đó. Cà phê ở đây thơm ghê.", "Phố Hoa Sữa mùa này đẹp quá chừng, em chụp hình hoài không chán."], seed), choices: [
+      a: { who: "npc", text: pick(["Chào chủ quán! Em là Mai, ngày nào em cũng ngồi đây đó. Cà phê ở đây thơm ghê.", "Phố Hiên Nhà mùa này đẹp quá chừng, em chụp hình hoài không chán."], seed), choices: [
         { text: "Cảm ơn Mai, bữa nào ghé thử món mới nha!", goto: "b" },
         { text: "Mai ngồi chơi nha, mình ra quầy đây." },
       ] },
@@ -86,11 +86,10 @@ function mai(_q: QuestSystem, seed: number): Script {
 
 const ONE_LINERS: Record<string, string[]> = {
   hoang: ["Xin lỗi, tôi đang vội đi làm. Hôm nào rảnh tôi ghé uống cà phê nhé!", "Sáng nào không có ly cà phê là tôi làm không nổi."],
-  lan: ["Dạ tụi em đi học ạ! Tan học em ghé mua trà tắc nha.", "Hoa sữa nở thơm ghê ha anh chị!"],
+  lan: ["Dạ tụi em đi học ạ! Tan học em ghé mua trà tắc nha.", "Hoa sứ nở thơm ghê ha anh chị!"],
   nam: ["Em đang ôn bài kiểm tra, bữa sau em ghé quán ngồi học.", "Dạ chào chủ quán ạ!"],
   minh: ["Em đang chạy đơn, lát quay lại lấy ly cà phê sữa đá nghen!", "Nhanh gọn là được thôi! Quán mình có bán mang đi không?"],
   cosau: ["Rau mới hái sáng nay đó con! Muốn lấy sỉ nguyên liệu thì ghé sạp trái cây kế bên nha.", "Chợ đông nhất là trước 11 giờ. Con đẩy xe cà phê ra đây bán buổi sáng là đắt hàng lắm."],
-  dichin: ["Trái cây tươi đây con! Xoài cát, ổi, cóc, dì mới lấy ở chợ đầu mối hồi bốn giờ sáng.", "Sáng sáu giờ dì đẩy xe ra, chiều sáu rưỡi dì đẩy về. Mưa gió cũng ráng, nghỉ bữa nào mất khách bữa đó."],
   chunam: ["Trái cây tươi đây! Mua sỉ ở chợ rẻ hơn tạp hoá chút đỉnh, mà chỉ bán buổi sáng thôi nghen.", "Trưa là chú dọn hàng về rồi, con ghé sớm sớm nha."],
   ongbay: ["Sáng sớm với chiều mát, ông ra đây ngồi cho khoẻ người. Có ly cà phê nữa thì hết ý.", "Chiều chiều công viên đông lắm con, tụi nhỏ ra chơi, người lớn đi bộ."],
   bena: ["Con chào cô chú chủ quán ạ! Con đang chờ bạn ra chơi.", "Đài phun nước đẹp ghê ha!"],

@@ -1,3 +1,5 @@
+import { Roles } from "../core/Roles";
+import { RolesPanel } from "../screens/RolesPanel";
 import { CARTS, MOTIVES, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
 import { Prologue } from "../screens/Prologue";
 import { HELPER, PROJECT_REP, Plans } from "../core/Plans";
@@ -126,6 +128,9 @@ export class Boot {
   readonly debt = new Debt(this.state);
   debtPanel!: DebtPanel;
   readonly events = new Events(this.state, EVENTS, this.debt, this.relations);
+  /** Phase 34: những người có vai trò với việc làm ăn */
+  readonly roles = new Roles(this.state);
+  rolesPanel!: RolesPanel;
   eventPanel!: EventPanel;
   readonly law = new Law(this.state);
   lawPanel!: LawPanel;
@@ -439,8 +444,14 @@ export class Boot {
     this.plans.stallLevel = () => this.upgrades.stallLevel;
     try { if (sessionStorage.getItem("gpv.test.norent") === "1") this.debt.enabled = false; } catch { /* bỏ qua */ }
     this.debtPanel = new DebtPanel(this.hosts.app, this.debt, () => this.state.value.money, () => this.canBrewAny(), {
-      borrow: (kind, amount) => this.borrowMoney(kind, amount), repay: (kind, all) => this.repayDebt(kind, all), help: () => this.askHelp(), shop: () => this.openShop(),
+      borrow: (kind, amount) => this.borrowMoney(kind, amount), repay: (kind, all) => this.repayDebt(kind, all), help: () => this.askHelp(), shop: () => this.openShop(), roles: () => this.openRoles(),
     });
+    // Phase 34: mức tin cậy của từng người tác động tới tiền trọ, phí vay, giá nhập, lượng khách, tiền tip
+    try { if (sessionStorage.getItem("gpv.test.noroles") === "1") this.roles.enabled = false; } catch { /* bỏ qua */ }
+    this.rolesPanel = new RolesPanel(this.hosts.app, this.roles);
+    this.events.roles = this.roles;
+    this.debt.rentMul = () => this.roles.rentMul;
+    this.debt.feeMul = () => this.roles.interestMul;
     this.ui.onWallet = () => this.openDebt();
     // Phase 31: chuyện đời sống
     try { if (sessionStorage.getItem("gpv.test.noevents") === "1") this.events.enabled = false; } catch { /* bỏ qua */ }
@@ -450,20 +461,23 @@ export class Boot {
     this.events.itemName = (id) => INGREDIENTS.find((x) => x.id === id)?.name ?? id;
     this.events.whoName = (id) => friend(id)?.name ?? id;
     this.eventPanel = new EventPanel(this.hosts.app, this.events, () => { this.saveNow(); });
-    this.biz.costMul = () => this.events.costMul;
+    this.biz.costMul = () => this.events.costMul * this.roles.costMul;
     // Phase 32: luật chung cho mọi người
     try { if (sessionStorage.getItem("gpv.test.nolaw") === "1") { this.law.enabled = false; this.world.law.enabled = false; } } catch { /* bỏ qua */ }
     this.lawPanel = new LawPanel(this.hosts.app, this.law, () => this.state.value.day);
     this.events.onLaw = (who, kind) => this.stageLaw(who, kind);
     // Phase 33: đèn giao thông, xe của các lực lượng
     try {
-      if (sessionStorage.getItem("gpv.test.nolights") === "1") this.world.setSignals(false);
+      if (sessionStorage.getItem("gpv.test.crossing") === "1") this.world.crossingOn = true;
+      this.world.setSignals(sessionStorage.getItem("gpv.test.nolights") !== "1");
+      // 0.34: phố thoáng hơn (bớt xe, bớt người qua đường); người / xe vi phạm đi tới rồi đi khuất chứ không tự hiện ra
+      if (sessionStorage.getItem("gpv.test.dense") === "1") this.world.law.walkIn = false; else { this.world.traffic.density = 0.6; this.world.life.calm = 0.67; }
       if (sessionStorage.getItem("gpv.test.noforces") === "1") this.forcesOn = false;
     } catch { /* bỏ qua */ }
     this.lawPanel.showForces = () => this.forcesOn;
     this.events.onService = (force, label, stay, extra) => this.callForce(force, label, undefined, stay, extra);
     // 0.33.1: xe công vụ dừng đèn đỏ; khói, nốt nhạc, còi xe ưu tiên
-    this.world.law.stops = () => (this.world.signals.enabled ? [{ x: JUNCTION.stopNear, red: this.world.signals.main !== "green" }, { x: CROSSING.stopNear, red: this.world.crossing.main !== "green" }] : []);
+    this.world.law.stops = () => (this.world.signals.enabled ? [{ x: JUNCTION.stopNear, red: this.world.signals.main !== "green" }, ...(this.world.crossing.enabled ? [{ x: CROSSING.stopNear, red: this.world.crossing.main !== "green" }] : [])] : []);
     this.world.law.onFx = (kind, x, y) => this.world.vfx.emit(kind, x, y, kind === "smoke" ? 2 : 5);
     this.world.law.onSiren = () => { this.sirens++; if (this.screen === "game") sfx.play("siren"); };
     this.world.traffic.onRunner = (v) => this.caughtRunner(v.uid, v.id);
@@ -707,7 +721,7 @@ export class Boot {
     if (guided && this.prologueOn && !this.story.data.prologue) await this.runPrologue();
     if (this.screen !== "game") return;
     if (guided) void this.tutorialIntro();
-    else this.ui.toast("Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hoa Sữa");
+    else this.ui.toast("Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hiên Nhà");
   }
 
   // ---------------------------------------------------------------- kế hoạch lớn
@@ -987,7 +1001,13 @@ export class Boot {
     this.weekNote = "";
     this.events.mark("_lost3", rec.lost >= 3);
     if (this.debt.enabled && isDueDay(rec.day)) {
+      const hadBank = !!this.debt.loan("bank");
       const w = this.debt.settleWeek();
+      // Phase 34: đóng đúng hẹn thì bà chủ trọ / Quỹ tín dụng tin hơn, thiếu thì kém tin
+      const tr1 = this.roles.change("landlord", w.rentShort > 0 ? -1 : 1, w.rentShort > 0 ? "Thiếu tiền trọ" : "Đóng tiền trọ đúng hẹn");
+      const tr2 = hadBank ? this.roles.change("lender", w.bankShort > 0 ? -1 : !this.debt.loan("bank") ? 1 : 0, w.bankShort > 0 ? "Trễ kỳ trả góp" : "Trả xong khoản vay đúng hẹn") : 0;
+      if (tr1) w.notes.push(tr1 > 0 ? `Bà Tám tin bạn hơn (${this.roles.effect("landlord")}).` : `Bà Tám kém tin bạn (${this.roles.effect("landlord")}).`);
+      if (tr2) w.notes.push(tr2 > 0 ? "Quỹ tín dụng ghi nhận bạn trả nợ đúng hẹn." : "Quỹ tín dụng ghi nhận bạn trễ hẹn.");
       // bà chủ trọ / quỹ tín dụng sẽ tìm tới vào sáng mai
       if (w.rentShort > 0) this.events.queue(this.debt.lateWeeks === YARD.weeks ? "rent-yard" : "rent-late", rec.day + 1);
       if (w.bankShort > 0) this.events.queue("bank-late", rec.day + (w.rentShort > 0 ? 2 : 1));
@@ -1054,7 +1074,7 @@ export class Boot {
   /** Quản lý thị trường kiểm tra một điểm bán: tiệm Cô Ba, xe trái cây Dì Chín hoặc quầy của người chơi — ai cũng được kiểm tra như nhau. */
   marketCheck(pick = this.lawRng()): string | null {
     if (!this.forcesOn || !this.law.enabled) return null;
-    const targets = ["coba", "dichin", "player"].filter((id) => id === "player" || !this.world.life.agent(id)?.away);
+    const targets = ["coba", "player"].filter((id) => id === "player" || !this.world.life.agent(id)?.away);
     const who = targets[Math.min(targets.length - 1, Math.floor(pick * targets.length))];
     if (who === "player") { if (this.events.enabled && !this.events.pending && !this.tutorial.active && this.events.start("law-qltt")) this.showEvent(0); else return null; }
     else this.stageLaw(who, "price");
@@ -1100,6 +1120,7 @@ export class Boot {
     const pick = pool[Math.min(pool.length - 1, Math.floor(this.lawRng() * pool.length))];
     this.stageLaw(pick.who, pick.kind);
   }
+  openRoles(): void { if (this.roles.enabled && this.screen === "game") { sfx.play("tap"); this.rolesPanel.show(); } }
   openLaw(): void { if (this.law.enabled && this.screen === "game") { sfx.play("tap"); this.lawPanel.show(); } }
 
   // ---------------------------------------------------------------- chuyện đời sống (Phase 31)
@@ -1158,7 +1179,7 @@ export class Boot {
 
   /** Các ưu đãi "khách đông hơn" đang có; nhân lại và chặn trần trong finalRate() (Phase 24). */
   rateParts(): number[] {
-    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul, this.events.rateMul];
+    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul, this.events.rateMul, this.roles.rateMul];
   }
 
   /** Khách chọn món: sở thích loại khách × thời tiết, chỉ trong các món đã mở. */
@@ -1211,7 +1232,7 @@ export class Boot {
       return;
     }
     const sale = settle(r, q, front.patience / front.max, tipBonus(this.biz.level));
-    if (sale.tip && this.events.tipMul !== 1) sale.tip = Math.round((sale.tip * this.events.tipMul) / 1000) * 1000; // Phase 32: chuyện đời sống làm khách boa nhiều / ít hơn
+    if (sale.tip && this.events.tipMul * this.roles.tipMul !== 1) sale.tip = Math.round((sale.tip * this.events.tipMul * this.roles.tipMul) / 1000) * 1000; // Phase 32: chuyện đời sống làm khách boa nhiều / ít hơn
     // Phase 26: tiền bay về ví, số tiền nổi lên, tim / sao quanh khách
     const at = { x: front.c.wx, y: front.c.wy - 300 * front.c.size };
     const scr = this.world.toScreen(at.x, at.y), host = this.hosts.app.getBoundingClientRect();
@@ -1299,7 +1320,7 @@ export class Boot {
   // ---------------------------------------------------------------- trang trí (Phase 13)
 
   /** Vẽ lại đồ trang trí trên phố theo save. */
-  /** Đồ trang trí lưu theo toạ độ phố Hoa Sữa; quầy dời đi đâu thì đồ theo tới đó, gom trong phạm vi khu ấy (Phase 19). */
+  /** Đồ trang trí lưu theo toạ độ phố Hiên Nhà; quầy dời đi đâu thì đồ theo tới đó, gom trong phạm vi khu ấy (Phase 19). */
   private decorToWorld<T extends { x: number; y: number }>(p: T): T {
     const dx = this.world.stallDX;
     if (!dx) return p;
@@ -1379,7 +1400,7 @@ export class Boot {
 
   // ---------------------------------------------------------------- giấy tờ & cơ quan (Phase 17)
 
-  /** Đi bộ sang khu hành chính (bên phải phố Hoa Sữa) rồi mở bảng các cơ quan. */
+  /** Đi bộ sang khu hành chính (bên phải phố Hiên Nhà) rồi mở bảng các cơ quan. */
   goOffices(): void {
     if (this.screen !== "game") return;
     this.world.walkToHotspot("ubnd", () => { if (this.screen === "game") this.officesPanel.show(); });

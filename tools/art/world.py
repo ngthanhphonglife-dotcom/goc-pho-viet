@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Khu phố Hoa Sữa — vẽ vector gốc, theo lớp (xa → gần). Mỗi lớp là 1 file SVG cùng khung 1080×2340
+Khu phố Hiên Nhà — vẽ vector gốc, theo lớp (xa → gần). Mỗi lớp là 1 file SVG cùng khung 1080×2340
 (thiết kế cho màn 9:19.5; màn 9:16 cắt bớt trời). Xuất ra public/art/world/*.svg + ảnh xem trước.
 
 Bám bố cục ảnh Master Reference nhưng mọi nét đều vẽ mới.
@@ -272,7 +272,7 @@ def layer_tree():
             cy = rnd.uniform(160 + layer * 40, 930 - layer * 50)
             b.append(blob(cx, cy, rnd.uniform(70, 120), rnd.uniform(50, 80), 10, rnd, col,
                           'stroke="%s" stroke-width="3"' % GREEN_DD if layer == 0 else ""))
-    # chùm hoa sữa
+    # chùm hoa sứ
     for _ in range(70):
         cx = rnd.uniform(-30, 380)
         cy = rnd.uniform(170, 920)
@@ -285,7 +285,7 @@ def layer_tree():
 # PHASE 2 — phố dài 3 màn hình (3240), lớp parallax, đạo cụ tách riêng
 # ================================================================================================
 
-STREET = 3240      # phố Hoa Sữa (khu ban đầu)
+STREET = 3240      # phố Hiên Nhà (khu ban đầu)
 # Phase 19 — các khu nối tiếp về bên phải: [x0, x1]
 Z_ADMIN = (3240, 4500)
 Z_MARKET = (4500, 5940)
@@ -835,7 +835,7 @@ def zone_admin():
     b.append(flag(x + w / 2 + 4, top - 296, 120, 78))
     for j in range(4):
         b.append(window(x + 44 + j * 122, top + 70, 86, 150, "#F6F1E6", GLASS, True))
-    b.append(sign_board(x + 40, 650, w - 80, 120, "#B5302A", [("UỶ BAN NHÂN DÂN", 40), ("PHƯỜNG HOA SỮA", 34)]))
+    b.append(sign_board(x + 40, 650, w - 80, 120, "#B5302A", [("UỶ BAN NHÂN DÂN", 40), ("PHƯỜNG HIÊN NHÀ", 34)]))
     b.append(rect(x + 22, 805, w - 22, 470, "#EDD68F"))
     for cx in (x + 60, x + 190, x + w - 220, x + w - 90):                                             # cột hiên
         b.append(outlined([rect(cx, 805, 30, 470, "#FBF3D6", 6)], 3))
@@ -875,7 +875,7 @@ def zone_admin():
     b.append(outlined([rect(x - 12, top - 16, w + 24, 28, "#B9A77C", 4)], 3))
     for j in range(2):
         b.append(window(x + 40 + j * 110, top + 60, 80, 130, "#F6F1E6", GLASS, True))
-    b.append(sign_board(x + 14, 690, w - 28, 96, "#B5302A", [("CÔNG AN", 36), ("PHƯỜNG HOA SỮA", 22)]))
+    b.append(sign_board(x + 14, 690, w - 28, 96, "#B5302A", [("CÔNG AN", 36), ("PHƯỜNG HIÊN NHÀ", 22)]))
     b.append(rect(x + 22, 805, w - 22, 470, "#E2D2A8"))
     b.append(outlined([rect(x + 46, 880, 110, 395, "#5E7A8C")], 3))
     b.append(rect(x + 58, 894, 86, 150, "#BFD8E2", 4, 'stroke="%s" stroke-width="2"' % O))
@@ -905,7 +905,7 @@ def goods(x, y, w, cols, rnd, r=15):
 
 
 def zone_market():
-    """Chợ Hoa Sữa: nhà lồng chợ có cổng vòm + dãy sạp mái bạt."""
+    """Chợ Hiên Nhà: nhà lồng chợ có cổng vòm + dãy sạp mái bạt."""
     rnd = random.Random(192)
     X0 = Z_MARKET[0]
     b = []
@@ -923,7 +923,7 @@ def zone_market():
     # biển vòm
     cx = x + w / 2
     b.append(outlined([path("M%d,800 L%d,640 Q%d,470 %d,640 L%d,800 Z" % (cx - 300, cx - 300, cx, cx + 300, cx + 300), "#FBF3D6")], 4))
-    b.append(text("CHỢ HOA SỮA", cx, 716, 74, RED, "Bold", max_width=520))
+    b.append(text("CHỢ HIÊN NHÀ", cx, 716, 74, RED, "Bold", max_width=520))
     b.append(text("TƯƠI NGON MỖI SÁNG", cx, 770, 26, "#3B2A28", "Bold", max_width=420))
     for wx in (x + 60, x + w - 170):
         b.append(window(wx, top + 80, 110, 170, "#F6F1E6", GLASS, True))
@@ -947,7 +947,7 @@ def zone_market():
         b.append(awning(sx - 16, 1010, 252, col, "#FFF3E0"))
         b.append(outlined([rect(sx + 30, 1232, 160, 44, "#FFFDF4", 6)], 3))
         b.append(text(name, sx + 110, 1264, 24, "#3B2A28", "Bold", max_width=144))
-    hotspot("sapcho", "Sạp sỉ chợ Hoa Sữa — nguyên liệu giá chợ", X0 + 320, 1000, X0 + 570, 1300, "market")
+    hotspot("sapcho", "Sạp sỉ chợ Hiên Nhà — nguyên liệu giá chợ", X0 + 320, 1000, X0 + 570, 1300, "market")
     # nhà bán hàng khô bên phải
     x, w = X0 + 1110, 300
     b += house_shell(x, w, "#D9C7D4", "#C2ADBD")
@@ -995,7 +995,7 @@ def zone_park():
     gx = X0 + 150
     b.append(outlined([rect(gx, 930, 44, 360, "#EFE3C8", 6), rect(gx + 316, 930, 44, 360, "#EFE3C8", 6)], 4))
     b.append(outlined([path("M%d,960 Q%d,820 %d,960 L%d,1010 Q%d,880 %d,1010 Z" % (gx - 20, gx + 180, gx + 380, gx + 380, gx + 180, gx - 20), "#58A77A")], 4))
-    b.append(text("CÔNG VIÊN HOA SỮA", gx + 180, 948, 30, "#FFFDF4", "Bold", max_width=280))
+    b.append(text("CÔNG VIÊN HIÊN NHÀ", gx + 180, 948, 30, "#FFFDF4", "Bold", max_width=280))
     # hàng rào sắt thấp + bụi cây
     for (a, c) in [(X0, gx), (gx + 360, X1)]:
         b.append(outlined([rect(a, 1196, c - a, 12, "#4A5560"), rect(a, 1262, c - a, 12, "#4A5560")], 3))
@@ -1109,7 +1109,7 @@ def chunk_svg(vx0, vx1, body, title, defs):
 
 
 def layer_front():
-    """Cụm hoa sữa tiền cảnh (parallax 1.25) — cụm giữa nằm đúng chỗ Phase 0 khi camera ở giữa."""
+    """Cụm hoa sứ tiền cảnh (parallax 1.25) — cụm giữa nằm đúng chỗ Phase 0 khi camera ở giữa."""
     LW = 1080 + int((WW - 1080) * 1.25)
     b = []
     rnd = random.Random(21)
@@ -1281,14 +1281,7 @@ def build_props():
     for lv in (1, 2, 3):
         prop("seats_%d" % lv, seats(lv), 1800, CX, "seats", lv)
 
-    b = [outlined([rect(930, 1700, 200, 150, "#B98652", 8)], 4)]
-    for _ in range(26):
-        b.append(circle(rnd.uniform(945, 1100), rnd.uniform(1660, 1710), rnd.uniform(16, 22), rnd.choice(["#8CC152", "#A5D46A", "#6FA544"]), 'stroke="%s" stroke-width="2"' % GREEN_DD))
-    b += [outlined([rect(950, 1730, 150, 90, "#F2C14E", 6)], 3), text("TRÁI CÂY", 1025, 1768, 26, RED, "Bold"), text("TƯƠI NGON", 1025, 1802, 24, RED, "Bold"),
-          outlined([circle(980, 1880, 46, "#3B3534"), circle(1100, 1880, 46, "#3B3534")], 3), circle(980, 1880, 30, "#8E8A82"), circle(1100, 1880, 30, "#8E8A82"),
-          circle(980, 1880, 8, STEEL), circle(1100, 1880, 8, STEEL)]
-    prop("fruit_cart", b, 1926, CX + 430)      # dời xa quầy cho thoáng
-    hotspot("fruit", "Xe trái cây Dì Chín — mua tắc, đào tươi", CX + 1300, 1640, CX + 1580, 1930, "fruit", stand=(CX + 1240, 1790))
+    # 0.34: bỏ xe trái cây và Dì Chín (đứng yên một chỗ, không hợp lý)
 
     # ===== cột, biển, thùng rác =====
     for i, dx in enumerate(POLES):
@@ -1300,7 +1293,7 @@ def build_props():
     for k in range(10):
         b.append(rect(52, 830 + k * 86, 24, 42, "#D9463B"))
     b += [outlined([rect(70, 835, 170, 100, "#2F65A7", 10)], 4), rect(80, 845, 150, 80, "none", 6, 'stroke="#FFFFFF" stroke-width="3"'),
-          text("ĐƯỜNG", 155, 875, 22, "#FFFFFF", "Bold"), text("HOA SỮA", 155, 912, 32, "#FFFFFF", "Bold")]
+          text("ĐƯỜNG", 155, 875, 22, "#FFFFFF", "Bold"), text("HIÊN NHÀ", 155, 912, 32, "#FFFFFF", "Bold")]
     prop("street_sign", b, 1680, CX)
     b = [outlined([poly([(85, 1470), (215, 1470), (205, 1650), (95, 1650)], "#3F8A4F"), rect(78, 1450, 144, 30, "#337443", 6)], 3),
          text("GIỮ", 150, 1530, 24, "#E7F2DC", "Bold"), text("PHỐ SẠCH", 150, 1562, 22, "#E7F2DC", "Bold"), text("ĐẸP", 150, 1594, 24, "#E7F2DC", "Bold"),
@@ -1347,7 +1340,7 @@ def build_props():
 # ---------------------------------------------------------------- xuất file
 
 SOLID = {"pole_": None, "cat": None, "toolbox": None, "dog": [CX + 1005, CX + 1075], "parasol": [224, 276], "street_sign": [CX + 52, CX + 76],
-         "bus_stop": [2818, 2842], "river_sign": [3128, 3152], "fruit_cart": None,
+         "bus_stop": [2818, 2842], "river_sign": [3128, 3152], 
          "cart_style_": None, "canopy_": None, "machine_": None, "cart_deco_": None, "chalkboard_": None, "seats_": None}
 # đạo cụ thuộc về quầy cà phê: dời quầy thì đi theo (Phase 19)
 STALL_PROPS = ("cart", "canopy_", "machine_", "chalkboard", "seats_")       # theo tiền tố
