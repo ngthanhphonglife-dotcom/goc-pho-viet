@@ -92,6 +92,37 @@ function whatsNewFor(version, locale) {
   return set[locale] || set[locale.split("-")[0]] || set.en || null;
 }
 
+// Đặt Support URL và Privacy Policy URL theo docs/store/urls.json, nhưng chỉ khi địa chỉ mới mở được (HTTP 200).
+async function reachable(u) {
+  try { const r = await fetch(u, { redirect: "follow" }); return r.status === 200; } catch { return false; }
+}
+async function syncUrls(appId, versionId, versionLocs) {
+  let cfg;
+  try { cfg = JSON.parse(readFileSync(new URL("../docs/store/urls.json", import.meta.url), "utf8")); } catch { return; }
+  if (cfg.supportUrl && await reachable(cfg.supportUrl)) {
+    for (const l of versionLocs) {
+      if (l.attributes.supportUrl === cfg.supportUrl) continue;
+      try { await api("PATCH", `/v1/appStoreVersionLocalizations/${l.id}`, { data: { type: "appStoreVersionLocalizations", id: l.id, attributes: { supportUrl: cfg.supportUrl } } }); console.log(`Đã đặt Support URL (${l.attributes.locale})`); }
+      catch (e) { console.log(`::warning::Không đặt được Support URL (${l.attributes.locale}): ${e.message}`); }
+    }
+  } else console.log(`::warning::Support URL ${cfg.supportUrl} chưa mở được, giữ nguyên địa chỉ cũ.`);
+  if (cfg.privacyPolicyUrl && await reachable(cfg.privacyPolicyUrl)) {
+    try {
+      const infos = await api("GET", `/v1/apps/${appId}/appInfos`);
+      for (const info of infos.data || []) {
+        const st = info.attributes.appStoreState || info.attributes.state || "";
+        if (!["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"].includes(st)) continue;
+        const ls = await api("GET", `/v1/appInfos/${info.id}/appInfoLocalizations?limit=50`);
+        for (const l of ls.data || []) {
+          if (l.attributes.privacyPolicyUrl === cfg.privacyPolicyUrl) continue;
+          await api("PATCH", `/v1/appInfoLocalizations/${l.id}`, { data: { type: "appInfoLocalizations", id: l.id, attributes: { privacyPolicyUrl: cfg.privacyPolicyUrl } } });
+          console.log(`Đã đặt Privacy Policy URL (${l.attributes.locale})`);
+        }
+      }
+    } catch (e) { console.log(`::warning::Không đặt được Privacy Policy URL: ${e.message}`); }
+  } else console.log(`::warning::Privacy Policy URL ${cfg.privacyPolicyUrl} chưa mở được, giữ nguyên địa chỉ cũ.`);
+}
+
 async function attach(version, build) {
   const appId = await getApp();
   if (!version) version = (await resolveVersion()).version;
@@ -130,6 +161,7 @@ async function attach(version, build) {
       console.log(`Đã điền What's new (${loc})`);
     } catch (e) { console.log(`::warning::Không điền được What's new (${loc}): ${e.message}`); }
   }
+  await syncUrls(appId, target.id, locs.data || []);
   console.log(`::notice::Phiên bản ${version} đã sẵn sàng. Việc còn lại của bạn: kiểm tra rồi bấm Add for Review.`);
 }
 
