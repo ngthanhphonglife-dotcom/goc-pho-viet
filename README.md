@@ -9,7 +9,7 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hoa 
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (miễn phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.33.0)
+## Game có gì (đến bản web 0.33.1)
 
 | Nhóm | Nội dung |
 |---|---|
