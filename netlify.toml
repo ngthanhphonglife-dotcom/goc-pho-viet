@@ -1,0 +1,13 @@
+# Bản web chạy trên Netlify (https://goc-pho-viet.netlify.app/). Netlify tự dựng lại mỗi lần đẩy lên nhánh main.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Tệp điều phối bộ nhớ đệm phải luôn mới để người chơi nhận bản cập nhật ngay
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
