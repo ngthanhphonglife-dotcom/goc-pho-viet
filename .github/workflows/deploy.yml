@@ -1,8 +1,8 @@
 name: Deploy GitHub Pages
 
+# Kho game đang Private nên GitHub Pages (gói miễn phí) không bật được: chỉ chạy tay khi kho Public lại.
+# Trang hỗ trợ và chính sách riêng tư nằm ở kho goc-pho-viet-site.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
