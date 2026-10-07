@@ -1,6 +1,6 @@
 import { NAME_MAX } from "../core/Achievements";
 import { sfx } from "../core/Sfx";
-import { prologue, type CartChoice, type Gender, type Motive, type Scene } from "../core/Story";
+import { brandLabel, brandLines, prologue, type CartChoice, type Gender, type Motive, type Scene } from "../core/Story";
 import { tr } from "../i18n";
 
 const ART = import.meta.env.BASE_URL + "art/story/";
@@ -23,6 +23,7 @@ export class Prologue {
   private result: PrologueResult = { skipped: false };
   private done: ((r: PrologueResult) => void) | null = null;
   private shop = "";
+  private nameEl!: HTMLElement;
   private gender: Gender = "m";
 
   constructor(host: HTMLElement) {
@@ -37,8 +38,13 @@ export class Prologue {
     skip.type = "button";
     skip.dataset.pro = "skip";
     skip.addEventListener("click", () => this.finish(true));
-    this.img = mk("img", "pro-art", card);
+    const box = mk("div", "pro-artbox", card);
+    this.img = mk("img", "pro-art", box);
     this.img.alt = "";
+    this.nameEl = mk("div", "pro-cartname", box);
+    this.nameEl.dataset.pro = "cartname";
+    this.nameEl.dataset.notr = "1";
+    this.nameEl.hidden = true;
     this.textEl = mk("div", "pro-text", card);
     this.choicesEl = mk("div", "pro-choices", card);
     this.nextBtn = mk("button", "btn primary pro-next", card, "Tiếp");
@@ -68,7 +74,18 @@ export class Prologue {
     this.img.src = ART + s.art + "_" + this.gender + ".svg";
     this.dots.replaceChildren(...this.scenes.map((_, i) => { const d = document.createElement("i"); if (i <= this.at) d.className = "on"; return d; }));
     this.el.dataset.scene = s.id;
+    this.nameEl.hidden = s.input !== "brand";
+    this.paintName();
     this.paint();
+  }
+
+  /** Cảnh đặt tên: chữ trên thân xe trong tranh đổi theo tên đang gõ. */
+  private paintName(): void {
+    const lines = brandLines(brandLabel(this.shop));
+    this.nameEl.replaceChildren(...lines.map((l) => { const d = document.createElement("span"); d.textContent = l; return d; }));
+    this.nameEl.dataset.lines = String(lines.length);
+    const longest = Math.max(...lines.map((l) => l.length));
+    this.nameEl.style.setProperty("--k", String(Math.min(1, 7.2 / Math.max(1, longest)) * (lines.length > 1 ? 0.72 : 1)));
   }
 
   /** Vẽ các dòng đã mở của cảnh; hết dòng thì hiện lựa chọn / ô đặt tên. */
@@ -103,7 +120,7 @@ export class Prologue {
       input.dataset.pro = "brand";
       input.autocomplete = "off";
       input.setAttribute("aria-label", tr("Tên thương hiệu xe cà phê"));
-      input.addEventListener("input", () => { this.shop = input.value; });
+      input.addEventListener("input", () => { this.shop = input.value; this.paintName(); });
       lab.append(span, input);
       this.choicesEl.appendChild(lab);
     }

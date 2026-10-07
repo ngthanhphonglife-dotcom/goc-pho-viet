@@ -49,6 +49,9 @@ export class Music {
     return this.seed / 2147483647;
   }
 
+  /** AudioContext vừa được tạo lại (sau khi ứng dụng bị đưa xuống nền): dựng lại dây nối ở lần phát tới. */
+  reset(): void { this.gain = null; this.filter = null; this.noise = null; this.nextTime = 0; }
+
   /** Bật nhạc (thật sự phát khi trình duyệt đã cho phép âm thanh). */
   start(): void {
     this.wanted = true;

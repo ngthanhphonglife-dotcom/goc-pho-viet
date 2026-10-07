@@ -131,6 +131,16 @@ export class MasterUI {
     const qt = el("div", "title", quest);
     icon("icon_quest_scroll", qt);
     el("span", "fit", qt, "Nhiệm vụ chính");
+    // 0.33.1: chạm vào tiêu đề để đổi cách hiện — gọn (chỉ tiêu đề) → nhiệm vụ chính → đủ (thêm nhiệm vụ phụ trong ngày)
+    const tog = el("button", "quest-toggle", quest);
+    tog.type = "button";
+    tog.dataset.action = "quest-toggle";
+    tog.setAttribute("aria-label", "Thu gọn hoặc mở rộng bảng nhiệm vụ");
+    const cycle = () => { this.setQuestMode(this.questMode === "mini" ? "main" : this.questMode === "main" ? "full" : "mini"); };
+    tog.addEventListener("click", cycle);
+    qt.addEventListener("click", cycle);
+    this.questEl = quest;
+    this.questToggle = tog;
     const rows = el("div", "", quest);
 
     this.refs = { day, weekday, clock, weatherIcon: wIcon, weatherLabel: wLabel, weatherTemp: wTemp, money: mVal, reputation: rVal, quests: rows };
@@ -244,6 +254,19 @@ export class MasterUI {
   // ------------------------------------------------------------------ render
 
   private questKey = "";
+  private questEl!: HTMLElement;
+  private questToggle!: HTMLElement;
+  /** Cách hiện bảng nhiệm vụ: "mini" = chỉ tiêu đề, "main" = nhiệm vụ chính (mặc định), "full" = thêm nhiệm vụ phụ trong ngày. Nhớ theo máy. */
+  /** Boot gắn: tạo bộ nhiệm vụ phụ của hôm nay nếu chưa có. */
+  needDaily: (() => void) | null = null;
+  questMode: "mini" | "main" | "full" = (() => { try { const v = localStorage.getItem("gpv.questbox"); return v === "mini" || v === "full" ? v : "main"; } catch { return "main"; } })();
+  private lastState: Parameters<MasterUI["render"]>[0] | null = null;
+  setQuestMode(m: "mini" | "main" | "full"): void {
+    this.questMode = m;
+    try { localStorage.setItem("gpv.questbox", m); } catch { /* bỏ qua */ }
+    this.questKey = "";
+    if (this.lastState) this.render(this.lastState);
+  }
 
   private render(s: Readonly<GameStateData>): void {
     const r = this.refs;
@@ -259,11 +282,40 @@ export class MasterUI {
     r.reputation.textContent = String(s.reputation);
 
     // chỉ dựng lại danh sách nhiệm vụ khi dữ liệu nhiệm vụ đổi (đồng hồ chạy mỗi phút không đụng tới)
-    const qkey = JSON.stringify(s.quests.slice(0, 2));
+    this.lastState = s;
+    // nhiệm vụ phụ được tạo khi cần (sang ngày mới chưa ai mở sổ thì chưa có) — nhờ Boot tạo rồi đọc lại
+    if (this.questMode === "full" && (!s.daily || s.daily.day !== s.day)) this.needDaily?.();
+    const dq = this.state.value.daily;
+    const side = this.questMode === "full" && dq && dq.day === s.day ? dq.items.slice(0, 3) : [];
+    const qkey = JSON.stringify([this.questMode, s.quests.slice(0, 2), side.map((d) => [d.id, d.current, d.claimed])]);
     if (qkey === this.questKey) { fitTexts(this.root); return; }
     this.questKey = qkey;
     r.quests.replaceChildren();
-    s.quests.slice(0, 2).forEach((q, i) => {
+    const mainN = this.questMode === "mini" ? 0 : Math.min(2, s.quests.length);
+    this.questEl.dataset.mode = this.questMode;
+    this.questToggle.textContent = this.questMode === "mini" ? "▾" : this.questMode === "main" ? "+" : "▴";
+    // chiều cao bảng theo nội dung: gọn 74, mỗi dòng 74, thêm 46 cho tiêu đề "Nhiệm vụ phụ"
+    this.questEl.style.height = `calc(${this.questMode === "mini" ? 74 : 74 + Math.max(2, mainN) * 74 + (side.length ? 46 + side.length * 74 : 0)} * var(--u))`;
+    if (this.questMode === "mini") {
+      const q = s.quests[0];
+      if (q && q.target > 0) { const sum = el("span", "quest-sum", r.quests, `${Math.min(q.current, q.target)}/${q.target}`); sum.dataset.quest = "summary"; }
+    }
+    if (side.length) {
+      el("span", "quest-sub", r.quests, "Nhiệm vụ phụ hôm nay").style.top = `calc(${72 + Math.max(2, mainN) * 74} * var(--u))`;
+      side.forEach((d, i) => {
+        const done = d.current >= d.target;
+        const row = el("div", "qrow side" + (done ? " done" : ""), r.quests);
+        row.style.top = `calc(${72 + Math.max(2, mainN) * 74 + 46 + i * 74} * var(--u))`;
+        row.dataset.daily = d.id;
+        const box = el("span", "box", row);
+        icon("icon_check", box);
+        el("span", "qtitle fit", row, d.title);
+        el("span", "qprog", row, d.target >= 1000 ? `${Math.round((100 * Math.min(d.current, d.target)) / d.target)}%` : `${Math.min(d.current, d.target)}/${d.target}`);
+        const bar = el("span", "bar", row);
+        el("i", "", bar).style.width = (100 * Math.min(1, d.current / d.target)).toFixed(1) + "%";
+      });
+    }
+    s.quests.slice(0, mainN).forEach((q, i) => {
       const counted = q.target > 0;
       const checked = q.done || q.tracked || (counted && q.current >= q.target);
       const row = el("div", "qrow" + (counted ? "" : " no-count") + (checked ? " done" : ""), r.quests);

@@ -371,7 +371,8 @@ def pole(dx):
     return shift(b, dx)
 
 
-POLES = [330, CX, 2090, 3150]
+# 0.33.1: cột điện cách đều hơn, tránh vạch qua đường, cụm đèn tín hiệu và miệng đường nhánh (3160–3340)
+POLES = [330, CX, 2125, 3395]
 
 
 def wires():
@@ -1138,8 +1139,7 @@ def build_props():
         b.append(outlined([poly([(610 + k * 28, 1300), (632 + k * 28, 1300), (628 + k * 28, 1330), (614 + k * 28, 1330)], "#FFFFFF")], 2))
     b.append(outlined([rect(455, 1356, 310, 130, "#E7B866", 10)], 4))
     b.append(rect(470, 1370, 280, 102, "none", 8, 'stroke="%s" stroke-width="5"' % WOOD_D))
-    b.append(text("CÀ PHÊ", 625, 1430, 50, "#4A2E22", "Bold"))
-    # dòng thứ hai trên thân xe là tên thương hiệu do người chơi đặt — game tự viết lên (Phase 29)
+    # chữ trên thân xe là tên thương hiệu do người chơi đặt — game tự viết lên (Phase 29; 0.33.1: cả dòng "CÀ PHÊ" cũng theo tên đặt)
     for k in range(4):
         b.append(ellipse(492, 1385 + k * 22, 13, 7, GREEN_D, 'transform="rotate(%d 492 %d)"' % (-30 if k % 2 else 30, 1385 + k * 22)))
     b.append(line(492, 1378, 492, 1460, GREEN_DD, 3))
@@ -1153,8 +1153,7 @@ def build_props():
 
     # --- kiểu quầy (Phase 13): sơn lại thân xe; 0 = gỗ vàng mộc ban đầu ---
     def body_style(fill, ink, leaf):
-        d = [outlined([rect(455, 1356, 310, 130, fill, 10)], 4), rect(470, 1370, 280, 102, "none", 8, 'stroke="%s" stroke-width="5"' % ink),
-             text("CÀ PHÊ", 625, 1430, 50, ink, "Bold")]
+        d = [outlined([rect(455, 1356, 310, 130, fill, 10)], 4), rect(470, 1370, 280, 102, "none", 8, 'stroke="%s" stroke-width="5"' % ink)]
         for k in range(4):
             d.append(ellipse(492, 1385 + k * 22, 13, 7, leaf, 'transform="rotate(%d 492 %d)"' % (-30 if k % 2 else 30, 1385 + k * 22)))
         d.append(line(492, 1378, 492, 1460, leaf, 3))

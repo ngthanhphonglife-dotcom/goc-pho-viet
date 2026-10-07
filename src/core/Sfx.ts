@@ -4,7 +4,9 @@
  */
 export type SfxName = "tap" | "open" | "close" | "coin" | "perfect" | "good" | "miss" | "done" | "arrive" | "lost" | "quest" | "blip" | "newday" | "buy" | "error"
   // Phase 21 — tiếng pha chế và bước chân
-  | "pour" | "drip" | "ice" | "stir" | "scoop" | "squeeze" | "steam" | "step";
+  | "pour" | "drip" | "ice" | "stir" | "scoop" | "squeeze" | "steam" | "step"
+  // 0.33.1 — còi xe ưu tiên (hai tiếng cao – thấp, ngắn và nhỏ để không gây khó chịu)
+  | "siren";
 
 /** Tiếng động dạng nhiễu (rót nước, xúc hạt, hơi nóng…): [bắt đầu, dài, kiểu lọc, tần số đầu, tần số cuối, âm lượng]. */
 type Hiss = [start: number, dur: number, type: BiquadFilterType, f0: number, f1: number, vol: number];
@@ -19,6 +21,7 @@ const HISS: Partial<Record<SfxName, Hiss[]>> = {
 type Note = [freq: number, start: number, dur: number, type?: OscillatorType, vol?: number, slideTo?: number];
 
 const SOUNDS: Record<SfxName, Note[]> = {
+  siren: [[740, 0, 0.32, "triangle", 0.28], [560, 0.32, 0.32, "triangle", 0.28], [740, 0.64, 0.32, "triangle", 0.26], [560, 0.96, 0.32, "triangle", 0.24]],
   tap: [[700, 0, 0.05, "sine", 0.5, 900]],
   open: [[440, 0, 0.09, "triangle", 0.45, 660]],
   close: [[520, 0, 0.08, "triangle", 0.4, 360]],
@@ -68,8 +71,45 @@ export class Sfx {
         this.master = this.ctx.createGain();
         this.master.connect(this.ctx.destination);
       }
-      if (this.ctx.state === "suspended") void this.ctx.resume();
+      // iOS: thoát ra màn hình đa nhiệm rồi quay lại, AudioContext nằm ở trạng thái "interrupted" (không phải "suspended") → cũng phải gọi resume
+      if (this.ctx.state !== "running") this.wake(true);
     } catch { /* thiết bị không hỗ trợ âm thanh → bỏ qua */ }
+  }
+
+  /** Các bộ phát khác (nhạc nền, âm môi trường) dựng lại dây nối khi AudioContext bị thay mới. */
+  readonly onRebuild: (() => void)[] = [];
+  /** Số lần đã gọi thức dậy / đã phải tạo lại AudioContext (cho test và chẩn đoán). */
+  wakes = 0;
+  rebuilds = 0;
+  private wakeTimer = 0;
+  /**
+   * Gọi lại âm thanh sau khi ứng dụng bị đưa xuống nền (0.33.1).
+   * gesture = đang trong một thao tác chạm: nếu resume() không được thì tạo lại AudioContext mới.
+   */
+  wake(gesture = false): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    this.wakes++;
+    try {
+      if (ctx.state === "closed") { if (gesture) this.rebuild(); return; }
+      if (ctx.state !== "running") {
+        void ctx.resume().catch(() => { /* chờ lần chạm kế tiếp */ });
+        if (gesture && !this.wakeTimer) this.wakeTimer = window.setTimeout(() => { this.wakeTimer = 0; if (this.ctx === ctx && ctx.state !== "running") this.rebuild(); }, 700);
+      }
+    } catch { /* bỏ qua */ }
+  }
+  private rebuild(): void {
+    try {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+      const old = this.ctx;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.connect(this.ctx.destination);
+      this.rebuilds++;
+      for (const fn of this.onRebuild) fn();
+      if (old && old.state !== "closed") old.close().catch(() => {});
+    } catch { /* bỏ qua */ }
   }
 
   play(name: SfxName): void {

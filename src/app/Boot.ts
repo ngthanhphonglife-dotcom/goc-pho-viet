@@ -5,6 +5,7 @@ import { Debt, FAMILY, HELP, RENT, YARD, isDueDay, type LoanKind } from "../core
 import { Events } from "../core/Events";
 import { FORCES, FORCE_ROUNDS, type ForceId } from "../core/Forces";
 import type { SceneAsk } from "../world/StreetLaw";
+import { CROSSING, JUNCTION } from "../world/Signals";
 import { FORCE_NAME, LAW, LAW_RULES, Law, PEOPLE, person, resultText, type LawKind } from "../core/Law";
 import { LawPanel } from "../screens/LawPanel";
 import { tr } from "../i18n";
@@ -132,6 +133,8 @@ export class Boot {
   private lawNow: { who: string; kind: LawKind; held?: number } | null = null;
   /** Phase 33: các lực lượng có xe riêng và lịch ra phố riêng. */
   forcesOn = true;
+  /** Số lần còi xe ưu tiên đã hú (cho test). */
+  sirens = 0;
   /** Lượt ra phố đang chờ tới lượt (mỗi lúc phố chỉ diễn một cảnh). */
   serviceQueue: (SceneAsk & { toast?: string })[] = [];
   private forceMinute = -1;
@@ -236,6 +239,13 @@ export class Boot {
     voice.mode = () => (VOICE_ENABLED ? this.settings.value.voice : "off"); // "Tiếng Việt" luôn là tiếng nói thật (giọng máy hoặc file có sẵn), không tự rơi về líu lo
     const unlock = () => { sfx.unlock(); music.start(); voice.prime(); };
     document.addEventListener("pointerdown", unlock, true);
+    document.addEventListener("touchend", unlock, true);
+    // 0.33.1: thoát đa nhiệm rồi vào lại → gọi âm thanh dậy (iOS đưa AudioContext về "interrupted"); lần chạm kế tiếp sẽ tạo lại nếu vẫn chưa kêu
+    sfx.onRebuild.push(() => { music.reset(); ambience.reset(); });
+    const wake = () => { if (document.visibilityState !== "hidden") sfx.wake(false); };
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("pageshow", wake);
+    window.addEventListener("focus", wake);
     document.addEventListener("keydown", unlock, true);
     document.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest?.(".btn, .dlg-choice, .interact")) { this.settings.haptic(); sfx.play("tap"); } }, true);
 
@@ -294,6 +304,7 @@ export class Boot {
   private buildUi(): void {
     const { ui, screens } = this.hosts;
     this.ui = new MasterUI(ui, this.state);
+    this.ui.needDaily = () => { void this.daily.items; };
     window.addEventListener("resize", () => fitTexts(this.ui.root));
     this.ui.onAction((id) => {
       if (id === "settings") {
@@ -450,7 +461,11 @@ export class Boot {
       if (sessionStorage.getItem("gpv.test.noforces") === "1") this.forcesOn = false;
     } catch { /* bỏ qua */ }
     this.lawPanel.showForces = () => this.forcesOn;
-    this.events.onService = (force, label, stay) => this.callForce(force, label, undefined, stay);
+    this.events.onService = (force, label, stay, extra) => this.callForce(force, label, undefined, stay, extra);
+    // 0.33.1: xe công vụ dừng đèn đỏ; khói, nốt nhạc, còi xe ưu tiên
+    this.world.law.stops = () => (this.world.signals.enabled ? [{ x: JUNCTION.stopNear, red: this.world.signals.main !== "green" }, { x: CROSSING.stopNear, red: this.world.crossing.main !== "green" }] : []);
+    this.world.law.onFx = (kind, x, y) => this.world.vfx.emit(kind, x, y, kind === "smoke" ? 2 : 5);
+    this.world.law.onSiren = () => { this.sirens++; if (this.screen === "game") sfx.play("siren"); };
     this.world.traffic.onRunner = (v) => this.caughtRunner(v.uid, v.id);
     this.world.law.onLeave = () => this.releaseHeld();
     this.world.law.onHandle = (who) => { const k = this.lawNow; this.lawNow = null; return k && k.who === who ? this.settleLaw(k.who, k.kind) : { text: "", fine: false }; };
@@ -519,6 +534,7 @@ export class Boot {
       const inGame = this.screen === "game";
       const kind = inGame ? this.time.kind : "sunny";
       this.world.life.setClock(inGame ? m : 9 * 60, kind);
+      this.world.clockMinute = inGame ? m : 9 * 60;
       this.world.traffic.setClock(inGame ? m : 9 * 60, kind);
       this.world.patrol.setClock(inGame ? m : 12 * 60, inGame ? this.state.value.day : 1, kind); // menu: giữa trưa, không có lượt tuần tra nào
       if (inGame && !this.fader.busy && !this.summarizing) { if (this.lawAuto) { this.lawTick(m); this.forceTick(m, this.state.value.day); } if (!this.tutorial.active && this.events.tick(m)) this.showEvent(0); }
@@ -991,7 +1007,7 @@ export class Boot {
     if (!this.law.enabled || !p || !LAW[kind]) return false;
     const agent = who === "player" ? this.world.player.c : p.agent ? this.world.life.get(p.agent) ?? null : null;
     const f = FORCES[LAW[kind].by];
-    const ok = this.world.lifeEnabled && this.world.law.start({ who, label: tr(LAW[kind].name), officer: f.look, look: p.look, veh: p.veh, agent, ...(this.forcesOn ? { ride: f.ride, beacon: f.beacon } : {}) });
+    const ok = this.world.lifeEnabled && this.world.law.start({ who, kind, label: tr(LAW[kind].name), officer: f.look, look: p.look, veh: p.veh, agent, ...(this.forcesOn ? { ride: f.ride, beacon: f.beacon } : {}) });
     if (ok) this.lawNow = { who, kind }; else this.settleLaw(who, kind);
     return ok;
   }
@@ -1012,7 +1028,7 @@ export class Boot {
     const f = FORCES.csgt, stopX = v.x + 460;
     if (!this.world.lifeEnabled || this.world.law.busy || stopX > this.world.law.worldWidth - 260) { this.settleLaw(who, "redlight"); return false; }
     t.hold(uid, stopX);
-    const ok = this.world.law.start({ who, label: tr(LAW.redlight.name), officer: f.look, ...(this.forcesOn ? { ride: f.ride, beacon: f.beacon } : {}),
+    const ok = this.world.law.start({ who, kind: "redlight", emergency: true, label: tr(LAW.redlight.name), officer: f.look, ...(this.forcesOn ? { ride: f.ride, beacon: f.beacon } : {}),
       live: { x: () => t.get(uid)?.x ?? null, y: () => t.get(uid)?.y ?? 1960, stopped: () => (t.get(uid)?.speed ?? 0) < 3 } });
     if (!ok) { t.release(uid); this.settleLaw(who, "redlight"); return false; }
     this.lawNow = { who, kind: "redlight", held: uid };
@@ -1022,10 +1038,12 @@ export class Boot {
   }
 
   /** Gọi xe của một lực lượng tới làm việc tại chỗ x (không ghi = chỗ trống gần quầy); đang có cảnh khác thì xếp hàng. */
-  callForce(force: ForceId, label: string, x?: number, stay = 7): void {
+  callForce(force: ForceId, label: string, x?: number, stay = 7, extra: { patient?: string; fx?: "smoke" } = {}): void {
     if (!this.forcesOn || !this.world.lifeEnabled) return;
     const f = FORCES[force];
-    this.serviceQueue.push({ who: "force:" + force, mode: "work", officer: f.look, ride: f.ride, beacon: f.beacon, label: tr(label), stay, x: x ?? Math.max(700, this.world.player.home.x - 520), toast: `${f.rideName} của ${f.name} tới: ${label}.` });
+    // cấp cứu và chữa cháy theo cuộc gọi là việc khẩn cấp: có còi, không dừng đèn đỏ; diễn tập, bảo trì thì đi như xe thường
+    const emergency = (force === "yte" || force === "pccc") && !!(extra.patient || extra.fx);
+    this.serviceQueue.push({ who: "force:" + force, mode: "work", officer: f.look, ride: f.ride, beacon: f.beacon, label: tr(label), stay, emergency, patient: extra.patient, fx: extra.fx, x: x ?? Math.max(700, this.world.player.home.x - 520), toast: `${f.rideName} của ${f.name} tới: ${label}.` });
   }
   /** Xe tuần tra của một lực lượng chạy chậm dọc phố. */
   patrolForce(force: ForceId): void {

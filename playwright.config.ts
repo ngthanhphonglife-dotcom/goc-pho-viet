@@ -11,8 +11,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],
-  use: { baseURL: "http://localhost:4173/goc-pho-viet/", launchOptions: chromium },
-  webServer: { command: "npx vite preview --port 4173 --strictPort", url: "http://localhost:4173/goc-pho-viet/", reuseExistingServer: true },
+  use: { baseURL: "http://localhost:4173/", launchOptions: chromium },
+  webServer: { command: "npx vite preview --port 4173 --strictPort", url: "http://localhost:4173/", reuseExistingServer: true },
   projects: [
     { name: "1080x1920 (360x640@3)", use: mobile(360, 640, 3) },
     { name: "iPhone 15 (390x844@3)", use: mobile(390, 844, 3) },

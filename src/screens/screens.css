@@ -713,3 +713,14 @@
 .force-duty { margin: calc(8 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(26 * var(--u)); font-weight: 700; color: var(--ink); }
 .force-tasks { margin: 0 0 calc(6 * var(--u)); padding-left: calc(36 * var(--u)); font-size: calc(24 * var(--u)); color: var(--ink); }
 .force-when { display: block; font-size: calc(22 * var(--u)); color: var(--sub); font-style: italic; }
+
+/* 0.33.1: tên thương hiệu hiện ngay trên thân xe trong tranh mở đầu */
+.pro-artbox { position: relative; width: 100%; aspect-ratio: 1080 / 680; flex: 0 1 auto; min-height: 0; container-type: inline-size; }
+.pro-artbox .pro-art { display: block; width: 100%; height: 100%; }
+.pro-cartname { position: absolute; left: 36.2%; width: 37%; top: 55.8%; height: 16.5%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; color: #7a4b2e; font-weight: 800; line-height: 1.05; font-size: calc(7.4cqw * var(--k, 1)); white-space: nowrap; }
+@media (orientation: landscape) { .pro-artbox { grid-row: 2 / 5; align-self: center; } }
+
+/* 0.33.1: Cài đặt gọn — ẩn các mục nâng cao; hàng nút bấm xếp lưới 2 cột để không bị cắt trên điện thoại */
+.set-extra { display: none !important; }
+.modal-body[data-basic] .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.modal-body[data-basic] .modal-actions > button { min-height: 46px; min-width: 0; width: 100%; white-space: normal; }

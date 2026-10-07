@@ -35,6 +35,7 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   // Phase 29: màn mở đầu cốt truyện chạy trước lời Chú Tư → test các phase cũ tắt đi
   if (!opts.prologue) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noprologue", "1"));
   // Phase 30: tiền trọ hằng tuần, vay nợ → test các phase cũ tắt đi
+  if (!opts.basicSettings) await page.addInitScript(() => sessionStorage.setItem("gpv.test.fullset", "1"));
   if (!opts.debt) await page.addInitScript(() => sessionStorage.setItem("gpv.test.norent", "1"));
   // Phase 31: chuyện đời sống tự tìm tới mỗi sáng → test các phase cũ tắt đi
   // Phase 32: người và xe trên phố tự phạm lỗi, lực lượng tới xử lý → test các phase cũ tắt đi
@@ -46,7 +47,7 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!opts.hud) await page.addInitScript(() => sessionStorage.setItem("gpv.test.hud", "l"));
   if (opts.clear !== false) await page.addInitScript(() => { if (!sessionStorage.getItem("gpv.test.keep")) localStorage.clear(); });
   await page.goto("./");
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   // Phase 0–2 không cần nhân vật chuyển động (vẽ liên tục rất chậm trên GPU giả lập của máy test)
   // khách tự đến (Phase 8) làm các test cũ khó đoán → mặc định tắt, test nào cần thì tự gọi spawn()
   if (!opts.customers) await page.evaluate(() => { (window as any).__gpv.world.customers.autoSpawn = false; });

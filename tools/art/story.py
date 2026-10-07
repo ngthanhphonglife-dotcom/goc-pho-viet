@@ -126,7 +126,7 @@ def dayone():
     sky = j(rect(0, 0, W, 430, "#FFE9C7"), circle(200, 250, 90, "#FFD27A"), circle(200, 250, 150, "#FFE2A8", 'opacity="0.5"'),
             [stroke("M%d,%d l%d,%d" % (200 + dx * 170, 250 + dy * 170, dx * 60, dy * 60), "#FFD27A", 8) for dx, dy in [(1, 0), (0.7, -0.7), (0, -1), (-0.7, -0.7), (0.92, -0.38), (0.38, -0.92)]])
     pave = j(rect(0, 430, W, 250, "#E3CDA8"), rect(0, 430, W, 10, "#C4AE8A"), [line(k * 120, 440, k * 120 - 40, 680, "#D2BC97", 3) for k in range(11)])
-    body = j(outlined([rect(380, 300, 420, 200, "#E7B866", 14)], 7), rect(396, 316, 388, 60, "#D9A552", 8), text("CÀ PHÊ", 590, 428, 52, "#7A4B2E"),
+    body = j(outlined([rect(380, 300, 420, 200, "#E7B866", 14)], 7), rect(396, 316, 388, 60, "#D9A552", 8),   # chữ trên thân xe do màn mở đầu viết theo tên người chơi đang gõ
              outlined([circle(460, 520, 46, "#3B3A40")], 7), circle(460, 520, 16, "#D8D4CC"), outlined([circle(730, 520, 46, "#3B3A40")], 7), circle(730, 520, 16, "#D8D4CC"), stroke("M800,330 L870,300 L870,360", O, 9))
     roof = j(line(400, 300, 400, 150, O, 9), line(780, 300, 780, 150, O, 9), outlined([path("M350,170 L830,170 L810,110 L370,110 Z", "#A6192E")], 7),
              [poly([(370 + k * 55, 170), (425 + k * 55, 170), (397 + k * 55, 198)], "#FFF3DF" if k % 2 else "#A6192E", 'stroke="%s" stroke-width="5" stroke-linejoin="round"' % O) for k in range(8)])

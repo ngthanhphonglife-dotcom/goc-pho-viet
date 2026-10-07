@@ -17,7 +17,7 @@ async function newGame(page: Page) {
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await page.waitForFunction(() => !(window as any).__gpv.boot.fader.busy, null, { timeout: 60_000 });
   await page.waitForTimeout(600);
-  await G(page, "(b.lawAuto = false, W.clear(), T.rng = () => 0.999, T.auto = false, T.clear(), t.set(1, H(3)), w.step(0.1), T.clear(), 0)"); // bài kiểm tra tự điều khiển xe và các vụ; 3 giờ sáng cho vắng xe
+  await G(page, "(b.lawAuto = false, W.clear(), T.rng = () => 0.999, T.auto = false, w.crossing.hold = 'green', w.crossers.auto = false, T.clear(), t.set(1, H(3)), w.step(0.1), T.clear(), 0)"); // bài kiểm tra tự điều khiển xe và các vụ; 3 giờ sáng cho vắng xe
 }
 
 test("Phase 33: ngã ba có đèn — chu kỳ đèn, xe dừng đèn đỏ, xe đường nhánh nhập làn, xe vượt đèn bị xử lý", async ({ page }, info) => {
@@ -82,7 +82,7 @@ test("Phase 33: mỗi lực lượng một xe, một việc, một lịch — x�
   const errors = await boot(page, info.project.metadata?.safe as Safe, { law: true, life: true, forces: true, events: true, lights: true });
   await newGame(page);
   const vp = page.viewportSize()!;
-  await G(page, "(t.set(3, H(10)), w.step(0.2), 0)");
+  await G(page, "(SG.hold = 'green', t.set(3, H(10)), w.step(0.2), 0)"); // bài này không xét đèn: giữ xanh để xe công vụ không phải dừng
 
   // --- lực lượng tới bằng xe riêng: xe đậu sau xe vi phạm, người xuống xe đi bộ tới, xong việc lên xe rời đi ---
   expect(await G(page, "[b.forcesOn, Object.keys(g.FORCES).sort(), b.stageLaw('quan', 'park')]")).toEqual([true, ["congan", "csgt", "dienluc", "pccc", "qltt", "tratu", "yte"], true]);
@@ -199,7 +199,7 @@ test("Phase 33: bản tiếng Anh, xoay ngang", async ({ page }, info) => {
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await page.waitForFunction(() => !(window as any).__gpv.boot.fader.busy, null, { timeout: 60_000 });
-  await G(page, "(b.lawAuto = false, W.clear(), t.set(3, H(10)), w.step(0.2), 0)");
+  await G(page, "(b.lawAuto = false, W.clear(), SG.hold = 'green', w.crossing.hold = 'green', t.set(3, H(10)), w.step(0.2), 0)");
   await G(page, "(b.callForce('pccc', 'Diễn tập phòng cháy chữa cháy', 1500, 5), b.forceTick(H(10, 1), 3), 0)");
   await expect(page.locator(".toast")).toContainText("Fire service — 114's Fire engine arrives: Fire drill.");
   expect(await G(page, "(until('handling'), W.state.label)")).toBe("Fire drill");
