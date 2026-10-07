@@ -1,6 +1,6 @@
 # Góc Phố Việt — Danh sách kiểm tra trước khi phát hành
 
-Bản web: `main` → GitHub Pages. Bản app: nhánh `app-capacitor`, workflow "Auto iOS TestFlight" tự chạy mỗi lần đẩy lên `main` (chi tiết trong runbook ở Project: `claude/app-release-runbook.md`).
+Bản web: `main` → Netlify. Bản app: nhánh `app-capacitor`, workflow "Auto iOS TestFlight" tự chạy mỗi lần đẩy lên `main` (chi tiết trong runbook ở Project: `claude/app-release-runbook.md`).
 
 ## 1. Trên máy thật (việc cần người làm)
 Mở bản TestFlight mới nhất trên iPhone, chơi ít nhất 10 phút rồi kiểm tra:
@@ -25,7 +25,7 @@ Mở bản TestFlight mới nhất trên iPhone, chơi ít nhất 10 phút rồi
 
 ## 3. Mỗi lần ra bản
 - [ ] Đổi `VERSION` trong `src/version.ts` và `public/sw.js`.
-- [ ] Đẩy lên `main`; xem Actions: "Deploy GitHub Pages" và "Auto iOS TestFlight" đều xanh.
+- [ ] Đẩy lên `main`; xem Netlify (Deploys) báo "Published" và Actions: "Auto iOS TestFlight" xanh.
 - [ ] Bản phát hành App Store mới: đặt biến `APP_VERSION` trước khi build, viết "Có gì mới", xem lại ảnh chụp, bấm Add for Review.
 - [ ] Nếu thêm thu thập dữ liệu, tài khoản, quảng cáo hoặc mua trong app: sửa chính sách riêng tư và App Privacy trước.
 
