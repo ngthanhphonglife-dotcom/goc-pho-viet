@@ -1,6 +1,7 @@
 import type { Container } from "pixi.js";
 import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
 import type { NavGrid, Pt } from "./Nav";
+import type { Minds } from "./Minds";
 import { CROWD_MAX, ROUTINES, SHELTER, crowdTarget, isNightForWalkers, isRain, slotAt, type Slot, type Wx } from "../data/schedules";
 
 /**
@@ -79,6 +80,11 @@ export class StreetLife {
     if (this.synced) this.setClock(this.minute, this.kind, true);
   }
   nav: NavGrid | null = null;
+  /** 0.35: bộ óc của cư dân (World gắn). */
+  minds: Minds | null = null;
+  /** 0.35: người đang đứng trên vỉa hè (khách xếp hàng, người đang trò chuyện) — người đi qua phải lách (World cung cấp). */
+  obstacles: () => Pt[] = () => [];
+  private passerId = 0;
   private minute = 9 * 60;
   private kind: Wx = "sunny";
   private synced = false;
@@ -204,7 +210,8 @@ export class StreetLife {
     const ahead = c.wx + c.dir * 70;
     const y0 = nav.area.y0, y1 = nav.area.y1;
     const inside = (x: number) => x > nav.area.x0 && x < Math.min(nav.area.x1, nav.maxX);
-    const hit = (x: number, y: number) => inside(x) && nav.blocked(x, y);
+    const obs = this.obstacles();
+    const hit = (x: number, y: number) => (inside(x) && nav.blocked(x, y)) || obs.some((o) => Math.abs(o.x - x) < 48 && Math.abs(o.y - y) < 28);
     let want = lane;
     if (hit(ahead, c.wy)) {
       want = c.wy;
@@ -221,7 +228,7 @@ export class StreetLife {
   // ------------------------------------------------------------------ đám đông
 
   private clearCrowd(): void {
-    for (const p of this.crowd) { this.layer.removeChild(p.c); p.c.destroy({ children: true }); }
+    for (const p of this.crowd) { this.minds?.remove(p.c); this.layer.removeChild(p.c); p.c.destroy({ children: true }); }
     this.crowd.length = 0;
   }
 
@@ -241,6 +248,7 @@ export class StreetLife {
     this.layer.addChild(c);
     const p = { c, lane, speed: 92 + Math.random() * 40 };
     this.crowd.push(p);
+    this.minds?.add("p" + ++this.passerId, c, false);
     return p;
   }
 
@@ -255,12 +263,14 @@ export class StreetLife {
     for (let i = this.crowd.length - 1; i >= 0; i--) {
       const p = this.crowd[i], c = p.c;
       c.umbrella = rain;
+      if (this.minds?.drive(c, dt, p.lane)) { c.update(dt); continue; }
       if (this.gate?.(c.wx, c.dir)) { c.play("idle"); c.update(dt); continue; }
       c.play("walk");
       c.wx += c.dir * p.speed * c.info.scale * (rain ? 1.25 : 1) * dt;
       this.steer(c, p.lane, dt);
       c.update(dt);
       if ((c.dir === 1 && c.wx > this.worldWidth + MARGIN) || (c.dir === -1 && c.wx < -MARGIN)) {
+        this.minds?.remove(c);
         this.layer.removeChild(c);
         c.destroy({ children: true });
         this.crowd.splice(i, 1);
@@ -297,6 +307,7 @@ export class StreetLife {
       } else if (a.rest > 0) {
         if (!night) { a.rest -= dt; if (a.rest <= 0) c.dir = c.dir === 1 ? -1 : 1; } // đêm: ở nhà, sáng mới ra
       } else {
+        if (this.minds?.drive(c, dt, a.lane ?? c.wy)) { c.update(dt); continue; } // 0.35: đang trò chuyện / đi mua đồ / ghé quầy
         if (this.gate?.(c.wx, c.dir)) { c.play("idle"); c.update(dt); continue; } // chờ đèn ở miệng đường nhánh
         c.play("walk");
         c.wx += c.dir * a.speed * c.info.scale * (rain ? 1.25 : 1) * dt;

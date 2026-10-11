@@ -301,13 +301,13 @@ export class StreetLaw {
       if (s.timer <= 0) {
         s.mark.visible = false;
         if (s.prop) s.prop.visible = false; // đã nhặt rác bỏ vào thùng
-        if (s.actor) s.actor.dir = 1;
+        if (s.actor) s.actor.dir = s.actor.wx < this.worldWidth / 2 ? -1 : 1;
         if (s.ride) { s.stage = "returning"; this.route(s, { x: s.rideX + 70, y: WALK_Y + 56 }); }
         else {
           s.stage = "leaving";
           const right = o.wx > this.worldWidth / 2;
           s.path = [{ x: right ? this.worldWidth + EDGE : -EDGE, y: WALK_Y - 18 }]; // đi thẳng ra đầu phố
-          if (s.actor) s.actor.dir = right ? -1 : 1;
+          if (s.actor) s.actor.dir = s.actor.wx < this.worldWidth / 2 ? -1 : 1; // người vi phạm đi về đầu phố gần mình nhất
           this.onLeave(s.ask.who);
         }
       }
@@ -325,7 +325,7 @@ export class StreetLaw {
         gone = s.rideX > this.worldWidth + 560;
       } else { if (s.path.length) o.play("walk"); gone = this.walk(s, dt); if (gone) o.visible = false; }
       // người / xe vi phạm còn trong khung nhìn thì chưa dọn cảnh, kẻo họ biến mất trước mắt người chơi
-      if (gone && this.walkIn) { s.wait = (s.wait ?? 0) + dt; if (s.wait < 45 && ((s.actor && s.actor.wx > -EDGE && s.actor.wx < this.worldWidth + EDGE && this.inView(s.actor.wx)) || (s.car && s.x < this.worldWidth + 400 && this.inView(s.x)))) gone = false; }
+      if (gone && this.walkIn) { s.wait = (s.wait ?? 0) + dt; if (s.wait < 90 && ((s.actor && s.actor.wx > -EDGE && s.actor.wx < this.worldWidth + EDGE && this.inView(s.actor.wx)) || (s.car && s.x < this.worldWidth + 400 && this.inView(s.x)))) gone = false; }
       if (gone) { const who = s.ask.who; this.clear(); this.onDone(who); return; }
     }
     if (s.ride && !s.ask.emergency && s.rideX > before) for (const p of this.stops()) { const lim = p.x - 230; if (p.red && before <= lim && s.rideX > lim) s.rideX = lim; }

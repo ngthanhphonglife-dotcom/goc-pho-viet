@@ -76,6 +76,17 @@ export function validate(raw: unknown): SaveFile | null {
   if (s.debt !== undefined) s.debt = cleanDebt(s.debt);
   if (s.law !== undefined) s.law = cleanLaw(s.law);
   if (s.roles !== undefined) s.roles = cleanRoles(s.roles);
+  if (s.minds !== undefined) {
+    const out: NonNullable<typeof s.minds> = {};
+    if (s.minds && typeof s.minds === "object") for (const [k, v] of Object.entries(s.minds).slice(0, 40)) {
+      if (!v || typeof v !== "object" || k.length > 20) continue;
+      const op = typeof v.op === "number" && isFinite(v.op) ? Math.max(-5, Math.min(5, Math.round(v.op))) : 0;
+      const fr: Record<string, number> = {};
+      if (v.fr && typeof v.fr === "object") for (const [f, n] of Object.entries(v.fr).slice(0, 40)) if (typeof n === "number" && isFinite(n) && f.length <= 20) fr[f] = Math.max(0, Math.min(999, Math.round(n)));
+      if (op || Object.keys(fr).length) out[k] = { ...(op ? { op } : {}), ...(Object.keys(fr).length ? { fr } : {}) };
+    }
+    s.minds = Object.keys(out).length ? out : undefined;
+  }
   if (s.events !== undefined) s.events = cleanEvents(s.events, (id) => EVENTS.some((e) => e.id === id));
   if (Array.isArray(s.ready) && s.ready.length > READY_MAX) s.ready = s.ready.slice(0, READY_MAX);
   return f as SaveFile;

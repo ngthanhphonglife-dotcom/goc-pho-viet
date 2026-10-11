@@ -39,6 +39,7 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!(opts as any).roles) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noroles", "1"));
   if (!(opts as any).calm) await page.addInitScript(() => sessionStorage.setItem("gpv.test.dense", "1"));
   if ((opts as any).crossing || (opts.lights && !(opts as any).calm)) await page.addInitScript(() => sessionStorage.setItem("gpv.test.crossing", "1"));
+  if (!(opts as any).minds) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nominds", "1"));
   if (!opts.debt) await page.addInitScript(() => sessionStorage.setItem("gpv.test.norent", "1"));
   // Phase 31: chuyện đời sống tự tìm tới mỗi sáng → test các phase cũ tắt đi
   // Phase 32: người và xe trên phố tự phạm lỗi, lực lượng tới xử lý → test các phase cũ tắt đi

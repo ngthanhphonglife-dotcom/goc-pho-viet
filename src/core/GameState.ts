@@ -87,6 +87,8 @@ export interface GameStateData {
   events?: EventsState;
   /** Phase 34: mức tin cậy của những người có vai trò */
   roles?: RolesState;
+  /** 0.35: cảm nhận về quán và bạn bè của cư dân có tên */
+  minds?: Record<string, { op?: number; fr?: Record<string, number> }>;
   /** Sổ trật tự khu phố (Phase 32): các vụ vi phạm đã bị xử lý, của mọi người trên phố và của người chơi. */
   law?: LawState;
   /** Mẹo lần đầu đã xem (tên bảng). */

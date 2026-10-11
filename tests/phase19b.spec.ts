@@ -117,7 +117,7 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   await moveStall(page, "bosong");
   expect(await G(page, "[A.stall.id, w.stallDX, A.stallRate(H(18)), A.stallRate(H(10))]")).toEqual(["bosong", 6510, 1.4, 0.75]);
   // hàng khách (6 chỗ) nằm trọn trong phần phố đi được
-  expect(await G(page, "w.nav.blocked(1080 + 1160 + 6510, 1736)")).toBe(false);
+  expect(await G(page, "w.nav.blocked(1080 + 1160 + 6510, 1720) || w.nav.blocked(1080 + 1050 + 6510, 1760)")).toBe(false);
   await page.waitForTimeout(600);
   await page.screenshot({ path: shot(info, "quay_o_bosong") });
   await moveStall(page, "congvien");

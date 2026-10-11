@@ -1,3 +1,4 @@
+import { Minds } from "./Minds";
 import { brandLines } from "../core/Story";
 import { Perf } from "../core/Perf";
 import { Vfx } from "./Vfx";
@@ -214,6 +215,7 @@ export class World {
   nav!: NavGrid;
   atmo!: Atmosphere;
   customers!: Customers;
+  minds!: Minds;
   /** Đang mở bảng/hội thoại (Boot cung cấp): khách không mất kiên nhẫn. */
   isPaused: () => boolean = () => false;
   private customerHandlers: ((c: Customer) => void)[] = [];
@@ -364,6 +366,18 @@ export class World {
     this.homeBase = me.c.wx;
     me.hold = () => !this.player.idleAtHome;
     this.customers = new Customers(this.charMeta.chars, this.charMeta.rig, this.actors, this.nav, this.meta.width);
+    // 0.35: bộ óc của cư dân — người có tên đi dạo trên phố tự ghé quầy, đi mua đồ, dừng lại trò chuyện
+    this.minds = new Minds(this.actors);
+    this.minds.worldWidth = this.meta.width;
+    this.life.minds = this.minds;
+    for (const id of ["hoang", "lan", "nam", "minh"]) { const a = this.life.agent(id); if (a) this.minds.add(id, a.c, true); }
+    // người đứng làm việc tại chỗ: có nhu cầu, có suy nghĩ, nhớ quán, nhưng không tự bỏ chỗ đi
+    for (const id of ["chutu", "coba", "mai", "cosau", "chunam", "ongbay", "bena", "anhphong"]) { const a = this.life.agent(id); if (a) this.minds.add(id, a.c, true, undefined, () => a.what ?? ""); }
+    this.minds.grocery = () => { const a = this.life.agent("coba"); return a && !a.away ? a.c.wx : null; };
+    this.minds.order = (m) => !!this.customers.spawn("casual", undefined, false, { look: m.id, x: m.c.wx, y: m.c.wy, who: m.id });
+    this.customers.onMood = (cu) => { if (cu.who) this.minds.served(cu.who, cu.mood); };
+    this.life.obstacles = () => [...this.customers.list.filter((c) => c.state !== "leaving").map((c) => ({ x: c.c.wx, y: c.c.wy })), ...this.minds.list.filter((m) => m.plan?.kind === "chat" || m.plan?.kind === "errand").map((m) => ({ x: m.c.wx, y: m.c.wy }))];
+    this.customers.onRelease = (cu) => { if (cu.who) this.minds.release(cu.who, cu.c.wx, cu.c.wy, cu.c.dir); };
     this.limit = this.meta.width;
     this.setLimit(3240);   // Boot nới ra theo các khu đã mở
     if (!this.rasterScale) this.layout(true);
@@ -702,6 +716,7 @@ export class World {
         this.updateNearby();
       }
       this.life.update(dt);
+      this.minds.update(dt);
       this.signals.update(dt);
       this.crossing.update(dt);
       this.crossers.update(dt, this.crossing.walk, this.clockMinute >= 6 * 60 && this.clockMinute < 22 * 60);
@@ -1237,6 +1252,7 @@ export class World {
     this.traffic.setTextures(veh, this.vehMeta, rs);
     this.law.setTextures(tex, veh, this.vehMeta, rs);
     this.signals.setScale(rs);
+    this.minds.setScale(rs);
     this.crossing.setScale(rs);
     this.crossers.setTextures(tex);
     const items = new Map<string, Texture>();
