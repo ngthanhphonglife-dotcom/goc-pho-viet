@@ -59,6 +59,9 @@
 </g>
 <circle cx="0.0" cy="-70.0" r="6.0" fill="#B8BDC2"/>
 <circle cx="0.0" cy="-70.0" r="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M-30,-74 q8,6 6,16" fill="none" stroke="#BFBFBF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31,-74 q-8,6 -6,16" fill="none" stroke="#BFBFBF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-26,-8 q10,-5 18,0" fill="none" stroke="#CCCCCC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g transform="translate(267,22)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">

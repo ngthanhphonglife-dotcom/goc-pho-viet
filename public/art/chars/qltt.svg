@@ -69,6 +69,9 @@
 <rect x="18.0" y="-100.0" width="16.0" height="8.0" rx="3.0" fill="#34463C"/>
 <rect x="-34.0" y="-100.0" width="16.0" height="8.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="18.0" y="-100.0" width="16.0" height="8.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M-30,-74 q8,6 6,16" fill="none" stroke="#7E9587" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31,-74 q-8,6 -6,16" fill="none" stroke="#7E9587" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-26,-8 q10,-5 18,0" fill="none" stroke="#879F90" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g transform="translate(305,23)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
