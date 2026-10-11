@@ -54,3 +54,17 @@ Theo góp ý 11/10 (ảnh mẫu tham chiếu, vẽ lại bằng mã, không cắ
 - Đợt sau: vẽ lại nhà phố chi tiết hơn (cây leo, chậu hoa, quần áo phơi), quầy cà phê và hai tiệm kỹ hơn, nhân vật to hơn chút.
 
 README: đã cập nhật; chính sách riêng tư: không đổi.
+
+## Đồ hoạ nhìn chéo từ trên — đợt 2 (0.37.0)
+
+Theo góp ý 11/10 ("đồ hoạ còn phẳng", chọn Hướng 2: nhìn chéo ba phần tư từ trên, vẫn cuộn ngang):
+- Hàm vẽ nhìn chéo trong `tools/art/svgkit.py`: `ob` (lùi một điểm vào trong phố), `obox` (khối hộp thấy mặt trên và mặt bên phải), `oshadow` (bóng đổ hình bình hành).
+- Khu quầy cà phê vẽ lại: xe cà phê có thân và mặt quầy dày, cột và bánh sau lùi vào trong, đồ trên quầy đặt trên mặt quầy; mái che có mép sau lùi vào trong; ghế nhựa, bàn thấp, ghế dài, thùng rác, bảng menu chữ A, chân cột điện, cột biển tên đường có khối và bóng đổ.
+- Vỉa hè: hàng gạch giãn dần về phía người xem, mạch gạch chạy theo hướng lùi vào trong, viên gạch có cạnh sáng – tối. Hai tiệm Chú Tư, Cô Ba thấy nền và vách bên trong.
+- Nhân vật mẫu mới: mắt to hơn, có lông mày, mũi, nếp áo; tạp dề người chơi có túi, đường may, bút; Cô Ba áo hoa, tạp dề ren.
+- Người bán thấy rõ sau quầy: mặt quầy giữ như cũ, mái che ngắn lại, đồ trên quầy dồn sang hai bên, chỗ đứng người bán lùi gần quầy hơn. Điểm tương tác tiệm Chú Tư dời sang trái để không tranh với quầy.
+- Bỏ ngã ba (đường nhánh cắt ngang vỉa hè không hợp lý): phố chính liền một mạch, đèn giao thông mặc định tắt; mã đèn vẫn giữ, bài kiểm tra cũ bật lại bằng `gpv.test.lights`.
+- Còn tồn tại: các khu khác (hành chính, chợ, công viên, bờ sông) và dãy nhà chưa vẽ lại theo kiểu nhìn chéo; nhân vật còn lại chưa vẽ theo kiểu mới.
+
+README: đã cập nhật; chính sách riêng tư: không đổi.
+
