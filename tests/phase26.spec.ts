@@ -148,7 +148,8 @@ test("Phase 26: thẻ ngày mới, pháo giấy lên cấp, đèn trang trí sá
   await page.waitForFunction(() => (window as any).__gpv.state.value.day === 2);
   const card = page.locator(".fx-day");
   await expect(card).toBeVisible({ timeout: 8000 });
-  const cardInfo = await card.evaluate((e) => { const r = e.getBoundingClientRect(); return { text: e.textContent ?? "", x: r.left, right: r.right, pe: getComputedStyle(e.parentElement ?? e).pointerEvents }; });
+  // đọc thẻ trong cùng một lần (thẻ chỉ sống 3 giây, đọc nhiều lần có thể trúng lúc nó vừa được gỡ)
+  const cardInfo = await (await page.waitForFunction(() => { const e = document.querySelector(".fx-day"); if (!e || !e.parentElement) return null; const r = e.getBoundingClientRect(); return { text: e.textContent ?? "", x: r.left, right: r.right, pe: getComputedStyle(e.parentElement).pointerEvents }; }, null, { timeout: 8000 })).jsonValue() as { text: string; x: number; right: number; pe: string };
   expect(cardInfo.text).toContain("Ngày 2 · Thứ Ba");
   expect(cardInfo.text).toContain("Mùa thu");
   expect(cardInfo.x).toBeGreaterThanOrEqual(0);

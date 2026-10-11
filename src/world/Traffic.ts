@@ -64,6 +64,9 @@ export class Traffic {
   turnChance = 0.12;
 
   constructor(private layer: Container, public worldWidth: number) {}
+  /** Hình một loại xe (cho xe đậu bên lề — 0.35). */
+  texture(id: string): Texture | null { return this.tex.get(id) ?? null; }
+  vehMeta(id: string): VehicleMeta | null { return this.meta[id] ?? null; }
 
   setTextures(tex: Map<string, Texture>, meta: Record<string, VehicleMeta>, rs: number): void {
     this.tex = tex; this.meta = meta; this.rs = rs;

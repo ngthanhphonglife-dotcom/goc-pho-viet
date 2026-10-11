@@ -476,6 +476,7 @@ export class Boot {
       if (sessionStorage.getItem("gpv.test.dense") === "1") this.world.law.walkIn = false; else { this.world.traffic.density = 0.6; this.world.life.calm = 0.67; }
       if (sessionStorage.getItem("gpv.test.noforces") === "1") this.forcesOn = false;
       if (sessionStorage.getItem("gpv.test.nominds") === "1") this.world.minds.enabled = false;
+      if (sessionStorage.getItem("gpv.test.noclasses") === "1") { this.world.life.classesOn = false; this.world.xeomOn = false; }
     } catch { /* bỏ qua */ }
     {
       // 0.35: cư dân tự ghé quầy khi quầy đang bán và hàng chưa quá dài; lời khen / chê lan trên phố đổi uy tín (tối đa 3 điểm mỗi ngày)

@@ -2,6 +2,7 @@ import type { Container } from "pixi.js";
 import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
 import type { NavGrid, Pt } from "./Nav";
 import type { Minds } from "./Minds";
+import { CLASSES, pickClass, type PeopleClass } from "../data/classes";
 import { CROWD_MAX, ROUTINES, SHELTER, crowdTarget, isNightForWalkers, isRain, slotAt, type Slot, type Wx } from "../data/schedules";
 
 /**
@@ -28,6 +29,8 @@ const STATIONED: Stationed[] = [
   { id: "ongbay", x: 6140, y: 1422, dir: 1, script: [["sit", 6]] },
   { id: "bena", x: 6480, y: 1500, dir: -1, script: [["idle", 3], ["wave", 1.6]] },
   { id: "anhphong", x: 7900, y: 1316, dir: 1, script: [["idle", 5]] },
+  // 0.35: chú Bảy xe ôm ngồi chờ khách sát lề
+  { id: "xeom", x: 2380, y: 1790, dir: 1, script: [["idle", 6], ["wave", 1.6]] },
 ];
 
 const WALKERS: Walker[] = [
@@ -60,7 +63,11 @@ export interface Agent {
   away?: boolean;
   what?: string;
 }
-interface Passer { c: Character; lane: number; speed: number }
+interface Passer {
+  c: Character; lane: number; speed: number;
+  /** 0.35: tầng lớp và thói quen; t = đếm giờ tới lần làm thói quen kế tiếp; pause = đang dừng lại bao lâu */
+  cls?: PeopleClass; t: number; pause: number; buddy?: Passer;
+}
 
 export class StreetLife {
   readonly agents: Agent[] = [];
@@ -82,6 +89,8 @@ export class StreetLife {
   nav: NavGrid | null = null;
   /** 0.35: bộ óc của cư dân (World gắn). */
   minds: Minds | null = null;
+  /** 0.35: người qua đường thuộc các tầng lớp, mỗi nhóm một thói quen (bài kiểm tra cũ tắt đi: hình như cũ). */
+  classesOn = true;
   /** 0.35: người đang đứng trên vỉa hè (khách xếp hàng, người đang trò chuyện) — người đi qua phải lách (World cung cấp). */
   obstacles: () => Pt[] = () => [];
   private passerId = 0;
@@ -233,23 +242,65 @@ export class StreetLife {
   }
 
   /** Thêm một người qua đường ở đầu phố (test có thể gọi trực tiếp). */
-  spawnPasser(fromLeft = Math.random() < 0.5): Passer | null {
-    if (!this.tex || this.crowd.length >= Math.round(CROWD_MAX * this.crowdScale * this.calm)) return null;
-    const look = CROWD_LOOKS[Math.floor(Math.random() * CROWD_LOOKS.length)];
+  spawnPasser(fromLeft = Math.random() < 0.5, clsId?: string, buddyOf?: Passer): Passer | null {
+    if (!this.tex || (!buddyOf && this.crowd.length >= Math.round(CROWD_MAX * this.crowdScale * this.calm))) return null;
+    const cls = this.classesOn ? (buddyOf?.cls ?? (clsId ? CLASSES.find((k) => k.id === clsId) : undefined) ?? pickClass(this.minute)) : undefined;
+    const look = cls ? cls.looks[Math.floor(Math.random() * cls.looks.length)] : CROWD_LOOKS[Math.floor(Math.random() * CROWD_LOOKS.length)];
     const c = new Character(this.byId.get(look)!, this.rig);
     c.tappable = false;
     c.dir = fromLeft ? 1 : -1;
     c.wx = fromLeft ? -MARGIN + 40 : this.worldWidth + MARGIN - 40;
-    const lane = 1690 + Math.floor(Math.random() * 4) * 26;
+    let lane = 1690 + Math.floor(Math.random() * 4) * 26;
+    if (buddyOf) { lane = buddyOf.lane >= 1742 ? buddyOf.lane - 26 : buddyOf.lane + 26; c.wx = buddyOf.c.wx - buddyOf.c.dir * 46; c.dir = buddyOf.c.dir; }
     c.wy = lane;
     c.setTextures(this.tex.get(look)!);
     c.play("walk");
     c.umbrella = this.raining;
     this.layer.addChild(c);
-    const p = { c, lane, speed: 92 + Math.random() * 40 };
+    const speed = buddyOf ? buddyOf.speed : cls ? cls.speed[0] + Math.random() * (cls.speed[1] - cls.speed[0]) : 92 + Math.random() * 40;
+    const p: Passer = { c, lane, speed, cls, t: 6 + Math.random() * 14, pause: 0 };
     this.crowd.push(p);
-    this.minds?.add("p" + ++this.passerId, c, false);
+    const m = this.minds?.add("p" + ++this.passerId, c, false);
+    // người vội (đi ca, giao hàng) và người đang nghe điện thoại thì không dừng lại tán gẫu; người đi rao thì lo việc của mình
+    if (m && cls && cls.habit !== "group" && cls.habit !== "stroll" && cls.habit !== "photo") { m.needs.social = 0; m.cool = 9999; }
+    if (buddyOf) { p.buddy = buddyOf; buddyOf.buddy = p; }
+    else if (cls?.habit === "group" && Math.random() < 0.55) this.spawnPasser(fromLeft, undefined, p); // đi thành cặp
     return p;
+  }
+
+  /** Thói quen của từng tầng lớp. Trả về true nếu người này đang dừng lại làm việc riêng. */
+  private habit(p: Passer, dt: number): boolean {
+    const cls = p.cls, c = p.c;
+    if (!cls) return false;
+    if (p.pause > 0) { p.pause -= dt; return true; }
+    if (p.buddy && !this.crowd.includes(p.buddy)) p.buddy = undefined;
+    // đi cặp: người đi sau chờ bạn mình khi bạn dừng lại
+    if (p.buddy && p.buddy.pause > 0) { c.play("idle"); return true; }
+    p.t -= dt;
+    if (p.t > 0) return false;
+    const say = (s: string, sec: number) => { const m = this.minds?.of(c); if (m && this.minds) this.minds.speak(m, s, sec); };
+    const onScreen = c.wx > 0 && c.wx < this.worldWidth;
+    if (cls.habit === "photo") { p.t = 18 + Math.random() * 20; if (onScreen) { p.pause = 3; c.play("idle"); say("Chụp một tấm làm kỷ niệm!", 2.6); return true; } }
+    else if (cls.habit === "call") { p.t = 10 + Math.random() * 8; if (onScreen) { say(cls.lines![Math.floor(Math.random() * cls.lines!.length)], 2.8); if (Math.random() < 0.35) { p.pause = 2.5; c.play("idle"); return true; } } }
+    else if (cls.habit === "sell") {
+      p.t = 9 + Math.random() * 8;
+      if (onScreen) {
+        // gặp người thì dừng lại mời
+        const near = [...this.crowd.map((q) => q.c), ...this.agents.filter((a) => !a.away && a.c.visible).map((a) => a.c)].find((o) => o !== c && Math.abs(o.wx - c.wx) < 110 && Math.abs(o.wy - c.wy) < 90);
+        if (near) { p.pause = 3; c.dir = near.wx > c.wx ? 1 : -1; c.play("talk"); say("Mua xôi ăn sáng không con?", 2.8); return true; }
+        say(cls.lines![Math.floor(Math.random() * cls.lines!.length)], 2.6);
+      }
+    } else if (cls.habit === "phone") { p.t = 14 + Math.random() * 14; if (onScreen && cls.lines && Math.random() < 0.6) say(cls.lines[Math.floor(Math.random() * cls.lines.length)], 2.4); }
+    else p.t = 30;
+    return false;
+  }
+
+  /** Bỏ một người qua đường (đã lên xe ôm…). */
+  dropPasser(p: Passer): void {
+    const i = this.crowd.indexOf(p);
+    if (i < 0) return;
+    if (p.buddy) p.buddy.buddy = undefined;
+    this.layer.removeChild(p.c); p.c.destroy({ children: true }); this.crowd.splice(i, 1);
   }
 
   private updateCrowd(dt: number): void {
@@ -264,12 +315,14 @@ export class StreetLife {
       const p = this.crowd[i], c = p.c;
       c.umbrella = rain;
       if (this.minds?.drive(c, dt, p.lane)) { c.update(dt); continue; }
+      if (this.habit(p, dt)) { c.update(dt); continue; }
       if (this.gate?.(c.wx, c.dir)) { c.play("idle"); c.update(dt); continue; }
       c.play("walk");
       c.wx += c.dir * p.speed * c.info.scale * (rain ? 1.25 : 1) * dt;
       this.steer(c, p.lane, dt);
       c.update(dt);
       if ((c.dir === 1 && c.wx > this.worldWidth + MARGIN) || (c.dir === -1 && c.wx < -MARGIN)) {
+        if (p.buddy) p.buddy.buddy = undefined;
         this.minds?.remove(c);
         this.layer.removeChild(c);
         c.destroy({ children: true });
@@ -363,6 +416,6 @@ export class StreetLife {
   }
 
   crowdSnapshot() {
-    return this.crowd.map(({ c, lane }) => ({ id: c.info.id, x: c.wx, y: c.wy, lane, dir: c.dir, umbrella: c.umbrellaShown }));
+    return this.crowd.map(({ c, lane, cls, pause, buddy }) => ({ id: c.info.id, x: c.wx, y: c.wy, lane, dir: c.dir, umbrella: c.umbrellaShown, cls: cls?.id ?? null, habit: cls?.habit ?? null, paused: pause > 0, buddy: !!buddy }));
   }
 }
