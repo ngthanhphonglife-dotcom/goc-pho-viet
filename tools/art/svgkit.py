@@ -108,14 +108,67 @@ def stroke(d, color=O, width=4, extra=""):
             % (d, color, width, _a(extra)))
 
 
-def outlined(shapes, width=6, color=O):
-    """Vẽ khối có viền ngoài liền mạch: lượt viền (tô + nét dày) rồi lượt tô."""
+# ---------------------------------------------------------------- khối có chiều sâu (0.36)
+# Mỗi khối có viền được phủ thêm một lớp đổ bóng theo chiều dọc: mép trên sáng (nắng chiếu từ trên),
+# mép dưới tối dần — nhìn ra độ dày, độ cong thay vì mảng màu phẳng. Gradient tính theo khung của từng hình
+# nên một định nghĩa dùng cho mọi khối. Đặt GPV_FLAT=1 để vẽ phẳng như cũ.
+DEPTH = os.environ.get("GPV_FLAT") != "1"
+VOL_DEFS = ('<linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1">'
+            '<stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/>'
+            '<stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient>'
+            '<filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>'
+            '<filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter>'
+            '<linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/>'
+            '<stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient>'
+            '<linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient>'
+            '<linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient>')
+
+
+def outlined(shapes, width=6, color=O, depth=True):
+    """Vẽ khối có viền ngoài liền mạch: lượt viền (tô + nét dày) rồi lượt tô, rồi lớp sáng – tối tạo khối."""
     out = ['<g fill="%s" stroke="%s" stroke-width="%.1f" stroke-linejoin="round" stroke-linecap="round">' % (color, color, width * 2)]
     for s in shapes:
         out.append(re.sub(r'fill="[^"]*"', 'fill="%s"' % color, s, count=1))
     out.append("</g>")
     out.extend(shapes)
+    if DEPTH and depth:
+        for s in shapes:
+            if s.count("<") == 1 and 'fill="none"' not in s and "url(#" not in s:
+                out.append(re.sub(r'fill="[^"]*"', 'fill="url(#gpvVol)"', s, count=1).replace("/>", ' pointer-events="none"/>', 1))
     return "\n".join(out)
+
+
+def ground_shadow(cx, cy, rx, ry=None, alpha=0.28):
+    """Bóng mềm dưới chân đồ vật."""
+    if not DEPTH:
+        return ""
+    return '<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#2B1A12" opacity="%.2f" filter="url(#gpvSoft)"/>' % (cx, cy, rx, ry if ry is not None else rx * 0.22, alpha)
+
+
+def add_depth_defs(data):
+    """Chèn định nghĩa gradient / bộ lọc vào SVG nếu có dùng mà chưa khai báo."""
+    if "url(#gpv" in data and 'id="gpvVol"' not in data:
+        data = re.sub(r"(<svg[^>]*>)", lambda m: m.group(1) + "<defs>" + VOL_DEFS + "</defs>", data, count=1)
+    return data
+
+
+def finish_dir(root):
+    """Sau khi vẽ xong: chèn định nghĩa chiều sâu vào mọi file SVG cần (mọi script vẽ đều import svgkit)."""
+    for d, _, fs in os.walk(root):
+        for f in fs:
+            if not f.endswith(".svg"):
+                continue
+            p = os.path.join(d, f)
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            u = add_depth_defs(t)
+            if u != t:
+                with open(p, "w", encoding="utf-8") as fh:
+                    fh.write(u)
+
+
+import atexit  # noqa: E402
+atexit.register(lambda: finish_dir(os.path.join(HERE, "..", "..", "public", "art")))
 
 
 def group(content, extra=""):
@@ -124,7 +177,7 @@ def group(content, extra=""):
 
 def svg(w, h, body, title, defs=""):
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">\n'
-            "<title>%s — Góc Phố Việt (original vector art)</title>\n<defs>%s</defs>\n%s\n</svg>\n") % (w, h, w, h, title, defs, body)
+            "<title>%s — Góc Phố Việt (original vector art)</title>\n<defs>%s%s</defs>\n%s\n</svg>\n") % (w, h, w, h, title, defs, VOL_DEFS if DEPTH else "", body)
 
 
 def flower(cx, cy, r, petals=6, color="#FFFDF4", center="#F3D36B", rot=0, extra=""):
@@ -155,3 +208,48 @@ def blob(cx, cy, rx, ry, n, rnd, fill, extra=""):
         k = 1.28 + rnd.uniform(-0.05, 0.08)
         d += "Q%.1f,%.1f %.1f,%.1f " % (cx + dx * k, cy + dy * k, p1[0], p1[1])
     return path(d + "Z", fill, extra)
+
+
+# ---------------------------------------------------------------- hình khối (0.36): mặt trước + mặt dưới / mặt trên / mặt bên
+# Nắng chiếu từ trên bên trái: mặt trên sáng, mặt dưới và mặt bên phải tối; bóng đổ xuống dưới, sang phải.
+
+def shade(hexcol, k):
+    """Làm sáng (k > 0) hoặc tối (k < 0) một màu #RRGGBB."""
+    h = hexcol.lstrip("#")
+    r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+    if k >= 0:
+        r, g, b = (int(c + (255 - c) * k) for c in (r, g, b))
+    else:
+        r, g, b = (int(c * (1 + k)) for c in (r, g, b))
+    return "#%02X%02X%02X" % (r, g, b)
+
+
+def panel(x, y, w, h, fill, t=20, r=6, lw=3, under=True):
+    """Tấm có độ dày, treo cao hơn mắt (biển hiệu, gờ tường, mái hiên): thấy mặt trước và mặt dưới nhô ra phía trước."""
+    s = []
+    if under:
+        s.append(outlined([poly([(x + 2, y + h - 2), (x + w - 2, y + h - 2), (x + w + t * 0.6, y + h + t), (x + t * 0.6, y + h + t)], shade(fill, -0.32))], lw, depth=False))
+        s.append(poly([(x + w - 2, y + 4), (x + w + t * 0.6, y + t * 0.9), (x + w + t * 0.6, y + h + t), (x + w - 2, y + h - 2)], shade(fill, -0.42)))
+    s.append(outlined([rect(x, y, w, h, fill, r)], lw))
+    s.append(rect(x + r, y + 3, w - 2 * r, max(2, h * 0.08), "#FFFFFF", 2, 'opacity="0.35"'))      # mép trên bắt nắng
+    return "\n".join(s)
+
+
+def block(x, y, w, h, fill, t=14, r=4, lw=3):
+    """Khối đặt dưới đất (bàn, tủ, máy lạnh, thùng): mặt trước, mặt trên sáng lùi vào trong, mặt bên phải tối."""
+    s = [outlined([poly([(x, y), (x + t, y - t * 0.8), (x + w + t, y - t * 0.8), (x + w, y)], shade(fill, 0.22)),
+                   poly([(x + w, y), (x + w + t, y - t * 0.8), (x + w + t, y + h - t * 0.8), (x + w, y + h)], shade(fill, -0.3)),
+                   rect(x, y, w, h, fill, r)], lw)]
+    return "\n".join(s)
+
+
+def recess(x, y, w, h, inner, depth=22):
+    """Ô lõm vào tường (cửa sổ, lòng tiệm): bóng đổ ở mép trên và mép trái phía trong."""
+    return "\n".join([rect(x, y, w, h, inner),
+                      poly([(x, y), (x + w, y), (x + w - depth * 0.4, y + depth), (x + depth * 0.6, y + depth)], "#1E140E", 'opacity="0.45"'),
+                      poly([(x, y), (x + depth * 0.6, y + depth), (x + depth * 0.6, y + h), (x, y + h)], "#1E140E", 'opacity="0.32"')])
+
+
+def cast(x, y, w, h, alpha=0.36):
+    """Bóng đổ xuống tường / mặt đất bên dưới một vật nhô ra (gờ, mái hiên, biển hiệu)."""
+    return '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#2B1A12" opacity="%.2f" filter="url(#gpvSoft)"/>' % (x + h * 0.15, y, w, h, alpha) if DEPTH else ""

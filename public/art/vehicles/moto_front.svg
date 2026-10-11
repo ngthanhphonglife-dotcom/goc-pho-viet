@@ -1,34 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="162" height="365" viewBox="469 129 162 365">
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="365" viewBox="469 129 162 365"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>moto_front — Góc Phố Việt (original vector art)</title>
 <ellipse cx="550.0" cy="480.0" rx="60.0" ry="10.0" fill="#000000" opacity="0.18"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="536.0" y="402.0" width="28.0" height="78.0" rx="12.0" fill="#4B2E2E"/>
 </g>
 <rect x="536.0" y="402.0" width="28.0" height="78.0" rx="12.0" fill="#2E2B2B"/>
+<rect x="536.0" y="402.0" width="28.0" height="78.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M514,410 Q506,330 550,324 L550,324 Q594,330 586,410 Z" fill="#4B2E2E"/>
 </g>
 <path d="M514,410 Q506,330 550,324 L550,324 Q594,330 586,410 Z" fill="#4F9D5B"/>
+<path d="M514,410 Q506,330 550,324 L550,324 Q594,330 586,410 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="550.0" cy="358.0" r="16.0" fill="#4B2E2E"/>
 </g>
 <circle cx="550.0" cy="358.0" r="16.0" fill="#FFF2B0"/>
+<circle cx="550.0" cy="358.0" r="16.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="476.0" y="308.0" width="148.0" height="12.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="476.0" y="308.0" width="148.0" height="12.0" rx="6.0" fill="#3B3F4A"/>
+<rect x="476.0" y="308.0" width="148.0" height="12.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M506,310 Q500,218 550,212 L600,218 L594,310 Z" fill="#4B2E2E"/>
 </g>
 <path d="M506,310 Q500,218 550,212 L600,218 L594,310 Z" fill="#E6A94B"/>
+<path d="M506,310 Q500,218 550,212 L600,218 L594,310 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="550.0" cy="184.0" r="34.0" fill="#4B2E2E"/>
 </g>
 <circle cx="550.0" cy="184.0" r="34.0" fill="#F6C9A0"/>
+<circle cx="550.0" cy="184.0" r="34.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M512,184 Q510,136 550,136 Q590,136 588,184 Z" fill="#4B2E2E"/>
 </g>
 <path d="M512,184 Q510,136 550,136 Q590,136 588,184 Z" fill="#2E2B2B"/>
+<path d="M512,184 Q510,136 550,136 Q590,136 588,184 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <circle cx="538.0" cy="190.0" r="4.0" fill="#3B2A28"/>
 <circle cx="562.0" cy="190.0" r="4.0" fill="#3B2A28"/>
 </svg>

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="260" height="158" viewBox="7550 1278 260 158">
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="158" viewBox="7550 1278 260 158"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>zbench_1 — Góc Phố Việt (original vector art)</title>
-<ellipse cx="7680.0" cy="1420.0" rx="115.0" ry="9.0" fill="#000000" opacity="0.14"/>
+<g filter="url(#gpvDrop)"><ellipse cx="7680.0" cy="1420.0" rx="115.0" ry="9.0" fill="#000000" opacity="0.14"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="7579.0" y="1358.0" width="12.0" height="62.0" rx="0.0" fill="#4B2E2E"/>
 <rect x="7769.0" y="1358.0" width="12.0" height="62.0" rx="0.0" fill="#4B2E2E"/>
@@ -17,5 +17,12 @@
 <rect x="7579.0" y="1288.0" width="10.0" height="76.0" rx="0.0" fill="#3E3A3A"/>
 <rect x="7771.0" y="1288.0" width="10.0" height="76.0" rx="0.0" fill="#3E3A3A"/>
 <rect x="7559.0" y="1348.0" width="242.0" height="20.0" rx="6.0" fill="#E3B575"/>
-<line x1="7571.0" y1="1358.0" x2="7789.0" y2="1358.0" stroke="#9A6234" stroke-width="3.0" stroke-linecap="round"/>
+<rect x="7579.0" y="1358.0" width="12.0" height="62.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="7769.0" y="1358.0" width="12.0" height="62.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="7565.0" y="1288.0" width="230.0" height="18.0" rx="5.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="7565.0" y="1314.0" width="230.0" height="18.0" rx="5.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="7579.0" y="1288.0" width="10.0" height="76.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="7771.0" y="1288.0" width="10.0" height="76.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="7559.0" y="1348.0" width="242.0" height="20.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<line x1="7571.0" y1="1358.0" x2="7789.0" y2="1358.0" stroke="#9A6234" stroke-width="3.0" stroke-linecap="round"/></g>
 </svg>

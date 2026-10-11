@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1276" height="2340" viewBox="3232 0 1276 2340">
+<svg xmlns="http://www.w3.org/2000/svg" width="1276" height="2340" viewBox="3232 0 1276 2340"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>main 1 — Góc Phố Việt (original vector art)</title>
 <defs><linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D8EC"/><stop offset="1" stop-color="#5FA3C7"/></linearGradient><linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A8C92"/><stop offset="1" stop-color="#6E7077"/></linearGradient></defs>
 <rect x="3212.0" y="1270.0" width="1316.0" height="540.0" rx="0.0" fill="#D8C6A5"/>
@@ -32,28 +32,59 @@
 <line x1="4440.0" y1="1270.0" x2="4350.0" y2="1800.0" stroke="#BFAA86" stroke-width="3.0" stroke-linecap="round"/>
 <line x1="4510.0" y1="1270.0" x2="4420.0" y2="1800.0" stroke="#BFAA86" stroke-width="3.0" stroke-linecap="round"/>
 <line x1="4580.0" y1="1270.0" x2="4490.0" y2="1800.0" stroke="#BFAA86" stroke-width="3.0" stroke-linecap="round"/>
-<rect x="3212.0" y="1270.0" width="1316.0" height="30.0" rx="0.0" fill="#000000" opacity="0.10"/>
+<line x1="3212.0" y1="1274.0" x2="4528.0" y2="1274.0" stroke="#E9DCC2" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="3212.0" y1="1326.0" x2="4528.0" y2="1326.0" stroke="#E9DCC2" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="3212.0" y1="1378.0" x2="4528.0" y2="1378.0" stroke="#E9DCC2" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="3212.0" y1="1430.0" x2="4528.0" y2="1430.0" stroke="#E9DCC2" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="3212.0" y1="1482.0" x2="4528.0" y2="1482.0" stroke="#E9DCC2" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="3212.0" y1="1534.0" x2="4528.0" y2="1534.0" stroke="#E9DCC2" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="3212.0" y1="1586.0" x2="4528.0" y2="1586.0" stroke="#E9DCC2" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="3212.0" y1="1638.0" x2="4528.0" y2="1638.0" stroke="#E9DCC2" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="3212.0" y1="1690.0" x2="4528.0" y2="1690.0" stroke="#E9DCC2" stroke-width="2.0" stroke-linecap="round"/>
+<line x1="3212.0" y1="1742.0" x2="4528.0" y2="1742.0" stroke="#E9DCC2" stroke-width="2.0" stroke-linecap="round"/>
+<rect x="3212.0" y="1270.0" width="1316.0" height="70.0" rx="0.0" fill="url(#gpvBase)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
-<rect x="3202.0" y="1780.0" width="1336.0" height="46.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="3202.0" y="1778.0" width="1336.0" height="20.0" rx="0.0" fill="#4B2E2E"/>
 </g>
-<rect x="3202.0" y="1780.0" width="1336.0" height="46.0" rx="0.0" fill="#BDB3A2"/>
-<line x1="3264.0" y1="1782.0" x2="3264.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="3348.0" y1="1782.0" x2="3348.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="3432.0" y1="1782.0" x2="3432.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="3516.0" y1="1782.0" x2="3516.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="3600.0" y1="1782.0" x2="3600.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="3684.0" y1="1782.0" x2="3684.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="3768.0" y1="1782.0" x2="3768.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="3852.0" y1="1782.0" x2="3852.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="3936.0" y1="1782.0" x2="3936.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="4020.0" y1="1782.0" x2="4020.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="4104.0" y1="1782.0" x2="4104.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="4188.0" y1="1782.0" x2="4188.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="4272.0" y1="1782.0" x2="4272.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="4356.0" y1="1782.0" x2="4356.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="4440.0" y1="1782.0" x2="4440.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
-<line x1="4524.0" y1="1782.0" x2="4524.0" y2="1824.0" stroke="#9C9282" stroke-width="3.0" stroke-linecap="round"/>
+<rect x="3202.0" y="1778.0" width="1336.0" height="20.0" rx="0.0" fill="#D6CDBB"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="3202.0" y="1798.0" width="1336.0" height="28.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<rect x="3202.0" y="1798.0" width="1336.0" height="28.0" rx="0.0" fill="#8F8576"/>
+<line x1="3264.0" y1="1780.0" x2="3260.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3260.0" y1="1800.0" x2="3260.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3348.0" y1="1780.0" x2="3344.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3344.0" y1="1800.0" x2="3344.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3432.0" y1="1780.0" x2="3428.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3428.0" y1="1800.0" x2="3428.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3516.0" y1="1780.0" x2="3512.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3512.0" y1="1800.0" x2="3512.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3600.0" y1="1780.0" x2="3596.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3596.0" y1="1800.0" x2="3596.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3684.0" y1="1780.0" x2="3680.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3680.0" y1="1800.0" x2="3680.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3768.0" y1="1780.0" x2="3764.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3764.0" y1="1800.0" x2="3764.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3852.0" y1="1780.0" x2="3848.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3848.0" y1="1800.0" x2="3848.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3936.0" y1="1780.0" x2="3932.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="3932.0" y1="1800.0" x2="3932.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4020.0" y1="1780.0" x2="4016.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4016.0" y1="1800.0" x2="4016.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4104.0" y1="1780.0" x2="4100.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4100.0" y1="1800.0" x2="4100.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4188.0" y1="1780.0" x2="4184.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4184.0" y1="1800.0" x2="4184.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4272.0" y1="1780.0" x2="4268.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4268.0" y1="1800.0" x2="4268.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4356.0" y1="1780.0" x2="4352.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4352.0" y1="1800.0" x2="4352.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4440.0" y1="1780.0" x2="4436.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4436.0" y1="1800.0" x2="4436.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4524.0" y1="1780.0" x2="4520.0" y2="1796.0" stroke="#B4AA98" stroke-width="3.0" stroke-linecap="round"/>
+<line x1="4520.0" y1="1800.0" x2="4520.0" y2="1824.0" stroke="#6E6557" stroke-width="3.0" stroke-linecap="round"/>
 <rect x="3212.0" y="1820.0" width="1316.0" height="520.0" rx="0.0" fill="url(#road)"/>
+<rect x="3212.0" y="1826.0" width="1316.0" height="30.0" rx="0.0" fill="url(#gpvGutter)"/>
 <rect x="3180.0" y="2070.0" width="130.0" height="16.0" rx="4.0" fill="#F1F0EC" opacity="0.8"/>
 <rect x="3480.0" y="2070.0" width="130.0" height="16.0" rx="4.0" fill="#F1F0EC" opacity="0.8"/>
 <rect x="3780.0" y="2070.0" width="130.0" height="16.0" rx="4.0" fill="#F1F0EC" opacity="0.8"/>
@@ -63,6 +94,7 @@
 <rect x="3100.0" y="1822.0" width="110.0" height="18.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="3100.0" y="1822.0" width="110.0" height="18.0" rx="4.0" fill="#4A4B50"/>
+<rect x="3100.0" y="1822.0" width="110.0" height="18.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
 <polygon points="3182.0,1150.0 3318.0,1150.0 3326.0,1300.0 3340.0,1826.0 3160.0,1826.0 3174.0,1300.0" fill="#7B7D85"/>
 <polygon points="3182.0,1150.0 3318.0,1150.0 3326.0,1300.0 3174.0,1300.0" fill="#000000" opacity="0.22"/>
 <rect x="3182.0" y="1090.0" width="136.0" height="62.0" rx="0.0" fill="#6A6C74"/>
@@ -82,15 +114,26 @@
 <rect x="3310.0" y="330.0" width="540.0" height="960.0" rx="0.0" fill="#4B2E2E"/>
 </g>
 <rect x="3310.0" y="330.0" width="540.0" height="960.0" rx="0.0" fill="#F3DE9C"/>
+<rect x="3310.0" y="330.0" width="540.0" height="960.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="3310.0" y="330.0" width="22.0" height="960.0" rx="0.0" fill="#DEC57C"/>
+<rect x="3305.7" y="636.0" width="564.0" height="38.0" fill="#2B1A12" opacity="0.26" filter="url(#gpvSoft)"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3302.0,634.0 3858.0,634.0 3867.2,648.0 3307.2,648.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3302.0,634.0 3858.0,634.0 3867.2,648.0 3307.2,648.0" fill="#968554"/>
+<polygon points="3858.0,614.0 3867.2,620.8 3867.2,648.0 3858.0,634.0" fill="#807247"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3300.0" y="610.0" width="560.0" height="26.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="3300.0" y="610.0" width="560.0" height="26.0" rx="4.0" fill="#DEC57C"/>
+<rect x="3300.0" y="610.0" width="560.0" height="26.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3304.0" y="613.0" width="552.0" height="2.1" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
+<rect x="3310.0" y="330.0" width="540.0" height="960.0" rx="0.0" fill="url(#gpvSun)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <polygon points="3280.0,342.0 3370.0,220.0 3790.0,220.0 3880.0,342.0" fill="#4B2E2E"/>
 </g>
 <polygon points="3280.0,342.0 3370.0,220.0 3790.0,220.0 3880.0,342.0" fill="#C2573F"/>
+<polygon points="3280.0,342.0 3370.0,220.0 3790.0,220.0 3880.0,342.0" fill="url(#gpvVol)" pointer-events="none"/>
 <line x1="3355.5" y1="250.5" x2="3804.5" y2="250.5" stroke="#A2452F" stroke-width="4.0" stroke-linecap="round"/>
 <line x1="3333.0" y1="281.0" x2="3827.0" y2="281.0" stroke="#A2452F" stroke-width="4.0" stroke-linecap="round"/>
 <line x1="3310.5" y1="311.5" x2="3849.5" y2="311.5" stroke="#A2452F" stroke-width="4.0" stroke-linecap="round"/>
@@ -99,44 +142,113 @@
 <path d="M3584.0,34.0 Q3644.0,44.0 3704.0,34.0 L3704.0,112.0 Q3644.0,122.0 3584.0,112.0 Z" fill="#4B2E2E"/>
 </g>
 <path d="M3584.0,34.0 Q3644.0,44.0 3704.0,34.0 L3704.0,112.0 Q3644.0,122.0 3584.0,112.0 Z" fill="#D7342B"/>
+<path d="M3584.0,34.0 Q3644.0,44.0 3704.0,34.0 L3704.0,112.0 Q3644.0,122.0 3584.0,112.0 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <polygon points="3644.0,56.7 3648.8,70.4 3663.3,70.7 3651.7,79.5 3655.9,93.4 3644.0,85.1 3632.1,93.4 3636.3,79.5 3624.7,70.7 3639.2,70.4" fill="#F7D23A"/>
 <path d="M3658.4,42.0 L3668.0,112.0" fill="none" stroke="#B32620" stroke-width="5" opacity="0.5"/>
+<rect x="3353.3" y="558.0" width="102.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3354.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3354.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="#F6F1E6"/>
-<rect x="3362.0" y="408.0" width="70.0" height="134.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="3354.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3362.0" y="408.0" width="70.0" height="134.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="3362.0,408.0 3432.0,408.0 3421.6,434.0 3377.6,434.0" fill="#1E140E" opacity="0.45"/>
+<polygon points="3362.0,408.0 3377.6,434.0 3377.6,542.0 3362.0,542.0" fill="#1E140E" opacity="0.32"/>
 <line x1="3397.0" y1="408.0" x2="3397.0" y2="542.0" stroke="#F6F1E6" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="3362.0" y1="467.5" x2="3432.0" y2="467.5" stroke="#F6F1E6" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="3366.0,412.0 3390.1,412.0 3366.0,460.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3348.0,556.0 3446.0,556.0 3452.8,566.0 3350.8,566.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3348.0,556.0 3446.0,556.0 3452.8,566.0 3350.8,566.0" fill="#A9A6A1"/>
+<polygon points="3446.0,550.0 3452.8,553.2 3452.8,566.0 3446.0,556.0" fill="#908E8A"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="3346.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="3346.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="#F9F5EE"/>
+<rect x="3346.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3349.0" y="549.0" width="96.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
+<rect x="3475.3" y="558.0" width="102.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3476.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3476.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="#F6F1E6"/>
-<rect x="3484.0" y="408.0" width="70.0" height="134.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="3476.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3484.0" y="408.0" width="70.0" height="134.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="3484.0,408.0 3554.0,408.0 3543.6,434.0 3499.6,434.0" fill="#1E140E" opacity="0.45"/>
+<polygon points="3484.0,408.0 3499.6,434.0 3499.6,542.0 3484.0,542.0" fill="#1E140E" opacity="0.32"/>
 <line x1="3519.0" y1="408.0" x2="3519.0" y2="542.0" stroke="#F6F1E6" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="3484.0" y1="467.5" x2="3554.0" y2="467.5" stroke="#F6F1E6" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="3488.0,412.0 3512.1,412.0 3488.0,460.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3470.0,556.0 3568.0,556.0 3574.8,566.0 3472.8,566.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3470.0,556.0 3568.0,556.0 3574.8,566.0 3472.8,566.0" fill="#A9A6A1"/>
+<polygon points="3568.0,550.0 3574.8,553.2 3574.8,566.0 3568.0,556.0" fill="#908E8A"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="3468.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="3468.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="#F9F5EE"/>
+<rect x="3468.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3471.0" y="549.0" width="96.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
+<rect x="3597.3" y="558.0" width="102.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3598.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3598.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="#F6F1E6"/>
-<rect x="3606.0" y="408.0" width="70.0" height="134.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="3598.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3606.0" y="408.0" width="70.0" height="134.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="3606.0,408.0 3676.0,408.0 3665.6,434.0 3621.6,434.0" fill="#1E140E" opacity="0.45"/>
+<polygon points="3606.0,408.0 3621.6,434.0 3621.6,542.0 3606.0,542.0" fill="#1E140E" opacity="0.32"/>
 <line x1="3641.0" y1="408.0" x2="3641.0" y2="542.0" stroke="#F6F1E6" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="3606.0" y1="467.5" x2="3676.0" y2="467.5" stroke="#F6F1E6" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="3610.0,412.0 3634.1,412.0 3610.0,460.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3592.0,556.0 3690.0,556.0 3696.8,566.0 3594.8,566.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3592.0,556.0 3690.0,556.0 3696.8,566.0 3594.8,566.0" fill="#A9A6A1"/>
+<polygon points="3690.0,550.0 3696.8,553.2 3696.8,566.0 3690.0,556.0" fill="#908E8A"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="3590.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="3590.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="#F9F5EE"/>
+<rect x="3590.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3593.0" y="549.0" width="96.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
+<rect x="3719.3" y="558.0" width="102.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3720.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3720.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="#F6F1E6"/>
-<rect x="3728.0" y="408.0" width="70.0" height="134.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="3720.0" y="400.0" width="86.0" height="150.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3728.0" y="408.0" width="70.0" height="134.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="3728.0,408.0 3798.0,408.0 3787.6,434.0 3743.6,434.0" fill="#1E140E" opacity="0.45"/>
+<polygon points="3728.0,408.0 3743.6,434.0 3743.6,542.0 3728.0,542.0" fill="#1E140E" opacity="0.32"/>
 <line x1="3763.0" y1="408.0" x2="3763.0" y2="542.0" stroke="#F6F1E6" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="3728.0" y1="467.5" x2="3798.0" y2="467.5" stroke="#F6F1E6" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="3732.0,412.0 3756.1,412.0 3732.0,460.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3714.0,556.0 3812.0,556.0 3818.8,566.0 3716.8,566.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3714.0,556.0 3812.0,556.0 3818.8,566.0 3716.8,566.0" fill="#A9A6A1"/>
+<polygon points="3812.0,550.0 3818.8,553.2 3818.8,566.0 3812.0,556.0" fill="#908E8A"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="3712.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="3712.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="#F9F5EE"/>
+<rect x="3712.0" y="546.0" width="102.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3715.0" y="549.0" width="96.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
+<rect x="3353.9" y="776.0" width="470.0" height="26.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3352.0,768.0 3808.0,768.0 3818.4,784.0 3358.4,784.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3352.0,768.0 3808.0,768.0 3818.4,784.0 3358.4,784.0" fill="#7B201C"/>
+<polygon points="3808.0,654.0 3818.4,662.6 3818.4,784.0 3808.0,768.0" fill="#681B18"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3350.0" y="650.0" width="460.0" height="120.0" rx="8.0" fill="#4B2E2E"/>
 </g>
 <rect x="3350.0" y="650.0" width="460.0" height="120.0" rx="8.0" fill="#B5302A"/>
+<rect x="3350.0" y="650.0" width="460.0" height="120.0" rx="8.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3358.0" y="653.0" width="444.0" height="9.6" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
 <path d="M3401.94 702.52Q3398.7 702.52 3395.96 701.28Q3393.22 700.04 3391.5599999999995 697.44Q3389.8999999999996 694.84 3389.8999999999996 690.68V672.52H3396.06V690.68Q3396.06 693.24 3397.5 694.98Q3398.94 696.72 3401.94 696.72Q3404.94 696.72 3406.3599999999997 694.98Q3407.7799999999997 693.24 3407.7799999999997 690.68V672.52H3413.98V690.68Q3413.98 694.84 3412.3199999999997 697.44Q3410.66 700.04 3407.8999999999996 701.28Q3405.14 702.52 3401.94 702.52Z M3429.4199999999996 670.08V668.76Q3429.4199999999996 668.24 3429.6399999999994 667.8Q3429.8599999999997 667.36 3430.4199999999996 667.08L3431.02 666.76Q3431.8599999999997 666.36 3432.2999999999997 665.9200000000001Q3432.74 665.48 3432.74 664.88Q3432.74 664.36 3432.3599999999997 663.98Q3431.98 663.6 3431.2599999999998 663.6Q3430.54 663.6 3430.2 663.94Q3429.8599999999997 664.28 3429.7799999999997 664.6800000000001Q3429.7 665.08 3429.7 665.16H3426.22Q3426.18 664.08 3426.68 663.02Q3427.18 661.96 3428.2999999999997 661.24Q3429.4199999999996 660.52 3431.18 660.52Q3433.62 660.52 3435.0199999999995 661.78Q3436.4199999999996 663.04 3436.4199999999996 664.76Q3436.4199999999996 666.16 3435.4799999999996 667.14Q3434.54 668.12 3433.1 668.88L3432.8999999999996 668.96V670.08ZM3427.98 702.12V692.0L3417.58 672.52H3424.3399999999997L3431.06 685.68L3437.7799999999997 672.52H3444.54L3434.14 692.0V702.12Z M3457.3399999999992 702.12V672.52H3471.0199999999995Q3473.8999999999996 672.52 3475.879999999999 673.52Q3477.859999999999 674.52 3478.8999999999996 676.1800000000001Q3479.9399999999996 677.84 3479.9399999999996 679.84Q3479.9399999999996 681.8 3479.2199999999993 683.0999999999999Q3478.4999999999995 684.4 3477.4799999999996 685.1800000000001Q3476.4599999999996 685.96 3475.4999999999995 686.24V686.5600000000001Q3476.5799999999995 686.8 3477.8999999999996 687.5999999999999Q3479.2199999999993 688.4 3480.1799999999994 689.88Q3481.1399999999994 691.36 3481.1399999999994 693.72Q3481.1399999999994 695.8 3480.1599999999994 697.72Q3479.1799999999994 699.64 3476.999999999999 700.88Q3474.8199999999993 702.12 3471.3399999999992 702.12ZM3469.9799999999996 677.68H3463.4999999999995V684.5600000000001H3469.9799999999996Q3472.0599999999995 684.5600000000001 3473.0199999999995 683.5600000000001Q3473.9799999999996 682.5600000000001 3473.9799999999996 681.12Q3473.9799999999996 679.72 3473.0199999999995 678.7Q3472.0599999999995 677.68 3469.9799999999996 677.68ZM3470.4599999999996 689.28H3463.4999999999995V696.96H3470.4599999999996Q3472.8199999999993 696.96 3473.879999999999 695.8199999999999Q3474.9399999999996 694.68 3474.9399999999996 693.08Q3474.9399999999996 691.52 3473.879999999999 690.4Q3472.8199999999993 689.28 3470.4599999999996 689.28Z M3484.1799999999994 702.12 3494.2599999999998 672.52H3502.4599999999996L3512.5399999999995 702.12H3506.0599999999995L3504.1799999999994 696.32H3492.5799999999995L3490.6599999999994 702.12ZM3494.2999999999997 690.96H3502.4599999999996L3498.3799999999997 678.6Z M3516.4599999999996 702.12V672.52H3522.1L3534.8599999999997 691.4V672.52H3540.9799999999996V702.12H3535.2599999999998L3522.58 683.76V702.12Z M3555.6199999999994 702.12V672.52H3561.2599999999998L3574.0199999999995 691.4V672.52H3580.1399999999994V702.12H3574.4199999999996L3561.74 683.76V702.12Z M3585.5799999999995 702.12V672.52H3591.74V684.32H3603.2599999999998V672.52H3609.4199999999996V702.12H3603.2599999999998V689.68H3591.74V702.12Z M3619.98 669.88 3625.14 663.72H3629.98L3635.14 669.88H3630.3799999999997L3627.54 666.48L3624.74 669.88ZM3613.3399999999997 702.12 3623.42 672.52H3631.62L3641.7 702.12H3635.22L3633.2999999999997 696.32H3621.74L3619.8199999999997 702.12ZM3623.42 690.96H3631.62L3627.54 678.6Z M3645.62 702.12V672.52H3651.26L3664.02 691.4V672.52H3670.14V702.12H3664.42L3651.7400000000002 683.76V702.12Z M3684.7799999999997 702.12V672.52H3695.98Q3699.58 672.52 3702.3199999999997 673.78Q3705.06 675.04 3706.8599999999997 677.16Q3708.66 679.28 3709.58 681.9200000000001Q3710.5 684.5600000000001 3710.5 687.32Q3710.5 690.08 3709.58 692.72Q3708.66 695.36 3706.8599999999997 697.48Q3705.06 699.6 3702.3199999999997 700.86Q3699.58 702.12 3695.98 702.12ZM3695.7 677.92H3690.94V696.64H3695.7Q3698.62 696.64 3700.52 695.28Q3702.42 693.92 3703.3599999999997 691.76Q3704.2999999999997 689.6 3704.2999999999997 687.28Q3704.2999999999997 684.96 3703.3599999999997 682.8199999999999Q3702.42 680.68 3700.52 679.3Q3698.62 677.92 3695.7 677.92Z M3719.94 669.88 3725.1 663.72H3729.94L3735.1 669.88H3730.3399999999997L3727.5 666.48L3724.7 669.88ZM3713.2999999999997 702.12 3723.38 672.52H3731.58L3741.66 702.12H3735.18L3733.2599999999998 696.32H3721.7L3719.7799999999997 702.12ZM3723.38 690.96H3731.58L3727.5 678.6Z M3745.58 702.12V672.52H3751.2200000000003L3763.98 691.4V672.52H3770.1V702.12H3764.38L3751.7000000000003 683.76V702.12Z" fill="#FFE9A8" />
 <path d="M3418.245 750.92V725.76H3428.615Q3431.709 725.76 3433.7659999999996 726.9839999999999Q3435.823 728.208 3436.8599999999997 730.1289999999999Q3437.897 732.05 3437.897 734.1239999999999Q3437.897 736.266 3436.8599999999997 738.1869999999999Q3435.823 740.108 3433.7659999999996 741.3319999999999Q3431.709 742.5559999999999 3428.615 742.5559999999999H3423.4809999999998V750.92ZM3428.615 730.3499999999999H3423.4809999999998V738.0H3428.615Q3429.941 738.0 3430.825 737.439Q3431.709 736.8779999999999 3432.1679999999997 736.011Q3432.627 735.144 3432.627 734.1579999999999Q3432.627 733.2059999999999 3432.1679999999997 732.3219999999999Q3431.709 731.438 3430.825 730.894Q3429.941 730.3499999999999 3428.615 730.3499999999999Z M3441.3309999999997 750.92V725.76H3446.5669999999996V735.79H3456.359V725.76H3461.595V750.92H3456.359V740.346H3446.5669999999996V750.92Z M3476.5889999999995 751.26Q3473.8349999999996 751.26 3471.5059999999994 750.2059999999999Q3469.1769999999997 749.1519999999999 3467.7659999999996 746.942Q3466.3549999999996 744.732 3466.3549999999996 741.1959999999999V725.76H3471.591V741.1959999999999Q3471.591 743.372 3472.8149999999996 744.8509999999999Q3474.0389999999998 746.3299999999999 3476.5889999999995 746.3299999999999Q3479.1389999999997 746.3299999999999 3480.3459999999995 744.8509999999999Q3481.553 743.372 3481.553 741.1959999999999V725.76H3485.191Q3486.5509999999995 725.76 3486.5509999999995 724.4V721.986H3490.767V724.5699999999999Q3490.767 726.338 3489.8149999999996 727.375Q3488.863 728.4119999999999 3486.9929999999995 728.4119999999999H3486.823V741.1959999999999Q3486.823 744.732 3485.412 746.942Q3484.0009999999997 749.1519999999999 3481.6549999999997 750.2059999999999Q3479.3089999999997 751.26 3476.5889999999995 751.26Z M3501.341 723.2779999999999 3497.6009999999997 717.1239999999999H3502.3949999999995L3505.149 723.2439999999999ZM3503.3469999999998 751.26Q3500.2189999999996 751.26 3497.839 750.155Q3495.459 749.05 3493.844 747.1969999999999Q3492.229 745.3439999999999 3491.43 743.0319999999999Q3490.631 740.7199999999999 3490.631 738.3059999999999Q3490.631 735.8919999999999 3491.43 733.597Q3492.229 731.3019999999999 3493.844 729.4659999999999Q3495.459 727.63 3497.839 726.525Q3500.2189999999996 725.42 3503.3469999999998 725.42Q3503.7549999999997 725.42 3504.1629999999996 725.454H3508.8889999999997Q3510.691 725.454 3510.691 723.6179999999999V721.646H3515.111V724.0939999999999Q3515.111 725.9979999999999 3514.295 727.0519999999999Q3513.479 728.106 3511.6769999999997 728.276Q3513.8529999999996 730.146 3514.9579999999996 732.8149999999999Q3516.0629999999996 735.4839999999999 3516.0629999999996 738.3059999999999Q3516.0629999999996 740.7199999999999 3515.2639999999997 743.0319999999999Q3514.4649999999997 745.3439999999999 3512.8669999999997 747.1969999999999Q3511.269 749.05 3508.8889999999997 750.155Q3506.5089999999996 751.26 3503.3469999999998 751.26ZM3503.3469999999998 746.534Q3505.727 746.534 3507.3589999999995 745.344Q3508.9909999999995 744.154 3509.807 742.267Q3510.6229999999996 740.38 3510.6229999999996 738.3059999999999Q3510.6229999999996 736.232 3509.807 734.362Q3508.9909999999995 732.492 3507.3589999999995 731.3019999999999Q3505.727 730.112 3503.3469999999998 730.112Q3500.9669999999996 730.112 3499.352 731.3019999999999Q3497.7369999999996 732.492 3496.9209999999994 734.362Q3496.1049999999996 736.232 3496.1049999999996 738.3059999999999Q3496.1049999999996 740.38 3496.9209999999994 742.267Q3497.7369999999996 744.154 3499.352 745.344Q3500.9669999999996 746.534 3503.3469999999998 746.534Z M3519.7349999999997 750.92V725.76H3524.529L3535.375 741.808V725.76H3540.5769999999998V750.92H3535.7149999999997L3524.937 735.314V750.92Z M3556.8969999999995 751.26Q3553.7349999999997 751.26 3551.3549999999996 750.172Q3548.9749999999995 749.084 3547.3939999999993 747.231Q3545.8129999999996 745.3779999999999 3545.031 743.083Q3544.249 740.788 3544.249 738.3739999999999Q3544.249 735.9599999999999 3545.048 733.6479999999999Q3545.8469999999998 731.336 3547.428 729.483Q3549.0089999999996 727.63 3551.423 726.525Q3553.8369999999995 725.42 3557.0669999999996 725.42Q3559.5829999999996 725.42 3561.4019999999996 726.049Q3563.2209999999995 726.678 3564.4449999999997 727.681Q3565.669 728.684 3566.3999999999996 729.806Q3567.131 730.928 3567.522 731.931Q3567.9129999999996 732.934 3568.0319999999997 733.563Q3568.151 734.192 3568.151 734.192H3562.9489999999996Q3562.9489999999996 734.192 3562.745 733.5799999999999Q3562.5409999999997 732.968 3561.9289999999996 732.135Q3561.3169999999996 731.3019999999999 3560.1439999999993 730.673Q3558.9709999999995 730.044 3557.0669999999996 730.044Q3554.5849999999996 730.044 3552.9359999999997 731.251Q3551.287 732.458 3550.4539999999997 734.345Q3549.6209999999996 736.232 3549.6209999999996 738.2719999999999Q3549.6209999999996 740.38 3550.4709999999995 742.3009999999999Q3551.3209999999995 744.222 3552.9699999999993 745.429Q3554.6189999999997 746.636 3557.1009999999997 746.636Q3559.8209999999995 746.636 3561.4019999999996 745.242Q3562.9829999999997 743.848 3563.2889999999998 741.468H3556.7609999999995V737.3539999999999H3568.457V739.2919999999999Q3568.457 743.236 3566.9439999999995 745.905Q3565.4309999999996 748.574 3562.83 749.9169999999999Q3560.229 751.26 3556.8969999999995 751.26Z M3579.881 750.92V725.76H3585.1169999999997V735.79H3594.909V725.76H3600.145V750.92H3594.909V740.346H3585.1169999999997V750.92Z M3604.769 750.92V725.76H3610.0049999999997V750.92Z M3617.145 723.516 3621.531 718.28H3625.645L3630.031 723.516H3625.985L3623.571 720.626L3621.191 723.516ZM3614.765 750.92V725.76H3632.105V730.3159999999999H3620.001V735.9599999999999H3630.541V740.346H3620.001V746.3639999999999H3632.275V750.92Z M3636.593 750.92V725.76H3641.387L3652.233 741.808V725.76H3657.435V750.92H3652.573L3641.795 735.314V750.92Z M3669.879 750.92V725.76H3674.6730000000002L3685.5190000000002 741.808V725.76H3690.721V750.92H3685.859L3675.081 735.314V750.92Z M3695.345 750.92V725.76H3700.5809999999997V735.79H3710.373V725.76H3715.609V750.92H3710.373V740.346H3700.5809999999997V750.92Z M3729.1749999999997 723.2779999999999 3725.4689999999996 717.1239999999999H3730.263L3733.017 723.2439999999999ZM3718.941 750.92 3727.509 725.76H3734.479L3743.047 750.92H3737.5389999999998L3735.9069999999997 745.99H3726.0809999999997L3724.4489999999996 750.92ZM3727.509 741.434H3734.479L3731.011 730.928Z" fill="#FFE9A8" />
 <rect x="3332.0" y="805.0" width="518.0" height="470.0" rx="0.0" fill="#EDD68F"/>
@@ -144,49 +256,86 @@
 <rect x="3370.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3370.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="#FBF3D6"/>
+<rect x="3370.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3500.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3500.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="#FBF3D6"/>
+<rect x="3500.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3630.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3630.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="#FBF3D6"/>
+<rect x="3630.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3760.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3760.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="#FBF3D6"/>
+<rect x="3760.0" y="805.0" width="30.0" height="470.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M3530,1275 L3530,930 Q3580,860 3630,930 L3630,1275 Z" fill="#4B2E2E"/>
 </g>
 <path d="M3530,1275 L3530,930 Q3580,860 3630,930 L3630,1275 Z" fill="#7A4E2E"/>
+<path d="M3530,1275 L3530,930 Q3580,860 3630,930 L3630,1275 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <line x1="3580.0" y1="900.0" x2="3580.0" y2="1272.0" stroke="#5C3A20" stroke-width="5.0" stroke-linecap="round"/>
 <rect x="3546.0" y="960.0" width="42.0" height="130.0" rx="4.0" fill="#9CC3CF" stroke="#4B2E2E" stroke-width="3"/>
 <rect x="3592.0" y="960.0" width="42.0" height="130.0" rx="4.0" fill="#9CC3CF" stroke="#4B2E2E" stroke-width="3"/>
+<rect x="3405.3" y="1078.0" width="102.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3406.0" y="900.0" width="86.0" height="170.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3406.0" y="900.0" width="86.0" height="170.0" rx="6.0" fill="#F6F1E6"/>
-<rect x="3414.0" y="908.0" width="70.0" height="154.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="3406.0" y="900.0" width="86.0" height="170.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3414.0" y="908.0" width="70.0" height="154.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="3414.0,908.0 3484.0,908.0 3473.6,934.0 3429.6,934.0" fill="#1E140E" opacity="0.45"/>
+<polygon points="3414.0,908.0 3429.6,934.0 3429.6,1062.0 3414.0,1062.0" fill="#1E140E" opacity="0.32"/>
 <line x1="3449.0" y1="908.0" x2="3449.0" y2="1062.0" stroke="#F6F1E6" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="3414.0" y1="976.5" x2="3484.0" y2="976.5" stroke="#F6F1E6" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="3418.0,912.0 3442.1,912.0 3418.0,968.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3400.0,1076.0 3498.0,1076.0 3504.8,1086.0 3402.8,1086.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3400.0,1076.0 3498.0,1076.0 3504.8,1086.0 3402.8,1086.0" fill="#A9A6A1"/>
+<polygon points="3498.0,1070.0 3504.8,1073.2 3504.8,1086.0 3498.0,1076.0" fill="#908E8A"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="3398.0" y="1066.0" width="102.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="3398.0" y="1066.0" width="102.0" height="12.0" rx="3.0" fill="#F9F5EE"/>
+<rect x="3398.0" y="1066.0" width="102.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3401.0" y="1069.0" width="96.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
+<rect x="3667.3" y="1078.0" width="102.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3668.0" y="900.0" width="86.0" height="170.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3668.0" y="900.0" width="86.0" height="170.0" rx="6.0" fill="#F6F1E6"/>
-<rect x="3676.0" y="908.0" width="70.0" height="154.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="3668.0" y="900.0" width="86.0" height="170.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3676.0" y="908.0" width="70.0" height="154.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="3676.0,908.0 3746.0,908.0 3735.6,934.0 3691.6,934.0" fill="#1E140E" opacity="0.45"/>
+<polygon points="3676.0,908.0 3691.6,934.0 3691.6,1062.0 3676.0,1062.0" fill="#1E140E" opacity="0.32"/>
 <line x1="3711.0" y1="908.0" x2="3711.0" y2="1062.0" stroke="#F6F1E6" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="3676.0" y1="976.5" x2="3746.0" y2="976.5" stroke="#F6F1E6" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="3680.0,912.0 3704.1,912.0 3680.0,968.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3662.0,1076.0 3760.0,1076.0 3766.8,1086.0 3664.8,1086.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3662.0,1076.0 3760.0,1076.0 3766.8,1086.0 3664.8,1086.0" fill="#A9A6A1"/>
+<polygon points="3760.0,1070.0 3766.8,1073.2 3766.8,1086.0 3760.0,1076.0" fill="#908E8A"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="3660.0" y="1066.0" width="102.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="3660.0" y="1066.0" width="102.0" height="12.0" rx="3.0" fill="#F9F5EE"/>
+<rect x="3660.0" y="1066.0" width="102.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3663.0" y="1069.0" width="96.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3460.0" y="1262.0" width="240.0" height="26.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="3460.0" y="1262.0" width="240.0" height="26.0" rx="4.0" fill="#CFC6B4"/>
+<rect x="3460.0" y="1262.0" width="240.0" height="26.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3406.0" y="1110.0" width="86.0" height="110.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="3406.0" y="1110.0" width="86.0" height="110.0" rx="4.0" fill="#FFFDF4"/>
+<rect x="3406.0" y="1110.0" width="86.0" height="110.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
 <line x1="3416.0" y1="1134.0" x2="3482.0" y2="1134.0" stroke="#9A8F80" stroke-width="3.0" stroke-linecap="round"/>
 <line x1="3416.0" y1="1156.0" x2="3482.0" y2="1156.0" stroke="#9A8F80" stroke-width="3.0" stroke-linecap="round"/>
 <line x1="3416.0" y1="1178.0" x2="3482.0" y2="1178.0" stroke="#9A8F80" stroke-width="3.0" stroke-linecap="round"/>
@@ -197,81 +346,180 @@
 <rect x="3900.0" y="540.0" width="280.0" height="750.0" rx="0.0" fill="#4B2E2E"/>
 </g>
 <rect x="3900.0" y="540.0" width="280.0" height="750.0" rx="0.0" fill="#F4F4EE"/>
+<rect x="3900.0" y="540.0" width="280.0" height="750.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="3900.0" y="540.0" width="22.0" height="750.0" rx="0.0" fill="#DADBD2"/>
+<rect x="3900.0" y="540.0" width="280.0" height="750.0" rx="0.0" fill="url(#gpvSun)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3888.0" y="524.0" width="304.0" height="28.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="3888.0" y="524.0" width="304.0" height="28.0" rx="4.0" fill="#58A77A"/>
+<rect x="3888.0" y="524.0" width="304.0" height="28.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3939.3" y="728.0" width="96.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3940.0" y="600.0" width="80.0" height="120.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3940.0" y="600.0" width="80.0" height="120.0" rx="6.0" fill="#58A77A"/>
-<rect x="3948.0" y="608.0" width="64.0" height="104.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="3940.0" y="600.0" width="80.0" height="120.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3948.0" y="608.0" width="64.0" height="104.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="3948.0,608.0 4012.0,608.0 4003.4,629.6 3961.0,629.6" fill="#1E140E" opacity="0.45"/>
+<polygon points="3948.0,608.0 3961.0,629.6 3961.0,712.0 3948.0,712.0" fill="#1E140E" opacity="0.32"/>
 <line x1="3980.0" y1="608.0" x2="3980.0" y2="712.0" stroke="#58A77A" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="3948.0" y1="654.0" x2="4012.0" y2="654.0" stroke="#58A77A" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="3952.0,612.0 3973.6,612.0 3952.0,648.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3934.0,726.0 4026.0,726.0 4032.8,736.0 3936.8,736.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3934.0,726.0 4026.0,726.0 4032.8,736.0 3936.8,736.0" fill="#638572"/>
+<polygon points="4026.0,720.0 4032.8,723.2 4032.8,736.0 4026.0,726.0" fill="#547261"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="3932.0" y="716.0" width="96.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="3932.0" y="716.0" width="96.0" height="12.0" rx="3.0" fill="#92C5A8"/>
+<rect x="3932.0" y="716.0" width="96.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3935.0" y="719.0" width="90.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
+<rect x="4059.3" y="728.0" width="96.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="4060.0" y="600.0" width="80.0" height="120.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="4060.0" y="600.0" width="80.0" height="120.0" rx="6.0" fill="#58A77A"/>
-<rect x="4068.0" y="608.0" width="64.0" height="104.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="4060.0" y="600.0" width="80.0" height="120.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4068.0" y="608.0" width="64.0" height="104.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="4068.0,608.0 4132.0,608.0 4123.4,629.6 4081.0,629.6" fill="#1E140E" opacity="0.45"/>
+<polygon points="4068.0,608.0 4081.0,629.6 4081.0,712.0 4068.0,712.0" fill="#1E140E" opacity="0.32"/>
 <line x1="4100.0" y1="608.0" x2="4100.0" y2="712.0" stroke="#58A77A" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="4068.0" y1="654.0" x2="4132.0" y2="654.0" stroke="#58A77A" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="4072.0,612.0 4093.6,612.0 4072.0,648.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="4054.0,726.0 4146.0,726.0 4152.8,736.0 4056.8,736.0" fill="#4B2E2E"/>
+</g>
+<polygon points="4054.0,726.0 4146.0,726.0 4152.8,736.0 4056.8,736.0" fill="#638572"/>
+<polygon points="4146.0,720.0 4152.8,723.2 4152.8,736.0 4146.0,726.0" fill="#547261"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="4052.0" y="716.0" width="96.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="4052.0" y="716.0" width="96.0" height="12.0" rx="3.0" fill="#92C5A8"/>
+<rect x="4052.0" y="716.0" width="96.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4055.0" y="719.0" width="90.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
+<rect x="3919.9" y="790.0" width="258.0" height="26.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3918.0,782.0 4162.0,782.0 4172.4,798.0 3924.4,798.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3918.0,782.0 4162.0,782.0 4172.4,798.0 3924.4,798.0" fill="#ADADAD"/>
+<polygon points="4162.0,704.0 4172.4,712.6 4172.4,798.0 4162.0,782.0" fill="#939393"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3916.0" y="700.0" width="248.0" height="84.0" rx="8.0" fill="#4B2E2E"/>
 </g>
 <rect x="3916.0" y="700.0" width="248.0" height="84.0" rx="8.0" fill="#FFFFFF"/>
+<rect x="3916.0" y="700.0" width="248.0" height="84.0" rx="8.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3924.0" y="703.0" width="232.0" height="6.7" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
 <path d="M3939.3399999999997 755.2V730.96H3930.2599999999998V725.6H3954.58V730.96H3945.5V755.2Z M3958.8599999999997 755.2V725.6H3970.8599999999997Q3974.14 725.6 3976.4799999999996 726.76Q3978.8199999999997 727.9200000000001 3980.08 729.96Q3981.3399999999997 732.0 3981.3399999999997 734.6800000000001Q3981.3399999999997 737.6 3979.8599999999997 739.78Q3978.3799999999997 741.96 3975.66 742.96L3982.1 755.2H3975.2599999999998L3969.3799999999997 743.8000000000001H3965.02V755.2ZM3970.7799999999997 730.9200000000001H3965.02V738.76H3970.7799999999997Q3972.8199999999997 738.76 3973.9799999999996 737.6400000000001Q3975.14 736.5200000000001 3975.14 734.88Q3975.14 733.2 3973.9799999999996 732.0600000000001Q3972.8199999999997 730.9200000000001 3970.7799999999997 730.9200000000001Z M3985.8199999999997 755.2 3995.9 725.6H4004.1L4014.18 755.2H4007.7L4005.7799999999997 749.4000000000001H3994.22L3992.2999999999997 755.2ZM3995.9 744.0400000000001H4004.1L4000.02 731.6800000000001ZM4000.02 765.08Q3998.62 765.08 3997.72 764.1400000000001Q3996.8199999999997 763.2 3996.8199999999997 761.88Q3996.8199999999997 760.5600000000001 3997.72 759.6400000000001Q3998.62 758.72 4000.02 758.72Q4001.38 758.72 4002.2799999999997 759.6400000000001Q4003.18 760.5600000000001 4003.18 761.88Q4003.18 763.2 4002.2799999999997 764.1400000000001Q4001.38 765.08 4000.02 765.08Z M4018.1 755.2V725.6H4026.42L4033.1800000000003 740.84L4040.1400000000003 725.6H4048.1800000000003V755.2H4042.1V735.0400000000001L4036.02 748.2800000000001H4030.3L4024.1800000000003 734.96V755.2Z M4071.38 755.2V745.08L4060.98 725.6H4067.74L4074.46 738.76L4081.18 725.6H4087.94L4077.54 745.08V755.2Z M4108.66 755.2V730.96H4099.58V725.6H4123.9V730.96H4114.82V755.2Z M4148.299999999999 717.8000000000001 4143.779999999999 717.76 4147.0199999999995 710.6H4152.659999999999ZM4131.099999999999 722.96 4136.259999999999 716.8000000000001H4141.099999999999L4146.259999999999 722.96H4141.499999999999L4138.699999999999 719.5600000000001L4135.859999999999 722.96ZM4128.339999999999 755.2V725.6H4148.739999999999V730.96H4134.499999999999V737.6H4146.899999999999V742.76H4134.499999999999V749.84H4148.939999999999V755.2Z" fill="#2E7D52" />
 <rect x="3922.0" y="805.0" width="258.0" height="470.0" rx="0.0" fill="#E7E8E0"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="4050.0" y="890.0" width="100.0" height="385.0" rx="0.0" fill="#4B2E2E"/>
 </g>
 <rect x="4050.0" y="890.0" width="100.0" height="385.0" rx="0.0" fill="#58A77A"/>
+<rect x="4050.0" y="890.0" width="100.0" height="385.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="4062.0" y="904.0" width="76.0" height="150.0" rx="4.0" fill="#CFE7EE" stroke="#4B2E2E" stroke-width="2"/>
+<rect x="3935.3" y="1058.0" width="106.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="3936.0" y="900.0" width="90.0" height="150.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="3936.0" y="900.0" width="90.0" height="150.0" rx="6.0" fill="#58A77A"/>
-<rect x="3944.0" y="908.0" width="74.0" height="134.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="3936.0" y="900.0" width="90.0" height="150.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3944.0" y="908.0" width="74.0" height="134.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="3944.0,908.0 4018.0,908.0 4007.6,934.0 3959.6,934.0" fill="#1E140E" opacity="0.45"/>
+<polygon points="3944.0,908.0 3959.6,934.0 3959.6,1042.0 3944.0,1042.0" fill="#1E140E" opacity="0.32"/>
 <line x1="3981.0" y1="908.0" x2="3981.0" y2="1042.0" stroke="#58A77A" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="3944.0" y1="967.5" x2="4018.0" y2="967.5" stroke="#58A77A" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="3948.0,912.0 3973.8,912.0 3948.0,960.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="3930.0,1056.0 4032.0,1056.0 4038.8,1066.0 3932.8,1066.0" fill="#4B2E2E"/>
+</g>
+<polygon points="3930.0,1056.0 4032.0,1056.0 4038.8,1066.0 3932.8,1066.0" fill="#638572"/>
+<polygon points="4032.0,1050.0 4038.8,1053.2 4038.8,1066.0 4032.0,1056.0" fill="#547261"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="3928.0" y="1046.0" width="106.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="3928.0" y="1046.0" width="106.0" height="12.0" rx="3.0" fill="#92C5A8"/>
+<rect x="3928.0" y="1046.0" width="106.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="3931.0" y="1049.0" width="100.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="3981.0" cy="1150.0" r="44.0" fill="#4B2E2E"/>
 </g>
 <circle cx="3981.0" cy="1150.0" r="44.0" fill="#FFFFFF"/>
+<circle cx="3981.0" cy="1150.0" r="44.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="3971.0" y="1122.0" width="20.0" height="56.0" rx="4.0" fill="#2E9E62"/>
 <rect x="3953.0" y="1140.0" width="56.0" height="20.0" rx="4.0" fill="#2E9E62"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="4200.0" y="470.0" width="270.0" height="820.0" rx="0.0" fill="#4B2E2E"/>
 </g>
 <rect x="4200.0" y="470.0" width="270.0" height="820.0" rx="0.0" fill="#EADBB5"/>
+<rect x="4200.0" y="470.0" width="270.0" height="820.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="4200.0" y="470.0" width="22.0" height="820.0" rx="0.0" fill="#D3C294"/>
+<rect x="4200.0" y="470.0" width="270.0" height="820.0" rx="0.0" fill="url(#gpvSun)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="4188.0" y="454.0" width="294.0" height="28.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="4188.0" y="454.0" width="294.0" height="28.0" rx="4.0" fill="#B9A77C"/>
+<rect x="4188.0" y="454.0" width="294.0" height="28.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4239.3" y="668.0" width="96.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="4240.0" y="530.0" width="80.0" height="130.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="4240.0" y="530.0" width="80.0" height="130.0" rx="6.0" fill="#F6F1E6"/>
-<rect x="4248.0" y="538.0" width="64.0" height="114.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="4240.0" y="530.0" width="80.0" height="130.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4248.0" y="538.0" width="64.0" height="114.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="4248.0,538.0 4312.0,538.0 4302.6,561.4 4262.0,561.4" fill="#1E140E" opacity="0.45"/>
+<polygon points="4248.0,538.0 4262.0,561.4 4262.0,652.0 4248.0,652.0" fill="#1E140E" opacity="0.32"/>
 <line x1="4280.0" y1="538.0" x2="4280.0" y2="652.0" stroke="#F6F1E6" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="4248.0" y1="588.5" x2="4312.0" y2="588.5" stroke="#F6F1E6" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="4252.0,542.0 4273.6,542.0 4252.0,582.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="4234.0,666.0 4326.0,666.0 4332.8,676.0 4236.8,676.0" fill="#4B2E2E"/>
+</g>
+<polygon points="4234.0,666.0 4326.0,666.0 4332.8,676.0 4236.8,676.0" fill="#A9A6A1"/>
+<polygon points="4326.0,660.0 4332.8,663.2 4332.8,676.0 4326.0,666.0" fill="#908E8A"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="4232.0" y="656.0" width="96.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="4232.0" y="656.0" width="96.0" height="12.0" rx="3.0" fill="#F9F5EE"/>
+<rect x="4232.0" y="656.0" width="96.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4235.0" y="659.0" width="90.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
+<rect x="4349.3" y="668.0" width="96.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="4350.0" y="530.0" width="80.0" height="130.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="4350.0" y="530.0" width="80.0" height="130.0" rx="6.0" fill="#F6F1E6"/>
-<rect x="4358.0" y="538.0" width="64.0" height="114.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="4350.0" y="530.0" width="80.0" height="130.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4358.0" y="538.0" width="64.0" height="114.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="4358.0,538.0 4422.0,538.0 4412.6,561.4 4372.0,561.4" fill="#1E140E" opacity="0.45"/>
+<polygon points="4358.0,538.0 4372.0,561.4 4372.0,652.0 4358.0,652.0" fill="#1E140E" opacity="0.32"/>
 <line x1="4390.0" y1="538.0" x2="4390.0" y2="652.0" stroke="#F6F1E6" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="4358.0" y1="588.5" x2="4422.0" y2="588.5" stroke="#F6F1E6" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="4362.0,542.0 4383.6,542.0 4362.0,582.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="4344.0,666.0 4436.0,666.0 4442.8,676.0 4346.8,676.0" fill="#4B2E2E"/>
+</g>
+<polygon points="4344.0,666.0 4436.0,666.0 4442.8,676.0 4346.8,676.0" fill="#A9A6A1"/>
+<polygon points="4436.0,660.0 4442.8,663.2 4442.8,676.0 4436.0,666.0" fill="#908E8A"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="4342.0" y="656.0" width="96.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="4342.0" y="656.0" width="96.0" height="12.0" rx="3.0" fill="#F9F5EE"/>
+<rect x="4342.0" y="656.0" width="96.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4345.0" y="659.0" width="90.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
+<rect x="4217.9" y="792.0" width="252.0" height="26.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="4216.0,784.0 4454.0,784.0 4464.4,800.0 4222.4,800.0" fill="#4B2E2E"/>
+</g>
+<polygon points="4216.0,784.0 4454.0,784.0 4464.4,800.0 4222.4,800.0" fill="#7B201C"/>
+<polygon points="4454.0,694.0 4464.4,702.6 4464.4,800.0 4454.0,784.0" fill="#681B18"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="4214.0" y="690.0" width="242.0" height="96.0" rx="8.0" fill="#4B2E2E"/>
 </g>
 <rect x="4214.0" y="690.0" width="242.0" height="96.0" rx="8.0" fill="#B5302A"/>
+<rect x="4214.0" y="690.0" width="242.0" height="96.0" rx="8.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4222.0" y="693.0" width="226.0" height="7.7" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
 <path d="M4261.542 736.6Q4258.2300000000005 736.6 4255.764000000001 735.4300000000001Q4253.298000000001 734.26 4251.642 732.298Q4249.986 730.336 4249.157999999999 727.888Q4248.33 725.44 4248.33 722.884Q4248.33 720.364 4249.157999999999 717.9159999999999Q4249.986 715.468 4251.642 713.506Q4253.298000000001 711.544 4255.764000000001 710.392Q4258.2300000000005 709.24 4261.542 709.24Q4264.314 709.24 4266.276 709.942Q4268.238 710.644 4269.552 711.742Q4270.866 712.84 4271.6759999999995 714.0820000000001Q4272.486 715.3240000000001 4272.882 716.422Q4273.278 717.52 4273.404 718.222Q4273.530000000001 718.924 4273.530000000001 718.924H4268.022Q4268.022 718.924 4267.896000000001 718.438Q4267.77 717.952 4267.41 717.25Q4267.05 716.548 4266.348 715.864Q4265.646000000001 715.1800000000001 4264.476000000001 714.694Q4263.3060000000005 714.208 4261.578 714.208Q4259.094 714.208 4257.42 715.486Q4255.746 716.764 4254.9 718.744Q4254.054 720.724 4254.054 722.884Q4254.054 725.044 4254.9 727.0419999999999Q4255.746 729.04 4257.42 730.318Q4259.094 731.596 4261.578 731.596Q4263.3060000000005 731.596 4264.476000000001 731.1279999999999Q4265.646000000001 730.66 4266.348 729.958Q4267.05 729.256 4267.41 728.554Q4267.77 727.852 4267.896000000001 727.384Q4268.022 726.916 4268.022 726.916H4273.530000000001Q4273.530000000001 726.916 4273.404 727.618Q4273.278 728.32 4272.882 729.418Q4272.486 730.516 4271.6759999999995 731.758Q4270.866 733.0 4269.552 734.098Q4268.238 735.196 4266.276 735.898Q4264.314 736.6 4261.542 736.6Z M4283.070000000001 706.864 4287.714 701.32H4292.070000000001L4296.714 706.864H4292.43L4289.91 703.804L4287.354 706.864ZM4289.874000000001 736.6Q4286.562 736.6 4284.0419999999995 735.4300000000001Q4281.522 734.26 4279.812 732.298Q4278.102 730.336 4277.255999999999 727.888Q4276.41 725.44 4276.41 722.884Q4276.41 720.328 4277.255999999999 717.8979999999999Q4278.102 715.468 4279.812 713.524Q4281.522 711.58 4284.0419999999995 710.4100000000001Q4286.562 709.24 4289.874000000001 709.24Q4293.222000000001 709.24 4295.742 710.4100000000001Q4298.262000000001 711.58 4299.954000000001 713.524Q4301.646000000001 715.468 4302.492 717.8979999999999Q4303.338000000001 720.328 4303.338000000001 722.884Q4303.338000000001 725.44 4302.492 727.888Q4301.646000000001 730.336 4299.954000000001 732.298Q4298.262000000001 734.26 4295.742 735.4300000000001Q4293.222000000001 736.6 4289.874000000001 736.6ZM4289.874000000001 731.596Q4292.394 731.596 4294.122 730.336Q4295.85 729.076 4296.714 727.078Q4297.578 725.08 4297.578 722.884Q4297.578 720.688 4296.714 718.7080000000001Q4295.85 716.7280000000001 4294.122 715.4680000000001Q4292.394 714.208 4289.874000000001 714.208Q4287.354 714.208 4285.644 715.4680000000001Q4283.934 716.7280000000001 4283.07 718.7080000000001Q4282.206 720.688 4282.206 722.884Q4282.206 725.08 4283.07 727.078Q4283.934 729.076 4285.644 730.336Q4287.354 731.596 4289.874000000001 731.596Z M4307.226000000001 736.24V709.6H4312.302000000001L4323.786 726.592V709.6H4329.294V736.24H4324.146000000001L4312.734 719.716V736.24Z M4346.5740000000005 736.6Q4343.226000000001 736.6 4340.706 735.4480000000001Q4338.186000000001 734.296 4336.512000000001 732.3340000000001Q4334.838 730.372 4334.01 727.942Q4333.182 725.5120000000001 4333.182 722.956Q4333.182 720.4 4334.028 717.952Q4334.874 715.504 4336.548 713.542Q4338.222 711.58 4340.778 710.4100000000001Q4343.334 709.24 4346.754 709.24Q4349.418000000001 709.24 4351.344000000001 709.906Q4353.27 710.572 4354.566000000001 711.634Q4355.862 712.696 4356.636 713.884Q4357.41 715.072 4357.8240000000005 716.134Q4358.238 717.196 4358.364 717.8620000000001Q4358.49 718.528 4358.49 718.528H4352.982Q4352.982 718.528 4352.766 717.88Q4352.55 717.232 4351.902 716.3499999999999Q4351.254 715.468 4350.012000000001 714.8019999999999Q4348.77 714.136 4346.754 714.136Q4344.126 714.136 4342.38 715.414Q4340.634 716.692 4339.752 718.69Q4338.87 720.688 4338.87 722.848Q4338.87 725.08 4339.77 727.114Q4340.67 729.148 4342.416 730.426Q4344.162 731.7040000000001 4346.79 731.7040000000001Q4349.67 731.7040000000001 4351.344 730.2280000000001Q4353.018 728.752 4353.342000000001 726.232H4346.43V721.876H4358.814V723.928Q4358.814 728.104 4357.212 730.9300000000001Q4355.610000000001 733.756 4352.856 735.178Q4350.102 736.6 4346.5740000000005 736.6Z M4369.5419999999995 736.24 4378.614 709.6H4385.994L4395.066 736.24H4389.2339999999995L4387.5419999999995 731.02H4377.102L4375.374 736.24ZM4378.65 726.196H4385.994L4382.321999999999 715.072Z M4398.594 736.24V709.6H4403.67L4415.1539999999995 726.592V709.6H4420.661999999999V736.24H4415.514L4404.102 719.716V736.24Z" fill="#FFE9A8" />
 <path d="M4230.335 780.16V763.88H4237.045Q4239.047 763.88 4240.378 764.672Q4241.709 765.4639999999999 4242.38 766.7069999999999Q4243.051 767.9499999999999 4243.051 769.2919999999999Q4243.051 770.678 4242.38 771.921Q4241.709 773.164 4240.378 773.9559999999999Q4239.047 774.7479999999999 4237.045 774.7479999999999H4233.723V780.16ZM4237.045 766.85H4233.723V771.8H4237.045Q4237.903 771.8 4238.475 771.4369999999999Q4239.047 771.074 4239.343999999999 770.5129999999999Q4239.641 769.952 4239.641 769.314Q4239.641 768.698 4239.343999999999 768.126Q4239.047 767.554 4238.475 767.202Q4237.903 766.85 4237.045 766.85Z M4245.273 780.16V763.88H4248.661V770.37H4254.997V763.88H4258.385V780.16H4254.997V773.318H4248.661V780.16Z M4268.087 780.38Q4266.305 780.38 4264.798000000001 779.698Q4263.291 779.016 4262.378000000001 777.586Q4261.465 776.156 4261.465 773.8679999999999V763.88H4264.853V773.8679999999999Q4264.853 775.276 4265.645 776.233Q4266.437 777.1899999999999 4268.087 777.1899999999999Q4269.737 777.1899999999999 4270.518 776.233Q4271.299 775.276 4271.299 773.8679999999999V763.88H4273.653Q4274.533 763.88 4274.533 763.0V761.438H4277.261V763.11Q4277.261 764.254 4276.645 764.925Q4276.029 765.596 4274.819 765.596H4274.709000000001V773.8679999999999Q4274.709000000001 776.156 4273.796 777.586Q4272.883000000001 779.016 4271.365000000001 779.698Q4269.847000000001 780.38 4268.087 780.38Z M4284.103000000001 762.274 4281.683000000001 758.2919999999999H4284.785000000001L4286.567000000001 762.252ZM4285.401000000001 780.38Q4283.377 780.38 4281.837 779.665Q4280.2970000000005 778.9499999999999 4279.252 777.751Q4278.207 776.552 4277.6900000000005 775.056Q4277.173000000001 773.56 4277.173000000001 771.9979999999999Q4277.173000000001 770.4359999999999 4277.6900000000005 768.951Q4278.207 767.466 4279.252 766.278Q4280.2970000000005 765.0899999999999 4281.837 764.375Q4283.377 763.66 4285.401000000001 763.66Q4285.665000000001 763.66 4285.929000000001 763.682H4288.987000000001Q4290.153 763.682 4290.153 762.4939999999999V761.218H4293.013000000001V762.802Q4293.013000000001 764.034 4292.485000000001 764.716Q4291.957 765.398 4290.791 765.5079999999999Q4292.1990000000005 766.718 4292.914000000001 768.4449999999999Q4293.629000000001 770.172 4293.629000000001 771.9979999999999Q4293.629000000001 773.56 4293.112000000001 775.056Q4292.595 776.552 4291.561000000001 777.751Q4290.527000000001 778.9499999999999 4288.987000000001 779.665Q4287.447000000001 780.38 4285.401000000001 780.38ZM4285.401000000001 777.322Q4286.941000000001 777.322 4287.997000000001 776.5519999999999Q4289.053000000001 775.7819999999999 4289.581 774.5609999999999Q4290.109 773.3399999999999 4290.109 771.9979999999999Q4290.109 770.656 4289.581 769.4459999999999Q4289.053000000001 768.236 4287.997000000001 767.4659999999999Q4286.941000000001 766.6959999999999 4285.401000000001 766.6959999999999Q4283.861000000001 766.6959999999999 4282.816000000001 767.4659999999999Q4281.771000000001 768.236 4281.243 769.4459999999999Q4280.715 770.656 4280.715 771.9979999999999Q4280.715 773.3399999999999 4281.243 774.5609999999999Q4281.771000000001 775.7819999999999 4282.816000000001 776.5519999999999Q4283.861000000001 777.322 4285.401000000001 777.322Z M4296.005000000001 780.16V763.88H4299.107000000001L4306.125000000001 774.264V763.88H4309.491000000001V780.16H4306.345000000001L4299.371000000001 770.062V780.16Z M4320.051000000001 780.38Q4318.005000000001 780.38 4316.465000000001 779.6759999999999Q4314.925000000001 778.972 4313.902000000001 777.7729999999999Q4312.879000000001 776.574 4312.373000000001 775.0889999999999Q4311.867000000001 773.6039999999999 4311.867000000001 772.0419999999999Q4311.867000000001 770.48 4312.384000000001 768.9839999999999Q4312.901000000001 767.4879999999999 4313.924000000001 766.289Q4314.947000000001 765.0899999999999 4316.509000000001 764.375Q4318.071000000001 763.66 4320.161000000001 763.66Q4321.789000000001 763.66 4322.966 764.067Q4324.143000000001 764.4739999999999 4324.935000000001 765.1229999999999Q4325.727000000001 765.7719999999999 4326.200000000001 766.4979999999999Q4326.673000000001 767.2239999999999 4326.926000000001 767.8729999999999Q4327.179000000001 768.5219999999999 4327.256000000001 768.929Q4327.3330000000005 769.336 4327.3330000000005 769.336H4323.967000000001Q4323.967000000001 769.336 4323.835000000001 768.94Q4323.703000000001 768.544 4323.307000000001 768.005Q4322.911000000001 767.466 4322.152000000001 767.059Q4321.393000000001 766.6519999999999 4320.161000000001 766.6519999999999Q4318.555000000001 766.6519999999999 4317.488000000001 767.433Q4316.421000000001 768.2139999999999 4315.882000000001 769.435Q4315.343000000001 770.656 4315.343000000001 771.976Q4315.343000000001 773.3399999999999 4315.893000000001 774.583Q4316.443000000001 775.826 4317.510000000001 776.607Q4318.577000000001 777.3879999999999 4320.183000000001 777.3879999999999Q4321.943000000001 777.3879999999999 4322.966000000001 776.4859999999999Q4323.989000000001 775.584 4324.187000000001 774.044H4319.963000000001V771.382H4327.531000000001V772.636Q4327.531000000001 775.188 4326.5520000000015 776.915Q4325.573000000001 778.6419999999999 4323.890000000001 779.511Q4322.207000000001 780.38 4320.051000000001 780.38Z M4334.923000000002 780.16V763.88H4338.3110000000015V770.37H4344.647000000002V763.88H4348.035000000002V780.16H4344.647000000002V773.318H4338.3110000000015V780.16Z M4351.027000000002 780.16V763.88H4354.415000000002V780.16Z M4359.035000000002 762.428 4361.873000000002 759.04H4364.535000000002L4367.373000000002 762.428H4364.755000000002L4363.193000000002 760.558L4361.653000000002 762.428ZM4357.495000000002 780.16V763.88H4368.715000000002V766.828H4360.883000000002V770.48H4367.703000000002V773.318H4360.883000000002V777.212H4368.825000000002V780.16Z M4371.619000000002 780.16V763.88H4374.721000000002L4381.739000000002 774.264V763.88H4385.105000000002V780.16H4381.959000000003L4374.985000000002 770.062V780.16Z M4393.157000000003 780.16V763.88H4396.259000000003L4403.277000000003 774.264V763.88H4406.643000000003V780.16H4403.497000000003L4396.523000000003 770.062V780.16Z M4409.635000000003 780.16V763.88H4413.023000000003V770.37H4419.359000000003V763.88H4422.747000000003V780.16H4419.359000000003V773.318H4413.023000000003V780.16Z M4431.525000000003 762.274 4429.127000000003 758.2919999999999H4432.229000000003L4434.011000000003 762.252ZM4424.903000000003 780.16 4430.447000000003 763.88H4434.957000000003L4440.501000000003 780.16H4436.9370000000035L4435.881000000003 776.9699999999999H4429.523000000003L4428.467000000003 780.16ZM4430.447000000003 774.0219999999999H4434.957000000003L4432.713000000003 767.2239999999999Z" fill="#FFE9A8" />
 <rect x="4222.0" y="805.0" width="248.0" height="470.0" rx="0.0" fill="#E2D2A8"/>
@@ -279,19 +527,36 @@
 <rect x="4246.0" y="880.0" width="110.0" height="395.0" rx="0.0" fill="#4B2E2E"/>
 </g>
 <rect x="4246.0" y="880.0" width="110.0" height="395.0" rx="0.0" fill="#5E7A8C"/>
+<rect x="4246.0" y="880.0" width="110.0" height="395.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="4258.0" y="894.0" width="86.0" height="150.0" rx="4.0" fill="#BFD8E2" stroke="#4B2E2E" stroke-width="2"/>
+<rect x="4371.3" y="1058.0" width="92.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="4372.0" y="900.0" width="76.0" height="150.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="4372.0" y="900.0" width="76.0" height="150.0" rx="6.0" fill="#F6F1E6"/>
-<rect x="4380.0" y="908.0" width="60.0" height="134.0" rx="3.0" fill="#9CC3CF"/>
+<rect x="4372.0" y="900.0" width="76.0" height="150.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4380.0" y="908.0" width="60.0" height="134.0" rx="0.0" fill="#9CC3CF"/>
+<polygon points="4380.0,908.0 4440.0,908.0 4429.6,934.0 4395.6,934.0" fill="#1E140E" opacity="0.45"/>
+<polygon points="4380.0,908.0 4395.6,934.0 4395.6,1042.0 4380.0,1042.0" fill="#1E140E" opacity="0.32"/>
 <line x1="4410.0" y1="908.0" x2="4410.0" y2="1042.0" stroke="#F6F1E6" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="4380.0" y1="967.5" x2="4440.0" y2="967.5" stroke="#F6F1E6" stroke-width="5.0" stroke-linecap="round"/>
 <polygon points="4384.0,912.0 4403.9,912.0 4384.0,960.0" fill="#FFFFFF" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="4366.0,1056.0 4454.0,1056.0 4460.8,1066.0 4368.8,1066.0" fill="#4B2E2E"/>
+</g>
+<polygon points="4366.0,1056.0 4454.0,1056.0 4460.8,1066.0 4368.8,1066.0" fill="#A9A6A1"/>
+<polygon points="4454.0,1050.0 4460.8,1053.2 4460.8,1066.0 4454.0,1056.0" fill="#908E8A"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="4364.0" y="1046.0" width="92.0" height="12.0" rx="3.0" fill="#4B2E2E"/>
+</g>
+<rect x="4364.0" y="1046.0" width="92.0" height="12.0" rx="3.0" fill="#F9F5EE"/>
+<rect x="4364.0" y="1046.0" width="92.0" height="12.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4367.0" y="1049.0" width="86.0" height="2.0" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="4370.0" y="1110.0" width="80.0" height="110.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="4370.0" y="1110.0" width="80.0" height="110.0" rx="4.0" fill="#FFFDF4"/>
+<rect x="4370.0" y="1110.0" width="80.0" height="110.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M4378.879166666667 1140.0V1131.1625H4375.56875V1129.2083333333333H4384.435416666666V1131.1625H4381.125V1140.0Z M4385.995833333333 1140.0V1129.2083333333333H4388.241666666667V1140.0Z M4397.560416666667 1126.3645833333333 4395.9125 1126.35 4397.09375 1123.7395833333333H4399.150000000001ZM4391.289583333333 1128.2458333333334 4393.170833333334 1126.0H4394.935416666667L4396.816666666667 1128.2458333333334H4395.08125L4394.060416666667 1127.00625L4393.025000000001 1128.2458333333334ZM4390.283333333334 1140.0V1129.2083333333333H4397.720833333334V1131.1625H4392.529166666667V1133.5833333333333H4397.05V1135.4645833333334H4392.529166666667V1138.0458333333333H4397.79375V1140.0Z M4399.645833333334 1140.0V1129.2083333333333H4404.093750000001Q4405.420833333334 1129.2083333333333 4406.303125 1129.7333333333333Q4407.185416666667 1130.2583333333334 4407.630208333334 1131.0822916666666Q4408.075000000001 1131.90625 4408.075000000001 1132.7958333333333Q4408.075000000001 1133.7145833333334 4407.630208333334 1134.5385416666668Q4407.185416666667 1135.3625 4406.303125 1135.8874999999998Q4405.420833333334 1136.4125 4404.093750000001 1136.4125H4401.891666666667V1140.0ZM4404.093750000001 1131.1770833333333H4401.891666666667V1134.4583333333333H4404.093750000001Q4404.6625 1134.4583333333333 4405.041666666667 1134.2177083333333Q4405.420833333334 1133.9770833333334 4405.617708333333 1133.6052083333334Q4405.814583333334 1133.2333333333333 4405.814583333334 1132.8104166666667Q4405.814583333334 1132.4020833333334 4405.617708333333 1132.0229166666668Q4405.420833333334 1131.64375 4405.041666666667 1131.4104166666666Q4404.6625 1131.1770833333333 4404.093750000001 1131.1770833333333Z M4412.902083333334 1140.0V1129.2083333333333H4416.985416666667Q4418.297916666667 1129.2083333333333 4419.296875000001 1129.6677083333334Q4420.2958333333345 1130.1270833333333 4420.9520833333345 1130.9Q4421.6083333333345 1131.6729166666667 4421.94375 1132.6354166666665Q4422.279166666667 1133.5979166666666 4422.279166666667 1134.6041666666667Q4422.279166666667 1135.6104166666667 4421.94375 1136.5729166666665Q4421.6083333333345 1137.5354166666666 4420.9520833333345 1138.3083333333334Q4420.2958333333345 1139.08125 4419.296875000001 1139.540625Q4418.297916666667 1140.0 4416.985416666667 1140.0ZM4416.883333333334 1131.1770833333333H4415.147916666668V1138.0020833333333H4416.883333333334Q4417.947916666668 1138.0020833333333 4418.640625000001 1137.50625Q4419.333333333334 1137.0104166666667 4419.6760416666675 1136.2229166666666Q4420.018750000001 1135.4354166666667 4420.018750000001 1134.5895833333334Q4420.018750000001 1133.74375 4419.6760416666675 1132.9635416666667Q4419.333333333334 1132.1833333333334 4418.640625000001 1131.6802083333332Q4417.947916666668 1131.1770833333333 4416.883333333334 1131.1770833333333Z M4425.720833333335 1128.2458333333334 4427.602083333334 1126.0H4429.366666666668L4431.247916666668 1128.2458333333334H4429.512500000001L4428.477083333334 1127.00625L4427.456250000001 1128.2458333333334ZM4423.300000000001 1140.0 4426.975000000001 1129.2083333333333H4429.964583333334L4433.6395833333345 1140.0H4431.277083333334L4430.5770833333345 1137.8854166666667H4426.362500000001L4425.662500000001 1140.0ZM4426.975000000001 1135.93125H4429.964583333334L4428.477083333334 1131.425Z M4435.068750000001 1140.0V1129.2083333333333H4437.125000000001L4441.777083333334 1136.0916666666667V1129.2083333333333H4444.008333333334V1140.0H4441.922916666668L4437.300000000001 1133.30625V1140.0Z" fill="#3B2A28" />
 <line x1="4380.0" y1="1160.0" x2="4440.0" y2="1160.0" stroke="#9A8F80" stroke-width="3.0" stroke-linecap="round"/>
 <line x1="4380.0" y1="1180.0" x2="4440.0" y2="1180.0" stroke="#9A8F80" stroke-width="3.0" stroke-linecap="round"/>
@@ -301,6 +566,7 @@
 <polygon points="3317.7,1261.0 3382.3,1261.0 3374.7,1318.0 3325.3,1318.0" fill="#4B2E2E"/>
 </g>
 <polygon points="3317.7,1261.0 3382.3,1261.0 3374.7,1318.0 3325.3,1318.0" fill="#B9603A"/>
+<polygon points="3317.7,1261.0 3382.3,1261.0 3374.7,1318.0 3325.3,1318.0" fill="url(#gpvVol)" pointer-events="none"/>
 <circle cx="3368.7" cy="1216.1" r="18.3" fill="#93C36F"/>
 <circle cx="3350.2" cy="1217.0" r="17.7" fill="#93C36F"/>
 <circle cx="3348.5" cy="1225.9" r="18.4" fill="#4F8443"/>
@@ -314,6 +580,7 @@
 <polygon points="3787.7,1261.0 3852.3,1261.0 3844.7,1318.0 3795.3,1318.0" fill="#4B2E2E"/>
 </g>
 <polygon points="3787.7,1261.0 3852.3,1261.0 3844.7,1318.0 3795.3,1318.0" fill="#B9603A"/>
+<polygon points="3787.7,1261.0 3852.3,1261.0 3844.7,1318.0 3795.3,1318.0" fill="url(#gpvVol)" pointer-events="none"/>
 <circle cx="3820.6" cy="1242.6" r="16.8" fill="#4F8443"/>
 <circle cx="3812.7" cy="1237.7" r="16.0" fill="#6FA35A"/>
 <circle cx="3794.5" cy="1212.6" r="16.1" fill="#4F8443"/>
@@ -327,6 +594,7 @@
 <polygon points="3897.7,1261.0 3962.3,1261.0 3954.7,1318.0 3905.3,1318.0" fill="#4B2E2E"/>
 </g>
 <polygon points="3897.7,1261.0 3962.3,1261.0 3954.7,1318.0 3905.3,1318.0" fill="#B9603A"/>
+<polygon points="3897.7,1261.0 3962.3,1261.0 3954.7,1318.0 3905.3,1318.0" fill="url(#gpvVol)" pointer-events="none"/>
 <circle cx="3927.8" cy="1206.1" r="13.9" fill="#4F8443"/>
 <circle cx="3918.4" cy="1208.9" r="14.8" fill="#6FA35A"/>
 <circle cx="3936.5" cy="1237.5" r="16.7" fill="#93C36F"/>
@@ -340,6 +608,7 @@
 <polygon points="4422.7,1261.0 4487.3,1261.0 4479.7,1318.0 4430.3,1318.0" fill="#4B2E2E"/>
 </g>
 <polygon points="4422.7,1261.0 4487.3,1261.0 4479.7,1318.0 4430.3,1318.0" fill="#B9603A"/>
+<polygon points="4422.7,1261.0 4487.3,1261.0 4479.7,1318.0 4430.3,1318.0" fill="url(#gpvVol)" pointer-events="none"/>
 <circle cx="4444.5" cy="1256.8" r="13.8" fill="#93C36F"/>
 <circle cx="4423.1" cy="1229.5" r="17.0" fill="#6FA35A"/>
 <circle cx="4445.3" cy="1219.3" r="16.2" fill="#6FA35A"/>

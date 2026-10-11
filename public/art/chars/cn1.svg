@@ -1,16 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="560" height="157" viewBox="0 0 560 157">
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="157" viewBox="0 0 560 157"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>Góc Phố Việt — nhân vật (original vector art)</title>
 <g transform="translate(78,149)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-54,-66 Q-56,-40 -44,-28 L-40,-62 Z" fill="#4B2E2E"/>
 </g>
 <path d="M-54,-66 Q-56,-40 -44,-28 L-40,-62 Z" fill="#2E2B2B"/>
+<path d="M-54,-66 Q-56,-40 -44,-28 L-40,-62 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="-52.0" cy="-54.0" r="13.0" fill="#4B2E2E"/>
 <ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="#4B2E2E"/>
 </g>
 <circle cx="-52.0" cy="-54.0" r="13.0" fill="#E0A878"/>
 <ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="#E0A878"/>
+<circle cx="-52.0" cy="-54.0" r="13.0" fill="url(#gpvVol)" pointer-events="none"/>
+<ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M-55,-58 q5,4 1,10" fill="none" stroke="#D99A72" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-60,-64 Q-66,-136 4,-136 Q70,-136 67,-82 L67,-76 L-60,-64 Z" fill="#4B2E2E"/>
@@ -18,6 +21,8 @@
 </g>
 <path d="M-60,-64 Q-66,-136 4,-136 Q70,-136 67,-82 L67,-76 L-60,-64 Z" fill="#F2C14E"/>
 <path d="M40,-92 L88,-84 Q94,-76 86,-74 L44,-78 Z" fill="#2E2B2B"/>
+<path d="M-60,-64 Q-66,-136 4,-136 Q70,-136 67,-82 L67,-76 L-60,-64 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M40,-92 L88,-84 Q94,-76 86,-74 L44,-78 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M-58,-70 L66,-82" fill="none" stroke="#E0A030" stroke-width="6.0" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-34,-66 Q-30,-20 2,-10" fill="none" stroke="#2E2B2B" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
@@ -26,10 +31,12 @@
 <rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="#E0A878"/>
+<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#4B2E2E"/>
 </g>
 <path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#3E6E9E"/>
+<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <polygon points="-16.0,-98.0 0.0,-80.0 -2.0,-98.0" fill="#FFFFFF" stroke="#4B2E2E" stroke-width="2.5" stroke-linejoin="round"/>
 <polygon points="16.0,-98.0 0.0,-80.0 2.0,-98.0" fill="#FFFFFF" stroke="#4B2E2E" stroke-width="2.5" stroke-linejoin="round"/>
 <line x1="0.0" y1="-80.0" x2="0.0" y2="-52.0" stroke="#2C5E3A" stroke-width="3.0" stroke-linecap="round"/>
@@ -42,26 +49,32 @@
 </g>
 <rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="#E0A878"/>
 <circle cx="0.0" cy="64.0" r="13.0" fill="#E0A878"/>
+<rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="0.0" cy="64.0" r="13.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-13.0" y="-9.0" width="26.0" height="62.0" rx="12.0" fill="#4B2E2E"/>
 </g>
 <rect x="-13.0" y="-9.0" width="26.0" height="62.0" rx="12.0" fill="#3E6E9E"/>
+<rect x="-13.0" y="-9.0" width="26.0" height="62.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
 </g>
 <g transform="translate(340,21)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#4B2E2E"/>
 </g>
 <rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#2E3440"/>
+<rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="url(#gpvVol)" pointer-events="none"/>
 </g>
 <g transform="translate(388,19)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#4B2E2E"/>
 </g>
 <rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#2E3440"/>
+<rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="#4B2E2E"/>
 </g>
 <path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="#3B2A28"/>
+<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M-13,45 L27,45" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
 </g>
 </svg>

@@ -2,18 +2,19 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.35.1.** Bản app trên App Store đánh số riêng (đang phát hành: 1.3, tương ứng web 0.33.1).
+**Phiên bản web hiện tại: 0.36.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.3, tương ứng web 0.33.1).
 
 - **Chơi:** https://goc-pho-viet.netlify.app/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (miễn phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.35.1)
+## Game có gì (đến bản web 0.36.0)
 
 | Nhóm | Nội dung |
 |---|---|
 | **Khu phố** | Phố Hiên Nhà dài khoảng 8.800 đơn vị, vẽ nhiều lớp parallax, camera kéo và theo nhân vật, ngày đêm 6 khung giờ, nắng / mây / mưa nhẹ / mưa lớn |
+| **Đồ hoạ có chiều sâu** | Mọi khối vẽ có mặt sáng – tối theo nắng chiếu từ trên bên trái; biển hiệu, gờ tường, mái hiên, bậu cửa có độ dày và bóng đổ; cửa sổ và lòng tiệm lõm vào tường; máy lạnh, quầy là khối hộp; đồ vật có bóng đổ mềm; bó vỉa có mặt trên và mặt đứng; dãy nhà xa có hơi sương |
 | **Bản đồ & khu vực** | Khu hành chính (mở sẵn), Chợ Hiên Nhà (uy tín Lv.2), Công viên (Lv.3), Bờ sông (Lv.4); có thể dời quầy sang chợ, công viên, bờ sông để bán, mỗi nơi đông khách theo giờ khác nhau |
 | **Cốt truyện mở đầu** | Chọn nhân vật nam / nữ; màn mở đầu 5 cảnh: văn phòng → nghỉ việc → mua xe → tìm chỗ bán ở phố Hiên Nhà → đặt tên thương hiệu xe cà phê (tên hiện trên thân xe). Bỏ qua được bất cứ lúc nào |
 | **Bắt đầu từ số 0** | Tiền trọ hằng tuần, mượn mẹ không lãi, vay Quỹ tín dụng phường (hư cấu), mua chịu ở tạp hoá Cô Ba khi cạn vốn, Sổ thu chi, nhắc việc. Không bao giờ "chết ván": luôn có đường làm lại |

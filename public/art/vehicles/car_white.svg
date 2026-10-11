@@ -1,37 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="508" height="238" viewBox="296 260 508 238">
+<svg xmlns="http://www.w3.org/2000/svg" width="508" height="238" viewBox="296 260 508 238"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>car_white — Góc Phố Việt (original vector art)</title>
 <ellipse cx="550.0" cy="480.0" rx="250.0" ry="14.0" fill="#000000" opacity="0.16"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M310,440 L310,370 Q314,344 360,340 L420,280 Q430,268 460,268 L610,268 Q640,268 660,290 L782,360 Q794,370 794,440 Z" fill="#4B2E2E"/>
 </g>
 <path d="M310,440 L310,370 Q314,344 360,340 L420,280 Q430,268 460,268 L610,268 Q640,268 660,290 L782,360 Q794,370 794,440 Z" fill="#F2F0EA"/>
+<path d="M310,440 L310,370 Q314,344 360,340 L420,280 Q430,268 460,268 L610,268 Q640,268 660,290 L782,360 Q794,370 794,440 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <polygon points="432.0,284.0 530.0,284.0 530.0,344.0 386.0,344.0" fill="#4B2E2E"/>
 <polygon points="546.0,284.0 612.0,284.0 662.0,344.0 546.0,344.0" fill="#4B2E2E"/>
 </g>
 <polygon points="432.0,284.0 530.0,284.0 530.0,344.0 386.0,344.0" fill="#CFE8F3"/>
 <polygon points="546.0,284.0 612.0,284.0 662.0,344.0 546.0,344.0" fill="#CFE8F3"/>
+<polygon points="432.0,284.0 530.0,284.0 530.0,344.0 386.0,344.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="546.0,284.0 612.0,284.0 662.0,344.0 546.0,344.0" fill="url(#gpvVol)" pointer-events="none"/>
 <line x1="538.0" y1="350.0" x2="538.0" y2="430.0" stroke="#4B2E2E" stroke-width="3.0" stroke-linecap="round"/>
 <rect x="490.0" y="370.0" width="30.0" height="8.0" rx="3.0" fill="#3B2A28"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="772.0" y="376.0" width="22.0" height="20.0" rx="5.0" fill="#4B2E2E"/>
 </g>
 <rect x="772.0" y="376.0" width="22.0" height="20.0" rx="5.0" fill="#FFF2B0"/>
+<rect x="772.0" y="376.0" width="22.0" height="20.0" rx="5.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="308.0" y="376.0" width="14.0" height="20.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="308.0" y="376.0" width="14.0" height="20.0" rx="4.0" fill="#D9463B"/>
+<rect x="308.0" y="376.0" width="14.0" height="20.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="310.0" y="422.0" width="484.0" height="12.0" rx="0.0" fill="#000000" opacity="0.12"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="400.0" cy="440.0" r="40.0" fill="#4B2E2E"/>
 </g>
 <circle cx="400.0" cy="440.0" r="40.0" fill="#2E2B2B"/>
+<circle cx="400.0" cy="440.0" r="40.0" fill="url(#gpvVol)" pointer-events="none"/>
 <circle cx="400.0" cy="440.0" r="18.0" fill="#BDB8B0"/>
 <circle cx="400.0" cy="440.0" r="5.6" fill="#3E3A3A"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="700.0" cy="440.0" r="40.0" fill="#4B2E2E"/>
 </g>
 <circle cx="700.0" cy="440.0" r="40.0" fill="#2E2B2B"/>
+<circle cx="700.0" cy="440.0" r="40.0" fill="url(#gpvVol)" pointer-events="none"/>
 <circle cx="700.0" cy="440.0" r="18.0" fill="#BDB8B0"/>
 <circle cx="700.0" cy="440.0" r="5.6" fill="#3E3A3A"/>
 </svg>

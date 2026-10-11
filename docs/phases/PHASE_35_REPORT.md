@@ -44,4 +44,13 @@ Theo góp ý 11/10: gameplay có chiều sâu hơn, mỗi người trong game c�
 - Sửa bài kiểm thử thẻ "Ngày mới" trượt từ 0.33.0 (thẻ chỉ sống 3 giây, bài cũ đọc hai lần nên có lúc trúng lúc thẻ vừa gỡ).
 - Kiểm thử: `tests/classes035.spec.ts` (2 bài) đạt trên 5 cỡ màn hình; các bài cũ chạy lại trên iPhone 15, đã sửa số người đếm được ở `phase14` (thêm chú Bảy); chưa chạy lại hết loạt bài cũ sau lần sửa cuối.
 
+## Đồ hoạ có chiều sâu — đợt 1 (0.36.0)
+
+Theo góp ý 11/10 (ảnh mẫu tham chiếu, vẽ lại bằng mã, không cắt từ ảnh):
+- Mọi khối có viền được phủ lớp sáng – tối theo nắng chiếu từ trên (`tools/art/svgkit.py`: `outlined` tự thêm `gpvVol`); đặt `GPV_FLAT=1` để vẽ phẳng như cũ.
+- Hàm vẽ khối mới: `panel` (tấm có độ dày, thấy mặt dưới), `block` (khối hộp có mặt trên, mặt bên), `recess` (ô lõm vào tường), `cast` (bóng đổ mềm), `ground_shadow`.
+- Áp vào phố: biển hiệu, gờ tầng, mái hiên bê tông, bậu cửa sổ, sàn ban công có độ dày và bóng đổ xuống tường; cửa sổ và lòng tiệm lõm sâu; máy lạnh và quầy tạp hoá là khối hộp; nắng xiên trên mặt tường; chân tường tối dần; bó vỉa có mặt trên và mặt đứng, rãnh nước tối dưới chân; mọi đồ vật trên phố có bóng đổ mềm; dãy nhà xa có hơi sương.
+- Nhân vật, xe, đồ trang trí, vật phẩm cũng có lớp sáng – tối.
+- Đợt sau: vẽ lại nhà phố chi tiết hơn (cây leo, chậu hoa, quần áo phơi), quầy cà phê và hai tiệm kỹ hơn, nhân vật to hơn chút.
+
 README: đã cập nhật; chính sách riêng tư: không đổi.
