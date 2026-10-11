@@ -42,6 +42,9 @@
 <polygon points="16.0,-98.0 0.0,-80.0 2.0,-98.0" fill="#FFFFFF" stroke="#4B2E2E" stroke-width="2.5" stroke-linejoin="round"/>
 <line x1="0.0" y1="-80.0" x2="0.0" y2="-52.0" stroke="#2C5E3A" stroke-width="3.0" stroke-linecap="round"/>
 <rect x="-34.0" y="-40.0" width="68.0" height="8.0" rx="0.0" fill="#FFFFFF" opacity="0.55"/>
+<path d="M-30,-74 q8,6 6,16" fill="none" stroke="#2E5276" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31,-74 q-8,6 -6,16" fill="none" stroke="#2E5276" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-26,-8 q10,-5 18,0" fill="none" stroke="#31587E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g transform="translate(267,22)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">

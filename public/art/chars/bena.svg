@@ -54,6 +54,9 @@
 <path d="M-18,-92 L18,-92 L6,-64 L14,-44 L0,-56 L-14,-44 L-6,-64 Z" fill="#D9463B"/>
 <path d="M-18,-92 L18,-92 L6,-64 L14,-44 L0,-56 L-14,-44 L-6,-64 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M-44,10 L44,10" fill="none" stroke="#22304F" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-30,-74 q8,6 6,16" fill="none" stroke="#B5903A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31,-74 q-8,6 -6,16" fill="none" stroke="#B5903A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-26,-8 q10,-5 18,0" fill="none" stroke="#C19A3E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g transform="translate(332,23)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">

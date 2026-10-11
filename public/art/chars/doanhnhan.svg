@@ -36,6 +36,9 @@
 <path d="M-5,-84 L5,-84 L8,-40 L0,-30 L-8,-40 Z" fill="#A6192E"/>
 <path d="M-5,-84 L5,-84 L8,-40 L0,-30 L-8,-40 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="8.0" y="-70.0" width="18.0" height="16.0" rx="3.0" fill="none" stroke="#C9CED6" stroke-width="2.5"/>
+<path d="M-30,-74 q8,6 6,16" fill="none" stroke="#222730" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31,-74 q-8,6 -6,16" fill="none" stroke="#222730" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-26,-8 q10,-5 18,0" fill="none" stroke="#242933" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g transform="translate(266,22)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">

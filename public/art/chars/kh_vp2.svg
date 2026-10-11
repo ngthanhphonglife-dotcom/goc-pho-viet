@@ -47,6 +47,9 @@
 <line x1="0.0" y1="-66.0" x2="0.0" y2="0.0" stroke="#1E2A44" stroke-width="3.0" stroke-linecap="round"/>
 <circle cx="6.0" cy="-46.0" r="3.5" fill="#D9B45A"/>
 <circle cx="6.0" cy="-24.0" r="3.5" fill="#D9B45A"/>
+<path d="M-30,-74 q8,6 6,16" fill="none" stroke="#202B46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31,-74 q-8,6 -6,16" fill="none" stroke="#202B46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-26,-8 q10,-5 18,0" fill="none" stroke="#222E4B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g transform="translate(287,22)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
