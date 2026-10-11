@@ -11,7 +11,8 @@ export { TYPES, type CustomerType };
 export const QUEUE_MAX = 6;
 const CX = 1080;
 /** Chỗ đứng: 0 = trước quầy (đang gọi món), 1–5 = hàng chờ phía trước bảng menu. */
-const SLOTS: Pt[] = [{ x: CX + 640, y: 1592 }, { x: CX + 720, y: 1736 }, { x: CX + 830, y: 1744 }, { x: CX + 940, y: 1736 }, { x: CX + 1050, y: 1744 }, { x: CX + 1160, y: 1736 }];
+// 0.35: hàng chờ giãn ra và so le trước / sau để không đứng chồng lên nhau, bong bóng món không đè nhau
+const SLOTS: Pt[] = [{ x: CX + 640, y: 1592 }, { x: CX + 720, y: 1720 }, { x: CX + 830, y: 1760 }, { x: CX + 940, y: 1720 }, { x: CX + 1050, y: 1760 }, { x: CX + 1160, y: 1720 }];
 
 export interface Customer {
   uid: number;
@@ -27,6 +28,8 @@ export interface Customer {
   mood: "happy" | "ok" | "meh" | "angry" | null;
   bubble: Container;
   moodT: number;
+  /** 0.35: cư dân có tên tự ghé quầy (id của họ) — rời quầy thì trả lại cho phố */
+  who?: string;
 }
 
 export class Customers {
@@ -49,6 +52,10 @@ export class Customers {
   /** Hệ số kiên nhẫn (bàn ghế — Phase 12). */
   patienceMul: () => number = () => 1;
   onLost: (c: Customer) => void = () => {};
+  /** 0.35: khách rời quầy kèm tâm trạng (để cư dân nhớ quán phục vụ ra sao) */
+  onMood: (c: Customer) => void = () => {};
+  /** 0.35: cư dân có tên đã rời quầy xong — Minds cho họ đi tiếp trên phố */
+  onRelease: (c: Customer) => void = () => {};
   onChange: () => void = () => {};
   private uid = 0;
   private timer = 4;
@@ -70,17 +77,17 @@ export class Customers {
   get front(): Customer | null { const f = this.queue[0]; return f && f.state === "waiting" && f.slot === 0 ? f : null; }
 
   /** Thêm một khách (test có thể chỉ định loại/món/hướng). Trả về null nếu hàng đã đủ 6. */
-  spawn(type?: CustomerType, recipe?: string, fromLeft = Math.random() < 0.5): Customer | null {
+  spawn(type?: CustomerType, recipe?: string, fromLeft = Math.random() < 0.5, opts: { look?: string; x?: number; y?: number; who?: string } = {}): Customer | null {
     if (this.queue.length >= QUEUE_MAX || !this.tex) return null;
     const pool = this.types();
     const t = type ?? pool[Math.floor(Math.random() * pool.length)];
     const def = TYPES[t];
-    const look = def.looks[Math.floor(Math.random() * def.looks.length)];
+    const look = opts.look && this.chars.some((c) => c.id === opts.look) ? opts.look : def.looks[Math.floor(Math.random() * def.looks.length)];
     const info = this.chars.find((c) => c.id === look)!;
     const c = new Character(info, this.rig);
     c.label = "customer";
-    c.wx = fromLeft ? -140 : this.worldW + 140;
-    c.wy = 1736;
+    c.wx = opts.x ?? (fromLeft ? -140 : this.worldW + 140);
+    c.wy = opts.y ?? 1736;
     c.setTextures(this.tex.get(look)!);
     c.play("walk");
     this.layer.addChild(c);
@@ -89,6 +96,7 @@ export class Customers {
     bubble.visible = false;
     this.layer.addChild(bubble);
     const cu: Customer = { uid: ++this.uid, type: t, look, recipe: recipe ?? this.pick(t), c, state: "arriving", slot: -1, path: [], patience: def.patience * this.patienceMul(), max: def.patience * this.patienceMul(), mood: null, bubble, moodT: 0 };
+    if (opts.who) cu.who = opts.who;
     this.list.push(cu);
     this.queue.push(cu);
     this.drawBubble(cu);
@@ -111,6 +119,7 @@ export class Customers {
     // Phase 26: nét mặt theo tâm trạng lúc rời quầy
     cu.c.expression = mood === "happy" ? "happy" : mood === "angry" || mood === "meh" ? "sad" : "normal";
     cu.slot = -1;
+    this.onMood(cu);
     const exitLeft = cu.c.wx < this.worldW / 2 ? Math.random() < 0.7 : Math.random() < 0.3;
     const edge = { x: exitLeft ? 60 : this.worldW - 60, y: 1740 };
     this.go(cu, edge);
@@ -199,6 +208,8 @@ export class Customers {
         if (cu.patience <= 0) { this.onLost(cu); this.leave(cu, "angry"); changed = false; }
       }
       if (cu.moodT > 0) { cu.moodT -= dt; if (cu.moodT <= 0) cu.bubble.visible = false; }
+      // cư dân có tên: nói xong cảm nhận thì đi tiếp như người của phố (Minds nhận lại)
+      if (cu.who && cu.state === "leaving" && cu.moodT <= 0) { this.onRelease(cu); this.layer.removeChild(c, cu.bubble); c.destroy({ children: true }); cu.bubble.destroy({ children: true }); this.list.splice(i, 1); continue; }
       c.update(dt);
       this.placeBubble(cu);
     }
@@ -241,7 +252,7 @@ export class Customers {
     const b = cu.bubble;
     b.visible = cu.mood ? cu.moodT > 0 : cu.state === "waiting";
     if (!b.visible) return;
-    b.position.set(cu.c.wx * this.rs, (cu.c.wy - 322 * cu.c.size) * this.rs);
+    b.position.set(cu.c.wx * this.rs, (cu.c.wy - 322 * cu.c.size - (cu.slot > 0 && cu.slot % 2 === 0 ? 34 : 0)) * this.rs);
     const bar = b.getChildByLabel("bar") as Graphics | null;
     if (bar) {
       const k = Math.max(0, cu.patience / cu.max);

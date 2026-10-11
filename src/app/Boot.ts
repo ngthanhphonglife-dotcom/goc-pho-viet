@@ -149,6 +149,8 @@ export class Boot {
   lawNext = -1;
   /** Cho các vụ tự phát xảy ra theo giờ (bài kiểm tra tắt đi để tự điều khiển). */
   lawAuto = true;
+  /** 0.35: lời đồn về quán trong ngày */
+  private gossip = { day: 0, n: 0, told: false };
   lawRng: () => number = Math.random;
   private eventTimer = 0;
   /** Vì sao chuyện đang chờ chưa hiện (để chẩn đoán). */
@@ -473,7 +475,25 @@ export class Boot {
       // 0.34: phố thoáng hơn (bớt xe, bớt người qua đường); người / xe vi phạm đi tới rồi đi khuất chứ không tự hiện ra
       if (sessionStorage.getItem("gpv.test.dense") === "1") this.world.law.walkIn = false; else { this.world.traffic.density = 0.6; this.world.life.calm = 0.67; }
       if (sessionStorage.getItem("gpv.test.noforces") === "1") this.forcesOn = false;
+      if (sessionStorage.getItem("gpv.test.nominds") === "1") this.world.minds.enabled = false;
     } catch { /* bỏ qua */ }
+    {
+      // 0.35: cư dân tự ghé quầy khi quầy đang bán và hàng chưa quá dài; lời khen / chê lan trên phố đổi uy tín (tối đa 3 điểm mỗi ngày)
+      const M = this.world.minds;
+      M.tr = tr;
+      M.onChange = () => { if (this.screen === "game") this.state.patchQuiet({ minds: M.save() }); };
+      M.shop = () => this.state.value.profile?.shop || "quán";
+      M.stallOpen = () => this.screen === "game" && !this.tutorial.active && this.world.customers.autoSpawn && this.world.customers.rate() > 0 && this.world.customers.queue.length < 4;
+      M.onGossip = (sign) => {
+        const s = this.state.value, day = s.day;
+        if (this.gossip.day !== day) this.gossip = { day, n: 0, told: false };
+        if (this.gossip.n >= 3) return;
+        this.gossip.n++;
+        this.state.update((d) => { d.reputation = Math.max(0, d.reputation + sign); d.minds = M.save(); });
+        if (!this.gossip.told && this.screen === "game") { this.gossip.told = true; this.ui.toast(sign > 0 ? "Có người khen quán bạn với hàng xóm: +1 uy tín" : "Có người chê quán bạn với hàng xóm: −1 uy tín"); }
+      };
+      this.world.customers.onMood = (cu) => { if (cu.who) { M.served(cu.who, cu.mood); this.state.patchQuiet({ minds: M.save() }); } };
+    }
     this.lawPanel.showForces = () => this.forcesOn;
     this.events.onService = (force, label, stay, extra) => this.callForce(force, label, undefined, stay, extra);
     // 0.33.1: xe công vụ dừng đèn đỏ; khói, nốt nhạc, còi xe ưu tiên
@@ -549,6 +569,7 @@ export class Boot {
       const kind = inGame ? this.time.kind : "sunny";
       this.world.life.setClock(inGame ? m : 9 * 60, kind);
       this.world.clockMinute = inGame ? m : 9 * 60;
+      if (inGame) this.world.minds.tick(m);
       this.world.traffic.setClock(inGame ? m : 9 * 60, kind);
       this.world.patrol.setClock(inGame ? m : 12 * 60, inGame ? this.state.value.day : 1, kind); // menu: giữa trưa, không có lượt tuần tra nào
       if (inGame && !this.fader.busy && !this.summarizing) { if (this.lawAuto) { this.lawTick(m); this.forceTick(m, this.state.value.day); } if (!this.tutorial.active && this.events.tick(m)) this.showEvent(0); }
@@ -681,6 +702,7 @@ export class Boot {
       this.showStall();
       this.showDecor();
       this.applyLook();
+      this.world.minds.load(this.state.value.minds);
       this.paintTutorial();
       this.abortTalk = false;
       this.time.ended = false;
@@ -1705,7 +1727,10 @@ export class Boot {
     const id = c.info.id;
     // Phase 15: đủ tim mà chưa nghe chuyện → lần này kể chuyện; không thì hội thoại thường (có thêm lựa chọn tặng nước)
     const story = this.relations.pendingStory(id);
-    const script = story ? storyScript(story.chapter) : this.withGift(id, dialogueFor(id, this.quests, s.day * 31 + s.minuteOfDay));
+    let script = story ? storyScript(story.chapter) : this.withGift(id, dialogueFor(id, this.quests, s.day * 31 + s.minuteOfDay));
+    // 0.35: người có "bộ óc" nói luôn điều họ đang nghĩ trước khi vào chuyện
+    const mind = this.world.minds.enabled && !story && !["chutu", "coba", "mai"].includes(id) ? this.world.minds.get(id) : undefined; // 3 người này đã có hội thoại dẫn việc riêng
+    if (mind) script = { start: "_think", nodes: { ...script.nodes, _think: { who: "npc", text: this.world.minds.thought(mind), goto: script.start } } };
     const effects = await this.dialogue.run({ id, name: c.info.name }, script);
     c.talkMode = null;
     if (this.abortTalk || this.screen !== "game") { this.talking = false; return; } // rời game giữa chừng → không tính
