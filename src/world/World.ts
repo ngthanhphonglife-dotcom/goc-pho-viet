@@ -255,9 +255,9 @@ export class World {
     t.text = brandLines(this.brand.label).join("\n");
     t.style.fill = this.brand.color;
     t.scale.set(1);
-    const k = Math.min(1, 226 / Math.max(1, t.width), 56 / Math.max(1, t.height)); // vừa khung trên thân xe (0.37: thân xe thấp lại): rộng 226, cao 56 (chừa chỗ cho nhành lá bên trái)
+    const k = Math.min(1, 226 / Math.max(1, t.width), 88 / Math.max(1, t.height)); // vừa khung trên thân xe: rộng 226, cao 88 (chừa chỗ cho nhành lá bên trái)
     t.scale.set(k * rs);
-    t.position.set((this.player.home.x - 28) * rs, 1441 * rs);
+    t.position.set((this.player.home.x - 28) * rs, 1421 * rs);
     t.zIndex = 1535;                                           // ngay trên thân xe (xe xếp lớp ở y 1534), dưới khách đứng trước xe
   }
   /** Chủ quầy nam ("player") hay nữ ("player_f"). */
@@ -733,12 +733,12 @@ export class World {
       this.customers.update(dt, !this.interactive || this.isPaused());
       // Phase 26: khói ở quầy, lá rơi, quầng sáng đèn trang trí theo độ tối
       this.vfx.stall.x = this.player.home.x - 96;
-      this.vfx.stall.y = 1129;   // cố định theo mái che (0.37: chỗ đứng người bán dời ra trước)
+      this.vfx.stall.y = 1078;   // cố định theo mái che (0.37: chỗ đứng người bán dời ra trước)
       this.vfx.night = this.atmo.lights.visible ? Math.min(1, this.atmo.lights.alpha / 0.55) : 0;
       // Phase 27: mưa — vòng nước loang trong khung nhìn, nước nhỏ giọt ở mép mái che, xe chạy làm nước bắn lên
       this.vfx.view.x0 = this.camX; this.vfx.view.x1 = this.camX + this.viewW;
       this.vfx.rain = this.atmo.rain;
-      this.vfx.eave.x0 = this.player.home.x - 330; this.vfx.eave.x1 = this.player.home.x + 80; this.vfx.eave.y = 1165;
+      this.vfx.eave.x0 = this.player.home.x - 330; this.vfx.eave.x1 = this.player.home.x + 80; this.vfx.eave.y = 1113;
       this.sprayT -= dt;
       if (this.atmo.rain > 0.05 && this.sprayT <= 0) {
         this.sprayT = 0.12;

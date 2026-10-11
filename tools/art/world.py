@@ -1141,7 +1141,7 @@ def layer_main():
     for tx in ZONE_TREES:
         front.append((tx - 200, tx + 200, small_tree(tx, r2)))
     front.append((-30, POLES[-1] + 130, wires()))
-    hotspot("chutu", "Tiệm sửa xe Chú Tư", CX + 440, 805, CX + 770, 1280)
+    hotspot("chutu", "Tiệm sửa xe Chú Tư", CX + 440, 805, CX + 770, 1280, stand=(CX + 540, 1300))   # 0.37: lệch trái, tránh chỗ đứng người bán
     hotspot("coba", "Tạp hoá Cô Ba", CX + 790, 805, CX + 1110, 1280, "shop")
     out = []
     for (x0, x1) in CHUNKS:
@@ -1182,43 +1182,43 @@ def build_props():
     # 0.37 nhìn chéo: thân xe và mặt quầy là khối có mặt trên, đồ trên quầy đặt lùi vào trong; cột mái ở bốn góc
     CD = 70                                                                   # chiều sâu xe
     b = [oshadow(450, 1525, 330, CD + 10, 0.34)]
-    b.append(outlined([poly([ob(458, 1150, CD), ob(470, 1150, CD), ob(470, 1396, CD), ob(458, 1396, CD)], shade(WOOD_D, -0.2)),
-                       poly([ob(752, 1150, CD), ob(764, 1150, CD), ob(764, 1396, CD), ob(752, 1396, CD)], shade(WOOD_D, -0.2))], 3))   # cột sau
-    b.append(obox(455, 1486, 310, 90, CD - 10, "#E7B866", 4, r=10))   # 0.37: thân xe thấp lại, mặt quầy ngang thắt lưng người bán                                                                   # thân xe
+    b.append(outlined([poly([ob(458, 1150, CD), ob(470, 1150, CD), ob(470, 1356, CD), ob(458, 1356, CD)], shade(WOOD_D, -0.2)),
+                       poly([ob(752, 1150, CD), ob(764, 1150, CD), ob(764, 1356, CD), ob(752, 1356, CD)], shade(WOOD_D, -0.2))], 3))   # cột sau
+    b.append(obox(455, 1486, 310, 130, CD - 10, "#E7B866", 4, r=10))                                                                   # thân xe
     for x in (505, 720):                                                                                                               # bánh sau lấp ló
         c = ob(x, 1500, CD - 10)
         b.append(outlined([circle(c[0], c[1], 30, "#2A2625")], 3))
-    b.append(obox(450, 1396, 320, 26, CD, WOOD_L, 3, r=6))                                                                              # mặt quầy
+    b.append(obox(450, 1356, 320, 26, CD, WOOD_L, 3, r=6))                                                                              # mặt quầy
     # 0.37: đồ trên quầy dồn sang trái (cạnh máy pha) và mép phải — chừa khoảng giữa để thấy người bán sau quầy
     for (x, h, c, dd) in [(462, 70, "#7A4B2E", 44), (512, 60, "#E8DFC9", 58), (712, 55, "#C9A06A", 50)]:
-        p0 = ob(x, 1370, dd)
+        p0 = ob(x, 1330, dd)
         b.append(oshadow(p0[0], p0[1], 34, 14, 0.25))
         b.append(outlined([rect(p0[0], p0[1] - h, 34, h, c, 6), rect(p0[0] - 2, p0[1] - h - 10, 38, 12, "#B33A2E", 4)], 3))
         b.append(ellipse(p0[0] + 17, p0[1] - h - 10, 19, 5, shade("#B33A2E", 0.2)))
     for k in range(3):
-        p0 = ob(466 + k * 26, 1370, 8)
+        p0 = ob(466 + k * 26, 1330, 8)
         b.append(outlined([poly([(p0[0], p0[1] - 30), (p0[0] + 22, p0[1] - 30), (p0[0] + 18, p0[1]), (p0[0] + 4, p0[1])], "#FFFFFF")], 2))
         b.append(ellipse(p0[0] + 11, p0[1] - 30, 11, 3.5, "#E9E2D6"))
-    b.append(outlined([rect(458, 1150, 12, 246, WOOD_D), rect(752, 1150, 12, 246, WOOD_D)], 3))                                          # cột trước
-    b.append(rect(470, 1408, 280, 66, "none", 8, 'stroke="%s" stroke-width="5"' % WOOD_D))
+    b.append(outlined([rect(458, 1150, 12, 206, WOOD_D), rect(752, 1150, 12, 206, WOOD_D)], 3))                                          # cột trước
+    b.append(rect(470, 1370, 280, 102, "none", 8, 'stroke="%s" stroke-width="5"' % WOOD_D))
     # chữ trên thân xe là tên thương hiệu do người chơi đặt — game tự viết lên (Phase 29; 0.33.1: cả dòng "CÀ PHÊ" cũng theo tên đặt)
     for k in range(4):
-        b.append(ellipse(492, 1418 + k * 15, 11, 6, GREEN_D, 'transform="rotate(%d 492 %d)"' % (-30 if k % 2 else 30, 1418 + k * 15)))
-    b.append(line(492, 1412, 492, 1468, GREEN_DD, 3))
+        b.append(ellipse(492, 1385 + k * 22, 13, 7, GREEN_D, 'transform="rotate(%d 492 %d)"' % (-30 if k % 2 else 30, 1385 + k * 22)))
+    b.append(line(492, 1378, 492, 1460, GREEN_DD, 3))
     for x in (505, 720):
         b.append(outlined([circle(x, 1500, 34, "#3B3534")], 3))
         b.append(circle(x, 1500, 14, "#C9C3BA"))
-    b.append(outlined([poly([(735, 1370), (775, 1370), (770, 1340), (740, 1340)], "#C46A3E")], 3))
+    b.append(outlined([poly([(735, 1330), (775, 1330), (770, 1300), (740, 1300)], "#C46A3E")], 3))
     for _ in range(6):
-        b.append(circle(755 + rnd.uniform(-22, 22), 1325 - rnd.uniform(0, 30), rnd.uniform(10, 15), rnd.choice([GREEN, GREEN_L])))
+        b.append(circle(755 + rnd.uniform(-22, 22), 1285 - rnd.uniform(0, 30), rnd.uniform(10, 15), rnd.choice([GREEN, GREEN_L])))
     prop("cart", b, 1534, CX)
 
     # --- kiểu quầy (Phase 13): sơn lại thân xe; 0 = gỗ vàng mộc ban đầu ---
     def body_style(fill, ink, leaf):
-        d = [obox(455, 1486, 310, 90, 60, fill, 4, r=10), rect(470, 1408, 280, 66, "none", 8, 'stroke="%s" stroke-width="5"' % ink)]
+        d = [obox(455, 1486, 310, 130, 60, fill, 4, r=10), rect(470, 1370, 280, 102, "none", 8, 'stroke="%s" stroke-width="5"' % ink)]
         for k in range(4):
-            d.append(ellipse(492, 1418 + k * 15, 11, 6, leaf, 'transform="rotate(%d 492 %d)"' % (-30 if k % 2 else 30, 1418 + k * 15)))
-        d.append(line(492, 1412, 492, 1468, leaf, 3))
+            d.append(ellipse(492, 1385 + k * 22, 13, 7, leaf, 'transform="rotate(%d 492 %d)"' % (-30 if k % 2 else 30, 1385 + k * 22)))
+        d.append(line(492, 1378, 492, 1460, leaf, 3))
         for x in (505, 720):
             d.append(outlined([circle(x, 1500, 34, "#3B3534")], 3))
             d.append(circle(x, 1500, 14, "#C9C3BA"))
@@ -1240,12 +1240,12 @@ def build_props():
         a.append(outlined([circle(x0 + bw * (k + 0.5) / stripes, y1 + 2, scallop, c1 if k % 2 == 0 else c2) for k in range(stripes)], 3))
         a.append(line(x0, y1, x1, y1, O, 4))
         return a
-    prop("canopy_0", awning(430, 790, 1100, 1180, 30, "#A3643E", "#F4E6CC"), 1534.1, CX, "canopy", 0)
-    prop("canopy_1", awning(408, 812, 1085, 1180, 34, "#C8473B", "#FFF3E0", 10, 20.2), 1534.1, CX, "canopy", 1)
-    c2 = awning(386, 834, 1070, 1180, 40, "#3F8F6B", "#FDF6E3", 10, 22.4)
-    c2 += [outlined([rect(380, 1060, 460, 16, WOOD, 6)], 3), outlined([rect(438, 1150, 12, 220, WOOD_D), rect(772, 1150, 12, 220, WOOD_D)], 3)]
+    prop("canopy_0", awning(430, 790, 1068, 1128, 30, "#A3643E", "#F4E6CC"), 1534.1, CX, "canopy", 0)
+    prop("canopy_1", awning(408, 812, 1050, 1128, 34, "#C8473B", "#FFF3E0", 10, 20.2), 1534.1, CX, "canopy", 1)
+    c2 = awning(386, 834, 1034, 1128, 40, "#3F8F6B", "#FDF6E3", 10, 22.4)
+    c2 += [outlined([rect(380, 1024, 460, 16, WOOD, 6)], 3), outlined([rect(438, 1130, 12, 240, WOOD_D), rect(772, 1130, 12, 240, WOOD_D)], 3)]
     prop("canopy_2", c2, 1534.1, CX, "canopy", 2)
-    c3 = [outlined([rect(436, 1150, 14, 220, WOOD_D), rect(772, 1150, 14, 220, WOOD_D)], 3),
+    c3 = [outlined([rect(436, 1130, 14, 240, WOOD_D), rect(772, 1130, 14, 240, WOOD_D)], 3), '<g transform="translate(0,-52)">',
           outlined([poly([(366, 1190), (854, 1190), (800, 1062), (420, 1062)], "#B5493A")], 4)]
     for r_ in range(4):  # ngói
         yy = 1078 + r_ * 28
@@ -1256,19 +1256,19 @@ def build_props():
             xx = 610 - half + 2 * half * k / n
             c3.append(line(xx, yy, xx + (xx - 610) * 0.05, yy + 28, "#8E3528", 2))
     c3 += [outlined([rect(360, 1184, 500, 18, WOOD, 7)], 3), outlined([rect(404, 1046, 412, 20, WOOD_D, 8)], 3),
-           outlined([rect(520, 1000, 180, 50, "#F6E7C1", 10)], 3), text("CÀ PHÊ", 610, 1037, 30, "#4A2E22", "Bold")]
+           outlined([rect(520, 1000, 180, 50, "#F6E7C1", 10)], 3), text("CÀ PHÊ", 610, 1037, 30, "#4A2E22", "Bold"), "</g>"]
     prop("canopy_3", c3, 1534.1, CX, "canopy", 3)
 
     # --- máy pha: 4 kiểu trên mặt quầy (0 = ấm + phin ban đầu) ---
-    prop("machine_0", ['<g transform="translate(8,28)">'] + list([outlined([rect(545, 1230, 52, 100, "#E9E7E2", 8), rect(555, 1205, 32, 30, "#5B5B5B", 4)], 3)]) + ['</g>'], 1534.2, CX, "machine", 0)
+    prop("machine_0", ['<g transform="translate(8,-10)">'] + list([outlined([rect(545, 1230, 52, 100, "#E9E7E2", 8), rect(555, 1205, 32, 30, "#5B5B5B", 4)], 3)]) + ['</g>'], 1534.2, CX, "machine", 0)
     m1 = [outlined([rect(540, 1250, 56, 80, "#C9CED3", 10), poly([(596, 1262), (618, 1250), (622, 1260), (596, 1284)], "#C9CED3"), rect(552, 1236, 32, 16, "#6B6F75", 5)], 3),
           path("M548,1262 q8,-6 14,0", "none", 'stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.8"'),
           outlined([rect(518, 1296, 22, 34, "#D9D9D9", 4), rect(514, 1290, 30, 8, "#9A9A9A", 3)], 2)]
-    prop("machine_1", ['<g transform="translate(8,28)">'] + list(m1) + ['</g>'], 1534.2, CX, "machine", 1)
+    prop("machine_1", ['<g transform="translate(8,-10)">'] + list(m1) + ['</g>'], 1534.2, CX, "machine", 1)
     m2 = [outlined([rect(528, 1232, 82, 98, "#D4483B", 10), rect(522, 1222, 94, 16, "#E9E7E2", 6)], 3),
           rect(538, 1250, 62, 34, "#3B2A28", 6), outlined([circle(554, 1267, 8, "#F2F0EA"), circle(584, 1267, 8, "#F2F0EA")], 2),
           outlined([rect(560, 1290, 18, 16, "#8E8A82", 3)], 2), outlined([poly([(558, 1310), (580, 1310), (577, 1330), (561, 1330)], "#FFFFFF")], 2)]
-    prop("machine_2", ['<g transform="translate(8,28)">'] + list(m2) + ['</g>'], 1534.2, CX, "machine", 2)
+    prop("machine_2", ['<g transform="translate(8,-10)">'] + list(m2) + ['</g>'], 1534.2, CX, "machine", 2)
     m3 = [outlined([rect(514, 1224, 110, 106, "#DCE1E6", 10), rect(508, 1212, 122, 18, "#B9C0C7", 6)], 3),
           rect(524, 1242, 90, 30, "#2F3A37", 6)]
     for gx in (536, 562, 588):
@@ -1278,7 +1278,7 @@ def build_props():
     for gx in (524, 552, 580):
         m3.append(outlined([poly([(gx, 1194), (gx + 22, 1194), (gx + 19, 1212), (gx + 3, 1212)], "#FFFFFF")], 2))
     m3.append(path("M520,1236 h98", "none", 'stroke="#FFFFFF" stroke-width="3" opacity="0.7"'))
-    prop("machine_3", ['<g transform="translate(8,28)">'] + list(m3) + ['</g>'], 1534.2, CX, "machine", 3)
+    prop("machine_3", ['<g transform="translate(8,-10)">'] + list(m3) + ['</g>'], 1534.2, CX, "machine", 3)
 
     # --- trang hoàng theo cấp quầy Lv.2–4 (cộng dồn) ---
     def deco(level):
@@ -1286,23 +1286,23 @@ def build_props():
         cols = ["#E8756A", "#F2C14E", "#6FA8DC", "#8CC152"]
         for k in range(9):  # dây cờ tam giác trước thân xe
             x0 = 462 + k * 33
-            d.append(outlined([poly([(x0, 1398), (x0 + 28, 1398), (x0 + 14, 1418)], cols[k % 4])], 2))
-        d.append(line(458, 1398, 762, 1398, WOOD_D, 3))
+            d.append(outlined([poly([(x0, 1360), (x0 + 28, 1360), (x0 + 14, 1388)], cols[k % 4])], 2))
+        d.append(line(458, 1360, 762, 1360, WOOD_D, 3))
         if level >= 3:  # dây đèn dưới mái
-            d.append(path("M440,1204 Q525,1232 610,1206 Q695,1232 780,1204", "none", 'stroke="%s" stroke-width="3"' % O))
-            for k, (x, y) in enumerate([(468, 1213), (510, 1222), (552, 1221), (594, 1211), (636, 1212), (678, 1221), (720, 1221), (756, 1212)]):
+            d.append(path("M440,1152 Q525,1180 610,1154 Q695,1180 780,1152", "none", 'stroke="%s" stroke-width="3"' % O))
+            for k, (x, y) in enumerate([(468, 1161), (510, 1170), (552, 1169), (594, 1159), (636, 1160), (678, 1169), (720, 1169), (756, 1160)]):
                 d.append(outlined([circle(x, y + 8, 8, ["#FFE08A", "#FFB3A7", "#BFE3FF"][k % 3])], 2))
         if level >= 4:  # lồng đèn + bồn hoa
             for x in (432, 790):
-                d += [line(x, 1196, x, 1226, O, 3), outlined([ellipse(x, 1252, 20, 26, "#E8473B"), rect(x - 10, 1222, 20, 8, "#F2C14E", 3), rect(x - 10, 1276, 20, 8, "#F2C14E", 3)], 3),
-                      line(x, 1284, x, 1300, "#F2C14E", 3)]
+                d += [line(x, 1144, x, 1174, O, 3), outlined([ellipse(x, 1200, 20, 26, "#E8473B"), rect(x - 10, 1170, 20, 8, "#F2C14E", 3), rect(x - 10, 1224, 20, 8, "#F2C14E", 3)], 3),
+                      line(x, 1232, x, 1248, "#F2C14E", 3)]
             d.append(outlined([rect(540, 1486, 140, 26, WOOD, 6)], 3))
             for k in range(7):
                 d.append(circle(552 + k * 19, 1482, 11, [GREEN, "#F28FA0", GREEN_L, "#F2C14E"][k % 4], 'stroke="%s" stroke-width="2"' % O))
         return d
     for lv in (2, 3, 4):
         prop("cart_deco_%d" % lv, deco(lv), 1534.3, CX, "stall", lv)
-    hotspot("cart", "Xe cà phê Góc Phố", CX + 430, 1100, CX + 790, 1535, "stall", stand=(CX + 662, 1440))
+    hotspot("cart", "Xe cà phê Góc Phố", CX + 430, 1100, CX + 790, 1535, "stall", stand=(CX + 662, 1395))
 
     def aframe(x0, y0, w, h):
         bx, by = ob(x0, y0, 34)

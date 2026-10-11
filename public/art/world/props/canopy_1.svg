@@ -1,50 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="444" height="260" viewBox="1478 1016 444 260"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="444" height="244" viewBox="1478 980 444 244"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>canopy_1 — Góc Phố Việt (original vector art)</title>
 <g transform="translate(1080,0)">
-<g filter="url(#gpvDrop)"><rect x="417.0" y="1210.0" width="404.0" height="60.0" fill="#2B1A12" opacity="0.30" filter="url(#gpvSoft)"/>
+<g filter="url(#gpvDrop)"><rect x="417.0" y="1158.0" width="404.0" height="60.0" fill="#2B1A12" opacity="0.30" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
-<polygon points="408.0,1180.0 812.0,1180.0 830.2,1026.1 494.2,1026.1" fill="#4B2E2E"/>
+<polygon points="408.0,1128.0 812.0,1128.0 830.2,991.1 494.2,991.1" fill="#4B2E2E"/>
 </g>
-<polygon points="408.0,1180.0 812.0,1180.0 830.2,1026.1 494.2,1026.1" fill="#FFF3E0"/>
-<polygon points="408.0,1180.0 812.0,1180.0 830.2,1026.1 494.2,1026.1" fill="url(#gpvVol)" pointer-events="none"/>
-<polygon points="494.2,1026.1 527.9,1026.1 448.4,1180.0 408.0,1180.0" fill="#C8473B"/>
-<polygon points="561.5,1026.1 595.0,1026.1 529.2,1180.0 488.8,1180.0" fill="#C8473B"/>
-<polygon points="628.6,1026.1 662.2,1026.1 610.0,1180.0 569.6,1180.0" fill="#C8473B"/>
-<polygon points="695.9,1026.1 729.5,1026.1 690.8,1180.0 650.4,1180.0" fill="#C8473B"/>
-<polygon points="763.0,1026.1 796.7,1026.1 771.6,1180.0 731.2,1180.0" fill="#C8473B"/>
-<polygon points="408.0,1180.0 812.0,1180.0 830.2,1026.1 494.2,1026.1" fill="url(#gpvVol)"/>
+<polygon points="408.0,1128.0 812.0,1128.0 830.2,991.1 494.2,991.1" fill="#FFF3E0"/>
+<polygon points="408.0,1128.0 812.0,1128.0 830.2,991.1 494.2,991.1" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="494.2,991.1 527.9,991.1 448.4,1128.0 408.0,1128.0" fill="#C8473B"/>
+<polygon points="561.5,991.1 595.0,991.1 529.2,1128.0 488.8,1128.0" fill="#C8473B"/>
+<polygon points="628.6,991.1 662.2,991.1 610.0,1128.0 569.6,1128.0" fill="#C8473B"/>
+<polygon points="695.9,991.1 729.5,991.1 690.8,1128.0 650.4,1128.0" fill="#C8473B"/>
+<polygon points="763.0,991.1 796.7,991.1 771.6,1128.0 731.2,1128.0" fill="#C8473B"/>
+<polygon points="408.0,1128.0 812.0,1128.0 830.2,991.1 494.2,991.1" fill="url(#gpvVol)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
-<circle cx="428.2" cy="1182.0" r="20.2" fill="#4B2E2E"/>
-<circle cx="468.6" cy="1182.0" r="20.2" fill="#4B2E2E"/>
-<circle cx="509.0" cy="1182.0" r="20.2" fill="#4B2E2E"/>
-<circle cx="549.4" cy="1182.0" r="20.2" fill="#4B2E2E"/>
-<circle cx="589.8" cy="1182.0" r="20.2" fill="#4B2E2E"/>
-<circle cx="630.2" cy="1182.0" r="20.2" fill="#4B2E2E"/>
-<circle cx="670.6" cy="1182.0" r="20.2" fill="#4B2E2E"/>
-<circle cx="711.0" cy="1182.0" r="20.2" fill="#4B2E2E"/>
-<circle cx="751.4" cy="1182.0" r="20.2" fill="#4B2E2E"/>
-<circle cx="791.8" cy="1182.0" r="20.2" fill="#4B2E2E"/>
+<circle cx="428.2" cy="1130.0" r="20.2" fill="#4B2E2E"/>
+<circle cx="468.6" cy="1130.0" r="20.2" fill="#4B2E2E"/>
+<circle cx="509.0" cy="1130.0" r="20.2" fill="#4B2E2E"/>
+<circle cx="549.4" cy="1130.0" r="20.2" fill="#4B2E2E"/>
+<circle cx="589.8" cy="1130.0" r="20.2" fill="#4B2E2E"/>
+<circle cx="630.2" cy="1130.0" r="20.2" fill="#4B2E2E"/>
+<circle cx="670.6" cy="1130.0" r="20.2" fill="#4B2E2E"/>
+<circle cx="711.0" cy="1130.0" r="20.2" fill="#4B2E2E"/>
+<circle cx="751.4" cy="1130.0" r="20.2" fill="#4B2E2E"/>
+<circle cx="791.8" cy="1130.0" r="20.2" fill="#4B2E2E"/>
 </g>
-<circle cx="428.2" cy="1182.0" r="20.2" fill="#C8473B"/>
-<circle cx="468.6" cy="1182.0" r="20.2" fill="#FFF3E0"/>
-<circle cx="509.0" cy="1182.0" r="20.2" fill="#C8473B"/>
-<circle cx="549.4" cy="1182.0" r="20.2" fill="#FFF3E0"/>
-<circle cx="589.8" cy="1182.0" r="20.2" fill="#C8473B"/>
-<circle cx="630.2" cy="1182.0" r="20.2" fill="#FFF3E0"/>
-<circle cx="670.6" cy="1182.0" r="20.2" fill="#C8473B"/>
-<circle cx="711.0" cy="1182.0" r="20.2" fill="#FFF3E0"/>
-<circle cx="751.4" cy="1182.0" r="20.2" fill="#C8473B"/>
-<circle cx="791.8" cy="1182.0" r="20.2" fill="#FFF3E0"/>
-<circle cx="428.2" cy="1182.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="468.6" cy="1182.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="509.0" cy="1182.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="549.4" cy="1182.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="589.8" cy="1182.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="630.2" cy="1182.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="670.6" cy="1182.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="711.0" cy="1182.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="751.4" cy="1182.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="791.8" cy="1182.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
-<line x1="408.0" y1="1180.0" x2="812.0" y2="1180.0" stroke="#4B2E2E" stroke-width="4.0" stroke-linecap="round"/></g>
+<circle cx="428.2" cy="1130.0" r="20.2" fill="#C8473B"/>
+<circle cx="468.6" cy="1130.0" r="20.2" fill="#FFF3E0"/>
+<circle cx="509.0" cy="1130.0" r="20.2" fill="#C8473B"/>
+<circle cx="549.4" cy="1130.0" r="20.2" fill="#FFF3E0"/>
+<circle cx="589.8" cy="1130.0" r="20.2" fill="#C8473B"/>
+<circle cx="630.2" cy="1130.0" r="20.2" fill="#FFF3E0"/>
+<circle cx="670.6" cy="1130.0" r="20.2" fill="#C8473B"/>
+<circle cx="711.0" cy="1130.0" r="20.2" fill="#FFF3E0"/>
+<circle cx="751.4" cy="1130.0" r="20.2" fill="#C8473B"/>
+<circle cx="791.8" cy="1130.0" r="20.2" fill="#FFF3E0"/>
+<circle cx="428.2" cy="1130.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="468.6" cy="1130.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="509.0" cy="1130.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="549.4" cy="1130.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="589.8" cy="1130.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="630.2" cy="1130.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="670.6" cy="1130.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="711.0" cy="1130.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="751.4" cy="1130.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="791.8" cy="1130.0" r="20.2" fill="url(#gpvVol)" pointer-events="none"/>
+<line x1="408.0" y1="1128.0" x2="812.0" y2="1128.0" stroke="#4B2E2E" stroke-width="4.0" stroke-linecap="round"/></g>
 </g>
 </svg>
