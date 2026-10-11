@@ -67,7 +67,8 @@ def reel(t,path,fps=15,dur=8):
         im.save(f"{tmp}/{i:04d}.jpg",quality=90)
     subprocess.run(["ffmpeg","-y","-loglevel","error","-framerate",str(fps),"-i",tmp+"/%04d.jpg","-i",OUT+"/nhac.wav","-shortest","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac",path],check=True)
 if __name__=="__main__":
-    date=datetime.date.today() if len(sys.argv)<2 else datetime.date.fromisoformat(sys.argv[1])
+    args=[a for a in sys.argv[1:] if not a.startswith("--")]
+    date=datetime.date.fromisoformat(args[0]) if args else datetime.date.today()
     t,st=pick(date); d=f"{OUT}/{date}-{t['k']}"; os.makedirs(d,exist_ok=True)
     post(t,d+"/bai.png"); story(t,d+"/tin.png"); reel(t,d+"/reel.mp4")
     open(d+"/caption.txt","w").write(t["c"]+"\n\nTải Góc Phố Việt miễn phí trên App Store.\n#GocPhoViet #CaPhe #GameViet")
