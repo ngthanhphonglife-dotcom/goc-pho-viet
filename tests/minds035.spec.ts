@@ -21,7 +21,7 @@ async function newGame(page: Page) {
 test("0.35: cư dân tự ghé quầy khi thèm cà phê, nhớ được phục vụ ra sao, rồi đi tiếp trên phố", async ({ page }, info) => {
   const errors = await boot(page, info.project.metadata?.safe as Safe, { life: true, customers: true, minds: true, hud: true } as any);
   await newGame(page);
-  expect(await G(page, "[M.enabled, ['hoang', 'lan', 'nam', 'minh'].map((id) => !!mind(id)), M.list.filter((m) => m.named).length]")).toEqual([true, [true, true, true, true], 12]);
+  expect(await G(page, "[M.enabled, ['hoang', 'lan', 'nam', 'minh'].map((id) => !!mind(id)), M.list.filter((m) => m.named).length]")).toEqual([true, [true, true, true, true], 13]);
   // nhu cầu tăng theo giờ (buổi sáng thèm cà phê nhanh hơn)
   const d = await G(page, "(() => { M.minute = 8 * 60; const m = mind('hoang'); m.needs.coffee = 10; M.tick(8 * 60 + 30); return m.needs.coffee - 10; })()");
   expect(d).toBeCloseTo(30 * 0.11 * 1.8, 1);

@@ -34,4 +34,14 @@ Theo góp ý 11/10: gameplay có chiều sâu hơn, mỗi người trong game c�
 - Người đi dạo chưa tự ngồi ghế đá công viên, chưa tự đi chợ mua rau; ghé tạp hoá chỉ mua bánh mì.
 - Mức nhu cầu và mức lan uy tín là số ước lượng, sẽ cân lại ở Phase 39.
 
+## Phần 2 — Đủ các tầng lớp (0.35.1)
+
+- 8 hình người mới (vẽ vector bằng mã): công nhân (2), chú Bảy xe ôm, cô Út đồng nát, sinh viên (2), doanh nhân, bà Tư bán xôi; thêm xe máy đậu và xe máy chở khách.
+- Người qua đường thuộc một trong 10 nhóm (`src/data/classes.ts`), ra đường theo giờ: sáng sớm công nhân và học sinh, giữa ngày khách du lịch và shipper, chiều tối sinh viên.
+- Thói quen thấy được: sinh viên / học sinh đi thành cặp; khách du lịch dừng chụp ảnh; đồng nát đi chậm, rao mua ve chai; bán xôi rao, gặp người thì dừng lại mời; văn phòng / doanh nhân vừa đi vừa nghe điện thoại; người vội (đi ca, giao hàng) và người nghe điện thoại không dừng lại tán gẫu.
+- Chú Bảy xe ôm chờ khách ở góc sát lề (chỗ cũ của xe trái cây) từ 6:00 tới 21:00, xe máy đậu bên cạnh; có người đi ngang thì chở khách chạy vào làn xe, hơn một phút sau quay lại.
+- Không làm người bán vé số như lộ trình ghi, vì game không có cờ bạc; thay bằng bà bán xôi rong.
+- Sửa bài kiểm thử thẻ "Ngày mới" trượt từ 0.33.0 (thẻ chỉ sống 3 giây, bài cũ đọc hai lần nên có lúc trúng lúc thẻ vừa gỡ).
+- Kiểm thử: `tests/classes035.spec.ts` (2 bài) đạt trên 5 cỡ màn hình; các bài cũ chạy lại trên iPhone 15, đã sửa số người đếm được ở `phase14` (thêm chú Bảy); chưa chạy lại hết loạt bài cũ sau lần sửa cuối.
+
 README: đã cập nhật; chính sách riêng tư: không đổi.

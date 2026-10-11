@@ -148,6 +148,9 @@ ITEMS = {
     "moto_red": lambda: v_moto("#D9463B", "#3F7DB5", "#F6F1E6"),
     "moto_blue": lambda: v_moto("#3F7DB5", "#E8756A", "#F2C14E"),
     "moto_grey": lambda: v_moto("#8E9299", "#4F9D5B", "#2E2B2B"),
+    # 0.35: xe máy đậu (không người) của chú Bảy xe ôm, và lúc chú chở khách (khách ngồi sau)
+    "moto_park": lambda: [motorbike(FX, FY, "#5E6B3A")],
+    "moto_xeom": lambda: [motorbike(FX, FY, "#5E6B3A"), '<g transform="translate(-62,6)">'] + rider("#E8756A", "#F6F1E6") + ["</g>"] + rider("#5E6B3A", "#2F7F5A"),
     "car_white": lambda: v_car("#F2F0EA"),
     "car_blue": lambda: v_car("#6FA8DC"),
     "taxi": lambda: v_car("#F2C14E", label="TAXI"),

@@ -463,6 +463,20 @@ CHARS += [
          helmet="#FFFFFF", band="#F08A2E", trim="#FFFFFF", epaulet="#3B4A63", head=head_helmet, torso=t_uniform, hand=wrench),
 ]
 
+# 0.35: đủ các tầng lớp trên phố — công nhân, xe ôm, đồng nát, sinh viên, doanh nhân, bán xôi rong
+CHARS += [
+    dict(id="cn1", name="Công nhân", role="Đi ca", skin="#E0A878", hair="#2E2B2B", top="#3E6E9E", sleeve="long", pants="#2E3440", shoes="#3B2A28",
+         helmet="#F2C14E", band="#E0A030", head=head_helmet, torso=t_polo),
+    dict(id="cn2", name="Công nhân", role="Đi ca", skin=SKIN, hair="#3B2A28", top="#3E6E9E", sleeve="long", pants="#2E3440", shoes="#3B2A28", head=head_bun, torso=t_polo, hand=tote),
+    dict(id="xeom", name="Chú Bảy xe ôm", role="Chạy xe ôm", skin="#E0A878", hair="#55504E", top="#5E6B3A", sleeve="long", pants="#3B3A40", shoes="#3B2A28",
+         helmet="#2F7F5A", band="#F6F1E6", head=head_helmet, torso=t_coat),
+    dict(id="dongnat", name="Cô Út đồng nát", role="Mua ve chai", skin="#E0A878", hair="#3B2A28", top="#8A9A5B", sleeve="long", pants="#55504E", shoes="#3B2A28", head=head_hat, torso=t_polo, hand=basket),
+    dict(id="sv1", name="Sinh viên", role="Đi học", skin=SKIN, hair="#2E2B2B", top="#E9C46A", sleeve="short", pants="#3B4A63", shoes="#F6F1E6", head=head_part, torso=t_polo, back=backpack("#2F65A7", "#22497A")),
+    dict(id="sv2", name="Sinh viên", role="Đi học", skin=SKIN, hair="#4A3328", top="#F4A6B6", sleeve="short", pants="#55607A", skirt="#55607A", shoes="#F6F1E6", head=head_bob, torso=t_woman, back=backpack("#7A5AA6", "#5A3F80")),
+    dict(id="doanhnhan", name="Doanh nhân", role="Đi gặp đối tác", skin=SKIN, hair="#2E2B2B", top="#2E3440", sleeve="long", pants="#2E3440", shoes="#2E2B2B", head=head_part, torso=t_tie("#A6192E"), hand=briefcase, glasses=True),
+    dict(id="banxoi", name="Bà Tư bán xôi", role="Bán xôi rong", skin="#EBB98F", hair="#8E8A82", top="#C9643B", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=head_hat, torso=t_woman, hand=basket),
+]
+
 # Dì Chín bán trái cây: người đẩy và đứng bán chiếc xe trái cây trên phố Hiên Nhà
 CHARS += [
     dict(id="dichin", name="Dì Chín", role="Bán trái cây", skin="#EBB98F", hair="#3B2A28", top="#D9703E", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=head_bun, torso=t_woman),

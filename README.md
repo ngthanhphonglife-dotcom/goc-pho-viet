@@ -2,14 +2,14 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.35.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.3, tương ứng web 0.33.1).
+**Phiên bản web hiện tại: 0.35.1.** Bản app trên App Store đánh số riêng (đang phát hành: 1.3, tương ứng web 0.33.1).
 
 - **Chơi:** https://goc-pho-viet.netlify.app/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (miễn phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.35.0)
+## Game có gì (đến bản web 0.35.1)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -20,6 +20,7 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiê
 | **Sự kiện đời sống** | Mỗi ngày có thể có chuyện ngoài ý muốn hợp với hoàn cảnh người chơi (tiền trọ, điện, nợ, hàng xóm...); chuyện nào cũng phải chọn cách xử lý và để lại hệ quả. Khất tiền trọ 3 tuần liền thì bị lùi giờ mở quầy |
 | **Luật chung & các lực lượng** | Ai vi phạm cũng bị xử lý (xe hơi, taxi, tiểu thương, cả người chơi), có Sổ trật tự khu phố; ngã ba có đèn giao thông; 7 lực lượng (cảnh sát giao thông, trật tự đô thị, công an phường, quản lý thị trường, y tế 115, cứu hoả 114, điện lực) đi xe riêng, có lịch làm việc. Mô phỏng giản lược, mức phạt là của trò chơi |
 | **Cư dân có bộ óc** | Mỗi người trên phố có nhu cầu tăng theo giờ (đói, thèm cà phê, mệt, muốn nói chuyện) và tự chọn việc: tự ghé quầy xếp hàng, ghé tạp hoá mua đồ ăn, dừng lại trò chuyện với người quen (có bong bóng câu nói), mệt thì về sớm; nhớ quán phục vụ ra sao và kể lại cho người khác (lời khen / chê đổi uy tín); chạm vào người để biết họ đang nghĩ gì |
+| **Các tầng lớp trên phố** | Người qua đường thuộc các nhóm có giờ ra đường và thói quen riêng: công nhân đi ca, nhân viên văn phòng và doanh nhân vừa đi vừa nghe điện thoại, sinh viên và học sinh đi thành cặp, shipper vội, khách du lịch dừng chụp ảnh, cô Út đồng nát rao mua ve chai, bà Tư bán xôi rao và mời người đi đường; chú Bảy xe ôm chờ khách sát lề, chở khách đi rồi quay lại |
 | **Nhân vật có vai trò** | Bà Tám chủ trọ, anh Khoa (xe cà phê đầu phố), cô Hai mối hàng, chị Hạnh Quỹ tín dụng, anh Quân sếp cũ và đồng nghiệp cũ; mỗi người có mức tin cậy 0–5 đổi theo cách cư xử và tác động lâu dài tới tiền trọ, lượng khách, giá nhập, phí vay, tiền tip; bảng "Người làm ăn với quán" mở từ Sổ thu chi |
 | **Tiêu tiền cuối game** | Nhờ Mai phụ bán, góp sức xây dựng phố (6 công trình) |
 | **Kinh doanh** | Kho nguyên liệu, công thức, minigame pha chế theo bước, khách hàng có hàng chờ và hẹn giờ, giao món – nhận tiền – tip, mua nguyên liệu ở tạp hoá Cô Ba, tổng kết cuối ngày |

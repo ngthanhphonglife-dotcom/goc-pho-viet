@@ -216,6 +216,10 @@ export class World {
   atmo!: Atmosphere;
   customers!: Customers;
   minds!: Minds;
+  /** 0.35: chú Bảy xe ôm — chiếc xe máy đậu bên cạnh, thỉnh thoảng chở khách đi rồi quay lại. */
+  xeomOn = true;
+  xeom = { riding: 0, rides: 0, next: 50 };
+  private xeomBike: Sprite | null = null;
   /** Đang mở bảng/hội thoại (Boot cung cấp): khách không mất kiên nhẫn. */
   isPaused: () => boolean = () => false;
   private customerHandlers: ((c: Customer) => void)[] = [];
@@ -372,7 +376,7 @@ export class World {
     this.life.minds = this.minds;
     for (const id of ["hoang", "lan", "nam", "minh"]) { const a = this.life.agent(id); if (a) this.minds.add(id, a.c, true); }
     // người đứng làm việc tại chỗ: có nhu cầu, có suy nghĩ, nhớ quán, nhưng không tự bỏ chỗ đi
-    for (const id of ["chutu", "coba", "mai", "cosau", "chunam", "ongbay", "bena", "anhphong"]) { const a = this.life.agent(id); if (a) this.minds.add(id, a.c, true, undefined, () => a.what ?? ""); }
+    for (const id of ["chutu", "coba", "mai", "cosau", "chunam", "ongbay", "bena", "anhphong", "xeom"]) { const a = this.life.agent(id); if (a) this.minds.add(id, a.c, true, undefined, () => a.what ?? ""); }
     this.minds.grocery = () => { const a = this.life.agent("coba"); return a && !a.away ? a.c.wx : null; };
     this.minds.order = (m) => !!this.customers.spawn("casual", undefined, false, { look: m.id, x: m.c.wx, y: m.c.wy, who: m.id });
     this.customers.onMood = (cu) => { if (cu.who) this.minds.served(cu.who, cu.mood); };
@@ -717,6 +721,7 @@ export class World {
       }
       this.life.update(dt);
       this.minds.update(dt);
+      this.updateXeom(dt);
       this.signals.update(dt);
       this.crossing.update(dt);
       this.crossers.update(dt, this.crossing.walk, this.clockMinute >= 6 * 60 && this.clockMinute < 22 * 60);
@@ -927,6 +932,51 @@ export class World {
   private applyStops(): void {
     this.traffic.stops = this.signals.enabled ? [{ near: JUNCTION.stopNear, far: JUNCTION.stopFar, light: () => this.signals.main }, ...(this.crossing.enabled ? [{ near: CROSSING.stopNear, far: CROSSING.stopFar, light: () => this.crossing.main }] : [])] : [];
   }
+  /** Chú Bảy xe ôm: xe đậu sát lề bên phải chú; có khách thì chú đứng dậy, chở khách chạy đi theo làn xe, 70 giây sau quay lại. */
+  private updateXeom(dt: number): void {
+    const a = this.life.agent("xeom");
+    if (!a) return;
+    const tex = this.traffic.texture("moto_park"), rs = this.rasterScale || 1;
+    if (!this.xeomOn) { a.c.visible = false; a.c.tappable = false; if (this.xeomBike) this.xeomBike.visible = false; return; }
+    if (!this.xeomBike && tex) {
+      this.xeomBike = new Sprite(tex);
+      this.xeomBike.label = "xeom:bike";
+      this.actors.addChild(this.xeomBike);
+    }
+    const bike = this.xeomBike;
+    const working = !a.away && !a.path && this.xeom.riding <= 0;
+    if (this.xeom.riding > 0) {
+      this.xeom.riding -= dt;
+      a.c.visible = false; a.c.tappable = false;
+      if (this.xeom.riding <= 0) { a.c.visible = true; a.c.tappable = true; a.c.react(1.2); }
+    } else if (working && this.lifeEnabled) {
+      this.xeom.next -= dt;
+      // có người qua đường tới gần → chở khách đi
+      const rider = this.life.crowd.find((p) => Math.abs(p.c.wx - a.c.wx) < 140 && p.c.visible);
+      if (this.xeom.next <= 0 && rider) this.xeomRide(rider.c);
+    }
+    if (bike && tex) {
+      const m = this.traffic.vehMeta("moto_park");
+      bike.texture = tex;
+      bike.visible = !a.away && this.xeom.riding <= 0 && this.lifeEnabled;
+      if (m) bike.anchor.set(m.ax, m.ay);
+      bike.scale.set(0.86);
+      bike.position.set((a.c.wx + 110) * rs, 1812 * rs);
+      bike.zIndex = 1812;
+    }
+  }
+  /** Chở một khách (test gọi trực tiếp được): khách lên xe, xe chạy vào làn gần rồi đi khuất. */
+  xeomRide(rider?: Character): boolean {
+    const a = this.life.agent("xeom");
+    if (!a || a.away || this.xeom.riding > 0) return false;
+    if (rider) { const p = this.life.crowd.find((q) => q.c === rider); if (p) { this.minds.remove(rider); this.life.dropPasser(p); } }
+    const v = this.traffic.spawn("moto_xeom", 0, true);
+    if (v) { v.x = a.c.wx + 110; v.speed = 60; }
+    this.xeom.riding = 70; this.xeom.rides++; this.xeom.next = 80 + Math.random() * 120;
+    a.c.visible = false; a.c.tappable = false;
+    return true;
+  }
+
   /** Giờ trong game (phút) — Boot báo qua setClock của phố. */
   clockMinute = 9 * 60;
 
