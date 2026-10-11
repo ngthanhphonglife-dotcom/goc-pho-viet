@@ -12,6 +12,8 @@ import os
 
 from svgkit import O, circle, ellipse, group, line, outlined, path, poly, rect, stroke
 
+from svgkit import shade as shade_hex
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "public", "art", "chars")
 PAD = 8
@@ -26,7 +28,23 @@ def j(*a):
 # ---------------------------------------------------------------- mặt (dùng chung)
 
 def eye(x, y, r=1.0):
-    return j(ellipse(x, y, 6.5 * r, 9 * r, "#3B2A28"), circle(x + 2, y - 3.5, 2.4 * r, "#FFFFFF"))
+    """Mắt tròn to kiểu chibi: lòng đen nâu, hai đốm sáng, viền mi trên đậm."""
+    return j(ellipse(x, y, 7.5 * r, 10.5 * r, "#2B1E1C"), ellipse(x, y + 3 * r, 5 * r, 6 * r, "#5A3B2E"),
+             circle(x + 2.4, y - 4 * r, 2.8 * r, "#FFFFFF"), circle(x - 2.6, y + 4 * r, 1.3 * r, "#FFFFFF"),
+             stroke("M%.1f,%.1f Q%.1f,%.1f %.1f,%.1f" % (x - 9 * r, y - 7 * r, x, y - 14 * r, x + 9 * r, y - 8 * r), "#2B1E1C", 3))
+
+
+def brows(kind="normal"):
+    """Lông mày: bình thường / nhướng lên (ngạc nhiên) / chau xuống (buồn)."""
+    if kind == "up":
+        return j(stroke("M-17,-77 Q-8,-83 1,-78", "#3B2A28", 3.5), stroke("M25,-78 Q34,-83 43,-77", "#3B2A28", 3.5))
+    if kind == "sad":
+        return j(stroke("M-17,-70 L-1,-75", "#3B2A28", 3.5), stroke("M43,-70 L27,-75", "#3B2A28", 3.5))
+    return j(stroke("M-16,-73 Q-8,-77 0,-74", "#3B2A28", 3.5), stroke("M26,-74 Q34,-77 42,-73", "#3B2A28", 3.5))
+
+
+def nose():
+    return stroke("M16,-46 q4,3 0,6", "#C98F68", 2.5)
 
 
 def blush():
@@ -34,15 +52,15 @@ def blush():
 
 
 FACES = {
-    "normal": lambda: j(blush(), eye(*EYES[0]), eye(*EYES[1]), stroke("M4,-34 Q14,-27 24,-34", O, 3)),
-    "happy": lambda: j(blush(), stroke("M-16,-56 Q-8,-66 0,-56", O, 3.5), stroke("M26,-56 Q34,-66 42,-56", O, 3.5),
+    "normal": lambda: j(blush(), brows(), eye(*EYES[0]), eye(*EYES[1]), nose(), stroke("M4,-33 Q14,-25 24,-33", O, 3)),
+    "happy": lambda: j(blush(), brows("up"), nose(), stroke("M-16,-56 Q-8,-66 0,-56", O, 3.5), stroke("M26,-56 Q34,-66 42,-56", O, 3.5),
                        path("M2,-36 Q14,-18 26,-36 Z", "#8A2F2A", 'stroke="%s" stroke-width="3" stroke-linejoin="round"' % O)),
-    "surprised": lambda: j(blush(), eye(EYES[0][0], EYES[0][1], 1.25), eye(EYES[1][0], EYES[1][1], 1.25),
+    "surprised": lambda: j(blush(), brows("up"), nose(), eye(EYES[0][0], EYES[0][1], 1.25), eye(EYES[1][0], EYES[1][1], 1.25),
                            ellipse(14, -30, 6, 8, "#8A2F2A", 'stroke="%s" stroke-width="3"' % O)),
-    "sad": lambda: j(blush(), stroke("M-17,-66 L-2,-61", O, 3.5), stroke("M43,-66 L28,-61", O, 3.5), eye(EYES[0][0], EYES[0][1] + 2, 0.9), eye(EYES[1][0], EYES[1][1] + 2, 0.9),
+    "sad": lambda: j(blush(), brows("sad"), nose(), eye(EYES[0][0], EYES[0][1] + 2, 0.9), eye(EYES[1][0], EYES[1][1] + 2, 0.9),
                      stroke("M4,-27 Q14,-36 24,-27", O, 3.5)),
-    "blink": lambda: j(blush(), stroke("M-15,-57 L-1,-57", O, 3.5), stroke("M27,-57 L41,-57", O, 3.5), stroke("M4,-34 Q14,-27 24,-34", O, 3)),
-    "talk": lambda: j(blush(), eye(*EYES[0]), eye(*EYES[1]), ellipse(14, -31, 9, 7, "#8A2F2A", 'stroke="%s" stroke-width="3"' % O)),
+    "blink": lambda: j(blush(), brows(), nose(), stroke("M-15,-57 L-1,-57", O, 3.5), stroke("M27,-57 L41,-57", O, 3.5), stroke("M4,-34 Q14,-27 24,-34", O, 3)),
+    "talk": lambda: j(blush(), brows(), nose(), eye(*EYES[0]), eye(*EYES[1]), ellipse(14, -31, 9, 7, "#8A2F2A", 'stroke="%s" stroke-width="3"' % O)),
 }
 
 
@@ -66,7 +84,10 @@ def cap(col, band, brim_col=None):
 
 
 def head_player(c):
-    return j(outlined([path("M-56,-70 Q-60,-40 -44,-26 L-38,-66 Z", c["hair"])], 3), head_base(c["skin"]), cap("#2E2B2B", "#4A4545"))
+    h = c["hair"]
+    return j(outlined([path("M-56,-70 Q-60,-40 -44,-26 L-38,-66 Z", h)], 3), head_base(c["skin"]), cap("#2E2B2B", "#4A4545"),
+             outlined([path("M-50,-74 L-38,-58 L-30,-74 Z", h), path("M30,-80 L42,-66 L48,-80 Z", h)], 2),               # tóc mai thò dưới vành nón
+             stroke("M-20,-128 Q-26,-100 -30,-78 M24,-128 Q30,-104 32,-80", "#4A4545", 2))
 
 
 def head_player_f(c):
@@ -90,7 +111,8 @@ def head_coba(c):
     for k in range(8):
         a = math.radians(205 - k * 28)
         top.append(circle(4 + 54 * math.cos(a), -70 + 50 * math.sin(a) * -1 if False else -64 - 52 * math.sin(math.radians(25 + k * 19)), 21, h))
-    return j(outlined(back, 3), head_base(c["skin"]), outlined(top + [circle(-30, -104, 22, h), circle(8, -112, 22, h), circle(40, -100, 20, h)], 3),
+    shine = [stroke("M%d,%d q6,-5 12,-2" % (x, y), shade_hex(h, 0.35), 3) for (x, y) in [(-38, -110), (0, -118), (32, -106), (-56, -86), (52, -86)]]
+    return j(outlined(back, 3), head_base(c["skin"]), outlined(top + [circle(-30, -104, 22, h), circle(8, -112, 22, h), circle(40, -100, 20, h)], 3), shine,
              circle(-52, -40, 5, "#F2C14E", 'stroke="%s" stroke-width="2"' % O))
 
 
@@ -213,6 +235,9 @@ def torso(c):
         body.append(path("M-36,-16 L36,-16 L48,36 L-48,36 Z", c["skirt"]))
     s.append(outlined(body, 3))
     s.append(c["torso"](c) if c.get("torso") else "")
+    # 0.36: nếp gấp vải ở nách và eo — áo có khối, không phẳng
+    s.append(j(stroke("M-30,-74 q8,6 6,16", shade_hex(c["top"], -0.25), 2.5), stroke("M31,-74 q-8,6 -6,16", shade_hex(c["top"], -0.25), 2.5),
+               stroke("M-26,-8 q10,-5 18,0", shade_hex(c["top"], -0.2), 2.5)))
     return j(s)
 
 
@@ -222,8 +247,10 @@ def collar(col="#FFFFFF"):
 
 
 def t_player(c):
-    return j(collar(c["top"]), outlined([path("M-26,-66 L28,-66 L30,4 L-28,4 Z", "#2E2B2B")], 2.5), stroke("M-22,-66 L-14,-98 M24,-66 L14,-98", "#2E2B2B", 6),
-             rect(-12, -34, 26, 20, "none", 4, 'stroke="#55504E" stroke-width="3"'))
+    return j(collar(c["top"]), outlined([path("M-26,-66 L28,-66 L31,6 L-29,6 Z", "#2E2B2B")], 2.5), stroke("M-22,-66 L-14,-98 M24,-66 L14,-98", "#2E2B2B", 6),
+             stroke("M-24,-62 L26,-62 M-26,2 L29,2", "#6B6460", 1.8, 'stroke-dasharray="4 4"'),                  # đường chỉ
+             outlined([rect(-14, -36, 30, 22, "#3B3836", 4)], 2), stroke("M-14,-30 L16,-30", "#6B6460", 2),           # túi trước
+             outlined([rect(20, -60, 9, 16, "#C8A46A", 2)], 1.5))                                                     # bút cài túi
 
 
 def t_chutu(c):
@@ -231,10 +258,16 @@ def t_chutu(c):
              circle(0, -60, 2.5, "#DDE5F0"), circle(0, -38, 2.5, "#DDE5F0"), circle(0, -16, 2.5, "#DDE5F0"))
 
 
+def small_flower(x, y, col, r=5):
+    return j([circle(x + r * 0.9 * math.cos(math.radians(a)), y + r * 0.9 * math.sin(math.radians(a)), r * 0.62, col) for a in range(0, 360, 72)] + [circle(x, y, r * 0.4, "#F2C14E")])
+
+
 def t_coba(c):
-    dots = [circle(x, y, 4.5, col) for (x, y, col) in [(-24, -84, "#F2C14E"), (-6, -70, "#FFFDF4"), (20, -84, "#FFFDF4"), (26, -62, "#F2C14E"), (-28, -58, "#FFFDF4")]]
-    return j(dots, outlined([path("M-30,-48 L30,-48 L32,4 L-32,4 Z", "#F3E6CC")], 2.5), stroke("M-30,-48 Q0,-40 30,-48", "#D9C7A0", 3),
-             rect(-12, -28, 24, 18, "none", 4, 'stroke="#D9C7A0" stroke-width="3"'))
+    flowers = [small_flower(x, y, col) for (x, y, col) in [(-24, -86, "#F6D7C8"), (-4, -72, "#FFFDF4"), (20, -88, "#F6D7C8"), (26, -64, "#FFFDF4"), (-26, -60, "#FFFDF4"), (6, -92, "#FFFDF4")]]
+    lace = "".join(circle(-30 + k * 7.5, 6, 4, "#FFFDF4", 'stroke="%s" stroke-width="1.5"' % O) for k in range(9))
+    return j(flowers, lace, outlined([path("M-30,-48 L30,-48 L32,4 L-32,4 Z", "#F3E6CC")], 2.5), stroke("M-30,-48 Q0,-40 30,-48", "#D9C7A0", 3),
+             outlined([rect(-14, -30, 28, 20, "#EADBB9", 4)], 2), stroke("M-14,-24 L14,-24", "#C9B48A", 2),
+             stroke("M-22,-48 L-16,-98 M22,-48 L16,-98", "#F3E6CC", 5), stroke("M-28,-20 q8,4 14,2", "#D9C7A0", 2))
 
 
 def t_minh(c):

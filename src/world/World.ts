@@ -733,12 +733,12 @@ export class World {
       this.customers.update(dt, !this.interactive || this.isPaused());
       // Phase 26: khói ở quầy, lá rơi, quầng sáng đèn trang trí theo độ tối
       this.vfx.stall.x = this.player.home.x - 96;
-      this.vfx.stall.y = this.player.home.y - 286;
+      this.vfx.stall.y = 1078;   // cố định theo mái che (0.37: chỗ đứng người bán dời ra trước)
       this.vfx.night = this.atmo.lights.visible ? Math.min(1, this.atmo.lights.alpha / 0.55) : 0;
       // Phase 27: mưa — vòng nước loang trong khung nhìn, nước nhỏ giọt ở mép mái che, xe chạy làm nước bắn lên
       this.vfx.view.x0 = this.camX; this.vfx.view.x1 = this.camX + this.viewW;
       this.vfx.rain = this.atmo.rain;
-      this.vfx.eave.x0 = this.player.home.x - 330; this.vfx.eave.x1 = this.player.home.x + 80; this.vfx.eave.y = this.player.home.y - 250;
+      this.vfx.eave.x0 = this.player.home.x - 330; this.vfx.eave.x1 = this.player.home.x + 80; this.vfx.eave.y = 1113;
       this.sprayT -= dt;
       if (this.atmo.rain > 0.05 && this.sprayT <= 0) {
         this.sprayT = 0.12;

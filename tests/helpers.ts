@@ -47,6 +47,7 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!opts.law) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nolaw", "1"));
   // Phase 33: đèn giao thông ở ngã ba và xe riêng của các lực lượng → test các phase cũ tắt đi
   if (!opts.lights) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nolights", "1"));
+  else await page.addInitScript(() => sessionStorage.setItem("gpv.test.lights", "1"));
   if (!opts.forces) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noforces", "1"));
   if (!opts.events) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noevents", "1"));
   if (!opts.hud) await page.addInitScript(() => sessionStorage.setItem("gpv.test.hud", "l"));
