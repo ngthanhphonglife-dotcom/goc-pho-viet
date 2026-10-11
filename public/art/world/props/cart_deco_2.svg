@@ -1,51 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="44" viewBox="1530 1352 320 44"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="36" viewBox="1530 1390 320 36"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>cart_deco_2 — Góc Phố Việt (original vector art)</title>
 <g transform="translate(1080,0)">
 <g filter="url(#gpvDrop)"><g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
-<polygon points="462.0,1360.0 490.0,1360.0 476.0,1388.0" fill="#4B2E2E"/>
+<polygon points="462.0,1398.0 490.0,1398.0 476.0,1418.0" fill="#4B2E2E"/>
 </g>
-<polygon points="462.0,1360.0 490.0,1360.0 476.0,1388.0" fill="#E8756A"/>
-<polygon points="462.0,1360.0 490.0,1360.0 476.0,1388.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="462.0,1398.0 490.0,1398.0 476.0,1418.0" fill="#E8756A"/>
+<polygon points="462.0,1398.0 490.0,1398.0 476.0,1418.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
-<polygon points="495.0,1360.0 523.0,1360.0 509.0,1388.0" fill="#4B2E2E"/>
+<polygon points="495.0,1398.0 523.0,1398.0 509.0,1418.0" fill="#4B2E2E"/>
 </g>
-<polygon points="495.0,1360.0 523.0,1360.0 509.0,1388.0" fill="#F2C14E"/>
-<polygon points="495.0,1360.0 523.0,1360.0 509.0,1388.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="495.0,1398.0 523.0,1398.0 509.0,1418.0" fill="#F2C14E"/>
+<polygon points="495.0,1398.0 523.0,1398.0 509.0,1418.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
-<polygon points="528.0,1360.0 556.0,1360.0 542.0,1388.0" fill="#4B2E2E"/>
+<polygon points="528.0,1398.0 556.0,1398.0 542.0,1418.0" fill="#4B2E2E"/>
 </g>
-<polygon points="528.0,1360.0 556.0,1360.0 542.0,1388.0" fill="#6FA8DC"/>
-<polygon points="528.0,1360.0 556.0,1360.0 542.0,1388.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="528.0,1398.0 556.0,1398.0 542.0,1418.0" fill="#6FA8DC"/>
+<polygon points="528.0,1398.0 556.0,1398.0 542.0,1418.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
-<polygon points="561.0,1360.0 589.0,1360.0 575.0,1388.0" fill="#4B2E2E"/>
+<polygon points="561.0,1398.0 589.0,1398.0 575.0,1418.0" fill="#4B2E2E"/>
 </g>
-<polygon points="561.0,1360.0 589.0,1360.0 575.0,1388.0" fill="#8CC152"/>
-<polygon points="561.0,1360.0 589.0,1360.0 575.0,1388.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="561.0,1398.0 589.0,1398.0 575.0,1418.0" fill="#8CC152"/>
+<polygon points="561.0,1398.0 589.0,1398.0 575.0,1418.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
-<polygon points="594.0,1360.0 622.0,1360.0 608.0,1388.0" fill="#4B2E2E"/>
+<polygon points="594.0,1398.0 622.0,1398.0 608.0,1418.0" fill="#4B2E2E"/>
 </g>
-<polygon points="594.0,1360.0 622.0,1360.0 608.0,1388.0" fill="#E8756A"/>
-<polygon points="594.0,1360.0 622.0,1360.0 608.0,1388.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="594.0,1398.0 622.0,1398.0 608.0,1418.0" fill="#E8756A"/>
+<polygon points="594.0,1398.0 622.0,1398.0 608.0,1418.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
-<polygon points="627.0,1360.0 655.0,1360.0 641.0,1388.0" fill="#4B2E2E"/>
+<polygon points="627.0,1398.0 655.0,1398.0 641.0,1418.0" fill="#4B2E2E"/>
 </g>
-<polygon points="627.0,1360.0 655.0,1360.0 641.0,1388.0" fill="#F2C14E"/>
-<polygon points="627.0,1360.0 655.0,1360.0 641.0,1388.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="627.0,1398.0 655.0,1398.0 641.0,1418.0" fill="#F2C14E"/>
+<polygon points="627.0,1398.0 655.0,1398.0 641.0,1418.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
-<polygon points="660.0,1360.0 688.0,1360.0 674.0,1388.0" fill="#4B2E2E"/>
+<polygon points="660.0,1398.0 688.0,1398.0 674.0,1418.0" fill="#4B2E2E"/>
 </g>
-<polygon points="660.0,1360.0 688.0,1360.0 674.0,1388.0" fill="#6FA8DC"/>
-<polygon points="660.0,1360.0 688.0,1360.0 674.0,1388.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="660.0,1398.0 688.0,1398.0 674.0,1418.0" fill="#6FA8DC"/>
+<polygon points="660.0,1398.0 688.0,1398.0 674.0,1418.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
-<polygon points="693.0,1360.0 721.0,1360.0 707.0,1388.0" fill="#4B2E2E"/>
+<polygon points="693.0,1398.0 721.0,1398.0 707.0,1418.0" fill="#4B2E2E"/>
 </g>
-<polygon points="693.0,1360.0 721.0,1360.0 707.0,1388.0" fill="#8CC152"/>
-<polygon points="693.0,1360.0 721.0,1360.0 707.0,1388.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="693.0,1398.0 721.0,1398.0 707.0,1418.0" fill="#8CC152"/>
+<polygon points="693.0,1398.0 721.0,1398.0 707.0,1418.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
-<polygon points="726.0,1360.0 754.0,1360.0 740.0,1388.0" fill="#4B2E2E"/>
+<polygon points="726.0,1398.0 754.0,1398.0 740.0,1418.0" fill="#4B2E2E"/>
 </g>
-<polygon points="726.0,1360.0 754.0,1360.0 740.0,1388.0" fill="#E8756A"/>
-<polygon points="726.0,1360.0 754.0,1360.0 740.0,1388.0" fill="url(#gpvVol)" pointer-events="none"/>
-<line x1="458.0" y1="1360.0" x2="762.0" y2="1360.0" stroke="#9A6234" stroke-width="3.0" stroke-linecap="round"/></g>
+<polygon points="726.0,1398.0 754.0,1398.0 740.0,1418.0" fill="#E8756A"/>
+<polygon points="726.0,1398.0 754.0,1398.0 740.0,1418.0" fill="url(#gpvVol)" pointer-events="none"/>
+<line x1="458.0" y1="1398.0" x2="762.0" y2="1398.0" stroke="#9A6234" stroke-width="3.0" stroke-linecap="round"/></g>
 </g>
 </svg>

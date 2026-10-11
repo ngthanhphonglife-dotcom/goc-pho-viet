@@ -253,3 +253,29 @@ def recess(x, y, w, h, inner, depth=22):
 def cast(x, y, w, h, alpha=0.36):
     """Bóng đổ xuống tường / mặt đất bên dưới một vật nhô ra (gờ, mái hiên, biển hiệu)."""
     return '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#2B1A12" opacity="%.2f" filter="url(#gpvSoft)"/>' % (x + h * 0.15, y, w, h, alpha) if DEPTH else ""
+
+
+# ---------------------------------------------------------------- góc nhìn chéo từ trên xuống (0.37, hướng 2)
+# Một đơn vị "chiều sâu" (lùi vào trong phố) lệch lên trên và sang phải trên màn hình.
+# Mọi vật trên vỉa hè thấy mặt trước, mặt trên (sáng) và mặt bên phải (tối).
+DX, DY = 0.55, -0.62
+
+
+def ob(x, y, d):
+    return (x + d * DX, y + d * DY)
+
+
+def obox(x, y, w, h, d, col, lw=3, top=None, side=None, r=0):
+    """Khối hộp nhìn chéo: mặt trước là hình chữ nhật (x..x+w, y-h..y), lùi vào trong d."""
+    t0, t1, t2, t3 = (x, y - h), (x + w, y - h), ob(x + w, y - h, d), ob(x, y - h, d)
+    s0, s1, s2, s3 = (x + w, y), ob(x + w, y, d), ob(x + w, y - h, d), (x + w, y - h)
+    shapes = [poly([s0, s1, s2, s3], side or shade(col, -0.32)), poly([t0, t1, t2, t3], top or shade(col, 0.22)), rect(x, y - h, w, h, col, r)]
+    return outlined(shapes, lw)
+
+
+def oshadow(x, y, w, d, alpha=0.3):
+    """Bóng đổ dưới chân một khối nhìn chéo (hình bình hành mềm)."""
+    if not DEPTH:
+        return ""
+    p0, p1, p2, p3 = (x + 6, y), (x + w + 16, y), ob(x + w + 16, y, d), ob(x + 6, y, d)
+    return '<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="#2B1A12" opacity="%.2f" filter="url(#gpvSoft)"/>' % (*p0, *p1, *p2, *p3, alpha)
