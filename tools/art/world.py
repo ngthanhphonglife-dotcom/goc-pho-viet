@@ -9,7 +9,7 @@ import math
 import os
 import random
 
-from svgkit import (O, blob, circle, ellipse, flower, group, line, outlined, path, poly, rect, stroke, svg, text)
+from svgkit import (O, blob, block, cast, circle, ellipse, flower, group, line, outlined, panel, path, poly, recess, rect, shade, stroke, svg, text)
 
 W, H = 1080, 2340
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,12 +51,14 @@ def layer_sky():
 # ================================================================ back buildings
 
 def window(x, y, w, h, frame=WOOD_D, glass=GLASS, bars=True):
-    s = [outlined([rect(x, y, w, h, frame, 6)], 3),
-         rect(x + 8, y + 8, w - 16, h - 16, glass, 3)]
+    s = [cast(x - 4, y + h + 8, w + 16, 22, 0.22),
+         outlined([rect(x, y, w, h, frame, 6)], 3),
+         recess(x + 8, y + 8, w - 16, h - 16, glass, min(26, h * 0.18))]
     if bars:
         s.append(line(x + w / 2, y + 8, x + w / 2, y + h - 8, frame, 6))
         s.append(line(x + 8, y + h * 0.45, x + w - 8, y + h * 0.45, frame, 5))
     s.append(poly([(x + 12, y + 12), (x + w * 0.42, y + 12), (x + 12, y + h * 0.4)], "#FFFFFF", 'opacity="0.35"'))
+    s.append(panel(x - 8, y + h - 4, w + 16, 12, shade(frame, 0.35), 8, 3, 2))          # bậu cửa nhô ra
     return "\n".join(s)
 
 
@@ -80,7 +82,8 @@ def layer_back_buildings():
 
 def balcony(x, y, w, plants=True, rnd=None):
     s = []
-    s.append(outlined([rect(x - 10, y + 120, w + 20, 22, "#D3C3A4", 4)], 3))     # sàn ban công
+    s.append(cast(x - 10, y + 142, w + 30, 46, 0.3))
+    s.append(panel(x - 10, y + 120, w + 20, 22, "#D3C3A4", 14, 4))               # sàn ban công nhô ra
     # lan can sắt
     s.append(line(x, y, x + w, y, STEEL, 6))
     for k in range(int(w // 22) + 1):
@@ -113,7 +116,7 @@ def flag(x, y, w, h):
 
 
 def ac_unit(x, y):
-    s = [outlined([rect(x, y, 170, 105, "#ECECE8", 8)], 3)]
+    s = [cast(x, y + 105, 190, 30, 0.24), block(x, y, 170, 105, "#ECECE8", 16, 8)]
     s.append(circle(x + 55, y + 52, 38, "#C9CACA"))
     for k in range(6):
         a = math.radians(k * 60)
@@ -156,8 +159,11 @@ def layer_main_building():
     b.append(window(820, 40, 100, 170))
     b.append(window(950, 40, 100, 170))
     # gờ tầng
+    # ánh nắng xiên từ trái: tường sáng dần sang trái, tối dần sang phải; chân tường tối
+    b.append(rect(430, -20, 670, 1000, "url(#gpvSun)"))
     for y in (270, 560):
-        b.append(outlined([rect(420, y, 680, 26, "#D9C5A0", 4)], 3))
+        b.append(cast(420, y + 26, 690, 40, 0.28))
+        b.append(panel(420, y, 680, 26, "#D9C5A0", 12, 4))
     # ban công nhà A + cửa ra ban công
     b.append(outlined([rect(500, 330, 210, 210, WOOD_D, 6)], 3))
     b.append(rect(512, 342, 88, 186, "#5E6D62", 3))
@@ -181,8 +187,8 @@ def layer_main_building():
     for _ in range(18):
         b.append(flower(rnd.uniform(800, 1080), rnd.uniform(-10, 120), rnd.uniform(9, 13), rot=rnd.uniform(0, 60)))
     # mái hiên bê tông trên 2 tiệm
-    b.append(outlined([rect(410, 760, 700, 40, "#CDBB98", 4)], 3))
-    b.append(rect(410, 795, 700, 10, "#000000", 'opacity="0.12"'))
+    b.append(panel(410, 760, 700, 40, "#CDBB98", 30, 4))
+    b.append(cast(410, 806, 710, 60, 0.34))                                       # bóng mái hiên đổ xuống mặt tiền
     return "\n".join(b)
 
 
@@ -202,7 +208,8 @@ def layer_shops():
     b = []
     # ---------- SỬA XE Chú Tư ----------
     b.append(outlined([rect(440, 805, 330, 470, "#7A6A5C")], 3))                 # khung tiệm
-    b.append(rect(460, 950, 290, 325, "#5B4E45"))                                # lòng tiệm tối
+    b.append(recess(460, 950, 290, 325, "#5B4E45", 60))                         # lòng tiệm tối, sâu vào trong
+    b.append(poly([(460, 1275), (750, 1275), (720, 1230), (490, 1230)], "#4A3F38", 'opacity="0.6"'))  # nền tiệm
     # cửa cuốn kéo lên một phần
     b.append(rect(460, 940, 290, 46, "#A8A49E"))
     for k in range(4):
@@ -216,7 +223,8 @@ def layer_shops():
     b.append(outlined([rect(630, 1000, 100, 150, "#6F8A99", 4)], 3))          # tủ đồ
     b.append(rect(642, 1012, 76, 56, "#8FB1C2", 3))
     # biển hiệu trắng chữ đỏ
-    b.append(outlined([rect(460, 815, 290, 140, "#F6F1E6", 10)], 4))
+    b.append(cast(460, 955, 300, 36, 0.3))
+    b.append(panel(460, 815, 290, 140, "#F6F1E6", 26, 10, 4))
     b.append(text("SỬA XE", 605, 875, 60, RED, "Bold"))
     b.append(text("Chú Tư", 605, 920, 40, "#3B2A28", "Bold"))
     b.append(text("THAY NHỚT · VÁ XE · BƠM HƠI", 605, 945, 17, "#3B2A28", "Medium", max_width=270))
@@ -227,17 +235,18 @@ def layer_shops():
     # ---------- TẠP HOÁ Cô Ba ----------
     b.append(outlined([rect(790, 805, 320, 470, "#8C7A66")], 3))
     # biển vàng
-    b.append(outlined([rect(800, 815, 300, 140, "#F2C14E", 8)], 4))
+    b.append(panel(800, 815, 300, 140, "#F2C14E", 26, 8, 4))
     b.append(text("TẠP HOÁ", 935, 875, 60, RED, "Bold"))
     b.append(text("Cô Ba", 935, 918, 40, RED_D, "Bold"))
     b.append(text("BÁNH KẸO · NƯỚC NGỌT · ĐỒ GIA DỤNG", 935, 945, 16, "#3B2A28", "Medium", max_width=250))
     # mái che xanh
     aw = [poly([(790, 960), (1110, 960), (1110, 1010), (790, 1010)], "#3F7DB5")]
     b.append(outlined(aw, 3))
+    b.append(poly([(790, 1010), (1110, 1010), (1124, 1024), (804, 1024)], "#2B5A86"))           # mép dưới mái che
     for k in range(8):
         b.append(rect(790 + k * 40, 960, 20, 50, "#6CA0CF"))
     # kệ hàng nhiều màu
-    b.append(rect(800, 1015, 310, 260, "#E9DCC3"))
+    b.append(recess(800, 1015, 310, 260, "#E9DCC3", 40))
     colors = ["#E25B45", "#F2C14E", "#4E9ACF", "#6FBF73", "#F08AB0", "#F7F2E8", "#E9893A", "#8E6CC0"]
     for row in range(5):
         y = 1030 + row * 50
@@ -249,7 +258,7 @@ def layer_shops():
             b.append(rect(x, y + 38 - h, w, h, rnd.choice(colors), 2, 'stroke="%s" stroke-width="1.5"' % O))
             x += w + 3
     # quầy trước tiệm
-    b.append(outlined([rect(860, 1180, 200, 95, "#D9D2C6", 6)], 3))
+    b.append(block(860, 1180, 200, 95, "#D9D2C6", 16, 6))
     for k in range(6):
         b.append(rect(872 + k * 30, 1195, 22, 30, rnd.choice(colors), 3))
     return "\n".join(b)
@@ -308,6 +317,7 @@ VARIANT = {}   # pid → (nhóm nâng cấp, mức): chỉ hiện khi quầy đa
 
 def prop(pid, body, foot, dx=0, group=None, lv=None):
     body = body if isinstance(body, str) else "\n".join(body)
+    body = '<g filter="url(#gpvDrop)">' + body + '</g>'            # 0.36: mỗi món đồ có bóng đổ mềm xuống đất
     PROPS.append((pid, shift(body, dx) if dx else body, foot))
     if group:
         VARIANT[pid] = (group, lv)
@@ -526,6 +536,7 @@ def layer_far():
         x += w + rnd.uniform(-10, 24)
     for _ in range(26 * LW // 1620):
         b.append(blob(rnd.uniform(-20, LW + 20), rnd.uniform(1200, 1320), rnd.uniform(60, 110), rnd.uniform(40, 60), 9, rnd, rnd.choice(["#A9C9A2", "#B8D3AC"])))
+    b.append(rect(-40, 0, LW + 80, 1330, "#EEF4F6", 'opacity="0.30"'))   # 0.36: hơi sương làm nhà xa lùi ra sau
     return LW, "\n".join(b)
 
 
@@ -569,7 +580,9 @@ def house_shell(x, w, wall, shade, top=-20, ledges=(270, 560)):
     b = [outlined([rect(x, top, w, 1290 - top, wall)], 3), rect(x, top, 22, 1290 - top, shade)]
     for y in ledges:
         if y > top:
-            b.append(outlined([rect(x - 10, y, w + 20, 26, shade, 4)], 3))
+            b.append(cast(x - 10, y + 26, w + 24, 38, 0.26))
+            b.append(panel(x - 10, y, w + 20, 26, shade, 12, 4))
+    b.append(rect(x, top, w, 1290 - top, "url(#gpvSun)"))
     return b
 
 
@@ -729,18 +742,24 @@ def sidewalk(a=0, c=None):
         x0 = k * 70 + CX % 70
         if x0 >= a - 4 and x0 - 90 <= c + 4:
             b.append(line(x0, 1270, x0 - 90, 1800, "#BFAA86", 3))
-    b.append(rect(a, 1270, c - a, 30, "#000000", 'opacity="0.10"'))
-    b.append(outlined([rect(a - 10, 1780, c - a + 20, 46, "#BDB3A2")], 3))
+    for k in range(10):
+        y = 1270 + k * 52
+        b.append(line(a, y + 4, c, y + 4, "#E9DCC2", 2))                                     # cạnh viên gạch bắt nắng
+    b.append(rect(a, 1270, c - a, 70, "url(#gpvBase)"))                                       # chân tường tối dần
+    # bó vỉa: mặt trên sáng, mặt đứng tối, rãnh nước dưới chân
+    b.append(outlined([rect(a - 10, 1778, c - a + 20, 20, "#D6CDBB")], 3, depth=False))
+    b.append(outlined([rect(a - 10, 1798, c - a + 20, 28, "#8F8576")], 3, depth=False))
     for k in range(WW // 84 + 2):
         xx = k * 84 + CX % 84
         if a - 4 <= xx <= c + 4:
-            b.append(line(xx, 1782, xx, 1824, "#9C9282", 3))
+            b.append(line(xx, 1780, xx - 4, 1796, "#B4AA98", 3))
+            b.append(line(xx - 4, 1800, xx - 4, 1824, "#6E6557", 3))
     return "\n".join(b)
 
 
 def road(a=0, c=None):
     c = WW if c is None else c
-    b = [rect(a, 1820, c - a, H - 1820, "url(#road)")]
+    b = [rect(a, 1820, c - a, H - 1820, "url(#road)"), rect(a, 1826, c - a, 30, "url(#gpvGutter)")]
     def keep(x0, x1):
         return x1 >= a - 4 and x0 <= c + 4
     for k in range(7):                                                                        # vạch qua đường (giữa)
@@ -793,7 +812,7 @@ def side_street():
 
 def sign_board(x, y, w, h, bg, lines, fg="#FFE9A8", r=8):
     """Biển hiệu chữ nhật: lines = [(chữ, cỡ)]."""
-    b = [outlined([rect(x, y, w, h, bg, r)], 4)]
+    b = [cast(x, y + h + 6, w + 10, 26, 0.22), panel(x, y, w, h, bg, 14, r, 4)]
     n = len(lines)
     yy = y + h / 2 - sum(sz for _, sz in lines) * 0.62 + lines[0][1] * 0.95
     for t, sz in lines:
@@ -813,7 +832,7 @@ def awning(x, y, w, c1, c2, n=6, drop=58):
     sw = w / n
     for k in range(n):
         b.append(poly([(x + k * sw + 8, y), (x + (k + 1) * sw + 8, y), (x + (k + 1) * sw - 12, y + drop), (x + k * sw - 12, y + drop)], c1 if k % 2 == 0 else c2))
-    out = [outlined([poly([(x + 8, y), (x + w + 8, y), (x + w - 12, y + drop), (x - 12, y + drop)], c1)], 3)] + b
+    out = [cast(x - 10, y + drop + 14, w + 10, 70, 0.28), outlined([poly([(x + 8, y), (x + w + 8, y), (x + w - 12, y + drop), (x - 12, y + drop)], c1)], 3)] + b
     for k in range(n):
         out.append(outlined([circle(x - 12 + (k + 0.5) * sw, y + drop + 2, sw * 0.26, c1 if k % 2 == 0 else c2)], 2))
     return "\n".join(out)

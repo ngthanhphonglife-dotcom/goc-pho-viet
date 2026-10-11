@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="332" height="198" viewBox="1524 1346 332 198">
+<svg xmlns="http://www.w3.org/2000/svg" width="332" height="198" viewBox="1524 1346 332 198"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>cart_style_1 — Góc Phố Việt (original vector art)</title>
 <g transform="translate(1080,0)">
-<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<g filter="url(#gpvDrop)"><g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="455.0" y="1356.0" width="310.0" height="130.0" rx="10.0" fill="#4B2E2E"/>
 </g>
 <rect x="455.0" y="1356.0" width="310.0" height="130.0" rx="10.0" fill="#9ED8C6"/>
+<rect x="455.0" y="1356.0" width="310.0" height="130.0" rx="10.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="470.0" y="1370.0" width="280.0" height="102.0" rx="8.0" fill="none" stroke="#1F5C4A" stroke-width="5"/>
 <ellipse cx="492.0" cy="1385.0" rx="13.0" ry="7.0" fill="#2E7D62" transform="rotate(30 492 1385)"/>
 <ellipse cx="492.0" cy="1407.0" rx="13.0" ry="7.0" fill="#2E7D62" transform="rotate(-30 492 1407)"/>
@@ -15,11 +16,13 @@
 <circle cx="505.0" cy="1500.0" r="34.0" fill="#4B2E2E"/>
 </g>
 <circle cx="505.0" cy="1500.0" r="34.0" fill="#3B3534"/>
+<circle cx="505.0" cy="1500.0" r="34.0" fill="url(#gpvVol)" pointer-events="none"/>
 <circle cx="505.0" cy="1500.0" r="14.0" fill="#C9C3BA"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="720.0" cy="1500.0" r="34.0" fill="#4B2E2E"/>
 </g>
 <circle cx="720.0" cy="1500.0" r="34.0" fill="#3B3534"/>
-<circle cx="720.0" cy="1500.0" r="14.0" fill="#C9C3BA"/>
+<circle cx="720.0" cy="1500.0" r="34.0" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="720.0" cy="1500.0" r="14.0" fill="#C9C3BA"/></g>
 </g>
 </svg>

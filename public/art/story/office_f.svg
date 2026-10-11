@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="680" viewBox="0 0 1080 680">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="680" viewBox="0 0 1080 680"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>Văn phòng buổi tối — Góc Phố Việt (original vector art)</title>
 <rect width="1080" height="680" fill="#3E4763"/>
 <rect x="0.0" y="0.0" width="1080.0" height="470.0" rx="0.0" fill="#3E4763"/>
@@ -7,6 +7,7 @@
 <rect x="600.0" y="60.0" width="420.0" height="300.0" rx="10.0" fill="#4B2E2E"/>
 </g>
 <rect x="600.0" y="60.0" width="420.0" height="300.0" rx="10.0" fill="#22304F"/>
+<rect x="600.0" y="60.0" width="420.0" height="300.0" rx="10.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="620.0" y="240.0" width="34.0" height="120.0" rx="0.0" fill="#2F4270"/>
 <rect x="666.0" y="170.0" width="34.0" height="190.0" rx="0.0" fill="#394E82"/>
 <rect x="712.0" y="270.0" width="34.0" height="90.0" rx="0.0" fill="#2F4270"/>
@@ -48,6 +49,7 @@
 <circle cx="300.0" cy="120.0" r="58.0" fill="#4B2E2E"/>
 </g>
 <circle cx="300.0" cy="120.0" r="58.0" fill="#FFFDF4"/>
+<circle cx="300.0" cy="120.0" r="58.0" fill="url(#gpvVol)" pointer-events="none"/>
 <line x1="300.0" y1="120.0" x2="300.0" y2="82.0" stroke="#4B2E2E" stroke-width="6.0" stroke-linecap="round"/>
 <line x1="300.0" y1="120.0" x2="268.0" y2="120.0" stroke="#4B2E2E" stroke-width="6.0" stroke-linecap="round"/>
 <circle cx="300.0" cy="120.0" r="6.0" fill="#4B2E2E"/>
@@ -57,6 +59,7 @@
 <path d="M905,300 L975,320 L960,360 L900,342 Z" fill="#4B2E2E"/>
 </g>
 <path d="M905,300 L975,320 L960,360 L900,342 Z" fill="#F2B63C"/>
+<path d="M905,300 L975,320 L960,360 L900,342 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <polygon points="905.0,342.0 960.0,360.0 1010.0,470.0 850.0,470.0" fill="#FFF3C4" opacity="0.28"/>
 <g transform="translate(770,640) scale(-1.25,1.25)">
 <ellipse cx="0.0" cy="0.0" rx="62.0" ry="12.0" fill="#000000" opacity="0.16"/>
@@ -68,30 +71,37 @@
 </g>
 <rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="#F6C9A0"/>
 <circle cx="0.0" cy="64.0" r="13.0" fill="#F6C9A0"/>
+<rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="0.0" cy="64.0" r="13.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-13.0" y="-9.0" width="26.0" height="62.0" rx="12.0" fill="#4B2E2E"/>
 </g>
 <rect x="-13.0" y="-9.0" width="26.0" height="62.0" rx="12.0" fill="#F6D9C8"/>
+<rect x="-13.0" y="-9.0" width="26.0" height="62.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
 </g>
 <g transform="translate(-13,-88) rotate(0)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#4B2E2E"/>
 </g>
 <rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#F6C9A0"/>
+<rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="url(#gpvVol)" pointer-events="none"/>
 </g>
 <g transform="translate(-13,-44) rotate(0)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-12.0" y="-6.0" width="24.0" height="44.0" rx="11.0" fill="#4B2E2E"/>
 </g>
 <rect x="-12.0" y="-6.0" width="24.0" height="44.0" rx="11.0" fill="#F6C9A0"/>
+<rect x="-12.0" y="-6.0" width="24.0" height="44.0" rx="11.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-12.0" y="14.0" width="24.0" height="24.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="-12.0" y="14.0" width="24.0" height="24.0" rx="6.0" fill="#FFFFFF"/>
+<rect x="-12.0" y="14.0" width="24.0" height="24.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="#4B2E2E"/>
 </g>
 <path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="#2E2B2B"/>
+<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M-13,45 L27,45" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
 </g>
 <g transform="translate(13,-88) rotate(0)">
@@ -99,20 +109,24 @@
 <rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#4B2E2E"/>
 </g>
 <rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#F6C9A0"/>
+<rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="url(#gpvVol)" pointer-events="none"/>
 </g>
 <g transform="translate(13,-44) rotate(0)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-12.0" y="-6.0" width="24.0" height="44.0" rx="11.0" fill="#4B2E2E"/>
 </g>
 <rect x="-12.0" y="-6.0" width="24.0" height="44.0" rx="11.0" fill="#F6C9A0"/>
+<rect x="-12.0" y="-6.0" width="24.0" height="44.0" rx="11.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-12.0" y="14.0" width="24.0" height="24.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="-12.0" y="14.0" width="24.0" height="24.0" rx="6.0" fill="#FFFFFF"/>
+<rect x="-12.0" y="14.0" width="24.0" height="24.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="#4B2E2E"/>
 </g>
 <path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="#2E2B2B"/>
+<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M-13,45 L27,45" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
 </g>
 <g transform="translate(0,-86) rotate(0)">
@@ -120,12 +134,15 @@
 <rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="#F6C9A0"/>
+<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#4B2E2E"/>
 <path d="M-36,-16 L36,-16 L48,36 L-48,36 Z" fill="#4B2E2E"/>
 </g>
 <path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#F6D9C8"/>
 <path d="M-36,-16 L36,-16 L48,36 L-48,36 Z" fill="#3B3A40"/>
+<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M-36,-16 L36,-16 L48,36 L-48,36 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <polygon points="-14.0,-98.0 0.0,-66.0 14.0,-98.0" fill="#FFFFFF" stroke="#4B2E2E" stroke-width="2.5" stroke-linejoin="round"/>
 <line x1="0.0" y1="-66.0" x2="0.0" y2="0.0" stroke="#1E2A44" stroke-width="3.0" stroke-linecap="round"/>
 <circle cx="6.0" cy="-46.0" r="3.5" fill="#D9B45A"/>
@@ -138,17 +155,22 @@
 </g>
 <path d="M-58,-80 Q-78,-30 -58,6 Q-40,16 -30,2 L-30,-60 Z" fill="#3A2A22"/>
 <path d="M40,-80 Q72,-50 58,-2 Q50,8 42,0 Z" fill="#3A2A22"/>
+<path d="M-58,-80 Q-78,-30 -58,6 Q-40,16 -30,2 L-30,-60 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M40,-80 Q72,-50 58,-2 Q50,8 42,0 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="-52.0" cy="-54.0" r="13.0" fill="#4B2E2E"/>
 <ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="#4B2E2E"/>
 </g>
 <circle cx="-52.0" cy="-54.0" r="13.0" fill="#F6C9A0"/>
 <ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="#F6C9A0"/>
+<circle cx="-52.0" cy="-54.0" r="13.0" fill="url(#gpvVol)" pointer-events="none"/>
+<ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M-55,-58 q5,4 1,10" fill="none" stroke="#D99A72" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-56,-50 Q-64,-128 4,-128 Q68,-128 63,-80 Q34,-88 -18,-70 Q-40,-76 -45,-50 Z" fill="#4B2E2E"/>
 </g>
 <path d="M-56,-50 Q-64,-128 4,-128 Q68,-128 63,-80 Q34,-88 -18,-70 Q-40,-76 -45,-50 Z" fill="#3A2A22"/>
+<path d="M-56,-50 Q-64,-128 4,-128 Q68,-128 63,-80 Q34,-88 -18,-70 Q-40,-76 -45,-50 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M-40,-110 Q-10,-122 20,-112" fill="none" stroke="#9A6B4A" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g transform="translate(0,-184)">
@@ -170,10 +192,13 @@
 </g>
 <rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="#F6C9A0"/>
 <circle cx="0.0" cy="64.0" r="13.0" fill="#F6C9A0"/>
+<rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="0.0" cy="64.0" r="13.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-13.0" y="-9.0" width="26.0" height="62.0" rx="12.0" fill="#4B2E2E"/>
 </g>
 <rect x="-13.0" y="-9.0" width="26.0" height="62.0" rx="12.0" fill="#F6D9C8"/>
+<rect x="-13.0" y="-9.0" width="26.0" height="62.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
 
 </g>
 </g>
@@ -181,53 +206,65 @@
 <rect x="40.0" y="470.0" width="1000.0" height="40.0" rx="8.0" fill="#4B2E2E"/>
 </g>
 <rect x="40.0" y="470.0" width="1000.0" height="40.0" rx="8.0" fill="#B5793F"/>
+<rect x="40.0" y="470.0" width="1000.0" height="40.0" rx="8.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="80.0" y="510.0" width="30.0" height="170.0" rx="0.0" fill="#8A5A2B"/>
 <rect x="970.0" y="510.0" width="30.0" height="170.0" rx="0.0" fill="#8A5A2B"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="110.0" y="440.0" width="180.0" height="16.0" rx="3.0" fill="#4B2E2E"/>
 </g>
 <rect x="110.0" y="440.0" width="180.0" height="16.0" rx="3.0" fill="#F1E8D2"/>
+<rect x="110.0" y="440.0" width="180.0" height="16.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="118.0" y="426.0" width="180.0" height="16.0" rx="3.0" fill="#4B2E2E"/>
 </g>
 <rect x="118.0" y="426.0" width="180.0" height="16.0" rx="3.0" fill="#FFFDF4"/>
+<rect x="118.0" y="426.0" width="180.0" height="16.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="110.0" y="412.0" width="180.0" height="16.0" rx="3.0" fill="#4B2E2E"/>
 </g>
 <rect x="110.0" y="412.0" width="180.0" height="16.0" rx="3.0" fill="#F1E8D2"/>
+<rect x="110.0" y="412.0" width="180.0" height="16.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="118.0" y="398.0" width="180.0" height="16.0" rx="3.0" fill="#4B2E2E"/>
 </g>
 <rect x="118.0" y="398.0" width="180.0" height="16.0" rx="3.0" fill="#FFFDF4"/>
+<rect x="118.0" y="398.0" width="180.0" height="16.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="110.0" y="384.0" width="180.0" height="16.0" rx="3.0" fill="#4B2E2E"/>
 </g>
 <rect x="110.0" y="384.0" width="180.0" height="16.0" rx="3.0" fill="#F1E8D2"/>
+<rect x="110.0" y="384.0" width="180.0" height="16.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="118.0" y="370.0" width="180.0" height="16.0" rx="3.0" fill="#4B2E2E"/>
 </g>
 <rect x="118.0" y="370.0" width="180.0" height="16.0" rx="3.0" fill="#FFFDF4"/>
+<rect x="118.0" y="370.0" width="180.0" height="16.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="110.0" y="356.0" width="180.0" height="16.0" rx="3.0" fill="#4B2E2E"/>
 </g>
 <rect x="110.0" y="356.0" width="180.0" height="16.0" rx="3.0" fill="#F1E8D2"/>
+<rect x="110.0" y="356.0" width="180.0" height="16.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="118.0" y="342.0" width="180.0" height="16.0" rx="3.0" fill="#4B2E2E"/>
 </g>
 <rect x="118.0" y="342.0" width="180.0" height="16.0" rx="3.0" fill="#FFFDF4"/>
+<rect x="118.0" y="342.0" width="180.0" height="16.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="110.0" y="328.0" width="180.0" height="16.0" rx="3.0" fill="#4B2E2E"/>
 </g>
 <rect x="110.0" y="328.0" width="180.0" height="16.0" rx="3.0" fill="#F1E8D2"/>
+<rect x="110.0" y="328.0" width="180.0" height="16.0" rx="3.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="132.0" y="300.0" width="150.0" height="20.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="132.0" y="300.0" width="150.0" height="20.0" rx="4.0" fill="#D4483B"/>
+<rect x="132.0" y="300.0" width="150.0" height="20.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M195.68800000000002 316.16Q194.20000000000002 316.16 193.08 315.648Q191.96 315.136 191.216 314.264Q190.472 313.392 190.10399999999998 312.312Q189.736 311.232 189.736 310.096Q189.736 308.96 190.112 307.87199999999996Q190.488 306.784 191.232 305.91200000000003Q191.976 305.04 193.112 304.52Q194.248 304.0 195.768 304.0Q196.952 304.0 197.808 304.296Q198.66400000000002 304.592 199.24 305.06399999999996Q199.816 305.536 200.16 306.06399999999996Q200.504 306.592 200.688 307.06399999999996Q200.872 307.536 200.928 307.832Q200.984 308.128 200.984 308.128H198.536Q198.536 308.128 198.44 307.84000000000003Q198.344 307.552 198.05599999999998 307.16Q197.768 306.76800000000003 197.216 306.472Q196.66400000000002 306.176 195.768 306.176Q194.6 306.176 193.824 306.744Q193.048 307.312 192.656 308.20000000000005Q192.264 309.088 192.264 310.048Q192.264 311.04 192.664 311.944Q193.064 312.848 193.84 313.416Q194.616 313.984 195.784 313.984Q197.064 313.984 197.808 313.328Q198.552 312.672 198.696 311.552H195.624V309.616H201.12800000000001V310.528Q201.12800000000001 312.384 200.416 313.64Q199.704 314.896 198.48000000000002 315.528Q197.256 316.16 195.68800000000002 316.16Z M211.736 301.04 209.928 301.024 211.224 298.16H213.48ZM204.856 303.104 206.92 300.64H208.856L210.92 303.104H209.016L207.896 301.744L206.76 303.104ZM202.21599999999998 316.0 206.248 304.16H209.528L213.56 316.0H210.968L210.2 313.68H205.576L204.808 316.0ZM206.248 311.536H209.528L207.896 306.592Z M215.128 316.0V304.16H220.00799999999998Q221.464 304.16 222.432 304.736Q223.39999999999998 305.312 223.88799999999998 306.216Q224.376 307.12 224.376 308.096Q224.376 309.104 223.88799999999998 310.008Q223.39999999999998 310.912 222.432 311.488Q221.464 312.064 220.00799999999998 312.064H217.59199999999998V316.0ZM220.00799999999998 306.32H217.59199999999998V309.92H220.00799999999998Q220.632 309.92 221.048 309.656Q221.464 309.392 221.68 308.98400000000004Q221.896 308.576 221.896 308.112Q221.896 307.664 221.68 307.248Q221.464 306.832 221.048 306.576Q220.632 306.32 220.00799999999998 306.32Z" fill="#FFFFFF" />
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="12.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="330.0" y="250.0" width="330.0" height="200.0" rx="14.0" fill="#4B2E2E"/>
 </g>
 <rect x="330.0" y="250.0" width="330.0" height="200.0" rx="14.0" fill="#3B3A40"/>
+<rect x="330.0" y="250.0" width="330.0" height="200.0" rx="14.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="346.0" y="266.0" width="298.0" height="168.0" rx="6.0" fill="#EAF2FB"/>
 <line x1="346.0" y1="290.0" x2="644.0" y2="290.0" stroke="#B8C9DD" stroke-width="2.0" stroke-linecap="round"/>
 <line x1="346.0" y1="314.0" x2="644.0" y2="314.0" stroke="#B8C9DD" stroke-width="2.0" stroke-linecap="round"/>
@@ -248,14 +285,17 @@
 <rect x="470.0" y="450.0" width="50.0" height="22.0" rx="4.0" fill="#4B2E2E"/>
 </g>
 <rect x="470.0" y="450.0" width="50.0" height="22.0" rx="4.0" fill="#55504E"/>
+<rect x="470.0" y="450.0" width="50.0" height="22.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="10.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="430.0" y="462.0" width="130.0" height="12.0" rx="6.0" fill="#4B2E2E"/>
 </g>
 <rect x="430.0" y="462.0" width="130.0" height="12.0" rx="6.0" fill="#55504E"/>
+<rect x="430.0" y="462.0" width="130.0" height="12.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="10.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M720,410 L790,410 L782,470 L728,470 Z" fill="#4B2E2E"/>
 </g>
 <path d="M720,410 L790,410 L782,470 L728,470 Z" fill="#FFFFFF"/>
+<path d="M720,410 L790,410 L782,470 L728,470 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M790,424 q26,4 8,30" fill="none" stroke="#4B2E2E" stroke-width="5.0" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="755.0" cy="414.0" rx="30.0" ry="7.0" fill="#5A3A26"/>
 </svg>
