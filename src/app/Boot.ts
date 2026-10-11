@@ -471,7 +471,7 @@ export class Boot {
     // Phase 33: đèn giao thông, xe của các lực lượng
     try {
       if (sessionStorage.getItem("gpv.test.crossing") === "1") this.world.crossingOn = true;
-      this.world.setSignals(sessionStorage.getItem("gpv.test.nolights") !== "1");
+      this.world.setSignals(sessionStorage.getItem("gpv.test.lights") === "1");   // 0.37: bỏ ngã ba nên mặc định không còn đèn; bài kiểm tra cũ vẫn bật lại được
       // 0.34: phố thoáng hơn (bớt xe, bớt người qua đường); người / xe vi phạm đi tới rồi đi khuất chứ không tự hiện ra
       if (sessionStorage.getItem("gpv.test.dense") === "1") this.world.law.walkIn = false; else { this.world.traffic.density = 0.6; this.world.life.calm = 0.67; }
       if (sessionStorage.getItem("gpv.test.noforces") === "1") this.forcesOn = false;
