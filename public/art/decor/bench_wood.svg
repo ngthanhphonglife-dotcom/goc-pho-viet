@@ -1,28 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="236" height="152" viewBox="82 341 236 152"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="262" height="177" viewBox="82 310 262 177"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.18"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.24"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.12"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.22"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvSide" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.30"/><stop offset="0.38" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.62" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.14"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.32"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>bench_wood — Góc Phố Việt (original vector art)</title>
-<ellipse cx="200.0" cy="480.0" rx="105.0" ry="9.0" fill="#000000" opacity="0.14"/>
+<polygon points="95.0,480.0 315.0,480.0 339.2,452.7 119.2,452.7" fill="#2B1A12" opacity="0.28" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
-<rect x="109.0" y="418.0" width="12.0" height="62.0" rx="0.0" fill="#4B2E2E"/>
-<rect x="279.0" y="418.0" width="12.0" height="62.0" rx="0.0" fill="#4B2E2E"/>
-<rect x="95.0" y="348.0" width="210.0" height="18.0" rx="5.0" fill="#4B2E2E"/>
-<rect x="95.0" y="374.0" width="210.0" height="18.0" rx="5.0" fill="#4B2E2E"/>
-<rect x="109.0" y="348.0" width="10.0" height="76.0" rx="0.0" fill="#4B2E2E"/>
-<rect x="281.0" y="348.0" width="10.0" height="76.0" rx="0.0" fill="#4B2E2E"/>
-<rect x="89.0" y="408.0" width="222.0" height="20.0" rx="6.0" fill="#4B2E2E"/>
+<rect x="133.2" y="320.7" width="10.0" height="132.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="305.2" y="320.7" width="10.0" height="132.0" rx="0.0" fill="#4B2E2E"/>
 </g>
-<rect x="109.0" y="418.0" width="12.0" height="62.0" rx="0.0" fill="#3E3A3A"/>
-<rect x="279.0" y="418.0" width="12.0" height="62.0" rx="0.0" fill="#3E3A3A"/>
-<rect x="95.0" y="348.0" width="210.0" height="18.0" rx="5.0" fill="#C98E55"/>
-<rect x="95.0" y="374.0" width="210.0" height="18.0" rx="5.0" fill="#C98E55"/>
-<rect x="109.0" y="348.0" width="10.0" height="76.0" rx="0.0" fill="#3E3A3A"/>
-<rect x="281.0" y="348.0" width="10.0" height="76.0" rx="0.0" fill="#3E3A3A"/>
-<rect x="89.0" y="408.0" width="222.0" height="20.0" rx="6.0" fill="#E3B575"/>
-<rect x="109.0" y="418.0" width="12.0" height="62.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="279.0" y="418.0" width="12.0" height="62.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="95.0" y="348.0" width="210.0" height="18.0" rx="5.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="95.0" y="374.0" width="210.0" height="18.0" rx="5.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="109.0" y="348.0" width="10.0" height="76.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="281.0" y="348.0" width="10.0" height="76.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="89.0" y="408.0" width="222.0" height="20.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
-<line x1="101.0" y1="418.0" x2="299.0" y2="418.0" stroke="#9A6234" stroke-width="3.0" stroke-linecap="round"/>
+<rect x="133.2" y="320.7" width="10.0" height="132.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="305.2" y="320.7" width="10.0" height="132.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="133.2" y="320.7" width="10.0" height="132.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="305.2" y="320.7" width="10.0" height="132.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="329.2,338.7 332.5,335.0 332.5,317.0 329.2,320.7" fill="#4B2E2E"/>
+<polygon points="119.2,320.7 329.2,320.7 332.5,317.0 122.5,317.0" fill="#4B2E2E"/>
+<rect x="119.2" y="320.7" width="210.0" height="18.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<polygon points="329.2,338.7 332.5,335.0 332.5,317.0 329.2,320.7" fill="#A47445"/>
+<polygon points="119.2,320.7 329.2,320.7 332.5,317.0 122.5,317.0" fill="#D4A67A"/>
+<rect x="119.2" y="320.7" width="210.0" height="18.0" rx="0.0" fill="#C98E55"/>
+<polygon points="329.2,338.7 332.5,335.0 332.5,317.0 329.2,320.7" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="119.2,320.7 329.2,320.7 332.5,317.0 122.5,317.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="119.2" y="320.7" width="210.0" height="18.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="329.2,364.7 332.5,361.0 332.5,343.0 329.2,346.7" fill="#4B2E2E"/>
+<polygon points="119.2,346.7 329.2,346.7 332.5,343.0 122.5,343.0" fill="#4B2E2E"/>
+<rect x="119.2" y="346.7" width="210.0" height="18.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<polygon points="329.2,364.7 332.5,361.0 332.5,343.0 329.2,346.7" fill="#A47445"/>
+<polygon points="119.2,346.7 329.2,346.7 332.5,343.0 122.5,343.0" fill="#D4A67A"/>
+<rect x="119.2" y="346.7" width="210.0" height="18.0" rx="0.0" fill="#C98E55"/>
+<polygon points="329.2,364.7 332.5,361.0 332.5,343.0 329.2,346.7" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="119.2,346.7 329.2,346.7 332.5,343.0 122.5,343.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="119.2" y="346.7" width="210.0" height="18.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="311.0,428.0 335.2,400.7 335.2,384.7 311.0,412.0" fill="#4B2E2E"/>
+<polygon points="89.0,412.0 311.0,412.0 335.2,384.7 113.2,384.7" fill="#4B2E2E"/>
+<rect x="89.0" y="412.0" width="222.0" height="16.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<polygon points="311.0,428.0 335.2,400.7 335.2,384.7 311.0,412.0" fill="#BA945F"/>
+<polygon points="89.0,412.0 311.0,412.0 335.2,384.7 113.2,384.7" fill="#E9C593"/>
+<rect x="89.0" y="412.0" width="222.0" height="16.0" rx="0.0" fill="#E3B575"/>
+<polygon points="311.0,428.0 335.2,400.7 335.2,384.7 311.0,412.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="89.0,412.0 311.0,412.0 335.2,384.7 113.2,384.7" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="89.0" y="412.0" width="222.0" height="16.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="109.0" y="428.0" width="12.0" height="52.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="279.0" y="428.0" width="12.0" height="52.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<rect x="109.0" y="428.0" width="12.0" height="52.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="279.0" y="428.0" width="12.0" height="52.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="109.0" y="428.0" width="12.0" height="52.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="279.0" y="428.0" width="12.0" height="52.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 </svg>

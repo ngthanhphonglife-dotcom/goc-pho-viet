@@ -10,17 +10,18 @@ export interface Light { stall?: boolean; bx?: number; t: "glow" | "rect"; x: nu
 type RGB = [number, number, number];
 
 // giờ → [màu nhân lên cảnh, màu phủ trời, độ phủ trời, đèn, sao]
+// 0.41.1: ban đêm sáng hơn (trước đây nhân 0,45–0,5 làm nhân vật, nhà cửa gần như đen)
 const KEYS: [number, RGB, RGB, number, number, number][] = [
-  [0, [0.45, 0.49, 0.74], [0.07, 0.09, 0.24], 0.85, 1, 1],
-  [5, [0.5, 0.54, 0.78], [0.1, 0.13, 0.3], 0.8, 1, 1],
+  [0, [0.64, 0.68, 0.88], [0.07, 0.09, 0.24], 0.85, 1, 1],
+  [5, [0.68, 0.72, 0.9], [0.1, 0.13, 0.3], 0.8, 1, 1],
   [6, [1, 0.9, 0.82], [1, 0.8, 0.62], 0.3, 0.15, 0],
   [8, [1, 1, 1], [1, 1, 1], 0, 0, 0],
   [15, [1, 1, 1], [1, 1, 1], 0, 0, 0],
   [16.5, [1, 0.93, 0.8], [1, 0.75, 0.45], 0.3, 0, 0],
   [17.75, [1, 0.78, 0.62], [1, 0.52, 0.3], 0.55, 0.25, 0],
-  [18.75, [0.72, 0.62, 0.8], [0.42, 0.3, 0.55], 0.65, 0.8, 0.3],
-  [20, [0.5, 0.54, 0.78], [0.1, 0.13, 0.3], 0.8, 1, 1],
-  [24, [0.45, 0.49, 0.74], [0.07, 0.09, 0.24], 0.85, 1, 1],
+  [18.75, [0.84, 0.76, 0.88], [0.42, 0.3, 0.55], 0.65, 0.8, 0.3],
+  [20, [0.68, 0.72, 0.9], [0.1, 0.13, 0.3], 0.8, 1, 1],
+  [24, [0.64, 0.68, 0.88], [0.07, 0.09, 0.24], 0.85, 1, 1],
 ];
 const TARGET: Record<WeatherKind, { cloud: number; rain: number }> = {
   sunny: { cloud: 0, rain: 0 }, cloudy: { cloud: 0.7, rain: 0 }, lightRain: { cloud: 0.85, rain: 0.4 }, heavyRain: { cloud: 1, rain: 1 },
@@ -146,7 +147,7 @@ export class Atmosphere {
     if (changed) {
       this.first = false;
       const k = this.sample(this.minute / 60);
-      const grey: RGB = [0.8, 0.84, 0.9];
+      const grey: RGB = [0.88, 0.9, 0.94];   // 0.41.1: trời mây / mưa bớt tối
       const tint: RGB = [k.tint[0] * lerp(1, grey[0], this.cloud), k.tint[1] * lerp(1, grey[1], this.cloud), k.tint[2] * lerp(1, grey[2], this.cloud)];
       const light = Math.max(k.light, this.rain > 0.7 ? 0.3 * this.rain : 0);
       const t = hex(tint);

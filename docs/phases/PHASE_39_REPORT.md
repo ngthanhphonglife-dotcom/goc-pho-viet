@@ -23,6 +23,13 @@ Lượt đầu (chạy hai luồng song song cho nhanh) có 14 tệp hỏng; ch�
 - **Bài kiểm tra cũ chưa cập nhật theo phase sau:** `phase12`, `phase13` (tài khoản ngân hàng thêm 3% khách từ Phase 36), `phase19` (thêm trụ sở quản lý thị trường, ngân hàng), `phase37` (độ nhận biết tăng chậm hơn ở phase này).
 - **Máy chạy thử chậm:** nhiều bài chờ tải lại trang 60 giây không đủ (lần tải đầu đã được 240 giây) → nâng lên 240 giây; các bài còn lại hết giờ vì hai luồng chạy cùng lúc, chạy lại riêng đều đạt.
 
+## 0.41.1 — hình bớt tối
+
+Người chơi báo "đồ hoạ bị đen, nhân vật, tất cả".
+- Các lớp bóng thêm từ 0.36–0.37.3 (mép dưới tối, mặt bên phải tối, bóng đổ, khe tối) giảm khoảng một nửa độ đậm; mặt bên của khối hộp nhìn chéo bớt tối (`tools/art/svgkit.py`), vẽ lại toàn bộ hình.
+- Ban đêm trước đây nhân màu cả phố còn 0,45–0,5 nên nhân vật gần như đen; giờ 0,64–0,72, chạng vạng và trời mây / mưa cũng bớt tối (`src/world/Atmosphere.ts`). Đêm vẫn tối hơn trưa rõ ràng, đèn quán vẫn nổi.
+- `phase5` (ngày đêm, mưa) đạt.
+
 ## Còn tồn tại
 
 - Các ưu đãi "khách đông hơn" ít tác dụng khi người bán đã hết sức pha; muốn bán nhiều hơn phải pha nhanh hơn hoặc nhờ Mai phụ. Đây là chủ ý (một người một xe), ghi lại để cân nhắc sau.

@@ -112,18 +112,19 @@ def stroke(d, color=O, width=4, extra=""):
 # Mỗi khối có viền được phủ thêm một lớp đổ bóng theo chiều dọc: mép trên sáng (nắng chiếu từ trên),
 # mép dưới tối dần — nhìn ra độ dày, độ cong thay vì mảng màu phẳng. Gradient tính theo khung của từng hình
 # nên một định nghĩa dùng cho mọi khối. Đặt GPV_FLAT=1 để vẽ phẳng như cũ.
+# 0.41.1: giảm khoảng một nửa độ tối của mọi lớp bóng (người chơi thấy hình bị đen).
 DEPTH = os.environ.get("GPV_FLAT") != "1"
 VOL_DEFS = ('<linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1">'
             '<stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/>'
-            '<stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.42"/></linearGradient>'
+            '<stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.18"/></linearGradient>'
             '<filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>'
-            '<filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.42"/></filter>'
+            '<filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.24"/></filter>'
             '<linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/>'
-            '<stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient>'
-            '<linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient>'
+            '<stop offset="1" stop-color="#2B1A12" stop-opacity="0.12"/></linearGradient>'
+            '<linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.22"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient>'
             '<linearGradient id="gpvSide" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.30"/><stop offset="0.38" stop-color="#FFF6E0" stop-opacity="0"/>'
-            '<stop offset="0.62" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.38"/></linearGradient>'
-            '<linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient>')
+            '<stop offset="0.62" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.14"/></linearGradient>'
+            '<linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.32"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient>')
 
 
 SIDE = False   # 0.37.3: nhân vật bật thêm lớp sáng trái – tối phải cho tròn khối (characters.py đặt True)
@@ -286,7 +287,7 @@ def obox(x, y, w, h, d, col, lw=3, top=None, side=None, r=0):
     """Khối hộp nhìn chéo: mặt trước là hình chữ nhật (x..x+w, y-h..y), lùi vào trong d."""
     t0, t1, t2, t3 = (x, y - h), (x + w, y - h), ob(x + w, y - h, d), ob(x, y - h, d)
     s0, s1, s2, s3 = (x + w, y), ob(x + w, y, d), ob(x + w, y - h, d), (x + w, y - h)
-    shapes = [poly([s0, s1, s2, s3], side or shade(col, -0.32)), poly([t0, t1, t2, t3], top or shade(col, 0.22)), rect(x, y - h, w, h, col, r)]
+    shapes = [poly([s0, s1, s2, s3], side or shade(col, -0.18)), poly([t0, t1, t2, t3], top or shade(col, 0.22)), rect(x, y - h, w, h, col, r)]
     return outlined(shapes, lw)
 
 
