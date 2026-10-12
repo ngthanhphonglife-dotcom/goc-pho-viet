@@ -118,7 +118,7 @@ def spot():
              [rect(60 + k * 220, 632, 110, 10, "#F2EEE6", 4) for k in range(5)])
     tree = j(outlined([path("M900,430 C906,330 890,260 930,190 L962,196 C940,270 950,340 950,430 Z", "#7B5235")], 6),
              [outlined([circle(930 + dx, 150 + dy, r, "#6FA35A")], 6) for dx, dy, r in [(-80, 10, 70), (0, -40, 86), (80, 10, 70), (-30, 50, 60), (50, 56, 58)]],
-             [circle(930 + dx, 150 + dy, 7, "#FFFDF4") for dx, dy in [(-100, -10), (-50, -60), (10, -90), (60, -50), (110, 0), (-20, 20), (40, 40), (-70, 50), (90, 60), (0, -20)]])
+             [circle(930 + dx, 150 + dy, 7, ["#B58AD8", "#C6A2E6", "#A274CC"][i % 3]) for i, (dx, dy) in enumerate( [(-100, -10), (-50, -60), (10, -90), (60, -50), (110, 0), (-20, 20), (40, 40), (-70, 50), (90, 60), (0, -20)])])
     slot = j(rect(430, 448, 300, 120, "none", 12, 'stroke="#A6192E" stroke-width="7" stroke-dasharray="22 14"'), text("?", 580, 536, 90, "#A6192E"))
     board = j(line(250, 470, 250, 560, O, 7), outlined([rect(170, 450, 160, 70, "#2F65A7", 8)], 5), text("HIÊN NHÀ", 250, 496, 26, "#FFFFFF"))
     return frame(j(sky, houses, pave, tree, board, slot, person("chutu", 90, 580, "happy", 0.95), person("work", 820, 585, "surprised", 1.0, True)), "Góc phố Hiên Nhà", "#FBE3C0")

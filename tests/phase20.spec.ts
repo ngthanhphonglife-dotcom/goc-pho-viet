@@ -19,9 +19,9 @@ test("Phase 20: bốn mùa, món theo mùa, sự kiện và quà, đồ trang tr
   const errors = await boot(page, info.project.metadata?.safe as Safe, { seasons: true });
   await newGame(page);
 
-  // --- ngày 1: mùa thu, hoa sứ rơi, chưa có sự kiện ---
+  // --- ngày 1: mùa thu, lá vàng rơi, chưa có sự kiện ---
   expect(await G(page, "[S.season.id, S.dayInSeason, S.daysLeft, S.year, S.event, S.rateMul()]")).toEqual(["thu", 1, 6, 1, null, 1]);
-  expect(await G(page, "w.season")).toEqual({ tint: 0xffffff, alpha: 0, petals: 0xfffdf4, deco: null });
+  expect(await G(page, "w.season")).toEqual({ tint: 0xffffff, alpha: 0, petals: 0xe0a640, deco: null });
   expect(await G(page, "b.biz.openRecipes.map((r) => r.id)")).toEqual(["den", "sua", "tratac", "com"]);
   expect(await G(page, "[b.biz.lockText(b.biz.recipe('cacao')), b.biz.menu.length]")).toEqual(["Món theo mùa — chỉ bán vào mùa đông", 9]);
 

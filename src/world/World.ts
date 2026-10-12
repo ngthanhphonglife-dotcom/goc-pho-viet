@@ -30,7 +30,7 @@ import { loadImage, type LoadTask } from "../core/preload";
 /** Một khúc của lớp phố chính (Phase 19): file riêng cho từng khu, khu chưa mở thì chưa tải. */
 interface Chunk { file: string; x0: number; x1: number; zone: [number, number] }
 interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number]; chunks?: Chunk[] }
-interface PropInfo { id: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number; stall?: boolean }
+interface PropInfo { id: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number; stall?: boolean; boxes?: [number, number, number, number][] }
 export interface Hotspot { id: string; name: string; rect: [number, number, number, number]; stand: [number, number]; action?: string; stall?: boolean }
 export type Nearby = { kind: "char"; c: Character; name: string } | { kind: "hotspot"; h: Hotspot; name: string };
 /** Món trang trí đang đặt trên phố (Phase 13). */
@@ -147,6 +147,7 @@ export class World {
     return best;
   }
   private buildDecor(): void {
+    this.refreshNav();
     // đèn trang trí phát sáng ban đêm: tâm quầng sáng nằm ở phần trên của món đồ
     this.vfx.setGlows(this.decorItems.filter((i) => DECOR_LIGHTS[i.id] && this.decorMeta[i.id]).map((i) => {
       const m = this.decorMeta[i.id], L = DECOR_LIGHTS[i.id];
@@ -204,8 +205,11 @@ export class World {
   }
   private applyVariants(): void {
     this.meta.props.forEach((p, i) => { const sp = this.propSprites[i]; if (sp && p.group) sp.visible = this.variants[p.group] === p.lv; });
+    this.refreshNav();
     this.dirty = true;
   }
+  /** Tính lại vật cản cho người đi (khi đổi bàn ghế, đặt / dời đồ trang trí). */
+  private refreshNav(): void { if (this.nav) this.nav.setObstacles(this.navBoxes()); }
   /** Đạo cụ đang hiện của các nhóm nâng cấp (cho test). */
   get shownVariants(): string[] { return this.meta.props.filter((p, i) => p.group && this.propSprites[i]?.visible).map((p) => p.id); }
   private charMeta!: CharMeta;
@@ -374,6 +378,10 @@ export class World {
     this.minds = new Minds(this.actors);
     this.minds.worldWidth = this.meta.width;
     this.life.minds = this.minds;
+    this.minds.steer = (c, lane, dt) => this.life.steer(c, lane, dt);
+    this.minds.stepX = (c, dx) => this.life.stepX(c, dx);
+    this.minds.moveTo = (c, x, y) => this.life.moveTo(c, x, y);                       // 0.37.1: tự đi thì cũng lách, không đi xuyên
+    this.minds.blocked = (x, y) => x > this.nav.area.x0 && x < this.nav.area.x1 && this.nav.blocked(x, y);
     for (const id of ["hoang", "lan", "nam", "minh"]) { const a = this.life.agent(id); if (a) this.minds.add(id, a.c, true); }
     // người đứng làm việc tại chỗ: có nhu cầu, có suy nghĩ, nhớ quán, nhưng không tự bỏ chỗ đi
     for (const id of ["chutu", "coba", "mai", "cosau", "chunam", "ongbay", "bena", "anhphong", "xeom"]) { const a = this.life.agent(id); if (a) this.minds.add(id, a.c, true, undefined, () => a.what ?? ""); }
@@ -381,6 +389,9 @@ export class World {
     this.minds.order = (m) => !!this.customers.spawn("casual", undefined, false, { look: m.id, x: m.c.wx, y: m.c.wy, who: m.id });
     this.customers.onMood = (cu) => { if (cu.who) this.minds.served(cu.who, cu.mood); };
     this.life.obstacles = () => [...this.customers.list.filter((c) => c.state !== "leaving").map((c) => ({ x: c.c.wx, y: c.c.wy })), ...this.minds.list.filter((m) => m.plan?.kind === "chat" || m.plan?.kind === "errand").map((m) => ({ x: m.c.wx, y: m.c.wy }))];
+    this.life.others = () => this.customers.list.filter((c) => c.c.visible).map((c) => c.c);
+    this.customers.personAt = (self, x, y) => this.life.bodies().some((b) => b.c !== self && Math.abs(b.x - x) < 22 && Math.abs(b.y - y) < 14 && !this.customers.list.some((o) => o.c === b.c && o.state === "waiting"));
+    this.customers.canStep = (self, x, y) => this.life.canStep(self, x, y);
     this.customers.onRelease = (cu) => { if (cu.who) this.minds.release(cu.who, cu.c.wx, cu.c.wy, cu.c.dir); };
     this.limit = this.meta.width;
     this.setLimit(3240);   // Boot nới ra theo các khu đã mở
@@ -608,7 +619,19 @@ export class World {
   /** Vật cản trên vỉa hè: gốc cây, cột, chân đạo cụ (đạo cụ của quầy tính theo chỗ quầy đang đứng), người đứng tại chỗ. */
   private navBoxes(): Box[] {
     const boxes: Box[] = this.meta.solids.map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }));
-    for (const p of this.meta.props) if (p.solid) { const d = p.stall ? this.stallOff : 0; boxes.push({ x0: p.solid[0] + d, y0: p.foot - 30, x1: p.solid[1] + d, y1: p.foot + 6 }); }
+    this.meta.props.forEach((p, i) => {
+      const d = p.stall ? this.stallOff : 0;
+      if (p.group && this.propSprites[i] && !this.propSprites[i].visible) return;     // 0.37.1: đồ nâng cấp đang ẩn thì không chắn đường
+      if (p.boxes) for (const [x0, y0, x1, y1] of p.boxes) boxes.push({ x0: x0 + d, y0, x1: x1 + d, y1 });
+      else if (p.solid) boxes.push({ x0: p.solid[0] + d, y0: p.foot - 30, x1: p.solid[1] + d, y1: p.foot + 6 });
+    });
+    // 0.37.1: đồ trang trí người chơi đặt trên vỉa hè cũng là vật cản (trước đây người đi xuyên qua)
+    for (const it of this.decorItems) {
+      const m = this.decorMeta[it.id];
+      if (!m) continue;
+      const half = Math.max(18, m.w * 0.3);
+      boxes.push({ x0: it.x - half, y0: it.y - 22, x1: it.x + half, y1: it.y + 6 });
+    }
     for (const s of this.life.stationedSpots()) boxes.push({ x0: s.x - 40, y0: s.y - 22, x1: s.x + 40, y1: s.y + 8 });
     return boxes;
   }
@@ -1198,7 +1221,9 @@ export class World {
       g.ellipse(x * rs, (cy - 40) * rs, 120 * rs, 70 * rs).fill(0x6fa35a).stroke({ width: 3 * rs, color: 0x4b2e2e });
       g.ellipse((x - 50) * rs, (cy - 75) * rs, 70 * rs, 48 * rs).fill(0x8cbf6e);
       g.ellipse((x + 55) * rs, (cy - 62) * rs, 60 * rs, 42 * rs).fill(0x8cbf6e);
-      for (const [dx, dy] of [[-60, -80], [10, -95], [70, -60], [-20, -45], [40, -30]]) g.circle((x + dx) * rs, (cy + dy) * rs, 11 * rs).fill(0xfff6dc);
+      // 0.37.1: hoa giấy hồng – cam thay cho hoa trắng
+      const cols = [0xe5508f, 0xf06ba8, 0xe86a4a, 0xf4a6c6, 0xe5508f];
+      [[-60, -80], [10, -95], [70, -60], [-20, -45], [40, -30]].forEach(([dx, dy], i) => g.circle((x + dx) * rs, (cy + dy) * rs, 11 * rs).fill(cols[i]));
     }
     this.layerBoxes.get("main")!.addChild(g);
   }

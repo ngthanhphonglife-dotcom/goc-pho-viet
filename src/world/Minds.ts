@@ -23,7 +23,7 @@ export const MIND_RULES = {
 };
 
 type Plan =
-  | { kind: "chat"; other: Mind; t: number; lines: [Mind, string][]; i: number; lineT: number; meet: number }
+  | { kind: "chat"; other: Mind; t: number; lines: [Mind, string][]; i: number; lineT: number; meet: number; y?: number }
   | { kind: "errand"; x: number; stage: "go" | "buy"; t: number }
   | { kind: "coffee"; t: number }
   | { kind: "home" };
@@ -68,6 +68,13 @@ export class Minds {
   order: (m: Mind) => boolean = () => false;
   /** Chỗ đứng trước tạp hoá Cô Ba (null = không có). */
   grocery: () => number | null = () => null;
+  /** 0.37.1: lách vật cản / người khi tự đi (StreetLife gắn vào); trả hệ số tốc độ. */
+  steer: (c: Character, lane: number, dt: number) => number = () => 1;
+  stepX: (c: Character, dx: number) => boolean = (c, dx) => { c.wx += dx; return true; };
+  /** 0.37.1: đặt chỗ mới nếu không đè lên người khác (StreetLife gắn vào). */
+  moveTo: (c: Character, x: number, y: number) => boolean = (c, x, y) => { c.wx = x; c.wy = y; return true; };
+  /** 0.37.1: chỗ (x, y) có vật cản không — để không đứng nói chuyện đè lên ghế, thùng rác, cột. */
+  blocked: (x: number, y: number) => boolean = () => false;
   /** Lời khen / lời chê về quán vừa lan sang một người (+1 / −1). */
   onGossip: (sign: 1 | -1, from: Mind, to: Mind) => void = () => {};
   /** Có gì cần lưu đổi (bạn bè, cảm nhận). */
@@ -142,7 +149,9 @@ export class Minds {
       if (p.stage === "go") {
         const d = p.x - c.wx;
         if (Math.abs(d) < 6) { p.stage = "buy"; p.t = MIND_RULES.errandSec; c.play("talk"); this.speak(m, "Cho con một ổ bánh mì nha cô!", MIND_RULES.errandSec); return true; }
-        c.dir = d > 0 ? 1 : -1; c.play("walk"); c.wx += Math.sign(d) * Math.min(Math.abs(d), WALK * c.info.scale * dt);
+        c.dir = d > 0 ? 1 : -1;
+        const f = this.steer(c, lane, dt);
+        c.play(f > 0 ? "walk" : "idle"); if (!this.stepX(c, Math.sign(d) * Math.min(Math.abs(d), WALK * c.info.scale * dt * f))) c.play("idle");
         return true;
       }
       p.t -= dt; c.play("talk");
@@ -212,9 +221,14 @@ export class Minds {
   startChat(a: Mind, b: Mind): boolean {
     if (a.plan || b.plan || a === b) return false;
     const lines = this.topic(a, b);
-    const meet = (a.c.wx + b.c.wx) / 2;
-    a.plan = { kind: "chat", other: b, t: MIND_RULES.chatSec, lines, i: 0, lineT: 0.4, meet };
-    b.plan = { kind: "chat", other: a, t: MIND_RULES.chatSec, lines, i: 0, lineT: 0.4, meet };
+    // 0.37.1: đứng cùng một hàng, chỗ trống (không đè lên ghế, thùng rác, cột)
+    const y = Math.round((a.c.wy + b.c.wy) / 2);
+    let meet = (a.c.wx + b.c.wx) / 2;
+    const ok = (x: number) => !this.blocked(x - 36, y) && !this.blocked(x + 36, y) && !this.blocked(x, y);
+    for (let k = 0; k <= 8 && !ok(meet); k++) { const t = meet + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 30; if (ok(t)) { meet = t; break; } }
+    if (!ok(meet)) return false;
+    a.plan = { kind: "chat", other: b, t: MIND_RULES.chatSec, lines, i: 0, lineT: 0.4, meet, y };
+    b.plan = { kind: "chat", other: a, t: MIND_RULES.chatSec, lines, i: 0, lineT: 0.4, meet, y };
     this.chats++;
     return true;
   }
@@ -222,8 +236,10 @@ export class Minds {
     const c = m.c, o = p.other.c;
     // bước lại gần: hai người đứng cách nhau khoảng 70, mặt hướng vào nhau
     const want = p.meet + (c.wx <= o.wx ? -36 : 36);
-    const d = want - c.wx;
-    if (Math.abs(d) > 4) { c.dir = d > 0 ? 1 : -1; c.play("walk"); c.wx += Math.sign(d) * Math.min(Math.abs(d), WALK * 0.8 * dt); return true; }
+    const d = want - c.wx, dy = (p.y ?? c.wy) - c.wy;
+    if (Math.abs(dy) > 1) this.moveTo(c, c.wx, c.wy + Math.sign(dy) * Math.min(Math.abs(dy), 60 * dt));
+    if (Math.abs(d) > 4) { c.dir = d > 0 ? 1 : -1; c.play(this.stepX(c, Math.sign(d) * Math.min(Math.abs(d), WALK * 0.8 * dt)) ? "walk" : "idle"); return true; }
+    if (Math.abs(dy) > 1) { c.play("walk"); return true; }
     c.dir = o.wx >= c.wx ? 1 : -1;
     const lead = m.c.wx <= o.wx; // người bên trái giữ nhịp câu nói
     c.play(p.lines[p.i]?.[0] === m ? "talk" : "idle");

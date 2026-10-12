@@ -3,14 +3,16 @@
  * Việc tự động với App Store Connect API (không cần thư viện ngoài, Node 20+).
  *   node tools/asc-release.mjs resolve            → in ra số phiên bản nên dùng cho bản build tiếp theo
  *   node tools/asc-release.mjs attach [version] [build]
- *        → chờ build xử lý xong, gắn vào phiên bản đang "Prepare for Submission", điền "What's new"
+ *        → chờ build xử lý xong, gắn vào phiên bản đang "Prepare for Submission", điền "What's new",
+ *          mô tả / văn bản quảng bá / từ khoá (docs/store/listing.json) và thay ảnh màn hình (docs/store/iphone, docs/store/ipad)
  * KHÔNG BAO GIỜ gửi duyệt: Add for Review luôn do chủ app bấm tay.
  *
  * Biến môi trường: ASC_KEY_ID, ASC_ISSUER_ID, ASC_P8 (nội dung .p8) hoặc ASC_P8_PATH,
  * ASC_BUNDLE_ID (mặc định vn.gocphoviet.game), ASC_API_BASE (chỉ để kiểm thử), ASC_WAIT_MIN (mặc định 45).
  */
 import { createPrivateKey, sign } from "node:crypto";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 const BASE = process.env.ASC_API_BASE || "https://api.appstoreconnect.apple.com";
 const BUNDLE = process.env.ASC_BUNDLE_ID || "vn.gocphoviet.game";
@@ -92,6 +94,57 @@ function whatsNewFor(version, locale) {
   return set[locale] || set[locale.split("-")[0]] || set.en || null;
 }
 
+// Mô tả, văn bản quảng bá, từ khoá theo docs/store/listing.json (khoá vi / en; ngôn ngữ khác dùng en).
+function listingFor(locale) {
+  const file = process.env.LISTING_FILE || "docs/store/listing.json";
+  if (!existsSync(file)) return null;
+  const all = JSON.parse(readFileSync(file, "utf8"));
+  const set = all[locale] || all[locale.split("-")[0]] || all.en;
+  if (!set) return null;
+  const out = {};
+  if (set.description) out.description = set.description.slice(0, 4000);
+  if (set.promotionalText) out.promotionalText = set.promotionalText.slice(0, 170);
+  if (set.keywords) {   // tối đa 100 byte: bớt từ khoá cuối nếu dài quá
+    const ks = set.keywords.split(",");
+    while (ks.length > 1 && Buffer.byteLength(ks.join(",")) > 100) ks.pop();
+    out.keywords = ks.join(",");
+  }
+  return out;
+}
+
+// Ảnh màn hình: thay cả bộ khi ảnh trong kho khác ảnh đang có trên App Store Connect (so bằng md5).
+const SHOT_SETS = [["docs/store/iphone", "APP_IPHONE_67"], ["docs/store/ipad", "APP_IPAD_PRO_3GEN_129"]];
+const md5 = (buf) => createHash("md5").update(buf).digest("hex");
+async function uploadShot(setId, file) {
+  const buf = readFileSync(file), name = file.split("/").pop();
+  const r = await api("POST", "/v1/appScreenshots", { data: { type: "appScreenshots", attributes: { fileName: name, fileSize: buf.length },
+    relationships: { appScreenshotSet: { data: { type: "appScreenshotSets", id: setId } } } } });
+  const id = r.data.id;
+  for (const op of r.data.attributes.uploadOperations || []) {
+    const headers = Object.fromEntries((op.requestHeaders || []).map((h) => [h.name, h.value]));
+    const res = await fetch(op.url, { method: op.method, headers, body: buf.subarray(op.offset, op.offset + op.length) });
+    if (!res.ok) throw new Error(`Tải ${name} lỗi ${res.status}`);
+  }
+  await api("PATCH", `/v1/appScreenshots/${id}`, { data: { type: "appScreenshots", id, attributes: { uploaded: true, sourceFileChecksum: md5(buf) } } });
+}
+async function syncShots(loc) {
+  const sets = await api("GET", `/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?limit=50`);
+  for (const [dir, type] of SHOT_SETS) {
+    if (!existsSync(dir)) continue;
+    const files = readdirSync(dir).filter((f) => f.endsWith(".png")).sort().slice(0, 10).map((f) => `${dir}/${f}`);
+    if (!files.length) continue;
+    const want = files.map((f) => md5(readFileSync(f)));
+    let set = (sets.data || []).find((x) => x.attributes.screenshotDisplayType === type);
+    if (!set) set = (await api("POST", "/v1/appScreenshotSets", { data: { type: "appScreenshotSets", attributes: { screenshotDisplayType: type },
+      relationships: { appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: loc.id } } } } })).data;
+    const have = (await api("GET", `/v1/appScreenshotSets/${set.id}/appScreenshots?limit=50`)).data || [];
+    if (have.length === want.length && have.every((h, i) => h.attributes.sourceFileChecksum === want[i])) { console.log(`Ảnh ${type} (${loc.attributes.locale}) đã đúng bản mới`); continue; }
+    for (const h of have) await api("DELETE", `/v1/appScreenshots/${h.id}`);
+    for (const f of files) await uploadShot(set.id, f);
+    console.log(`Đã thay ${files.length} ảnh ${type} (${loc.attributes.locale})`);
+  }
+}
+
 // Đặt Support URL và Privacy Policy URL theo docs/store/urls.json, nhưng chỉ khi địa chỉ mới mở được (HTTP 200).
 async function reachable(u) {
   try { const r = await fetch(u, { redirect: "follow" }); return r.status === 200; } catch { return false; }
@@ -127,7 +180,16 @@ async function attach(version, build) {
   const appId = await getApp();
   if (!version) version = (await resolveVersion()).version;
   const vs = await getVersions(appId);
-  const target = vs.find((v) => v.version === version);
+  let target = vs.find((v) => v.version === version);
+  if (!target && !vs.some((v) => v.state === "PREPARE_FOR_SUBMISSION" || OPEN_TRAIN.includes(v.state) || EDITABLE_OTHER.includes(v.state))) {
+    // 0.37.1: tự tạo phiên bản mới (chỉ tạo trang phiên bản, KHÔNG gửi duyệt)
+    try {
+      const r = await api("POST", "/v1/appStoreVersions", { data: { type: "appStoreVersions", attributes: { platform: "IOS", versionString: version },
+        relationships: { app: { data: { type: "apps", id: appId } } } } });
+      target = { id: r.data.id, version, state: "PREPARE_FOR_SUBMISSION" };
+      console.log(`Đã tạo phiên bản ${version} trên App Store Connect`);
+    } catch (e) { console.log(`::warning::Không tự tạo được phiên bản ${version}: ${e.message}`); }
+  }
   if (!target) { console.log(`::notice::Chưa có phiên bản ${version} trên App Store Connect. Bấm dấu + cạnh iOS App để tạo, rồi chạy lại (store_only).`); return; }
   if (target.state !== "PREPARE_FOR_SUBMISSION") {
     console.log(`::notice::Phiên bản ${version} đang ở trạng thái ${target.state}, không tự gắn build hay sửa "What's new". Bản build vẫn có trong TestFlight.`);
@@ -160,6 +222,21 @@ async function attach(version, build) {
       await api("PATCH", `/v1/appStoreVersionLocalizations/${l.id}`, { data: { type: "appStoreVersionLocalizations", id: l.id, attributes: { whatsNew: text } } });
       console.log(`Đã điền What's new (${loc})`);
     } catch (e) { console.log(`::warning::Không điền được What's new (${loc}): ${e.message}`); }
+  }
+  // 4. Mô tả, quảng bá, từ khoá
+  for (const l of locs.data || []) {
+    const want = listingFor(l.attributes.locale);
+    if (!want) continue;
+    const diff = Object.fromEntries(Object.entries(want).filter(([k, v]) => l.attributes[k] !== v));
+    if (!Object.keys(diff).length) continue;
+    try {
+      await api("PATCH", `/v1/appStoreVersionLocalizations/${l.id}`, { data: { type: "appStoreVersionLocalizations", id: l.id, attributes: diff } });
+      console.log(`Đã điền ${Object.keys(diff).join(", ")} (${l.attributes.locale})`);
+    } catch (e) { console.log(`::warning::Không điền được mô tả (${l.attributes.locale}): ${e.message}`); }
+  }
+  // 5. Ảnh màn hình
+  for (const l of locs.data || []) {
+    try { await syncShots(l); } catch (e) { console.log(`::warning::Không thay được ảnh màn hình (${l.attributes.locale}): ${e.message}`); }
   }
   await syncUrls(appId, target.id, locs.data || []);
   console.log(`::notice::Phiên bản ${version} đã sẵn sàng. Việc còn lại của bạn: kiểm tra rồi bấm Add for Review.`);

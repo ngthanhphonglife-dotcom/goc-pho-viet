@@ -93,6 +93,8 @@ export class StreetLife {
   classesOn = true;
   /** 0.35: người đang đứng trên vỉa hè (khách xếp hàng, người đang trò chuyện) — người đi qua phải lách (World cung cấp). */
   obstacles: () => Pt[] = () => [];
+  /** Người khác trên vỉa hè (khách đang tới / rời quầy) — để tránh, không đi xuyên (0.37.1). */
+  others: () => Character[] = () => [];
   private passerId = 0;
   private minute = 9 * 60;
   private kind: Wx = "sunny";
@@ -205,33 +207,131 @@ export class StreetLife {
       const p = path[0], d = Math.hypot(p.x - c.wx, p.y - c.wy);
       if (d <= move) { c.wx = p.x; c.wy = p.y; move -= d; path.shift(); continue; }
       if (Math.abs(p.x - c.wx) > 2) c.dir = p.x > c.wx ? 1 : -1;
-      c.wx += ((p.x - c.wx) / d) * move;
-      c.wy += ((p.y - c.wy) / d) * move;
+      if (!this.moveTo(c, c.wx + ((p.x - c.wx) / d) * move, c.wy + ((p.y - c.wy) / d) * move)) {
+        // 0.37.1: có người chắn: thử bước tránh sang bên một chút, không được thì đứng chờ
+        const ux = (p.x - c.wx) / d, uy = (p.y - c.wy) / d;
+        if (!this.moveTo(c, c.wx + (-uy * 0.8 + ux * 0.3) * move, c.wy + (ux * 0.8 + uy * 0.3) * move)) c.play("idle");
+      }
       move = 0;
     }
     return path.length === 0;
   }
 
-  /** Người đi dọc phố: gặp vật cản phía trước thì lách sang làn trống gần nhất, qua rồi thì về làn cũ. */
-  private steer(c: Character, lane: number, dt: number): void {
+  /** Bước ngang dx; không bao giờ bước vào trong vật cản cố định (đang ở trong thì được bước ra). Trả về false nếu bị chặn. */
+  stepX(c: Character, dx: number): boolean {
+    const nav = this.nav, nx = c.wx + dx;
+    if (nav && nx > nav.area.x0 && nx < Math.min(nav.area.x1, nav.maxX) && c.wy >= nav.area.y0 && c.wy <= nav.area.y1
+      && nav.blocked(nx, c.wy) && !nav.blocked(c.wx, c.wy)) return false;
+    if (!this.canStep(c, nx, c.wy)) return false;
+    c.wx = nx;
+    return true;
+  }
+
+  /**
+   * 0.37.1: chốt chặn cuối — không bước vào chỗ một người khác đang đứng (bước làm hai người sát lại gần hơn khi đã chạm nhau).
+   * Bị chặn liên tục quá 6 giây thì cho qua để không kẹt mãi.
+   */
+  canStep(c: Character, nx: number, ny: number): boolean {
+    const B = c as unknown as { _blk?: number; _blkF?: number };
+    for (const b of this.bodies()) {
+      if (b.c === c) continue;
+      const ax = Math.abs(b.x - nx), ay = Math.abs(b.y - ny);
+      if (ax >= 26 || ay >= 13) continue;
+      const before = Math.hypot((b.x - c.wx) / 26, (b.y - c.wy) / 13), after = Math.hypot((b.x - nx) / 26, (b.y - ny) / 13);
+      if (after >= before) continue;                                  // đang tách ra / đi song song thì được
+      if (B._blkF !== this.frame) { B._blk = (B._blk ?? 0) + this.lastDt; B._blkF = this.frame; }
+      if ((B._blk ?? 0) > 6) return true;
+      return false;
+    }
+    if (B._blkF !== this.frame) B._blk = 0;
+    return true;
+  }
+  /** Đặt chỗ đứng mới (nếu không đè lên người khác). */
+  moveTo(c: Character, nx: number, ny: number): boolean {
+    if (!this.canStep(c, nx, ny)) return false;
+    c.wx = nx; c.wy = ny;
+    return true;
+  }
+  private frame = 0;
+  private lastDt = 0.016;
+
+  /** Người đang đi / đứng trên vỉa hè (để người khác tránh, không đi xuyên qua nhau). */
+  bodies(): { c: Character; x: number; y: number; dir: number; moving: boolean }[] {
+    // vị trí lấy trực tiếp (không lưu đệm) để người vừa bước trong khung này cũng được tính
+    const out: { c: Character; x: number; y: number; dir: number; moving: boolean }[] = [];
+    for (const p of this.crowd) if (p.c.visible) out.push({ c: p.c, x: p.c.wx, y: p.c.wy, dir: p.c.dir, moving: p.c.anim === "walk" });
+    for (const a of this.agents) if (a.lane !== undefined && !a.away && a.c.visible) out.push({ c: a.c, x: a.c.wx, y: a.c.wy, dir: a.c.dir, moving: a.c.anim === "walk" });
+    for (const c of this.others()) out.push({ c, x: c.wx, y: c.wy, dir: c.dir, moving: c.anim === "walk" });
+    return out;
+  }
+
+  /**
+   * Người đi dọc phố: gặp vật cản hoặc người phía trước thì lách sang làn trống gần nhất, qua rồi về làn cũ;
+   * không còn làn nào trống thì đi chậm theo sau / đứng chờ chứ không đi xuyên (0.37.1).
+   * Trả về hệ số tốc độ (0 = đứng chờ, 1 = đi bình thường).
+   */
+  steer(c: Character, lane: number, dt: number): number {
     const nav = this.nav;
-    if (!nav) return;
-    const ahead = c.wx + c.dir * 70;
-    const y0 = nav.area.y0, y1 = nav.area.y1;
+    if (!nav) return 1;
+    const look = 84, ahead = c.wx + c.dir * look;
+    const y0 = Math.max(nav.area.y0, 1684), y1 = nav.area.y1;   // không lấn vào khu quầy, bàn ghế
     const inside = (x: number) => x > nav.area.x0 && x < Math.min(nav.area.x1, nav.maxX);
-    const obs = this.obstacles();
-    const hit = (x: number, y: number) => (inside(x) && nav.blocked(x, y)) || obs.some((o) => Math.abs(o.x - x) < 48 && Math.abs(o.y - y) < 28);
-    let want = lane;
-    if (hit(ahead, c.wy)) {
+    const obs = this.obstacles().filter((o) => Math.abs(o.x - c.wx) > 0.5 || Math.abs(o.y - c.wy) > 0.5), bodies = this.bodies();   // bỏ chính mình (người đang đi mua đồ cũng nằm trong danh sách)
+    // người đứng yên (khách xếp hàng, người trò chuyện) chỉ chắn khi ở phía trước mặt; người đứng sát bên / phía sau không làm mình kẹt (0.37.1)
+    const wall = (x: number, y: number) => (inside(x) && nav.blocked(x, y)) || obs.some((o) => (o.x - c.wx) * c.dir > 12 && Math.abs(o.x - x) < 44 && Math.abs(o.y - y) < 24);
+    // người phía trước trên cùng làn (trong khoảng nhìn tới)
+    const person = (y: number, from: number, to: number) => bodies.find((b) => b.c !== c && Math.abs(b.y - y) < 20 && (b.x - c.wx) * c.dir > from && (b.x - c.wx) * c.dir < to);
+    const blockedAt = (x: number, y: number) => wall(x, y) || !!person(y, 4, look + 10);
+    const free = (y: number) => y >= y0 && y <= y1 && !wall(ahead, y) && !wall(c.wx, y) && !person(y, -30, look + 30);
+    let want = lane, speed = 1;
+    const W = c as unknown as { _wait?: number; _px?: number; _pt?: number; _side?: number };
+    // 0.37.1: đứng mãi một chỗ (hai người đối mặt, kẹt giữa vật cản và người) quá 4 giây thì đổi ý quay lại, không đứng chôn chân
+    if (W._px === undefined || Math.abs(c.wx - W._px) > 10) { W._px = c.wx; W._pt = 0; }
+    else if ((W._pt = (W._pt ?? 0) + dt) > 4) { c.dir = c.dir === 1 ? -1 : 1; W._pt = 0; W._wait = 0; W._px = c.wx; return 1; }
+    const navHit = (x: number, y: number) => inside(x) && y >= nav.area.y0 && y <= nav.area.y1 && nav.blocked(x, y);
+    if (navHit(c.wx, c.wy)) {                                                 // lỡ đứng lẫn trong vật cản: bước ra làn trống gần nhất
+      W._wait = 0;
+      for (let k = 1; k <= 6; k++) for (const y of [c.wy + k * 26, c.wy - k * 26]) if (y >= y0 && y <= y1 && !navHit(c.wx, y)) { c.wy += Math.sign(y - c.wy) * Math.min(Math.abs(y - c.wy), 90 * dt); return 0; }
+      return 1;
+    }
+    // lỡ chồng lên người khác (người kia vừa bước sang làn mình…): tách ra theo chiều dọc; người kia ở phía trước thì đứng chờ
+    const over = bodies.find((b) => b.c !== c && Math.abs(b.x - c.wx) < 22 && Math.abs(b.y - c.wy) < 12);
+    if (over) {
+      const sy = Math.abs(c.wy - over.y) < 0.5 ? (c.dir === 1 ? 1 : -1) : Math.sign(c.wy - over.y);
+      const ny = c.wy + sy * 70 * dt;
+      if (ny >= y0 && ny <= y1 && !navHit(c.wx, ny)) c.wy = ny;
+      if ((over.x - c.wx) * c.dir >= 0) return 0;
+    }
+    if (blockedAt(ahead, c.wy) || blockedAt(c.wx + c.dir * 24, c.wy)) {
       want = c.wy;
-      for (let k = 1; k <= 5; k++) {
-        const up = c.wy - k * 26, down = c.wy + k * 26;
-        if (down <= y1 && !nav.blocked(ahead, down)) { want = down; break; }
-        if (up >= y0 && !nav.blocked(ahead, up)) { want = up; break; }
+      let found = false;
+      const side = c.dir === 1 ? 1 : -1;   // hai người đi ngược chiều né về hai phía khác nhau, không cùng né một bên rồi lại đụng
+      for (let k = 1; k <= 5 && !found; k++) for (const y of [c.wy + side * k * 26, c.wy - side * k * 26]) if (free(y)) { want = y; found = true; break; }
+      if (found) { W._wait = 0; W._side = want; }   // nhớ làn đã chọn để bước hẳn sang, không lướt sát mép vật cản
+      else {
+        const p = person(c.wy, 4, look + 10), gap = p ? Math.abs(p.x - c.wx) : 999;
+        const w = (W._wait ?? 0) + dt;
+        W._wait = w;
+        if (!p || wall(ahead, c.wy) || wall(c.wx + c.dir * 24, c.wy)) {
+          speed = 0;                                                           // vật cản cố định: đứng chờ có làn trống, lâu quá thì quay lại
+          if (w > 8) { c.dir = c.dir === 1 ? -1 : 1; W._wait = 0; }
+        } else if (p.moving && p.dir === c.dir) speed = gap < 44 ? 0 : 0.6;   // cùng chiều: đi chậm theo sau, không chồng lên
+        else if (w < 3) speed = 0;                                             // người đứng / đi ngược chiều: đứng chờ
+        else {                                                                 // chờ lâu: bước sang làn bên cạnh (kể cả đang có người ở xa)
+          for (const y of [c.wy + side * 26, c.wy - side * 26]) if (y >= y0 && y <= y1 && !wall(ahead, y) && !wall(c.wx, y) && !person(y, -20, 40)) { want = y; break; }
+          speed = want !== c.wy ? 0.5 : 0;
+        }
       }
-    } else if (hit(ahead, lane) || hit(c.wx, lane) || hit(c.wx - c.dir * 45, lane)) want = c.wy; // còn đi ngang vật cản → giữ làn đang đi, qua hẳn mới về làn cũ
+    } else {
+      W._wait = 0;
+      if (wall(ahead, lane) || wall(c.wx, lane) || wall(c.wx - c.dir * 45, lane) || person(lane, -30, look + 30)) want = W._side !== undefined && free(W._side) ? W._side : c.wy; // còn đi ngang vật cản → giữ làn đã chọn
+      else W._side = undefined;
+    }
     const dy = want - c.wy;
-    if (Math.abs(dy) > 0.5) c.wy += Math.sign(dy) * Math.min(Math.abs(dy), 90 * dt);
+    if (Math.abs(dy) > 0.5) { const ny = c.wy + Math.sign(dy) * Math.min(Math.abs(dy), 90 * dt); if (!navHit(c.wx, ny) && this.canStep(c, c.wx, ny)) c.wy = ny; }
+    // đang né vật cản cố định ngay trước mặt: bước ngang trước, gần như không tiến tới (không lướt qua góc vật cản)
+    if (want !== c.wy && wall(c.wx + c.dir * 34, c.wy)) speed = Math.min(speed, 0.1);
+    return speed;
   }
 
   // ------------------------------------------------------------------ đám đông
@@ -253,6 +353,8 @@ export class StreetLife {
     let lane = 1690 + Math.floor(Math.random() * 4) * 26;
     if (buddyOf) { lane = buddyOf.lane >= 1742 ? buddyOf.lane - 26 : buddyOf.lane + 26; c.wx = buddyOf.c.wx - buddyOf.c.dir * 46; c.dir = buddyOf.c.dir; }
     c.wy = lane;
+    // 0.37.1: không xuất hiện chồng lên người vừa vào phố trước đó (lùi ra ngoài thêm một chút)
+    if (!buddyOf) for (let k = 0; k < 8 && this.crowd.some((o) => Math.abs(o.c.wx - c.wx) < 40 && Math.abs(o.c.wy - c.wy) < 14); k++) c.wx += fromLeft ? -50 : 50;
     c.setTextures(this.tex.get(look)!);
     c.play("walk");
     c.umbrella = this.raining;
@@ -317,9 +419,9 @@ export class StreetLife {
       if (this.minds?.drive(c, dt, p.lane)) { c.update(dt); continue; }
       if (this.habit(p, dt)) { c.update(dt); continue; }
       if (this.gate?.(c.wx, c.dir)) { c.play("idle"); c.update(dt); continue; }
-      c.play("walk");
-      c.wx += c.dir * p.speed * c.info.scale * (rain ? 1.25 : 1) * dt;
-      this.steer(c, p.lane, dt);
+      const f = this.steer(c, p.lane, dt);
+      c.play(f > 0 ? "walk" : "idle");
+      if (!this.stepX(c, c.dir * p.speed * c.info.scale * (rain ? 1.25 : 1) * dt * f)) c.play("idle");
       c.update(dt);
       if ((c.dir === 1 && c.wx > this.worldWidth + MARGIN) || (c.dir === -1 && c.wx < -MARGIN)) {
         if (p.buddy) p.buddy.buddy = undefined;
@@ -334,6 +436,7 @@ export class StreetLife {
   // ------------------------------------------------------------------ mỗi khung hình
 
   update(dt: number): void {
+    this.frame++; this.lastDt = dt;
     const night = isNightForWalkers(this.minute), rain = this.raining;
     for (const a of this.agents) {
       const c = a.c;
@@ -362,9 +465,9 @@ export class StreetLife {
       } else {
         if (this.minds?.drive(c, dt, a.lane ?? c.wy)) { c.update(dt); continue; } // 0.35: đang trò chuyện / đi mua đồ / ghé quầy
         if (this.gate?.(c.wx, c.dir)) { c.play("idle"); c.update(dt); continue; } // chờ đèn ở miệng đường nhánh
-        c.play("walk");
-        c.wx += c.dir * a.speed * c.info.scale * (rain ? 1.25 : 1) * dt;
-        if (a.lane !== undefined) this.steer(c, a.lane, dt);
+        const f = a.lane !== undefined ? this.steer(c, a.lane, dt) : 1;
+        c.play(f > 0 ? "walk" : "idle");
+        if (!this.stepX(c, c.dir * a.speed * c.info.scale * (rain ? 1.25 : 1) * dt * f)) c.play("idle");
         if ((c.dir === 1 && c.wx > this.worldWidth + MARGIN) || (c.dir === -1 && c.wx < -MARGIN)) a.rest = 2 + Math.random() * 4;
       }
       c.update(dt);

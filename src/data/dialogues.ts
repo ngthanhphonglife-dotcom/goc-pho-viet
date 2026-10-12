@@ -87,7 +87,7 @@ function mai(_q: QuestSystem, seed: number): Script {
 const ONE_LINERS: Record<string, string[]> = {
   xeom: ["Đi đâu chú chở cho, lấy giá phải chăng!", "Sáng giờ chở được ba cuốc, cũng đủ tiền đổ xăng.", "Có xe công nghệ rồi, nhưng mấy bà trong xóm vẫn kêu chú chở quen."],
   hoang: ["Xin lỗi, tôi đang vội đi làm. Hôm nào rảnh tôi ghé uống cà phê nhé!", "Sáng nào không có ly cà phê là tôi làm không nổi."],
-  lan: ["Dạ tụi em đi học ạ! Tan học em ghé mua trà tắc nha.", "Hoa sứ nở thơm ghê ha anh chị!"],
+  lan: ["Dạ tụi em đi học ạ! Tan học em ghé mua trà tắc nha.", "Bằng lăng nở tím cả phố, đẹp ghê ha anh chị!"],
   nam: ["Em đang ôn bài kiểm tra, bữa sau em ghé quán ngồi học.", "Dạ chào chủ quán ạ!"],
   minh: ["Em đang chạy đơn, lát quay lại lấy ly cà phê sữa đá nghen!", "Nhanh gọn là được thôi! Quán mình có bán mang đi không?"],
   cosau: ["Rau mới hái sáng nay đó con! Muốn lấy sỉ nguyên liệu thì ghé sạp trái cây kế bên nha.", "Chợ đông nhất là trước 11 giờ. Con đẩy xe cà phê ra đây bán buổi sáng là đắt hàng lắm."],

@@ -27,14 +27,14 @@ export interface SeasonDef {
 }
 
 export const SEASONS: SeasonDef[] = [
-  { id: "thu", name: "Mùa thu", blurb: "Hoa sứ nở trắng phố, trời mát.", weather: "Nắng nhẹ, thỉnh thoảng mưa chiều", temp: 0, rate: 1, recipe: "com",
-    tint: [0xffffff, 0], petals: 0xfffdf4, wx: { m: 0.72, a: 0.5, b: 0.75, c: 0.9 } },
+  { id: "thu", name: "Mùa thu", blurb: "Lá vàng rơi khắp phố, trời mát.", weather: "Nắng nhẹ, thỉnh thoảng mưa chiều", temp: 0, rate: 1, recipe: "com",
+    tint: [0xffffff, 0], petals: 0xe0a640, wx: { m: 0.72, a: 0.5, b: 0.75, c: 0.9 } },
   { id: "dong", name: "Mùa đông", blurb: "Trời se lạnh, khách thích đồ nóng.", weather: "Nhiều mây, lạnh, ít mưa to", temp: -8, rate: 0.92, recipe: "cacao",
     tint: [0x9fb4d6, 0.1], petals: null, wx: { m: 0.45, a: 0.3, b: 0.75, c: 0.93 } },
   { id: "xuan", name: "Mùa xuân", blurb: "Hoa đào nở, phố xá rộn ràng.", weather: "Ấm dần, hay có mưa phùn", temp: -3, rate: 1.05, recipe: "muttac",
     tint: [0xffc7d6, 0.05], petals: 0xf7a8bd, wx: { m: 0.6, a: 0.4, b: 0.65, c: 0.95 } },
-  { id: "ha", name: "Mùa hạ (mùa mưa)", blurb: "Sáng nắng gắt, chiều hay mưa rào.", weather: "Nóng; chiều và tối mưa nhiều", temp: 2, rate: 1.08, recipe: "trasua",
-    tint: [0xffe7a8, 0.05], petals: null, wx: { m: 0.7, a: 0.3, b: 0.45, c: 0.72 } },
+  { id: "ha", name: "Mùa hạ (mùa mưa)", blurb: "Bằng lăng nở tím phố; sáng nắng gắt, chiều hay mưa rào.", weather: "Nóng; chiều và tối mưa nhiều", temp: 2, rate: 1.08, recipe: "trasua",
+    tint: [0xffe7a8, 0.05], petals: 0xb58ad8, wx: { m: 0.7, a: 0.3, b: 0.45, c: 0.72 } },
 ];
 
 export interface EventDef {
