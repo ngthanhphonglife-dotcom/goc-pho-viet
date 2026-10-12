@@ -26,4 +26,4 @@ Hướng mới theo yêu cầu của chủ dự án (05/10/2026): game phải c�
 | 36 | **Cơ quan, đơn vị:** ngân hàng, bệnh viện, quản lý thị trường, trường học, điện lực — trụ sở, giờ làm, việc cần tới đó | Xong (0.38.0) |
 | 37 | **Phát triển thương hiệu:** độ nhận biết, bảng hiệu, ly in tên, khách quen theo thương hiệu, tin đồn tốt / xấu | Xong (0.39.0) |
 | 38 | **Tuyến truyện dài:** vài tuyến nhiều chương, kết khác nhau theo lựa chọn | Xong (0.40.0) |
-| 39 | **Cân bằng lại và kiểm tra toàn bộ** | |
+| 39 | **Cân bằng lại và kiểm tra toàn bộ** | Xong (0.41.0) |

@@ -17,6 +17,8 @@ export interface BrandState {
   rumor?: { day: number; good: boolean; text: string };
   /** Đếm số tin đồn tốt / xấu đã có. */
   goodRumors?: number; badRumors?: number;
+  /** Phase 39: ngày có tin đồn tốt / xấu gần nhất. */
+  lastGood?: number; lastBad?: number;
 }
 
 export const SIGNS = [
@@ -26,7 +28,7 @@ export const SIGNS = [
 export const CUP_PACK = { n: 100, price: 150_000 };
 export const BRAND = {
   /** Mỗi ly bán ra: khách vừa ý / bình thường làm độ nhận biết tăng bấy nhiêu; ly in tên cộng thêm. */
-  happy: 0.16, okay: 0.08, printed: 0.22,
+  happy: 0.1, okay: 0.05, printed: 0.22,   // 0.40.1 (Phase 39): 0,16 / 0,08 → người bán đều tay đầy 100 sau ~3 tuần, bảng hiệu và ly in tên gần như vô nghĩa
   /** Mỗi sáng độ nhận biết phai đi bấy nhiêu phần (người ta quên dần nếu không thấy quán). */
   fade: 0.03,
   /** Tiếng tăm: khen / chê mỗi khách; mỗi sáng nguôi đi bấy nhiêu phần. */
@@ -35,6 +37,8 @@ export const BRAND = {
   flyer: 3,
   /** Ngưỡng tiếng tăm để có tin đồn tốt / xấu, và độ nhận biết được / mất. */
   goodAt: 12, badAt: -10, goodAw: 4, badAw: 3,
+  /** Phase 39: hai tin đồn cùng loại cách nhau ít nhất bấy nhiêu ngày (trước đây gần như sáng nào cũng có tin đồn tốt). */
+  rumorGap: 4,
   /** Khách đông hơn tối đa từ độ nhận biết và tiếng tăm. */
   awMax: 0.15, buzzMax: 0.08,
 };
@@ -121,13 +125,13 @@ export class Brand {
     this.write((b) => {
       const sign = SIGNS.find((s) => s.tier === b.sign);
       b.aw = Math.max(0, Math.min(100, b.aw * (1 - BRAND.fade) + (sign?.perDay ?? 0)));
-      if (b.buzz >= BRAND.goodAt && rng() < 0.6) {
+      if (b.buzz >= BRAND.goodAt && day - (b.lastGood ?? -99) >= BRAND.rumorGap && rng() < 0.6) {
         const text = GOOD[Math.floor(rng() * GOOD.length)];
-        b.aw = Math.min(100, b.aw + BRAND.goodAw); b.rumor = { day, good: true, text }; b.goodRumors = (b.goodRumors ?? 0) + 1; b.buzz *= 0.6;
+        b.aw = Math.min(100, b.aw + BRAND.goodAw); b.rumor = { day, good: true, text }; b.goodRumors = (b.goodRumors ?? 0) + 1; b.lastGood = day; b.buzz *= 0.6;
         notes.push(`Tin đồn tốt về quán: ${text}`);
-      } else if (b.buzz <= BRAND.badAt && rng() < 0.6) {
+      } else if (b.buzz <= BRAND.badAt && day - (b.lastBad ?? -99) >= BRAND.rumorGap && rng() < 0.6) {
         const text = BAD[Math.floor(rng() * BAD.length)];
-        b.aw = Math.max(0, b.aw - BRAND.badAw); b.rumor = { day, good: false, text }; b.badRumors = (b.badRumors ?? 0) + 1; b.buzz *= 0.6;
+        b.aw = Math.max(0, b.aw - BRAND.badAw); b.rumor = { day, good: false, text }; b.badRumors = (b.badRumors ?? 0) + 1; b.lastBad = day; b.buzz *= 0.6;
         notes.push(`Tin đồn không hay về quán: ${text}`);
       }
       b.buzz *= 1 - BRAND.buzzCool;
