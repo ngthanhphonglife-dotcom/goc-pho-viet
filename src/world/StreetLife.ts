@@ -243,7 +243,7 @@ export class StreetLife {
       if ((B._blk ?? 0) > 6) return true;
       return false;
     }
-    if (B._blkF !== this.frame) B._blk = 0;
+    B._blk = 0;                                                       // 0.39.0: bước được (kể cả bước né sang bên) thì đếm lại từ đầu
     return true;
   }
   /** Đặt chỗ đứng mới (nếu không đè lên người khác). */

@@ -4,7 +4,7 @@ import { Modal } from "./screens";
 
 /** Bảng Uy tín: cấp hiện tại, tiến độ tới cấp sau, 5 cấp và những gì mở ra. */
 export class ReputationPanel extends Modal {
-  constructor(host: HTMLElement) { super(host, "Uy tín của quán", "Reputation"); }
+  constructor(host: HTMLElement, private onBrand?: () => void) { super(host, "Uy tín của quán", "Reputation"); }
 
   show(s: { reputation: number; repLevel?: number }): void {
     this.body.replaceChildren();
@@ -31,6 +31,7 @@ export class ReputationPanel extends Modal {
     }
     el("p", "note", this.body, "Khách hài lòng thì uy tín tăng; khách bỏ đi vì chờ lâu thì uy tín giảm. Cấp đã đạt không bị tụt.");
     const row = el("div", "modal-actions", this.body);
+    if (this.onBrand) button("", row, "Thương hiệu quán", this.onBrand).dataset.panel = "brand";   // Phase 37
     button("primary", row, "Đóng", () => this.close()).dataset.panel = "close";
     this.open();
   }

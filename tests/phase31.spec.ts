@@ -39,7 +39,7 @@ test("Phase 31: chuyện tìm tới, phải chọn, hậu quả ngay và kéo d�
   const errors = await boot(page, info.project.metadata?.safe as Safe, { events: true });
   await newGame(page);
   const vp = page.viewportSize()!;
-  expect(await G(page, "[E.enabled, E.all.length >= 24, E.pending, E.rateMul, b.rateParts().length, E.roll(1), E.roll(2)]")).toEqual([true, true, null, 1, 9, null, null]);
+  expect(await G(page, "[E.enabled, E.all.length >= 24, E.pending, E.rateMul, b.rateParts().length, E.roll(1), E.roll(2)]")).toEqual([true, true, null, 1, 10, null, null]);   // Phase 37 thêm thương hiệu
 
   // --- sếp cũ đi ngang: bảng không có nút đóng, chạm nền / Esc không thoát được ---
   await start(page, "old-boss");

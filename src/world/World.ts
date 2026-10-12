@@ -244,7 +244,7 @@ export class World {
   private brandText: Text | null = null;
   private brand = { label: "GÓC PHỐ", color: 0x4a2e22 };
   /** Viết tên thương hiệu lên thân xe (dòng thứ hai, dưới chữ CÀ PHÊ). */
-  setBrand(label: string, color = 0x4a2e22): void { this.brand = { label, color }; this.placeBrand(); this.dirty = true; }
+  setBrand(label: string, color = 0x4a2e22): void { this.brand = { label, color }; this.placeBrand(); this.placeBrandSign(); this.dirty = true; }
   get brandShown() { const t = this.brandText; return { label: this.brand.label, x: t ? t.x / (this.rasterScale || 1) : 0, y: t ? t.y / (this.rasterScale || 1) : 0, width: t ? t.width / (this.rasterScale || 1) : 0, visible: !!t?.visible }; }
   private placeBrand(): void {
     const rs = this.rasterScale;
@@ -263,6 +263,40 @@ export class World {
     t.scale.set(k * rs);
     t.position.set((this.player.home.x - 28) * rs, 1421 * rs);
     t.zIndex = 1535;                                           // ngay trên thân xe (xe xếp lớp ở y 1534), dưới khách đứng trước xe
+  }
+  /** Phase 37: bảng hiệu tên quán treo trên mái che — 0 chưa có, 1 bảng gỗ sơn, 2 hộp đèn (ban đêm sáng). */
+  private brandSign: { g: Graphics; t: Text } | null = null;
+  private signTier = 0;
+  setBrandSign(tier: number): void { this.signTier = tier; this.placeBrandSign(); this.dirty = true; }
+  get brandSignShown() { return { tier: this.signTier, visible: !!this.brandSign?.g.visible, label: this.brandSign?.t.text ?? "" }; }
+  private placeBrandSign(): void {
+    const rs = this.rasterScale;
+    if (!rs || !this.player) return;
+    if (!this.brandSign) {
+      const g = new Graphics(), t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 40, fill: 0xfff3e0, align: "center" } });
+      g.label = "brand-sign"; t.anchor.set(0.5);
+      g.zIndex = t.zIndex = 1536;
+      this.actors.addChild(g, t);
+      this.brandSign = { g, t };
+    }
+    const { g, t } = this.brandSign, on = this.signTier > 0;
+    g.visible = t.visible = on;
+    if (!on) return;
+    const cx = this.player.home.x - 52, cy = 1012, w = 300, h = 58;
+    const light = this.signTier >= 2;
+    g.clear();
+    g.roundRect((cx - w / 2 + 10) * rs, (cy - h / 2 + 10) * rs, w * rs, h * rs, 10 * rs).fill({ color: 0x2b1a12, alpha: 0.3 });             // bóng đổ
+    g.roundRect((cx - w / 2) * rs, (cy - h / 2) * rs, w * rs, h * rs, 10 * rs).fill(light ? 0x1f3a4a : 0x7a4b2e).stroke({ width: 5 * rs, color: 0x4b2e2e });
+    g.roundRect((cx - w / 2 + 8) * rs, (cy - h / 2 + 8) * rs, (w - 16) * rs, (h - 16) * rs, 6 * rs).stroke({ width: 3 * rs, color: light ? 0xffe08a : 0xc8a46a });
+    g.rect((cx - 70) * rs, (cy + h / 2) * rs, 6 * rs, 26 * rs).fill(0x4b2e2e);
+    g.rect((cx + 64) * rs, (cy + h / 2) * rs, 6 * rs, 26 * rs).fill(0x4b2e2e);
+    if (light) g.roundRect((cx - w / 2 - 14) * rs, (cy - h / 2 - 14) * rs, (w + 28) * rs, (h + 28) * rs, 18 * rs).fill({ color: 0xffe08a, alpha: 0.18 });
+    t.text = this.brand.label;
+    t.style.fill = light ? 0xfff3b0 : 0xfff3e0;
+    t.scale.set(1);
+    const k = Math.min(1, (w - 30) / Math.max(1, t.width), (h - 14) / Math.max(1, t.height));
+    t.scale.set(k * rs);
+    t.position.set(cx * rs, cy * rs);
   }
   /** Chủ quầy nam ("player") hay nữ ("player_f"). */
   setPlayerLook(id: string): void { this.life.setPlayerLook(id); this.dirty = true; }
@@ -644,6 +678,7 @@ export class World {
     for (const l of this.meta.lights) if (l.stall) l.x = (l.bx ?? l.x) + dx;
     this.player.home.x = this.homeBase + dx;
     this.placeBrand();
+    this.placeBrandSign();
     this.customers.dx = dx;
     this.patrol.stallDX = dx;
     this.life.setStall(dx);
@@ -1317,6 +1352,7 @@ export class World {
     for (const c of this.charMeta.chars) tex.set(c.id, { parts: cut("char:" + c.id, c.w, c.h, c.parts), faces, faceCells: f.parts, rs });
     this.life.setTextures(tex);
     this.placeBrand();
+    this.placeBrandSign();
     this.patrol.setTextures(tex);
     const veh = new Map<string, Texture>();
     for (const [id, m] of Object.entries(this.vehMeta)) {

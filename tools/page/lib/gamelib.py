@@ -6,7 +6,15 @@ from PIL import Image, ImageDraw
 
 _R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 ART = os.environ.get("GPV_ART", _R + "/public/art")
-CACHE = os.environ.get("GPV_CACHE", "/tmp/gpv-cache"); os.makedirs(CACHE, exist_ok=True)
+def _art_key():
+    # khoá bộ nhớ đệm theo nội dung art hiện tại, để art mới trong game không bị lẫn với bản cũ
+    import hashlib
+    h = hashlib.md5()
+    for root, _, fs in sorted(os.walk(ART)):
+        for f in sorted(fs):
+            p = os.path.join(root, f); st = os.stat(p); h.update(f"{p}{st.st_size}".encode())
+    return h.hexdigest()[:10]
+CACHE = os.environ.get("GPV_CACHE", "/tmp/gpv-cache-" + _art_key()); os.makedirs(CACHE, exist_ok=True)
 os.makedirs(CACHE, exist_ok=True)
 WORLD = json.load(open(f"{ART}/world/layers.json"))
 CHARS = json.load(open(f"{ART}/chars/characters.json"))

@@ -196,18 +196,28 @@ export class Customers {
       // đi theo đường
       if (cu.path.length) {
         let left = TYPES[cu.type].speed * c.info.scale * dt * (cu.state === "leaving" ? 1.1 : 1);
-        // 0.37.1: có người chắn ngay phía trước thì đứng chờ một chút (quá 4 giây thì bước tiếp cho khỏi kẹt)
-        const nx = cu.path[0], ux = nx.x - c.wx, uy = nx.y - c.wy, un = Math.hypot(ux, uy) || 1;
-        const W = cu as unknown as { _wait?: number };
-        if (this.personAt(c, c.wx + (ux / un) * 26, c.wy + (uy / un) * 26) && (W._wait ?? 0) < 4) { W._wait = (W._wait ?? 0) + dt; left = 0; c.play("idle"); c.update(dt); this.placeBubble(cu); continue; }
-        W._wait = 0;
+        // 0.37.1: không đi xuyên người khác — chốt chặn canStep bên dưới (đứng chờ, quá 6 giây thì cho qua);
+        // 0.39.0: bỏ lượt chờ 4 giây riêng ở đây, vì hai lượt chờ xen nhau làm khách kẹt rất lâu
         const x0 = c.wx, y0 = c.wy;
         while (left > 0 && cu.path.length) {
           const t = cu.path[0];
           const d = Math.hypot(t.x - c.wx, t.y - c.wy);
           // 0.37.1: không bước đè lên người khác (chốt chặn chung của StreetLife)
           if (d <= left) { if (!this.canStep(c, t.x, t.y)) { c.play("idle"); break; } c.wx = t.x; c.wy = t.y; left -= d; cu.path.shift(); }
-          else { if (Math.abs(t.x - c.wx) > 2) c.dir = t.x > c.wx ? 1 : -1; const nx = c.wx + ((t.x - c.wx) / d) * left, ny = c.wy + ((t.y - c.wy) / d) * left; if (this.canStep(c, nx, ny)) { c.wx = nx; c.wy = ny; } else c.play("idle"); left = 0; }
+          else {
+            if (Math.abs(t.x - c.wx) > 2) c.dir = t.x > c.wx ? 1 : -1;
+            const ux = (t.x - c.wx) / d, uy = (t.y - c.wy) / d, nx = c.wx + ux * left, ny = c.wy + uy * left;
+            if (this.canStep(c, nx, ny)) { c.wx = nx; c.wy = ny; }
+            else {
+              // 0.39.0: có người chắn thì bước chéo sang bên để vòng qua (hai bên lần lượt), không được mới đứng chờ
+              const sx = c.wx + (-uy * 0.8 + ux * 0.4) * left, sy = c.wy + (ux * 0.8 + uy * 0.4) * left;
+              const tx = c.wx + (uy * 0.8 + ux * 0.4) * left, ty = c.wy + (-ux * 0.8 + uy * 0.4) * left;
+              const free = (x: number, y: number) => !this.nav.blocked(x, y) && !this.nav.blocked(x + (x - c.wx) * 6, y + (y - c.wy) * 6) && this.canStep(c, x, y);
+              const goal = cu.path[cu.path.length - 1];
+              if (free(sx, sy)) { c.wx = sx; c.wy = sy; this.go(cu, goal); } else if (free(tx, ty)) { c.wx = tx; c.wy = ty; this.go(cu, goal); } else c.play("idle");
+            }
+            left = 0;
+          }
         }
         c.play(c.wx !== x0 || c.wy !== y0 || !cu.path.length ? "walk" : "idle");
         if (!cu.path.length) {

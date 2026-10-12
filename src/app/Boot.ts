@@ -1,4 +1,6 @@
 import { Roles } from "../core/Roles";
+import { Brand } from "../core/Brand";
+import { BrandPanel } from "../screens/BrandPanel";
 import { RolesPanel } from "../screens/RolesPanel";
 import { CARTS, MOTIVES, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
 import { Prologue } from "../screens/Prologue";
@@ -58,7 +60,7 @@ import { World } from "../world/World";
 import type { ActionId } from "../core/actions";
 import { VERSION } from "../version";
 import { Daily } from "../core/Daily";
-import { customerTypes, levelOf, tipBonus } from "../core/Reputation";
+import { currentLevel, customerTypes, levelOf, tipBonus } from "../core/Reputation";
 import { LevelUpPanel, ReputationPanel } from "../screens/ReputationPanels";
 import { STALL_NAMES, Upgrades, type UpgradeId } from "../core/Upgrades";
 import { UpgradePanel } from "../screens/UpgradePanel";
@@ -169,6 +171,9 @@ export class Boot {
   private tutTimer = 0;
   private tutPaint = 0;
   readonly papers = new Papers(this.state);
+  /** Phase 37: thương hiệu quán. */
+  readonly brand = new Brand(this.state);
+  brandPanel!: BrandPanel;
   readonly inspections = new Inspections(this.state, this.papers);
   readonly areas = new Areas(this.state);
   readonly seasons = new Seasons(this.state);
@@ -386,6 +391,7 @@ export class Boot {
     cs.types = () => customerTypes(this.biz.level);
     cs.onLost = () => {
       this.state.update((s) => { this.today(s).lost++; s.reputation = Math.max(0, s.reputation - LOST_REPUTATION); }); // ghi số liệu trước để nhớ uy tín đầu ngày
+      this.brand.onLost();   // Phase 37: khách bỏ về thì người ta chê
       this.achievements.bump({ lost: 1 });
       this.ui.toast("Một khách bỏ đi vì chờ lâu…");
       sfx.play("lost");
@@ -545,7 +551,9 @@ export class Boot {
     this.giftPanel = new GiftPanel(this.hosts.app, this.biz, this.relations);
 
     // Phase 11: cấp uy tín — chạm ô ngôi sao trên HUD để xem
-    this.reputationPanel = new ReputationPanel(this.hosts.app);
+    this.reputationPanel = new ReputationPanel(this.hosts.app, () => { this.reputationPanel.close(); this.openBrand(); });
+    this.brandPanel = new BrandPanel(this.hosts.app, this.brand, () => ({ shop: this.achievements.profile.shop, level: currentLevel(this.state.value), money: this.state.value.money }),
+      { sign: () => this.buyBrandSign(), cups: () => this.buyBrandCups() });
     this.levelUpPanel = new LevelUpPanel(this.hosts.app);
     // Phase 20: mùa & sự kiện — chạm tờ lịch trên HUD để xem Lịch mùa
     this.decor.eventActive = (id) => this.seasons.eventActive(id);
@@ -589,7 +597,7 @@ export class Boot {
     });
     this.state.subscribe((s) => { if (this.screen === "game") this.world.atmo.set(s.minuteOfDay, this.time.kind); this.world.vfx.open = this.screen !== "game" || (s.minuteOfDay >= 6 * 60 && s.minuteOfDay < 22 * 60); });
     this.time.onNewDay((day) => {
-      this.paperNotes = [...this.papers.onNewDay(day), ...this.seasons.notes(day), ...(this.weekNote ? [this.weekNote.replace(/\.$/, "")] : []), ...this.debt.reminders(day)];
+      this.paperNotes = [...this.papers.onNewDay(day), ...this.brand.onNewDay(day), ...this.seasons.notes(day), ...(this.weekNote ? [this.weekNote.replace(/\.$/, "")] : []), ...this.debt.reminders(day)];
       this.weekNote = "";
       // Phase 31: khất tiền trọ từ 3 tuần → mất chỗ gửi xe trong sân, mở quầy trễ; rồi xét chuyện của hôm nay
       if (this.debt.yardLost) { this.time.set(day, YARD.open); this.paperNotes.push(`Xe gửi ngoài bãi xa, ${YARD.open / 60} giờ mới mở quầy được`); }
@@ -728,6 +736,7 @@ export class Boot {
     this.world.setPlayerLook(this.story.look);
     this.dialogue.playerLook = this.story.look;
     this.world.setBrand(brandLabel(this.achievements.profile.shop), [0x4a2e22, 0x1f5c4a, 0xfff3e0][this.decor.style] ?? 0x4a2e22);
+    this.world.setBrandSign(this.brand.data.sign);   // Phase 37
   }
 
   async startNewGame(profile?: Partial<Profile> & { gender?: Gender }): Promise<void> {
@@ -1209,7 +1218,7 @@ export class Boot {
 
   /** Các ưu đãi "khách đông hơn" đang có; nhân lại và chặn trần trong finalRate() (Phase 24). */
   rateParts(): number[] {
-    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul, this.events.rateMul, this.roles.rateMul];
+    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul, this.events.rateMul, this.roles.rateMul, this.brand.rateMul];
   }
 
   /** Khách chọn món: sở thích loại khách × thời tiết, chỉ trong các món đã mở. */
@@ -1271,6 +1280,7 @@ export class Boot {
     if (sale.mood === "happy") this.world.vfx.emit("heart", at.x, at.y - 60, 3);
     if (q === 3) this.world.vfx.emit("spark", at.x, at.y + 60, 10);
     cs.serve(uid, sale.mood);
+    this.brand.onSale(sale.mood);   // Phase 37: độ nhận biết, tiếng tăm, ly in tên
     let capped = false;
     this.state.update((s) => {
       const t = this.today(s); // tạo số liệu ngày trước khi cộng uy tín (để nhớ uy tín đầu ngày)
@@ -1549,8 +1559,28 @@ export class Boot {
   }
 
   /** Dán tờ rơi ở bảng thông báo công viên. */
+  /** Phase 37: bảng Thương hiệu quán. */
+  openBrand(): void { if (this.screen === "game") { sfx.play("open"); this.brandPanel.show(); } }
+  buyBrandSign(): void {
+    const lv = currentLevel(this.state.value), why = this.brand.signBlocked(lv), n = this.brand.nextSign();
+    if (why || !n || !this.brand.buySign(lv)) { sfx.play("error"); this.ui.toast(why ?? "Chưa mua được."); return; }
+    sfx.play("buy");
+    this.ui.toast(`Đã treo ${n.name} — người đi ngang nhớ tên quán hơn`, 2800);
+    this.world.setBrandSign(this.brand.data.sign);
+    this.saveNow();
+    this.brandPanel.show();
+  }
+  buyBrandCups(): void {
+    const why = this.brand.cupsBlocked();
+    if (why || !this.brand.buyCups()) { sfx.play("error"); this.ui.toast(why ?? "Chưa đặt được."); return; }
+    sfx.play("buy");
+    this.ui.toast(`Đã nhận ${this.brand.data.cups} ly in tên quán`, 2400);
+    this.saveNow();
+    this.brandPanel.show();
+  }
+
   postFlyer(): void {
-    if (this.areas.flyer()) { sfx.play("quest"); this.ui.toast("Đã dán tờ rơi của quán — hôm nay khách ghé đông hơn 15%!", 2800); this.saveNow(); }
+    if (this.areas.flyer()) { this.brand.onFlyer(); sfx.play("quest"); this.ui.toast("Đã dán tờ rơi của quán — hôm nay khách ghé đông hơn 15%!", 2800); this.saveNow(); }
     else this.ui.toast("Hôm nay bạn đã dán tờ rơi rồi. Mai quay lại nhé.");
   }
 
