@@ -83,3 +83,11 @@ README: đã cập nhật; chính sách riêng tư: không đổi.
 
 README: đã cập nhật; chính sách riêng tư: không đổi.
 
+## Cột điện, chiều sâu các khu (0.37.2)
+
+- Cột điện cuối phố dời từ trước mặt tiền UBND phường (x 3395) về trước dãy "Mặt bằng cho thuê" (x 3155); dây điện kết thúc trước UBND.
+- Nhà ở mọi khu: thấy mặt trên bờ mái lùi vào trong, có bệ chân tường. Mái bạt các sạp có độ dày ở đầu mái; thân sạp chợ là khối hộp.
+- Cột đèn có chân đế khối và bóng đổ; đài phun nước công viên là bể tròn có thành; trụ cổng và bảng thông báo công viên, trụ và tay vịn lan can bờ sông, cột hiên và bậc thềm UBND là khối có mặt trên, mặt bên.
+
+README: đã cập nhật; chính sách riêng tư: không đổi.
+

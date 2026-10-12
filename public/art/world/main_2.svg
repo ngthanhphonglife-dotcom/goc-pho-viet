@@ -117,6 +117,16 @@
 <rect x="4550.0" y="430.0" width="1010.0" height="860.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="4550.0" y="430.0" width="22.0" height="860.0" rx="0.0" fill="#D3BE8A"/>
 <rect x="4550.0" y="430.0" width="1010.0" height="860.0" rx="0.0" fill="url(#gpvSun)"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="4550.0,430.0 5560.0,430.0 5585.3,401.5 4575.3,401.5" fill="#4B2E2E"/>
+</g>
+<polygon points="4550.0,430.0 5560.0,430.0 5585.3,401.5 4575.3,401.5" fill="#EEDFBA"/>
+<polygon points="4550.0,430.0 5560.0,430.0 5585.3,401.5 4575.3,401.5" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="4550.0" y="1246.0" width="1010.0" height="24.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<rect x="4550.0" y="1246.0" width="1010.0" height="24.0" rx="0.0" fill="#A99C7B"/>
+<polygon points="4550.0,1246.0 5560.0,1246.0 5568.0,1240.0 4558.0,1240.0" fill="#DFCEA3"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
 <polygon points="4520.0,444.0 4620.0,340.0 5490.0,340.0 5590.0,444.0" fill="#4B2E2E"/>
 </g>
@@ -288,6 +298,17 @@
 <rect x="4576.0" y="1040.0" width="10.0" height="250.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="4794.0" y="1040.0" width="10.0" height="250.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="4804.0,1320.0 4823.8,1297.7 4823.8,1147.7 4804.0,1170.0" fill="#4B2E2E"/>
+<polygon points="4576.0,1170.0 4804.0,1170.0 4823.8,1147.7 4595.8,1147.7" fill="#4B2E2E"/>
+<rect x="4576.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<polygon points="4804.0,1320.0 4823.8,1297.7 4823.8,1147.7 4804.0,1170.0" fill="#886039"/>
+<polygon points="4576.0,1170.0 4804.0,1170.0 4823.8,1147.7 4595.8,1147.7" fill="#D4A67A"/>
+<rect x="4576.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="#C98E55"/>
+<polygon points="4804.0,1320.0 4823.8,1297.7 4823.8,1147.7 4804.0,1170.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="4576.0,1170.0 4804.0,1170.0 4823.8,1147.7 4595.8,1147.7" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4576.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <polygon points="4590.0,1100.0 4790.0,1100.0 4804.0,1170.0 4576.0,1170.0" fill="#4B2E2E"/>
 </g>
 <polygon points="4590.0,1100.0 4790.0,1100.0 4804.0,1170.0 4576.0,1170.0" fill="#E3B575"/>
@@ -310,11 +331,6 @@
 <circle cx="4705.8" cy="1158.0" r="15.5" fill="#4F8443" stroke="#4B2E2E" stroke-width="2"/>
 <circle cx="4741.5" cy="1158.0" r="15.5" fill="#93C36F" stroke="#4B2E2E" stroke-width="2"/>
 <circle cx="4773.9" cy="1158.0" r="15.6" fill="#C9D96B" stroke="#4B2E2E" stroke-width="2"/>
-<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
-<rect x="4576.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="#4B2E2E"/>
-</g>
-<rect x="4576.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="#C98E55"/>
-<rect x="4576.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <line x1="4584.0" y1="1220.0" x2="4796.0" y2="1220.0" stroke="#9A6234" stroke-width="4.0" stroke-linecap="round"/>
 <rect x="4564.5" y="1082.0" width="262.0" height="70.0" fill="#2B1A12" opacity="0.28" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
@@ -328,6 +344,12 @@
 <polygon points="4698.0,1010.0 4740.0,1010.0 4720.0,1068.0 4678.0,1068.0" fill="#FFF3E0"/>
 <polygon points="4740.0,1010.0 4782.0,1010.0 4762.0,1068.0 4720.0,1068.0" fill="#58A77A"/>
 <polygon points="4782.0,1010.0 4824.0,1010.0 4804.0,1068.0 4762.0,1068.0" fill="#FFF3E0"/>
+<polygon points="4572.0,1010.0 4824.0,1010.0 4804.0,1068.0 4552.0,1068.0" fill="url(#gpvVol)"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="4824.0,1010.0 4846.0,1000.0 4826.0,1060.0 4804.0,1068.0" fill="#4B2E2E"/>
+</g>
+<polygon points="4824.0,1010.0 4846.0,1000.0 4826.0,1060.0 4804.0,1068.0" fill="#396C4F"/>
+<polygon points="4824.0,1010.0 4846.0,1000.0 4826.0,1060.0 4804.0,1068.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="4573.0" cy="1070.0" r="10.9" fill="#4B2E2E"/>
 </g>
@@ -373,6 +395,17 @@
 <rect x="4831.0" y="1040.0" width="10.0" height="250.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="5049.0" y="1040.0" width="10.0" height="250.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="5059.0,1320.0 5078.8,1297.7 5078.8,1147.7 5059.0,1170.0" fill="#4B2E2E"/>
+<polygon points="4831.0,1170.0 5059.0,1170.0 5078.8,1147.7 4850.8,1147.7" fill="#4B2E2E"/>
+<rect x="4831.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<polygon points="5059.0,1320.0 5078.8,1297.7 5078.8,1147.7 5059.0,1170.0" fill="#886039"/>
+<polygon points="4831.0,1170.0 5059.0,1170.0 5078.8,1147.7 4850.8,1147.7" fill="#D4A67A"/>
+<rect x="4831.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="#C98E55"/>
+<polygon points="5059.0,1320.0 5078.8,1297.7 5078.8,1147.7 5059.0,1170.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="4831.0,1170.0 5059.0,1170.0 5078.8,1147.7 4850.8,1147.7" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="4831.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <polygon points="4845.0,1100.0 5045.0,1100.0 5059.0,1170.0 4831.0,1170.0" fill="#4B2E2E"/>
 </g>
 <polygon points="4845.0,1100.0 5045.0,1100.0 5059.0,1170.0 4831.0,1170.0" fill="#E3B575"/>
@@ -395,11 +428,6 @@
 <circle cx="4964.3" cy="1158.0" r="14.8" fill="#F2A33A" stroke="#4B2E2E" stroke-width="2"/>
 <circle cx="4994.3" cy="1158.0" r="16.7" fill="#F2A33A" stroke="#4B2E2E" stroke-width="2"/>
 <circle cx="5029.9" cy="1158.0" r="15.6" fill="#E8573F" stroke="#4B2E2E" stroke-width="2"/>
-<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
-<rect x="4831.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="#4B2E2E"/>
-</g>
-<rect x="4831.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="#C98E55"/>
-<rect x="4831.0" y="1170.0" width="228.0" height="150.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
 <line x1="4839.0" y1="1220.0" x2="5051.0" y2="1220.0" stroke="#9A6234" stroke-width="4.0" stroke-linecap="round"/>
 <rect x="4819.5" y="1082.0" width="262.0" height="70.0" fill="#2B1A12" opacity="0.28" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
@@ -413,6 +441,12 @@
 <polygon points="4953.0,1010.0 4995.0,1010.0 4975.0,1068.0 4933.0,1068.0" fill="#FFF3E0"/>
 <polygon points="4995.0,1010.0 5037.0,1010.0 5017.0,1068.0 4975.0,1068.0" fill="#E8756A"/>
 <polygon points="5037.0,1010.0 5079.0,1010.0 5059.0,1068.0 5017.0,1068.0" fill="#FFF3E0"/>
+<polygon points="4827.0,1010.0 5079.0,1010.0 5059.0,1068.0 4807.0,1068.0" fill="url(#gpvVol)"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="5079.0,1010.0 5101.0,1000.0 5081.0,1060.0 5059.0,1068.0" fill="#4B2E2E"/>
+</g>
+<polygon points="5079.0,1010.0 5101.0,1000.0 5081.0,1060.0 5059.0,1068.0" fill="#964C44"/>
+<polygon points="5079.0,1010.0 5101.0,1000.0 5081.0,1060.0 5059.0,1068.0" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="4828.0" cy="1070.0" r="10.9" fill="#4B2E2E"/>
 </g>
@@ -480,6 +514,11 @@
 <rect x="5600.0" y="560.0" width="320.0" height="26.0" rx="4.0" fill="url(#gpvVol)" pointer-events="none"/>
 <rect x="5604.0" y="563.0" width="312.0" height="2.1" rx="2.0" fill="#FFFFFF" opacity="0.35"/>
 <rect x="5610.0" y="-20.0" width="300.0" height="1310.0" rx="0.0" fill="url(#gpvSun)"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="5610.0" y="1246.0" width="300.0" height="24.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<rect x="5610.0" y="1246.0" width="300.0" height="24.0" rx="0.0" fill="#9C8F98"/>
+<polygon points="5610.0,1246.0 5910.0,1246.0 5918.0,1240.0 5618.0,1240.0" fill="#CEBDC9"/>
 <rect x="5649.3" y="238.0" width="106.0" height="22.0" fill="#2B1A12" opacity="0.22" filter="url(#gpvSoft)"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="5650.0" y="60.0" width="90.0" height="170.0" rx="6.0" fill="#4B2E2E"/>

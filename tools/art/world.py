@@ -305,6 +305,7 @@ Z_MARKET = (4500, 5940)
 Z_PARK = (5940, 7380)
 Z_RIVER = (7380, 8820)
 WW = Z_RIVER[1]    # bề rộng cả thế giới
+SHADE = shade   # dùng được cả trong hàm có tham số tên 'shade'
 CX = 1080          # phần giữa (Phase 0) bắt đầu từ đây
 BLUE = "#3F7DB5"
 
@@ -395,7 +396,7 @@ def pole(dx):
 
 
 # 0.33.1: cột điện cách đều hơn, tránh vạch qua đường, cụm đèn tín hiệu và miệng đường nhánh (3160–3340)
-POLES = [330, CX, 2125, 3395]
+POLES = [330, CX, 2125, 3155]   # 0.37.2: cột cuối dời về trước UBND phường (trước đây chắn ngang mặt tiền UBND)
 
 
 def wires():
@@ -610,6 +611,10 @@ def house_shell(x, w, wall, shade, top=-20, ledges=(270, 560)):
             b.append(cast(x - 10, y + 26, w + 24, 38, 0.26))
             b.append(panel(x - 10, y, w + 20, 26, shade, 12, 4))
     b.append(rect(x, top, w, 1290 - top, "url(#gpvSun)"))
+    if top > 0:   # 0.37.2: thấy mặt trên của bờ mái (lùi vào trong phố)
+        b.append(outlined([poly([(x, top), (x + w, top), ob(x + w, top, 46), ob(x, top, 46)], SHADE(wall, 0.18))], 3))
+    b.append(outlined([rect(x, 1246, w, 24, SHADE(wall, -0.28))], 3, depth=False))            # bệ chân tường
+    b.append(poly([(x, 1246), (x + w, 1246), (x + w + 8, 1240), (x + 8, 1240)], SHADE(wall, -0.05)))
     return b
 
 
@@ -853,7 +858,7 @@ def sign_board(x, y, w, h, bg, lines, fg="#FFE9A8", r=8):
 
 
 def lamp_post(x, base=1330):
-    return "\n".join([outlined([rect(x - 7, base - 420, 14, 420, "#4A5560", 4), rect(x - 16, base - 16, 32, 16, "#4A5560", 4)], 3),
+    return "\n".join([oshadow(x - 22, base, 40, 26, 0.3), obox(x - 20, base, 36, 18, 22, "#4A5560"),outlined([rect(x - 7, base - 420, 14, 420, "#4A5560", 4), rect(x - 16, base - 16, 32, 16, "#4A5560", 4)], 3),
                       outlined([path("M%d,%d q26,-46 52,0 Z" % (x - 26, base - 420), "#FFF2B0")], 3),
                       outlined([rect(x - 30, base - 424, 60, 10, "#4A5560", 4)], 3)])
 
@@ -864,6 +869,8 @@ def awning(x, y, w, c1, c2, n=6, drop=58):
     for k in range(n):
         b.append(poly([(x + k * sw + 8, y), (x + (k + 1) * sw + 8, y), (x + (k + 1) * sw - 12, y + drop), (x + k * sw - 12, y + drop)], c1 if k % 2 == 0 else c2))
     out = [cast(x - 10, y + drop + 14, w + 10, 70, 0.28), outlined([poly([(x + 8, y), (x + w + 8, y), (x + w - 12, y + drop), (x - 12, y + drop)], c1)], 3)] + b
+    out.append(poly([(x + 8, y), (x + w + 8, y), (x + w - 12, y + drop), (x - 12, y + drop)], "url(#gpvVol)"))
+    out.append(outlined([poly([(x + w + 8, y), (x + w + 30, y - 10), (x + w + 10, y + drop - 8), (x + w - 12, y + drop)], shade(c1, -0.35))], 2))   # 0.37.2: đầu mái thấy độ dày
     for k in range(n):
         out.append(outlined([circle(x - 12 + (k + 0.5) * sw, y + drop + 2, sw * 0.26, c1 if k % 2 == 0 else c2)], 2))
     return "\n".join(out)
@@ -887,15 +894,15 @@ def zone_admin():
         b.append(window(x + 44 + j * 122, top + 70, 86, 150, "#F6F1E6", GLASS, True))
     b.append(sign_board(x + 40, 650, w - 80, 120, "#B5302A", [("UỶ BAN NHÂN DÂN", 40), ("PHƯỜNG HIÊN NHÀ", 34)]))
     b.append(rect(x + 22, 805, w - 22, 470, "#EDD68F"))
-    for cx in (x + 60, x + 190, x + w - 220, x + w - 90):                                             # cột hiên
-        b.append(outlined([rect(cx, 805, 30, 470, "#FBF3D6", 6)], 3))
+    for cx in (x + 60, x + 190, x + w - 220, x + w - 90):                                             # cột hiên (0.37.2: khối vuông)
+        b.append(obox(cx, 1275, 30, 470, 18, "#FBF3D6", 3))
     b.append(outlined([path("M%d,1275 L%d,930 Q%d,860 %d,930 L%d,1275 Z" % (x + 220, x + 220, x + w / 2, x + w - 220, x + w - 220), "#7A4E2E")], 4))
     b.append(line(x + w / 2, 900, x + w / 2, 1272, "#5C3A20", 5))
     for px in (x + 236, x + w / 2 + 12):
         b.append(rect(px, 960, 22 + (w - 440 - 60) / 2, 130, "#9CC3CF", 4, 'stroke="%s" stroke-width="3"' % O))
     b.append(window(x + 96, 900, 86, 170, "#F6F1E6", GLASS, True))
     b.append(window(x + w - 182, 900, 86, 170, "#F6F1E6", GLASS, True))
-    b.append(outlined([rect(x + 150, 1262, w - 300, 26, "#CFC6B4", 4)], 3))                            # bậc thềm
+    b.append(obox(x + 150, 1288, w - 300, 26, 24, "#CFC6B4", 3))                                   # bậc thềm (0.37.2: có mặt trên)
     b.append(outlined([rect(x + 96, 1110, 86, 110, "#FFFDF4", 4)], 3))                                 # bảng niêm yết
     for k in range(4):
         b.append(line(x + 106, 1134 + k * 22, x + 172, 1134 + k * 22, "#9A8F80", 3))
@@ -949,7 +956,7 @@ def goods(x, y, w, cols, rnd, r=15):
         for k in range(n):
             b.append(circle(x + 14 + k * (w - 28) / max(1, n - 1) + rnd.uniform(-3, 3), y + 14 + row * 22, r + rnd.uniform(-2, 2), rnd.choice(cols),
                             'stroke="%s" stroke-width="2"' % O))
-    b.append(outlined([rect(x - 14, y + 70, w + 28, 150, WOOD)], 3))
+    b.insert(0, obox(x - 14, y + 220, w + 28, 150, 36, WOOD))                                   # 0.37.2: thân sạp là khối hộp, mặt hàng nằm trên
     b.append(line(x - 6, y + 120, x + w + 6, y + 120, WOOD_D, 4))
     return "\n".join(b)
 
@@ -1036,14 +1043,18 @@ def zone_park():
                               'stroke="%s" stroke-width="3"' % GREEN_DD if layer == 0 else ""))
     # đài phun nước
     fx = X0 + 790
-    b.append(outlined([ellipse(fx, 1200, 170, 46, "#C9C6BE")], 4))
-    b.append(ellipse(fx, 1194, 148, 34, "#8FCBEA"))
+    b.append('<ellipse cx="%d" cy="1250" rx="190" ry="40" fill="#2B1A12" opacity="0.25" filter="url(#gpvSoft)"/>' % fx)
+    b.append(outlined([path("M%d,1200 L%d,1238 A170,46 0 0 0 %d,1238 L%d,1200 Z" % (fx - 170, fx - 170, fx + 170, fx + 170), "#A9A59C")], 4))   # 0.37.2: thành bể
+    b.append(outlined([ellipse(fx, 1200, 170, 46, "#D6D3CB")], 4))
+    b.append(ellipse(fx, 1196, 148, 34, "#8FCBEA"))
+    b.append(ellipse(fx - 30, 1188, 80, 12, "#FFFFFF", 'opacity="0.35"'))
     b.append(outlined([rect(fx - 16, 1090, 32, 104, "#C9C6BE", 6), ellipse(fx, 1090, 60, 16, "#C9C6BE")], 3))
     for dx in (-44, -22, 0, 22, 44):
         b.append(stroke("M%d,1080 Q%d,%d %d,1186" % (fx, fx + dx, 980 - abs(dx), fx + dx * 2.4), "#DFF3FB", 5, 'opacity="0.9"'))
     # cổng công viên
     gx = X0 + 150
-    b.append(outlined([rect(gx, 930, 44, 360, "#EFE3C8", 6), rect(gx + 316, 930, 44, 360, "#EFE3C8", 6)], 4))
+    b.append(obox(gx, 1290, 44, 360, 30, "#EFE3C8", 4))
+    b.append(obox(gx + 316, 1290, 44, 360, 30, "#EFE3C8", 4))
     b.append(outlined([path("M%d,960 Q%d,820 %d,960 L%d,1010 Q%d,880 %d,1010 Z" % (gx - 20, gx + 180, gx + 380, gx + 380, gx + 180, gx - 20), "#58A77A")], 4))
     b.append(text("CÔNG VIÊN HIÊN NHÀ", gx + 180, 948, 30, "#FFFDF4", "Bold", max_width=280))
     # hàng rào sắt thấp + bụi cây
@@ -1061,7 +1072,7 @@ def zone_park():
     # bảng thông báo
     bx = X0 + 1180
     b.append(outlined([rect(bx + 20, 1130, 14, 190, WOOD_D), rect(bx + 166, 1130, 14, 190, WOOD_D)], 3))
-    b.append(outlined([rect(bx, 1040, 200, 180, WOOD, 8)], 4))
+    b.append(obox(bx, 1220, 200, 180, 14, WOOD, 4))
     b.append(rect(bx + 12, 1082, 176, 126, "#DDBE8E", 4))
     b.append(text("THÔNG BÁO", bx + 100, 1072, 22, "#FFF8EC", "Bold"))
     for (px, py, pw, ph, c) in [(18, 1090, 70, 54, "#FFFDF4"), (96, 1092, 84, 44, "#F7E08A"), (22, 1150, 60, 50, "#BFE0F2"), (92, 1144, 88, 58, "#FFFDF4")]:
@@ -1106,10 +1117,10 @@ def zone_river():
         b.append(ellipse(sx + 110 * s, sy + 34 * s, 130 * s, 10 * s, "#FFFFFF", 'opacity="0.35"'))
     # lan can đá
     b.append(rect(X0, 1250, X1 - X0, 40, "#BDB3A2"))
-    b.append(outlined([rect(X0 - 10, 1150, X1 - X0 + 20, 26, "#D9D2C3", 6)], 3))
+    b.append(obox(X0 - 10, 1176, X1 - X0 + 20, 26, 22, "#D9D2C3", 3))
     k = X0 + 20
     while k < X1:
-        b.append(outlined([rect(k, 1136, 30, 150, "#D9D2C3", 6)], 3))
+        b.append(obox(k, 1286, 30, 150, 22, "#D9D2C3", 3))
         for q in range(1, 4):
             b.append(outlined([rect(k + 30 + q * 28 - 8, 1176, 12, 100, "#C9C2B2", 5)], 2))
         k += 140
