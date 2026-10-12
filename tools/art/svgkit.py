@@ -121,7 +121,12 @@ VOL_DEFS = ('<linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1">'
             '<linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/>'
             '<stop offset="1" stop-color="#2B1A12" stop-opacity="0.30"/></linearGradient>'
             '<linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.42"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient>'
+            '<linearGradient id="gpvSide" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.30"/><stop offset="0.38" stop-color="#FFF6E0" stop-opacity="0"/>'
+            '<stop offset="0.62" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.38"/></linearGradient>'
             '<linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.55"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient>')
+
+
+SIDE = False   # 0.37.3: nhân vật bật thêm lớp sáng trái – tối phải cho tròn khối (characters.py đặt True)
 
 
 def outlined(shapes, width=6, color=O, depth=True):
@@ -135,6 +140,8 @@ def outlined(shapes, width=6, color=O, depth=True):
         for s in shapes:
             if s.count("<") == 1 and 'fill="none"' not in s and "url(#" not in s:
                 out.append(re.sub(r'fill="[^"]*"', 'fill="url(#gpvVol)"', s, count=1).replace("/>", ' pointer-events="none"/>', 1))
+                if SIDE:
+                    out.append(re.sub(r'fill="[^"]*"', 'fill="url(#gpvSide)"', s, count=1).replace("/>", ' pointer-events="none"/>', 1))
     return "\n".join(out)
 
 

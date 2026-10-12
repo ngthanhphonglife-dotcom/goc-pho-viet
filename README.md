@@ -2,14 +2,14 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.37.2.** Bản app trên App Store đánh số riêng (đang phát hành: 1.3, tương ứng web 0.33.1).
+**Phiên bản web hiện tại: 0.37.3.** Bản app trên App Store đánh số riêng (đang phát hành: 1.3, tương ứng web 0.33.1).
 
 - **Chơi:** https://goc-pho-viet.netlify.app/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (miễn phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.37.2)
+## Game có gì (đến bản web 0.37.3)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -113,7 +113,7 @@ Các khoá ký của Apple nằm trong GitHub Secrets (`APPSTORE_*`), không có
 ## Lộ trình
 
 - **Lộ trình 1 (phase 0 đến 27):** xong. Nền web, vòng chơi cà phê, tiến trình, thế giới sống, mùa và sự kiện, âm thanh, lưu game, cài đặt và trợ năng, kinh tế, hướng dẫn, hiệu ứng, hiệu năng. Chi tiết trong `docs/phases/ROADMAP.md`.
-- **Lộ trình 2 (cốt truyện và đời sống khu phố):** đang làm, mỗi phase xong đều chơi được trên link web. Đã xong phase 29 đến 34 (cốt truyện mở đầu, bắt đầu từ số 0, bộ máy sự kiện đời sống, luật chung, các lực lượng và phương tiện, nhân vật có vai trò). Phase 35 xong (cư dân có bộ óc, các tầng lớp người); đồ hoạ có chiều sâu đợt 1 (0.36.0) và đợt 2 nhìn chéo ở khu quầy cà phê (0.37.0) xong; 0.37.1 bỏ hết hình ảnh hoa sữa, ảnh và mô tả App Store tự cập nhật; 0.37.2 dời cột điện khỏi mặt tiền UBND, thêm chiều sâu cho các khu (nhà có mái và bệ tường, sạp chợ, đài phun nước, lan can bờ sông, cột đèn); tiếp theo vẽ lại các khu còn lại. Sau đó, 36 cơ quan, 37 phát triển thương hiệu, 38 mạch truyện dài, 39 cân bằng lại và thử toàn bộ. Chi tiết trong `docs/phases/ROADMAP_STORY.md`.
+- **Lộ trình 2 (cốt truyện và đời sống khu phố):** đang làm, mỗi phase xong đều chơi được trên link web. Đã xong phase 29 đến 34 (cốt truyện mở đầu, bắt đầu từ số 0, bộ máy sự kiện đời sống, luật chung, các lực lượng và phương tiện, nhân vật có vai trò). Phase 35 xong (cư dân có bộ óc, các tầng lớp người); đồ hoạ có chiều sâu đợt 1 (0.36.0) và đợt 2 nhìn chéo ở khu quầy cà phê (0.37.0) xong; 0.37.1 bỏ hết hình ảnh hoa sữa, ảnh và mô tả App Store tự cập nhật; 0.37.2 dời cột điện khỏi mặt tiền UBND, thêm chiều sâu cho các khu (nhà có mái và bệ tường, sạp chợ, đài phun nước, lan can bờ sông, cột đèn); 0.37.3 nhân vật tròn khối (sáng bên trái, tối bên phải ở đầu, thân, tay, chân); tiếp theo vẽ lại các khu còn lại. Sau đó, 36 cơ quan, 37 phát triển thương hiệu, 38 mạch truyện dài, 39 cân bằng lại và thử toàn bộ. Chi tiết trong `docs/phases/ROADMAP_STORY.md`.
 
 Việc còn lại ngoài hai lộ trình: đo hiệu năng trên iPhone thật, Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư) và nhờ người bản ngữ soát bản tiếng Anh.
 

@@ -91,3 +91,9 @@ README: đã cập nhật; chính sách riêng tư: không đổi.
 
 README: đã cập nhật; chính sách riêng tư: không đổi.
 
+## Nhân vật tròn khối (0.37.3)
+
+- Mọi nhân vật (người chơi, hàng xóm, khách, các tầng lớp, lực lượng) có thêm lớp sáng bên trái – tối bên phải ở đầu, tóc, thân áo, tay, chân, đồ cầm tay (`gpvSide` trong `tools/art/svgkit.py`, bật bằng `svgkit.SIDE = True` trong `characters.py`), cùng lớp sáng trên – tối dưới đã có: thân người trông tròn, không còn phẳng như giấy cắt.
+
+README: đã cập nhật; chính sách riêng tư: không đổi.
+
