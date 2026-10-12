@@ -17,8 +17,12 @@ def acts(t):
     return a
 WALK={"cn1","sv1","sv2","kh_dl1","kh_hs1","kh_hs2","hoang","dongnat","cn2"}
 JIT=0
+# nhân vật đội mũ: nét mặt "happy" (mắt cười) bị vành mũ che mất mắt, nên luôn dùng "normal"
+CAP={"player","player_f","chutu","minh","kh_ship1","kh_ship2","congan","tratu","csgt","qltt","pccc","dienluc","cn1","xeom"}
 def scene(t,vw,vh,y0,tt=0.0,cx=None):
     A=acts(t)
+    for a in A:
+        if a["id"] in CAP: a["face"]="normal"
     if cx is None and t["cx"]==1000: cx=1000+JIT
     for a in A:
         if a["id"] in WALK and tt>0:
