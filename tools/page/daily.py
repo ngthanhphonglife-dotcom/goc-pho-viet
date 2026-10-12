@@ -1,4 +1,4 @@
-import sys, os, json, datetime, random, subprocess, shutil
+import sys, os, json, datetime, random, subprocess, shutil, math
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[HERE+"/lib",HERE]
 from PIL import Image, ImageDraw
 import gamelib as g
@@ -16,18 +16,53 @@ def acts(t):
     if t.get("river"): a=river_stall(6510,player=False)+[dict(id="player",foot=(7890,1600),pose="serve",face="happy")]+a
     return a
 WALK={"cn1","sv1","sv2","kh_dl1","kh_hs1","kh_hs2","hoang","dongnat","cn2"}
-JIT=0
 # nhân vật đội mũ: nét mặt "happy" (mắt cười) bị vành mũ che mất mắt, nên luôn dùng "normal"
 CAP={"player","player_f","chutu","minh","kh_ship1","kh_ship2","congan","tratu","csgt","qltt","pccc","dienluc","cn1","xeom"}
+def game_pose(anim,t,umb=False,react=False):
+    """Cùng công thức với Character.ts của game (đi bộ, pha, bưng, nói, vẫy, thở)."""
+    br=math.sin(t*2.1)
+    P=dict(thighF=0,thighB=0,shinF=0,shinB=0,armF=0.1+0.03*br,armB=-0.1-0.03*br,lean=0,bob=br*1.2,head=0.02*math.sin(t*1.3))
+    if anim=="walk":
+        p=t*8.2; P.update(thighF=-0.5*math.sin(p),thighB=0.5*math.sin(p),shinF=0.6*max(0,math.sin(p+2.3)),shinB=0.6*max(0,math.sin(p+2.3+math.pi)),
+            armF=0.45*math.sin(p),armB=-0.45*math.sin(p),bob=-3.2*abs(math.cos(p)),lean=0.05)
+    elif anim=="brew": P.update(armF=-1.25+0.22*math.sin(t*9),armB=-0.9+0.12*math.sin(t*9+1.2),lean=0.07,head=0.08)
+    elif anim=="serve": P.update(armF=-1.5+0.05*br,armB=-0.25,lean=0.04)
+    elif anim=="talk": P.update(armF=-0.55+0.25*math.sin(t*4.2))
+    if umb: P["armF"]=-1.35
+    if react and not umb: P.update(armF=-2.65+0.35*math.sin(t*11),lean=-0.03)
+    return P
+def animate(A,tt):
+    """Mỗi người một việc: chủ quầy pha rồi bưng, người đi bộ băng qua phố, người còn lại thở, chớp mắt, nói, vẫy."""
+    for a in A:
+        if a.get("pass"):
+            a["pose"]=game_pose("walk",tt+1.3); a["face"]="normal"; continue
+        cid=a["id"]; h=sum(ord(c) for c in cid); ph=(h%7)*0.7; umb=a.get("umbrella",False); face=a.get("face","normal")
+        if cid=="player":
+            T=(tt+ph)%6.0
+            if T<2.4 or T>=5.0: a["pose"]=game_pose("brew",tt)
+            else: a["pose"]=game_pose("serve",tt)
+        elif (cid in WALK or cid.startswith("kh_")) and not umb and cid not in ("coba","banxoi"):
+            a["foot"]=(a["foot"][0]+a.get("dir",1)*85*(tt-4.0),a["foot"][1]); a["pose"]=game_pose("walk",tt+ph)
+        else:
+            T=(tt+ph)%5.0; talk=T<1.8
+            a["pose"]=game_pose("talk" if (talk and h%2) else "idle",tt+ph,umb,react=(talk and h%2==0))
+            if talk and h%2 and int((tt)/0.18)%2: face="talk"
+        if face=="normal" and ((tt+ph)%(2.6+(h%4)*0.5))<0.12: face="blink"
+        if umb: a["umbrella"]=True
+        a["face"]=face
+JIT=0
 def scene(t,vw,vh,y0,tt=0.0,cx=None):
     A=acts(t)
     for a in A:
         if a["id"] in CAP: a["face"]="normal"
     if cx is None and t["cx"]==1000: cx=1000+JIT
-    for a in A:
-        if a["id"] in WALK and tt>0:
-            a["foot"]=(a["foot"][0]+55*tt*a.get("dir",1),a["foot"][1]); a["pose"]=g.walk_pose(tt+len(a["id"])*.3)
-    return g.view(cx if cx is not None else t["cx"],hour=t["hour"],weather=t["w"],actors=A,vw=vw,vh=vh,y0=y0,stall=t.get("stall",True),t=tt)
+    cv_=cx if cx is not None else t["cx"]
+    if tt>0:
+        animate(A,tt)
+        # thêm một người đi ngang qua phố để cảnh luôn có người đi bộ
+        who=["kh_dl1","kh_hs1","sv1","cn2","kh_vp1","dongnat","hoang","kh_dl2"][sum(map(ord,t["k"]))%8]
+        A.append(dict(id=who,foot=(cv_-70+110*tt,1735),pose="stand",face="normal",dir=1,**{"pass":True}))
+    return g.view(cv_,hour=t["hour"],weather=t["w"],actors=A,vw=vw,vh=vh,y0=y0,stall=t.get("stall",True),t=tt)
 def awn(d,W,h,n=12):
     w=W/n
     for k in range(n):
@@ -128,7 +163,7 @@ def vframe(t,tt,dur,ov,look):
         im=scene(t,1080,1500,420,tt,cx=cx).convert("RGBA").resize((1080,1500)); full.alpha_composite(im,(0,0 if lay=="duoi" else 420))
     full.alpha_composite(ov); return full.convert("RGB")
 def story(t,path,look): vframe(t,0,1,overlay(t,look),look).save(path)
-def reel(t,path,look,fps=15,dur=8):
+def reel(t,path,look,fps=20,dur=8):
     tmp=OUT+"/frames"; shutil.rmtree(tmp,ignore_errors=True); os.makedirs(tmp)
     n=fps*dur; lofi(OUT+'/nhac.wav',dur,(hash(t['k'])+look["seed"])%1000,t['hour']); ov=overlay(t,look)
     for i in range(n): vframe(t,i/fps,dur,ov,look).save(f"{tmp}/{i:04d}.jpg",quality=90)
