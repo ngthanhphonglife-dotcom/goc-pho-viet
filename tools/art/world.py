@@ -582,7 +582,13 @@ def layer_back():
         houses.append((x, w, r2.choice([360, 420, 470, 520, 560]), r2.choice(["#DCCBA4", "#C9D9C4", "#E5D2A9", "#C9D0DE", "#E8C5B1", "#D8C3D0"]),
                        r2.choice(["#B5583F", "#A9573F", None, None])))
         x += w + r2.choice([30, 60, 110])
-    for (x, w, top, wall, roof) in houses:
+    # Phase 36: trường tiểu học (sau công viên) và điện lực (sau bờ sông) — nhà phía sau có biển
+    signs = {}
+    for target, lines_, bg in [(1080 + (6660 - 1080) * 0.5, [("TRƯỜNG TIỂU HỌC", 26), ("HIÊN NHÀ", 30)], "#2F65A7"),
+                               (1080 + (8100 - 1080) * 0.5, [("ĐIỆN LỰC", 30), ("HIÊN NHÀ", 24)], "#C8362E")]:
+        k = min(range(len(houses)), key=lambda i: abs(houses[i][0] + houses[i][1] / 2 - target))
+        signs[k] = (lines_, bg)
+    for idx, (x, w, top, wall, roof) in enumerate(houses):
         fr = "#9C8A6E"
         b.append(outlined([rect(x, top, w, 1340 - top, wall)], 3))
         if roof:
@@ -596,6 +602,9 @@ def layer_back():
         for i in range(int((1340 - top - 80) // 200)):
             for j in range(n):
                 b.append(window(x + 30 + j * (w - 60 - 80) / max(1, n - 1), top + 70 + i * 200, 80, 120, fr, "#B8D6DE", True))
+        if idx in signs:
+            ln, bg = signs[idx]
+            b.append(sign_board(x + 14, top + 14, w - 28, 92, bg, ln, "#FFF8EC"))
     b.append(shift(layer_back_buildings(), 540))
     for _ in range(18 * LW // 2160):
         b.append(blob(rnd.uniform(-20, LW + 20), rnd.uniform(1180, 1330), rnd.uniform(70, 120), rnd.uniform(50, 70), 9, rnd, rnd.choice([GREEN_D, GREEN, "#7FB06A"])))
@@ -715,16 +724,22 @@ def right_houses():
     b.append(flower_box(x + 50, 476, 130, rnd))
     b.append(outlined([rect(x - 15, 760, w + 30, 40, "#D9A68E", 4)], 3))
     b.append(rect(x - 15, 795, w + 30, 10, "#000000", 'opacity="0.12"'))
-    b.append(rect(x + 22, 805, w - 22, 470, "#DDA890"))
-    for k in range(4):                                                                        # cửa gỗ xanh 4 cánh
-        dx = x + 60 + k * 74
-        if k == 2:
-            b.append(outlined([rect(dx, 870, 70, 405, "#4A4039")], 3))
-            continue
-        b.append(outlined([rect(dx, 870, 70, 405, "#4F8A6B")], 3))
-        b.append(rect(dx + 10, 884, 50, 150, "#9CC3CF", 4, 'stroke="%s" stroke-width="2"' % O))
-        b.append(rect(dx + 10, 1050, 50, 210, "none", 4, 'stroke="#3C6B52" stroke-width="4"'))
-    b.append(outlined([rect(x + 50, 1266, 320, 20, "#CFC6B4", 4)], 3))
+    # Phase 36: tầng trệt là phòng giao dịch ngân hàng (tên hư cấu, không dùng biểu tượng thật)
+    b.append(rect(x + 22, 805, w - 22, 470, "#E8E4DA"))
+    b.append(sign_board(x + 70, 812, w - 90, 64, "#1F6F5C", [("NGÂN HÀNG HIÊN NHÀ", 28), ("PHÒNG GIAO DỊCH", 15)], "#FFF8EC"))   # lệch phải, tránh cột điện
+    b.append(recess(x + 60, 900, 200, 375, "#5B6B6E", 24))
+    for k in range(2):                                                                        # cửa kính hai cánh
+        b.append(outlined([rect(x + 66 + k * 96, 906, 92, 369, "#9CC3CF")], 3))
+        b.append(rect(x + 76 + k * 96, 920, 72, 220, "#C9E2EA", 4, 'opacity="0.7"'))
+        b.append(line(x + 150 + k * 96 - 64 * k, 1060, x + 150 + k * 96 - 64 * k, 1120, "#8E8A82", 5))
+    b.append(text("GIỜ GIAO DỊCH", x + 330, 940, 14, "#3B2A28", "Bold", max_width=110))
+    b.append(text("T2–T6 8:00–16:30", x + 330, 962, 13, "#3B2A28", "Medium", max_width=110))
+    b.append(text("T7 8:00–11:30", x + 330, 982, 13, "#3B2A28", "Medium", max_width=110))
+    b.append(obox(x + 290, 1275, 80, 210, 26, "#C9CED3", 3))                                 # cây ATM (giản lược)
+    b.append(rect(x + 302, 1092, 56, 40, "#2F3A37", 4))
+    b.append(rect(x + 306, 1096, 48, 32, "#7FC2B0", 3))
+    b.append(rect(x + 306, 1150, 48, 6, "#2F3A37", 2))
+    b.append(obox(x + 50, 1288, 320, 20, 22, "#CFC6B4", 3))
 
     # ---------- Nhà kem: mặt bằng cho thuê ----------
     x, w = 2760, 400
@@ -1013,13 +1028,18 @@ def zone_market():
     b.append(balcony(x + 30, 440, 240, True, rnd))
     b.append(outlined([rect(x + 70, 330, 160, 190, WOOD_D, 6)], 3))
     b.append(rect(x + 82, 342, 136, 166, "#5E6D62", 3))
-    b.append(sign_board(x + 16, 700, w - 32, 84, "#2F65A7", [("TẠP PHẨM CHỢ", 30)], "#FFFFFF"))
-    b.append(rect(x + 22, 805, w - 22, 470, "#CDB9C6"))
-    b.append(outlined([rect(x + 40, 870, 220, 405, "#4A4039")], 3))
-    for r_ in range(4):
-        b.append(rect(x + 50, 950 + r_ * 80, 200, 10, "#8A6A48"))
-        for q in range(6):
-            b.append(rect(x + 56 + q * 32, 912 + r_ * 80, 24, 38, rnd.choice(["#E6A94B", "#D7604E", "#7FB06A", "#7CA4C9", "#F2D27A"]), 4, 'stroke="%s" stroke-width="2"' % O))
+    # Phase 36: Đội quản lý thị trường đặt trụ sở cạnh chợ (đồng phục, biển vẽ giản lược)
+    b.append(sign_board(x + 16, 690, w - 32, 100, "#34463C", [("ĐỘI QUẢN LÝ", 26), ("THỊ TRƯỜNG", 30)], "#F2E6B8"))
+    b.append(rect(x + 22, 805, w - 22, 470, "#E6E1D3"))
+    b.append(recess(x + 40, 880, 120, 395, "#4A5560", 20))
+    b.append(outlined([rect(x + 46, 886, 108, 389, "#8FA6A0")], 3))
+    b.append(rect(x + 58, 900, 84, 150, "#C9E2EA", 4, 'stroke="%s" stroke-width="2"' % O))
+    b.append(window(x + 180, 900, 90, 150, "#F6F1E6", GLASS, True))
+    b.append(outlined([rect(x + 180, 1110, 90, 110, "#FFFDF4", 4)], 3))
+    b.append(text("TIẾP DÂN", x + 225, 1140, 15, "#3B2A28", "Bold", max_width=80))
+    for k in range(3):
+        b.append(line(x + 190, 1160 + k * 20, x + 260, 1160 + k * 20, "#9A8F80", 3))
+    hotspot("qltt", "Đội quản lý thị trường — đăng ký niêm yết giá", x + 30, 880, x + w - 20, 1290, "offices")
     return "\n".join(b)
 
 
@@ -1153,6 +1173,7 @@ def layer_main():
     for tx in ZONE_TREES:
         front.append((tx - 200, tx + 200, small_tree(tx, r2)))
     front.append((-30, POLES[-1] + 130, wires()))
+    hotspot("nganhang", "Ngân hàng Hiên Nhà — mở tài khoản, gửi tiết kiệm", 2300, 880, 2650, 1290, "offices")   # Phase 36
     hotspot("chutu", "Tiệm sửa xe Chú Tư", CX + 440, 805, CX + 770, 1280, stand=(CX + 540, 1300))   # 0.37: lệch trái, tránh chỗ đứng người bán
     hotspot("coba", "Tạp hoá Cô Ba", CX + 790, 805, CX + 1110, 1280, "shop")
     out = []

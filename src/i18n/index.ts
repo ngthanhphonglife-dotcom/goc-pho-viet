@@ -105,7 +105,8 @@ function translateNode(n: Node): void {
     if (!p || p.closest("[data-notr], script, style, textarea")) return;
     const t = tr(v);
     if (t !== v) { produced.add(t); n.nodeValue = t; }
-    else if (v.trim().length > 1 && !produced.has(v) && !NAME_ONLY.test(v.trim())) untranslated.add(v.trim());
+    // chữ đang hiện dần từng ký tự (hội thoại) là một đoạn đầu của câu đã dịch → không tính là chưa dịch
+    else if (v.trim().length > 1 && !produced.has(v) && !NAME_ONLY.test(v.trim()) && ![...produced].some((p) => p.startsWith(v.trim()))) untranslated.add(v.trim());
     return;
   }
   if (n.nodeType !== Node.ELEMENT_NODE) return;

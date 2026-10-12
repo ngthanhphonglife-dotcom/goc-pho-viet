@@ -59,7 +59,7 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   // --- thẻ Giấy tờ trong Túi đồ ---
   await page.locator('[data-action="inventory"]').tap();
   await bag.locator('[data-tab="papers"]').tap();
-  await expect(bag.locator(".pp-card")).toHaveCount(7); // 5 giấy + thuế + kiểm tra (Phase 18)
+  await expect(bag.locator(".pp-card")).toHaveCount(10); // 8 giấy (Phase 36 thêm 3) + thuế + kiểm tra (Phase 18)
   await expect(bag.locator('[data-paper="biz"]')).toContainText("Chưa có");
   await expect(bag.locator(".pp-rules li")).toHaveCount(7);
   await expect(bag).toContainText("Phỏng theo đời thật");
@@ -70,15 +70,15 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   await bag.locator('[data-panel="offices"]').tap();
   await expect(off).toBeVisible();
   expect(await G(page, "s.minuteOfDay")).toBeLessThan(6 * 60 + 5);
-  await expect(off.locator(".of-card")).toHaveCount(4);
-  await expect(off.locator(".of-card.closed")).toHaveCount(4);
+  await expect(off.locator(".of-card")).toHaveCount(8);          // Phase 36: thêm ngân hàng, điện lực, quản lý thị trường, trường học
+  await expect(off.locator(".of-card.closed")).toHaveCount(8);
   await expect(off.locator('[data-apply="biz"]')).toBeDisabled();
   await expect(off.locator('[data-office="ubnd"]')).toContainText("Ngoài giờ làm việc");
   await inView(page, "Offices");
 
   // --- 08:00: xin giấy phép vỉa hè (50k, 7 ngày), khám sức khoẻ (80k, 30 ngày), nộp hồ sơ hộ kinh doanh (100k, chờ 1 ngày), bình chữa cháy (150k) ---
   await G(page, "(t.set(1, H(8)), b.officesPanel.show())");
-  await expect(off.locator(".of-card.open")).toHaveCount(4);
+  await expect(off.locator(".of-card.open")).toHaveCount(8);
   await page.screenshot({ path: shot(info, "offices") });
   await off.locator('[data-apply="sidewalk"]').tap();
   expect(await G(page, "[P.status('sidewalk'), P.doc('sidewalk'), s.money]")).toEqual(["valid", { issued: 1, until: 7 }, m0 - 50_000]);
@@ -128,7 +128,7 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   const notes: string[] = await G(page, "(t.set(2, H(6)), P.onNewDay(2))");
   expect(notes.join("|")).toContain("Đã có Đăng ký hộ kinh doanh");
   expect(await G(page, "[P.status('biz'), P.doc('biz')]")).toEqual(["valid", { issued: 2 }]);
-  await G(page, "st.update({ money: 5_000_000, reputation: 40, repLevel: 2 })");
+  await G(page, "st.update((d) => { d.money = 5_000_000; d.reputation = 40; d.repLevel = 2; d.papers.docs.power = { issued: 2 }; })");   // Phase 36: máy pha chạy điện cần thêm hợp đồng mua điện
   expect(await G(page, "(b.buyUpgrade('canopy'), b.buyUpgrade('machine'), b.buyUpgrade('machine'), [up.tier('canopy'), up.tier('machine')])")).toEqual([2, 2]);
   await page.waitForTimeout(200);
   await G(page, "b.upgradePanel.close()");

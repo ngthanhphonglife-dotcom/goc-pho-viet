@@ -535,6 +535,7 @@ export class Boot {
     this.upgrades.needPaper = (id, next) => this.papers.upgradeNeeds(id, next);
     this.officesPanel = new OfficesPanel(this.hosts.app, this.papers, () => ({ day: this.state.value.day, minute: this.state.value.minuteOfDay, money: this.state.value.money }), {
       apply: (id) => this.applyPaper(id), quiz: () => void this.takeQuiz(), tax: () => this.payTax(),
+      deposit: (n) => this.bankDeposit(n), withdraw: () => this.bankWithdraw(), donate: () => this.donateSchool(),
       ...(this.law.enabled ? { law: () => { this.officesPanel.close(); this.openLaw(); } } : {}),
     });
     this.quizPanel = new QuizPanel(this.hosts.app, this.papers);
@@ -1099,6 +1100,12 @@ export class Boot {
     if (!this.forcesOn || !this.law.enabled) return null;
     const targets = ["coba", "player"].filter((id) => id === "player" || !this.world.life.agent(id)?.away);
     const who = targets[Math.min(targets.length - 1, Math.floor(pick * targets.length))];
+    if (who === "player" && this.papers.valid("price")) {
+      // Phase 36: đã đăng ký niêm yết giá & sổ nguồn gốc còn hạn → đội chỉ xem qua sổ, ghi nhận chấp hành tốt
+      this.state.update((s) => { s.reputation += 2; });
+      if (this.screen === "game") this.ui.toast("Quản lý thị trường kiểm tra quầy: bảng giá, sổ nguồn gốc hàng đầy đủ — chấp hành tốt. Uy tín +2", 3600);
+      return who;
+    }
     if (who === "player") { if (this.events.enabled && !this.events.pending && !this.tutorial.active && this.events.start("law-qltt")) this.showEvent(0); else return null; }
     else this.stageLaw(who, "price");
     return who;
@@ -1579,6 +1586,34 @@ export class Boot {
     this.officesPanel.show();
   }
 
+  /** Phase 36: gửi tiết kiệm. */
+  bankDeposit(n: number): void {
+    const why = this.papers.bankBlocked("in", n);
+    if (why || !this.papers.deposit(n)) { sfx.play("error"); this.ui.toast(why ?? "Chưa gửi được."); return; }
+    sfx.play("buy");
+    this.ui.toast(`Đã gửi tiết kiệm ${formatMoney(n)} · đang gửi ${formatMoney(this.papers.savings)}`, 2600);
+    this.saveNow();
+    this.officesPanel.show();
+  }
+  /** Phase 36: rút hết tiền gửi. */
+  bankWithdraw(): void {
+    const n = this.papers.savings, why = this.papers.bankBlocked("out", n);
+    if (why || !this.papers.withdraw(n)) { sfx.play("error"); this.ui.toast(why ?? "Chưa rút được."); return; }
+    sfx.play("coin");
+    this.ui.toast(`Đã rút ${formatMoney(n)} tiền gửi`, 2600);
+    this.saveNow();
+    this.officesPanel.show();
+  }
+  /** Phase 36: ủng hộ quỹ khuyến học. */
+  donateSchool(): void {
+    const why = this.papers.donateBlocked();
+    if (why || !this.papers.donate()) { sfx.play("error"); this.ui.toast(why ?? "Chưa ủng hộ được."); return; }
+    sfx.play("quest");
+    this.ui.toast("Cảm ơn quán đã ủng hộ quỹ khuyến học! Uy tín +2", 2800);
+    this.saveNow();
+    this.officesPanel.show();
+  }
+
   payTax(): void {
     const why = this.papers.taxBlocked();
     const paid = why ? 0 : this.papers.payTax();
@@ -1805,7 +1840,7 @@ export class Boot {
     await this.reward(this.quests.event("visit", h.id));
     await this.progress();
     if (h.action === "shop") this.showShop(); // đã đứng ở tiệm
-    else if (h.action === "offices") this.officesPanel.show();
+    else if (h.action === "offices") this.officesPanel.show(h.id);   // Phase 36: cuộn tới đúng cơ quan vừa chạm
     else if (h.action === "market") this.showMarket();
     else if (h.action === "fruit") this.showFruit();
     else if (h.action === "flyer") this.postFlyer();

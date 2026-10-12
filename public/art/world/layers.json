@@ -904,6 +904,21 @@
    "action": "market"
   },
   {
+   "id": "qltt",
+   "name": "Đội quản lý thị trường — đăng ký niêm yết giá",
+   "rect": [
+    5640,
+    880,
+    5890,
+    1290
+   ],
+   "stand": [
+    5765,
+    1326
+   ],
+   "action": "offices"
+  },
+  {
    "id": "flyer",
    "name": "Bảng thông báo công viên — dán tờ rơi của quán",
    "rect": [
@@ -932,6 +947,21 @@
     1336
    ],
    "action": "sunset"
+  },
+  {
+   "id": "nganhang",
+   "name": "Ngân hàng Hiên Nhà — mở tài khoản, gửi tiết kiệm",
+   "rect": [
+    2300,
+    880,
+    2650,
+    1290
+   ],
+   "stand": [
+    2475,
+    1326
+   ],
+   "action": "offices"
   },
   {
    "id": "chutu",

@@ -1,6 +1,6 @@
 import type { Papers } from "../core/Papers";
 import { formatClock, formatMoney, weekdayOf } from "../core/GameState";
-import { OFFICES, PAPERS, QUIZ_PASS, RULES, type PaperId } from "../data/papers";
+import { ADMIN_OFFICES, DONATE, OFFICES, PAPERS, QUIZ_PASS, RULES, SAVING_RATE, type PaperId } from "../data/papers";
 import { button, el } from "./dom";
 import { Modal } from "./screens";
 
@@ -46,15 +46,17 @@ export function renderPapers(page: HTMLElement, papers: Papers, go: () => void):
 /** Khu hành chính phường: 4 cơ quan, giờ làm việc, việc làm được ở từng nơi. */
 export class OfficesPanel extends Modal {
   constructor(host: HTMLElement, private papers: Papers, private clock: () => { day: number; minute: number; money: number },
-    private act: { apply: (id: PaperId) => void; quiz: () => void; tax: () => void; law?: () => void }) { super(host, "Khu hành chính phường", "Offices"); }
+    private act: { apply: (id: PaperId) => void; quiz: () => void; tax: () => void; law?: () => void; deposit?: (n: number) => void; withdraw?: () => void; donate?: () => void }) { super(host, "Cơ quan, đơn vị phường", "Offices"); }
 
-  show(): void {
+  /** focus: id cơ quan (hoặc hotspot ubnd / yte / congan / nganhang / qltt) để cuộn tới thẻ đó. */
+  show(focus?: string): void {
     this.body.replaceChildren();
     const k = this.clock();
     el("p", "intro", this.body, `${weekdayOf(k.day)}, Ngày ${k.day} · ${formatClock(k.minute)} · đang có ${formatMoney(k.money)}`).dataset.office = "clock";
     if (this.act.law) { const b = button("", this.body, "Xem Sổ trật tự khu phố", () => this.act.law!()); b.classList.add("of-law"); b.dataset.office = "law"; }
     const list = el("div", "of-list", this.body);
     for (const o of OFFICES) {
+      if (o.id === OFFICES.find((x) => !ADMIN_OFFICES.includes(x.id))?.id) el("h3", "q-section", list, "Các cơ quan, đơn vị khác").dataset.office = "others";
       const open = this.papers.isOpen(o.id);
       const c = el("div", "of-card" + (open ? " open" : " closed"), list);
       c.dataset.office = o.id;
@@ -62,6 +64,7 @@ export class OfficesPanel extends Modal {
       el("strong", "", h, o.name);
       el("span", "pp-chip " + (open ? "valid" : "expired"), h, open ? "Đang làm việc" : "Đã đóng cửa");
       el("span", "of-hours", c, `${o.desk} · ${o.hours}`);
+      if (o.where) el("span", "of-hours", c, `Trụ sở: ${o.where}`);
       for (const p of PAPERS.filter((x) => x.office === o.id)) {
         const st = this.papers.status(p.id), why = this.papers.blocked(p.id);
         const row = el("div", "of-row", c);
@@ -77,6 +80,8 @@ export class OfficesPanel extends Modal {
           b.disabled = why !== null;
         }
       }
+      if (o.id === "nganhang") this.bankRow(c);
+      if (o.id === "truong") this.schoolRow(c);
       if (o.id === "thue") {
         const owed = this.papers.taxOwed, why = this.papers.taxBlocked();
         const row = el("div", "of-row", c);
@@ -94,6 +99,39 @@ export class OfficesPanel extends Modal {
     const row = el("div", "modal-actions", this.body);
     button("primary", row, "Về lại quán", () => this.close()).dataset.panel = "close";
     this.open();
+    const card = focus ? this.body.querySelector<HTMLElement>(`.of-card[data-office="${focus}"]`) : null;
+    if (card && focus !== "ubnd") requestAnimationFrame(() => card.scrollIntoView({ block: "start" }));
+  }
+
+  /** Phase 36: gửi tiết kiệm / rút tiền ở ngân hàng. */
+  bankRow(c: HTMLElement): void {
+    const row = el("div", "of-row", c);
+    row.dataset.paper = "savings";
+    const t = el("div", "of-info", row);
+    el("strong", "", t, "Gửi tiết kiệm");
+    const sv = this.papers.savings;
+    el("span", "", t, `Đang gửi ${formatMoney(sv)} · lãi ${(SAVING_RATE * 100).toLocaleString("vi-VN")}% mỗi tuần, cộng đầu tuần · rút lúc nào cũng được trong giờ làm việc`);
+    for (const n of [100_000, 500_000]) {
+      const b = button("primary", row, `Gửi ${formatMoney(n)}`, () => this.act.deposit?.(n));
+      b.dataset.apply = "deposit" + n;
+      b.disabled = this.papers.bankBlocked("in", n) !== null;
+    }
+    const w = button("", row, "Rút hết", () => this.act.withdraw?.());
+    w.dataset.apply = "withdraw";
+    w.disabled = this.papers.bankBlocked("out", sv) !== null;
+  }
+
+  /** Phase 36: ủng hộ quỹ khuyến học của trường. */
+  schoolRow(c: HTMLElement): void {
+    const row = el("div", "of-row", c);
+    row.dataset.paper = "donate";
+    const t = el("div", "of-info", row);
+    el("strong", "", t, "Ủng hộ quỹ khuyến học");
+    const why = this.papers.donateBlocked();
+    el("span", "", t, `Mỗi tuần một lần, ${formatMoney(DONATE.amount)} · phụ huynh và thầy cô quý quán hơn (+${DONATE.rep} uy tín)` + (why ? " · " + why : ""));
+    const b = button("primary", row, `Ủng hộ ${formatMoney(DONATE.amount)}`, () => this.act.donate?.());
+    b.dataset.apply = "donate";
+    b.disabled = why !== null;
   }
 }
 

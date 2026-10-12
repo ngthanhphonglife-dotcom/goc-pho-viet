@@ -8,7 +8,7 @@ import { forecast, slotOf } from "../core/weather";
 import { DECOR, CHARM_MAX, OWN_MAX, PLACED_MAX, STYLES } from "../data/decor";
 import { BONUS_MAX, RATE_MAX, REP_SALES_DAILY, costOf, finalRate, upkeepOf } from "../data/economy";
 import { RECIPES } from "../data/items";
-import { PAPERS, TAX_FREE_UNDER, TAX_RATE, TRUST_BONUS } from "../data/papers";
+import { PAPERS, POWER_BILL, TAX_FREE_UNDER, TAX_RATE, TRUST_BONUS } from "../data/papers";
 import { eventOf, seasonOf, yearOf } from "../data/seasons";
 import { FLYER_RATE, MARKET_MUL, PARK_RATE, RIVER_HOURS, RIVER_RATE, SUNSET_REP, ZONES } from "../data/zones";
 import { TYPES } from "../world/customerTypes";
@@ -50,7 +50,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
   const tier: Record<UpgradeId, number> = { canopy: 0, machine: 0, menu: 0, seats: 0 };
   const owned: Record<string, number> = {};
   const styles = new Set<number>([0]);
-  const paper = { biz: 0 /* ngày có hiệu lực, 0 = chưa có */, sidewalkUntil: 0, healthUntil: 0, food: false, fire: false };
+  const paper = { biz: 0 /* ngày có hiệu lực, 0 = chưa có */, sidewalkUntil: 0, healthUntil: 0, food: false, fire: false, power: false };
   const life = { cups: 0, revenue: 0, tips: 0, happy: 0, lost: 0, perfect: 0, dailies: 0, quests: 0 };
   const done = new Set<string>();
   const gifts = new Set<string>();
@@ -109,6 +109,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
         let extra = 0; const pre: (() => void)[] = [];
         if (t + 1 >= 2 && !paper.biz) { extra += fee("biz"); pre.push(() => { paper.biz = day + 1; }); }
         if (u.id === "machine" && t + 1 >= 2 && !paper.fire) { extra += fee("fire"); pre.push(() => { paper.fire = true; }); }
+        if (u.id === "machine" && t + 1 >= 2 && !paper.power) { extra += fee("power"); pre.push(() => { paper.power = true; }); }   // Phase 36
         if (u.id === "seats" && paper.sidewalkUntil < day) { extra += fee("sidewalk"); pre.push(() => { paper.sidewalkUntil = day + 6; }); }
         if (t + 1 >= 2 && paper.biz > day) continue; // hồ sơ đang chờ trả kết quả
         options.push({ cost: u.cost[t] + extra, run: () => { for (const f of pre) f(); tier[u.id] = t + 1; } });
@@ -180,6 +181,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     money += revenue + tips - cost - upkeep;
     totals.upkeep += upkeep;
     if (day % 7 === 0) { const rent = Math.min(RENT.weekly, Math.max(0, money)); money -= rent; totals.rent += rent; } // Phase 30: tiền trọ tối Chủ Nhật
+    if (day % 7 === 0 && paper.power) { const bill = Math.min(POWER_BILL[Math.min(POWER_BILL.length - 1, tier.machine)] ?? 0, Math.max(0, money)); money -= bill; } // Phase 36: tiền điện mỗi tuần
     const repSales = Math.min(T.repDaily, happy * 2 + Math.round(okay * 0.6));
     rep = Math.max(0, rep + repSales - lost * LOST_REPUTATION);
     if (P.smart && unlocked(4)) rep += SUNSET_REP;
