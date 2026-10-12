@@ -43,10 +43,12 @@ test("ảnh App Store", async ({ page }, info) => {
   await page.screenshot({ path: out("01_pho_ban_ngay") });
   // 02. hai cư dân dừng lại trò chuyện (bong bóng câu nói)
   await scene(5, 9, 10, "sunny", 2);
-  await G(page, `(() => { cs.clear(); const a = M.get('nam'), c = M.get('lan'); const x = w.player.home.x - 240;
-    for (const m of [a, c]) { m.plan = null; m.c.visible = true; m.needs = { hunger: 0, coffee: 0, tired: 0, social: 95 }; }
-    a.c.wx = x - 50; a.c.wy = 1752; a.c.dir = 1; c.c.wx = x + 50; c.c.wy = 1752; c.c.dir = -1; M.startChat(a, c);
-    for (let i = 0; i < 30; i++) w.step(0.1); w.centerOn(x + 120, false); })()`);
+  await G(page, `(() => { cs.clear(); const L = w.life; const x = w.player.home.x + 560;
+    const pa = L.spawnPasser(true), pb = L.spawnPasser(false);
+    const a = M.list.find((m) => m.c === pa.c), c = M.list.find((m) => m.c === pb.c);
+    for (const m of [a, c]) { m.plan = null; m.c.visible = true; m.needs = { hunger: 0, coffee: 0, tired: 0, social: 95 }; m.chatty = true; }
+    a.c.wx = x - 45; a.c.wy = 1752; a.c.dir = 1; c.c.wx = x + 45; c.c.wy = 1752; c.c.dir = -1; M.startChat(a, c);
+    for (let i = 0; i < 30; i++) w.step(0.1); w.centerOn(x - 230, false); })()`);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: out("02_cu_dan_tro_chuyen") });
   // 03. chạm vào một người: biết họ đang nghĩ gì
