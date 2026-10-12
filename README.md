@@ -2,14 +2,14 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.37.3.** Bản app trên App Store đánh số riêng (đang phát hành: 1.3, tương ứng web 0.33.1).
+**Phiên bản web hiện tại: 0.38.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.3, tương ứng web 0.33.1).
 
 - **Chơi:** https://goc-pho-viet.netlify.app/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (miễn phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.37.3)
+## Game có gì (đến bản web 0.38.0)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -30,6 +30,7 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiê
 | **Hiệu ứng** | Khói cà phê, lá và cánh hoa rơi, đồng tiền bay khi bán, nét mặt khách, hiệu ứng pha chế, pháo giấy khi lên cấp, đèn trang trí sáng ban đêm, mưa loang trên mặt đường |
 | **Tiến trình** | Uy tín Lv.1–5, mở khoá món và khách mới, nhiệm vụ chính / phụ / hằng ngày, nâng cấp quầy Lv.1 → Lv.4, trang trí quầy (di chuyển / xoay / xoá), thành tựu, hồ sơ người chơi, túi đồ |
 | **Thế giới sống** | NPC có lịch trình theo giờ và biết tìm đường, người qua đường, xe cộ, xe buýt, phản ứng với thời tiết, quan hệ thân thiết với từng NPC, quà tặng, câu chuyện cá nhân, nhật ký |
+| **Cơ quan, đơn vị** | Ngoài khu hành chính phường còn có phòng giao dịch Ngân hàng Hiên Nhà (mở tài khoản cho khách quét mã, gửi tiết kiệm có lãi), Điện lực (hợp đồng mua điện cho máy pha chạy điện, tiền điện tự trả mỗi tuần), Đội quản lý thị trường cạnh chợ (đăng ký niêm yết giá, kiểm tra thì được ghi nhận chấp hành tốt), Trường tiểu học (ủng hộ quỹ khuyến học mỗi tuần); mỗi nơi có trụ sở và giờ làm riêng, ngân hàng mở cả sáng Thứ Bảy. Tên hư cấu, mô phỏng giản lược |
 | **Quy định đời thật (đơn giản hoá)** | Giấy phép và giấy tờ bán hàng, các cơ quan phường có giờ làm việc, thuế hằng tuần, công an phường và đoàn kiểm tra đi tuần, nhắc nhở hoặc xử phạt khi thiếu giấy tờ |
 | **Âm thanh** | Nhạc nền lo-fi đổi theo giờ, thời tiết và dịp lễ; âm môi trường nhiều lớp (tiếng phố, xe cộ, gió, nước, chim, dế, sấm); tiếng từng thao tác pha chế. Nhạc nền, âm môi trường và hiệu ứng đều tự tổng hợp bằng Web Audio, không dùng file nhạc nào. Lồng tiếng nhân vật đang tạm tắt (`VOICE_ENABLED = false` trong `src/core/Voice.ts`); muốn bật lại thì chạy `tools/voice/gen.py` để tạo lại file giọng nói trước |
 | **Lưu game** | 3 ô lưu có ảnh thu nhỏ, tự lưu, sao lưu tự động mỗi sáng (giữ 3 ngày), xuất / nhập file `.json` có mã kiểm tra, khôi phục và xoá có xác nhận; save của bản cũ vẫn dùng được |
@@ -57,7 +58,7 @@ npm test           # Playwright: 5 màn hình (cần Chromium)
 npm run sim        # mô phỏng kinh tế 90 ngày → docs/balance/SIMULATION.md
 ```
 
-Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
+Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
 
 ## Cấu trúc thư mục
 
@@ -113,7 +114,7 @@ Các khoá ký của Apple nằm trong GitHub Secrets (`APPSTORE_*`), không có
 ## Lộ trình
 
 - **Lộ trình 1 (phase 0 đến 27):** xong. Nền web, vòng chơi cà phê, tiến trình, thế giới sống, mùa và sự kiện, âm thanh, lưu game, cài đặt và trợ năng, kinh tế, hướng dẫn, hiệu ứng, hiệu năng. Chi tiết trong `docs/phases/ROADMAP.md`.
-- **Lộ trình 2 (cốt truyện và đời sống khu phố):** đang làm, mỗi phase xong đều chơi được trên link web. Đã xong phase 29 đến 34 (cốt truyện mở đầu, bắt đầu từ số 0, bộ máy sự kiện đời sống, luật chung, các lực lượng và phương tiện, nhân vật có vai trò). Phase 35 xong (cư dân có bộ óc, các tầng lớp người); đồ hoạ có chiều sâu đợt 1 (0.36.0) và đợt 2 nhìn chéo ở khu quầy cà phê (0.37.0) xong; 0.37.1 bỏ hết hình ảnh hoa sữa, ảnh và mô tả App Store tự cập nhật; 0.37.2 dời cột điện khỏi mặt tiền UBND, thêm chiều sâu cho các khu (nhà có mái và bệ tường, sạp chợ, đài phun nước, lan can bờ sông, cột đèn); 0.37.3 nhân vật tròn khối (sáng bên trái, tối bên phải ở đầu, thân, tay, chân); tiếp theo vẽ lại các khu còn lại. Sau đó, 36 cơ quan, 37 phát triển thương hiệu, 38 mạch truyện dài, 39 cân bằng lại và thử toàn bộ. Chi tiết trong `docs/phases/ROADMAP_STORY.md`.
+- **Lộ trình 2 (cốt truyện và đời sống khu phố):** đang làm, mỗi phase xong đều chơi được trên link web. Đã xong phase 29 đến 34 (cốt truyện mở đầu, bắt đầu từ số 0, bộ máy sự kiện đời sống, luật chung, các lực lượng và phương tiện, nhân vật có vai trò). Phase 35 xong (cư dân có bộ óc, các tầng lớp người); đồ hoạ có chiều sâu đợt 1 (0.36.0) và đợt 2 nhìn chéo ở khu quầy cà phê (0.37.0) xong; 0.37.1 bỏ hết hình ảnh hoa sữa, ảnh và mô tả App Store tự cập nhật; 0.37.2 dời cột điện khỏi mặt tiền UBND, thêm chiều sâu cho các khu (nhà có mái và bệ tường, sạp chợ, đài phun nước, lan can bờ sông, cột đèn); 0.37.3 nhân vật tròn khối (sáng bên trái, tối bên phải ở đầu, thân, tay, chân); tiếp theo vẽ lại các khu còn lại. Phase 36 xong (0.38.0: ngân hàng, điện lực, quản lý thị trường, trường học). Tiếp theo 37 phát triển thương hiệu, 38 mạch truyện dài, 39 cân bằng lại và thử toàn bộ. Chi tiết trong `docs/phases/ROADMAP_STORY.md`.
 
 Việc còn lại ngoài hai lộ trình: đo hiệu năng trên iPhone thật, Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư) và nhờ người bản ngữ soát bản tiếng Anh.
 

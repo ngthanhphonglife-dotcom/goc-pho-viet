@@ -1,4 +1,4 @@
-import { OFFICES, PAPERS, QUIZ, QUIZ_PASS, TAX_FREE_UNDER, TAX_LATE, TAX_RATE, TRUST_BONUS, office, paper, type OfficeId, type PaperId, type QuizQ } from "../data/papers";
+import { DONATE, OFFICES, PAPERS, POWER_BILL, QR_BONUS, QUIZ, QUIZ_PASS, SAVING_RATE, TAX_FREE_UNDER, TAX_LATE, TAX_RATE, TRUST_BONUS, office, paper, type OfficeId, type PaperId, type QuizQ } from "../data/papers";
 import type { GameState } from "./GameState";
 
 /** Giấy tờ & thuế (Phase 17). */
@@ -15,6 +15,8 @@ export interface PapersState {
   docs: Partial<Record<PaperId, PaperState>>; tax?: TaxState; taxPaidTotal?: number;
   /** Phase 18: số lần đã bị nhắc / phạt liên tiếp theo từng loại kiểm tra, tổng tiền phạt, số lần kiểm tra, ngày đạt gần nhất. */
   warn?: Partial<Record<"sidewalk" | "food", number>>; fines?: number; checks?: number; lastOk?: Partial<Record<"sidewalk" | "food", number>>;
+  /** Phase 36: tiền gửi tiết kiệm, tổng lãi đã nhận, tuần đã ủng hộ quỹ khuyến học, tổng tiền điện đã trả. */
+  savings?: number; interest?: number; donatedWeek?: number; donated?: number; powerPaid?: number;
 }
 /** Nợ thuế để sang tuần sau: trừ bấy nhiêu uy tín (Phase 18). */
 export const TAX_LATE_REPUTATION = 3;
@@ -53,8 +55,9 @@ export class Papers {
   /** Cơ quan có đang làm việc không. */
   isOpen(id: OfficeId, day = this.day, minute = this.state.value.minuteOfDay): boolean {
     const o = office(id);
-    if (!o.weekend && !isWeekday(day)) return false;
-    return o.shifts.some(([a, b]) => minute >= a && minute < b);
+    const sat = day % 7 === 6;
+    const shifts = sat && o.sat ? o.sat : !o.weekend && !isWeekday(day) ? [] : o.shifts;
+    return shifts.some(([a, b]) => minute >= a && minute < b);
   }
 
   /** Vì sao chưa làm được giấy này (null = làm được). */
@@ -103,13 +106,14 @@ export class Papers {
   }
 
   /** Khách yên tâm khi quầy đủ giấy khám sức khoẻ + cam kết ATTP. */
-  get trustMul(): number { return this.valid("health") && this.valid("food") ? 1 + TRUST_BONUS : 1; }
+  get trustMul(): number { return (this.valid("health") && this.valid("food") ? 1 + TRUST_BONUS : 1) * (this.valid("account") ? 1 + QR_BONUS : 1); }
 
   /** Điều kiện giấy tờ khi nâng cấp quầy (null = không vướng). */
   upgradeNeeds(id: string, nextTier: number): string | null {
     if (id === "seats" && !this.valid("sidewalk")) return "Cần Giấy phép sử dụng tạm thời vỉa hè";
     if (nextTier >= 2 && !this.valid("biz")) return "Cần Đăng ký hộ kinh doanh";
     if (id === "machine" && nextTier >= 2 && !this.valid("fire")) return "Cần bình chữa cháy & biên bản phòng cháy";
+    if (id === "machine" && nextTier >= 2 && !this.valid("power")) return "Cần Hợp đồng mua điện cho quầy (Điện lực)";
     return null;
   }
   /** Điều kiện để đặt đồ trang trí lên vỉa hè. */
@@ -135,6 +139,22 @@ export class Papers {
         else if (d?.until !== undefined && day === d.until) notes.push(`${p.name} hết hạn sau hôm nay`);
       }
     });
+    // Phase 36: đầu tuần — tiền điện theo mức máy pha, lãi tiết kiệm
+    if (day % 7 === 1 && day > 1) {
+      const tier = this.machineTier();
+      const bill = this.valid("power") ? POWER_BILL[Math.min(POWER_BILL.length - 1, tier)] ?? 0 : 0;
+      if (bill) {
+        const paid = Math.min(bill, this.state.value.money);
+        this.write((ps, s) => { s.money -= paid; ps.powerPaid = (ps.powerPaid ?? 0) + paid; });
+        notes.push(`Tiền điện tuần trước: ${paid.toLocaleString("vi-VN")}đ (đã trừ tự động)`);
+      }
+      const sv = this.data.savings ?? 0;
+      const gain = sv > 0 ? Math.round((sv * SAVING_RATE) / 100) * 100 : 0;
+      if (gain) {
+        this.write((ps) => { ps.savings = (ps.savings ?? 0) + gain; ps.interest = (ps.interest ?? 0) + gain; });
+        notes.push(`Tiền lãi tiết kiệm tuần này: +${gain.toLocaleString("vi-VN")}đ`);
+      }
+    }
     if (day % 7 === 1 && day > 1 && this.valid("biz")) {
       const week = weekOf(day) - 1;
       const revenue = (this.state.value.history ?? []).filter((h) => weekOf(h.day) === week).reduce((n, h) => n + h.revenue, 0);
@@ -164,6 +184,44 @@ export class Papers {
     const amount = this.taxOwed;
     this.write((ps, s) => { s.money -= amount; ps.tax!.paid = true; ps.taxPaidTotal = (ps.taxPaidTotal ?? 0) + amount; });
     return amount;
+  }
+
+  // ---- Phase 36: ngân hàng, quỹ khuyến học ----
+  /** Mức máy pha hiện tại (để tính tiền điện). */
+  machineTier: () => number = () => (this.state.value as unknown as { upgrades?: Record<string, number> }).upgrades?.machine ?? 0;
+  get savings(): number { return this.data.savings ?? 0; }
+  /** Vì sao chưa gửi / rút được (null = làm được). */
+  bankBlocked(kind: "in" | "out", amount: number): string | null {
+    if (!this.valid("account")) return "Cần mở tài khoản trước";
+    if (!this.isOpen("nganhang")) return "Ngoài giờ làm việc";
+    if (amount <= 0) return kind === "in" ? "Số tiền không hợp lệ" : "Chưa có tiền gửi";
+    if (kind === "in" && this.state.value.money < amount) return "Chưa đủ tiền";
+    if (kind === "out" && this.savings < amount) return "Tiền gửi không đủ";
+    return null;
+  }
+  deposit(amount: number): boolean {
+    if (this.bankBlocked("in", amount)) return false;
+    this.write((ps, s) => { s.money -= amount; ps.savings = (ps.savings ?? 0) + amount; });
+    return true;
+  }
+  withdraw(amount = this.savings): boolean {
+    if (this.bankBlocked("out", amount)) return false;
+    this.write((ps, s) => { s.money += amount; ps.savings = (ps.savings ?? 0) - amount; });
+    return true;
+  }
+  donateBlocked(): string | null {
+    if (!this.isOpen("truong")) return "Ngoài giờ làm việc";
+    if (this.data.donatedWeek === weekOf(this.day)) return "Tuần này đã ủng hộ rồi";
+    if (this.state.value.money < DONATE.amount) return "Chưa đủ tiền";
+    return null;
+  }
+  /** Ủng hộ quỹ khuyến học: trừ tiền, cộng uy tín (mỗi tuần một lần). */
+  donate(): boolean {
+    if (this.donateBlocked()) return false;
+    const week = weekOf(this.day);
+    this.write((ps, s) => { s.money -= DONATE.amount; ps.donatedWeek = week; ps.donated = (ps.donated ?? 0) + DONATE.amount; });
+    this.state.update((s) => { s.reputation += DONATE.rep; });
+    return true;
   }
 
   /** Cấp sẵn mọi giấy tờ còn hạn dài (dùng cho test các phase khác). */
