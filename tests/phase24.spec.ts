@@ -184,7 +184,7 @@ test("Phase 24: trần lượng khách khi cộng dồn mọi ưu đãi", async 
     const parts = b.rateParts();
     return { parts, raw: parts.reduce((a, x) => a * x, 1), bonus: E.bonusOf(parts), rate: cs.rate(), charm: D.charm };
   })()`);
-  expect(rate.parts.length).toBe(8); // + chuyện đời sống (Phase 31)
+  expect(rate.parts.length).toBe(11); // + chuyện đời sống (Phase 31), vai trò, thương hiệu, tuyến truyện (Phase 38)
   expect(rate.charm).toBe(25);
   expect(rate.raw, "tích các ưu đãi khi chưa chặn").toBeGreaterThan(3);
   expect(rate.bonus).toBe(2.2);

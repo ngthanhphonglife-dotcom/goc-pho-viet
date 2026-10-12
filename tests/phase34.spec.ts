@@ -48,7 +48,7 @@ test("Phase 34: năm người có vai trò, mức tin cậy đổi theo lựa ch
   const errors = await boot(page, info.project.metadata?.safe as Safe, { events: true, debt: true, hud: true, roles: true } as any);
   await newGame(page);
   // --- khởi đầu: ai cũng ở mức 2 "Bình thường", chưa có tác động nào ---
-  expect(await G(page, "[R.enabled, " + JSON.stringify(ROLES) + ".map((id) => [R.trust(id), R.mul(id)]), D.rent, D.feePct, b.rateParts().length]")).toEqual([true, ROLES.map(() => [2, 1]), 350_000, 8, 10]);   // Phase 37 thêm thương hiệu
+  expect(await G(page, "[R.enabled, " + JSON.stringify(ROLES) + ".map((id) => [R.trust(id), R.mul(id)]), D.rent, D.feePct, b.rateParts().length]")).toEqual([true, ROLES.map(() => [2, 1]), 350_000, 8, 11]);   // Phase 37 thêm thương hiệu
   expect(await G(page, "E.all.filter((e) => e.id.startsWith('role-')).length")).toBeGreaterThanOrEqual(14);
 
   // --- Bà Tám: sửa cổng giúp → tin hơn → tiền trọ giảm 5%; cãi lại → kém tin ---
