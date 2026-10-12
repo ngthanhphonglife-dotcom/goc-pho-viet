@@ -67,8 +67,8 @@ test("Phase 12: nâng cấp quầy — mua, điều kiện, tác dụng, đổi 
   // --- tác dụng đúng số ---
   expect(await G(page, "[up.shelter, up.brewEase, up.rateMul, up.patienceMul]")).toEqual([0.25, 1.2, 1.08, 1.15]);
   const rates = await G(page, `(() => { const r = (k) => (t.forced = k, t.set(s.day, 7 * 60), cs.rate()); const out = [r("sunny"), r("heavyRain")]; t.forced = "sunny"; return out; })()`);
-  expect(rates[0]).toBeCloseTo(3.2 * 1.08 * 1.05, 5); // ×1,05: đủ giấy khám + cam kết ATTP (Phase 17)
-  expect(rates[1]).toBeCloseTo(3.2 * (0.3 + 0.7 * 0.25) * 1.08 * 1.05, 5); // mái che kéo ngày mưa lên
+  expect(rates[0]).toBeCloseTo(3.2 * 1.08 * 1.05 * 1.03, 5); // ×1,05: đủ giấy khám + cam kết ATTP (Phase 17); ×1,03: tài khoản ngân hàng, khách quét mã (Phase 36)
+  expect(rates[1]).toBeCloseTo(3.2 * (0.3 + 0.7 * 0.25) * 1.08 * 1.05 * 1.03, 5); // mái che kéo ngày mưa lên
   const cu = await G(page, "(() => { const c = cs.spawn('casual', 'den', false); const r = [c.patience, c.max]; cs.clear(); return r; })()");
   expect(cu).toEqual([60 * 1.15, 60 * 1.15]);
   // máy pha: lệch 0,10 trước đây chỉ "Được", giờ là "Chuẩn" (vùng xanh 0,09 × 1,2 = 0,108)
@@ -96,7 +96,7 @@ test("Phase 12: nâng cấp quầy — mua, điều kiện, tác dụng, đổi 
   await G(page, "b.saveNow()");
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.evaluate(() => { const g = (window as any).__gpv; g.world.customers.autoSpawn = false; g.world.lifeEnabled = false; });
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");

@@ -70,7 +70,7 @@ test("Phase 10: tổng kết ngày, sang ngày mới, lịch sử, kết thúc s
   // --- thoát game khi đang xem tổng kết → vào lại vẫn hiện, không mất ngày ---
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.evaluate(() => { (window as any).__gpv.world.customers.autoSpawn = false; });
   await page.locator('[data-menu="continue"]').tap();

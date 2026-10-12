@@ -209,8 +209,14 @@ export class StreetLife {
       if (Math.abs(p.x - c.wx) > 2) c.dir = p.x > c.wx ? 1 : -1;
       if (!this.moveTo(c, c.wx + ((p.x - c.wx) / d) * move, c.wy + ((p.y - c.wy) / d) * move)) {
         // 0.37.1: có người chắn: thử bước tránh sang bên một chút, không được thì đứng chờ
+        // 0.41.0: bước né không được bước vào vật cản cố định (bàn ghế, quầy, cột…); né xong thì tìm lại đường tới đích
         const ux = (p.x - c.wx) / d, uy = (p.y - c.wy) / d;
-        if (!this.moveTo(c, c.wx + (-uy * 0.8 + ux * 0.3) * move, c.wy + (ux * 0.8 + uy * 0.3) * move)) c.play("idle");
+        const sx = c.wx + (-uy * 0.8 + ux * 0.3) * move, sy = c.wy + (ux * 0.8 + uy * 0.3) * move;
+        const nav = this.nav, wall = (x: number, y: number) => !!nav && nav.blocked(x, y) && !nav.blocked(c.wx, c.wy);
+        if (!wall(sx, sy) && !wall(sx + (sx - c.wx) * 6, sy + (sy - c.wy) * 6) && this.moveTo(c, sx, sy)) {
+          const goal = path[path.length - 1], np = nav?.findPath({ x: c.wx, y: c.wy }, goal);
+          if (np?.length) { path.length = 0; path.push(...np); }
+        } else c.play("idle");
       }
       move = 0;
     }

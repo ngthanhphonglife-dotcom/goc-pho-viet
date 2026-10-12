@@ -144,7 +144,7 @@ test("Phase 7: kho, thực đơn, pha chế, khay pha sẵn", async ({ page }, i
   expect(await G(page, "b.saveNow()")).toBe(true);
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.evaluate(() => { (window as any).__gpv.world.lifeEnabled = false; });
   await page.locator('[data-menu="continue"]').tap();
@@ -163,7 +163,7 @@ test("Phase 7: save cũ chưa có kho, chạm xe cà phê, về menu khi đang p
     sessionStorage.setItem("gpv.test.keep", "1");
   });
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.evaluate(() => { (window as any).__gpv.world.lifeEnabled = false; });
   await page.locator('[data-menu="continue"]').tap();

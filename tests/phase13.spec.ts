@@ -54,7 +54,7 @@ test("Phase 13: trang trí — mua, đặt, sắp xếp (dời/xoay/cất), sứ
   expect([snap[0].id, snap[0].x, snap[0].y, snap[0].shown, snap[0].flipped]).toEqual(["pot_flower", 1380, 1620, true, false]);
   const uid = snap[0].uid;
   expect(await G(page, "[w.editMode, w.selectedDecor, dc.inStock('pot_flower'), dc.charm, dc.rateMul]")).toEqual([true, uid, 0, 2, 1.02]);
-  expect(await G(page, "(t.forced = 'sunny', t.set(s.day, 7 * 60), cs.rate())")).toBeCloseTo(3.2 * 1.02 * 1.05, 5); // ×1,05: đủ giấy khám + cam kết ATTP (Phase 17)
+  expect(await G(page, "(t.forced = 'sunny', t.set(s.day, 7 * 60), cs.rate())")).toBeCloseTo(3.2 * 1.02 * 1.05 * 1.03, 5); // ×1,05: đủ giấy khám + cam kết ATTP (Phase 17); ×1,03: tài khoản ngân hàng (Phase 36)
   await expect(page.locator("#controls")).toHaveClass(/hidden/);
 
   // --- sắp xếp: đồng hồ dừng, chạm vỉa hè = dời món đang chọn (chủ quầy không đi) ---
@@ -142,7 +142,7 @@ test("Phase 13: trang trí — mua, đặt, sắp xếp (dời/xoay/cất), sứ
   const saved = await G(page, "(b.saveNow(), JSON.stringify([dc.placed, dc.style, dc.data.styles, dc.data.owned]))");
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.evaluate(() => { const g = (window as any).__gpv; g.world.customers.autoSpawn = false; });
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");

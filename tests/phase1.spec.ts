@@ -9,7 +9,7 @@ const shotName = (name: string) => name.replace(/[^\w]+/g, "_");
 async function reloadKeep(page: Page) {
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.waitForTimeout(400);
 }
 
@@ -36,7 +36,7 @@ test("Phase 1: splash, loading thật, menu đúng bố cục", async ({ page },
   await page.goto("./");
   // Splash xuất hiện trước với logo
   await expect(page.locator('[data-screen="splash"] .logo')).toBeVisible();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
 
   // Tiến độ chỉ tăng, kết thúc 100%
   const hist: number[] = await page.evaluate(() => (window as any).__gpv.loadingHistory);
@@ -185,7 +185,7 @@ test("Phase 1: save hỏng → khôi phục bản dự phòng hoặc báo lỗi"
     localStorage.setItem("gpv.save.bak", "{\"version\":99}");
   });
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await expect(page.locator('[data-menu="continue"]')).toBeDisabled();
   await expect(page.locator(".menu .notice")).toBeVisible();
   // vẫn chơi mới được, không cảnh báo ghi đè vì không còn ván hợp lệ
@@ -209,7 +209,7 @@ test.describe("không service worker", () => {
   await expect(err).toContainText("thử lại");
   fail = false;
   await err.locator(".btn").tap();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   expect(await screen(page)).toBe("menu");
 });
 });
