@@ -33,38 +33,55 @@ def wrap(txt,sz,maxw):
         if text_w(x,sz)>maxw and cur: out.append(cur);cur=w
         else: cur=x
     return out+[cur]
-def post(t,path):
-    W,H,TOP,BOT,PH=1080,1350,240,150,640
-    sc=scene(t,1500,1000,900).resize((W,PH),Image.LANCZOS).convert("RGB")
-    im=Image.new("RGB",(W,H),CR); d=ImageDraw.Draw(im); d.rectangle([0,0,W,TOP],fill=CRIM); awn(d,W,44,12)
-    lg=logo(180); im.paste(lg,(48,74),lg); draw_text(im,(W-50,74+lg.height//2),"Xe cà phê của cả khu phố",34,CR,anchor="rm")
-    im.paste(sc,(0,TOP)); d.rectangle([0,TOP+PH,W,TOP+PH+8],fill=GOLD); y0=TOP+PH+8
-    L=wrap(t["h"],58,W-120); S=wrap(t["s"],28,W-120); th=len(L)*70+len(S)*40+20; y=y0+(H-BOT-y0-th)//2+35
-    for l in L: draw_text(im,(W//2,y),l,58,CRIM,anchor="mm"); y+=70
-    y+=10
-    for l in S: draw_text(im,(W//2,y),l,28,INK,anchor="mm"); y+=40
-    d.rectangle([0,H-BOT,W,H],fill=CRIM); draw_text(im,(W//2,H-BOT//2),"Tải miễn phí trên App Store",40,CR,anchor="mm"); im.save(path)
-def vframe(t,tt,dur):
-    W,H=1080,1920
-    cx=t["cx"]+60*tt/dur*3
-    im=scene(t,1080,1920,2340-1920,tt,cx=cx).convert("RGB")
-    d=ImageDraw.Draw(im); d.rectangle([0,0,W,200],fill=CRIM); awn(d,W,40,12)
-    lg=logo(170); im.paste(lg,(40,34),lg)
-    d.rectangle([0,H-300,W,H],fill=CRIM)
+LCR=(245,237,224)
+def htone(sz,step,col):
+    im=Image.new("RGBA",sz,(0,0,0,0)); d=ImageDraw.Draw(im)
+    for y in range(0,sz[1]+step,step):
+        for x in range(0,sz[0]+step,step):
+            o=step//2 if (y//step)%2 else 0; r=int(step*.42); d.ellipse([x+o-r,y-r,x+o+r,y+r],fill=col+(255,))
     return im
-def story(t,path):
-    im=vframe(t,0,1); L=wrap(t["h"],58,980); y=1672
-    for l in L: draw_text(im,(540,y),l,58,CR,anchor="mm"); y+=66
-    draw_text(im,(540,1836),"Tải miễn phí trên App Store",36,GOLD,anchor="mm"); im.save(path)
+def shadow_text(im,xy,txt,sz,col,off=5):
+    draw_text(im,(xy[0]+off,xy[1]+off),txt,sz,INK,anchor="mm"); draw_text(im,xy,txt,sz,col,anchor="mm")
+def headline(im,t,cx,y,sz,maxw,lh):
+    L=wrap(t["h"],sz,maxw)
+    for l in L: shadow_text(im,(cx,y),l,sz,LCR); y+=lh
+    return y
+def band(W,h,bg=CRIM):
+    im=Image.new("RGBA",(W,h),bg+(255,)); im.alpha_composite(htone((W,h),30,(190,36,72))); return im
+def awning(W,h,n=12):
+    im=Image.new("RGBA",(W,h+int(W/n/2)),(0,0,0,0)); d=ImageDraw.Draw(im); w=W/n
+    for k in range(n):
+        c=LCR if k%2 else CRIM; d.rectangle([k*w,0,(k+1)*w,h],fill=c); d.pieslice([k*w,h-w/2,(k+1)*w,h+w/2],0,180,fill=c)
+    return im
+def post(t,path):
+    W,H=1080,1350
+    im=band(W,H); im.alpha_composite(awning(W,70,12),(0,0))
+    y=headline(im,t,W//2+0,170,76,W-110,92)
+    PW,PH=960,700; py=300 if len(wrap(t["h"],76,W-110))<2 else 350
+    sc=scene(t,1500,1094,800).resize((PW,PH),Image.LANCZOS).convert("RGBA")
+    d=ImageDraw.Draw(im); d.rounded_rectangle([60-10,py-10,60+PW+10,py+PH+10],24,fill=LCR+(255,)); im.alpha_composite(sc,(60,py))
+    S=wrap(t["s"],30,W-140); yy=py+PH+60
+    for l in S: draw_text(im,(W//2,yy),l,30,LCR,anchor="mm"); yy+=40
+    d.rounded_rectangle([190,H-120,W-190,H-40],40,fill=GOLD+(255,)); draw_text(im,(W//2,H-80),"Tải miễn phí trên App Store",36,INK,anchor="mm")
+    draw_text(im,(W//2,H-150),"GÓC PHỐ VIỆT · Xe cà phê của cả khu phố",26,GOLD,anchor="mm")
+    im.convert("RGB").save(path)
+def overlay(t):
+    W,H,BH=1080,1920,430
+    ov=Image.new("RGBA",(W,H),(0,0,0,0)); ov.alpha_composite(awning(W,90,12),(0,0))
+    ov.alpha_composite(band(W,BH),(0,H-BH)); d=ImageDraw.Draw(ov); d.rectangle([0,H-BH-10,W,H-BH],fill=GOLD+(255,))
+    L=wrap(t["h"],64,W-110); y=H-BH+75
+    for l in L: shadow_text(ov,(W//2,y),l,64,LCR); y+=76
+    draw_text(ov,(W//2,H-110),"Góc Phố Việt · Tải miễn phí trên App Store",32,GOLD,anchor="mm")
+    return ov
+def vframe(t,tt,dur,ov):
+    cx=t["cx"]+60*tt/dur*3
+    im=scene(t,1080,1500,2340-1920+0,tt,cx=cx).convert("RGBA").resize((1080,1500))
+    full=Image.new("RGBA",(1080,1920),CRIM+(255,)); full.alpha_composite(im,(0,0)); full.alpha_composite(ov); return full.convert("RGB")
+def story(t,path): vframe(t,0,1,overlay(t)).save(path)
 def reel(t,path,fps=15,dur=8):
     tmp=OUT+"/frames"; shutil.rmtree(tmp,ignore_errors=True); os.makedirs(tmp)
-    n=fps*dur; lofi(OUT+'/nhac.wav',dur,hash(t['k'])%1000,t['hour'])
-    for i in range(n):
-        tt=i/fps; im=vframe(t,tt,dur); a=min(1,tt/0.8)
-        L=wrap(t["h"],58,980); y=1672
-        for l in L: draw_text(im,(540,y),l,58,CR,anchor="mm"); y+=66
-        draw_text(im,(540,1836),"Tải miễn phí trên App Store",36,GOLD,anchor="mm")
-        im.save(f"{tmp}/{i:04d}.jpg",quality=90)
+    n=fps*dur; lofi(OUT+'/nhac.wav',dur,hash(t['k'])%1000,t['hour']); ov=overlay(t)
+    for i in range(n): vframe(t,i/fps,dur,ov).save(f"{tmp}/{i:04d}.jpg",quality=90)
     subprocess.run(["ffmpeg","-y","-loglevel","error","-framerate",str(fps),"-i",tmp+"/%04d.jpg","-i",OUT+"/nhac.wav","-shortest","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac",path],check=True)
 if __name__=="__main__":
     date=datetime.date.today() if len(sys.argv)<2 else datetime.date.fromisoformat(sys.argv[1])
