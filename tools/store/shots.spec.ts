@@ -2,10 +2,10 @@ import { test, type Page } from "@playwright/test";
 import { boot, type Safe } from "../../tests/helpers";
 
 /**
- * Bộ 7 ảnh App Store (bản 0.28): phố ban ngày, mưa, đêm có đèn, Đơn hàng, Pha chế, Tết, hoàng hôn bờ sông.
+ * Bộ 10 ảnh App Store (bản 0.37.1): phố, cư dân trò chuyện, suy nghĩ, mưa, đêm, pha chế, người làm ăn, sổ thu chi, cốt truyện, Tết.
  * Ảnh ra ở docs/store/<iphone|ipad>/NN_ten.png. Mọi thứ trong ảnh là hình thật của game (không ghép).
  */
-const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, w = g.world, cs = w.customers, D = b.decor, biz = b.biz, t = g.time, st = g.state, s = g.state.value; const H = (h, m = 0) => h * 60 + m; return ${fn}; })()`) as Promise<any>;
+const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, w = g.world, M = g.world.minds, cs = w.customers, D = b.decor, biz = b.biz, t = g.time, st = g.state, s = g.state.value; const H = (h, m = 0) => h * 60 + m; return ${fn}; })()`) as Promise<any>;
 
 test("ảnh App Store", async ({ page }, info) => {
   const out = (n: string) => `docs/store/${info.project.name}/${n}.png`;
@@ -37,39 +37,45 @@ test("ảnh App Store", async ({ page }, info) => {
     await page.waitForTimeout(600);
   };
 
-  // 1. phố ban ngày
+  // 0.37.1: bộ ảnh theo bản hiện tại — khu phố có chiều sâu, cư dân có suy nghĩ, người làm ăn với quán
+  // 01. phố ban ngày
   await scene(5, 8, 20, "sunny", 3);
   await page.screenshot({ path: out("01_pho_ban_ngay") });
-  // 2. mưa
+  // 02. hai cư dân dừng lại trò chuyện (bong bóng câu nói)
+  await scene(5, 9, 10, "sunny", 2);
+  await G(page, `(() => { cs.clear(); const L = w.life; const x = w.player.home.x + 560;
+    const pa = L.spawnPasser(true), pb = L.spawnPasser(false);
+    const a = M.list.find((m) => m.c === pa.c), c = M.list.find((m) => m.c === pb.c);
+    for (const m of [a, c]) { m.plan = null; m.c.visible = true; m.needs = { hunger: 0, coffee: 0, tired: 0, social: 95 }; m.chatty = true; }
+    a.c.wx = x - 45; a.c.wy = 1752; a.c.dir = 1; c.c.wx = x + 45; c.c.wy = 1752; c.c.dir = -1; M.startChat(a, c);
+    for (let i = 0; i < 30; i++) w.step(0.1); w.centerOn(x - 230, false); })()`);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: out("02_cu_dan_tro_chuyen") });
+  // 03. chạm vào một người: biết họ đang nghĩ gì
+  await G(page, `(() => { const m = M.get('hoang'); m.plan = null; m.needs = { hunger: 10, coffee: 95, tired: 0, social: 0 }; m.coffees = 0; m.c.visible = true; m.c.wx = w.player.home.x - 120; m.c.wy = 1740; void b.talk(m.c); })()`);
+  await page.waitForTimeout(2200);
+  await page.screenshot({ path: out("03_suy_nghi") });
+  await G(page, "(g.dialogue.close(), 0)");
+  await page.waitForTimeout(600);
+  // 04. mưa
   await scene(5, 16, 10, "heavyRain", 2);
-  await page.screenshot({ path: out("02_mua") });
-  // 3. đêm có đèn
+  await page.screenshot({ path: out("04_mua") });
+  // 05. đêm có đèn
   await scene(5, 20, 15, "sunny", 3);
-  await page.screenshot({ path: out("03_dem") });
-  // 4. Đơn hàng
-  await scene(6, 9, 5, "sunny", 4);
-  await G(page, "(biz.addReady('sua', 3), biz.addReady('den', 2), biz.addReady('tratac', 3), b.ordersPanel.show(), 0)");
-  await page.waitForTimeout(1200);
-  await page.screenshot({ path: out("04_don_hang") });
-  await G(page, "(b.ordersPanel.close(), 0)");
-  // 5. Pha chế
+  await page.screenshot({ path: out("05_dem") });
+  // 06. Pha chế
+  await scene(6, 9, 5, "sunny", 2);
   await G(page, "(() => { const p = b.brewPanel; void b.brew(biz.recipe('bacxiu')); p.debugPos = 0.5; })()");
   await page.waitForTimeout(900);
   await G(page, "(() => { const p = b.brewPanel; p.hit(); p.hit(); p.debugPos = 0.47; })()");
   await page.waitForTimeout(700);
-  await page.screenshot({ path: out("05_pha_che") });
+  await page.screenshot({ path: out("06_pha_che") });
   await G(page, "(() => { const p = b.brewPanel; p.debugPos = 0.5; p.hit(); p.hit(); p.debugPos = null; })()");
   await page.waitForTimeout(1500);
   await G(page, "(b.stallPanel.close(), 0)");
-  // 6. Tết
+  // 10. Tết
   await scene(15, 10, 30, "sunny", 3);
-  await page.screenshot({ path: out("06_tet") });
-  // 7. hoàng hôn ở bờ sông (dời quầy tới đó)
-  await G(page, "(cs.clear(), b.areas.moveStall('bosong'), b.applyZones(), b.showStall(), b.showDecor(), w.placePlayer(), 0)");
-  await scene(20, 17, 40, "sunny", 3);
-  await G(page, "(w.centerOn(w.player.home.x, false), 0)");
-  await settle(4);
-  await page.screenshot({ path: out("07_bo_song") });
+  await page.screenshot({ path: out("10_tet") });
 });
 
 /**
@@ -80,7 +86,7 @@ const G2 = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.
 
 test("ảnh App Store 1.3: cốt truyện, sổ thu chi, chuyện đời sống", async ({ page }, info) => {
   const out = (n: string) => `docs/store/${info.project.name}/${n}.png`;
-  await boot(page, info.project.metadata?.safe as Safe, { fx: true, life: true, tutorial: true, prologue: true, debt: true, events: true, zones: true });
+  await boot(page, info.project.metadata?.safe as Safe, { fx: true, life: true, tutorial: true, prologue: true, debt: true, events: true, zones: true, roles: true } as any);
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-field="name"]').fill("Thảo");
   await page.locator('[data-gender="f"]').tap();
@@ -88,7 +94,7 @@ test("ảnh App Store 1.3: cốt truyện, sổ thu chi, chuyện đời sống"
   const pro = page.locator('[data-name="Prologue"]');
   await pro.waitFor({ state: "visible", timeout: 60_000 });
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: out("08_cot_truyen") });
+  await page.screenshot({ path: out("09_cot_truyen") });
   await pro.locator('[data-pro="skip"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await page.waitForTimeout(800);
@@ -104,11 +110,12 @@ test("ảnh App Store 1.3: cốt truyện, sổ thu chi, chuyện đời sống"
   // 09. Sổ thu chi: có tiền trọ, một khoản mượn mẹ và một khoản vay quỹ
   await G2(page, "(st.update((d) => { d.money = 1_420_000; d.reputation = 40; d.repLevel = 2; }), D.borrow('family', 1000000), D.borrow('bank', 2000000), b.debtPanel.show(), 0)");
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: out("09_so_thu_chi") });
+  await page.screenshot({ path: out("08_so_thu_chi") });
   await G2(page, "(b.debtPanel.close(), 0)");
-  // 10. Chuyện hôm nay: bà Tám chủ trọ gõ cửa
-  await G2(page, "(st.update((d) => { d.money = 90_000; }), E.start('rent-late'), b.showEvent(0), 0)");
-  await page.waitForTimeout(3000);
-  console.log("eventWait", await G2(page, "[b.eventWait, b.eventPanel.el.dataset.event]"));
-  await page.screenshot({ path: out("10_chuyen_doi_thuong") });
+  // 07. Người làm ăn với quán
+  await G2(page, "(b.rolesPanel.show(), 0)");
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: out("07_nguoi_lam_an") });
+  await G2(page, "(b.rolesPanel.close?.(), 0)");
+  await page.waitForTimeout(600);
 });

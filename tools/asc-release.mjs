@@ -138,10 +138,10 @@ async function syncShots(loc) {
     if (!set) set = (await api("POST", "/v1/appScreenshotSets", { data: { type: "appScreenshotSets", attributes: { screenshotDisplayType: type },
       relationships: { appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: loc.id } } } } })).data;
     const have = (await api("GET", `/v1/appScreenshotSets/${set.id}/appScreenshots?limit=50`)).data || [];
-    if (have.length === want.length && have.every((h, i) => h.attributes.sourceFileChecksum === want[i])) { console.log(`Ảnh ${type} (${loc.attributes.locale}) đã đúng bản mới`); continue; }
+    if (have.length === want.length && have.every((h, i) => h.attributes.sourceFileChecksum === want[i])) { console.log(`::notice::Ảnh ${type} (${loc.attributes.locale}) đã đúng bản mới`); continue; }
     for (const h of have) await api("DELETE", `/v1/appScreenshots/${h.id}`);
     for (const f of files) await uploadShot(set.id, f);
-    console.log(`Đã thay ${files.length} ảnh ${type} (${loc.attributes.locale})`);
+    console.log(`::notice::Đã thay ${files.length} ảnh ${type} (${loc.attributes.locale})`);
   }
 }
 
@@ -231,7 +231,7 @@ async function attach(version, build) {
     if (!Object.keys(diff).length) continue;
     try {
       await api("PATCH", `/v1/appStoreVersionLocalizations/${l.id}`, { data: { type: "appStoreVersionLocalizations", id: l.id, attributes: diff } });
-      console.log(`Đã điền ${Object.keys(diff).join(", ")} (${l.attributes.locale})`);
+      console.log(`::notice::Đã điền ${Object.keys(diff).join(", ")} (${l.attributes.locale})`);
     } catch (e) { console.log(`::warning::Không điền được mô tả (${l.attributes.locale}): ${e.message}`); }
   }
   // 5. Ảnh màn hình
