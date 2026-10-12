@@ -13,6 +13,8 @@ import os
 from svgkit import O, circle, ellipse, group, line, outlined, path, poly, rect, stroke
 
 from svgkit import shade as shade_hex
+import svgkit
+svgkit.SIDE = True   # 0.37.3: thân, tay, chân, đầu tròn khối hơn
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "public", "art", "chars")
