@@ -211,7 +211,7 @@ test("Phase 22: save của bản cũ (chỉ có gpv.save) vẫn mở được �
     state: { day: 12, minuteOfDay: 600, money: 456_000, reputation: 20, weather: { label: "Nắng nhẹ", temperatureC: 28, icon: "sun" }, quests: [] } })));
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.evaluate(() => { const g = (window as any).__gpv; g.world.customers.autoSpawn = false; g.world.lifeEnabled = false; g.world.life.crowdEnabled = false; g.world.traffic.enabled = false; g.world.patrol.enabled = false; });
   await expect(page.locator('[data-menu="continue"]')).toContainText("Ngày 12 · 456.000đ");

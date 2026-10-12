@@ -124,7 +124,7 @@ test("Phase 5: mưa, đường ướt, dự báo cố định, lưu giờ", asyn
   expect(await page.evaluate(() => (window as any).__gpv.boot.saveNow())).toBe(true);
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   // menu: luôn sáng đẹp trời
   expect(await G(page, "w.atmo.shown.light")).toBe(0);

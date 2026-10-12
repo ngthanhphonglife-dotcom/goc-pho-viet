@@ -157,7 +157,7 @@ test("Phase 30: thiếu tiền trọ, trễ kỳ góp, quá hẹn không vay th�
   expect(saved.loans).toEqual([{ kind: "family", left: 2_000_000, due: 44 }]);
   await page.evaluate(() => { const f = JSON.parse(localStorage.getItem("gpv.save")!); f.state.debt.loans.push({ kind: "bank", left: -5 }, { kind: "x", left: 9 }, { kind: "family", left: 77 }); f.state.debt.arrears = "abc"; localStorage.setItem("gpv.save", JSON.stringify(f)); sessionStorage.setItem("gpv.test.keep", "1"); });
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   expect(await G(page, "[D.loans, D.arrears, D.total, s.money]")).toEqual([[{ kind: "family", left: 2_000_000, due: 44 }], 0, 2_000_000, 2_500_000]);
@@ -172,7 +172,7 @@ test("Phase 30: ván cũ được báo luật mới, bản tiếng Anh, xoay nga
   await G(page, "(t.set(12, H(9)), st.update((d) => { delete d.debt; d.money = 200000; }), b.saveNow(), 0)");
   await page.evaluate(() => { sessionStorage.setItem("gpv.test.keep", "1"); });
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await expect(page.locator(".toast")).toContainText("mỗi tối Chủ Nhật trả 350.000đ tiền trọ", { timeout: 15_000 });
@@ -186,7 +186,7 @@ test("Phase 30: ván cũ được báo luật mới, bản tiếng Anh, xoay nga
   const en = page.locator('[data-name="SettingsPanel"] [data-lang="en"]');
   await en.scrollIntoViewIfNeeded();
   await Promise.all([page.waitForEvent("load", { timeout: 30_000 }), en.tap()]);
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");

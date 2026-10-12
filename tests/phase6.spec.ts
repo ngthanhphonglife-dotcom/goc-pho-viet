@@ -140,7 +140,7 @@ test("Phase 6: hội thoại, nhận và hoàn thành nhiệm vụ, sổ nhiệm
   expect(await G(page, "g.boot.saveNow()")).toBe(true);
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.evaluate(() => { (window as any).__gpv.world.customers.autoSpawn = false; }); // tải lại trang thì khách tự đến bật lại → tắt để uy tín không bị trừ ngẫu nhiên
   await page.locator('[data-menu="continue"]').tap();

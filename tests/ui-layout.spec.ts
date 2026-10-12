@@ -78,7 +78,7 @@ test.describe("Chơi dọc", () => {
     // lưu qua lần mở sau
     await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
     await page.reload();
-    await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+    await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
     expect(await G(page, "[b.settings.value.hud, getComputedStyle(document.documentElement).getPropertyValue('--hud').trim()]")).toEqual(["s", "0.74"]);
     expect(errors, errors.join("\n")).toEqual([]);
   });

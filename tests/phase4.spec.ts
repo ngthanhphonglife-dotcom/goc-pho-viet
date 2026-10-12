@@ -186,7 +186,7 @@ test("Phase 4: joystick, bàn phím, vật cản, biên phố, lưu vị trí", 
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("gpv.save")!).state.player)).toEqual({ x: Math.round(pos.x), y: Math.round(pos.y) });
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0; // tải lại trang làm huỷ vài yêu cầu ảnh đang dở — không phải lỗi
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");

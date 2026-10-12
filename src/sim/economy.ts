@@ -8,7 +8,9 @@ import { forecast, slotOf } from "../core/weather";
 import { DECOR, CHARM_MAX, OWN_MAX, PLACED_MAX, STYLES } from "../data/decor";
 import { BONUS_MAX, RATE_MAX, REP_SALES_DAILY, costOf, finalRate, upkeepOf } from "../data/economy";
 import { RECIPES } from "../data/items";
-import { PAPERS, POWER_BILL, TAX_FREE_UNDER, TAX_RATE, TRUST_BONUS } from "../data/papers";
+import { PAPERS, POWER_BILL, QR_BONUS, TAX_FREE_UNDER, TAX_RATE, TRUST_BONUS } from "../data/papers";
+import { BRAND, SIGNS } from "../core/Brand";
+import { ARCS } from "../data/arcs";
 import { eventOf, seasonOf, yearOf } from "../data/seasons";
 import { FLYER_RATE, MARKET_MUL, PARK_RATE, RIVER_HOURS, RIVER_RATE, SUNSET_REP, ZONES } from "../data/zones";
 import { TYPES } from "../world/customerTypes";
@@ -26,7 +28,7 @@ export const STYLES_OF_PLAY: Record<Style, StyleDef> = {
   steady: { name: "Chơi đều tay", attend: 0.7, speed: 4.5, q3: 0.32, q1: 0.1, dailies: 2, smart: true },
   expert: { name: "Chơi rất giỏi", attend: 0.95, speed: 6, q3: 0.62, q1: 0.03, dailies: 3, smart: true },
 };
-export interface Tuning { rateMax: number; bonusMax: number; repDaily: number; startMoney: number; /** tính cả chuyện đời sống (Phase 31–32) */ events?: boolean }
+export interface Tuning { rateMax: number; bonusMax: number; repDaily: number; startMoney: number; /** tính cả chuyện đời sống (Phase 31–32) */ events?: boolean; /** tính cả ngân hàng, thương hiệu, tuyến truyện (Phase 36–38) */ modern?: boolean }
 export const TUNING: Tuning = { rateMax: RATE_MAX, bonusMax: BONUS_MAX, repDaily: REP_SALES_DAILY, startMoney: 1_000_000 };
 
 export interface SimDay { day: number; money: number; reputation: number; repLevel: number; stallLevel: number; cups: number; lost: number; revenue: number; tips: number; cost: number; rewards: number; spent: number; profit: number; charm: number }
@@ -38,6 +40,8 @@ export interface SimResult {
   final: { money: number; reputation: number };
   /** Thu nhập ròng trung bình mỗi ngày ở 7 ngày cuối. */
   lateIncome: number;
+  /** Phase 37: độ nhận biết cuối kỳ, số tin đồn tốt. */
+  brand?: { aw: number; rumors: number; mul: number };
 }
 
 const STEP = 10; // phút game mỗi bước
@@ -75,6 +79,12 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     ? [{ rate: 1.1, days: 5, money: 0 }, { rate: 1, days: 0, money: -50_000 }, { rate: 1.15, days: 3, money: 0 }, { rate: 1, days: 0, money: 400_000 }, { rate: 0.96, days: 1, money: -25_000 }, { rate: 1.08, days: 4, money: 0 }, { rate: 1, days: 0, money: -40_000 }]
     : [{ rate: 1, days: 0, money: 0 }, { rate: 0.85, days: 2, money: 0 }, { rate: 1.07, days: 2, money: 0 }, { rate: 0.9, days: 2, money: 0 }, { rate: 0.88, days: 3, money: 0 }, { rate: 1.05, days: 3, money: 0 }, { rate: 1, days: 0, money: -30_000 }];
   let evRate = 1, evUntil = 0;
+  // Phase 36–38: tài khoản ngân hàng (khách quét mã), thương hiệu (độ nhận biết, tiếng tăm, bảng hiệu), kết tốt của tuyến truyện
+  const brand = { aw: 0, buzz: 0, sign: 0, rumors: 0, lastRumor: -99 };
+  let arcMul = 1;
+  const brandMul = () => 1 + (Math.min(100, brand.aw) / 100) * BRAND.awMax + (Math.max(-50, Math.min(50, brand.buzz)) / 50) * BRAND.buzzMax;
+  // người chơi "đều tay" trở lên đi hết tuyến và chọn kết tốt nhất; mỗi tuyến xong sau khoảng 4 ngày kể từ lúc mở
+  const arcPlan = ARCS.map((a) => ({ a, done: false, cost: a.chapters.reduce((m, c) => m + Math.max(0, ...c.choices.map((x) => (x.refund ? 0 : x.cost ?? 0))), 0), end: a.endings[0] }));
 
   for (let day = 1; day <= daysCount; day++) {
     let spent = 0, rewards = 0;
@@ -94,6 +104,18 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
       if (e.money > 0) gain(e.money); else if (e.money < 0 && money >= -e.money) pay(-e.money);
     }
     const evMul = day <= evUntil ? evRate : 1;
+    if (T.modern) {
+      const sign = SIGNS.find((x) => x.tier === brand.sign);
+      brand.aw = Math.max(0, Math.min(100, brand.aw * (1 - BRAND.fade) + (sign?.perDay ?? 0)));
+      if (brand.buzz >= BRAND.goodAt && day - brand.lastRumor >= BRAND.rumorGap) { brand.aw = Math.min(100, brand.aw + BRAND.goodAw * 0.6); brand.buzz *= 0.6; brand.rumors++; brand.lastRumor = day; }
+      brand.buzz *= 1 - BRAND.buzzCool;
+      if (P.smart) for (const x of arcPlan) if (!x.done && day >= x.a.startDay + 3 && repLevel >= x.a.needRep && money >= x.cost + 150_000) {
+        x.done = true; pay(x.cost); rep += (x.end.reward.rep ?? 0) + x.a.chapters.length; arcMul *= x.end.reward.rate ?? 1; brand.aw = Math.min(100, brand.aw + (x.end.reward.aw ?? 0)); gain(x.end.reward.money ?? 0);
+      }
+      const ns = SIGNS.find((x) => x.tier === brand.sign + 1);
+      if (P.smart && ns && repLevel >= ns.needRep && money >= ns.price + 400_000) { pay(ns.price); brand.sign = ns.tier; brand.aw = Math.min(100, brand.aw + 5); }
+    }
+    const modernMul = T.modern ? brandMul() * arcMul * (P.smart ? 1 + QR_BONUS : 1) : 1;
     const fee = (id: string) => PAPERS.find((p) => p.id === id)!.fee;
     const wantDecor = Object.keys(owned).length > 0 || tier.seats > 0;
     if (wantDecor && paper.sidewalkUntil < day && money >= fee("sidewalk")) { pay(fee("sidewalk")); paper.sidewalkUntil = day + 6; }
@@ -160,7 +182,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
       for (let m = 360; m < 1320; m += STEP) {
         const base = customerRate(m, kinds[slotOf(m)], rep, tier.canopy * 0.25);
         const parts = [1 + tier.menu * 0.08, 1 + charm(day) / 100, trust, unlocked(3) ? PARK_RATE * (flyer ? FLYER_RATE : 1) : 1,
-          unlocked(4) && m >= RIVER_HOURS[0] && m < RIVER_HOURS[1] ? RIVER_RATE : 1, z.stall!.rate(m), season.rate, event ? event.rate(m) : 1, 1 + PROJECT_RATE * projects, evMul];
+          unlocked(4) && m >= RIVER_HOURS[0] && m < RIVER_HOURS[1] ? RIVER_RATE : 1, z.stall!.rate(m), season.rate, event ? event.rate(m) : 1, 1 + PROJECT_RATE * projects, evMul, modernMul];
         const arrive = finalRate(base, parts, T.rateMax, T.bonusMax) * REAL_MIN * P.attend;
         const cap = P.speed * (helper ? 1.25 : 1) * REAL_MIN * P.attend;
         const served = Math.min(arrive, cap);
@@ -182,6 +204,10 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     totals.upkeep += upkeep;
     if (day % 7 === 0) { const rent = Math.min(RENT.weekly, Math.max(0, money)); money -= rent; totals.rent += rent; } // Phase 30: tiền trọ tối Chủ Nhật
     if (day % 7 === 0 && paper.power) { const bill = Math.min(POWER_BILL[Math.min(POWER_BILL.length - 1, tier.machine)] ?? 0, Math.max(0, money)); money -= bill; } // Phase 36: tiền điện mỗi tuần
+    if (T.modern) {
+      brand.aw = Math.min(100, brand.aw + happy * BRAND.happy + okay * BRAND.okay);
+      brand.buzz = Math.max(-50, Math.min(50, brand.buzz + happy * BRAND.buzzHappy + okay * BRAND.buzzOkay + lost * BRAND.buzzLost));
+    }
     const repSales = Math.min(T.repDaily, happy * 2 + Math.round(okay * 0.6));
     rep = Math.max(0, rep + repSales - lost * LOST_REPUTATION);
     if (P.smart && unlocked(4)) rep += SUNSET_REP;
@@ -217,5 +243,5 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     out.push({ day, money, reputation: rep, repLevel, stallLevel: sl, cups, lost, revenue, tips, cost, rewards, spent, profit: revenue + tips - cost - upkeep, charm: charm(day) });
   }
   const tail = out.slice(-7);
-  return { style, days: out, milestones: ms, totals, final: { money, reputation: rep }, lateIncome: Math.round(tail.reduce((s, d) => s + d.profit, 0) / Math.max(1, tail.length)) };
+  return { style, days: out, milestones: ms, totals, final: { money, reputation: rep }, lateIncome: Math.round(tail.reduce((s, d) => s + d.profit, 0) / Math.max(1, tail.length)), brand: T.modern ? { aw: Math.round(brand.aw), rumors: brand.rumors, mul: Math.round(brandMul() * 100) / 100 } : undefined };
 }

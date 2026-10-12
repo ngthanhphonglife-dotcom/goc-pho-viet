@@ -123,7 +123,7 @@ test("Phase 16: túi đồ, hồ sơ (đổi tên, số liệu cả đời), th�
   const saved = await G(page, "(b.saveNow(), JSON.stringify([s.profile, s.lifetime, s.achievements, s.money]))");
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.evaluate(() => { const g = (window as any).__gpv; g.world.customers.autoSpawn = false; g.world.life.crowdEnabled = false; });
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");

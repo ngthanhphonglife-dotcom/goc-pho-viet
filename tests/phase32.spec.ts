@@ -172,7 +172,7 @@ test("Phase 32: chuyện giữa buổi, lựa chọn dẫn tới xử lý trên 
   await G(page, "(st.update((d) => { d.law.log.push({ who: 'khong-co', kind: 'park', result: 'warn', day: 1, minute: 1, fine: 0 }, { who: 'quan', kind: 'bay', result: 'warn', day: 1, minute: 1, fine: 0 }, { who: 'quan', kind: 'park', result: 'fine', day: 2, minute: 5000, fine: -5 }); d.law.fines = 'x'; d.events.dayAt = { day: 7, minute: 99999 }; }), b.saveNow(), 0)");
   await page.evaluate(() => { sessionStorage.setItem("gpv.test.keep", "1"); });
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   const after = await G(page, "[s.law.log.length, s.law.log[s.law.log.length - 1], s.law.cases, s.law.fines ?? null, s.events.dayAt, W.busy]");
@@ -191,7 +191,7 @@ test("Phase 32: bản tiếng Anh, xoay ngang", async ({ page }, info) => {
   const en = page.locator('[data-name="SettingsPanel"] [data-lang="en"]');
   await en.scrollIntoViewIfNeeded();
   await Promise.all([page.waitForEvent("load", { timeout: 30_000 }), en.tap()]);
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");

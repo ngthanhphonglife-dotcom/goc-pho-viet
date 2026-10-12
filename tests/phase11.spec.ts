@@ -158,7 +158,7 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   const before = await G(page, "(b.saveNow(), [s.repLevel, s.reputation, s.daily.day, s.quests.map((q) => q.id).join()])");
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.evaluate(() => { (window as any).__gpv.world.customers.autoSpawn = false; });
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");

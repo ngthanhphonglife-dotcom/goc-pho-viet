@@ -20,17 +20,19 @@ test("Phase 37: thương hiệu — độ nhận biết, tiếng tăm, tin đồ
   // --- bán hàng: khách vừa ý làm độ nhận biết và tiếng tăm tăng; ly in tên cộng thêm ---
   await G(page, "(() => { for (let i = 0; i < 50; i++) B.onSale('happy'); })()");
   const a1 = await G(page, "[B.data.aw, B.data.buzz]");
-  expect(a1[0]).toBeCloseTo(8, 5);
+  expect(a1[0]).toBeCloseTo(5, 5);   // 0.40.1: 0,1 mỗi khách vừa ý
   expect(a1[1]).toBeCloseTo(25, 5);
   await G(page, "st.update({ money: 2_000_000 })");
   expect(await G(page, "[B.buyCups(), B.data.cups, s.money]")).toEqual([true, 100, 1_850_000]);
   expect(await G(page, "[B.onSale('okay'), B.data.cups, B.data.used]")).toEqual([true, 99, 1]);
-  expect(await G(page, "B.rateMul")).toBeGreaterThan(1.05);
+  expect(await G(page, "B.rateMul")).toBeGreaterThan(1.04);   // 0.41.0: độ nhận biết tăng chậm hơn
 
   // --- sang ngày mới: tiếng tăm tốt → tin đồn tốt, thêm người biết quán ---
   const notes: string[] = await G(page, "B.onNewDay(2, () => 0.1)");
   expect(notes.join("|")).toContain("Tin đồn tốt về quán");
   expect(await G(page, "[B.data.rumor.good, B.data.goodRumors]")).toEqual([true, 1]);
+  // 0.40.1: tin đồn tốt không lặp lại mỗi sáng — cách nhau ít nhất 4 ngày
+  expect(await G(page, "(() => { const d = B.data; const k = d.buzz; st.update((x) => { x.brand.buzz = 30; }); const n = B.onNewDay(3, () => 0.1); st.update((x) => { x.brand.buzz = k; }); return n; })()")).toEqual([]);
 
   // --- khách bỏ đi nhiều → bị chê → tin đồn xấu, mất bớt người biết quán ---
   const aw0 = await G(page, "B.data.aw");

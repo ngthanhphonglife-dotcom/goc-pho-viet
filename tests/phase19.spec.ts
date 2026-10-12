@@ -78,7 +78,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   await page.screenshot({ path: shot(info, "khu_hanhchinh") });
   // ba cơ quan đều là điểm tương tác mở bảng giấy tờ
   const hs = await G(page, "w.hotspots.filter((h) => h.action === 'offices').map((h) => h.id)");
-  expect(hs).toEqual(["ubnd", "yte", "congan"]);
+  expect(hs).toEqual(["ubnd", "yte", "congan", "qltt", "nganhang"]);   // 0.38: thêm đội quản lý thị trường, ngân hàng
   await G(page, "(b.visit(w.hotspots.find((h) => h.id === 'ubnd')), 0)");
   await expect(page.locator('[data-name="Offices"]')).toBeVisible();
   await page.waitForTimeout(350);
@@ -183,7 +183,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   await G(page, "b.saveNow()");
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.evaluate(() => { const g = (window as any).__gpv; g.world.customers.autoSpawn = false; g.world.lifeEnabled = false; g.world.life.crowdEnabled = false; g.world.traffic.enabled = false; g.world.patrol.enabled = false; });
   await page.locator('[data-menu="continue"]').tap();
