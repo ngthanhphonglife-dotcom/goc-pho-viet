@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Logo GÓC PHỐ VIỆT — vector gốc: mái hiên sọc đỏ–kem, chữ Be Vietnam Pro viền nâu, ly cà phê, hoa sứ."""
+"""Logo GÓC PHỐ VIỆT — vector gốc: mái hiên sọc đỏ–kem, chữ Be Vietnam Pro viền nâu, ly cà phê, hoa bằng lăng."""
 import os, random
-from svgkit import O, circle, flower, line, outlined, path, rect, svg, text
+from svgkit import BANGLANG, O, circle, flower, line, outlined, path, rect, svg, text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "public", "art", "ui")
@@ -42,10 +42,10 @@ def main():
     b.append('<ellipse cx="255" cy="397" rx="62" ry="14" fill="#5B3A29"/>')
     for k, x in enumerate((230, 262)):
         b.append('<path d="M%d,375 C%d,350 %d,345 %d,320" fill="none" stroke="#B9A48A" stroke-width="8" stroke-linecap="round" opacity="0.8"/>' % (x, x - 14, x + 14, x))
-    # hoa sứ
+    # hoa bằng lăng
     rnd = random.Random(4)
     for (cx, cy, r) in [(110, 230, 26), (790, 230, 24), (840, 300, 18), (70, 300, 16), (800, 420, 20)]:
-        b.append(flower(cx, cy, r, rot=rnd.uniform(0, 60), extra='stroke="%s" stroke-width="2"' % INK))
+        b.append(flower(cx, cy, r, rot=rnd.uniform(0, 60), extra='stroke="%s" stroke-width="2"' % INK, **BANGLANG(rnd)))
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "logo.svg"), "w", encoding="utf-8") as f:
         f.write(svg(W, H, "\n".join(b), "Logo Góc Phố Việt"))

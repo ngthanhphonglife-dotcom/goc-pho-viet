@@ -9,7 +9,7 @@ const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window._
 
 test("ảnh App Store", async ({ page }, info) => {
   const out = (n: string) => `docs/store/${info.project.name}/${n}.png`;
-  await boot(page, info.project.metadata?.safe as Safe, { fx: true, life: true, crowd: true, traffic: true, zones: true, seasons: true });
+  await boot(page, info.project.metadata?.safe as Safe, { fx: true, life: true, crowd: true, traffic: true, zones: true, seasons: true, minds: true, classes: true, calm: true } as any);
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-field="shop"]').fill("Cà Phê Góc Phố");
   await page.locator('[data-panel="start"]').tap();
@@ -22,11 +22,13 @@ test("ảnh App Store", async ({ page }, info) => {
     const items = [["lantern_stand", 1330, 1560], ["light_pole", 1905, 1590], ["pot_flower", 1250, 1730], ["tree_pot", 2060, 1500], ["sign_welcome", 1560, 1790], ["bike_flower", 2230, 1640]];
     for (const [id, x, y] of items) { D.grant(id); D.place(id, { x, y }); }
     b.showDecor();
+    b.ui.setQuestMode("mini");   // 0.37.1: bảng nhiệm vụ thu gọn để thấy rõ phố
   })()`);
   await page.waitForFunction(() => (window as any).__gpv.world.chunksLoaded.length >= 5, null, { timeout: 120_000 });
   const settle = async (seconds = 25) => { await G(page, `(() => { for (let i = 0; i < ${seconds * 10}; i++) w.step(0.1); })()`); await page.waitForTimeout(1800); };
   const queue = (n: number, recipes = ["sua", "den", "tratac", "bacxiu"]) => G(page, `(() => { cs.clear(); const r = ${JSON.stringify(recipes)}; for (let i = 0; i < ${n}; i++) { const c = cs.spawn(undefined, r[i % r.length]); if (c) c.patience = c.max = 99999; } for (let i = 0; i < 400 && cs.list.some((c) => c.state === "arriving"); i++) w.step(0.25); })()`);
   const scene = async (day: number, h: number, m: number, kind: string, customers: number) => {
+    await G(page, "(b.stallPanel.close(), b.ordersPanel.close(), 0)");   // 0.37.1: không để bảng nào mở sót sang ảnh phố
     await G(page, `(t.forced = "${kind}", t.set(${day}, H(${h}, ${m})), b.applySeason(), 0)`);
     await queue(customers);
     await G(page, `(t.set(${day}, H(${h}, ${m})), 0)`);

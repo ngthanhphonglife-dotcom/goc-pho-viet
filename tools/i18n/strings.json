@@ -1681,7 +1681,7 @@
 },
 {
 "id": 336,
-"vi": "Trồng thêm cây hoa sứ",
+"vi": "Trồng thêm cây bằng lăng",
 "at": "core/Plans.ts:13"
 },
 {
@@ -3176,7 +3176,7 @@
 },
 {
 "id": 635,
-"vi": "Hoa sứ nở thơm ghê ha anh chị!",
+"vi": "Bằng lăng nở tím cả phố, đẹp ghê ha anh chị!",
 "at": "data/dialogues.ts:90"
 },
 {
@@ -6021,7 +6021,7 @@
 },
 {
 "id": 1204,
-"vi": "Hoa sứ nở trắng phố, trời mát.",
+"vi": "Lá vàng rơi khắp phố, trời mát.",
 "at": "data/seasons.ts:30"
 },
 {
@@ -6066,7 +6066,7 @@
 },
 {
 "id": 1213,
-"vi": "Sáng nắng gắt, chiều hay mưa rào.",
+"vi": "Bằng lăng nở tím phố; sáng nắng gắt, chiều hay mưa rào.",
 "at": "data/seasons.ts:36"
 },
 {
@@ -6291,17 +6291,17 @@
 },
 {
 "id": 1258,
-"vi": "Mùa hoa sứ năm ấy",
+"vi": "Mùa bằng lăng năm ấy",
 "at": "data/stories.ts:44"
 },
 {
 "id": 1259,
-"vi": "Cô Ba quen chồng vào một mùa hoa sứ; ông mất sớm, cô ở vậy giữ tiệm và nuôi con.",
+"vi": "Cô Ba quen chồng vào một mùa bằng lăng nở tím; ông mất sớm, cô ở vậy giữ tiệm và nuôi con.",
 "at": "data/stories.ts:44"
 },
 {
 "id": 1260,
-"vi": "Hồi đó ổng chạy xe ngang đây, ghé mua gói thuốc, rồi ngày nào cũng ghé. Đúng mùa hoa sứ nở.",
+"vi": "Hồi đó ổng chạy xe ngang đây, ghé mua gói thuốc, rồi ngày nào cũng ghé. Đúng mùa bằng lăng nở.",
 "at": "data/stories.ts:45"
 },
 {
@@ -6311,7 +6311,7 @@
 },
 {
 "id": 1262,
-"vi": "Rồi thành chồng cô chớ sao. Ổng đi sớm quá… Nên mỗi mùa hoa sứ, cô hay ngồi trước tiệm lâu hơn một chút.",
+"vi": "Rồi thành chồng cô chớ sao. Ổng đi sớm quá… Nên mỗi mùa bằng lăng, cô hay ngồi trước tiệm lâu hơn một chút.",
 "at": "data/stories.ts:46"
 },
 {
@@ -6366,7 +6366,7 @@
 },
 {
 "id": 1273,
-"vi": "Dạ đúng luôn! Văn phòng có mùi cà phê với hoa sứ, sang nhất thành phố.",
+"vi": "Dạ đúng luôn! Văn phòng có mùi cà phê, nhìn ra hàng bằng lăng, sang nhất thành phố.",
 "at": "data/stories.ts:54"
 },
 {

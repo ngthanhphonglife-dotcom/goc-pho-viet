@@ -68,3 +68,18 @@ Theo góp ý 11/10 ("đồ hoạ còn phẳng", chọn Hướng 2: nhìn chéo b
 
 README: đã cập nhật; chính sách riêng tư: không đổi.
 
+## Bỏ hình ảnh hoa sữa, App Store tự cập nhật (0.37.1)
+
+- Cây trên phố đổi thành bằng lăng tím (hàm `BANGLANG` trong `tools/art/svgkit.py`); bụi hoa tiền cảnh và bồn cây vỉa hè bên này là hoa giấy hồng – cam (`HOAGIAY`); logo và tranh mở đầu đổi theo.
+- Chữ "hoa sứ" trong mùa, chuyện của Cô Ba, Mai, lời Lan, công trình "Trồng thêm cây" đổi thành bằng lăng; mùa thu rơi lá vàng, mùa hạ rơi cánh bằng lăng tím. Có bản tiếng Anh.
+- Ảnh App Store chụp lại (`tools/store/shots.spec.ts`, bảng nhiệm vụ thu gọn, cư dân có bộ óc và các tầng lớp).
+- `docs/store/listing.json`: mô tả, văn bản quảng bá, từ khoá mới (vi, en), không còn hoa sữa, xe trái cây, ngã ba.
+- Sửa người đi xuyên đồ vật và xuyên nhau (đo bằng một bài mô phỏng 5 khung giờ: trước 0.37.1 hơn 1.200 lần chồng lên ghế, bàn, người; sau còn vài lần chạm thoáng qua):
+  - bàn ghế nâng cấp dời lên sát quầy, mỗi món là một vật cản riêng; đồ trang trí người chơi đặt cũng là vật cản; đồ đang ẩn thì không chắn;
+  - người đi đường né cả người khác (không chỉ khách đang xếp hàng), hai người ngược chiều né về hai phía; không còn làn trống thì đi chậm theo sau hoặc đứng chờ, chặn lâu thì quay lại; không bao giờ bước vào trong vật cản, lỡ chồng lên người khác thì tách ra;
+  - khách tới quầy gặp người chắn thì đứng chờ; cư dân đi mua đồ cũng né; hai người đứng nói chuyện cùng một hàng, ở chỗ trống.
+- **Không ai đi xuyên** (góp ý 12/10): người qua đường, cư dân, khách không còn đi xuyên bàn ghế, quầy, cột, thùng rác, đồ trang trí (vật cản đổi theo bàn ghế đang đặt và đồ người chơi đặt), không đi xuyên qua nhau (chốt chặn chung `StreetLife.canStep` dùng cho người đi dọc phố, người đi theo lịch, khách tới quầy, người đi trò chuyện); hai người đối mặt không lối thoát thì một người quay lại sau 4 giây thay vì đứng chôn chân; người và khách vào phố cùng lúc không còn xuất hiện chồng lên nhau. Kiểm thử mới `tests/street037.spec.ts` (chạy 5 khung giờ, đếm chỗ xuyên vật, xuyên người, người kẹt).
+- `tools/asc-release.mjs attach`: tự tạo phiên bản mới nếu chưa có, gắn build, điền "Có gì mới", mô tả, quảng bá, từ khoá, thay ảnh màn hình iPhone 6,9" và iPad 13" khi ảnh trong kho khác ảnh trên App Store Connect. Không bao giờ tự gửi duyệt.
+
+README: đã cập nhật; chính sách riêng tư: không đổi.
+

@@ -10,7 +10,7 @@ export const HELPER = { wage: 150_000, needRep: 3, needStall: 2, /** giây giữ
 export interface ProjectDef { id: string; name: string; desc: string; cost: number; needRep: number }
 export const PROJECTS: ProjectDef[] = [
   { id: "lamp", name: "Sửa đèn đường đầu hẻm", desc: "Tối về bà con đi lại đỡ vấp, quán cũng sáng sủa hơn.", cost: 1_000_000, needRep: 3 },
-  { id: "trees", name: "Trồng thêm cây hoa sứ", desc: "Thêm bóng mát dọc vỉa hè cho người đi bộ.", cost: 2_000_000, needRep: 3 },
+  { id: "trees", name: "Trồng thêm cây bằng lăng", desc: "Thêm bóng mát dọc vỉa hè cho người đi bộ.", cost: 2_000_000, needRep: 3 },
   { id: "board", name: "Làm mới bảng tin khu phố", desc: "Bảng tin có mái che, ai cần gì cũng ra đây coi.", cost: 3_000_000, needRep: 4 },
   { id: "bench", name: "Ghế đá cho công viên", desc: "Mấy cụ đi bộ buổi sáng có chỗ ngồi nghỉ.", cost: 5_000_000, needRep: 4 },
   { id: "playground", name: "Sân chơi cho trẻ em", desc: "Cầu trượt, xích đu ở góc công viên cho tụi nhỏ.", cost: 8_000_000, needRep: 5 },

@@ -9,7 +9,7 @@ import math
 import os
 import random
 
-from svgkit import (O, DX, DY, blob, block, cast, ob, obox, oshadow, circle, ellipse, flower, group, line, outlined, panel, path, poly, recess, rect, shade, stroke, svg, text)
+from svgkit import (BANGLANG, HOAGIAY, O, DX, DY, blob, block, cast, ob, obox, oshadow, circle, ellipse, flower, group, line, outlined, panel, path, poly, recess, rect, shade, stroke, svg, text)
 
 W, H = 1080, 2340
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -185,7 +185,7 @@ def layer_main_building():
         b.append(blob(rnd.uniform(800, 1100), rnd.uniform(-40, 90), rnd.uniform(50, 80), rnd.uniform(36, 55), 9, rnd,
                       rnd.choice([GREEN, GREEN_D, GREEN_L])))
     for _ in range(18):
-        b.append(flower(rnd.uniform(800, 1080), rnd.uniform(-10, 120), rnd.uniform(9, 13), rot=rnd.uniform(0, 60)))
+        b.append(flower(rnd.uniform(800, 1080), rnd.uniform(-10, 120), rnd.uniform(9, 13), rot=rnd.uniform(0, 60), **BANGLANG(rnd)))
     # mái hiên bê tông trên 2 tiệm
     b.append(panel(410, 760, 700, 40, "#CDBB98", 30, 4))
     b.append(cast(410, 806, 710, 60, 0.34))                                       # bóng mái hiên đổ xuống mặt tiền
@@ -285,12 +285,12 @@ def layer_tree():
             cy = rnd.uniform(160 + layer * 40, 930 - layer * 50)
             b.append(blob(cx, cy, rnd.uniform(70, 120), rnd.uniform(50, 80), 10, rnd, col,
                           'stroke="%s" stroke-width="3"' % GREEN_DD if layer == 0 else ""))
-    # chùm hoa sứ
+    # chùm bằng lăng tím
     for _ in range(70):
         cx = rnd.uniform(-30, 380)
         cy = rnd.uniform(170, 920)
         r = rnd.uniform(11, 18)
-        b.append(flower(cx, cy, r, rot=rnd.uniform(0, 60)))
+        b.append(flower(cx, cy, r, rot=rnd.uniform(0, 60), **BANGLANG(rnd)))
     return "\n".join(b)
 
 
@@ -316,6 +316,7 @@ def shift(body, dx):
     return group(body if isinstance(body, str) else "\n".join(body), 'transform="translate(%d,0)"' % dx)
 
 
+BOXES = {}     # pid → các ô vật cản [x0, y0, x1, y1] (toạ độ phố, trước khi dời quầy) cho đồ có nhiều món rời
 VARIANT = {}   # pid → (nhóm nâng cấp, mức): chỉ hiện khi quầy đang ở đúng mức đó (Phase 12)
 
 
@@ -751,7 +752,7 @@ def small_tree(tx, rnd):
             b.append(blob(tx + rnd.uniform(-150, 150 - layer * 10), rnd.uniform(560 + layer * 30, 900 - layer * 30), rnd.uniform(60, 95), rnd.uniform(44, 64), 10, rnd, col,
                           'stroke="%s" stroke-width="3"' % GREEN_DD if layer == 0 else ""))
     for _ in range(30):
-        b.append(flower(tx + rnd.uniform(-170, 170), rnd.uniform(560, 900), rnd.uniform(10, 16), rot=rnd.uniform(0, 60)))
+        b.append(flower(tx + rnd.uniform(-170, 170), rnd.uniform(560, 900), rnd.uniform(10, 16), rot=rnd.uniform(0, 60), **BANGLANG(rnd)))
     return "\n".join(b)
 
 
@@ -1158,19 +1159,19 @@ def chunk_svg(vx0, vx1, body, title, defs):
 
 
 def layer_front():
-    """Cụm hoa sứ tiền cảnh (parallax 1.25) — cụm giữa nằm đúng chỗ Phase 0 khi camera ở giữa."""
+    """Cụm hoa giấy tiền cảnh (parallax 1.25) — cụm giữa nằm đúng chỗ Phase 0 khi camera ở giữa."""
     LW = 1080 + int((WW - 1080) * 1.25)
     b = []
     rnd = random.Random(21)
     for _ in range(6):
         b.append(blob(1350 + rnd.uniform(-40, 200), rnd.uniform(2180, 2380), rnd.uniform(70, 100), rnd.uniform(45, 60), 9, rnd, rnd.choice([GREEN_D, GREEN])))
     for _ in range(14):
-        b.append(flower(1350 + rnd.uniform(-20, 230), rnd.uniform(2170, 2340), rnd.uniform(14, 20), rot=rnd.uniform(0, 60)))
+        b.append(flower(1350 + rnd.uniform(-20, 230), rnd.uniform(2170, 2340), rnd.uniform(14, 20), rot=rnd.uniform(0, 60), **HOAGIAY(rnd)))
     for cx in [260, 900, 2500, 3050, 3620] + list(range(4250, LW - 100, 640)):
         for _ in range(5):
             b.append(blob(cx + rnd.uniform(-110, 110), rnd.uniform(2200, 2380), rnd.uniform(70, 100), rnd.uniform(45, 60), 9, rnd, rnd.choice([GREEN_D, GREEN])))
         for _ in range(11):
-            b.append(flower(cx + rnd.uniform(-120, 120), rnd.uniform(2190, 2340), rnd.uniform(14, 20), rot=rnd.uniform(0, 60)))
+            b.append(flower(cx + rnd.uniform(-120, 120), rnd.uniform(2190, 2340), rnd.uniform(14, 20), rot=rnd.uniform(0, 60), **HOAGIAY(rnd)))
     return LW, "\n".join(b)
 
 
@@ -1338,15 +1339,27 @@ def build_props():
     prop("stool_b", stool(620, 1690), 1690, CX)
     prop("table_red", low_table(560, 1665, "#D93A30"), 1665, CX)
     # --- bàn ghế thêm (Phase 12): 3 mức, cộng dồn, đặt bên trái quầy ---
+    # 0.37.1: bàn ghế dời lên sát quầy (trước nằm giữa lối đi của người qua đường, ai cũng đi xuyên qua);
+    # mỗi món là một vật cản riêng (BOXES) để người đi, khách đi vòng qua
     def seats(level):
-        d = [low_table(290, 1750), stool(222, 1740, 0.9, "#2F65A7"), stool(358, 1764, 0.9, "#2F65A7")]
+        items = [("table", 290, 1620, BLUE), ("stool", 222, 1610, "#2F65A7"), ("stool", 358, 1634, "#2F65A7")]
         if level >= 2:
-            d = [parasol(290, 1734, "#3F8F6B", "#FDF6E3")] + d + [stool(290, 1796, 0.9, "#D93A30")]
+            items = [("parasol", 290, 1604, None)] + items + [("stool", 290, 1666, "#D93A30")]
         if level >= 3:
-            d += [low_table(130, 1800, "#D93A30"), stool(62, 1792, 0.9, "#D93A30"), stool(196, 1812, 0.9, "#D93A30")]
-        return d
+            items += [("table", 165, 1670, "#D93A30"), ("stool", 115, 1662, "#D93A30"), ("stool", 215, 1682, "#D93A30")]
+        d, boxes = [], []
+        for (k, x, y, col) in items:
+            if k == "table":
+                d.append(low_table(x, y, col)); boxes.append([CX + x - 58, y - 38, CX + x + 64, y + 6])
+            elif k == "stool":
+                d.append(stool(x, y, 0.9, col)); boxes.append([CX + x - 34, y - 26, CX + x + 40, y + 6])
+            else:
+                d.append(parasol(x, y, "#3F8F6B", "#FDF6E3"))
+        return d, boxes
     for lv in (1, 2, 3):
-        prop("seats_%d" % lv, seats(lv), 1800, CX, "seats", lv)
+        body, bx = seats(lv)
+        BOXES["seats_%d" % lv] = bx
+        prop("seats_%d" % lv, body, 1690, CX, "seats", lv)
 
     # 0.34: bỏ xe trái cây và Dì Chín (đứng yên một chỗ, không hợp lý)
 
@@ -1517,6 +1530,8 @@ def main():
         info = {"id": pid, "x": bb[0], "y": bb[1], "w": bw, "h": bh, "foot": foot, "solid": solid, "im": im}
         if pid in VARIANT:
             info["group"], info["lv"] = VARIANT[pid]
+        if pid in BOXES:
+            info["boxes"] = BOXES[pid]
         if pid.startswith(STALL_PROPS) or pid in STALL_EXACT:
             info["stall"] = True                                  # đi theo quầy khi dời sang khu khác
         props.append(info)

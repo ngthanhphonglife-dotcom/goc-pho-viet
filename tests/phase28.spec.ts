@@ -110,7 +110,7 @@ test("Kế hoạch lớn: nhờ Mai phụ bán, tiền công cuối ngày, sáu 
   await G(page, "(st.update((d) => { d.money = 6_000_000; }), b.plansPanel.show(), 0)");
   await expect(panel.locator('[data-project="lamp"]')).toContainText("✓ Xong");
   await panel.locator('[data-fund="trees"]').tap();
-  await expect(page.locator(".toast")).toContainText("Cả phố cảm ơn bạn: Trồng thêm cây hoa sứ! +5 uy tín");
+  await expect(page.locator(".toast")).toContainText("Cả phố cảm ơn bạn: Trồng thêm cây bằng lăng! +5 uy tín");
   await expect(panel.locator('[data-project="trees"]')).toContainText("✓ Xong");
   await expect(panel.locator('[data-project="board"]')).toContainText("Cần uy tín Lv.4");
   await expect(panel.locator('[data-fund="board"]')).toBeDisabled();

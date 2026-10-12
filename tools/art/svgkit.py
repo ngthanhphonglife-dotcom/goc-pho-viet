@@ -180,8 +180,18 @@ def svg(w, h, body, title, defs=""):
             "<title>%s — Góc Phố Việt (original vector art)</title>\n<defs>%s%s</defs>\n%s\n</svg>\n") % (w, h, w, h, title, defs, VOL_DEFS if DEPTH else "", body)
 
 
+def BANGLANG(rnd):
+    """Màu một bông bằng lăng (tím, nhuỵ vàng) — cây phố từ 0.37.1."""
+    return {"color": rnd.choice(["#B58AD8", "#C6A2E6", "#A274CC", "#D2B6EE"]), "center": "#F4D35E"}
+
+
+def HOAGIAY(rnd):
+    """Màu một chùm hoa giấy (hồng cánh sen, cam, trắng hồng) — bụi tiền cảnh."""
+    return {"color": rnd.choice(["#E5508F", "#F06BA8", "#E86A4A", "#F4A6C6"]), "center": "#FFF3C4"}
+
+
 def flower(cx, cy, r, petals=6, color="#FFFDF4", center="#F3D36B", rot=0, extra=""):
-    """Hoa sứ: chùm cánh trắng nhỏ."""
+    """Bông hoa nhỏ 6 cánh (màu do nơi gọi chọn)."""
     out = []
     for i in range(petals):
         a = math.radians(rot + i * 360.0 / petals)

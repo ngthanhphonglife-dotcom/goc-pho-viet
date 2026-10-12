@@ -88,6 +88,8 @@ export class Customers {
     c.label = "customer";
     c.wx = opts.x ?? (fromLeft ? -140 : this.worldW + 140);
     c.wy = opts.y ?? 1736;
+    // 0.37.1: hai khách cùng xuất hiện ở mép phố thì xếp cách nhau, không chồng lên nhau rồi đi song song
+    if (opts.x === undefined) for (let k = 0; k < 8 && this.list.some((o) => Math.abs(o.c.wx - c.wx) < 40 && Math.abs(o.c.wy - c.wy) < 20); k++) c.wx += fromLeft ? -60 : 60;
     c.setTextures(this.tex.get(look)!);
     c.play("walk");
     this.layer.addChild(c);
@@ -103,6 +105,11 @@ export class Customers {
     this.onChange();
     return cu;
   }
+
+  /** 0.37.1: có người đứng chắn ngay phía trước điểm (x, y) không (World gắn vào) — để khách không đi xuyên người khác. */
+  personAt: (self: Character, x: number, y: number) => boolean = () => false;
+  /** 0.37.1: bước tới (x, y) có đè lên người khác không (World gắn vào StreetLife.canStep). */
+  canStep: (self: Character, x: number, y: number) => boolean = () => true;
 
   private go(cu: Customer, to: Pt): void {
     const from = { x: cu.c.wx, y: cu.c.wy };
@@ -189,13 +196,20 @@ export class Customers {
       // đi theo đường
       if (cu.path.length) {
         let left = TYPES[cu.type].speed * c.info.scale * dt * (cu.state === "leaving" ? 1.1 : 1);
+        // 0.37.1: có người chắn ngay phía trước thì đứng chờ một chút (quá 4 giây thì bước tiếp cho khỏi kẹt)
+        const nx = cu.path[0], ux = nx.x - c.wx, uy = nx.y - c.wy, un = Math.hypot(ux, uy) || 1;
+        const W = cu as unknown as { _wait?: number };
+        if (this.personAt(c, c.wx + (ux / un) * 26, c.wy + (uy / un) * 26) && (W._wait ?? 0) < 4) { W._wait = (W._wait ?? 0) + dt; left = 0; c.play("idle"); c.update(dt); this.placeBubble(cu); continue; }
+        W._wait = 0;
+        const x0 = c.wx, y0 = c.wy;
         while (left > 0 && cu.path.length) {
           const t = cu.path[0];
           const d = Math.hypot(t.x - c.wx, t.y - c.wy);
-          if (d <= left) { c.wx = t.x; c.wy = t.y; left -= d; cu.path.shift(); }
-          else { if (Math.abs(t.x - c.wx) > 2) c.dir = t.x > c.wx ? 1 : -1; c.wx += ((t.x - c.wx) / d) * left; c.wy += ((t.y - c.wy) / d) * left; left = 0; }
+          // 0.37.1: không bước đè lên người khác (chốt chặn chung của StreetLife)
+          if (d <= left) { if (!this.canStep(c, t.x, t.y)) { c.play("idle"); break; } c.wx = t.x; c.wy = t.y; left -= d; cu.path.shift(); }
+          else { if (Math.abs(t.x - c.wx) > 2) c.dir = t.x > c.wx ? 1 : -1; const nx = c.wx + ((t.x - c.wx) / d) * left, ny = c.wy + ((t.y - c.wy) / d) * left; if (this.canStep(c, nx, ny)) { c.wx = nx; c.wy = ny; } else c.play("idle"); left = 0; }
         }
-        c.play("walk");
+        c.play(c.wx !== x0 || c.wy !== y0 || !cu.path.length ? "walk" : "idle");
         if (!cu.path.length) {
           if (cu.state === "leaving") { this.layer.removeChild(c, cu.bubble); c.destroy({ children: true }); cu.bubble.destroy({ children: true }); this.list.splice(i, 1); continue; }
           cu.state = "waiting";
