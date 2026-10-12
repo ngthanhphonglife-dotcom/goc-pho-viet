@@ -11,45 +11,17 @@ def pick(date):
     st=json.load(open(STATE)) if os.path.exists(STATE) else {"done":[]}
     left=[t for t in T if t["k"] not in st["done"][-(len(T)-1):]]
     t=random.Random(date.toordinal()).choice(left); return t,st
-def acts(t):
-    a=[dict(x) for x in t["a"]]
-    if t.get("river"): a=river_stall(6510,player=False)+[dict(id="player",foot=(7890,1600),pose="serve",face="happy")]+a
-    return a
 WALK={"cn1","sv1","sv2","kh_dl1","kh_hs1","kh_hs2","hoang","dongnat","cn2"}
 # nhân vật đội mũ: nét mặt "happy" (mắt cười) bị vành mũ che mất mắt, nên luôn dùng "normal"
 CAP={"player","player_f","chutu","minh","kh_ship1","kh_ship2","congan","tratu","csgt","qltt","pccc","dienluc","cn1","xeom"}
-def game_pose(anim,t,umb=False,react=False):
-    """Cùng công thức với Character.ts của game (đi bộ, pha, bưng, nói, vẫy, thở)."""
-    br=math.sin(t*2.1)
-    P=dict(thighF=0,thighB=0,shinF=0,shinB=0,armF=0.1+0.03*br,armB=-0.1-0.03*br,lean=0,bob=br*1.2,head=0.02*math.sin(t*1.3))
-    if anim=="walk":
-        p=t*8.2; P.update(thighF=-0.5*math.sin(p),thighB=0.5*math.sin(p),shinF=0.6*max(0,math.sin(p+2.3)),shinB=0.6*max(0,math.sin(p+2.3+math.pi)),
-            armF=0.45*math.sin(p),armB=-0.45*math.sin(p),bob=-3.2*abs(math.cos(p)),lean=0.05)
-    elif anim=="brew": P.update(armF=-1.25+0.22*math.sin(t*9),armB=-0.9+0.12*math.sin(t*9+1.2),lean=0.07,head=0.08)
-    elif anim=="serve": P.update(armF=-1.5+0.05*br,armB=-0.25,lean=0.04)
-    elif anim=="talk": P.update(armF=-0.55+0.25*math.sin(t*4.2))
-    if umb: P["armF"]=-1.35
-    if react and not umb: P.update(armF=-2.65+0.35*math.sin(t*11),lean=-0.03)
-    return P
-def animate(A,tt):
-    """Mỗi người một việc: chủ quầy pha rồi bưng, người đi bộ băng qua phố, người còn lại thở, chớp mắt, nói, vẫy."""
-    for a in A:
-        if a.get("pass"):
-            a["pose"]=game_pose("walk",tt+1.3); a["face"]="normal"; continue
-        cid=a["id"]; h=sum(ord(c) for c in cid); ph=(h%7)*0.7; umb=a.get("umbrella",False); face=a.get("face","normal")
-        if cid=="player":
-            T=(tt+ph)%6.0
-            if T<2.4 or T>=5.0: a["pose"]=game_pose("brew",tt)
-            else: a["pose"]=game_pose("serve",tt)
-        elif (cid in WALK or cid.startswith("kh_")) and not umb and cid not in ("coba","banxoi"):
-            a["foot"]=(a["foot"][0]+a.get("dir",1)*85*(tt-4.0),a["foot"][1]); a["pose"]=game_pose("walk",tt+ph)
-        else:
-            T=(tt+ph)%5.0; talk=T<1.8
-            a["pose"]=game_pose("talk" if (talk and h%2) else "idle",tt+ph,umb,react=(talk and h%2==0))
-            if talk and h%2 and int((tt)/0.18)%2: face="talk"
-        if face=="normal" and ((tt+ph)%(2.6+(h%4)*0.5))<0.12: face="blink"
-        if umb: a["umbrella"]=True
-        a["face"]=face
+import sim
+def acts(t):
+    a=[dict(x) for x in t["a"]]
+    if t.get("river"): a=river_stall(6510,player=False)+[dict(id="player",foot=(7890,1600),pose="serve",face="happy")]+a
+    elif t.get("stall",True):
+        for x in a:
+            if x["id"]=="player": x["foot"]=sim.PLAYER_POS; x["dir"]=1   # chủ quầy đứng sau xe cà phê như trong game
+    return a
 JIT=0
 def scene(t,vw,vh,y0,tt=0.0,cx=None):
     A=acts(t)
@@ -57,12 +29,40 @@ def scene(t,vw,vh,y0,tt=0.0,cx=None):
         if a["id"] in CAP: a["face"]="normal"
     if cx is None and t["cx"]==1000: cx=1000+JIT
     cv_=cx if cx is not None else t["cx"]
-    if tt>0:
-        animate(A,tt)
-        # thêm một người đi ngang qua phố để cảnh luôn có người đi bộ
-        who=["kh_dl1","kh_hs1","sv1","cn2","kh_vp1","dongnat","hoang","kh_dl2"][sum(map(ord,t["k"]))%8]
-        A.append(dict(id=who,foot=(cv_-70+110*tt,1735),pose="stand",face="normal",dir=1,**{"pass":True}))
+    if tt>0: A=animate(t,A,tt,cv_)
     return g.view(cv_,hour=t["hour"],weather=t["w"],actors=A,vw=vw,vh=vh,y0=y0,stall=t.get("stall",True),t=tt)
+def animate(t,A,tt,cvx):
+    """Mỗi người làm đúng việc của họ trong game: chủ quầy pha rồi bưng ly, khách xếp hàng nhận ly, người đi bộ băng qua phố."""
+    rain=t["w"] in ("lightRain","heavyRain"); rm=1.25 if rain else 1.0; out=[]
+    if t.get("stall",True) and not t.get("river"):
+        # khách vô danh gần quầy được thay bằng hàng chờ mô phỏng theo game
+        A=[x for x in A if not (x["id"] in EXTRAS and 1650<x["foot"][0]<2300 and 1550<x["foot"][1]<1780)]
+    near=[x for x in A if x["id"]!="player" and 1650<x["foot"][0]<2300 and 1550<x["foot"][1]<1780]
+    for a in A:
+        cid=a["id"]; h=sum(map(ord,cid)); ph=(h%7)*0.7; umb=a.get("umbrella",False) or (rain and cid not in SCRIPTS_NOUMB)
+        if a.get("kind")=="img" or cid not in g.CH: out.append(a); continue
+        if cid=="player" and not t.get("river"):
+            an=sim.script_anim("player",tt,4.0); a["pose"]=sim.pose(an,tt); a["face"]=sim.face_for(cid,an,tt,ph); a["dir"]=1
+        elif cid in sim.SCRIPTS and cid!="player":
+            an=sim.script_anim(cid,tt,(h%5)*0.8)
+            if an in ("sit","fix"): an="idle"
+            a["pose"]=sim.pose(an,tt+ph,umb and an not in("wave",)); a["face"]=sim.face_for(cid,an,tt,ph); a["umbrella"]=umb
+        elif (cid in WALK or cid in sim.WALKER_SPEED) and not a.get("umbrella"):
+            v=sim.WALKER_SPEED.get(cid,108)*sim.scale(cid)*rm
+            a["foot"]=(a["foot"][0]+a.get("dir",1)*v*(tt-4.0),a["foot"][1]); a["pose"]=sim.pose("walk",tt+ph,umb); a["face"]=sim.face_for(cid,"walk",tt,ph); a["umbrella"]=umb
+        else:
+            a["pose"]=sim.pose("idle",tt+ph,a.get("umbrella",False)); a["face"]=sim.face_for(cid,"idle",tt,ph,a.get("face","normal") if cid not in CAP else "normal")
+        out.append(a)
+    if t.get("stall",True) and not t.get("river") and len(near)<=1:
+        cs,imgs=sim.customers(tt,cvx,rain,sum(map(ord,t["k"])),serve_at=5.4)
+        out+=cs+imgs
+    # người đi ngang qua phố (StreetLife › crowd): tốc độ 92–132, che ô khi mưa
+    r=random.Random(sum(map(ord,t["k"]))*3+1); look=r.choice(["kh_vp1","kh_vp2","kh_hs1","kh_hs2","kh_ship1","kh_dl1","kh_dl2","kh_dl3"]); v=(92+r.random()*40)*sim.scale(look)*rm
+    dr=r.choice([-1,1]); x0=cvx-80 if dr==1 else cvx+1080+80
+    out.append(dict(id=look,foot=(x0+dr*v*tt,1830 if t.get("stall",True) else 1760),pose=sim.pose("walk",tt+1.3,rain),face="normal",dir=dr,umbrella=rain))
+    return out
+EXTRAS={"cn1","cn2","sv1","sv2","hoang","dongnat","doanhnhan","kh_vp1","kh_vp2","kh_hs1","kh_hs2","kh_ship1","kh_ship2","kh_dl1","kh_dl2","kh_dl3","dichin","nam","lan"}
+SCRIPTS_NOUMB={"player","chutu","mai","ongbay"}
 def awn(d,W,h,n=12):
     w=W/n
     for k in range(n):

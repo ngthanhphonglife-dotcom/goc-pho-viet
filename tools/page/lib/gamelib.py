@@ -294,8 +294,8 @@ def view(cx, hour=10.0, weather="sunny", actors=None, extra_props=None, t=0.0, w
         else:
             a = obj
             if a.get("kind") == "img":
-                im = a["img"]; ax_, ay_ = a.get("anchor", (im.width // 2, im.height))
-                _paste_world(world, im, a["foot"][0] - ax_, a["foot"][1] - ay_, cx, y0)
+                im = a["img"]; ax_, ay_ = a.get("anchor", (im.width // 2, im.height)); at = a.get("at", a["foot"])
+                _paste_world(world, im, at[0] - ax_, at[1] - ay_, cx, y0)
             else:
                 k = a.get("k", 1.0)
                 # bóng
