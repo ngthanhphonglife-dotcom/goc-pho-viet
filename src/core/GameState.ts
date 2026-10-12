@@ -75,6 +75,8 @@ export interface GameStateData {
   papers?: PapersState;
   /** Các khu trên bản đồ (Phase 19). */
   areas?: AreasState;
+  /** Thương hiệu quán (Phase 37). */
+  brand?: import("./Brand").BrandState;
   /** Hướng dẫn ngày đầu (Phase 25). Không có = không chạy hướng dẫn (save cũ). */
   tutorial?: TutorialState;
   /** Cốt truyện: giới tính nhân vật, lý do nghỉ việc, chiếc xe đã mua (Phase 29). */
