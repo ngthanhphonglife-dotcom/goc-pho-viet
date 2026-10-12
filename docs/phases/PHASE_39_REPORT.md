@@ -16,7 +16,12 @@ Kết quả chính:
 
 ## Kiểm tra toàn bộ
 
-KẾT QUẢ_TEST
+Chạy lại toàn bộ 47 tệp kiểm thử (105 bài) trên khung iPhone 15: **105/105 đạt**.
+
+Lượt đầu (chạy hai luồng song song cho nhanh) có 14 tệp hỏng; chạy lại từng tệp sau khi sửa:
+- **Lỗi thật, đã sửa:** cư dân bước né người khác có thể bước vào vật cản (bàn ghế, quầy, cột) — giờ bước né được kiểm tra vật cản và tìm lại đường sau khi né, giống cách đã sửa cho khách ở bản 0.39.0 (`src/world/StreetLife.ts`). Phát hiện nhờ `phase14`.
+- **Bài kiểm tra cũ chưa cập nhật theo phase sau:** `phase12`, `phase13` (tài khoản ngân hàng thêm 3% khách từ Phase 36), `phase19` (thêm trụ sở quản lý thị trường, ngân hàng), `phase37` (độ nhận biết tăng chậm hơn ở phase này).
+- **Máy chạy thử chậm:** nhiều bài chờ tải lại trang 60 giây không đủ (lần tải đầu đã được 240 giây) → nâng lên 240 giây; các bài còn lại hết giờ vì hai luồng chạy cùng lúc, chạy lại riêng đều đạt.
 
 ## Còn tồn tại
 

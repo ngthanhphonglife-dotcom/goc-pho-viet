@@ -175,7 +175,7 @@ test("Phase 33: bản tiếng Anh, xoay ngang", async ({ page }, info) => {
   const en = page.locator('[data-name="SettingsPanel"] [data-lang="en"]');
   await en.scrollIntoViewIfNeeded();
   await Promise.all([page.waitForEvent("load", { timeout: 30_000 }), en.tap()]);
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");

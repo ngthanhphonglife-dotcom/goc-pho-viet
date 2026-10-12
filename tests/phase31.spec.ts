@@ -175,7 +175,7 @@ test("Phase 31: thiếu tiền trọ thì bà Tám tìm tới, ba tuần thì m�
   await G(page, "(b.saveNow(), 0)");
   await page.evaluate(() => { sessionStorage.setItem("gpv.test.keep", "1"); });
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await expect(p).toBeVisible({ timeout: 30_000 });
@@ -206,7 +206,7 @@ test("Phase 31: thiếu tiền trọ thì bà Tám tìm tới, ba tuần thì m�
   // --- dữ liệu lưu hỏng được làm sạch ---
   await G(page, "(st.update((d) => { d.events = { last: 'x', seen: { 'old-boss': 3, 'khong-co': 1 }, flags: ['a', 5, 'a'], mods: [{ id: 'm', rate: 99, until: 30, note: 'n' }, { bad: 1 }], queue: [{ id: 'khong-co', day: 2 }, { id: 'mom-call', day: 30 }], pending: 'khong-co', log: [{ day: 1, id: 'old-boss', choice: 0 }, 7] }; }), b.saveNow(), 0)");
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   expect(await G(page, "s.events")).toEqual({ seen: { "old-boss": 3 }, flags: ["a"], mods: [{ id: "m", rate: 1.5, until: 30, note: "n" }], queue: [{ id: "mom-call", day: 30 }], log: [{ day: 1, id: "old-boss", choice: 0 }] });
@@ -241,7 +241,7 @@ test("Phase 31: bản tiếng Anh, xoay ngang, tắt được cho test cũ, khô
   const en = page.locator('[data-name="SettingsPanel"] [data-lang="en"]');
   await en.scrollIntoViewIfNeeded();
   await Promise.all([page.waitForEvent("load", { timeout: 30_000 }), en.tap()]);
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");

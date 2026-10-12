@@ -25,7 +25,7 @@ test("Phase 37: thương hiệu — độ nhận biết, tiếng tăm, tin đồ
   await G(page, "st.update({ money: 2_000_000 })");
   expect(await G(page, "[B.buyCups(), B.data.cups, s.money]")).toEqual([true, 100, 1_850_000]);
   expect(await G(page, "[B.onSale('okay'), B.data.cups, B.data.used]")).toEqual([true, 99, 1]);
-  expect(await G(page, "B.rateMul")).toBeGreaterThan(1.05);
+  expect(await G(page, "B.rateMul")).toBeGreaterThan(1.04);   // 0.41.0: độ nhận biết tăng chậm hơn
 
   // --- sang ngày mới: tiếng tăm tốt → tin đồn tốt, thêm người biết quán ---
   const notes: string[] = await G(page, "B.onNewDay(2, () => 0.1)");

@@ -138,7 +138,7 @@ test("Phase 20: bốn mùa, món theo mùa, sự kiện và quà, đồ trang tr
   await G(page, "b.saveNow()");
   await page.evaluate(() => sessionStorage.setItem("gpv.test.keep", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.evaluate(() => { const g = (window as any).__gpv; g.world.customers.autoSpawn = false; g.world.lifeEnabled = false; g.world.life.crowdEnabled = false; g.world.traffic.enabled = false; g.world.patrol.enabled = false; });
   await page.locator('[data-menu="continue"]').tap();
@@ -162,7 +162,7 @@ test("Phase 20: sang ngày mới báo đổi mùa; test các phase cũ chạy v�
   // mùa tắt (cách các test cũ chạy): luôn mùa thu, không sự kiện, thực đơn 5 món, không hoa rơi
   await page.evaluate(() => sessionStorage.setItem("gpv.test.noseason", "1"));
   await page.reload();
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.evaluate(() => { const g = (window as any).__gpv; g.world.customers.autoSpawn = false; g.world.lifeEnabled = false; });
   await newGame(page);
   await G(page, "go(5)");

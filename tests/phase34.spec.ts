@@ -177,7 +177,7 @@ test("Phase 34: bản tiếng Anh — bảng Người làm ăn với quán và c
   const en = page.locator('[data-lang="en"]').first();
   await en.scrollIntoViewIfNeeded();
   await Promise.all([page.waitForEvent("load", { timeout: 30_000 }), en.tap()]);
-  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   errors.length = 0;
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
