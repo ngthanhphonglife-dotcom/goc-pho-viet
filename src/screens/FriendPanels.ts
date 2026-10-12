@@ -2,6 +2,8 @@ import type { Business } from "../core/Business";
 import { TASTE_TEXT, type Relations } from "../core/Relations";
 import { QUALITY } from "../data/items";
 import { FRIENDS, HEART_MAX, friend } from "../data/stories";
+import type { Arcs } from "../core/Arcs";
+import { ARCS } from "../data/arcs";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
@@ -17,7 +19,7 @@ function hearts(parent: HTMLElement, n: number): HTMLElement {
 
 /** Nhật ký hàng xóm: tim, sở thích đã biết, các chương chuyện đã nghe. */
 export class JournalPanel extends Modal {
-  constructor(host: HTMLElement, private rel: Relations, private recipeName: (id: string) => string) { super(host, "Nhật ký hàng xóm", "Journal"); }
+  constructor(host: HTMLElement, private rel: Relations, private recipeName: (id: string) => string, private onArcs?: () => void) { super(host, "Nhật ký hàng xóm", "Journal"); }
 
   show(): void {
     this.body.replaceChildren();
@@ -53,6 +55,7 @@ export class JournalPanel extends Modal {
       });
     }
     const row = el("div", "modal-actions", this.body);
+    if (this.onArcs) button("", row, "Tuyến truyện dài", () => this.onArcs!()).dataset.panel = "arcs";   // Phase 38
     button("primary", row, "Đóng", () => this.close()).dataset.panel = "close";
     this.open();
   }
@@ -91,5 +94,53 @@ export class GiftPanel extends Modal {
       this.onClose = () => done(null);
       this.open();
     });
+  }
+}
+
+/** Phase 38: Tuyến truyện dài — mỗi tuyến 3 chương có lựa chọn và một chương kết; kết khác nhau theo lựa chọn. */
+export class ArcsPanel extends Modal {
+  constructor(host: HTMLElement, private arcs: Arcs, private level: () => number, private day: () => number) { super(host, "Tuyến truyện dài", "Arcs"); }
+
+  show(): void {
+    this.body.replaceChildren();
+    const lv = this.level(), day = this.day();
+    el("p", "intro", this.body, `Đã đi hết ${this.arcs.done}/${ARCS.length} tuyến. Mỗi tuyến có 3 kết khác nhau, tuỳ bạn chọn gì khi nghe chuyện.`).dataset.arcs = "count";
+    const list = el("div", "fr-list", this.body);
+    for (const a of ARCS) {
+      const p = this.arcs.get(a.id), open = this.arcs.unlocked(a, lv), n = this.arcs.next(a);
+      const c = el("div", "fr-card", list);
+      c.dataset.arc = a.id;
+      const head = el("div", "fr-head", c);
+      img(CHARS + "portrait_" + a.final.who + ".svg", "fr-portrait", head, friend(a.final.who)?.name ?? "");
+      const t = el("div", "fr-headtxt", head);
+      el("strong", "", t, a.title);
+      el("span", "fr-role", t, `${friend(a.final.who)?.name ?? ""} · ${p.ch + (p.ending ? 1 : 0)}/${a.chapters.length + 1} chương`);
+      el("p", "fr-taste", c, open ? a.blurb : `🔒 Mở từ Ngày ${a.startDay}, uy tín Lv.${a.needRep}`);
+      const ul = el("ul", "fr-chapters", c);
+      a.chapters.forEach((chp, i) => {
+        if (i >= p.ch) return;
+        const li = el("li", "got", ul);
+        li.dataset.chapter = String(i);
+        el("strong", "", li, `Chương ${i + 1}: ${chp.title}`);
+        const pick = chp.choices.find((x) => p.picks.includes(x.key));
+        el("span", "", li, pick ? `Bạn chọn: ${pick.text}` : chp.summary);
+      });
+      if (p.ending) {
+        const e = a.endings.find((x) => x.id === p.ending)!;
+        const li = el("li", "got", ul);
+        li.dataset.ending = e.id;
+        el("strong", "", li, `Kết: ${e.title}`);
+        el("span", "", li, e.text);
+      } else if (open && n) {
+        const li = el("li", "", ul);
+        li.dataset.next = String(n.index);
+        el("strong", "", li, n.final ? `Chương kết: ${n.title}` : `Chương ${n.index + 1}: ${n.title}`);
+        const ready = p.last === undefined || p.last < day;
+        el("span", ready ? "new" : "", li, ready ? `Có chuyện mới — gặp ${friend(n.who)?.name ?? ""} để nghe` : "Hẹn ngày mai nghe tiếp");
+      }
+    }
+    const row = el("div", "modal-actions", this.body);
+    button("primary", row, "Đóng", () => this.close()).dataset.panel = "close";
+    this.open();
   }
 }

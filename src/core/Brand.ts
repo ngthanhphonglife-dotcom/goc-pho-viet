@@ -85,6 +85,8 @@ export class Brand {
   }
   /** Khách chờ lâu bỏ đi → người ta chê. */
   onLost(): void { this.write((b) => { b.buzz = Math.max(-50, b.buzz + BRAND.buzzLost); }); }
+  /** Phase 38: cộng độ nhận biết (kết của tuyến truyện). */
+  addAw(n: number): void { if (n > 0) this.write((b) => { b.aw = Math.min(100, b.aw + n); }); }
   /** Dán tờ rơi. */
   onFlyer(): void { this.write((b) => { b.aw = Math.min(100, b.aw + BRAND.flyer); }); }
 

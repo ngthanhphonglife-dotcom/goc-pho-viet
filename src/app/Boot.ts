@@ -68,7 +68,8 @@ import { Decor } from "../core/Decor";
 import { DecoratePanel, EditBar } from "../screens/DecoratePanel";
 import { STYLES } from "../data/decor";
 import { Relations, TASTE_TEXT } from "../core/Relations";
-import { GiftPanel, JournalPanel } from "../screens/FriendPanels";
+import { ArcsPanel, GiftPanel, JournalPanel } from "../screens/FriendPanels";
+import { Arcs, type ArcPending } from "../core/Arcs";
 import { BEST_FRIEND, HEART_MAX, friend, storyScript } from "../data/stories";
 import type { Effect, Script } from "../data/dialogues";
 import type { Profile } from "../core/Achievements";
@@ -173,6 +174,8 @@ export class Boot {
   readonly papers = new Papers(this.state);
   /** Phase 37: thương hiệu quán. */
   readonly brand = new Brand(this.state);
+  readonly arcs = new Arcs(this.state);   // Phase 38: tuyến truyện dài
+  arcsPanel!: ArcsPanel;
   brandPanel!: BrandPanel;
   readonly inspections = new Inspections(this.state, this.papers);
   readonly areas = new Areas(this.state);
@@ -481,6 +484,7 @@ export class Boot {
       // 0.34: phố thoáng hơn (bớt xe, bớt người qua đường); người / xe vi phạm đi tới rồi đi khuất chứ không tự hiện ra
       if (sessionStorage.getItem("gpv.test.dense") === "1") this.world.law.walkIn = false; else { this.world.traffic.density = 0.6; this.world.life.calm = 0.67; }
       if (sessionStorage.getItem("gpv.test.noforces") === "1") this.forcesOn = false;
+      if (sessionStorage.getItem("gpv.test.noarcs") === "1") this.arcs.enabled = false;   // Phase 38
       if (sessionStorage.getItem("gpv.test.nominds") === "1") this.world.minds.enabled = false;
       if (sessionStorage.getItem("gpv.test.noclasses") === "1") { this.world.life.classesOn = false; this.world.xeomOn = false; }
     } catch { /* bỏ qua */ }
@@ -547,7 +551,8 @@ export class Boot {
     this.quizPanel = new QuizPanel(this.hosts.app, this.papers);
 
     // Phase 15: nhật ký hàng xóm + tặng nước
-    this.journalPanel = new JournalPanel(this.hosts.app, this.relations, (id) => this.biz.recipe(id).name);
+    this.journalPanel = new JournalPanel(this.hosts.app, this.relations, (id) => this.biz.recipe(id).name, () => { this.journalPanel.close(); this.openArcs(); });
+    this.arcsPanel = new ArcsPanel(this.hosts.app, this.arcs, () => currentLevel(this.state.value), () => this.state.value.day);
     this.giftPanel = new GiftPanel(this.hosts.app, this.biz, this.relations);
 
     // Phase 11: cấp uy tín — chạm ô ngôi sao trên HUD để xem
@@ -597,7 +602,7 @@ export class Boot {
     });
     this.state.subscribe((s) => { if (this.screen === "game") this.world.atmo.set(s.minuteOfDay, this.time.kind); this.world.vfx.open = this.screen !== "game" || (s.minuteOfDay >= 6 * 60 && s.minuteOfDay < 22 * 60); });
     this.time.onNewDay((day) => {
-      this.paperNotes = [...this.papers.onNewDay(day), ...this.brand.onNewDay(day), ...this.seasons.notes(day), ...(this.weekNote ? [this.weekNote.replace(/\.$/, "")] : []), ...this.debt.reminders(day)];
+      this.paperNotes = [...this.papers.onNewDay(day), ...this.brand.onNewDay(day), ...this.arcs.onNewDay(currentLevel(this.state.value), (id) => friend(id)?.name ?? id), ...this.seasons.notes(day), ...(this.weekNote ? [this.weekNote.replace(/\.$/, "")] : []), ...this.debt.reminders(day)];
       this.weekNote = "";
       // Phase 31: khất tiền trọ từ 3 tuần → mất chỗ gửi xe trong sân, mở quầy trễ; rồi xét chuyện của hôm nay
       if (this.debt.yardLost) { this.time.set(day, YARD.open); this.paperNotes.push(`Xe gửi ngoài bãi xa, ${YARD.open / 60} giờ mới mở quầy được`); }
@@ -1013,7 +1018,7 @@ export class Boot {
     if (this.summarizing || this.screen !== "game" || this.eventPanel.isOpen) return;
     this.summarizing = true;
     this.controls.reset();
-    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
+    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
     this.endEdit();
     this.ui.closePlaceholder();
     this.saveNow();
@@ -1218,7 +1223,7 @@ export class Boot {
 
   /** Các ưu đãi "khách đông hơn" đang có; nhân lại và chặn trần trong finalRate() (Phase 24). */
   rateParts(): number[] {
-    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul, this.events.rateMul, this.roles.rateMul, this.brand.rateMul];
+    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul, this.events.rateMul, this.roles.rateMul, this.brand.rateMul, this.arcs.rateMul];
   }
 
   /** Khách chọn món: sở thích loại khách × thời tiết, chỉ trong các món đã mở. */
@@ -1793,9 +1798,13 @@ export class Boot {
     const id = c.info.id;
     // Phase 15: đủ tim mà chưa nghe chuyện → lần này kể chuyện; không thì hội thoại thường (có thêm lựa chọn tặng nước)
     const story = this.relations.pendingStory(id);
-    let script = story ? storyScript(story.chapter) : this.withGift(id, dialogueFor(id, this.quests, s.day * 31 + s.minuteOfDay));
+    const base = story ? null : dialogueFor(id, this.quests, s.day * 31 + s.minuteOfDay);
+    // Phase 38: chưa có chuyện riêng, không vướng nhiệm vụ / hướng dẫn → nghe chương kế của tuyến truyện dài (nếu tới lượt người này)
+    const arc: ArcPending | null = !story && base && !this.tutorial.active && !Object.values(base.nodes).some((n) => n.effects?.some((e) => e.type !== "action"))
+      ? this.arcs.pendingFor(id, currentLevel(s)) : null;
+    let script = story ? storyScript(story.chapter) : arc ? this.arcs.script(arc) : this.withGift(id, base!);
     // 0.35: người có "bộ óc" nói luôn điều họ đang nghĩ trước khi vào chuyện
-    const mind = this.world.minds.enabled && !story && !["chutu", "coba", "mai"].includes(id) ? this.world.minds.get(id) : undefined; // 3 người này đã có hội thoại dẫn việc riêng
+    const mind = this.world.minds.enabled && !story && !arc && !["chutu", "coba", "mai"].includes(id) ? this.world.minds.get(id) : undefined; // 3 người này đã có hội thoại dẫn việc riêng
     if (mind) script = { start: "_think", nodes: { ...script.nodes, _think: { who: "npc", text: this.world.minds.thought(mind), goto: script.start } } };
     const effects = await this.dialogue.run({ id, name: c.info.name }, script);
     c.talkMode = null;
@@ -1805,6 +1814,7 @@ export class Boot {
       sfx.play("quest");
       this.ui.toast(`Đã ghi vào Nhật ký: "${story.chapter.title}"`);
     }
+    if (arc) this.arcDone(arc, effects);
     this.heartsChanged(id, this.relations.talk(id));
     const ready = this.quests.event("talk", c.info.id);
     for (const e of effects) if (e.type === "complete" && this.quests.isActive(e.quest) && !ready.some((d) => d.id === e.quest)) ready.push(this.quests.def(e.quest));
@@ -1819,7 +1829,7 @@ export class Boot {
         }
       } else if (e.type === "action" && e.id === "gift") await this.giveGift(c);
       else if (e.type === "action" && e.id === "shop") this.showShop();
-      else if (e.type === "action") this.ui.invoke(e.id as ActionId);
+      else if (e.type === "action" && !e.id.startsWith("arc:")) this.ui.invoke(e.id as ActionId);
     }
     this.talking = false;
   }
@@ -1835,6 +1845,25 @@ export class Boot {
     const choices = start.choices?.length ? [...start.choices.slice(0, -1), gift, start.choices[start.choices.length - 1]] : [gift, { text: "Chào nha!" }];
     return { ...script, nodes: { ...script.nodes, [script.start]: { ...start, goto: undefined, choices } } };
   }
+
+  /** Phase 38: nghe xong một chương của tuyến truyện dài — ghi lựa chọn, hoặc nhận kết và phần thưởng. */
+  private arcDone(n: ArcPending, effects: Effect[]): void {
+    const r = this.arcs.finish(n, effects);
+    if (!r) { if (effects.some((e) => e.type === "action" && e.id.startsWith("arc:"))) this.ui.toast("Chưa đủ tiền — để hôm khác nói tiếp", 2200); return; }
+    sfx.play("quest");
+    const hearts: [string, number][] = r.ending ? [...(r.ending.reward.hearts ?? [])] : r.choice?.hearts ? [r.choice.hearts] : [];
+    for (const [who, pts] of hearts) this.relations.boost(who, pts);
+    if (r.ending) {
+      const w = r.ending.reward, bits = [`+${w.rep ?? 0} uy tín`];
+      if (w.aw) { this.brand.addAw(w.aw); bits.push(`+${w.aw} độ nhận biết`); }
+      if (w.rate) bits.push(`khách đông hơn ${Math.round((w.rate - 1) * 100)}%`);
+      if ((w.money ?? 0) + r.refund > 0) bits.push(`+${formatMoney((w.money ?? 0) + r.refund)}`);
+      this.ui.toast(`Kết “${r.ending.title}” (${n.arc.title}): ${bits.join(", ")}`, 4200);
+    } else this.ui.toast(`Đã ghi vào tuyến “${n.arc.title}”: chương ${n.index + 1}. Chương sau mở từ ngày mai`, 3000);
+    this.saveNow();
+  }
+
+  openArcs(): void { if (this.screen === "game") { sfx.play("open"); this.arcsPanel.show(); } }
 
   /** Báo khi lên tim; đạt 5 tim thì nhận quà bạn thân. */
   private heartsChanged(id: string, r: { before: number; after: number }): void {

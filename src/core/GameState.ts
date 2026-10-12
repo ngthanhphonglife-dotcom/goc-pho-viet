@@ -77,6 +77,8 @@ export interface GameStateData {
   areas?: AreasState;
   /** Thương hiệu quán (Phase 37). */
   brand?: import("./Brand").BrandState;
+  /** Phase 38: tiến độ các tuyến truyện dài. */
+  arcs?: import("./Arcs").ArcsState;
   /** Hướng dẫn ngày đầu (Phase 25). Không có = không chạy hướng dẫn (save cũ). */
   tutorial?: TutorialState;
   /** Cốt truyện: giới tính nhân vật, lý do nghỉ việc, chiếc xe đã mua (Phase 29). */
