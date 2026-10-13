@@ -105,7 +105,7 @@ export class OfficesPanel extends Modal {
 
   /** Phase 36: gửi tiết kiệm / rút tiền ở ngân hàng. */
   bankRow(c: HTMLElement): void {
-    const row = el("div", "of-row", c);
+    const row = el("div", "of-row wrap", c);   // 0.41.1: ba nút → chữ xuống hàng riêng, không bị ép một chữ mỗi dòng trên điện thoại
     row.dataset.paper = "savings";
     const t = el("div", "of-info", row);
     el("strong", "", t, "Gửi tiết kiệm");
