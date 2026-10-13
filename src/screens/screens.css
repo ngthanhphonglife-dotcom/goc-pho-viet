@@ -193,6 +193,14 @@
 .brew-bar .zone.good { left: 26%; right: 26%; background: #e9c04f; }
 .brew-bar .zone.perfect { left: 41%; right: 41%; background: #5aa84f; }
 .brew-marker { position: absolute; top: calc(-16 * var(--u)); bottom: calc(-16 * var(--u)); width: calc(14 * var(--u)); margin-left: calc(-7 * var(--u)); border-radius: calc(7 * var(--u)); background: var(--ink); box-shadow: 0 0 0 calc(3 * var(--u)) #fff; }
+/* 0.44: pha chế như ngoài đời — chất lỏng dâng trong ly, vạch chuẩn, lời dặn, số lần chạm, nút giữ để rót */
+.brew-liquid { position: absolute; left: 27%; right: 27%; bottom: 8%; height: 0; border-radius: 0 0 calc(18 * var(--u)) calc(18 * var(--u)); opacity: 0; transition: background 200ms; pointer-events: none; }
+.brew-line { position: absolute; left: 20%; right: 20%; height: 0; border-top: calc(4 * var(--u)) dashed #2f7d3a; pointer-events: none; }
+.brew-task { margin: calc(24 * var(--u)) 0 0; text-align: center; font-weight: 700; font-size: calc(30 * var(--u)); color: var(--ink); line-height: 1.25; }
+.brew-count { margin: calc(14 * var(--u)) 0 0; text-align: center; font-weight: 700; font-size: calc(32 * var(--u)); color: var(--primary); min-height: calc(40 * var(--u)); }
+.brew-bar[data-kind="count"] { background: #e8dcc6; }
+.brew-actions .btn.holding { transform: scale(0.96); filter: brightness(0.92); }
+.brew-actions .btn { touch-action: none; user-select: none; -webkit-user-select: none; }
 .brew-verdict { margin: calc(26 * var(--u)) 0 0; text-align: center; font-weight: 700; font-size: calc(34 * var(--u)); color: var(--sub); min-height: calc(48 * var(--u)); }
 .brew-verdict[data-pts="2"] { color: #2f7d3a; }
 .brew-verdict[data-pts="0"] { color: var(--primary); }
