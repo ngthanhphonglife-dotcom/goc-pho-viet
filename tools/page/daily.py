@@ -186,6 +186,14 @@ CTA=["Tải Góc Phố Việt miễn phí trên App Store.","Góc Phố Việt c
 TAGS=["#GocPhoViet #CaPhe #GameViet","#GocPhoViet #GameChill #XeCaPhe","#GocPhoViet #LoFi #GameDiDong","#GocPhoViet #PhoHienNha #GameVietNam"]
 def caption(t,look):
     r=random.Random(look["cap"]); return f"{r.choice(HOOK)}\n\n{t['c']}\n\n{r.choice(CTA)}\n{r.choice(TAGS)}"
+if __name__=="__main__" and "--reel" in sys.argv:
+    # chỉ làm lại reel: chủ đề mới chưa dùng gần đây, giao diện mới
+    date=datetime.date.today() if len(sys.argv)<2 or sys.argv[1].startswith("-") else datetime.date.fromisoformat(sys.argv[1])
+    st=json.load(open(STATE)); n=st.get("reel_moi",0)+1; r=random.Random(date.toordinal()*101+n)
+    left=[x for x in T if x["k"] not in st["done"][-(len(T)-6):]] or T; tr=r.choice(left)
+    lr=dict(look_for(date,st),theme=r.choice(list(THEMES)),story=r.choice(["duoi","tren","the"]),dir=r.choice([-1,1]),jit=r.randrange(-260,261),seed=r.randrange(1000),cap=r.randrange(100))
+    JIT=lr["jit"]; d=f"{OUT}/{date}"; os.makedirs(d,exist_ok=True); reel(tr,d+f"/reel{n}.mp4",lr)
+    open(d+f"/caption-reel{n}.txt","w").write(caption(tr,lr)); st["done"].append(tr["k"]); st["reel_moi"]=n; json.dump(st,open(STATE,"w")); print(d,tr["k"],n); sys.exit()
 if __name__=="__main__":
     date=datetime.date.today() if len(sys.argv)<2 else datetime.date.fromisoformat(sys.argv[1])
     (tp,ts,tr),st=pick(date); look=look_for(date,st); JIT=look['jit']
