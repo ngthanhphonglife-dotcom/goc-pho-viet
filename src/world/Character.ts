@@ -53,6 +53,10 @@ export class Character extends Container {
   private brolly = new Graphics();
   /** Đang che ô (trời mưa — Phase 14). */
   umbrella = false;
+  /** 0.42: ly cầm trên tay — 0 không, 1 ly thường, 2 ly in tên quán. */
+  cup = 0;
+  private cupG = new Graphics();
+  private cupKind = 0;
   private sprites: { s: Sprite; part: string }[] = [];
   private tex: CharTextures | null = null;
 
@@ -107,6 +111,20 @@ export class Character extends Container {
     this.body.addChild(this.brolly);
     this.applyPose(0);
   }
+
+  /** 0.42: vẽ ly cầm tay (gắn vào tay trước nên đung đưa theo bước đi). */
+  private drawCup(): void {
+    this.cupKind = this.cup;
+    const g = this.cupG, y = this.rig.hand + 6;
+    g.clear();
+    if (!this.cup) return;
+    if (!g.parent) this.armF.addChild(g);
+    g.moveTo(-15, y - 30).lineTo(15, y - 30).lineTo(11, y + 12).lineTo(-11, y + 12).closePath().fill(0xfffaf0).stroke({ width: 5, color: 0x4b2e2e, join: "round" });
+    g.rect(-13, y - 14, 26, 12).fill(this.cup === 2 ? 0xa6192e : 0xb5793f);
+    g.roundRect(-18, y - 38, 36, 10, 4).fill(0x6b4a3a).stroke({ width: 4, color: 0x4b2e2e });
+    if (this.cup === 2) g.circle(0, y - 8, 3.5).fill(0xffe08a);
+  }
+  get cupShown(): number { return this.cupG.visible ? this.cup : 0; }
 
   /** Ô có đang hiện không (cho test). */
   get umbrellaShown(): boolean { return this.brolly.visible; }
@@ -172,6 +190,8 @@ export class Character extends Container {
     if (this.blinkIn <= 0) { this.blink = 0.12; this.blinkIn = 2.2 + Math.random() * 3; }
     if (this.blink > 0) this.blink -= dt;
     this.brolly.visible = this.umbrella && this.anim !== "sit" && this.anim !== "fix";
+    if (this.cup !== this.cupKind) this.drawCup();
+    this.cupG.visible = this.cup > 0 && !this.umbrella && this.anim !== "sit" && this.anim !== "fix";
     this.applyPose(this.t);
     this.place();
   }

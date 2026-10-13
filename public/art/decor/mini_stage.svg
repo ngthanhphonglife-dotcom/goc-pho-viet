@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="255" viewBox="44 243 312 255"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.18"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.24"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.12"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.22"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvSide" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.30"/><stop offset="0.38" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.62" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.14"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.32"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
+<title>mini_stage — Góc Phố Việt (original vector art)</title>
+<ellipse cx="200.0" cy="480.0" rx="150.0" ry="14.0" fill="#000000" opacity="0.15"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="60.0" y="440.0" width="280.0" height="40.0" rx="6.0" fill="#4B2E2E"/>
+<rect x="52.0" y="428.0" width="296.0" height="16.0" rx="6.0" fill="#4B2E2E"/>
+</g>
+<rect x="60.0" y="440.0" width="280.0" height="40.0" rx="6.0" fill="#C98E55"/>
+<rect x="52.0" y="428.0" width="296.0" height="16.0" rx="6.0" fill="#E3B575"/>
+<rect x="60.0" y="440.0" width="280.0" height="40.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="52.0" y="428.0" width="296.0" height="16.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="62.0" y="250.0" width="10.0" height="180.0" rx="0.0" fill="#4B2E2E"/>
+<rect x="328.0" y="250.0" width="10.0" height="180.0" rx="0.0" fill="#4B2E2E"/>
+</g>
+<rect x="62.0" y="250.0" width="10.0" height="180.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="328.0" y="250.0" width="10.0" height="180.0" rx="0.0" fill="#3E3A3A"/>
+<rect x="62.0" y="250.0" width="10.0" height="180.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="328.0" y="250.0" width="10.0" height="180.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M67,254 Q200,310 333,254" fill="none" stroke="#4B2E2E" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="238.0" y="320.0" width="6.0" height="108.0" rx="0.0" fill="#4B2E2E"/>
+<ellipse cx="241.0" cy="308.0" rx="10.0" ry="14.0" fill="#4B2E2E"/>
+</g>
+<rect x="238.0" y="320.0" width="6.0" height="108.0" rx="0.0" fill="#3E3A3A"/>
+<ellipse cx="241.0" cy="308.0" rx="10.0" ry="14.0" fill="#3A3A40"/>
+<rect x="238.0" y="320.0" width="6.0" height="108.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<ellipse cx="241.0" cy="308.0" rx="10.0" ry="14.0" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="140.0,428.0 160.0,428.0 150.0,360.0" fill="#4B2E2E"/>
+</g>
+<polygon points="140.0,428.0 160.0,428.0 150.0,360.0" fill="#C8553B"/>
+<polygon points="140.0,428.0 160.0,428.0 150.0,360.0" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="93.6" cy="276.1" r="16.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="93.6" cy="276.1" r="8.0" fill="#4B2E2E"/>
+</g>
+<circle cx="93.6" cy="276.1" r="8.0" fill="#FFE08A"/>
+<circle cx="93.6" cy="276.1" r="8.0" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="133.5" cy="287.0" r="16.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="133.5" cy="287.0" r="8.0" fill="#4B2E2E"/>
+</g>
+<circle cx="133.5" cy="287.0" r="8.0" fill="#FFB3A7"/>
+<circle cx="133.5" cy="287.0" r="8.0" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="173.4" cy="292.9" r="16.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="173.4" cy="292.9" r="8.0" fill="#4B2E2E"/>
+</g>
+<circle cx="173.4" cy="292.9" r="8.0" fill="#BFE3FF"/>
+<circle cx="173.4" cy="292.9" r="8.0" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="213.3" cy="293.7" r="16.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="213.3" cy="293.7" r="8.0" fill="#4B2E2E"/>
+</g>
+<circle cx="213.3" cy="293.7" r="8.0" fill="#FFE08A"/>
+<circle cx="213.3" cy="293.7" r="8.0" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="253.2" cy="289.5" r="16.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="253.2" cy="289.5" r="8.0" fill="#4B2E2E"/>
+</g>
+<circle cx="253.2" cy="289.5" r="8.0" fill="#FFB3A7"/>
+<circle cx="253.2" cy="289.5" r="8.0" fill="url(#gpvVol)" pointer-events="none"/>
+<circle cx="293.1" cy="280.3" r="16.0" fill="#FFE08A" opacity="0.35"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="293.1" cy="280.3" r="8.0" fill="#4B2E2E"/>
+</g>
+<circle cx="293.1" cy="280.3" r="8.0" fill="#BFE3FF"/>
+<circle cx="293.1" cy="280.3" r="8.0" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="108.0" cy="364.0" rx="9.0" ry="7.0" fill="#4B2E2E"/>
+<rect x="114.0" y="330.0" width="4.0" height="34.0" rx="0.0" fill="#4B2E2E"/>
+<polygon points="114.0,330.0 128.0,338.0 128.0,344.0 118.0,338.0" fill="#4B2E2E"/>
+</g>
+<ellipse cx="108.0" cy="364.0" rx="9.0" ry="7.0" fill="#8E6FB5"/>
+<rect x="114.0" y="330.0" width="4.0" height="34.0" rx="0.0" fill="#8E6FB5"/>
+<polygon points="114.0,330.0 128.0,338.0 128.0,344.0 118.0,338.0" fill="#8E6FB5"/>
+<ellipse cx="108.0" cy="364.0" rx="9.0" ry="7.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="114.0" y="330.0" width="4.0" height="34.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="114.0,330.0 128.0,338.0 128.0,344.0 118.0,338.0" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="292.0" cy="380.0" rx="9.0" ry="7.0" fill="#4B2E2E"/>
+<rect x="298.0" y="346.0" width="4.0" height="34.0" rx="0.0" fill="#4B2E2E"/>
+<polygon points="298.0,346.0 312.0,354.0 312.0,360.0 302.0,354.0" fill="#4B2E2E"/>
+</g>
+<ellipse cx="292.0" cy="380.0" rx="9.0" ry="7.0" fill="#C8553B"/>
+<rect x="298.0" y="346.0" width="4.0" height="34.0" rx="0.0" fill="#C8553B"/>
+<polygon points="298.0,346.0 312.0,354.0 312.0,360.0 302.0,354.0" fill="#C8553B"/>
+<ellipse cx="292.0" cy="380.0" rx="9.0" ry="7.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="298.0" y="346.0" width="4.0" height="34.0" rx="0.0" fill="url(#gpvVol)" pointer-events="none"/>
+<polygon points="298.0,346.0 312.0,354.0 312.0,360.0 302.0,354.0" fill="url(#gpvVol)" pointer-events="none"/>
+</svg>

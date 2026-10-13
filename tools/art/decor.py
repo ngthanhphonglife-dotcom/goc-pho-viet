@@ -155,6 +155,138 @@ def d_peach_branch():
 ITEMS.update({"fest_flag": d_fest_flag, "star_lantern": d_star_lantern, "peach_branch": d_peach_branch})
 
 
+# ----- quà từ tuyến truyện dài (0.42) — không bán, nhận khi đạt kết -----
+BOOKS = ["#C8553B", "#3F8F6B", "#F2C14E", "#6FA8DC", "#8E6FB5", "#E8DFC9", "#B5793F"]
+
+
+def _books(x0, y, w, rr):
+    out, x = [], x0
+    while x < x0 + w - 10:
+        bw, bh = rr.randint(10, 16), rr.randint(34, 48)
+        out.append(rect(x, y - bh, bw, bh, rr.choice(BOOKS), 2))
+        x += bw + 2
+    return outlined(out, 2)
+
+
+def d_book_shelf():
+    rr = random.Random(21)
+    b = [ellipse(FX, FY, 96, 12, "#000000", 'opacity="0.15"'),
+         outlined([rect(FX - 90, FY - 250, 180, 250, WOOD, 6), rect(FX - 100, FY - 262, 200, 18, WOOD_D, 6)], 4)]
+    for k in range(3):
+        y = FY - 186 + k * 64
+        b.append(rect(FX - 78, y - 52, 156, 52, "#5A3A28", 3))
+        b.append(_books(FX - 74, y, 148, rr))
+        b.append(outlined([rect(FX - 82, y, 164, 8, WOOD_D, 2)], 2))
+    b.append(outlined([rect(FX - 70, FY - 300, 140, 38, "#F6E7C1", 8)], 3))
+    b.append(text("ĐỌC TẠI QUÁN", FX, FY - 274, 18, "#4A2E22", "Bold", max_width=128))
+    return b
+
+
+def d_book_sign():
+    return [ellipse(FX, FY, 60, 10, "#000000", 'opacity="0.15"'),
+            outlined([poly([(FX - 60, FY), (FX - 40, FY - 200), (FX - 26, FY - 200), (FX - 40, FY)], WOOD_D), poly([(FX + 40, FY), (FX + 26, FY - 200), (FX + 40, FY - 200), (FX + 60, FY)], WOOD_D),
+                      rect(FX - 74, FY - 220, 148, 150, "#2F5D7C", 10)], 4),
+            rect(FX - 64, FY - 210, 128, 130, "none", 6, 'stroke="#F6E7C1" stroke-width="3"'),
+            outlined([poly([(FX - 30, FY - 186), (FX, FY - 176), (FX, FY - 136), (FX - 30, FY - 146)], "#F6E7C1"), poly([(FX + 30, FY - 186), (FX, FY - 176), (FX, FY - 136), (FX + 30, FY - 146)], "#FFFFFF")], 2),
+            text("TIỆM SÁCH", FX, FY - 112, 20, "#F6E7C1", "Bold", max_width=120), text("HIÊN NHÀ", FX - 8, FY - 90, 16, "#F2C14E", "Medium", max_width=100),
+            poly([(FX + 42, FY - 100), (FX + 56, FY - 94), (FX + 42, FY - 88)], "#F2C14E")]
+
+
+def d_book_crate():
+    rr = random.Random(5)
+    return [ellipse(FX, FY, 80, 10, "#000000", 'opacity="0.15"'),
+            _books(FX - 62, FY - 70, 124, rr),
+            outlined([rect(FX - 74, FY - 72, 148, 72, WOOD_L, 4)], 4),
+            line(FX - 74, FY - 48, FX + 74, FY - 48, WOOD_D, 3), line(FX - 74, FY - 24, FX + 74, FY - 24, WOOD_D, 3),
+            outlined([rect(FX - 44, FY - 60, 88, 26, "#F6E7C1", 5)], 2), text("SÁCH CŨ", FX, FY - 41, 14, "#4A2E22", "Bold", max_width=80)]
+
+
+def d_mini_stage():
+    b = [ellipse(FX, FY, 150, 14, "#000000", 'opacity="0.15"'),
+         outlined([rect(FX - 140, FY - 40, 280, 40, WOOD, 6), rect(FX - 148, FY - 52, 296, 16, WOOD_L, 6)], 4),
+         outlined([rect(FX - 138, FY - 230, 10, 180, STEEL), rect(FX + 128, FY - 230, 10, 180, STEEL)], 3),
+         stroke("M%d,%d Q%d,%d %d,%d" % (FX - 133, FY - 226, FX, FY - 170, FX + 133, FY - 226), O, 3),
+         outlined([rect(FX + 38, FY - 160, 6, 108, STEEL), ellipse(FX + 41, FY - 172, 10, 14, "#3A3A40")], 2),
+         outlined([poly([(FX - 60, FY - 52), (FX - 40, FY - 52), (FX - 50, FY - 120)], "#C8553B")], 2)]
+    for k, t in enumerate([0.1, 0.25, 0.4, 0.55, 0.7, 0.85]):
+        x = (1 - t) ** 2 * (FX - 133) + 2 * (1 - t) * t * FX + t * t * (FX + 133)
+        y = (1 - t) ** 2 * (FY - 226) + 2 * (1 - t) * t * (FY - 170) + t * t * (FY - 226)
+        b.append(circle(x, y + 12, 16, "#FFE08A", 'opacity="0.35"'))
+        b.append(outlined([circle(x, y + 12, 8, ["#FFE08A", "#FFB3A7", "#BFE3FF"][k % 3])], 2))
+    for (nx, ny, c) in [(FX - 92, FY - 116, "#8E6FB5"), (FX + 92, FY - 100, "#C8553B")]:   # nốt nhạc vẽ tay
+        b.append(outlined([ellipse(nx, ny, 9, 7, c), rect(nx + 6, ny - 34, 4, 34, c), poly([(nx + 6, ny - 34), (nx + 20, ny - 26), (nx + 20, ny - 20), (nx + 10, ny - 26)], c)], 2))
+    return b
+
+
+def d_photo_board():
+    b = [ellipse(FX, FY, 60, 10, "#000000", 'opacity="0.15"'),
+         outlined([poly([(FX - 56, FY), (FX - 30, FY - 230), (FX - 18, FY - 230), (FX - 42, FY)], WOOD_D), poly([(FX + 56, FY), (FX + 30, FY - 230), (FX + 18, FY - 230), (FX + 42, FY)], WOOD_D),
+                   rect(FX - 80, FY - 250, 160, 130, "#F6E7C1", 6)], 4),
+         rect(FX - 68, FY - 238, 136, 84, "#9CC6DB", 4)]
+    for k, dx in enumerate([-48, -24, 0, 24, 48]):
+        b.append(outlined([circle(FX + dx, FY - 196, 10, "#F1C9A5"), rect(FX + dx - 10, FY - 186, 20, 30, ["#C8553B", "#FFFFFF", "#3F8F6B", "#FFFFFF", "#C8553B"][k], 6)], 2))
+    b.append(text("ĐỘI VĂN NGHỆ", FX, FY - 132, 16, "#4A2E22", "Bold", max_width=140))
+    return b
+
+
+def d_easel_art():
+    b = [ellipse(FX, FY, 70, 10, "#000000", 'opacity="0.15"'),
+         outlined([poly([(FX - 60, FY), (FX - 10, FY - 300), (FX + 2, FY - 300), (FX - 46, FY)], WOOD_D), poly([(FX + 60, FY), (FX + 10, FY - 300), (FX - 2, FY - 300), (FX + 46, FY)], WOOD_D),
+                   rect(FX - 4, FY - 120, 8, 120, WOOD_D), rect(FX - 92, FY - 108, 184, 12, WOOD, 4)], 3),
+         outlined([rect(FX - 86, FY - 270, 172, 160, "#FFFDF6", 3)], 4),
+         rect(FX - 78, FY - 262, 156, 70, "#BFE3FF"),
+         rect(FX - 70, FY - 226, 40, 84, "#F2C9A0"), rect(FX - 26, FY - 240, 46, 98, "#E8A87C"), rect(FX + 26, FY - 222, 44, 80, "#F6E7C1"),
+         rect(FX - 78, FY - 142, 156, 24, "#D9C6A8")]
+    for (dx, dy) in [(-64, -236), (-48, -248), (40, -240), (58, -230), (8, -254)]:
+        b.append(circle(FX + dx, FY + dy, 7, "#B48AD8"))
+    return b
+
+
+def d_frame_art():
+    return [ellipse(FX, FY, 50, 9, "#000000", 'opacity="0.15"'),
+            outlined([rect(FX - 6, FY - 120, 12, 120, WOOD_D), rect(FX - 30, FY - 10, 60, 10, WOOD_D, 4)], 3),
+            outlined([rect(FX - 70, FY - 230, 140, 116, "#B5793F", 6)], 4),
+            rect(FX - 58, FY - 218, 116, 92, "#FFF6E0", 3),
+            outlined([rect(FX - 34, FY - 170, 68, 32, "#E7B866", 4), poly([(FX - 40, FY - 170), (FX + 40, FY - 170), (FX + 34, FY - 192), (FX - 34, FY - 192)], "#C8553B"),
+                      circle(FX - 20, FY - 136, 8, "#4A2E22"), circle(FX + 20, FY - 136, 8, "#4A2E22")], 2)]
+
+
+ITEMS.update({"book_shelf": d_book_shelf, "book_sign": d_book_sign, "book_crate": d_book_crate, "mini_stage": d_mini_stage,
+              "photo_board": d_photo_board, "easel_art": d_easel_art, "frame_art": d_frame_art})
+
+
+def d_tool_box():
+    return [ellipse(FX, FY, 70, 10, "#000000", 'opacity="0.15"'),
+            outlined([rect(FX - 60, FY - 70, 12, 70, WOOD_D), rect(FX + 48, FY - 70, 12, 70, WOOD_D), rect(FX - 70, FY - 84, 140, 18, WOOD, 4)], 3),
+            outlined([rect(FX - 58, FY - 150, 116, 66, "#C8362E", 6), rect(FX - 62, FY - 158, 124, 16, "#A62A23", 5)], 4),
+            stroke("M%d,%d Q%d,%d %d,%d" % (FX - 28, FY - 158, FX, FY - 196, FX + 28, FY - 158), O, 6),
+            outlined([rect(FX - 12, FY - 134, 24, 14, "#C9CDD3", 3)], 2),
+            outlined([rect(FX + 30, FY - 176, 8, 40, "#9AA1A9"), rect(FX + 22, FY - 186, 24, 14, "#9AA1A9", 3)], 2),
+            text("ĐỒ NGHỀ CHÚ TƯ", FX, FY - 98, 13, "#FFF6E0", "Bold", max_width=104)]
+
+
+def d_rice_stall():
+    return [ellipse(FX, FY, 90, 11, "#000000", 'opacity="0.15"'),
+            outlined([rect(FX - 80, FY - 100, 12, 100, WOOD_D), rect(FX + 68, FY - 100, 12, 100, WOOD_D), rect(FX - 90, FY - 112, 180, 16, WOOD_L, 4)], 3),
+            outlined([rect(FX - 70, FY - 170, 70, 58, "#C9CDD3", 8), ellipse(FX - 35, FY - 172, 40, 10, "#E3E6EA"), rect(FX - 44, FY - 192, 18, 14, "#9AA1A9", 4)], 3),
+            outlined([ellipse(FX + 40, FY - 126, 40, 14, "#F2C14E"), rect(FX + 14, FY - 150, 52, 22, "#E7B866", 10)], 3),
+            circle(FX - 60, FY - 200, 9, "#FFFFFF", 'opacity="0.6"'), circle(FX - 46, FY - 214, 7, "#FFFFFF", 'opacity="0.5"'),
+            outlined([rect(FX - 60, FY - 76, 120, 30, "#F6E7C1", 6)], 2), text("XÔI SÁNG", FX, FY - 55, 16, "#C8362E", "Bold", max_width=108)]
+
+
+def d_rest_stop():
+    b = [bench(FX - 40, FY, 170),
+         outlined([rect(FX + 90, FY - 120, 12, 120, WOOD_D), rect(FX + 70, FY - 132, 52, 14, WOOD, 4)], 3),
+         outlined([rect(FX + 74, FY - 200, 44, 70, "#7FB0C9", 10), rect(FX + 86, FY - 212, 20, 14, "#3F7DB5", 4), rect(FX + 116, FY - 160, 10, 8, "#3F7DB5", 2)], 3),
+         outlined([rect(FX - 120, FY - 220, 150, 50, "#3F8F6B", 8)], 3),
+         text("NƯỚC MÁT", FX - 45, FY - 200, 16, "#FFF6E0", "Bold", max_width=136), text("cho shipper", FX - 45, FY - 180, 13, "#FFE08A", "Medium", max_width=136),
+         outlined([rect(FX - 50, FY - 170, 10, 40, WOOD_D)], 2)]
+    return b
+
+
+ITEMS.update({"tool_box": d_tool_box, "rice_stall": d_rice_stall, "rest_stop": d_rest_stop})
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     meta = {}
