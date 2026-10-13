@@ -24,7 +24,7 @@ async function hitAll(page: Page, pos: number) {
   const panel = page.locator('[data-name="Brew"]');
   await expect(panel).toBeVisible();
   await G(page, `(brew.debugPos = ${pos})`);
-  for (let i = 0; i < 4; i++) await panel.locator('[data-panel="hit"]').tap();
+  for (let i = 0; i < 4; i++) await G(page, "(brew.hit(), 0)");
   await G(page, "(brew.debugPos = null)");
   await expect(panel).toBeHidden();
 }

@@ -2,24 +2,40 @@ import type { SeasonId } from "./seasons";
 /** Nguyên liệu và công thức (Phase 7). Giá bán theo bảng phấn trên quầy; giá vốn cân bằng ở Phase 24 (xem data/economy.ts). */
 export interface Ingredient { id: string; name: string; unit: string; icon: string; start: number; low: number }
 /**
- * 0.44: mỗi bước pha là một thao tác như ngoài đời:
- * - "count": chạm từng lần (xúc muỗng, vắt tắc, thả đá, khuấy, lắc) rồi bấm Xong — đúng n lần là chuẩn.
- * - "hold": giữ tay để rót / hâm, buông đúng vạch `to` (0–1). period = số giây giữ từ cạn tới đầy.
- * - "wait": chờ (phin nhỏ giọt, ủ trà) — thanh tự chạy, chạm đúng lúc `to`; sớm thì nhạt, để lâu thì đắng. period × 2,2 = số giây chạy hết.
+ * 0.45: pha chế trên quầy bằng kéo thả, như ngoài đời. Mỗi bước (giai đoạn) gồm vài thao tác "đưa đồ nghề / nguyên liệu tới chỗ":
+ * lấy ly ra thảm, đặt phin lên ly, xúc cà phê vào phin, rót nước sôi lên phin, chờ nhỏ giọt rồi nhấc phin, rót sữa đặc vào ly, thả đá,
+ * khuấy, cho vào bình lắc, lắc, rót ra ly, đặt lên khay giao.
  */
-export type BrewKind = "count" | "hold" | "wait";
-export interface BrewStep {
-  label: string; /** tốc độ của bước (giây) */ period: number;
-  kind?: BrewKind;
-  /** count: số lần chuẩn và tên đơn vị (muỗng, quả, viên, vòng, lần) */
-  n?: number; unit?: string;
-  /** chữ trên nút thao tác (Xúc, Vắt, Thả đá, Khuấy, Lắc, Giữ để rót, Nhấc phin…) */
-  verb?: string;
-  /** hold / wait: vạch chuẩn 0–1 */
-  to?: number;
-  /** màu chất lỏng khi rót (hiện trong ly) */
-  color?: string;
-}
+export type BrewTool = "cup" | "phin" | "beans" | "kettle" | "condensed" | "milk" | "sugar" | "ice" | "tea" | "kumquat" | "peach" | "shaker" | "spoon";
+/** mat = thảm pha, rack = giá để phin, shake = lắc bình (chạm vào bình lắc), tray = khay giao. */
+export type BrewSpot = "mat" | "cup" | "phin" | "shaker" | "rack" | "shake" | "tray";
+export interface BrewAct { tool: BrewTool; to: BrewSpot; n?: number; say: string }
+export interface BrewStep { label: string; acts: BrewAct[] }
+/** Thao tác hay dùng. */
+const A = {
+  cup: { tool: "cup", to: "mat", say: "Lấy một ly đặt lên thảm pha" },
+  phinOn: { tool: "phin", to: "cup", say: "Đặt phin lên ly" },
+  beans: (n: number) => ({ tool: "beans", to: "phin", n, say: `Xúc ${n} muỗng cà phê vào phin` }),
+  water: { tool: "kettle", to: "phin", say: "Rót nước sôi lên phin" },
+  lift: { tool: "phin", to: "rack", say: "Chờ cà phê nhỏ giọt hết rồi nhấc phin ra" },
+  condensed: { tool: "condensed", to: "cup", say: "Rót sữa đặc vào ly" },
+  milkCup: { tool: "milk", to: "cup", say: "Rót sữa tươi vào ly" },
+  sugarCup: (n: number) => ({ tool: "sugar", to: "cup", n, say: `Thêm ${n} muỗng đường vào ly` }),
+  iceCup: { tool: "ice", to: "cup", say: "Thả đá vào ly" },
+  stir: (n: number) => ({ tool: "spoon", to: "cup", n, say: `Khuấy đều (${n} lần)` }),
+  teaShaker: { tool: "tea", to: "shaker", say: "Rót trà vào bình lắc" },
+  teaCup: { tool: "tea", to: "cup", say: "Rót trà nóng vào ly" },
+  kumquat: (to: "shaker" | "cup", n: number) => ({ tool: "kumquat", to, n, say: `Vắt ${n} quả tắc vào ${to === "cup" ? "ly" : "bình lắc"}` }),
+  sugarShaker: (n: number) => ({ tool: "sugar", to: "shaker", n, say: `Thêm ${n} muỗng đường vào bình lắc` }),
+  iceShaker: { tool: "ice", to: "shaker", say: "Thả đá vào bình lắc" },
+  milkShaker: { tool: "milk", to: "shaker", say: "Rót sữa tươi vào bình lắc" },
+  condShaker: { tool: "condensed", to: "shaker", say: "Rót sữa đặc vào bình lắc" },
+  shake: (n: number) => ({ tool: "shaker", to: "shake", n, say: `Lắc bình (${n} lần)` }),
+  pour: { tool: "shaker", to: "cup", say: "Rót từ bình lắc ra ly" },
+  peach: (n: number) => ({ tool: "peach", to: "cup", n, say: `Thêm ${n} miếng đào vào ly` }),
+  serve: { tool: "cup", to: "tray", say: "Đặt ly lên khay để giao" },
+} satisfies Record<string, BrewAct | ((...a: never[]) => BrewAct)>;
+
 export interface Recipe {
   id: string; name: string; price: number; icon: string;
   needs: Record<string, number>;
@@ -44,54 +60,36 @@ export const INGREDIENTS: Ingredient[] = [
 
 export const RECIPES: Recipe[] = [
   { id: "den", name: "Cà phê đen", price: 25_000, icon: "drink_den", needs: { beans: 20, sugar: 10, ice: 4, cup: 1 },
-    steps: [{ label: "Cho cà phê vào phin", period: 1.9, kind: "count", n: 2, unit: "muỗng", verb: "Xúc một muỗng" },
-      { label: "Rót nước sôi", period: 2.2, kind: "hold", to: 0.7, verb: "Giữ để rót", color: "#C9A27A" },
-      { label: "Chờ cà phê nhỏ giọt", period: 2.4, kind: "wait", to: 0.8, verb: "Nhấc phin", color: "#3B2418" },
-      { label: "Thêm đường và đá", period: 1.4, kind: "count", n: 4, unit: "viên đá", verb: "Thả một viên" }] },
+    steps: [{ label: "Chuẩn bị ly và phin", acts: [A.cup, A.phinOn] }, { label: "Cho cà phê vào phin", acts: [A.beans(2)] },
+      { label: "Rót nước sôi, chờ nhỏ giọt", acts: [A.water, A.lift] }, { label: "Thêm đường và đá", acts: [A.sugarCup(1), A.iceCup, A.serve] }] },
   { id: "sua", name: "Cà phê sữa", price: 25_000, icon: "drink_sua", needs: { beans: 20, condensed: 30, ice: 4, cup: 1 },
-    steps: [{ label: "Cho sữa đặc vào ly", period: 2.4, kind: "hold", to: 0.35, verb: "Giữ để rót", color: "#F3E6C8" },
-      { label: "Cho cà phê vào phin", period: 1.7, kind: "count", n: 2, unit: "muỗng", verb: "Xúc một muỗng" },
-      { label: "Rót nước sôi, chờ nhỏ giọt", period: 2.4, kind: "wait", to: 0.8, verb: "Nhấc phin", color: "#6B4A33" },
-      { label: "Khuấy đều, thêm đá", period: 1.4, kind: "count", n: 5, unit: "vòng", verb: "Khuấy một vòng" }] },
+    steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] }, { label: "Cho cà phê vào phin", acts: [A.phinOn, A.beans(2)] },
+      { label: "Rót nước sôi, chờ nhỏ giọt", acts: [A.water, A.lift] }, { label: "Khuấy đều, thêm đá", acts: [A.stir(3), A.iceCup, A.serve] }] },
   { id: "tratac", name: "Trà tắc", price: 20_000, icon: "drink_tratac", needs: { tea: 8, kumquat: 3, sugar: 15, ice: 5, cup: 1 },
-    steps: [{ label: "Pha trà", period: 2.2, kind: "hold", to: 0.6, verb: "Giữ để rót trà", color: "#C98A3A" },
-      { label: "Vắt tắc", period: 1.7, kind: "count", n: 3, unit: "quả", verb: "Vắt một quả" },
-      { label: "Thêm đường", period: 1.5, kind: "count", n: 2, unit: "muỗng", verb: "Thêm một muỗng" },
-      { label: "Lắc với đá", period: 1.4, kind: "count", n: 6, unit: "lần", verb: "Lắc" }] },
+    steps: [{ label: "Pha trà", acts: [A.teaShaker] }, { label: "Vắt tắc", acts: [A.kumquat("shaker", 3)] },
+      { label: "Thêm đường", acts: [A.sugarShaker(2)] }, { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5), A.cup, A.pour, A.serve] }] },
   { id: "bacxiu", name: "Bạc xỉu", price: 28_000, icon: "drink_bacxiu", needs: { beans: 10, condensed: 30, milk: 60, ice: 4, cup: 1 }, level: 2,
-    steps: [{ label: "Cho sữa đặc vào ly", period: 2.4, kind: "hold", to: 0.3, verb: "Giữ để rót", color: "#F3E6C8" },
-      { label: "Rót sữa tươi", period: 2.0, kind: "hold", to: 0.75, verb: "Giữ để rót", color: "#FBF7EE" },
-      { label: "Thêm chút cà phê", period: 2.6, kind: "hold", to: 0.25, verb: "Giữ để rót", color: "#6B4A33" },
-      { label: "Khuấy nhẹ, thêm đá", period: 1.3, kind: "count", n: 4, unit: "vòng", verb: "Khuấy một vòng" }] },
+    steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] }, { label: "Rót sữa tươi", acts: [A.milkCup] },
+      { label: "Thêm chút cà phê", acts: [A.phinOn, A.beans(1), A.water, A.lift] }, { label: "Khuấy nhẹ, thêm đá", acts: [A.stir(2), A.iceCup, A.serve] }] },
   { id: "tradao", name: "Trà đào", price: 25_000, icon: "drink_tradao", needs: { tea: 8, peach: 2, sugar: 10, ice: 5, cup: 1 }, level: 3,
-    steps: [{ label: "Pha trà", period: 2.2, kind: "hold", to: 0.6, verb: "Giữ để rót trà", color: "#D9973F" },
-      { label: "Thêm đào ngâm", period: 1.6, kind: "count", n: 2, unit: "miếng", verb: "Thêm một miếng" },
-      { label: "Lắc với đá", period: 1.4, kind: "count", n: 6, unit: "lần", verb: "Lắc" },
-      { label: "Rót ra ly", period: 2.0, kind: "hold", to: 0.85, verb: "Giữ để rót", color: "#E8A25A" }] },
+    steps: [{ label: "Pha trà", acts: [A.teaShaker] }, { label: "Thêm đường", acts: [A.sugarShaker(1)] },
+      { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5)] }, { label: "Rót ra ly, thêm đào", acts: [A.cup, A.pour, A.peach(2), A.serve] }] },
 ];
 
 /** Món theo mùa: dùng nguyên liệu sẵn có, giá cao hơn món thường. */
 RECIPES.push(
   { id: "com", name: "Cà phê cốm", price: 32_000, icon: "drink_com", needs: { beans: 15, condensed: 20, milk: 40, ice: 4, cup: 1 }, season: "thu",
-    steps: [{ label: "Cho sữa đặc vào ly", period: 2.4, kind: "hold", to: 0.3, verb: "Giữ để rót", color: "#F3E6C8" },
-      { label: "Pha cà phê phin", period: 2.4, kind: "wait", to: 0.8, verb: "Nhấc phin", color: "#6B4A33" },
-      { label: "Đánh kem sữa cốm", period: 1.4, kind: "count", n: 8, unit: "lần", verb: "Đánh kem" },
-      { label: "Rót kem lên, thêm đá", period: 2.0, kind: "hold", to: 0.9, verb: "Giữ để rót kem", color: "#D7E3B0" }] },
+    steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] }, { label: "Pha cà phê phin", acts: [A.phinOn, A.beans(2), A.water, A.lift] },
+      { label: "Đánh kem sữa cốm", acts: [A.milkShaker, A.shake(6)] }, { label: "Rót kem lên, thêm đá", acts: [A.iceCup, A.pour, A.serve] }] },
   { id: "cacao", name: "Cacao nóng", price: 30_000, icon: "drink_cacao", needs: { milk: 120, condensed: 20, sugar: 10, cup: 1 }, season: "dong",
-    steps: [{ label: "Hâm nóng sữa", period: 2.6, kind: "hold", to: 0.7, verb: "Giữ để hâm", color: "#FBF7EE" },
-      { label: "Khuấy bột cacao", period: 1.6, kind: "count", n: 6, unit: "vòng", verb: "Khuấy một vòng" },
-      { label: "Thêm sữa đặc", period: 2.4, kind: "hold", to: 0.3, verb: "Giữ để rót", color: "#F3E6C8" },
-      { label: "Rót ra ly", period: 2.0, kind: "hold", to: 0.85, verb: "Giữ để rót", color: "#7A4B2E" }] },
+    steps: [{ label: "Hâm nóng sữa", acts: [A.cup, A.milkCup] }, { label: "Khuấy bột cacao", acts: [A.sugarCup(2), A.stir(3)] },
+      { label: "Thêm sữa đặc", acts: [A.condensed] }, { label: "Rót ra ly", acts: [A.stir(1), A.serve] }] },
   { id: "muttac", name: "Trà mứt tắc", price: 28_000, icon: "drink_muttac", needs: { tea: 8, kumquat: 4, sugar: 20, cup: 1 }, season: "xuan",
-    steps: [{ label: "Pha trà nóng", period: 2.4, kind: "wait", to: 0.75, verb: "Lọc trà", color: "#C98A3A" },
-      { label: "Cho mứt tắc", period: 1.6, kind: "count", n: 3, unit: "quả", verb: "Cho một quả" },
-      { label: "Thêm đường", period: 1.4, kind: "count", n: 2, unit: "muỗng", verb: "Thêm một muỗng" },
-      { label: "Khuấy đều", period: 1.3, kind: "count", n: 5, unit: "vòng", verb: "Khuấy một vòng" }] },
+    steps: [{ label: "Pha trà nóng", acts: [A.cup, A.teaCup] }, { label: "Cho mứt tắc", acts: [A.kumquat("cup", 2)] },
+      { label: "Thêm đường", acts: [A.sugarCup(2)] }, { label: "Khuấy đều", acts: [A.stir(3), A.serve] }] },
   { id: "trasua", name: "Trà sữa đá", price: 30_000, icon: "drink_trasua", needs: { tea: 10, milk: 80, condensed: 20, ice: 6, cup: 1 }, season: "ha",
-    steps: [{ label: "Pha trà đậm", period: 2.4, kind: "wait", to: 0.85, verb: "Lọc trà", color: "#8A5A2B" },
-      { label: "Rót sữa tươi", period: 2.0, kind: "hold", to: 0.6, verb: "Giữ để rót", color: "#FBF7EE" },
-      { label: "Thêm sữa đặc", period: 2.4, kind: "hold", to: 0.3, verb: "Giữ để rót", color: "#F3E6C8" },
-      { label: "Lắc với đá", period: 1.3, kind: "count", n: 6, unit: "lần", verb: "Lắc" }] },
+    steps: [{ label: "Pha trà đậm", acts: [A.teaShaker] }, { label: "Rót sữa tươi", acts: [A.milkShaker] },
+      { label: "Thêm sữa đặc", acts: [A.condShaker] }, { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5), A.cup, A.pour, A.serve] }] },
 );
 
 export const QUALITY = ["", "Tạm được", "Ngon", "Tuyệt hảo"] as const;

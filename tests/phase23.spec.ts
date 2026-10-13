@@ -126,9 +126,10 @@ test("Phase 23: đồ hoạ, khung hình, cỡ chữ, tương phản, giảm chu
   expect(await G(page, "w.customers.colorblind")).toBe(true);
   await G(page, "(b.brewPanel.show(b.biz.recipe('den')), 0)");
   await expect(page.locator('[data-name="Brew"]')).toBeVisible();
-  const zones = await page.evaluate(() => [".zone.good", ".zone.perfect"].map((s) => { const c = getComputedStyle(document.querySelector('[data-name="Brew"] ' + s)!); return [c.backgroundImage.includes("gradient"), c.backgroundColor]; }));
-  expect(zones[0][0], "vùng 'được' phải có hoa văn sọc").toBe(true);
-  expect(zones[1][1]).toBe("rgb(47, 111, 181)");
+  // 0.45: quầy pha không dựa vào màu — món cần dùng có mũi tên ▼ và dòng chữ gợi ý bước kế tiếp
+  const cue = await page.evaluate(() => { const n = document.querySelector('[data-name="Brew"] .bd-next')!; return [getComputedStyle(n, "::before").content, document.querySelector('[data-name="Brew"] .brew-hint')!.textContent]; });
+  expect(cue[0]).toContain("▼");
+  expect(cue[1]).toContain("Tiếp theo");
   await page.waitForTimeout(300);
   await page.screenshot({ path: shot(info, "phache_mu_mau") });
   await page.locator('[data-name="Brew"] [data-panel="cancel"]').tap();

@@ -96,16 +96,16 @@ test("Phase 26: khói ở quầy, lá rơi, tiền bay khi bán, nét mặt khá
   await G(page, "(b.brewPanel.debugPos = 0.5, b.brewPanel.hit(), 0)");
   expect(await G(page, "[{ ...b.brewPanel.fxCount }, document.querySelectorAll('.brew-fx.drop').length, document.querySelectorAll('.brew-fx.star').length, document.querySelector('.brew-cup').classList.contains('pop')]")).toEqual([{ ice: 0, steam: 0, drop: 3, star: 5 }, 3, 5, true]);
   await G(page, "(b.brewPanel.hit(), 0)");
-  expect(await G(page, "document.querySelectorAll('.brew-fx.steam').length")).toBe(3);
+  expect(await G(page, "b.brewPanel.fxCount.drop")).toBe(6);   // 0.45: bước 1–2 là chuẩn bị ly+phin, xúc cà phê
   await page.screenshot({ path: shot(info, "pha_che_hieu_ung") });
   // 3) chờ nhỏ giọt → khói; lệch tay thì không có sao
   await G(page, "(b.brewPanel.debugPos = 0.02, b.brewPanel.hit(), 0)");
-  expect(await G(page, "({ ...b.brewPanel.fxCount })")).toEqual({ ice: 0, steam: 6, drop: 3, star: 10 });
+  expect(await G(page, "({ ...b.brewPanel.fxCount })")).toEqual({ ice: 0, steam: 3, drop: 6, star: 10 });
   // 4) thêm đường và đá → đá rơi
   await G(page, "(b.brewPanel.debugPos = 0.5, 0)");
   await page.evaluate(() => { const p = (window as any).__gpv.boot.brewPanel; p.debugPos = null; p.pos = 0.5; });
   await G(page, "(() => { const p = b.brewPanel; p.debugPos = 0.5; p.hit(); p.debugPos = null; })()");
-  expect(await G(page, "({ ...b.brewPanel.fxCount })")).toEqual({ ice: 4, steam: 6, drop: 3, star: 15 });
+  expect(await G(page, "({ ...b.brewPanel.fxCount })")).toEqual({ ice: 4, steam: 3, drop: 6, star: 15 });
   await expect(stall).toBeVisible({ timeout: 10_000 });
   // các mảnh hiệu ứng tự biến mất
   await expect.poll(() => page.evaluate(() => document.querySelectorAll(".brew-fx").length), { timeout: 6000 }).toBe(0);

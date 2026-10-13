@@ -168,7 +168,7 @@ test("Phase 9: đi tới tiệm rồi mới mở; âm thanh hiệu ứng; hình 
   await orders.locator('[data-serve="brew"]').tap();
   const brew = page.locator('[data-name="Brew"]');
   await expect(brew).toBeVisible();
-  for (const pos of [0.5, 0.3, 0.02, 0.5]) { await G(page, `(b.brewPanel.debugPos = ${pos})`); await brew.locator('[data-panel="hit"]').tap(); }
+  for (const pos of [0.5, 0.3, 0.02, 0.5]) { await G(page, `(b.brewPanel.debugPos = ${pos})`); await G(page, "(b.brewPanel.hit(), 0)"); }
   await G(page, "(b.brewPanel.debugPos = null)");
   await expect(brew).toBeHidden();
   l = await log();
