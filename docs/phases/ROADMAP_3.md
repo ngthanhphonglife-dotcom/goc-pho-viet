@@ -1,0 +1,20 @@
+# Lộ trình 3 — Mở rộng quán và khu phố (phase 40–49)
+
+Tiếp theo lộ trình 2 (cốt truyện và đời sống khu phố, phase 29–39). Mỗi phase xong đều chơi được trên link web và tự build iOS.
+Giữ nguyên các nguyên tắc: không cờ bạc, không đổi tiền thật, không giao dịch giữa người chơi; chính quyền trung lập, không hối lộ;
+tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổng hợp; xếp hạng 4+.
+
+| Phase | Nội dung | Trạng thái |
+|---|---|---|
+| 40 | **Âm thanh cho truyện:** Lan hát trên sân khấu nhỏ (giai điệu tự soạn, giọng "la la" có rung, đàn gảy đệm), vỗ tay sau mỗi bài, nhạc nền nhỏ lại khi đang hát, to nhỏ theo khoảng cách | Xong (0.43.0) |
+| 41 | **Người phụ quán:** tuyển người phụ (mỗi người một tính cách, điểm mạnh), trả lương theo ngày, xếp ca, người phụ giỏi lên tay nghề | |
+| 42 | **Xe cà phê thứ hai:** mua thêm một xe, đặt ở khu khác, người phụ trông; sổ thu chi tách theo từng xe | |
+| 43 | **Món của riêng quán:** tự phối nguyên liệu thành món mới, đặt tên, định giá; khách quen có món ruột | |
+| 44 | **Hội chợ cuối tuần:** mỗi tháng một lần cả phố dựng gian hàng; quán dựng gian riêng, có trò chơi nhỏ (không tiền thật) và giải thưởng uy tín | |
+| 45 | **Khách đặc biệt:** người viết bài ẩm thực, đoàn khách du lịch, người quay video ẩm thực (tên hư cấu) — phục vụ tốt thì quán được biết nhiều hơn | |
+| 46 | **Thời tiết lớn:** bão, ngập phố, nắng nóng gay gắt — báo trước, chuẩn bị (che chắn, dời quầy, nước mát), hàng xóm giúp nhau | |
+| 47 | **Phòng trọ của mình:** về phòng nghỉ cuối ngày, sức khoẻ và tinh thần ảnh hưởng tốc độ pha, trang trí phòng | |
+| 48 | **Giấc mơ có mặt bằng:** mục tiêu cuối — dành dụm thuê mặt bằng nhỏ, khai trương quán; màn kết thúc và chơi tiếp sau kết | |
+| 49 | **Cân bằng lại và kiểm tra toàn bộ** | |
+
+Thứ tự có thể đổi theo ý người chơi.

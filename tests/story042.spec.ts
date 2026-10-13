@@ -68,6 +68,10 @@ test("0.42.1: Lan hát trên sân khấu nhỏ buổi tối", async ({ page }, i
   await G(page, "w.centerOn(b.stageShow.x, false)");
   await page.waitForTimeout(1500);
   await page.screenshot({ path: shot(info, "lan_hat") });
+  // 0.43: tiếng hát to nhất khi khung nhìn ở sân khấu, nhạc nền nhỏ lại; hát xong một bài thì vỗ tay
+  expect(await G(page, "(w.step(0.1), [b.stageLevel > 0.9, g.singer.singing, Math.round(g.music.volume() / (s.settings ? 1 : 1) * 100) <= 35])")).toEqual([true, true, true]);
+  expect(await G(page, "(g.singer.onSongEnd(), g.sfx.log.slice(-1)[0].replace('muted:', ''))")).toBe("clap");
+  expect(await G(page, "(w.centerOn(0, false), w.step(0.1), [w.camera.center < b.stageShow.x - 1100, b.stageLevel])")).toEqual([true, 0]);
   // trời mưa hoặc quá 21:00 thì nghỉ hát
   expect(await G(page, "(t.set(9, H(21, 10)), (() => { for (let i = 0; i < 10; i++) w.step(0.1); })(), [w.life.performer, b.stageOn])")).toEqual([null, false]);
   expect(errors).toEqual([]);

@@ -16,6 +16,7 @@ import "./screens/screens.css";
 import { Boot } from "./app/Boot";
 import { sfx } from "./core/Sfx";
 import { music } from "./core/Music";
+import { singer } from "./core/Singer";
 import { clipKey, voice, VOICE_ENABLED } from "./core/Voice";
 import { dialogueFor } from "./data/dialogues";
 import { DEMO_STATE } from "./core/GameState";
@@ -38,6 +39,7 @@ const hook = {
   get time() { return boot.time; },
   sfx,
   music,
+  singer,
   voice,
   clipKey,
   rep,

@@ -45,6 +45,7 @@ import { QUALITY, type Recipe } from "../data/items";
 import { OrdersPanel } from "../screens/OrdersPanel";
 import { ShopPanel } from "../screens/ShopPanel";
 import { SHOP_CLOSE, SHOP_OPEN } from "../data/items";
+import { singer } from "../core/Singer";
 import { sfx } from "../core/Sfx";
 import { music } from "../core/Music";
 import { voice, VOICE_ENABLED } from "../core/Voice";
@@ -249,7 +250,9 @@ export class Boot {
       if (this.ui) requestAnimationFrame(() => fitTexts(this.ui.root));
     });
     sfx.volume = () => this.settings.value.sfx / 100;
-    music.volume = () => this.settings.value.music / 100;
+    music.volume = () => this.settings.value.music / 100 * (singer.singing ? 0.35 : 1);   // 0.43: Lan hát thì nhạc nền nhỏ lại
+    singer.volume = () => this.settings.value.music / 100;
+    singer.onSongEnd = () => { if (this.stageOn && this.stageLevel > 0.3) sfx.play("clap"); };
     ambience.volume = () => this.settings.value.ambience / 100;
     voice.volume = () => this.settings.value.sfx / 100;
     // chọn "Tiếng Việt" mà máy không có giọng đọc tiếng Việt → tự dùng giọng líu lo
@@ -1881,10 +1884,14 @@ export class Boot {
     return p ? { x: p.x + (p.flip ? -20 : 20), y: p.y - 44 } : null;
   }
   stageOn = false;
+  stageLevel = 0;
   private stageTick(dt: number, m: number, kind: string): void {
     const at = this.screen === "game" && this.world.lifeEnabled && m >= STAGE_HOURS[0] && m < STAGE_HOURS[1] && kind !== "heavyRain" && kind !== "lightRain" ? this.stageShow : null;
     this.stageOn = !!at;
     this.world.life.performer = at ? { id: "lan", x: at.x, y: at.y } : null;
+    // 0.43: tiếng hát to nhỏ theo khoảng cách từ giữa khung nhìn tới sân khấu
+    this.stageLevel = at ? Math.max(0, 1 - Math.abs(this.world.camera.center - at.x) / 1100) : 0;
+    singer.update(this.stageLevel);
     if (!at) return;
     this.noteT -= dt;
     if (this.noteT <= 0) { this.noteT = 0.7 + Math.random() * 0.5; this.world.vfx.emit("note", at.x, at.y - 230); }
