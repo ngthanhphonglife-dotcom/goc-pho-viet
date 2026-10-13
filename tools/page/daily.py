@@ -8,9 +8,12 @@ from topics import T
 from nhac import lofi
 OUT=os.environ.get("GPV_OUT",HERE+"/out"); STATE=os.environ.get("GPV_STATE",HERE+"/lich-su.json"); os.makedirs(OUT,exist_ok=True)
 def pick(date):
+    """3 chủ đề KHÁC NHAU cho bài đăng, story, reel của cùng một ngày."""
     st=json.load(open(STATE)) if os.path.exists(STATE) else {"done":[]}
-    left=[t for t in T if t["k"] not in st["done"][-(len(T)-1):]]
-    t=random.Random(date.toordinal()).choice(left); return t,st
+    recent=st["done"][-(len(T)-4):]
+    left=[t for t in T if t["k"] not in recent]; r=random.Random(date.toordinal()); r.shuffle(left)
+    if len(left)<3: left=left+[t for t in T if t not in left]
+    return left[:3],st
 WALK={"cn1","sv1","sv2","kh_dl1","kh_hs1","kh_hs2","hoang","dongnat","cn2"}
 # nhân vật đội mũ: nét mặt "happy" (mắt cười) bị vành mũ che mất mắt, nên luôn dùng "normal"
 CAP={"player","player_f","chutu","minh","kh_ship1","kh_ship2","congan","tratu","csgt","qltt","pccc","dienluc","cn1","xeom"}
@@ -185,10 +188,17 @@ def caption(t,look):
     r=random.Random(look["cap"]); return f"{r.choice(HOOK)}\n\n{t['c']}\n\n{r.choice(CTA)}\n{r.choice(TAGS)}"
 if __name__=="__main__":
     date=datetime.date.today() if len(sys.argv)<2 else datetime.date.fromisoformat(sys.argv[1])
-    t,st=pick(date); look=look_for(date,st); JIT=look['jit']; d=f"{OUT}/{date}-{t['k']}"; os.makedirs(d,exist_ok=True)
-    post(t,d+"/bai.png",look); story(t,d+"/tin.png",look)
-    if not os.environ.get("GPV_NOREEL"): reel(t,d+"/reel.mp4",look)
-    open(d+"/caption.txt","w").write(caption(t,look))
-    json.dump({"dir":d,"k":t["k"],"look":look},open(OUT+"/moi-nhat.json","w"))
-    if "--ghi" in sys.argv: st["done"].append(t["k"]); st.setdefault("look",[]).append(look); json.dump(st,open(STATE,"w"))
-    print(d,look)
+    (tp,ts,tr),st=pick(date); look=look_for(date,st); JIT=look['jit']
+    d=f"{OUT}/{date}"; os.makedirs(d,exist_ok=True)
+    # story và reel đổi màu + bố cục so với bài đăng và so với nhau
+    r=random.Random(date.toordinal()*13+5); ths=[x for x in THEMES if x!=look["theme"]]; lays=["duoi","tren","the"]
+    ls=dict(look,theme=r.choice(ths),dir=r.choice([-1,1]),jit=r.randrange(-260,261))
+    lr=dict(look,theme=r.choice([x for x in THEMES if x!=ls["theme"]]),story=r.choice([x for x in lays if x!=look["story"]]),dir=-ls["dir"],jit=r.randrange(-260,261),seed=r.randrange(1000),cap=(look["cap"]+37)%100)
+    JIT=look["jit"]; post(tp,d+"/bai.png",look)
+    JIT=ls["jit"]; story(ts,d+"/tin.png",ls)
+    if not os.environ.get("GPV_NOREEL"): JIT=lr["jit"]; reel(tr,d+"/reel.mp4",lr)
+    open(d+"/caption-bai.txt","w").write(caption(tp,look)); open(d+"/caption-reel.txt","w").write(caption(tr,lr))
+    open(d+"/ghi-chu.txt","w").write(f"Bài đăng: {tp['k']} | Story: {ts['k']} | Reel: {tr['k']}\n")
+    json.dump({"dir":d,"k":[tp["k"],ts["k"],tr["k"]],"look":look},open(OUT+"/moi-nhat.json","w"))
+    if "--ghi" in sys.argv: st["done"]+= [tp["k"],ts["k"],tr["k"]]; st.setdefault("look",[]).append(look); json.dump(st,open(STATE,"w"))
+    print(d,tp["k"],ts["k"],tr["k"])
