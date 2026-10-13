@@ -74,10 +74,11 @@ test("Phase 7: kho, thực đơn, pha chế, khay pha sẵn", async ({ page }, i
   await expect(panel).toBeVisible();
   await expect(panel.locator(".brew-steps li")).toHaveCount(4);
   await expect(panel.locator(".brew-steps li.now")).toHaveText("Cho sữa đặc vào ly");
-  // kim thật sự chạy
-  const p1 = await G(page, "brew.pos");
+  // 0.44: bước đầu là "giữ để rót" — giữ tay thì sữa đặc dâng lên trong ly
+  const p1 = await G(page, "(brew.holding = true, brew.pos)");
   await page.waitForTimeout(350);
   expect(await G(page, "brew.pos")).not.toBe(p1);
+  await G(page, "(brew.holding = false, 0)");
   // đang pha thì đồng hồ dừng
   await page.screenshot({ path: shot(info, "brew") });
   await G(page, "(brew.debugPos = 0.5)");
