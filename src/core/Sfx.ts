@@ -6,7 +6,9 @@ export type SfxName = "tap" | "open" | "close" | "coin" | "perfect" | "good" | "
   // Phase 21 — tiếng pha chế và bước chân
   | "pour" | "drip" | "ice" | "stir" | "scoop" | "squeeze" | "steam" | "step"
   // 0.33.1 — còi xe ưu tiên (hai tiếng cao – thấp, ngắn và nhỏ để không gây khó chịu)
-  | "siren";
+  | "siren"
+  // 0.43 — vỗ tay khi Lan hát xong một bài
+  | "clap";
 
 /** Tiếng động dạng nhiễu (rót nước, xúc hạt, hơi nóng…): [bắt đầu, dài, kiểu lọc, tần số đầu, tần số cuối, âm lượng]. */
 type Hiss = [start: number, dur: number, type: BiquadFilterType, f0: number, f1: number, vol: number];
@@ -16,6 +18,7 @@ const HISS: Partial<Record<SfxName, Hiss[]>> = {
   steam: [[0, 0.9, "highpass", 4500, 6500, 0.3]],
   squeeze: [[0, 0.18, "bandpass", 1400, 900, 0.3], [0.24, 0.16, "bandpass", 1500, 950, 0.28]],
   step: [[0, 0.045, "lowpass", 420, 260, 1.5]],
+  clap: Array.from({ length: 22 }, (_, i): Hiss => [i * 0.075 + ((i * 37) % 11) * 0.006, 0.05, "bandpass", 1400 + ((i * 53) % 7) * 120, 1100, 0.9 - i * 0.025]),
 };
 
 type Note = [freq: number, start: number, dur: number, type?: OscillatorType, vol?: number, slideTo?: number];
@@ -45,6 +48,7 @@ const SOUNDS: Record<SfxName, Note[]> = {
   squeeze: [[520, 0.02, 0.12, "sine", 0.12, 380]],
   steam: [],
   step: [],
+  clap: [],
 };
 
 export class Sfx {
