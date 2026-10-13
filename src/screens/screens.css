@@ -412,6 +412,8 @@
 .of-card.closed { background: #f1ede4; }
 .of-row { display: flex; align-items: center; gap: calc(14 * var(--u)); margin-top: calc(10 * var(--u)); padding-top: calc(10 * var(--u)); border-top: calc(2 * var(--u)) dashed rgba(75, 46, 46, 0.2); }
 .of-info { flex: 1; min-width: 0; }
+.of-row.wrap { flex-wrap: wrap; justify-content: flex-end; }
+.of-row.wrap .of-info { flex-basis: 100%; }
 .of-info strong { display: block; font-size: calc(27 * var(--u)); color: var(--ink); line-height: 1.2; }
 .of-info span { display: block; font-size: calc(23 * var(--u)); color: var(--sub); line-height: 1.25; }
 .modal .of-row .btn { flex: none; min-height: calc(84 * var(--u)); padding: calc(6 * var(--u)) calc(18 * var(--u)); font-size: calc(26 * var(--u)); }

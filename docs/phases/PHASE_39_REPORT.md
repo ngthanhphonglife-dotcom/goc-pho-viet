@@ -30,6 +30,11 @@ Người chơi báo "đồ hoạ bị đen, nhân vật, tất cả".
 - Ban đêm trước đây nhân màu cả phố còn 0,45–0,5 nên nhân vật gần như đen; giờ 0,64–0,72, chạng vạng và trời mây / mưa cũng bớt tối (`src/world/Atmosphere.ts`). Đêm vẫn tối hơn trưa rõ ràng, đèn quán vẫn nổi.
 - `phase5` (ngày đêm, mưa) đạt.
 
+## 0.41.2 — ảnh App Store mới
+
+- Bộ 10 ảnh iPhone (1320×2868) và iPad (2752×2064) chụp lại theo bản hiện tại: phố ban ngày (có hộp đèn tên quán), cư dân trò chuyện, suy nghĩ, mưa, đêm, pha chế, **thương hiệu quán**, **tuyến truyện dài**, **cơ quan đơn vị**, màn mở đầu cốt truyện (`tools/store/shots.spec.ts`).
+- Sửa lỗi hiển thị: dòng "Gửi tiết kiệm" ở ngân hàng bị ép một chữ mỗi dòng trên điện thoại (ba nút chiếm hết chỗ) — giờ chữ nằm trọn một hàng, nút xuống hàng dưới.
+
 ## Còn tồn tại
 
 - Các ưu đãi "khách đông hơn" ít tác dụng khi người bán đã hết sức pha; muốn bán nhiều hơn phải pha nhanh hơn hoặc nhờ Mai phụ. Đây là chủ ý (một người một xe), ghi lại để cân nhắc sau.
