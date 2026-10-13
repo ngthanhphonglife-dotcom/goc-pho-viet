@@ -23,7 +23,7 @@ async function brewWith(page: Page, recipe: string, positions: number[]) {
   await expect(panel).toBeVisible();
   for (const pos of positions) {
     await G(page, `(brew.debugPos = ${pos})`);
-    await panel.locator('[data-panel="hit"]').tap();
+    await G(page, "(brew.hit(), 0)");
   }
   await G(page, "(brew.debugPos = null)");
   await expect(panel).toBeHidden();
@@ -74,17 +74,16 @@ test("Phase 7: kho, thực đơn, pha chế, khay pha sẵn", async ({ page }, i
   await expect(panel).toBeVisible();
   await expect(panel.locator(".brew-steps li")).toHaveCount(4);
   await expect(panel.locator(".brew-steps li.now")).toHaveText("Cho sữa đặc vào ly");
-  // 0.44: bước đầu là "giữ để rót" — giữ tay thì sữa đặc dâng lên trong ly
-  const p1 = await G(page, "(brew.holding = true, brew.pos)");
-  await page.waitForTimeout(350);
-  expect(await G(page, "brew.pos")).not.toBe(p1);
-  await G(page, "(brew.holding = false, 0)");
+  // 0.45: quầy pha kéo thả — chạm chồng ly thì ly ra thảm pha, gợi ý chuyển sang bước kế
+  await panel.locator('.bd-tool[data-tool="cup"]').tap();
+  expect(await G(page, "brew.desk$.cup")).toBe(true);
+  await expect(panel.locator(".brew-hint")).toContainText("sữa đặc");
   // đang pha thì đồng hồ dừng
   await page.screenshot({ path: shot(info, "brew") });
   await G(page, "(brew.debugPos = 0.5)");
   for (let i = 0; i < 4; i++) {
     expect((await G(page, "brew.state")).step).toBe(i);
-    await panel.locator('[data-panel="hit"]').tap();
+    await G(page, "(brew.hit(), 0)");
   }
   await G(page, "(brew.debugPos = null)");
   await expect(panel).toBeHidden();
@@ -105,7 +104,7 @@ test("Phase 7: kho, thực đơn, pha chế, khay pha sẵn", async ({ page }, i
   const before = await G(page, "JSON.stringify([s.stock, s.ready])");
   await stall.locator('[data-brew="sua"]').tap();
   await G(page, "(brew.debugPos = 0.5)");
-  await panel.locator('[data-panel="hit"]').tap();
+  await G(page, "(brew.hit(), 0)");
   await panel.locator('[data-panel="cancel"]').tap();
   await G(page, "(brew.debugPos = null)");
   await expect(panel).toBeHidden();

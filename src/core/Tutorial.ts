@@ -12,7 +12,7 @@ export interface TutorialState { step: TutStep; skipped?: boolean }
 export interface TutStepInfo { id: TutStep; title: string; text: string; /** nút trên màn hình cần chỉ vào */ target?: "shop" | "stall" | "sell" }
 export const TUT_STEPS: TutStepInfo[] = [
   { id: "buy", title: "Mua nguyên liệu", text: "Chạm nút Cửa hàng để qua tạp hoá Cô Ba. Bấm + chọn một món (ví dụ một bịch đá) rồi bấm Mua hàng.", target: "shop" },
-  { id: "brew", title: "Pha ly đầu tiên", text: "Chạm Quầy hàng, chọn một món rồi bấm Pha chế. Chạm đúng lúc kim vào vùng xanh để ly ngon hơn.", target: "stall" },
+  { id: "brew", title: "Pha ly đầu tiên", text: "Chạm Quầy hàng, chọn một món rồi bấm Pha chế. Trên quầy pha, kéo (hoặc chạm) từng món theo gợi ý: lấy ly, đặt phin, xúc cà phê, rót nước sôi…", target: "stall" },
   { id: "sell", title: "Bán ly đầu tiên", text: "Có khách tới rồi! Chạm nút Bán hàng ở giữa, rồi giao ly cho khách.", target: "sell" },
   { id: "day", title: "Kết thúc ngày", text: "Cứ bán tiếp tới tối. Muốn nghỉ sớm: Quầy hàng › Đóng quầy, xem tổng kết ngày." },
 ];

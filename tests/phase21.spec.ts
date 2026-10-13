@@ -125,13 +125,13 @@ test("Phase 21: tiếng pha chế theo từng thao tác", async ({ page }, info)
   const map = await G(page, `[["Rót nước sôi", "pour"], ["Chờ cà phê nhỏ giọt", "drip"], ["Thêm đường và đá", "ice"], ["Khuấy đều, thêm đá", "ice"], ["Khuấy nhẹ, thêm đá", "ice"], ["Vắt tắc", "squeeze"],
     ["Cho cà phê vào phin", "scoop"], ["Lắc với đá", "ice"], ["Hâm nóng sữa", "steam"], ["Khuấy bột cacao", "stir"], ["Pha trà", "pour"], ["Thêm đường", "scoop"]].map(([l, want]) => [l, g.brewSound(l), want])`);
   for (const [label, got, want] of map) expect(got, label).toBe(want);
-  // pha một ly cà phê đen: mỗi lần bấm phát tiếng của thao tác đó trước tiếng chấm điểm
+  // pha một ly cà phê đen (0.45: chuẩn bị ly+phin, xúc cà phê, rót nước chờ nhỏ giọt, đường+đá): mỗi lần bấm phát tiếng của thao tác đó trước tiếng chấm điểm
   const n0 = await G(page, "X.log.length");
   await G(page, "(b.brewPanel.debugPos = 0.5, b.brewPanel.show(b.biz.recipe('den')), 0)");
   await expect(page.locator('[data-name="Brew"]')).toBeVisible();
   for (let i = 0; i < 4; i++) { await G(page, "b.brewPanel.hit()"); await page.waitForTimeout(60); }
   await page.waitForTimeout(300);
   const log: string[] = await G(page, "X.log.slice(" + n0 + ").filter((x) => x !== 'open' && x !== 'close' && x !== 'tap')");
-  expect(log.slice(0, 9)).toEqual(["scoop", "perfect", "pour", "perfect", "drip", "perfect", "ice", "perfect", "done"]);
+  expect(log.slice(0, 9)).toEqual(["scoop", "perfect", "scoop", "perfect", "drip", "perfect", "ice", "perfect", "done"]);
   expect(errors, errors.join("\n")).toEqual([]);
 });

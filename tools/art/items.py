@@ -136,6 +136,64 @@ ICONS = {
 }
 
 
+# ----- 0.45: đồ nghề trên quầy pha (kéo thả) -----
+STEEL = "#C9CDD3"
+STEEL_D = "#9AA1A9"
+
+
+def t_phin():
+    return j(outlined([rect(70, 150, 116, 22, STEEL, 8), path("M86,74 L170,74 L162,150 L94,150 Z", STEEL), rect(80, 60, 96, 18, STEEL_D, 8)], W),
+             stroke("M98,92 L158,92", STEEL_D, 4), stroke("M100,116 L156,116", STEEL_D, 4),
+             outlined([rect(108, 44, 40, 18, STEEL_D, 6), circle(128, 40, 8, STEEL_D)], 4))
+
+
+def t_kettle():
+    return j(outlined([path("M66,214 L190,214 L176,110 Q128,90 80,110 Z", "#D8DDE2"), path("M176,128 Q214,112 222,80 L230,86 Q222,130 182,150 Z", "#D8DDE2"),
+                       ellipse(128, 104, 50, 14, STEEL), rect(118, 84, 20, 14, "#4B2E2E", 5)], W),
+             stroke("M84,104 Q70,60 128,52 Q186,60 172,104", "#4B2E2E", 9), poly([(90, 130), (100, 130), (96, 200), (86, 200)], "#FFFFFF", 'opacity="0.5"'),
+             stroke("M118,36 q-8,-10 0,-20", "#B9B2A8", 5), stroke("M140,32 q-8,-10 0,-20", "#B9B2A8", 5))
+
+
+def t_shaker():
+    return j(outlined([path("M84,104 L172,104 L162,222 L94,222 Z", STEEL), path("M90,70 L166,70 L172,104 L84,104 Z", "#D8DDE2"), rect(112, 40, 32, 32, STEEL_D, 8)], W),
+             stroke("M86,104 L170,104", STEEL_D, 5), poly([(100, 116), (110, 116), (108, 210), (100, 210)], "#FFFFFF", 'opacity="0.5"'))
+
+
+def t_spoon():
+    return j(outlined([rect(118, 40, 14, 160, STEEL, 6), ellipse(125, 206, 22, 30, STEEL)], W), ellipse(119, 200, 7, 12, "#FFFFFF", 'opacity="0.6"'))
+
+
+def t_tray():
+    return j(outlined([rect(28, 130, 200, 64, "#5A3A28", 14), rect(40, 140, 176, 44, "#7A5238", 10)], W), text("GIAO MÓN", 128, 170, 24, "#F6E7C1", "Bold"))
+
+
+def t_coffee_jar():
+    return j(outlined([rect(66, 80, 124, 140, "#E9DCC6", 20), rect(76, 54, 104, 32, "#8A5632", 10)], W), rect(76, 110, 104, 90, "#6B3F22", 14),
+             text("CÀ PHÊ", 128, 150, 22, "#F6E7C1", "Bold"), text("bột phin", 128, 178, 16, "#F2C14E", "Medium"))
+
+
+def t_teapot():
+    return j(outlined([ellipse(128, 156, 70, 58, "#F4F1EA"), path("M186,150 Q226,128 230,96 L238,100 Q234,146 196,170 Z", "#F4F1EA"), path("M58,140 Q24,140 30,172 Q36,196 64,186", "none"),
+                       ellipse(128, 100, 34, 10, "#D9D6CF"), circle(128, 86, 10, "#6FA35A")], W),
+             stroke("M60,140 Q28,140 34,170 Q40,192 66,182", O, 9), path("M84,150 Q128,130 172,150", "none", 'stroke="#6FA35A" stroke-width="8"'))
+
+
+def t_cups():
+    one = lambda dx, dy: outlined([path("M%d,%d L%d,%d L%d,%d L%d,%d Z" % (80 + dx, 70 + dy, 176 + dx, 70 + dy, 164 + dx, 200 + dy, 92 + dx, 200 + dy), "#F4FAFD")], W)
+    return j(one(-10, 22), one(0, 10), one(10, 0), poly([(100, 84), (112, 84), (116, 190), (106, 190)], "#FFFFFF", 'opacity="0.7"'))
+
+
+def t_ice_bucket():
+    return j(outlined([path("M62,104 L194,104 L180,220 L76,220 Z", "#6FA8DC"), rect(56, 94, 144, 20, "#4E8CC4", 8)], W),
+             group(j(outlined([rect(0, 0, 44, 40, "#CFE9F7", 9)], 4)), 'transform="translate(84,62) rotate(-10)"'),
+             group(j(outlined([rect(0, 0, 44, 40, "#CFE9F7", 9)], 4)), 'transform="translate(128,58) rotate(12)"'),
+             text("ĐÁ", 128, 172, 30, "#FFFFFF", "Bold"))
+
+
+ICONS.update({"tool_phin": t_phin, "tool_kettle": t_kettle, "tool_shaker": t_shaker, "tool_spoon": t_spoon, "tool_tray": t_tray,
+              "tool_coffee": t_coffee_jar, "tool_teapot": t_teapot, "tool_cups": t_cups, "tool_ice": t_ice_bucket})
+
+
 def main():
     import cairosvg
     from PIL import Image
