@@ -31,8 +31,16 @@ Lời thoại gọi người chơi là "anh chị" (không đoán giới tính).
 - `tests/story042.spec.ts`: kết theo mọi tổ hợp lựa chọn của ba tuyến mới, điều kiện mở theo ngày và uy tín, đồ quà không bán và chỉ hiện khi đã có, đạt kết "Góc sách cà phê" thì kệ sách tự đặt trên phố, khách cầm ly (ẩn khi che dù).
 - `phase38` (6 tuyến), `phase13`, `phase20` (Trang trí), `phase36` (ngân hàng), `phase8` (khách) đạt.
 
+## 0.42.1 — Lan hát buổi tối
+
+- Đạt kết "Đêm nhạc góc phố" và sân khấu nhỏ đang đặt trên phố: 19:00–21:00 trời không mưa, Lan đứng trên sân khấu hát trước micro, nốt nhạc bay lên, sân khấu có quầng đèn ấm.
+- Người qua đường đi ngang thường dừng lại nghe một lúc; trong giờ hát khách ghé quán đông hơn 10%.
+- Chạm vào Lan lúc đang hát vẫn trò chuyện được; hát xong Lan đi tiếp theo lịch (tìm lại đường, không đi xuyên vật cản).
+- Cột đèn của sân khấu cao hơn để dây đèn không che mặt người hát.
+- `tests/story042.spec.ts`: chưa đạt kết thì không hát; đạt kết thì 19:30 Lan đứng đúng chỗ, đang hát, khách ×1,1; quá 21:00 thì nghỉ.
+
 ## Còn tồn tại
 
-- Lan chưa đứng hát trên sân khấu nhỏ vào buổi tối; sân khấu hiện là đồ trang trí.
+- Chưa có tiếng hát (chỉ có hình và nốt nhạc).
 
 README: đã cập nhật; chính sách riêng tư: không đổi.
