@@ -45,10 +45,11 @@ export class DecoratePanel extends Modal {
       img(ART + d.id + ".svg", "", pic, d.name);
       el("strong", "", c, d.name);
       el("span", "dc-meta", c, `${d.kind} · sức hút +${d.charm}`);
+      if (d.story) { c.classList.add("limited"); el("span", "dc-limited", c, "Quà từ tuyến truyện"); }
       if (d.event) { c.classList.add("limited"); el("span", "dc-limited", c, this.decor.onSale(d.id) ? "Chỉ bán dịp này" : "Đồ giới hạn — hết dịp bán"); }
       el("span", "dc-own", c, owned ? `Có ${owned}/${OWN_MAX} · trong kho ${stock}` : "Chưa có");
       const row = el("div", "dc-row", c);
-      const buy = button("", row, formatMoney(d.price), () => this.act.buy(d.id));
+      const buy = button("", row, d.story ? "Quà tặng" : formatMoney(d.price), () => this.act.buy(d.id));
       buy.dataset.buy = d.id;
       buy.disabled = owned >= OWN_MAX || this.money() < d.price || !this.decor.onSale(d.id);
       const put = button("primary", row, "Đặt", () => this.act.place(d.id));

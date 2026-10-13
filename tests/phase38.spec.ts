@@ -83,8 +83,8 @@ test("Phase 38: tuyến truyện dài — chương mở theo ngày, lựa chọn
   await page.locator('[data-name="Journal"] [data-panel="arcs"]').tap();
   const p = page.locator('[data-name="Arcs"]');
   await expect(p).toBeVisible();
-  await expect(p.locator(".fr-card")).toHaveCount(3);
-  await expect(p.locator('[data-arcs="count"]')).toContainText("2/3");
+  await expect(p.locator(".fr-card")).toHaveCount(6);   // 0.42: thêm 3 tuyến (Chú Tư, Cô Ba, Minh)
+  await expect(p.locator('[data-arcs="count"]')).toContainText("2/6");
   await expect(p.locator('[data-arc="sach"] [data-ending="goc"]')).toContainText("Góc sách cà phê");
   await expect(p.locator('[data-arc="sach"] [data-chapter="0"]')).toContainText("Bạn chọn: Nộp đi anh");
   await expect(p.locator('[data-arc="vannghe"] [data-ending="phuquan"]')).toBeVisible();

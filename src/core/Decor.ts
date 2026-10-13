@@ -38,9 +38,9 @@ export class Decor {
 
   /** Sự kiện nào đang diễn ra (Boot cung cấp) — đồ giới hạn chỉ bán trong sự kiện của nó. */
   eventActive: (id: EventId) => boolean = () => false;
-  onSale(id: string): boolean { const d = this.def(id); return !!d && (!d.event || this.eventActive(d.event)); }
+  onSale(id: string): boolean { const d = this.def(id); return !!d && !d.story && (!d.event || this.eventActive(d.event)); }
   /** Danh sách hiện trong bảng Trang trí: đồ thường + đồ giới hạn đang bán hoặc đã có. */
-  get catalog(): DecorDef[] { return DECOR.filter((d) => !d.event || this.onSale(d.id) || this.owned(d.id) > 0); }
+  get catalog(): DecorDef[] { return DECOR.filter((d) => d.story ? this.owned(d.id) > 0 : !d.event || this.onSale(d.id) || this.owned(d.id) > 0); }
   /** Tặng một món (quà sự kiện). */
   grant(id: string): boolean {
     if (!this.def(id) || this.owned(id) >= OWN_MAX) return false;

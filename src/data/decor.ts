@@ -1,6 +1,8 @@
 import type { EventId } from "./seasons";
 /** Đồ trang trí và kiểu quầy (Phase 13). Giá cân bằng ở Phase 24: khoảng 100.000đ cho mỗi điểm sức hút. */
-export interface DecorDef { id: string; name: string; kind: "Cây" | "Đèn" | "Bảng" | "Đồ ngồi"; price: number; charm: number;
+export interface DecorDef { id: string; name: string; kind: "Cây" | "Đèn" | "Bảng" | "Đồ ngồi" | "Quà"; price: number; charm: number;
+  /** 0.42: quà từ kết của tuyến truyện dài — không bán, chỉ nhận khi đạt kết. */
+  story?: boolean;
   /** Đồ giới hạn (Phase 20): chỉ bán trong sự kiện này; mua rồi thì giữ mãi. */
   event?: EventId }
 export const DECOR: DecorDef[] = [
@@ -16,6 +18,17 @@ export const DECOR: DecorDef[] = [
   { id: "fest_flag", name: "Cờ hội Hiên Nhà", kind: "Bảng", price: 180_000, charm: 3, event: "hoasua" },
   { id: "star_lantern", name: "Đèn ông sao", kind: "Đèn", price: 250_000, charm: 4, event: "trungthu" },
   { id: "peach_branch", name: "Cành đào Tết", kind: "Cây", price: 400_000, charm: 5, event: "tet" },
+  // 0.42: quà từ tuyến truyện dài
+  { id: "book_shelf", name: "Kệ sách của anh Hoàng", kind: "Quà", price: 0, charm: 5, story: true },
+  { id: "book_sign", name: "Bảng Tiệm sách Hiên Nhà", kind: "Quà", price: 0, charm: 3, story: true },
+  { id: "book_crate", name: "Thùng sách cuối tuần", kind: "Quà", price: 0, charm: 2, story: true },
+  { id: "mini_stage", name: "Sân khấu nhỏ của Lan", kind: "Quà", price: 0, charm: 5, story: true },
+  { id: "photo_board", name: "Ảnh đội văn nghệ", kind: "Quà", price: 0, charm: 2, story: true },
+  { id: "easel_art", name: "Giá tranh của Mai", kind: "Quà", price: 0, charm: 5, story: true },
+  { id: "frame_art", name: "Tranh xe cà phê", kind: "Quà", price: 0, charm: 3, story: true },
+  { id: "tool_box", name: "Hộp đồ nghề của Chú Tư", kind: "Quà", price: 0, charm: 3, story: true },
+  { id: "rice_stall", name: "Gánh xôi sáng của Cô Ba", kind: "Quà", price: 0, charm: 4, story: true },
+  { id: "rest_stop", name: "Trạm nghỉ shipper", kind: "Quà", price: 0, charm: 4, story: true },
 ];
 /** Mỗi món sở hữu tối đa bấy nhiêu cái; trên phố đặt tối đa PLACED_MAX món. */
 export const OWN_MAX = 3;

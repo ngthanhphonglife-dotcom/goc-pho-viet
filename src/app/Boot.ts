@@ -1285,7 +1285,7 @@ export class Boot {
     if (sale.mood === "happy") this.world.vfx.emit("heart", at.x, at.y - 60, 3);
     if (q === 3) this.world.vfx.emit("spark", at.x, at.y + 60, 10);
     cs.serve(uid, sale.mood);
-    this.brand.onSale(sale.mood);   // Phase 37: độ nhận biết, tiếng tăm, ly in tên
+    front.c.cup = this.brand.onSale(sale.mood) ? 2 : 1;   // 0.42: khách cầm ly đi (ly in tên quán nếu còn);   // Phase 37: độ nhận biết, tiếng tăm, ly in tên
     let capped = false;
     this.state.update((s) => {
       const t = this.today(s); // tạo số liệu ngày trước khi cộng uy tín (để nhớ uy tín đầu ngày)
@@ -1857,6 +1857,13 @@ export class Boot {
       const w = r.ending.reward, bits = [`+${w.rep ?? 0} uy tín`];
       if (w.aw) { this.brand.addAw(w.aw); bits.push(`+${w.aw} độ nhận biết`); }
       if (w.rate) bits.push(`khách đông hơn ${Math.round((w.rate - 1) * 100)}%`);
+      // 0.42: quà của kết hiện ra trên phố, tự đặt cạnh quầy (dời được ở Trang trí)
+      if (w.gift && this.decor.grant(w.gift)) {
+        const p = this.decor.place(w.gift, { x: this.world.player.home.x + 620 + (this.arcs.done % 4) * 110, y: 1600 });
+        if (p) this.showDecor();
+        const gn = this.decor.def(w.gift).name;
+        bits.push(p ? `quà: ${gn} (đặt cạnh quầy)` : `quà: ${gn} (trong kho Trang trí)`);
+      }
       if ((w.money ?? 0) + r.refund > 0) bits.push(`+${formatMoney((w.money ?? 0) + r.refund)}`);
       this.ui.toast(`Kết “${r.ending.title}” (${n.arc.title}): ${bits.join(", ")}`, 4200);
     } else this.ui.toast(`Đã ghi vào tuyến “${n.arc.title}”: chương ${n.index + 1}. Chương sau mở từ ngày mai`, 3000);
