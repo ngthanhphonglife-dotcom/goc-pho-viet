@@ -76,7 +76,7 @@ export interface WorldStats {
 
 /** Vẻ ngoài theo mùa / sự kiện (Phase 20). */
 /** Đồ trang trí có đèn: quầng sáng nằm ở tỉ lệ `at` chiều cao tính từ trên xuống, bán kính r. */
-const DECOR_LIGHTS: Record<string, { at: number; r: number }> = { lantern_stand: { at: 0.3, r: 170 }, light_pole: { at: 0.22, r: 230 }, star_lantern: { at: 0.35, r: 180 } };
+const DECOR_LIGHTS: Record<string, { at: number; r: number }> = { lantern_stand: { at: 0.3, r: 170 }, light_pole: { at: 0.22, r: 230 }, star_lantern: { at: 0.35, r: 180 }, mini_stage: { at: 0.2, r: 240 } };
 export interface SeasonLook { tint: number; alpha: number; petals: number | null; deco: "flags" | "lanterns" | "tet" | null }
 
 export class World {

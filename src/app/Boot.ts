@@ -95,6 +95,8 @@ const ICON_NAMES = ["icon_bag", "icon_calendar", "icon_check", "icon_decor", "ic
   "icon_quest_scroll", "icon_sell", "icon_settings", "icon_shop", "icon_stall", "icon_star", "icon_upgrade", "icon_weather_rain", "icon_weather_sun", "icon_weather_cloud", "icon_weather_moon"];
 
 const AUTOSAVE_MS = 30_000;
+/** 0.42.1: giờ Lan hát trên sân khấu nhỏ và lượng khách tăng thêm khi đang hát. */
+const STAGE_HOURS = [19 * 60, 21 * 60], STAGE_RATE = 1.1;
 
 export type ScreenName = "splash" | "loading" | "menu" | "game";
 
@@ -591,6 +593,7 @@ export class Boot {
       const wet = kind === "lightRain" || kind === "heavyRain";
       this.world.customers.raining = wet;
       this.world.player.c.umbrella = wet && !this.world.player.atHome;
+      this.stageTick(dt, inGame ? m : 9 * 60, kind);   // 0.42.1: Lan hát trên sân khấu nhỏ buổi tối
       // Phase 16: thành tựu — mỗi giây xét một lần khi đang chơi và không mở bảng nào
       this.achTimer -= dt;
       if (this.achTimer <= 0) { this.achTimer = 1; if (this.achievementsAuto && inGame && !this.fader.busy && !document.querySelector(".overlay.open, .dialogue.open")) this.checkAchievements(); }
@@ -1223,7 +1226,7 @@ export class Boot {
 
   /** Các ưu đãi "khách đông hơn" đang có; nhân lại và chặn trần trong finalRate() (Phase 24). */
   rateParts(): number[] {
-    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul, this.events.rateMul, this.roles.rateMul, this.brand.rateMul, this.arcs.rateMul];
+    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul, this.events.rateMul, this.roles.rateMul, this.brand.rateMul, this.arcs.rateMul * (this.stageOn ? STAGE_RATE : 1)];
   }
 
   /** Khách chọn món: sở thích loại khách × thời tiết, chỉ trong các món đã mở. */
@@ -1868,6 +1871,23 @@ export class Boot {
       this.ui.toast(`Kết “${r.ending.title}” (${n.arc.title}): ${bits.join(", ")}`, 4200);
     } else this.ui.toast(`Đã ghi vào tuyến “${n.arc.title}”: chương ${n.index + 1}. Chương sau mở từ ngày mai`, 3000);
     this.saveNow();
+  }
+
+  /** 0.42.1: đạt kết "Đêm nhạc góc phố" và sân khấu nhỏ đang đặt trên phố → 19:00–21:00 trời không mưa, Lan lên hát; khách ghé đông hơn 10%. */
+  private noteT = 0;
+  get stageShow(): { x: number; y: number } | null {
+    if (this.arcs.get("vannghe").ending !== "demnhac") return null;
+    const p = this.decor.placed.find((d) => d.id === "mini_stage");
+    return p ? { x: p.x + (p.flip ? -20 : 20), y: p.y - 44 } : null;
+  }
+  stageOn = false;
+  private stageTick(dt: number, m: number, kind: string): void {
+    const at = this.screen === "game" && this.world.lifeEnabled && m >= STAGE_HOURS[0] && m < STAGE_HOURS[1] && kind !== "heavyRain" && kind !== "lightRain" ? this.stageShow : null;
+    this.stageOn = !!at;
+    this.world.life.performer = at ? { id: "lan", x: at.x, y: at.y } : null;
+    if (!at) return;
+    this.noteT -= dt;
+    if (this.noteT <= 0) { this.noteT = 0.7 + Math.random() * 0.5; this.world.vfx.emit("note", at.x, at.y - 230); }
   }
 
   openArcs(): void { if (this.screen === "game") { sfx.play("open"); this.arcsPanel.show(); } }

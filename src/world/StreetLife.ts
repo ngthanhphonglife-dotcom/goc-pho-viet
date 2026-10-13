@@ -65,6 +65,8 @@ export interface Agent {
 }
 interface Passer {
   c: Character; lane: number; speed: number;
+  /** 0.42.1: đang dừng lại nghe hát; heard = đã dừng nghe một lần rồi */
+  listen?: number; heard?: boolean;
   /** 0.35: tầng lớp và thói quen; t = đếm giờ tới lần làm thói quen kế tiếp; pause = đang dừng lại bao lâu */
   cls?: PeopleClass; t: number; pause: number; buddy?: Passer;
 }
@@ -422,6 +424,13 @@ export class StreetLife {
     for (let i = this.crowd.length - 1; i >= 0; i--) {
       const p = this.crowd[i], c = p.c;
       c.umbrella = rain;
+      // 0.42.1: đi ngang sân khấu lúc đang hát thì nhiều người dừng lại nghe một lúc
+      if (p.listen && p.listen > 0) { p.listen -= dt; c.play("idle"); c.update(dt); continue; }
+      const pf = this.performer;
+      if (pf && !p.heard && Math.abs(c.wx - pf.x) < 240 && Math.abs(c.wy - pf.y) < 260) {
+        p.heard = true;
+        if (Math.random() < 0.6) { p.listen = 4 + Math.random() * 4; c.dir = pf.x > c.wx ? 1 : -1; c.play("idle"); c.update(dt); continue; }
+      }
       if (this.minds?.drive(c, dt, p.lane)) { c.update(dt); continue; }
       if (this.habit(p, dt)) { c.update(dt); continue; }
       if (this.gate?.(c.wx, c.dir)) { c.play("idle"); c.update(dt); continue; }
@@ -441,11 +450,27 @@ export class StreetLife {
 
   // ------------------------------------------------------------------ mỗi khung hình
 
+  /** 0.42.1: người đang biểu diễn trên sân khấu nhỏ (Lan hát buổi tối) — đứng yên tại chỗ, bỏ qua lịch sinh hoạt. */
+  performer: { id: string; x: number; y: number } | null = null;
+  private performing = new Set<Agent>();
+
   update(dt: number): void {
     this.frame++; this.lastDt = dt;
     const night = isNightForWalkers(this.minute), rain = this.raining;
     for (const a of this.agents) {
       const c = a.c;
+      if (this.performer && c.info.id === this.performer.id && !c.talkMode) {
+        this.performing.add(a);
+        c.visible = true; c.tappable = true; c.umbrella = false;
+        c.wx = this.performer.x; c.wy = this.performer.y; c.dir = 1;
+        c.play("talk"); c.update(dt);
+        continue;
+      }
+      if (this.performing.has(a)) {
+        this.performing.delete(a); c.visible = !a.away; c.tappable = !a.away; c.play("idle");
+        // hát xong: đang dở đường thì tìm lại đường từ sân khấu (không đi thẳng xuyên vật cản)
+        if (a.path && a.goal && this.nav) { const from = this.nav.free({ x: c.wx, y: c.wy }); a.path = [from, ...this.nav.findPath(from, this.nav.free(a.goal))]; }
+      }
       if (a.away) continue;
       if (c.talkMode) {
         // đang trò chuyện với người chơi: đứng lại, ngưng kịch bản

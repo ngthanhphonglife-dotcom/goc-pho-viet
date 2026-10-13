@@ -14,7 +14,7 @@ from world import GREEN, GREEN_D, GREEN_L, STEEL, WOOD, WOOD_D, WOOD_L, bench, b
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "public", "art", "decor")
-FX, FY, CW, CH = 200, 480, 400, 500
+FX, FY, CW, CH = 200, 480, 400, 500   # 0.42.1: sân khấu cao gần 420 vẫn vừa khung
 rnd = random.Random(13)
 
 
@@ -204,13 +204,13 @@ def d_book_crate():
 def d_mini_stage():
     b = [ellipse(FX, FY, 150, 14, "#000000", 'opacity="0.15"'),
          outlined([rect(FX - 140, FY - 40, 280, 40, WOOD, 6), rect(FX - 148, FY - 52, 296, 16, WOOD_L, 6)], 4),
-         outlined([rect(FX - 138, FY - 230, 10, 180, STEEL), rect(FX + 128, FY - 230, 10, 180, STEEL)], 3),
-         stroke("M%d,%d Q%d,%d %d,%d" % (FX - 133, FY - 226, FX, FY - 170, FX + 133, FY - 226), O, 3),
+         outlined([rect(FX - 138, FY - 400, 10, 350, STEEL), rect(FX + 128, FY - 400, 10, 350, STEEL)], 3),
+         stroke("M%d,%d Q%d,%d %d,%d" % (FX - 133, FY - 396, FX, FY - 350, FX + 133, FY - 396), O, 3),
          outlined([rect(FX + 38, FY - 160, 6, 108, STEEL), ellipse(FX + 41, FY - 172, 10, 14, "#3A3A40")], 2),
          outlined([poly([(FX - 60, FY - 52), (FX - 40, FY - 52), (FX - 50, FY - 120)], "#C8553B")], 2)]
     for k, t in enumerate([0.1, 0.25, 0.4, 0.55, 0.7, 0.85]):
         x = (1 - t) ** 2 * (FX - 133) + 2 * (1 - t) * t * FX + t * t * (FX + 133)
-        y = (1 - t) ** 2 * (FY - 226) + 2 * (1 - t) * t * (FY - 170) + t * t * (FY - 226)
+        y = (1 - t) ** 2 * (FY - 396) + 2 * (1 - t) * t * (FY - 350) + t * t * (FY - 396)
         b.append(circle(x, y + 12, 16, "#FFE08A", 'opacity="0.35"'))
         b.append(outlined([circle(x, y + 12, 8, ["#FFE08A", "#FFB3A7", "#BFE3FF"][k % 3])], 2))
     for (nx, ny, c) in [(FX - 92, FY - 116, "#8E6FB5"), (FX + 92, FY - 100, "#C8553B")]:   # nốt nhạc vẽ tay

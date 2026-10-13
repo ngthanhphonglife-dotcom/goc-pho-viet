@@ -50,3 +50,25 @@ test("0.42: quà kết truyện trên phố, khách cầm ly, ba tuyến mới",
   expect(await G(page, "(() => { const c = L.get('lan'); c.cup = 2; c.update(0.1); const a = c.cupShown; c.umbrella = true; c.update(0.1); const b2 = c.cupShown; c.umbrella = false; c.cup = 0; c.update(0.1); return [a, b2, c.cupShown]; })()")).toEqual([2, 0, 0]);
   expect(errors).toEqual([]);
 });
+
+test("0.42.1: Lan hát trên sân khấu nhỏ buổi tối", async ({ page }, info) => {
+  const errors = await boot(page, info.project.metadata?.safe as Safe, { arcs: true, life: true, crowd: true, fx: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.waitForTimeout(500);
+  // chưa đạt kết thì không có buổi hát
+  expect(await G(page, "(D.grant('mini_stage'), D.place('mini_stage', { x: w.player.home.x + 700, y: 1600 }), b.showDecor(), t.forced = 'sunny', t.set(9, H(19, 30)), w.step(0.5), [b.stageShow, w.life.performer])")).toEqual([null, null]);
+  // đạt "Đêm nhạc góc phố" → 19:30 Lan đứng trên sân khấu hát, nốt nhạc bay, khách đông hơn 10%
+  await G(page, "(st.update((d) => { d.arcs = { vannghe: { ch: 3, picks: ['stage', 'tu', 'sponsor'], ending: 'demnhac', last: 8 } }; }), 0)");
+  const r0 = await G(page, "b.rateParts()[10]");
+  const on = await G(page, "(() => { for (let i = 0; i < 30; i++) w.step(0.1); const c = L.get('lan'), st = b.stageShow; return { perf: w.life.performer?.id, near: Math.abs(c.wx - st.x) < 2 && Math.abs(c.wy - st.y) < 2, vis: c.visible, anim: c.anim, rate: b.rateParts()[10], stageOn: b.stageOn }; })()");
+  expect({ ...on, rate: Math.round(on.rate * 1000) }).toEqual({ perf: "lan", near: true, vis: true, anim: "talk", rate: 1133, stageOn: true });   // 1,03 (kết) × 1,1 (đang hát)
+  void r0;
+  await G(page, "w.centerOn(b.stageShow.x, false)");
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: shot(info, "lan_hat") });
+  // trời mưa hoặc quá 21:00 thì nghỉ hát
+  expect(await G(page, "(t.set(9, H(21, 10)), (() => { for (let i = 0; i < 10; i++) w.step(0.1); })(), [w.life.performer, b.stageOn])")).toEqual([null, false]);
+  expect(errors).toEqual([]);
+});
