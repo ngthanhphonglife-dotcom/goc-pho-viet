@@ -2556,7 +2556,7 @@
 },
 {
 "id": 511,
-"vi": "Chạm Quầy hàng, chọn một món rồi bấm Pha chế. Trên quầy pha, kéo (hoặc chạm) từng món theo gợi ý: lấy ly, đặt phin, xúc cà phê, rót nước sôi…",
+"vi": "Chạm Quầy hàng, chọn một món rồi bấm Pha chế. Trên quầy pha, kéo từng món theo gợi ý: ly ra thảm, phin lên ly, múc cà phê; kéo ấm tới phin rồi giữ tay để rót tới vạch…",
 "at": "core/Tutorial.ts:15"
 },
 {
@@ -6262,397 +6262,397 @@
 {
 "id": 1252,
 "vi": "Lấy một ly đặt lên thảm pha",
-"at": "data/items.ts:16"
+"at": "data/items.ts:20"
 },
 {
 "id": 1253,
 "vi": "Đặt phin lên ly",
-"at": "data/items.ts:17"
+"at": "data/items.ts:21"
 },
 {
 "id": 1254,
 "vi": "Xúc {0} muỗng cà phê vào phin",
-"at": "data/items.ts:18"
+"at": "data/items.ts:22"
 },
 {
 "id": 1255,
-"vi": "Rót nước sôi lên phin",
-"at": "data/items.ts:19"
+"vi": "Giữ tay rót nước sôi đầy phin",
+"at": "data/items.ts:23"
 },
 {
 "id": 1256,
 "vi": "Chờ cà phê nhỏ giọt hết rồi nhấc phin ra",
-"at": "data/items.ts:20"
+"at": "data/items.ts:24"
 },
 {
 "id": 1257,
-"vi": "Rót sữa đặc vào ly",
-"at": "data/items.ts:21"
+"vi": "Giữ tay rót sữa đặc vào ly tới vạch",
+"at": "data/items.ts:25"
 },
 {
 "id": 1258,
-"vi": "Rót sữa tươi vào ly",
-"at": "data/items.ts:22"
+"vi": "Giữ tay rót sữa tươi vào ly tới vạch",
+"at": "data/items.ts:26"
 },
 {
 "id": 1259,
 "vi": "Thêm {0} muỗng đường vào ly",
-"at": "data/items.ts:23"
+"at": "data/items.ts:27"
 },
 {
 "id": 1260,
 "vi": "Thả đá vào ly",
-"at": "data/items.ts:24"
+"at": "data/items.ts:28"
 },
 {
 "id": 1261,
-"vi": "Khuấy đều ({0} lần)",
-"at": "data/items.ts:25"
+"vi": "Kéo muỗng vào ly, xoay tròn khuấy {0} vòng",
+"at": "data/items.ts:29"
 },
 {
 "id": 1262,
-"vi": "Rót trà vào bình lắc",
-"at": "data/items.ts:26"
+"vi": "Giữ tay rót trà vào bình lắc tới vạch",
+"at": "data/items.ts:30"
 },
 {
 "id": 1263,
-"vi": "Rót trà nóng vào ly",
-"at": "data/items.ts:27"
+"vi": "Giữ tay rót trà nóng vào ly tới vạch",
+"at": "data/items.ts:31"
 },
 {
 "id": 1264,
 "vi": "Vắt {0} quả tắc vào {1}",
-"at": "data/items.ts:28"
+"at": "data/items.ts:32"
 },
 {
 "id": 1265,
 "vi": "Thêm {0} muỗng đường vào bình lắc",
-"at": "data/items.ts:29"
+"at": "data/items.ts:33"
 },
 {
 "id": 1266,
 "vi": "Thả đá vào bình lắc",
-"at": "data/items.ts:30"
+"at": "data/items.ts:34"
 },
 {
 "id": 1267,
-"vi": "Rót sữa tươi vào bình lắc",
-"at": "data/items.ts:31"
+"vi": "Giữ tay rót sữa tươi vào bình lắc tới vạch",
+"at": "data/items.ts:35"
 },
 {
 "id": 1268,
-"vi": "Rót sữa đặc vào bình lắc",
-"at": "data/items.ts:32"
+"vi": "Giữ tay rót sữa đặc vào bình lắc tới vạch",
+"at": "data/items.ts:36"
 },
 {
 "id": 1269,
-"vi": "Lắc bình ({0} lần)",
-"at": "data/items.ts:33"
+"vi": "Giữ bình lắc, kéo lên xuống {0} lần",
+"at": "data/items.ts:37"
 },
 {
 "id": 1270,
-"vi": "Rót từ bình lắc ra ly",
-"at": "data/items.ts:34"
+"vi": "Kéo bình lắc tới ly, giữ tay để rót ra",
+"at": "data/items.ts:38"
 },
 {
 "id": 1271,
 "vi": "Thêm {0} miếng đào vào ly",
-"at": "data/items.ts:35"
+"at": "data/items.ts:39"
 },
 {
 "id": 1272,
-"vi": "Đặt ly lên khay để giao",
-"at": "data/items.ts:36"
+"vi": "Kéo ly đưa cho khách",
+"at": "data/items.ts:40"
 },
 {
 "id": 1273,
 "vi": "Cà phê hạt",
-"at": "data/items.ts:50"
+"at": "data/items.ts:54"
 },
 {
 "id": 1274,
 "vi": "Sữa đặc",
-"at": "data/items.ts:51"
+"at": "data/items.ts:55"
 },
 {
 "id": 1275,
 "vi": "Sữa tươi",
-"at": "data/items.ts:52"
+"at": "data/items.ts:56"
 },
 {
 "id": 1276,
 "vi": "Đường",
-"at": "data/items.ts:53"
+"at": "data/items.ts:57"
 },
 {
 "id": 1277,
 "vi": "Đá viên",
-"at": "data/items.ts:54"
+"at": "data/items.ts:58"
 },
 {
 "id": 1278,
 "vi": "viên",
-"at": "data/items.ts:54"
+"at": "data/items.ts:58"
 },
 {
 "id": 1279,
 "vi": "Trà",
-"at": "data/items.ts:55"
+"at": "data/items.ts:59"
 },
 {
 "id": 1280,
 "vi": "Tắc",
-"at": "data/items.ts:56"
+"at": "data/items.ts:60"
 },
 {
 "id": 1281,
 "vi": "quả",
-"at": "data/items.ts:56"
+"at": "data/items.ts:60"
 },
 {
 "id": 1282,
 "vi": "Ly nhựa",
-"at": "data/items.ts:57"
+"at": "data/items.ts:61"
 },
 {
 "id": 1283,
 "vi": "cái",
-"at": "data/items.ts:57"
+"at": "data/items.ts:61"
 },
 {
 "id": 1284,
 "vi": "Đào ngâm",
-"at": "data/items.ts:58"
+"at": "data/items.ts:62"
 },
 {
 "id": 1285,
 "vi": "miếng",
-"at": "data/items.ts:58"
+"at": "data/items.ts:62"
 },
 {
 "id": 1286,
 "vi": "Cà phê đen",
-"at": "data/items.ts:62"
+"at": "data/items.ts:66"
 },
 {
 "id": 1287,
 "vi": "Chuẩn bị ly và phin",
-"at": "data/items.ts:63"
+"at": "data/items.ts:67"
 },
 {
 "id": 1288,
 "vi": "Cho cà phê vào phin",
-"at": "data/items.ts:63"
+"at": "data/items.ts:67"
 },
 {
 "id": 1289,
 "vi": "Rót nước sôi, chờ nhỏ giọt",
-"at": "data/items.ts:64"
+"at": "data/items.ts:68"
 },
 {
 "id": 1290,
 "vi": "Thêm đường và đá",
-"at": "data/items.ts:64"
+"at": "data/items.ts:68"
 },
 {
 "id": 1291,
 "vi": "Cà phê sữa",
-"at": "data/items.ts:65"
+"at": "data/items.ts:69"
 },
 {
 "id": 1292,
 "vi": "Cho sữa đặc vào ly",
-"at": "data/items.ts:66"
+"at": "data/items.ts:70"
 },
 {
 "id": 1293,
 "vi": "Khuấy đều, thêm đá",
-"at": "data/items.ts:67"
+"at": "data/items.ts:71"
 },
 {
 "id": 1294,
 "vi": "Trà tắc",
-"at": "data/items.ts:68"
+"at": "data/items.ts:72"
 },
 {
 "id": 1295,
 "vi": "Pha trà",
-"at": "data/items.ts:69"
+"at": "data/items.ts:73"
 },
 {
 "id": 1296,
 "vi": "Vắt tắc",
-"at": "data/items.ts:69"
+"at": "data/items.ts:73"
 },
 {
 "id": 1297,
 "vi": "Thêm đường",
-"at": "data/items.ts:70"
+"at": "data/items.ts:74"
 },
 {
 "id": 1298,
 "vi": "Lắc với đá",
-"at": "data/items.ts:70"
+"at": "data/items.ts:74"
 },
 {
 "id": 1299,
 "vi": "Bạc xỉu",
-"at": "data/items.ts:71"
+"at": "data/items.ts:75"
 },
 {
 "id": 1300,
 "vi": "Rót sữa tươi",
-"at": "data/items.ts:72"
+"at": "data/items.ts:76"
 },
 {
 "id": 1301,
 "vi": "Thêm chút cà phê",
-"at": "data/items.ts:73"
+"at": "data/items.ts:77"
 },
 {
 "id": 1302,
 "vi": "Khuấy nhẹ, thêm đá",
-"at": "data/items.ts:73"
+"at": "data/items.ts:77"
 },
 {
 "id": 1303,
 "vi": "Trà đào",
-"at": "data/items.ts:74"
+"at": "data/items.ts:78"
 },
 {
 "id": 1304,
 "vi": "Rót ra ly, thêm đào",
-"at": "data/items.ts:76"
+"at": "data/items.ts:80"
 },
 {
 "id": 1305,
 "vi": "Cà phê cốm",
-"at": "data/items.ts:81"
+"at": "data/items.ts:85"
 },
 {
 "id": 1306,
 "vi": "Pha cà phê phin",
-"at": "data/items.ts:82"
+"at": "data/items.ts:86"
 },
 {
 "id": 1307,
 "vi": "Đánh kem sữa cốm",
-"at": "data/items.ts:83"
+"at": "data/items.ts:87"
 },
 {
 "id": 1308,
 "vi": "Rót kem lên, thêm đá",
-"at": "data/items.ts:83"
+"at": "data/items.ts:87"
 },
 {
 "id": 1309,
 "vi": "Cacao nóng",
-"at": "data/items.ts:84"
+"at": "data/items.ts:88"
 },
 {
 "id": 1310,
 "vi": "Hâm nóng sữa",
-"at": "data/items.ts:85"
+"at": "data/items.ts:89"
 },
 {
 "id": 1311,
 "vi": "Khuấy bột cacao",
-"at": "data/items.ts:85"
+"at": "data/items.ts:89"
 },
 {
 "id": 1312,
 "vi": "Thêm sữa đặc",
-"at": "data/items.ts:86"
+"at": "data/items.ts:90"
 },
 {
 "id": 1313,
 "vi": "Rót ra ly",
-"at": "data/items.ts:86"
+"at": "data/items.ts:90"
 },
 {
 "id": 1314,
 "vi": "Trà mứt tắc",
-"at": "data/items.ts:87"
+"at": "data/items.ts:91"
 },
 {
 "id": 1315,
 "vi": "Pha trà nóng",
-"at": "data/items.ts:88"
+"at": "data/items.ts:92"
 },
 {
 "id": 1316,
 "vi": "Cho mứt tắc",
-"at": "data/items.ts:88"
+"at": "data/items.ts:92"
 },
 {
 "id": 1317,
 "vi": "Khuấy đều",
-"at": "data/items.ts:89"
+"at": "data/items.ts:93"
 },
 {
 "id": 1318,
 "vi": "Trà sữa đá",
-"at": "data/items.ts:90"
+"at": "data/items.ts:94"
 },
 {
 "id": 1319,
 "vi": "Pha trà đậm",
-"at": "data/items.ts:91"
+"at": "data/items.ts:95"
 },
 {
 "id": 1320,
 "vi": "Tạm được",
-"at": "data/items.ts:95"
+"at": "data/items.ts:99"
 },
 {
 "id": 1321,
 "vi": "Tuyệt hảo",
-"at": "data/items.ts:95"
+"at": "data/items.ts:99"
 },
 {
 "id": 1322,
 "vi": "Gói 500 g",
-"at": "data/items.ts:101"
+"at": "data/items.ts:105"
 },
 {
 "id": 1323,
 "vi": "Hộp 380 ml",
-"at": "data/items.ts:102"
+"at": "data/items.ts:106"
 },
 {
 "id": 1324,
 "vi": "Hộp 1 lít",
-"at": "data/items.ts:103"
+"at": "data/items.ts:107"
 },
 {
 "id": 1325,
 "vi": "Gói 1 kg",
-"at": "data/items.ts:104"
+"at": "data/items.ts:108"
 },
 {
 "id": 1326,
 "vi": "Bịch 40 viên",
-"at": "data/items.ts:105"
+"at": "data/items.ts:109"
 },
 {
 "id": 1327,
 "vi": "Gói 100 g",
-"at": "data/items.ts:106"
+"at": "data/items.ts:110"
 },
 {
 "id": 1328,
 "vi": "Bịch 20 quả",
-"at": "data/items.ts:107"
+"at": "data/items.ts:111"
 },
 {
 "id": 1329,
 "vi": "Lốc 50 cái",
-"at": "data/items.ts:108"
+"at": "data/items.ts:112"
 },
 {
 "id": 1330,
 "vi": "Hộp 12 miếng",
-"at": "data/items.ts:109"
+"at": "data/items.ts:113"
 },
 {
 "id": 1331,
@@ -10337,950 +10337,1050 @@
 {
 "id": 2067,
 "vi": "Cà phê bột",
-"at": "screens/StallPanels.ts:80"
+"at": "screens/StallPanels.ts:87"
 },
 {
 "id": 2068,
 "vi": "Ấm nước sôi",
-"at": "screens/StallPanels.ts:81"
+"at": "screens/StallPanels.ts:88"
 },
 {
 "id": 2069,
 "vi": "Đá",
-"at": "screens/StallPanels.ts:85"
+"at": "screens/StallPanels.ts:92"
 },
 {
 "id": 2070,
 "vi": "Bình trà",
-"at": "screens/StallPanels.ts:86"
+"at": "screens/StallPanels.ts:93"
 },
 {
 "id": 2071,
 "vi": "Bình lắc",
-"at": "screens/StallPanels.ts:89"
+"at": "screens/StallPanels.ts:96"
 },
 {
 "id": 2072,
 "vi": "Muỗng khuấy",
-"at": "screens/StallPanels.ts:90"
+"at": "screens/StallPanels.ts:97"
 },
 {
 "id": 2073,
-"vi": "Huỷ",
-"at": "screens/StallPanels.ts:147"
+"vi": "Khay pha sẵn",
+"at": "screens/StallPanels.ts:212"
 },
 {
 "id": 2074,
-"vi": "Làm bước này",
-"at": "screens/StallPanels.ts:148"
+"vi": "Cho mình một ly {0} nha!",
+"at": "screens/StallPanels.ts:215"
 },
 {
 "id": 2075,
-"vi": "Giá phin",
-"at": "screens/StallPanels.ts:177"
+"vi": "Pha sẵn một ly {0} để lên khay",
+"at": "screens/StallPanels.ts:215"
 },
 {
 "id": 2076,
-"vi": "Thảm pha",
-"at": "screens/StallPanels.ts:181"
+"vi": "Huỷ",
+"at": "screens/StallPanels.ts:223"
 },
 {
 "id": 2077,
-"vi": "Thả vào đúng chỗ nhé: ly, phin, bình lắc hoặc khay.",
-"at": "screens/StallPanels.ts:231"
+"vi": "Làm bước này",
+"at": "screens/StallPanels.ts:226"
 },
 {
 "id": 2078,
-"vi": "Chưa dùng được cái này.",
-"at": "screens/StallPanels.ts:240"
+"vi": "Giá phin",
+"at": "screens/StallPanels.ts:241"
 },
 {
 "id": 2079,
-"vi": "Thảm pha chỉ để ly.",
-"at": "screens/StallPanels.ts:246"
-},
-{
-"id": 2080,
-"vi": "Trên thảm đã có ly rồi.",
-"at": "screens/StallPanels.ts:246"
-},
-{
-"id": 2081,
-"vi": "Giá chỉ để phin.",
-"at": "screens/StallPanels.ts:247"
-},
-{
-"id": 2082,
-"vi": "Phin đang ở trên giá.",
-"at": "screens/StallPanels.ts:247"
-},
-{
-"id": 2083,
-"vi": "Chạm vào bình lắc để lắc.",
-"at": "screens/StallPanels.ts:248"
-},
-{
-"id": 2084,
-"vi": "Bình lắc còn trống.",
-"at": "screens/StallPanels.ts:248"
-},
-{
-"id": 2085,
-"vi": "Khay chỉ để ly đã pha xong.",
-"at": "screens/StallPanels.ts:249"
-},
-{
-"id": 2086,
-"vi": "Chưa có ly trên thảm.",
-"at": "screens/StallPanels.ts:249"
-},
-{
-"id": 2087,
-"vi": "Nhấc phin ra trước đã.",
-"at": "screens/StallPanels.ts:249"
-},
-{
-"id": 2088,
-"vi": "Ly còn trống.",
-"at": "screens/StallPanels.ts:249"
-},
-{
-"id": 2089,
-"vi": "Đặt phin lên ly trước đã.",
-"at": "screens/StallPanels.ts:250"
-},
-{
-"id": 2090,
-"vi": "Phin đã rót nước rồi.",
-"at": "screens/StallPanels.ts:250"
-},
-{
-"id": 2091,
-"vi": "Phin đã có nước rồi.",
-"at": "screens/StallPanels.ts:250"
-},
-{
-"id": 2092,
-"vi": "Phin chưa có cà phê.",
-"at": "screens/StallPanels.ts:250"
-},
-{
-"id": 2093,
-"vi": "Cái này không cho vào phin.",
-"at": "screens/StallPanels.ts:250"
-},
-{
-"id": 2094,
-"vi": "Lấy ly đặt lên thảm trước đã.",
-"at": "screens/StallPanels.ts:252"
-},
-{
-"id": 2095,
-"vi": "Phin đang ở trên ly rồi.",
-"at": "screens/StallPanels.ts:253"
-},
-{
-"id": 2096,
-"vi": "Ly đã có cà phê rồi.",
-"at": "screens/StallPanels.ts:253"
-},
-{
-"id": 2097,
-"vi": "Đã có ly trên thảm.",
-"at": "screens/StallPanels.ts:254"
-},
-{
-"id": 2098,
-"vi": "Cái này phải cho vào phin.",
-"at": "screens/StallPanels.ts:254"
-},
-{
-"id": 2099,
-"vi": "Phin đang trên ly — nhấc phin ra trước.",
-"at": "screens/StallPanels.ts:255"
-},
-{
-"id": 2100,
-"vi": "Cái này không cho vào bình lắc.",
-"at": "screens/StallPanels.ts:259"
-},
-{
-"id": 2101,
-"vi": "Không làm được.",
+"vi": "Đổ đi làm lại",
 "at": "screens/StallPanels.ts:260"
 },
 {
-"id": 2102,
-"vi": "nóng",
-"at": "screens/StallPanels.ts:282"
+"id": 2080,
+"vi": "Thả vào đúng chỗ nhé: ly, phin, bình lắc, khách hoặc thùng đổ.",
+"at": "screens/StallPanels.ts:346"
 },
 {
-"id": 2103,
-"vi": "giọt",
-"at": "screens/StallPanels.ts:282"
+"id": 2081,
+"vi": "Giữ bình lắc kéo lên xuống để lắc; kéo tới ly rồi giữ tay để rót ra.",
+"at": "screens/StallPanels.ts:353"
 },
 {
-"id": 2104,
-"vi": "Tiếp theo: {0} (đã {1}/{2})",
-"at": "screens/StallPanels.ts:316"
+"id": 2082,
+"vi": "Kéo {0} tới {1} rồi giữ tay để rót.",
+"at": "screens/StallPanels.ts:353"
 },
 {
-"id": 2105,
-"vi": "Tiếp theo: {0}",
-"at": "screens/StallPanels.ts:316"
+"id": 2083,
+"vi": "Kéo muỗng vào ly rồi xoay tròn để khuấy.",
+"at": "screens/StallPanels.ts:354"
 },
 {
-"id": 2106,
-"vi": "Đặt ly vào đây",
-"at": "screens/StallPanels.ts:327"
+"id": 2084,
+"vi": "Chưa dùng được cái này.",
+"at": "screens/StallPanels.ts:357"
 },
 {
-"id": 2107,
-"vi": "thiếu bước",
-"at": "screens/StallPanels.ts:360"
+"id": 2085,
+"vi": "Thảm pha chỉ để ly.",
+"at": "screens/StallPanels.ts:363"
 },
 {
-"id": 2108,
-"vi": "hơi ít",
-"at": "screens/StallPanels.ts:360"
+"id": 2086,
+"vi": "Trên thảm đã có ly rồi.",
+"at": "screens/StallPanels.ts:363"
 },
 {
-"id": 2109,
-"vi": "hơi nhiều",
-"at": "screens/StallPanels.ts:360"
+"id": 2087,
+"vi": "Giá chỉ để phin.",
+"at": "screens/StallPanels.ts:364"
 },
 {
-"id": 2110,
-"vi": "cho thứ không có trong công thức",
-"at": "screens/StallPanels.ts:361"
+"id": 2088,
+"vi": "Phin đang ở trên giá.",
+"at": "screens/StallPanels.ts:364"
 },
 {
-"id": 2111,
-"vi": "sai thứ tự",
+"id": 2089,
+"vi": "Giữ bình lắc để lắc.",
+"at": "screens/StallPanels.ts:365"
+},
+{
+"id": 2090,
+"vi": "Bình lắc còn trống.",
+"at": "screens/StallPanels.ts:365"
+},
+{
+"id": 2091,
+"vi": "Kéo ly vào đây để đổ đi làm lại.",
+"at": "screens/StallPanels.ts:366"
+},
+{
+"id": 2092,
+"vi": "Khách chỉ nhận ly đã pha xong.",
 "at": "screens/StallPanels.ts:367"
 },
 {
+"id": 2093,
+"vi": "Khay chỉ để ly đã pha xong.",
+"at": "screens/StallPanels.ts:367"
+},
+{
+"id": 2094,
+"vi": "Chưa có ly trên thảm.",
+"at": "screens/StallPanels.ts:367"
+},
+{
+"id": 2095,
+"vi": "Nhấc phin ra trước đã.",
+"at": "screens/StallPanels.ts:367"
+},
+{
+"id": 2096,
+"vi": "Ly còn trống.",
+"at": "screens/StallPanels.ts:367"
+},
+{
+"id": 2097,
+"vi": "Đặt phin lên ly trước đã.",
+"at": "screens/StallPanels.ts:368"
+},
+{
+"id": 2098,
+"vi": "Phin đã rót nước rồi.",
+"at": "screens/StallPanels.ts:368"
+},
+{
+"id": 2099,
+"vi": "Phin chưa có cà phê.",
+"at": "screens/StallPanels.ts:368"
+},
+{
+"id": 2100,
+"vi": "Cái này không cho vào phin.",
+"at": "screens/StallPanels.ts:368"
+},
+{
+"id": 2101,
+"vi": "Lấy ly đặt lên thảm trước đã.",
+"at": "screens/StallPanels.ts:370"
+},
+{
+"id": 2102,
+"vi": "Phin đang ở trên ly rồi.",
+"at": "screens/StallPanels.ts:371"
+},
+{
+"id": 2103,
+"vi": "Ly đã có cà phê rồi.",
+"at": "screens/StallPanels.ts:371"
+},
+{
+"id": 2104,
+"vi": "Đã có ly trên thảm.",
+"at": "screens/StallPanels.ts:372"
+},
+{
+"id": 2105,
+"vi": "Cái này phải cho vào phin.",
+"at": "screens/StallPanels.ts:372"
+},
+{
+"id": 2106,
+"vi": "Phin đang trên ly, nhấc phin ra trước.",
+"at": "screens/StallPanels.ts:373"
+},
+{
+"id": 2107,
+"vi": "Cái này không cho vào bình lắc.",
+"at": "screens/StallPanels.ts:377"
+},
+{
+"id": 2108,
+"vi": "Không làm được.",
+"at": "screens/StallPanels.ts:378"
+},
+{
+"id": 2109,
+"vi": "tràn phin",
+"at": "screens/StallPanels.ts:406"
+},
+{
+"id": 2110,
+"vi": "Tràn phin rồi!",
+"at": "screens/StallPanels.ts:406"
+},
+{
+"id": 2111,
+"vi": "tràn ly",
+"at": "screens/StallPanels.ts:416"
+},
+{
 "id": 2112,
-"vi": "nhấc phin sớm, hơi nhạt",
-"at": "screens/StallPanels.ts:369"
+"vi": "Tràn ly rồi!",
+"at": "screens/StallPanels.ts:416"
 },
 {
 "id": 2113,
-"vi": "Chuẩn luôn!",
-"at": "screens/StallPanels.ts:396"
+"vi": "Đã đổ ly. Làm lại từ đầu nhé.",
+"at": "screens/StallPanels.ts:448"
 },
 {
 "id": 2114,
-"vi": "Được đó.",
-"at": "screens/StallPanels.ts:396"
+"vi": "nóng",
+"at": "screens/StallPanels.ts:460"
 },
 {
 "id": 2115,
-"vi": "Hơi lệch tay…",
-"at": "screens/StallPanels.ts:396"
+"vi": "giọt",
+"at": "screens/StallPanels.ts:460"
 },
 {
 "id": 2116,
+"vi": "Kéo ly lên khay pha sẵn",
+"at": "screens/StallPanels.ts:496"
+},
+{
+"id": 2117,
+"vi": "Tiếp theo: {0} (đã {1}/{2})",
+"at": "screens/StallPanels.ts:497"
+},
+{
+"id": 2118,
+"vi": "Tiếp theo: {0}",
+"at": "screens/StallPanels.ts:497"
+},
+{
+"id": 2119,
+"vi": "Kéo ly vào đây",
+"at": "screens/StallPanels.ts:534"
+},
+{
+"id": 2120,
+"vi": "thiếu bước",
+"at": "screens/StallPanels.ts:565"
+},
+{
+"id": 2121,
+"vi": "rót hơi ít",
+"at": "screens/StallPanels.ts:566"
+},
+{
+"id": 2122,
+"vi": "rót hơi nhiều",
+"at": "screens/StallPanels.ts:566"
+},
+{
+"id": 2123,
+"vi": "hơi ít",
+"at": "screens/StallPanels.ts:572"
+},
+{
+"id": 2124,
+"vi": "hơi nhiều",
+"at": "screens/StallPanels.ts:572"
+},
+{
+"id": 2125,
+"vi": "cho thứ không có trong công thức",
+"at": "screens/StallPanels.ts:574"
+},
+{
+"id": 2126,
+"vi": "sai thứ tự",
+"at": "screens/StallPanels.ts:579"
+},
+{
+"id": 2127,
+"vi": "nhấc phin sớm, hơi nhạt",
+"at": "screens/StallPanels.ts:580"
+},
+{
+"id": 2128,
+"vi": "chưa rót hết bình lắc",
+"at": "screens/StallPanels.ts:581"
+},
+{
+"id": 2129,
+"vi": "Ngon quá! Cảm ơn nha!",
+"at": "screens/StallPanels.ts:590"
+},
+{
+"id": 2130,
+"vi": "Cũng được, cảm ơn nhé.",
+"at": "screens/StallPanels.ts:590"
+},
+{
+"id": 2131,
+"vi": "Hơi lạ miệng ta…",
+"at": "screens/StallPanels.ts:590"
+},
+{
+"id": 2132,
+"vi": "Đã đặt lên khay: {0}",
+"at": "screens/StallPanels.ts:590"
+},
+{
+"id": 2133,
+"vi": "Chuẩn luôn!",
+"at": "screens/StallPanels.ts:613"
+},
+{
+"id": 2134,
+"vi": "Được đó.",
+"at": "screens/StallPanels.ts:613"
+},
+{
+"id": 2135,
+"vi": "Hơi lệch tay…",
+"at": "screens/StallPanels.ts:613"
+},
+{
+"id": 2136,
 "vi": "Quầy Lv.{0} — {1}",
 "at": "screens/UpgradePanel.ts:17"
 },
 {
-"id": 2117,
+"id": 2137,
 "vi": "Quầy đã ở cấp cao nhất!",
 "at": "screens/UpgradePanel.ts:18"
 },
 {
-"id": 2118,
+"id": 2138,
 "vi": "Nâng cả 4 hạng mục lên mức {0} để quầy lên Lv.{1}",
 "at": "screens/UpgradePanel.ts:18"
 },
 {
-"id": 2119,
+"id": 2139,
 "vi": "Lên \"{0}\": {1}",
 "at": "screens/UpgradePanel.ts:33"
 },
 {
-"id": 2120,
+"id": 2140,
 "vi": "✓ Tối đa",
 "at": "screens/UpgradePanel.ts:35"
 },
 {
-"id": 2121,
+"id": 2141,
 "vi": "Kế hoạch lớn: người phụ bán, góp sức cho phố ›",
 "at": "screens/UpgradePanel.ts:42"
 },
 {
-"id": 2122,
+"id": 2142,
 "vi": "Dự báo hôm nay",
 "at": "screens/WeatherPanel.ts:9"
 },
 {
-"id": 2123,
+"id": 2143,
 "vi": "Thời tiết sẽ ảnh hưởng tới lượng khách và món bán chạy ở các phase sau.",
 "at": "screens/WeatherPanel.ts:29"
 },
 {
-"id": 2124,
+"id": 2144,
 "vi": "Những câu chuyện nhỏ từ góc phố thân quen…",
 "at": "screens/screens.ts:9"
 },
 {
-"id": 2125,
+"id": 2145,
 "vi": "Mẹo nhỏ: khách quen thích ghé quầy vào buổi sáng sớm.",
 "at": "screens/screens.ts:12"
 },
 {
-"id": 2126,
+"id": 2146,
 "vi": "Mẹo nhỏ: trời nắng nóng, trà tắc bán chạy hơn cà phê nóng.",
 "at": "screens/screens.ts:13"
 },
 {
-"id": 2127,
+"id": 2147,
 "vi": "Mẹo nhỏ: nhớ ghé tạp hoá Cô Ba nhập đá và sữa trước giờ đông khách.",
 "at": "screens/screens.ts:14"
 },
 {
-"id": 2128,
+"id": 2148,
 "vi": "Mẹo nhỏ: chú Tư sửa xe hay kể chuyện cũ của khu phố Hiên Nhà.",
 "at": "screens/screens.ts:15"
 },
 {
-"id": 2129,
+"id": 2149,
 "vi": "Mẹo nhỏ: uy tín càng cao, càng mở khoá được nhiều khu phố mới.",
 "at": "screens/screens.ts:16"
 },
 {
-"id": 2130,
+"id": 2150,
 "vi": "Mẹo nhỏ: trang trí quầy đẹp giúp khách ở lại lâu hơn.",
 "at": "screens/screens.ts:17"
 },
 {
-"id": 2131,
+"id": 2151,
 "vi": "Góc Phố Việt",
 "at": "screens/screens.ts:50"
 },
 {
-"id": 2132,
+"id": 2152,
 "vi": "Không tải được dữ liệu, kiểm tra mạng rồi thử lại.",
 "at": "screens/screens.ts:136"
 },
 {
-"id": 2133,
+"id": 2153,
 "vi": "Thử lại",
 "at": "screens/screens.ts:137"
 },
 {
-"id": 2134,
+"id": 2154,
 "vi": "Chơi mới",
 "at": "screens/screens.ts:166"
 },
 {
-"id": 2135,
+"id": 2155,
 "vi": "Phiên bản ",
 "at": "screens/screens.ts:179"
 },
 {
-"id": 2136,
+"id": 2156,
 "vi": "{0}Ngày {1} · {2}",
 "at": "screens/screens.ts:186"
 },
 {
-"id": 2137,
+"id": 2157,
 "vi": "Dữ liệu lưu bị lỗi và không khôi phục được. Hãy bắt đầu ván mới.",
 "at": "screens/screens.ts:188"
 },
 {
-"id": 2138,
+"id": 2158,
 "vi": "Đã hiểu",
 "at": "screens/screens.ts:233"
 },
 {
-"id": 2139,
+"id": 2159,
 "vi": "Ngày",
 "at": "screens/screens.ts:272"
 },
 {
-"id": 2140,
+"id": 2160,
 "vi": "Giờ mở quầy",
 "at": "screens/screens.ts:273"
 },
 {
-"id": 2141,
+"id": 2161,
 "vi": "Vốn ban đầu",
 "at": "screens/screens.ts:274"
 },
 {
-"id": 2142,
+"id": 2162,
 "vi": "Bạn nghỉ việc văn phòng, dồn tiền tiết kiệm mua một chiếc xe cà phê cũ và bắt đầu lại từ con số 0 ở góc phố Hiên Nhà.",
 "at": "screens/screens.ts:284"
 },
 {
-"id": 2143,
+"id": 2163,
 "vi": "Nam giới",
 "at": "screens/screens.ts:287"
 },
 {
-"id": 2144,
+"id": 2164,
 "vi": "Nữ giới",
 "at": "screens/screens.ts:287"
 },
 {
-"id": 2145,
+"id": 2165,
 "vi": "Ván đang chơi sẽ bị thay thế bằng ván mới.",
 "at": "screens/screens.ts:310"
 },
 {
-"id": 2146,
+"id": 2166,
 "vi": "Bắt đầu",
 "at": "screens/screens.ts:313"
 },
 {
-"id": 2147,
+"id": 2167,
 "vi": "Bắt đầu lại",
 "at": "screens/screens.ts:325"
 },
 {
-"id": 2148,
+"id": 2168,
 "vi": "Âm nhạc",
 "at": "screens/screens.ts:361"
 },
 {
-"id": 2149,
+"id": 2169,
 "vi": "Hiệu ứng",
 "at": "screens/screens.ts:362"
 },
 {
-"id": 2150,
+"id": 2170,
 "vi": "Âm môi trường",
 "at": "screens/screens.ts:363"
 },
 {
-"id": 2151,
+"id": 2171,
 "vi": "Giọng nói",
 "at": "screens/screens.ts:374"
 },
 {
-"id": 2152,
+"id": 2172,
 "vi": "Tắt",
 "at": "screens/screens.ts:376"
 },
 {
-"id": 2153,
+"id": 2173,
 "vi": "\"Tiếng Việt\": nhân vật nói lời thoại bằng tiếng Việt, mỗi người một giọng (dùng giọng đọc tiếng Việt của máy).",
 "at": "screens/screens.ts:377"
 },
 {
-"id": 2154,
+"id": 2174,
 "vi": "\"Tiếng Việt\": nhân vật nói lời thoại bằng tiếng Việt, mỗi người một giọng (giọng có sẵn trong game). Máy cài thêm giọng đọc tiếng Việt thì giọng sẽ tự nhiên hơn.",
 "at": "screens/screens.ts:378"
 },
 {
-"id": 2155,
+"id": 2175,
 "vi": "Chào con, hôm nay bán đắt nghen!",
 "at": "screens/screens.ts:385"
 },
 {
-"id": 2156,
+"id": 2176,
 "vi": "Cỡ nút",
 "at": "screens/screens.ts:400"
 },
 {
-"id": 2157,
+"id": 2177,
 "vi": "Nhỏ",
 "at": "screens/screens.ts:402"
 },
 {
-"id": 2158,
+"id": 2178,
 "vi": "Lớn",
 "at": "screens/screens.ts:402"
 },
 {
-"id": 2159,
+"id": 2179,
 "vi": "Hiển thị",
 "at": "screens/screens.ts:436"
 },
 {
-"id": 2160,
+"id": 2180,
 "vi": "Chất lượng hình",
 "at": "screens/screens.ts:437"
 },
 {
-"id": 2161,
+"id": 2181,
 "vi": "Máy nóng hoặc giật thì chọn Thấp: hình bớt nét, bớt hiệu ứng, đỡ tốn pin.",
 "at": "screens/screens.ts:437"
 },
 {
-"id": 2162,
+"id": 2182,
 "vi": "Khung hình",
 "at": "screens/screens.ts:438"
 },
 {
-"id": 2163,
+"id": 2183,
 "vi": "30 khung hình mỗi giây đỡ tốn pin hơn.",
 "at": "screens/screens.ts:438"
 },
 {
-"id": 2164,
+"id": 2184,
 "vi": "Tự chỉnh theo máy",
 "at": "screens/screens.ts:440"
 },
 {
-"id": 2165,
+"id": 2185,
 "vi": "Khi game chạy giật, tự hạ chất lượng hình một bậc cho mượt.",
 "at": "screens/screens.ts:440"
 },
 {
-"id": 2166,
+"id": 2186,
 "vi": "Hiện số khung hình",
 "at": "screens/screens.ts:442"
 },
 {
-"id": 2167,
+"id": 2187,
 "vi": "Hiện số khung hình mỗi giây ở góc màn hình.",
 "at": "screens/screens.ts:442"
 },
 {
-"id": 2168,
+"id": 2188,
 "vi": "Đo hiệu năng máy này",
 "at": "screens/screens.ts:443"
 },
 {
-"id": 2169,
+"id": 2189,
 "vi": "Trợ năng",
 "at": "screens/screens.ts:446"
 },
 {
-"id": 2170,
+"id": 2190,
 "vi": "Cỡ chữ",
 "at": "screens/screens.ts:447"
 },
 {
-"id": 2171,
+"id": 2191,
 "vi": "Thường",
 "at": "screens/screens.ts:447"
 },
 {
-"id": 2172,
+"id": 2192,
 "vi": "Rất lớn",
 "at": "screens/screens.ts:447"
 },
 {
-"id": 2173,
+"id": 2193,
 "vi": "Chữ trong các bảng và hội thoại.",
 "at": "screens/screens.ts:447"
 },
 {
-"id": 2174,
+"id": 2194,
 "vi": "Tương phản cao",
 "at": "screens/screens.ts:448"
 },
 {
-"id": 2175,
+"id": 2195,
 "vi": "Chữ đậm hơn, viền rõ hơn, nền bảng không trong suốt.",
 "at": "screens/screens.ts:448"
 },
 {
-"id": 2176,
+"id": 2196,
 "vi": "Giảm chuyển động",
 "at": "screens/screens.ts:449"
 },
 {
-"id": 2177,
+"id": 2197,
 "vi": "Bỏ hiệu ứng trượt, mờ dần và cánh hoa bay.",
 "at": "screens/screens.ts:449"
 },
 {
-"id": 2178,
+"id": 2198,
 "vi": "Hỗ trợ mù màu",
 "at": "screens/screens.ts:450"
 },
 {
-"id": 2179,
+"id": 2199,
 "vi": "Thêm hoa văn và ký hiệu ở những chỗ đang phân biệt bằng màu xanh lá – đỏ.",
 "at": "screens/screens.ts:450"
 },
 {
-"id": 2180,
+"id": 2200,
 "vi": "Ngôn ngữ / Language",
 "at": "screens/screens.ts:451"
 },
 {
-"id": 2181,
+"id": 2201,
 "vi": "Ngôn ngữ",
 "at": "screens/screens.ts:459"
 },
 {
-"id": 2182,
+"id": 2202,
 "vi": "Đổi ngôn ngữ sẽ lưu rồi tải lại game. Biển hiệu trên phố và tên riêng vẫn là tiếng Việt.",
 "at": "screens/screens.ts:469"
 },
 {
-"id": 2183,
+"id": 2203,
 "vi": "Lưu game",
 "at": "screens/screens.ts:472"
 },
 {
-"id": 2184,
+"id": 2204,
 "vi": "Xem lại hướng dẫn",
 "at": "screens/screens.ts:474"
 },
 {
-"id": 2185,
+"id": 2205,
 "vi": "Về Menu",
 "at": "screens/screens.ts:476"
 },
 {
-"id": 2186,
+"id": 2206,
 "vi": "Chơi thong thả",
 "at": "sim/economy.ts:27"
 },
 {
-"id": 2187,
+"id": 2207,
 "vi": "Chơi đều tay",
 "at": "sim/economy.ts:28"
 },
 {
-"id": 2188,
+"id": 2208,
 "vi": "Chơi rất giỏi",
 "at": "sim/economy.ts:29"
 },
 {
-"id": 2189,
+"id": 2209,
 "vi": "Cần điều khiển di chuyển",
 "at": "ui/Controls.ts:22"
 },
 {
-"id": 2190,
+"id": 2210,
 "vi": "Nhiệm vụ chính",
 "at": "ui/MasterUI.ts:133"
 },
 {
-"id": 2191,
+"id": 2211,
 "vi": "Thu gọn hoặc mở rộng bảng nhiệm vụ",
 "at": "ui/MasterUI.ts:138"
 },
 {
-"id": 2192,
+"id": 2212,
 "vi": "Menu phải",
 "at": "ui/MasterUI.ts:156"
 },
 {
-"id": 2193,
+"id": 2213,
 "vi": "Thanh điều hướng",
 "at": "ui/MasterUI.ts:168"
 },
 {
-"id": 2194,
+"id": 2214,
 "vi": "Tính năng đang được xây dựng",
 "at": "ui/MasterUI.ts:207"
 },
 {
-"id": 2195,
+"id": 2215,
 "vi": "Sẽ có ở ",
 "at": "ui/MasterUI.ts:223"
 },
 {
-"id": 2196,
+"id": 2216,
 "vi": "Nhiệm vụ phụ hôm nay",
 "at": "ui/MasterUI.ts:304"
 },
 {
-"id": 2197,
+"id": 2217,
 "vi": "Cho con một ổ bánh mì nha cô!",
 "at": "world/Minds.ts:151"
 },
 {
-"id": 2198,
+"id": 2218,
 "vi": "Vừa mua ổ bánh mì ở tạp hoá Cô Ba.",
 "at": "world/Minds.ts:158"
 },
 {
-"id": 2199,
+"id": 2219,
 "vi": "Ghé quầy cà phê.",
 "at": "world/Minds.ts:177"
 },
 {
-"id": 2200,
+"id": 2220,
 "vi": "Đói bụng quá, ghé Cô Ba mua ổ bánh mì.",
 "at": "world/Minds.ts:183"
 },
 {
-"id": 2201,
+"id": 2221,
 "vi": "Mỏi chân quá, về nhà nghỉ thôi.",
 "at": "world/Minds.ts:187"
 },
 {
-"id": 2202,
+"id": 2222,
 "vi": "Đi bộ cả buổi, mệt nên về sớm.",
 "at": "world/Minds.ts:187"
 },
 {
-"id": 2203,
+"id": 2223,
 "vi": "Vừa đứng nói chuyện với {0}.",
 "at": "world/Minds.ts:266"
 },
 {
-"id": 2204,
+"id": 2224,
 "vi": "Vừa uống ly cà phê ngon ở {0}.",
 "at": "world/Minds.ts:298"
 },
 {
-"id": 2205,
+"id": 2225,
 "vi": "Đứng chờ ở {0} lâu quá nên bỏ đi.",
 "at": "world/Minds.ts:298"
 },
 {
-"id": 2206,
+"id": 2226,
 "vi": "Ly cà phê hôm nay không vừa miệng lắm.",
 "at": "world/Minds.ts:298"
 },
 {
-"id": 2207,
+"id": 2227,
 "vi": "Vừa ghé {0} uống cà phê.",
 "at": "world/Minds.ts:298"
 },
 {
-"id": 2208,
+"id": 2228,
 "vi": "Cà phê ngon thiệt, mai ghé nữa.",
 "at": "world/Minds.ts:307"
 },
 {
-"id": 2209,
+"id": 2229,
 "vi": "Lần sau chắc thử chỗ khác.",
 "at": "world/Minds.ts:308"
 },
 {
-"id": 2210,
+"id": 2230,
 "vi": "Ước gì có ly cà phê lúc này cho tỉnh người.",
 "at": "world/Minds.ts:318"
 },
 {
-"id": 2211,
+"id": 2231,
 "vi": "Làm xong việc này rồi kiếm gì ăn.",
 "at": "world/Minds.ts:319"
 },
 {
-"id": 2212,
+"id": 2232,
 "vi": "Hôm nay làm cả ngày, mỏi lưng quá.",
 "at": "world/Minds.ts:320"
 },
 {
-"id": 2213,
+"id": 2233,
 "vi": "Cà phê {0} ngon, mai ghé nữa.",
 "at": "world/Minds.ts:321"
 },
 {
-"id": 2214,
+"id": 2234,
 "vi": "Việc lúc này: {0}.",
 "at": "world/Minds.ts:322"
 },
 {
-"id": 2215,
+"id": 2235,
 "vi": "Buôn bán đều đều là vui rồi.",
 "at": "world/Minds.ts:322"
 },
 {
-"id": 2216,
+"id": 2236,
 "vi": "Đang nói chuyện với {0}.",
 "at": "world/Minds.ts:324"
 },
 {
-"id": 2217,
+"id": 2237,
 "vi": "Thèm cà phê, ghé {0}.",
 "at": "world/Minds.ts:326"
 },
 {
-"id": 2218,
+"id": 2238,
 "vi": "Hôm nay uống đủ cà phê rồi.",
 "at": "world/Minds.ts:329"
 },
 {
-"id": 2219,
+"id": 2239,
 "vi": "Thèm một ly cà phê sữa đá quá.",
 "at": "world/Minds.ts:329"
 },
 {
-"id": 2220,
+"id": 2240,
 "vi": "Bụng bắt đầu đói rồi.",
 "at": "world/Minds.ts:330"
 },
 {
-"id": 2221,
+"id": 2241,
 "vi": "Lâu rồi chưa gặp ai nói chuyện.",
 "at": "world/Minds.ts:331"
 },
 {
-"id": 2222,
+"id": 2242,
 "vi": "Hơi mỏi chân.",
 "at": "world/Minds.ts:332"
 },
 {
-"id": 2223,
+"id": 2243,
 "vi": "Ở {0} chờ lâu quá, chắc thử chỗ khác.",
 "at": "world/Minds.ts:334"
 },
 {
-"id": 2224,
+"id": 2244,
 "vi": "Đi dạo một vòng cho khoẻ.",
 "at": "world/Minds.ts:335"
 },
 {
-"id": 2225,
+"id": 2245,
 "vi": "Ủa, đi đâu đó?",
 "at": "world/Minds.ts:397"
 },
 {
-"id": 2226,
+"id": 2246,
 "vi": "Lâu quá mới gặp nha!",
 "at": "world/Minds.ts:397"
 },
 {
-"id": 2227,
+"id": 2247,
 "vi": "Ăn sáng chưa?",
 "at": "world/Minds.ts:397"
 },
 {
-"id": 2228,
+"id": 2248,
 "vi": "Hôm nay trời đẹp ghê ha.",
 "at": "world/Minds.ts:397"
 },
 {
-"id": 2229,
+"id": 2249,
 "vi": "Đi làm nè, còn bạn?",
 "at": "world/Minds.ts:398"
 },
 {
-"id": 2230,
+"id": 2250,
 "vi": "Ừ, dạo này bận quá trời.",
 "at": "world/Minds.ts:398"
 },
 {
-"id": 2231,
+"id": 2251,
 "vi": "Ăn rồi, mới ghé chợ về.",
 "at": "world/Minds.ts:398"
 },
 {
-"id": 2232,
+"id": 2252,
 "vi": "Ừ, mát mẻ dễ chịu.",
 "at": "world/Minds.ts:398"
 },
 {
-"id": 2233,
+"id": 2253,
 "vi": "Cà phê {0} ngon lắm, ghé thử đi!",
 "at": "world/Minds.ts:399"
 },
 {
-"id": 2234,
+"id": 2254,
 "vi": "Ly bạc xỉu ở {0} hết sảy.",
 "at": "world/Minds.ts:399"
 },
 {
-"id": 2235,
+"id": 2255,
 "vi": "Chủ quán {0} dễ thương, pha nhanh lắm.",
 "at": "world/Minds.ts:399"
 },
 {
-"id": 2236,
+"id": 2256,
 "vi": "Vậy mai tui ghé thử.",
 "at": "world/Minds.ts:400"
 },
 {
-"id": 2237,
+"id": 2257,
 "vi": "Thiệt hả? Để chiều tui qua.",
 "at": "world/Minds.ts:400"
 },
 {
-"id": 2238,
+"id": 2258,
 "vi": "Nghe nói nhiều người khen lắm.",
 "at": "world/Minds.ts:400"
 },
 {
-"id": 2239,
+"id": 2259,
 "vi": "Ghé {0} chờ lâu muốn xỉu.",
 "at": "world/Minds.ts:401"
 },
 {
-"id": 2240,
+"id": 2260,
 "vi": "Bữa ở {0} ly cà phê nhạt quá.",
 "at": "world/Minds.ts:401"
 },
 {
-"id": 2241,
+"id": 2261,
 "vi": "{0} đông mà pha chậm ghê.",
 "at": "world/Minds.ts:401"
 },
 {
-"id": 2242,
+"id": 2262,
 "vi": "Vậy hả, để coi lại.",
 "at": "world/Minds.ts:402"
 },
 {
-"id": 2243,
+"id": 2263,
 "vi": "Chắc bữa đó đông khách thôi.",
 "at": "world/Minds.ts:402"
 },
 {
-"id": 2244,
+"id": 2264,
 "vi": "Ừ, để tui tính.",
 "at": "world/Minds.ts:402"
 },
 {
-"id": 2245,
+"id": 2265,
 "vi": "Giá rau ngoài chợ lên rồi đó.",
 "at": "world/Minds.ts:403"
 },
 {
-"id": 2246,
+"id": 2266,
 "vi": "Chiều nay coi chừng mưa nha.",
 "at": "world/Minds.ts:403"
 },
 {
-"id": 2247,
+"id": 2267,
 "vi": "Mai nhớ đi sớm, kẹt xe lắm.",
 "at": "world/Minds.ts:403"
 },
 {
-"id": 2248,
+"id": 2268,
 "vi": "Ừ, thôi đi nha!",
 "at": "world/Minds.ts:404"
 },
 {
-"id": 2249,
+"id": 2269,
 "vi": "Bữa nào cà phê nói chuyện tiếp.",
 "at": "world/Minds.ts:404"
 },
 {
-"id": 2250,
+"id": 2270,
 "vi": "Ừ, giữ sức khoẻ nha.",
 "at": "world/Minds.ts:404"
 },
 {
-"id": 2251,
+"id": 2271,
 "vi": "Trú mưa",
 "at": "world/StreetLife.ts:172"
 },
 {
-"id": 2252,
+"id": 2272,
 "vi": "Chụp một tấm làm kỷ niệm!",
 "at": "world/StreetLife.ts:393"
 },
 {
-"id": 2253,
+"id": 2273,
 "vi": "Mua xôi ăn sáng không con?",
 "at": "world/StreetLife.ts:400"
 },
 {
-"id": 2254,
+"id": 2274,
 "vi": "GÓC PHỐ",
 "at": "world/World.ts:245"
 },
 {
-"id": 2255,
+"id": 2275,
 "vi": "Khách văn phòng",
 "at": "world/customerTypes.ts:4"
 },
 {
-"id": 2256,
+"id": 2276,
 "vi": "Khách ghé quán",
 "at": "world/customerTypes.ts:7"
 }
