@@ -7,33 +7,37 @@ export interface Ingredient { id: string; name: string; unit: string; icon: stri
  * khuấy, cho vào bình lắc, lắc, rót ra ly, đặt lên khay giao.
  */
 export type BrewTool = "cup" | "phin" | "beans" | "kettle" | "condensed" | "milk" | "sugar" | "ice" | "tea" | "kumquat" | "peach" | "shaker" | "spoon";
-/** mat = thảm pha, rack = giá để phin, shake = lắc bình (chạm vào bình lắc), tray = khay giao. */
-export type BrewSpot = "mat" | "cup" | "phin" | "shaker" | "rack" | "shake" | "tray";
-export interface BrewAct { tool: BrewTool; to: BrewSpot; n?: number; say: string }
+/** mat = thảm pha, rack = giá để phin, shake = lắc bình, tray = đưa cho khách (hoặc khay pha sẵn), bin = đổ ly làm lại. */
+export type BrewSpot = "mat" | "cup" | "phin" | "shaker" | "rack" | "shake" | "tray" | "bin";
+/**
+ * 0.46: thao tác rót có `amt` = lượng cần rót (phần của ly; với nước sôi vào phin là phần của phin). Giữ tay để rót, buông khi tới vạch.
+ * Thao tác đếm (`n`): mỗi lần kéo thả là một muỗng / một quả / một vòng khuấy / một lần lắc.
+ */
+export interface BrewAct { tool: BrewTool; to: BrewSpot; n?: number; amt?: number; say: string }
 export interface BrewStep { label: string; acts: BrewAct[] }
 /** Thao tác hay dùng. */
 const A = {
   cup: { tool: "cup", to: "mat", say: "Lấy một ly đặt lên thảm pha" },
   phinOn: { tool: "phin", to: "cup", say: "Đặt phin lên ly" },
   beans: (n: number) => ({ tool: "beans", to: "phin", n, say: `Xúc ${n} muỗng cà phê vào phin` }),
-  water: { tool: "kettle", to: "phin", say: "Rót nước sôi lên phin" },
+  water: { tool: "kettle", to: "phin", amt: 1, say: "Giữ tay rót nước sôi đầy phin" },
   lift: { tool: "phin", to: "rack", say: "Chờ cà phê nhỏ giọt hết rồi nhấc phin ra" },
-  condensed: { tool: "condensed", to: "cup", say: "Rót sữa đặc vào ly" },
-  milkCup: { tool: "milk", to: "cup", say: "Rót sữa tươi vào ly" },
+  condensed: { tool: "condensed", to: "cup", amt: 0.15, say: "Giữ tay rót sữa đặc vào ly tới vạch" },
+  milkCup: (amt: number) => ({ tool: "milk", to: "cup", amt, say: "Giữ tay rót sữa tươi vào ly tới vạch" }),
   sugarCup: (n: number) => ({ tool: "sugar", to: "cup", n, say: `Thêm ${n} muỗng đường vào ly` }),
   iceCup: { tool: "ice", to: "cup", say: "Thả đá vào ly" },
-  stir: (n: number) => ({ tool: "spoon", to: "cup", n, say: `Khuấy đều (${n} lần)` }),
-  teaShaker: { tool: "tea", to: "shaker", say: "Rót trà vào bình lắc" },
-  teaCup: { tool: "tea", to: "cup", say: "Rót trà nóng vào ly" },
+  stir: (n: number) => ({ tool: "spoon", to: "cup", n, say: `Kéo muỗng vào ly, xoay tròn khuấy ${n} vòng` }),
+  teaShaker: (amt: number) => ({ tool: "tea", to: "shaker", amt, say: "Giữ tay rót trà vào bình lắc tới vạch" }),
+  teaCup: { tool: "tea", to: "cup", amt: 0.55, say: "Giữ tay rót trà nóng vào ly tới vạch" },
   kumquat: (to: "shaker" | "cup", n: number) => ({ tool: "kumquat", to, n, say: `Vắt ${n} quả tắc vào ${to === "cup" ? "ly" : "bình lắc"}` }),
   sugarShaker: (n: number) => ({ tool: "sugar", to: "shaker", n, say: `Thêm ${n} muỗng đường vào bình lắc` }),
   iceShaker: { tool: "ice", to: "shaker", say: "Thả đá vào bình lắc" },
-  milkShaker: { tool: "milk", to: "shaker", say: "Rót sữa tươi vào bình lắc" },
-  condShaker: { tool: "condensed", to: "shaker", say: "Rót sữa đặc vào bình lắc" },
-  shake: (n: number) => ({ tool: "shaker", to: "shake", n, say: `Lắc bình (${n} lần)` }),
-  pour: { tool: "shaker", to: "cup", say: "Rót từ bình lắc ra ly" },
+  milkShaker: (amt: number) => ({ tool: "milk", to: "shaker", amt, say: "Giữ tay rót sữa tươi vào bình lắc tới vạch" }),
+  condShaker: { tool: "condensed", to: "shaker", amt: 0.1, say: "Giữ tay rót sữa đặc vào bình lắc tới vạch" },
+  shake: (n: number) => ({ tool: "shaker", to: "shake", n, say: `Giữ bình lắc, kéo lên xuống ${n} lần` }),
+  pour: { tool: "shaker", to: "cup", say: "Kéo bình lắc tới ly, giữ tay để rót ra" },
   peach: (n: number) => ({ tool: "peach", to: "cup", n, say: `Thêm ${n} miếng đào vào ly` }),
-  serve: { tool: "cup", to: "tray", say: "Đặt ly lên khay để giao" },
+  serve: { tool: "cup", to: "tray", say: "Kéo ly đưa cho khách" },
 } satisfies Record<string, BrewAct | ((...a: never[]) => BrewAct)>;
 
 export interface Recipe {
@@ -66,13 +70,13 @@ export const RECIPES: Recipe[] = [
     steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] }, { label: "Cho cà phê vào phin", acts: [A.phinOn, A.beans(2)] },
       { label: "Rót nước sôi, chờ nhỏ giọt", acts: [A.water, A.lift] }, { label: "Khuấy đều, thêm đá", acts: [A.stir(3), A.iceCup, A.serve] }] },
   { id: "tratac", name: "Trà tắc", price: 20_000, icon: "drink_tratac", needs: { tea: 8, kumquat: 3, sugar: 15, ice: 5, cup: 1 },
-    steps: [{ label: "Pha trà", acts: [A.teaShaker] }, { label: "Vắt tắc", acts: [A.kumquat("shaker", 3)] },
+    steps: [{ label: "Pha trà", acts: [A.teaShaker(0.5)] }, { label: "Vắt tắc", acts: [A.kumquat("shaker", 3)] },
       { label: "Thêm đường", acts: [A.sugarShaker(2)] }, { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5), A.cup, A.pour, A.serve] }] },
   { id: "bacxiu", name: "Bạc xỉu", price: 28_000, icon: "drink_bacxiu", needs: { beans: 10, condensed: 30, milk: 60, ice: 4, cup: 1 }, level: 2,
-    steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] }, { label: "Rót sữa tươi", acts: [A.milkCup] },
+    steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] }, { label: "Rót sữa tươi", acts: [A.milkCup(0.35)] },
       { label: "Thêm chút cà phê", acts: [A.phinOn, A.beans(1), A.water, A.lift] }, { label: "Khuấy nhẹ, thêm đá", acts: [A.stir(2), A.iceCup, A.serve] }] },
   { id: "tradao", name: "Trà đào", price: 25_000, icon: "drink_tradao", needs: { tea: 8, peach: 2, sugar: 10, ice: 5, cup: 1 }, level: 3,
-    steps: [{ label: "Pha trà", acts: [A.teaShaker] }, { label: "Thêm đường", acts: [A.sugarShaker(1)] },
+    steps: [{ label: "Pha trà", acts: [A.teaShaker(0.5)] }, { label: "Thêm đường", acts: [A.sugarShaker(1)] },
       { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5)] }, { label: "Rót ra ly, thêm đào", acts: [A.cup, A.pour, A.peach(2), A.serve] }] },
 ];
 
@@ -80,15 +84,15 @@ export const RECIPES: Recipe[] = [
 RECIPES.push(
   { id: "com", name: "Cà phê cốm", price: 32_000, icon: "drink_com", needs: { beans: 15, condensed: 20, milk: 40, ice: 4, cup: 1 }, season: "thu",
     steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] }, { label: "Pha cà phê phin", acts: [A.phinOn, A.beans(2), A.water, A.lift] },
-      { label: "Đánh kem sữa cốm", acts: [A.milkShaker, A.shake(6)] }, { label: "Rót kem lên, thêm đá", acts: [A.iceCup, A.pour, A.serve] }] },
+      { label: "Đánh kem sữa cốm", acts: [A.milkShaker(0.3), A.shake(6)] }, { label: "Rót kem lên, thêm đá", acts: [A.iceCup, A.pour, A.serve] }] },
   { id: "cacao", name: "Cacao nóng", price: 30_000, icon: "drink_cacao", needs: { milk: 120, condensed: 20, sugar: 10, cup: 1 }, season: "dong",
-    steps: [{ label: "Hâm nóng sữa", acts: [A.cup, A.milkCup] }, { label: "Khuấy bột cacao", acts: [A.sugarCup(2), A.stir(3)] },
+    steps: [{ label: "Hâm nóng sữa", acts: [A.cup, A.milkCup(0.45)] }, { label: "Khuấy bột cacao", acts: [A.sugarCup(2), A.stir(3)] },
       { label: "Thêm sữa đặc", acts: [A.condensed] }, { label: "Rót ra ly", acts: [A.stir(1), A.serve] }] },
   { id: "muttac", name: "Trà mứt tắc", price: 28_000, icon: "drink_muttac", needs: { tea: 8, kumquat: 4, sugar: 20, cup: 1 }, season: "xuan",
     steps: [{ label: "Pha trà nóng", acts: [A.cup, A.teaCup] }, { label: "Cho mứt tắc", acts: [A.kumquat("cup", 2)] },
       { label: "Thêm đường", acts: [A.sugarCup(2)] }, { label: "Khuấy đều", acts: [A.stir(3), A.serve] }] },
   { id: "trasua", name: "Trà sữa đá", price: 30_000, icon: "drink_trasua", needs: { tea: 10, milk: 80, condensed: 20, ice: 6, cup: 1 }, season: "ha",
-    steps: [{ label: "Pha trà đậm", acts: [A.teaShaker] }, { label: "Rót sữa tươi", acts: [A.milkShaker] },
+    steps: [{ label: "Pha trà đậm", acts: [A.teaShaker(0.4)] }, { label: "Rót sữa tươi", acts: [A.milkShaker(0.25)] },
       { label: "Thêm sữa đặc", acts: [A.condShaker] }, { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5), A.cup, A.pour, A.serve] }] },
 );
 

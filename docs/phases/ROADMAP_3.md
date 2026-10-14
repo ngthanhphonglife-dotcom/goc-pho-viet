@@ -8,6 +8,7 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 |---|---|---|
 | 40 | **Âm thanh cho truyện:** Lan hát trên sân khấu nhỏ (giai điệu tự soạn, giọng "la la" có rung, đàn gảy đệm), vỗ tay sau mỗi bài, nhạc nền nhỏ lại khi đang hát, to nhỏ theo khoảng cách | Xong (0.43.0) |
 | 40b | **Quầy pha kéo thả** (theo yêu cầu người chơi, thay cách pha 0.44): thấy cả quầy, kéo ly, phin, cà phê, ấm nước sôi, sữa, đá, bình lắc… vào đúng chỗ theo thứ tự; sai, thiếu, thừa thì ly kém ngon | Xong (0.45.0) |
+| 40c | **Quầy pha toàn màn hình** (người chơi muốn giống Good Coffee): nhìn quầy từ trên, khách đứng trước quầy, giữ tay để rót tới vạch, xoay để khuấy, kéo lên xuống để lắc, đưa ly tận tay khách, thùng đổ ly làm lại | Xong (0.46.0) |
 | 41 | **Người phụ quán:** tuyển người phụ (mỗi người một tính cách, điểm mạnh), trả lương theo ngày, xếp ca, người phụ giỏi lên tay nghề | |
 | 42 | **Xe cà phê thứ hai:** mua thêm một xe, đặt ở khu khác, người phụ trông; sổ thu chi tách theo từng xe | |
 | 43 | **Món của riêng quán:** tự phối nguyên liệu thành món mới, đặt tên, định giá; khách quen có món ruột | |

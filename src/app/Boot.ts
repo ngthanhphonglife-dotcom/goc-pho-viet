@@ -1749,7 +1749,7 @@ export class Boot {
     const me = this.world.player.c;
     me.play("brew");
     this.world.vfx.brewing = true;
-    const q = await this.brewPanel.show(r);
+    const q = await this.brewPanel.show(r, { look: front.look, name: TYPES[front.type].name });
     this.world.vfx.brewing = false;
     me.play("idle");
     if (this.abortTalk || this.screen !== "game") return;
