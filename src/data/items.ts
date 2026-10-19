@@ -6,20 +6,34 @@ export interface Ingredient { id: string; name: string; unit: string; icon: stri
  * lấy ly ra thảm, đặt phin lên ly, xúc cà phê vào phin, rót nước sôi lên phin, chờ nhỏ giọt rồi nhấc phin, rót sữa đặc vào ly, thả đá,
  * khuấy, cho vào bình lắc, lắc, rót ra ly, đặt lên khay giao.
  */
-export type BrewTool = "cup" | "phin" | "beans" | "kettle" | "condensed" | "milk" | "sugar" | "ice" | "tea" | "kumquat" | "peach" | "shaker" | "spoon";
+export type BrewTool = "cup" | "phin" | "beans" | "kettle" | "condensed" | "milk" | "sugar" | "ice" | "tea" | "kumquat" | "peach" | "shaker" | "spoon"
+  /** 0.47: máy trên quầy — máy xay cà phê, máy pha (chiết, đánh sữa), tay cầm, cây nén, máy xay đá, đá bào, máy dập nắp. */
+  | "grinder" | "espresso" | "steam" | "pf" | "tamper" | "crusher" | "crushed" | "sealer";
 /** mat = thảm pha, rack = giá để phin, shake = lắc bình, tray = đưa cho khách (hoặc khay pha sẵn), bin = đổ ly làm lại. */
-export type BrewSpot = "mat" | "cup" | "phin" | "shaker" | "rack" | "shake" | "tray" | "bin";
+export type BrewSpot = "mat" | "cup" | "phin" | "shaker" | "rack" | "shake" | "tray" | "bin"
+  /** 0.47: grind = nút máy xay, pf = tay cầm, pfrest = chỗ để tay cầm, machine = đầu chiết của máy pha, crush = nút máy xay đá, seal = máy dập nắp. */
+  | "grind" | "pf" | "pfrest" | "machine" | "crush" | "seal";
 /**
  * 0.46: thao tác rót có `amt` = lượng cần rót (phần của ly; với nước sôi vào phin là phần của phin). Giữ tay để rót, buông khi tới vạch.
  * Thao tác đếm (`n`): mỗi lần kéo thả là một muỗng / một quả / một vòng khuấy / một lần lắc.
  */
 export interface BrewAct { tool: BrewTool; to: BrewSpot; n?: number; amt?: number; say: string }
-export interface BrewStep { label: string; acts: BrewAct[] }
+/** alt = cách pha bằng máy pha espresso thay cho phin (người chơi chọn cách nào cũng được). */
+export interface BrewStep { label: string; acts: BrewAct[]; alt?: BrewAct[]; altLabel?: string }
 /** Thao tác hay dùng. */
 const A = {
   cup: { tool: "cup", to: "mat", say: "Lấy một ly đặt lên thảm pha" },
   phinOn: { tool: "phin", to: "cup", say: "Đặt phin lên ly" },
-  beans: (n: number) => ({ tool: "beans", to: "phin", n, say: `Xúc ${n} muỗng cà phê vào phin` }),
+  grind: (n: number) => ({ tool: "grinder", to: "grind", amt: n, say: `Giữ nút máy xay, xay đủ ${n} muỗng cà phê` }),
+  beans: (n: number) => ({ tool: "beans", to: "phin", n, say: `Múc ${n} muỗng bột vừa xay vào phin` }),
+  pfBeans: (n: number) => ({ tool: "beans", to: "pf", n, say: `Múc ${n} muỗng bột vào tay cầm máy pha` }),
+  tamp: { tool: "tamper", to: "pf", say: "Kéo cây nén ép chặt bột trong tay cầm" },
+  pfIn: { tool: "pf", to: "machine", say: "Kéo tay cầm gắn vào máy pha" },
+  shot: (amt: number) => ({ tool: "espresso", to: "cup", amt, say: "Giữ nút Chiết, cà phê chảy xuống ly tới vạch" }),
+  steam: { tool: "steam", to: "cup", amt: 1, say: "Giữ nút Đánh sữa cho sữa nóng tới vạch" },
+  crush: { tool: "crusher", to: "crush", amt: 1, say: "Giữ nút máy xay đá cho ra một chén đá bào" },
+  crushedCup: { tool: "crushed", to: "cup", say: "Cho đá bào vào ly" },
+  seal: { tool: "sealer", to: "seal", say: "Kéo ly vào máy dập nắp rồi giữ cần dập" },
   water: { tool: "kettle", to: "phin", amt: 1, say: "Giữ tay rót nước sôi đầy phin" },
   lift: { tool: "phin", to: "rack", say: "Chờ cà phê nhỏ giọt hết rồi nhấc phin ra" },
   condensed: { tool: "condensed", to: "cup", amt: 0.15, say: "Giữ tay rót sữa đặc vào ly tới vạch" },
@@ -64,36 +78,42 @@ export const INGREDIENTS: Ingredient[] = [
 
 export const RECIPES: Recipe[] = [
   { id: "den", name: "Cà phê đen", price: 25_000, icon: "drink_den", needs: { beans: 20, sugar: 10, ice: 4, cup: 1 },
-    steps: [{ label: "Chuẩn bị ly và phin", acts: [A.cup, A.phinOn] }, { label: "Cho cà phê vào phin", acts: [A.beans(2)] },
-      { label: "Rót nước sôi, chờ nhỏ giọt", acts: [A.water, A.lift] }, { label: "Thêm đường và đá", acts: [A.sugarCup(1), A.iceCup, A.serve] }] },
+    steps: [{ label: "Chuẩn bị ly và phin", acts: [A.cup, A.phinOn], alt: [A.cup], altLabel: "Chuẩn bị ly" },
+      { label: "Xay cà phê, cho vào phin", acts: [A.grind(2), A.beans(2)], alt: [A.grind(2), A.pfBeans(2), A.tamp], altLabel: "Xay cà phê, nén vào tay cầm" },
+      { label: "Rót nước sôi, chờ nhỏ giọt", acts: [A.water, A.lift], alt: [A.pfIn, A.shot(0.3)], altLabel: "Chiết cà phê bằng máy" },
+      { label: "Thêm đường, đá, dập nắp", acts: [A.sugarCup(1), A.iceCup, A.seal, A.serve] }] },
   { id: "sua", name: "Cà phê sữa", price: 25_000, icon: "drink_sua", needs: { beans: 20, condensed: 30, ice: 4, cup: 1 },
-    steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] }, { label: "Cho cà phê vào phin", acts: [A.phinOn, A.beans(2)] },
-      { label: "Rót nước sôi, chờ nhỏ giọt", acts: [A.water, A.lift] }, { label: "Khuấy đều, thêm đá", acts: [A.stir(3), A.iceCup, A.serve] }] },
+    steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] },
+      { label: "Xay cà phê, cho vào phin", acts: [A.phinOn, A.grind(2), A.beans(2)], alt: [A.grind(2), A.pfBeans(2), A.tamp], altLabel: "Xay cà phê, nén vào tay cầm" },
+      { label: "Rót nước sôi, chờ nhỏ giọt", acts: [A.water, A.lift], alt: [A.pfIn, A.shot(0.3)], altLabel: "Chiết cà phê bằng máy" },
+      { label: "Khuấy đều, thêm đá, dập nắp", acts: [A.stir(3), A.iceCup, A.seal, A.serve] }] },
   { id: "tratac", name: "Trà tắc", price: 20_000, icon: "drink_tratac", needs: { tea: 8, kumquat: 3, sugar: 15, ice: 5, cup: 1 },
     steps: [{ label: "Pha trà", acts: [A.teaShaker(0.5)] }, { label: "Vắt tắc", acts: [A.kumquat("shaker", 3)] },
-      { label: "Thêm đường", acts: [A.sugarShaker(2)] }, { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5), A.cup, A.pour, A.serve] }] },
+      { label: "Thêm đường", acts: [A.sugarShaker(2)] }, { label: "Lắc với đá, rót ra, dập nắp", acts: [A.iceShaker, A.shake(5), A.cup, A.pour, A.seal, A.serve] }] },
   { id: "bacxiu", name: "Bạc xỉu", price: 28_000, icon: "drink_bacxiu", needs: { beans: 10, condensed: 30, milk: 60, ice: 4, cup: 1 }, level: 2,
     steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] }, { label: "Rót sữa tươi", acts: [A.milkCup(0.35)] },
-      { label: "Thêm chút cà phê", acts: [A.phinOn, A.beans(1), A.water, A.lift] }, { label: "Khuấy nhẹ, thêm đá", acts: [A.stir(2), A.iceCup, A.serve] }] },
+      { label: "Thêm chút cà phê", acts: [A.phinOn, A.grind(1), A.beans(1), A.water, A.lift], alt: [A.grind(1), A.pfBeans(1), A.tamp, A.pfIn, A.shot(0.15)], altLabel: "Chiết chút cà phê bằng máy" },
+      { label: "Khuấy nhẹ, thêm đá, dập nắp", acts: [A.stir(2), A.iceCup, A.seal, A.serve] }] },
   { id: "tradao", name: "Trà đào", price: 25_000, icon: "drink_tradao", needs: { tea: 8, peach: 2, sugar: 10, ice: 5, cup: 1 }, level: 3,
     steps: [{ label: "Pha trà", acts: [A.teaShaker(0.5)] }, { label: "Thêm đường", acts: [A.sugarShaker(1)] },
-      { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5)] }, { label: "Rót ra ly, thêm đào", acts: [A.cup, A.pour, A.peach(2), A.serve] }] },
+      { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5)] }, { label: "Rót ra ly, thêm đào, đá bào, dập nắp", acts: [A.cup, A.pour, A.peach(2), A.crush, A.crushedCup, A.seal, A.serve] }] },
 ];
 
 /** Món theo mùa: dùng nguyên liệu sẵn có, giá cao hơn món thường. */
 RECIPES.push(
   { id: "com", name: "Cà phê cốm", price: 32_000, icon: "drink_com", needs: { beans: 15, condensed: 20, milk: 40, ice: 4, cup: 1 }, season: "thu",
-    steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] }, { label: "Pha cà phê phin", acts: [A.phinOn, A.beans(2), A.water, A.lift] },
-      { label: "Đánh kem sữa cốm", acts: [A.milkShaker(0.3), A.shake(6)] }, { label: "Rót kem lên, thêm đá", acts: [A.iceCup, A.pour, A.serve] }] },
+    steps: [{ label: "Cho sữa đặc vào ly", acts: [A.cup, A.condensed] },
+      { label: "Pha cà phê phin", acts: [A.phinOn, A.grind(2), A.beans(2), A.water, A.lift], alt: [A.grind(2), A.pfBeans(2), A.tamp, A.pfIn, A.shot(0.3)], altLabel: "Chiết cà phê bằng máy" },
+      { label: "Đánh kem sữa cốm", acts: [A.milkShaker(0.3), A.shake(6)] }, { label: "Thêm đá bào, rót kem lên, dập nắp", acts: [A.crush, A.crushedCup, A.pour, A.seal, A.serve] }] },
   { id: "cacao", name: "Cacao nóng", price: 30_000, icon: "drink_cacao", needs: { milk: 120, condensed: 20, sugar: 10, cup: 1 }, season: "dong",
-    steps: [{ label: "Hâm nóng sữa", acts: [A.cup, A.milkCup(0.45)] }, { label: "Khuấy bột cacao", acts: [A.sugarCup(2), A.stir(3)] },
+    steps: [{ label: "Hâm nóng sữa", acts: [A.cup, A.milkCup(0.45), A.steam] }, { label: "Khuấy bột cacao", acts: [A.sugarCup(2), A.stir(3)] },
       { label: "Thêm sữa đặc", acts: [A.condensed] }, { label: "Rót ra ly", acts: [A.stir(1), A.serve] }] },
   { id: "muttac", name: "Trà mứt tắc", price: 28_000, icon: "drink_muttac", needs: { tea: 8, kumquat: 4, sugar: 20, cup: 1 }, season: "xuan",
     steps: [{ label: "Pha trà nóng", acts: [A.cup, A.teaCup] }, { label: "Cho mứt tắc", acts: [A.kumquat("cup", 2)] },
       { label: "Thêm đường", acts: [A.sugarCup(2)] }, { label: "Khuấy đều", acts: [A.stir(3), A.serve] }] },
   { id: "trasua", name: "Trà sữa đá", price: 30_000, icon: "drink_trasua", needs: { tea: 10, milk: 80, condensed: 20, ice: 6, cup: 1 }, season: "ha",
     steps: [{ label: "Pha trà đậm", acts: [A.teaShaker(0.4)] }, { label: "Rót sữa tươi", acts: [A.milkShaker(0.25)] },
-      { label: "Thêm sữa đặc", acts: [A.condShaker] }, { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5), A.cup, A.pour, A.serve] }] },
+      { label: "Thêm sữa đặc", acts: [A.condShaker] }, { label: "Lắc với đá, rót ra, dập nắp", acts: [A.iceShaker, A.shake(5), A.cup, A.pour, A.seal, A.serve] }] },
 );
 
 export const QUALITY = ["", "Tạm được", "Ngon", "Tuyệt hảo"] as const;
