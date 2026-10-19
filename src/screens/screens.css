@@ -198,7 +198,7 @@
 .brew-full .card.brew-card { position: fixed; inset: 0; width: 100vw !important; max-width: none !important; height: 100dvh; max-height: none; border-radius: 0; border: 0; padding: 0; background: radial-gradient(ellipse at 50% 20%, #5a3d2c, #2b1d17 75%); box-shadow: none; }
 .brew-full .card.brew-card > .head { display: none; }
 .brew-full .card.brew-card > .modal-body { zoom: 1; padding: 0; overflow: hidden; height: 100%; display: flex; justify-content: center; }
-.brew-stage { --s: calc(min(100vw, 64dvh) / 1000); position: relative; width: calc(1000 * var(--s)); height: 100%; padding: calc(var(--safe-t) + 10 * var(--s)) 0 calc(var(--safe-b) + 6 * var(--s)); box-sizing: border-box; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--ink); }
+.brew-stage { --s: calc(min(100vw, 45dvh) / 1000); position: relative; width: calc(1000 * var(--s)); height: 100%; padding: calc(var(--safe-t) + 10 * var(--s)) 0 calc(var(--safe-b) + 6 * var(--s)); box-sizing: border-box; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--ink); }
 /* phía trước quầy: khách, lời gọi món, thẻ công thức */
 .bs-top { position: relative; z-index: 1; flex: none; display: grid; grid-template-columns: calc(250 * var(--s)) 1fr; grid-template-rows: auto auto; gap: calc(10 * var(--s)) calc(14 * var(--s)); padding: calc(16 * var(--s)) calc(20 * var(--s)) calc(14 * var(--s)); background: linear-gradient(#f4d9a8, #e8bf86); border-radius: calc(28 * var(--s)) calc(28 * var(--s)) 0 0; border: calc(5 * var(--s)) solid #4b2e2e; border-bottom: 0; }
 .bs-guest { grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; border-radius: calc(24 * var(--s)); transition: box-shadow 120ms, background 120ms; }
@@ -233,10 +233,10 @@
 @keyframes bdBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-8 * var(--s, 1px))); } }
 .bd-spot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; border-radius: calc(20 * var(--s)); transition: background 120ms, box-shadow 120ms; }
 .bd-label { position: absolute; top: calc(6 * var(--s)); font-size: calc(20 * var(--s)); color: rgba(58, 36, 22, 0.75); font-weight: 700; pointer-events: none; text-align: center; }
-.bd-rack { width: calc(170 * var(--s)); min-height: calc(240 * var(--s)); background: rgba(75, 46, 46, 0.16); box-shadow: inset 0 0 0 calc(4 * var(--s)) rgba(75, 46, 46, 0.25); }
-.bd-mat { flex: 1; max-width: calc(540 * var(--s)); height: min(100%, calc(780 * var(--s))); min-height: calc(470 * var(--s)); justify-content: center; background: #5d7f52; box-shadow: inset 0 0 0 calc(6 * var(--s)) #4a6942, inset 0 0 0 calc(10 * var(--s)) #6f9363; background-image: radial-gradient(circle, rgba(255,255,255,0.08) 18%, transparent 20%); background-size: calc(26 * var(--s)) calc(26 * var(--s)); }
+.bd-rack { width: calc(160 * var(--s)); min-height: calc(190 * var(--s)); background: rgba(75, 46, 46, 0.16); box-shadow: inset 0 0 0 calc(4 * var(--s)) rgba(75, 46, 46, 0.25); }
+.bd-mat { flex: 1; width: 100%; max-width: calc(540 * var(--s)); height: auto; min-height: calc(470 * var(--s)); min-height: calc(470 * var(--s)); justify-content: center; background: #5d7f52; box-shadow: inset 0 0 0 calc(6 * var(--s)) #4a6942, inset 0 0 0 calc(10 * var(--s)) #6f9363; background-image: radial-gradient(circle, rgba(255,255,255,0.08) 18%, transparent 20%); background-size: calc(26 * var(--s)) calc(26 * var(--s)); }
 .bd-over, .bs-guest.bd-over { box-shadow: 0 0 0 calc(7 * var(--s)) #ffe08a; background-color: rgba(255, 224, 138, 0.4); }
-.bd-glass { position: relative; width: calc(360 * var(--s)); height: calc(430 * var(--s)); margin: calc(70 * var(--s)) calc(80 * var(--s)) 0 0; display: flex; align-items: center; justify-content: center; transition: transform 0.9s cubic-bezier(.4, -0.2, .6, 1), opacity 0.9s; }
+.bd-glass { position: relative; width: calc(300 * var(--s)); height: calc(360 * var(--s)); margin: calc(70 * var(--s)) calc(80 * var(--s)) 0 0; display: flex; align-items: center; justify-content: center; transition: transform 0.9s cubic-bezier(.4, -0.2, .6, 1), opacity 0.9s; }
 .bd-glass > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 0.95; }
 .bd-glass.on::after { content: ""; position: absolute; left: 27%; right: 27%; bottom: 12%; top: 20%; border-radius: 0 0 calc(18 * var(--s)) calc(18 * var(--s)); background: linear-gradient(90deg, rgba(255,255,255,0.35) 0 12%, transparent 22% 80%, rgba(255,255,255,0.18) 90%); pointer-events: none; z-index: 3; }
 .bd-glass.on { cursor: grab; touch-action: none; }
@@ -254,7 +254,7 @@
 /* vạch đo cạnh ly */
 .bs-gauge { position: absolute; right: calc(18 * var(--s)); top: 50%; transform: translateY(-50%); width: calc(64 * var(--s)); display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--s)); pointer-events: none; }
 .bs-gname { font-size: calc(18 * var(--s)); font-weight: 700; color: #f1f7ec; }
-.bs-gbar { position: relative; width: calc(40 * var(--s)); height: calc(380 * var(--s)); border-radius: calc(12 * var(--s)); background: rgba(255, 255, 255, 0.22); border: calc(3 * var(--s)) solid #f1f7ec; overflow: hidden; }
+.bs-gbar { position: relative; width: calc(40 * var(--s)); height: calc(330 * var(--s)); border-radius: calc(12 * var(--s)); background: rgba(255, 255, 255, 0.22); border: calc(3 * var(--s)) solid #f1f7ec; overflow: hidden; }
 .bs-glvl { position: absolute; left: 0; right: 0; bottom: 0; background: #f3c86a; transition: height 100ms linear; }
 .bs-gmark { position: absolute; left: calc(-3 * var(--s)); right: calc(-3 * var(--s)); background: rgba(80, 220, 120, 0.55); border-top: calc(3 * var(--s)) solid #2f7d3a; border-bottom: calc(3 * var(--s)) solid #2f7d3a; }
 /* bình lắc (mức bên trong), bếp và ấm, thùng đổ */
@@ -281,6 +281,71 @@
 .brew-verdict { flex: none; margin: calc(4 * var(--s)) calc(14 * var(--s)) 0; text-align: center; font-weight: 700; font-size: calc(30 * var(--s)); color: #f1d9b0; min-height: calc(40 * var(--s)); }
 .brew-verdict[data-pts="2"] { color: #9fe39a; }
 .brew-verdict[data-pts="0"] { color: #ffb4a0; }
+/* 0.47: máy trên quầy — máy xay cà phê, ấm siêu tốc, máy xay đá, máy dập nắp, máy pha espresso đặt ngay trên thảm pha */
+.bs-mach { align-items: flex-end; padding: calc(8 * var(--s)) 0; background: rgba(60, 40, 30, 0.1); border-radius: calc(18 * var(--s)); }
+.bs-station { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--s)); }
+.bs-machimg { width: calc(170 * var(--s)); height: calc(170 * var(--s)); pointer-events: none; filter: drop-shadow(0 calc(8 * var(--s)) calc(5 * var(--s)) rgba(60, 30, 10, 0.35)); }
+.bs-station > .bd-name { margin-top: calc(-6 * var(--s)); }
+.bs-hold { min-width: calc(140 * var(--s)); padding: calc(10 * var(--s)) calc(16 * var(--s)); border-radius: calc(40 * var(--s)); border: calc(4 * var(--s)) solid #4b2e2e; background: #f2c14e; color: #3a2416; font-weight: 700; font-size: calc(24 * var(--s)); line-height: 1.1; font-family: inherit; box-shadow: 0 calc(6 * var(--s)) 0 #4b2e2e; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.bs-hold.on { transform: translateY(calc(5 * var(--s))); box-shadow: 0 calc(1 * var(--s)) 0 #4b2e2e; background: #7fb24a; color: #fff; }
+.bs-hold.bd-next, .bs-boil.bd-next { animation: bsPulse 0.9s ease-in-out infinite; }
+@keyframes bsPulse { 0%, 100% { box-shadow: 0 calc(6 * var(--s)) 0 #4b2e2e, 0 0 0 0 rgba(255, 224, 138, 0.9); } 50% { box-shadow: 0 calc(6 * var(--s)) 0 #4b2e2e, 0 0 0 calc(10 * var(--s)) rgba(255, 224, 138, 0.6); } }
+.bs-out { position: relative; display: flex; flex-direction: column; align-items: center; }
+.bs-out .bd-tool { width: calc(130 * var(--s)); }
+.bs-out .bd-tool img { width: calc(100 * var(--s)); height: calc(100 * var(--s)); }
+.bs-count { min-height: calc(26 * var(--s)); font-size: calc(22 * var(--s)); font-weight: 700; color: #3a2416; }
+.bd-tool.empty img { opacity: 0.45; filter: grayscale(0.6); }
+.bs-station.run-grind .bs-machimg, .bs-station.run-crush .bs-machimg, .bs-station.run-seal .bs-machimg, .bs-espresso.run-shot .bs-machimg, .bs-espresso.run-steam .bs-machimg { animation: bsBuzz 0.08s linear infinite; }
+@keyframes bsBuzz { 50% { transform: translate(calc(2 * var(--s)), calc(-1 * var(--s))); } }
+/* ấm siêu tốc */
+.bs-kettle .bd-tool { width: calc(170 * var(--s)); }
+.bs-kettle .bd-tool img { width: calc(160 * var(--s)); height: calc(160 * var(--s)); }
+.bs-temp { width: calc(150 * var(--s)); height: calc(14 * var(--s)); border-radius: calc(7 * var(--s)); background: rgba(75, 46, 46, 0.25); overflow: hidden; }
+.bs-temp i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6ec6ff, #ff9a3c 70%, #e5533c); transition: width 120ms linear; }
+.bs-boil.btn { min-height: 0; padding: calc(8 * var(--s)) calc(18 * var(--s)); font-size: calc(24 * var(--s)); }
+.bs-kettle.hot .bs-boil.btn { background: #7fb24a; color: #fff; }
+.bs-kettle.boiling .bd-tool img, .bs-kettle.hot .bd-tool img { animation: bsSteam 1.2s ease-in-out infinite; }
+@keyframes bsSteam { 50% { filter: drop-shadow(0 calc(-14 * var(--s)) calc(10 * var(--s)) rgba(255, 255, 255, 0.95)); } }
+.bs-kettle.boiling .bd-tool img { animation: bsBuzz 0.1s linear infinite; }
+/* máy dập nắp: ly đặt vào khe, giữ cần dập */
+.bs-sealslot { position: absolute; left: 50%; top: calc(56 * var(--s)); width: calc(90 * var(--s)); height: calc(100 * var(--s)); margin-left: calc(-45 * var(--s)); border-radius: calc(12 * var(--s)); }
+.bs-sealslot .bd-glass { width: calc(96 * var(--s)); height: calc(112 * var(--s)); margin: calc(-10 * var(--s)) 0 0 0; }
+.bs-sealslot .bd-glass .bd-cube, .bs-sealslot .bd-glass .bd-snow { display: none; }
+.bd-lid { position: absolute; left: 25%; right: 25%; top: 16%; height: 6%; border-radius: 40%; z-index: 6; background: linear-gradient(#ffffffdd, #f6e7c1cc); border: calc(3 * var(--s)) solid #c9b48a; pointer-events: none; }
+.bd-snow { position: absolute; left: 30%; right: 30%; z-index: 4; border-radius: 40% 40% 10% 10%; pointer-events: none; background: radial-gradient(circle at 20% 40%, #fff 0 12%, transparent 13%), radial-gradient(circle at 55% 30%, #fff 0 14%, transparent 15%), radial-gradient(circle at 80% 55%, #eaf6fc 0 12%, transparent 13%), rgba(236, 247, 252, 0.85); }
+/* máy pha espresso ngay trên thảm pha: đầu chiết (gắn tay cầm), nút Chiết, nút Đánh sữa, dòng cà phê chảy xuống ly */
+.bs-center { position: relative; flex: 1; max-width: calc(540 * var(--s)); display: flex; flex-direction: column; align-items: center; }
+.bs-espresso { width: 100%; z-index: 2; margin-bottom: calc(-40 * var(--s)); }
+.bs-espresso .bs-machimg { width: calc(340 * var(--s)); height: calc(250 * var(--s)); object-fit: contain; }
+.bs-espresso > .bd-name { position: absolute; top: calc(0 * var(--s)); left: 50%; transform: translateX(-50%); }
+.bs-head { position: absolute; left: 50%; top: calc(162 * var(--s)); width: calc(140 * var(--s)); height: calc(60 * var(--s)); margin-left: calc(-80 * var(--s)); border-radius: calc(14 * var(--s)); }
+.bs-head .bd-tool { width: calc(140 * var(--s)); }
+.bs-head .bd-tool img { width: calc(110 * var(--s)); height: calc(110 * var(--s)); margin-top: calc(-34 * var(--s)); }
+.bs-head .bd-tool .bd-name { display: none; }
+.bs-btns { position: absolute; right: calc(-6 * var(--s)); top: calc(30 * var(--s)); display: flex; flex-direction: column; gap: calc(14 * var(--s)); }
+.bs-btns .bs-hold { min-width: calc(120 * var(--s)); font-size: calc(22 * var(--s)); }
+.bs-shotstream { position: absolute; left: 50%; top: calc(222 * var(--s)); width: calc(10 * var(--s)); height: calc(130 * var(--s)); margin-left: calc(-55 * var(--s)); border-radius: calc(5 * var(--s)); background: linear-gradient(#3b2418, #6b3f22); opacity: 0; z-index: 3; pointer-events: none; transition: opacity 120ms; }
+.bs-shotstream.on { opacity: 0.95; animation: bdStream 0.25s linear infinite; }
+.bd-mat.steaming .bd-glass::before { content: ""; position: absolute; left: 30%; right: 30%; top: -10%; height: 30%; z-index: 7; background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.9) 0 18%, transparent 19%), radial-gradient(circle at 65% 40%, rgba(255,255,255,0.85) 0 20%, transparent 21%), radial-gradient(circle at 45% 15%, rgba(255,255,255,0.7) 0 14%, transparent 15%); animation: bsRise 0.8s ease-out infinite; pointer-events: none; }
+.bd-glass.hot::before { content: ""; position: absolute; left: 34%; right: 34%; top: 0; height: 20%; z-index: 7; background: radial-gradient(circle at 40% 70%, rgba(255,255,255,0.75) 0 20%, transparent 21%), radial-gradient(circle at 60% 30%, rgba(255,255,255,0.6) 0 18%, transparent 19%); animation: bsRise 1.6s ease-out infinite; pointer-events: none; }
+@keyframes bsRise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(calc(-40 * var(--s))); opacity: 0; } }
+/* tay cầm và cây nén */
+.bs-pfrest { width: calc(160 * var(--s)); min-height: calc(110 * var(--s)); justify-content: center; background: rgba(75, 46, 46, 0.16); box-shadow: inset 0 0 0 calc(4 * var(--s)) rgba(75, 46, 46, 0.25); }
+.bd-tool[data-tool="pf"] img { width: calc(130 * var(--s)); height: calc(110 * var(--s)); object-fit: contain; }
+.bd-tool[data-tool="pf"].loaded::after { content: ""; position: absolute; left: 18%; top: 34%; width: 34%; height: 18%; border-radius: 50%; background: #5a3420; border: calc(3 * var(--s)) solid #3b2418; pointer-events: none; }
+.bd-tool[data-tool="pf"].tamped::after { background: #3b2418; box-shadow: inset 0 0 0 calc(4 * var(--s)) #6b3f22; }
+.bd-tool[data-tool="tamper"] img { width: calc(100 * var(--s)); height: calc(100 * var(--s)); }
+.bs-mid .bs-col .bd-tool[data-tool="cup"] img { width: calc(120 * var(--s)); height: calc(120 * var(--s)); }
+.bs-mid .bs-col { gap: calc(16 * var(--s)); }
+/* màn hình ngang: khách và thẻ công thức bên trái, quầy bên phải */
+@media (orientation: landscape) {
+  .brew-stage { --s: calc(100dvh / 1950); width: min(100vw, calc(2200 * var(--s))); display: grid; grid-template-columns: calc(760 * var(--s)) 1fr; grid-template-rows: 1fr auto auto; column-gap: calc(16 * var(--s)); }
+  .bs-top { grid-row: 1 / span 3; align-content: start; grid-template-columns: 1fr; border-radius: calc(28 * var(--s)); border-bottom: calc(5 * var(--s)) solid #4b2e2e; }
+  .bs-guest { grid-row: auto; }
+  .bs-cancel.btn { bottom: auto; top: calc(10 * var(--s)); }
+  .brew-desk { border-radius: calc(28 * var(--s)); }
+}
+
 
 /* ---------- Phase 8: đơn hàng ---------- */
 .ord-count { margin: 0 0 calc(14 * var(--u)); font-size: calc(30 * var(--u)); color: var(--sub); text-align: center; }

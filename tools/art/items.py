@@ -194,6 +194,83 @@ ICONS.update({"tool_phin": t_phin, "tool_kettle": t_kettle, "tool_shaker": t_sha
               "tool_coffee": t_coffee_jar, "tool_teapot": t_teapot, "tool_cups": t_cups, "tool_ice": t_ice_bucket})
 
 
+# ----- 0.47: các máy trên quầy pha (máy xay cà phê, máy pha espresso, máy xay đá, máy dập nắp ly, ấm siêu tốc) -----
+RED = "#C8473B"
+DARK = "#3B2A28"
+
+
+def t_grinder():
+    """Máy xay cà phê: phễu hạt trên đỉnh, thân đứng, nút xay, vòi bột và cốc hứng."""
+    beans = j(*[ellipse(x, y, 9, 6, "#6B3F22", 'stroke="%s" stroke-width="2"' % O) for (x, y) in [(110, 46), (128, 40), (146, 48), (118, 58), (138, 60), (128, 52)]])
+    return j(outlined([path("M88,30 L168,30 L150,82 L106,82 Z", "#EAF3F7"), rect(84, 80, 88, 120, RED, 14), rect(72, 196, 112, 24, DARK, 8)], W),
+             group(beans, 'opacity="0.95"'), poly([(96, 36), (106, 36), (112, 76), (104, 76)], "#FFFFFF", 'opacity="0.6"'),
+             outlined([circle(128, 112, 16, "#F2F0EA")], 4), circle(128, 112, 6, DARK),
+             outlined([rect(118, 150, 20, 22, STEEL_D, 4)], 4), rect(96, 92, 10, 90, "#FFFFFF", 5, 'opacity="0.25"'))
+
+
+def t_grounds():
+    """Cốc hứng bột cà phê vừa xay."""
+    return j(outlined([path("M70,110 L186,110 L174,214 Q128,226 82,214 Z", STEEL), rect(176, 128, 46, 18, STEEL_D, 8)], W),
+             path("M76,118 Q128,84 180,118 Z", "#5A3420", 'stroke="%s" stroke-width="4"' % O),
+             j(*[circle(x, y, 3, "#8A5632") for (x, y) in [(110, 108), (126, 100), (142, 106), (120, 112), (150, 112)]]),
+             poly([(88, 128), (98, 128), (100, 204), (92, 204)], "#FFFFFF", 'opacity="0.5"'))
+
+
+def t_espresso():
+    """Máy pha espresso: thân đỏ, đồng hồ áp suất, đầu chiết, vòi hơi bên phải, khay hứng."""
+    return j(outlined([rect(30, 50, 196, 120, RED, 16), rect(22, 36, 212, 22, "#E9E7E2", 10), rect(40, 196, 176, 22, STEEL_D, 6)], W),
+             outlined([circle(70, 92, 20, "#F2F0EA")], 4), line(70, 92, 80, 82, DARK, 4),
+             outlined([rect(100, 166, 56, 20, STEEL, 6)], 4),
+             outlined([path("M200,160 L208,160 L214,206 L204,206 Z", STEEL)], 4),
+             rect(40, 64, 176, 10, "#FFFFFF", 5, 'opacity="0.25"'), outlined([circle(176, 92, 10, "#F2C14E"), circle(204, 92, 10, "#7FB24A")], 3))
+
+
+def t_pf():
+    """Tay cầm máy pha (portafilter)."""
+    return j(outlined([rect(130, 116, 104, 26, DARK, 12), ellipse(92, 128, 62, 34, STEEL), rect(68, 150, 48, 14, STEEL_D, 4)], W),
+             ellipse(92, 122, 46, 20, "#8A8F96"), ellipse(84, 116, 16, 6, "#FFFFFF", 'opacity="0.5"'))
+
+
+def t_tamper():
+    """Cây nén bột."""
+    return j(outlined([rect(108, 40, 40, 110, "#7A4B2E", 18), rect(118, 146, 20, 22, STEEL_D, 4), ellipse(128, 186, 52, 18, STEEL), rect(76, 168, 104, 18, STEEL)], W),
+             rect(116, 52, 8, 80, "#FFFFFF", 4, 'opacity="0.3"'))
+
+
+def t_crusher():
+    """Máy xay đá bào: phễu trong suốt có đá, thân xanh, nút xay, máng ra đá."""
+    cubes = j(*[group(outlined([rect(0, 0, 26, 24, "#CFE9F7", 6)], 3), 'transform="translate(%d,%d) rotate(%d)"' % (x, y, r)) for (x, y, r) in [(98, 40, -10), (126, 34, 8), (112, 58, 4), (142, 56, -6)]])
+    return j(outlined([path("M84,26 L172,26 L160,86 L96,86 Z", "#EAF3F7"), rect(78, 84, 100, 112, "#4E9ACF", 14), rect(66, 192, 124, 26, DARK, 8)], W),
+             cubes, outlined([circle(128, 116, 15, "#F2F0EA")], 4), circle(128, 116, 6, DARK),
+             outlined([poly([(110, 156), (146, 156), (140, 178), (116, 178)], STEEL_D)], 4), rect(90, 96, 10, 84, "#FFFFFF", 5, 'opacity="0.3"'))
+
+
+def t_crushed():
+    """Chén đá bào."""
+    flakes = j(*[circle(x, y, r, "#FFFFFF", 'stroke="#9CC9E0" stroke-width="2"') for (x, y, r) in [(96, 112, 14), (122, 100, 16), (150, 108, 14), (110, 122, 12), (138, 124, 13), (166, 120, 10)]])
+    return j(outlined([path("M60,126 L196,126 Q190,206 128,214 Q66,206 60,126 Z", "#F4F1EA")], W), flakes,
+             path("M74,140 Q128,150 182,140", "none", 'stroke="#D9D6CF" stroke-width="5"'))
+
+
+def t_sealer():
+    """Máy dập nắp ly: khung trắng, cần gạt trên đỉnh, cuộn màng, khay đặt ly."""
+    return j(outlined([rect(60, 60, 136, 40, "#F4F1EA", 10), rect(60, 96, 30, 110, "#F4F1EA", 8), rect(166, 96, 30, 110, "#F4F1EA", 8), rect(48, 200, 160, 22, DARK, 8),
+                       rect(196, 30, 14, 70, DARK, 7), circle(203, 28, 13, RED)], W),
+             outlined([ellipse(128, 160, 34, 10, STEEL_D)], 4), rect(96, 112, 64, 8, "#F2C14E", 4), text("DẬP NẮP", 128, 86, 18, RED, "Bold"))
+
+
+def t_ekettle():
+    """Ấm siêu tốc trên đế điện."""
+    return j(outlined([rect(54, 196, 148, 26, DARK, 10), path("M74,196 L182,196 L170,96 Q128,78 86,96 Z", "#F4F6F8"),
+                       path("M170,108 Q214,110 210,160 Q206,186 176,184", "none"), path("M88,104 L60,82 L70,74 L96,96 Z", "#F4F6F8")], W),
+             stroke("M172,112 Q208,114 204,158 Q200,180 178,180", O, 10), ellipse(128, 92, 40, 10, "#D9DEE3"),
+             rect(98, 120, 16, 60, "#9FD3EA", 6, 'opacity="0.7"'), circle(150, 208, 5, "#7FB24A"))
+
+
+ICONS.update({"tool_grinder": t_grinder, "tool_grounds": t_grounds, "tool_espresso": t_espresso, "tool_pf": t_pf, "tool_tamper": t_tamper,
+              "tool_crusher": t_crusher, "tool_crushed": t_crushed, "tool_sealer": t_sealer, "tool_ekettle": t_ekettle})
+
+
 def main():
     import cairosvg
     from PIL import Image

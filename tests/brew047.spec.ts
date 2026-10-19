@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { boot, type Safe } from "./helpers";
 
-// 0.46 — Quầy pha toàn màn hình kiểu nhìn từ trên: khách trước quầy; giữ tay để rót tới vạch, múc từng muỗng,
+// 0.46/0.47 — Quầy pha toàn màn hình kiểu nhìn từ trên: khách trước quầy; giữ tay để rót tới vạch, múc từng muỗng,
 // xoay tròn để khuấy, kéo lên xuống để lắc, đưa ly tận tay khách.
 
 const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, P = b.brewPanel; return ${fn}; })()`) as Promise<any>;
@@ -19,6 +19,15 @@ async function drag(page: Page, from: string, to: string) {
   await page.waitForTimeout(120);
 }
 /** Giữ tay rót: kéo tới chỗ rót, giữ cho tới khi `until` đúng, rồi buông. */
+/** Giữ nút máy cho tới khi `until` đúng, rồi buông. */
+async function hold(page: Page, kind: string, until: string) {
+  const b = await mid(page, `[data-name="Brew"] [data-hold="${kind}"]`);
+  await page.mouse.move(b.x, b.y);
+  await page.mouse.down();
+  await page.waitForFunction(`(() => { const P = window.__gpv.boot.brewPanel; return ${until}; })()`, null, { timeout: 15_000, polling: 16 });
+  await page.mouse.up();
+  await page.waitForTimeout(120);
+}
 async function pour(page: Page, from: string, to: string, until: string) {
   const a = await mid(page, from), b = await mid(page, to);
   await page.mouse.move(a.x, a.y);
@@ -30,7 +39,7 @@ async function pour(page: Page, from: string, to: string, until: string) {
   await page.waitForTimeout(120);
 }
 
-test("0.46: quầy pha toàn màn hình — khách gọi món, giữ để rót, khuấy vòng, đưa ly cho khách", async ({ page }, info) => {
+test("0.47: quầy pha có máy — xay, ấm siêu tốc, máy pha espresso, đánh sữa, xay đá, dập nắp", async ({ page }, info) => {
   const errors = await boot(page, info.project.metadata?.safe as Safe);
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-panel="start"]').tap();
@@ -57,14 +66,30 @@ test("0.46: quầy pha toàn màn hình — khách gọi món, giữ để rót,
   // rót nước khi phin chưa có cà phê thì không được
   await drag(page, T("kettle"), S("phin"));
   await expect(panel.locator(".brew-verdict")).toContainText("chưa có cà phê");
+  // chưa xay thì chưa có bột
+  await drag(page, T("beans"), S("phin"));
+  await expect(panel.locator(".brew-verdict")).toContainText("giữ nút máy xay");
+  // giữ nút máy xay tới đủ 2 muỗng
+  await expect(panel.locator('[data-hold="grind"]')).toHaveClass(/bd-next/);
+  await hold(page, "grind", "P.desk$.grounds >= 2");
+  const gr = await G(page, "P.desk$.grounds");
+  expect(gr).toBeGreaterThan(1.9); expect(gr).toBeLessThan(2.3);
+  await expect(panel.locator('[data-count="grounds"]')).toContainText("muỗng");
   await drag(page, T("beans"), S("phin"));
   await drag(page, T("beans"), S("phin"));
   expect(await G(page, "P.desk$.beans")).toBe(2);
+  // ấm chưa sôi: gợi ý bấm Đun, chờ sôi rồi mới rót
+  await expect(panel.locator(".brew-hint")).toContainText("Bấm nút Đun");
+  await expect(panel.locator(".bs-boil")).toHaveClass(/bd-next/);
+  await panel.locator(".bs-boil").click();
+  await expect(panel.locator(".bs-boil")).toContainText("Đang đun");
+  await page.waitForFunction(() => (window as any).__gpv.boot.brewPanel.kettle.t >= 1, null, { timeout: 10_000 });
+  await expect(panel.locator(".bs-boil")).toContainText("Đã sôi");
   await pour(page, T("kettle"), S("phin"), "P.desk$.water >= 1");
   await page.waitForTimeout(800);
   expect(await G(page, "P.desk$.drip")).toBeGreaterThan(0.05);
   expect(await G(page, "P.desk$.vol.coffee")).toBeGreaterThan(0);
-  await page.screenshot({ path: shot(info, "quay_pha_046") });
+  await page.screenshot({ path: shot(info, "quay_pha_047") });
   await G(page, "(P.desk$.drip = 0.999, 0)");
   await page.waitForFunction(() => (window as any).__gpv.boot.brewPanel.desk$.drip >= 1);
   await drag(page, `[data-name="Brew"] .bd-glass .bd-tool[data-tool="phin"]`, S("rack"));
@@ -77,8 +102,15 @@ test("0.46: quầy pha toàn màn hình — khách gọi món, giữ để rót,
   await page.mouse.up();
   expect(await G(page, "[P.desk$.stirs, P.desk$.mixed]")).toEqual([3, true]);
   await drag(page, T("ice"), S("cup"));
+  // dập nắp: kéo ly vào máy dập nắp, giữ cần
+  await expect(panel.locator(".brew-hint")).toContainText("máy dập nắp");
+  await drag(page, S("cup"), S("seal"));
+  expect(await G(page, "P.desk$.inSealer")).toBe(true);
+  await hold(page, "seal", "P.desk$.sealed");
+  expect(await G(page, "[P.desk$.inSealer, P.desk$.sealed]")).toEqual([false, true]);
+  await expect(panel.locator(".bd-glass .bd-lid")).toHaveCount(1);
   await expect(panel.locator(".brew-hint")).toContainText("đưa cho khách");
-  await page.screenshot({ path: shot(info, "quay_pha_046_xong") });
+  await page.screenshot({ path: shot(info, "quay_pha_047_xong") });
   await drag(page, S("cup"), S("tray"));
   await expect(panel.locator(".bs-bubble")).toContainText("Ngon quá");
   await expect(panel.locator(".brew-verdict")).toContainText("Tuyệt hảo");
@@ -97,12 +129,12 @@ test("0.46: quầy pha toàn màn hình — khách gọi món, giữ để rót,
   await G(page, "(P.desk$.shakes < 5 && P.use('shaker', 'shake'), 0)");
   await G(page, "(P.use('cup', 'mat'), P.pourFor('shaker', 'cup', 3), 0)");
   expect(await G(page, "[P.desk$.shakerIn.length, P.desk$.mixed, P.desk$.ice]")).toEqual([0, true, 4]);
-  await G(page, "(P.use('cup', 'tray'), 0)");
+  await G(page, "(P.use('cup', 'seal'), P.holdFor('seal', 1), P.use('cup', 'tray'), 0)");
   await expect(panel).toBeHidden({ timeout: 5000 });
   expect(await page.evaluate(() => (window as any).__q)).toBe(3);
 
   await G(page, "(window.__q = null, P.show(b.biz.recipe('tratac')).then((q) => window.__q = q), 0)");
-  await G(page, "(P.pourExact('tea', 'shaker', 0.8), [1,2,3].forEach(() => P.use('kumquat', 'shaker')), P.use('sugar', 'shaker'), P.use('sugar', 'shaker'), P.use('ice', 'shaker'), [1,2,3,4,5].forEach(() => P.use('shaker', 'shake')), P.use('cup', 'mat'), P.pourFor('shaker', 'cup', 3), P.use('cup', 'tray'), 0)");
+  await G(page, "(P.pourExact('tea', 'shaker', 0.8), [1,2,3].forEach(() => P.use('kumquat', 'shaker')), P.use('sugar', 'shaker'), P.use('sugar', 'shaker'), P.use('ice', 'shaker'), [1,2,3,4,5].forEach(() => P.use('shaker', 'shake')), P.use('cup', 'mat'), P.pourFor('shaker', 'cup', 3), P.use('cup', 'seal'), P.holdFor('seal', 1), P.use('cup', 'tray'), 0)");
   await expect(panel.locator(".brew-verdict")).toContainText("rót hơi nhiều");
   await expect(panel).toBeHidden({ timeout: 5000 });
   expect(await page.evaluate(() => (window as any).__q)).toBe(1);
@@ -113,10 +145,55 @@ test("0.46: quầy pha toàn màn hình — khách gọi món, giữ để rót,
   await G(page, "(P.use('cup', 'mat'), P.use('beans', 'cup'), 0)");
   await drag(page, S("cup"), S("bin"));
   expect(await G(page, "[P.desk$.cup, P.done.length]")).toEqual([false, 0]);
-  await G(page, "(P.use('cup', 'mat'), P.use('phin', 'cup'), P.use('beans', 'phin'), P.use('beans', 'phin'), P.pourExact('kettle', 'phin', 1), 0)");
+  await G(page, "(P.use('cup', 'mat'), P.use('phin', 'cup'), P.holdExact('grind', 2), P.use('beans', 'phin'), P.use('beans', 'phin'), P.pourExact('kettle', 'phin', 1), 0)");
   await page.waitForTimeout(600);
-  await G(page, "(P.use('phin', 'rack'), P.use('sugar', 'cup'), P.use('ice', 'cup'), P.use('cup', 'tray'), 0)");
+  await G(page, "(P.use('phin', 'rack'), P.use('sugar', 'cup'), P.use('ice', 'cup'), P.use('cup', 'seal'), P.holdFor('seal', 1), P.use('cup', 'tray'), 0)");
   await expect(panel.locator(".brew-verdict")).toContainText("nhấc phin sớm");
+  await expect(panel).toBeHidden({ timeout: 5000 });
+  expect(await page.evaluate(() => (window as any).__q)).toBe(2);
+
+  // --- Cà phê đen bằng máy pha: xay, múc vào tay cầm, nén, gắn vào máy, giữ nút Chiết ---
+  await G(page, "(window.__q = null, P.show(b.biz.recipe('den'), { look: 'chutu', name: 'Chú Tư' }).then((q) => window.__q = q), 0)");
+  await page.waitForTimeout(500);
+  await G(page, "(P.use('cup', 'mat'), P.holdExact('grind', 2), 0)");
+  await drag(page, T("beans"), S("pf"));
+  await drag(page, T("beans"), S("pf"));
+  await expect(panel.locator(".bs-card .brew-steps")).toContainText("Chiết cà phê bằng máy");
+  await expect(panel.locator(".brew-hint")).toContainText("cây nén");
+  // chưa gắn tay cầm thì máy chưa chiết được
+  await panel.locator('[data-hold="shot"]').dispatchEvent("pointerdown");
+  await expect(panel.locator(".brew-verdict")).toContainText("Gắn tay cầm");
+  await G(page, "window.dispatchEvent(new PointerEvent('pointerup'))");
+  await drag(page, T("tamper"), S("pf"));
+  await drag(page, T("pf"), S("machine"));
+  expect(await G(page, "[P.desk$.pf, P.desk$.pfBeans, P.desk$.tamped, P.byMachine]")).toEqual(["machine", 2, true, true]);
+  await hold(page, "shot", "(P.desk$.vol.coffee ?? 0) >= 0.3");
+  const sh2 = await G(page, "P.desk$.vol.coffee");
+  expect(sh2).toBeGreaterThan(0.28); expect(sh2).toBeLessThan(0.36);
+  await G(page, "(P.use('sugar', 'cup'), P.use('ice', 'cup'), P.use('cup', 'seal'), P.holdFor('seal', 1), P.use('cup', 'tray'), 0)");
+  await expect(panel.locator(".brew-verdict")).toContainText("Tuyệt hảo");
+  await expect(panel).toBeHidden({ timeout: 5000 });
+  expect(await page.evaluate(() => (window as any).__q)).toBe(3);
+
+  // --- Cacao nóng: giữ nút Đánh sữa cho sữa nóng; quên dập nắp ly lạnh chỉ trừ nhẹ ---
+  await G(page, "(window.__q = null, P.show(b.biz.recipe('cacao')).then((q) => window.__q = q), 0)");
+  await G(page, "(P.use('cup', 'mat'), 0)");
+  expect(await G(page, "P.holdFor('steam', 1)")).toBe(false);   // chưa có sữa
+  await G(page, "(P.pourExact('milk', 'cup', 0.45), P.holdExact('steam', 1), 0)");
+  await expect(panel.locator(".bd-glass")).toHaveClass(/hot/);
+  await G(page, "(P.use('sugar', 'cup'), P.use('sugar', 'cup'), [1,2,3].forEach(() => P.use('spoon', 'cup')), P.pourExact('condensed', 'cup', 0.15), P.use('spoon', 'cup'), P.use('cup', 'tray'), 0)");
+  await expect(panel).toBeHidden({ timeout: 5000 });
+  expect(await page.evaluate(() => (window as any).__q)).toBe(3);
+
+  // --- Trà đào: đá bào phải xay trước; không dập nắp thì còn Ngon ---
+  await G(page, "(window.__q = null, P.show(b.biz.recipe('tradao')).then((q) => window.__q = q), 0)");
+  await G(page, "(P.pourExact('tea', 'shaker', 0.5), P.use('sugar', 'shaker'), P.use('ice', 'shaker'), [1,2,3,4,5].forEach(() => P.use('shaker', 'shake')), P.use('cup', 'mat'), P.pourFor('shaker', 'cup', 3), P.use('peach', 'cup'), P.use('peach', 'cup'), 0)");
+  expect(await G(page, "P.use('crushed', 'cup')")).toBe(false);
+  await expect(panel.locator(".brew-verdict")).toContainText("máy xay đá");
+  await G(page, "(P.holdExact('crush', 1), P.use('crushed', 'cup'), 0)");
+  await expect(panel.locator(".bd-glass .bd-snow")).toHaveCount(1);
+  await G(page, "(P.use('cup', 'tray'), 0)");
+  await expect(panel.locator(".brew-verdict")).toContainText("chưa dập nắp");
   await expect(panel).toBeHidden({ timeout: 5000 });
   expect(await page.evaluate(() => (window as any).__q)).toBe(2);
   expect(errors, errors.join("\n")).toEqual([]);
