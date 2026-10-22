@@ -33,7 +33,7 @@ export class DaySummaryPanel extends Modal {
     line("Tiền tip", formatMoney(d.tips), "", "tips");
     line("Chi phí nguyên liệu", d.cost ? "−" + formatMoney(d.cost) : formatMoney(0), "cost", "cost");
     if (d.upkeep) line("Chi phí cố định (điện nước, vệ sinh)", "−" + formatMoney(d.upkeep), "cost", "upkeep");
-    if (d.wage) line("Tiền công Mai phụ bán", "−" + formatMoney(d.wage), "cost", "wage");
+    if (d.wage) line("Tiền công người phụ", "−" + formatMoney(d.wage), "cost", "wage");
     line("Lợi nhuận", signed(d.profit), "profit " + (d.profit >= 0 ? "pos" : "neg"), "profit");
 
     const dues = this.dues();

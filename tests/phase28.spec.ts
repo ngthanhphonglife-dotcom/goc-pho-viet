@@ -65,14 +65,16 @@ test("Kế hoạch lớn: nhờ Mai phụ bán, tiền công cuối ngày, sáu 
   await G(page, "(() => { for (let i = 0; i < 60; i++) w.step(0.1); })()");
   await page.waitForTimeout(150);
   expect(await G(page, `[cs.queue.some((c) => c.uid === ${u1}), s.today.cups, s.today.helperUsed, biz.ready.length, s.money > ${m0}]`)).toEqual([false, 1, true, 0, true]);
-  const u2 = await arrive(page, "den");          // khay không có cà phê đen
-  await G(page, "(() => { biz.addReady('sua', 2); for (let i = 0; i < 80; i++) w.step(0.1); })()");
-  expect(await G(page, `[cs.list.find((c) => c.uid === ${u2}).state, s.today.cups, biz.ready.length]`)).toEqual(["waiting", 1, 1]);
-  // cho Mai nghỉ → không tự giao nữa
+  // Phase 41: khay không có món khách gọi thì Mai tự pha rồi giao (người phụ quán)
+  const u2 = await arrive(page, "den");
+  await G(page, "(() => { for (let i = 0; i < 300 && cs.queue.some((c) => c.uid === " + u2 + "); i++) w.step(0.1); })()");
+  expect(await G(page, `[cs.queue.some((c) => c.uid === ${u2}), s.today.cups]`)).toEqual([false, 2]);
+  // cho Mai nghỉ → không tự giao, không tự pha nữa
   await G(page, "(b.setHelper(false), biz.addReady('den', 2), 0)");
   await page.waitForTimeout(300);
+  const u3 = await arrive(page, "den");
   await G(page, "(() => { for (let i = 0; i < 80; i++) w.step(0.1); })()");
-  expect(await G(page, `[PL.helper, cs.list.find((c) => c.uid === ${u2}).state, s.today.cups]`)).toEqual([false, "waiting", 1]);
+  expect(await G(page, `[PL.helper, cs.list.find((c) => c.uid === ${u3}).state, s.today.cups]`)).toEqual([false, "waiting", 2]);
   await page.locator('[data-name="Plans"] [data-panel="close"]').tap();
 
   // --- cuối ngày: tổng kết có dòng tiền công, trừ đúng một lần khi sang ngày mới ---

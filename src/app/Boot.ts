@@ -4,7 +4,9 @@ import { BrandPanel } from "../screens/BrandPanel";
 import { RolesPanel } from "../screens/RolesPanel";
 import { CARTS, MOTIVES, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
 import { Prologue } from "../screens/Prologue";
-import { HELPER, PROJECT_REP, Plans } from "../core/Plans";
+import { PROJECT_REP, Plans } from "../core/Plans";
+import { SHIFTS, SKILL_NAMES, Staff, staffDef, type ShiftId } from "../core/Staff";
+import { StaffPanel } from "../screens/StaffPanel";
 import { Debt, FAMILY, HELP, RENT, YARD, isDueDay, type LoanKind } from "../core/Debt";
 import { Events } from "../core/Events";
 import { FORCES, FORCE_ROUNDS, type ForceId } from "../core/Forces";
@@ -126,6 +128,13 @@ export class Boot {
   readonly achievements = new Achievements(this.state);
   readonly tutorial = new Tutorial(this.state);
   readonly plans = new Plans(this.state);
+  /** Phase 41: người phụ quán. */
+  readonly staff = new Staff(this.state);
+  staffPanel!: StaffPanel;
+  /** Người phụ đang làm gì: đợi giao ly, ly đang pha (còn mấy giây), vừa đưa ly. */
+  staffRun: Record<string, { t: number; brewing: string | null; left: number; serveT: number }> = {};
+  /** Món người chơi đang pha cho khách đầu hàng (người phụ không pha trùng). */
+  private brewingFor: string | null = null;
   readonly story = new Story(this.state);
   prologue!: Prologue;
   /** Màn mở đầu cốt truyện (test các phase cũ tắt). */
@@ -161,7 +170,6 @@ export class Boot {
   private eventTimer = 0;
   /** Vì sao chuyện đang chờ chưa hiện (để chẩn đoán). */
   eventWait = "";
-  private helperT = 0;
   // ---- Phase 27: hiệu năng ----
   perfPanel!: PerfPanel;
   private fpsBadge!: HTMLElement;
@@ -395,6 +403,7 @@ export class Boot {
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
     cs.rate = () => this.tutorial.holdCustomers ? 0 : finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts());
     cs.patienceMul = () => this.upgrades.patienceMul;
+    cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay);
     cs.pick = (type) => this.pickRecipe(type);
     cs.types = () => customerTypes(this.biz.level);
     cs.onLost = () => {
@@ -458,6 +467,7 @@ export class Boot {
     // Phase 12: nâng cấp quầy
     this.upgradePanel = new UpgradePanel(this.hosts.app, this.upgrades, () => this.state.value.money, (id) => this.buyUpgrade(id), () => this.plansPanel.show());
     this.plans.stallLevel = () => this.upgrades.stallLevel;
+    this.staff.stallLevel = () => this.upgrades.stallLevel;
     try { if (sessionStorage.getItem("gpv.test.norent") === "1") this.debt.enabled = false; } catch { /* bỏ qua */ }
     this.debtPanel = new DebtPanel(this.hosts.app, this.debt, () => this.state.value.money, () => this.canBrewAny(), {
       borrow: (kind, amount) => this.borrowMoney(kind, amount), repay: (kind, all) => this.repayDebt(kind, all), help: () => this.askHelp(), shop: () => this.openShop(), roles: () => this.openRoles(),
@@ -521,7 +531,8 @@ export class Boot {
     this.world.law.onHandle = (who) => { const k = this.lawNow; this.lawNow = null; return k && k.who === who ? this.settleLaw(k.who, k.kind) : { text: "", fine: false }; };
     this.debtPanel.mods = () => (this.events.enabled ? modLines(this.events.mods, this.state.value.day) : []);
     this.summaryPanel.dues = () => (this.debt.enabled && isDueDay(this.state.value.day) ? this.debt.dues() : []);
-    this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id) });
+    this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id), staff: () => { this.plansPanel.close(); this.staffPanel.show(); } });
+    this.staffPanel = new StaffPanel(this.hosts.app, this.staff, () => this.state.value.minuteOfDay, { shift: (id, sh) => this.setStaffShift(id, sh) });
 
     // Phase 6: hội thoại + nhiệm vụ
     this.dialogue = new Dialogue(this.hosts.app, import.meta.env.BASE_URL + "art/chars/");
@@ -579,7 +590,7 @@ export class Boot {
 
     // Phase 5: đồng hồ chạy khi đang trong game và không mở bảng nào; ánh sáng + thời tiết theo trạng thái
     this.weatherPanel = new WeatherPanel(this.hosts.app);
-    this.world.onTick((dt) => this.helperTick(dt));
+    this.world.onTick((dt) => this.staffTick(dt));
     this.world.onTick((dt) => {
       sfx.setRain(this.screen === "game" ? this.world.atmo.rain : 0);
       // không khí nhạc theo buổi và thời tiết
@@ -790,16 +801,78 @@ export class Boot {
     void this.progress();
   }
 
-  /** Mai phụ bán: cứ vài giây giao một ly pha sẵn cho khách đầu hàng (nếu khay có đúng món). */
-  private helperTick(dt: number): void {
-    if (!this.plans.helper || this.screen !== "game" || this.summarizing || this.talking) return;
-    this.helperT += dt;
-    if (this.helperT < HELPER.every) return;
-    const front = this.world.customers.front;
-    if (!front || front.state !== "waiting" || !this.biz.ready.some((c) => c.recipe === front.recipe)) return;
-    this.helperT = 0;
-    this.state.update((s) => { this.today(s).helperUsed = true; });
-    this.serveReady(front.uid);
+  /** Phase 41: xếp ca cho người phụ. */
+  setStaffShift(id: string, sh: ShiftId): void {
+    const why = this.staff.setShift(id, sh), d = staffDef(id)!;
+    if (why) { sfx.play("error"); this.ui.toast(why, 3000); }
+    else {
+      sfx.play(sh === "off" ? "close" : "quest");
+      this.ui.toast(sh === "off" ? `${d.name} nghỉ. Hôm nào cần cứ gọi.` : `${d.name} nhận ${SHIFTS[sh].name.toLowerCase()}. Cứ bán, ${d.name} pha phụ và giao ly cho khách.`);
+      this.saveNow();
+    }
+    this.staffPanel.show();
+  }
+
+  /**
+   * Phase 41: người phụ trong ca — giao ly trên khay cho khách đầu hàng (Mai giao nhanh nhất),
+   * rảnh thì tự pha món khách đang chờ mà khay chưa có (theo tay nghề), đứng cạnh xe trên phố.
+   */
+  private staffTick(dt: number): void {
+    const minute = this.state.value.minuteOfDay;
+    const duty = this.screen === "game" ? this.staff.onDuty(minute) : [];
+    for (const id of Object.keys(this.staffRun)) if (!duty.some((d) => d.id === id)) delete this.staffRun[id];   // hết ca / nghỉ: bỏ ly đang pha dở
+    this.world.staffShown = duty.map((d) => { const r = this.staffRun[d.id]; return { look: d.look, anim: r?.brewing ? "brew" : r && r.serveT > 0 ? "serve" : "idle" }; });
+    const hidden = this.world.life?.hidden;
+    if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai")) hidden.add("mai"); }
+    if (!duty.length || this.summarizing || this.talking) return;
+    const cs = this.world.customers;
+    for (const d of duty) {
+      const run = (this.staffRun[d.id] ??= { t: 0, brewing: null, left: 0, serveT: 0 });
+      run.serveT = Math.max(0, run.serveT - dt);
+      if (run.brewing) {
+        run.left -= dt;
+        if (run.left > 0) continue;
+        const r = this.biz.recipe(run.brewing);
+        run.brewing = null;
+        if (this.biz.finishBrew(r, this.staff.roll(d.id))) { this.staffWorked(d.id, 1); this.ordersPanel.render(); }
+        continue;
+      }
+      run.t += dt;
+      const front = cs.front;
+      if (run.t >= this.staff.deliverEvery(d.id) && front && front.state === "waiting" && this.biz.ready.some((c) => c.recipe === front.recipe)) {
+        run.t = 0; run.serveT = 0.8;
+        this.staffWorked(d.id, 0.5);
+        this.serveReady(front.uid);
+        continue;
+      }
+      const want = this.staffNeed();
+      if (want) { run.brewing = want.id; run.left = this.staff.brewTime(d.id, this.upgrades.brewEase); }
+    }
+  }
+
+  /** Món khách đang xếp hàng cần mà khay chưa có (đã trừ ly người chơi và người phụ khác đang pha). */
+  private staffNeed(): Recipe | null {
+    if (this.biz.readyFull) return null;
+    const have = new Map<string, number>();
+    const add = (id: string) => have.set(id, (have.get(id) ?? 0) + 1);
+    for (const c of this.biz.ready) add(c.recipe);
+    for (const r of Object.values(this.staffRun)) if (r.brewing) add(r.brewing);
+    if (this.brewingFor) add(this.brewingFor);
+    for (const cu of this.world.customers.queue) {
+      const n = have.get(cu.recipe) ?? 0;
+      if (n > 0) { have.set(cu.recipe, n - 1); continue; }
+      const r = this.biz.recipe(cu.recipe);
+      if (!this.biz.isLocked(r) && this.biz.canMake(r) >= 1) return r;
+    }
+    return null;
+  }
+
+  /** Người phụ vừa làm việc: ghi tiền công hôm nay (một lần), cộng kinh nghiệm, báo khi lên tay nghề. */
+  private staffWorked(id: string, xp: number): void {
+    const pay = this.staff.pay(id);
+    this.state.update((s) => { const t = this.today(s); t.staffPay ??= {}; if (t.staffPay[id] === undefined) t.staffPay[id] = pay; if (id === "mai") t.helperUsed = true; });
+    const up = this.staff.addXp(id, xp);
+    if (up) { sfx.play("quest"); this.ui.toast(`${staffDef(id)!.name} lên tay nghề: ${SKILL_NAMES[up]}! Pha nhanh và ngon hơn.`, 2800); }
   }
 
   // ---------------------------------------------------------------- hiệu năng (Phase 27)
@@ -1283,6 +1356,8 @@ export class Boot {
     }
     const sale = settle(r, q, front.patience / front.max, tipBonus(this.biz.level));
     if (sale.tip && this.events.tipMul * this.roles.tipMul !== 1) sale.tip = Math.round((sale.tip * this.events.tipMul * this.roles.tipMul) / 1000) * 1000; // Phase 32: chuyện đời sống làm khách boa nhiều / ít hơn
+    const staffTip = this.staff.tipMul(this.state.value.minuteOfDay);   // Phase 41: Mai trong ca, khách vui boa thêm
+    if (sale.tip && staffTip !== 1) sale.tip = Math.round((sale.tip * staffTip) / 1000) * 1000;
     // Phase 26: tiền bay về ví, số tiền nổi lên, tim / sao quanh khách
     const at = { x: front.c.wx, y: front.c.wy - 300 * front.c.size };
     const scr = this.world.toScreen(at.x, at.y), host = this.hosts.app.getBoundingClientRect();
@@ -1749,7 +1824,9 @@ export class Boot {
     const me = this.world.player.c;
     me.play("brew");
     this.world.vfx.brewing = true;
+    this.brewingFor = r.id;
     const q = await this.brewPanel.show(r, { look: front.look, name: TYPES[front.type].name });
+    this.brewingFor = null;
     this.world.vfx.brewing = false;
     me.play("idle");
     if (this.abortTalk || this.screen !== "game") return;

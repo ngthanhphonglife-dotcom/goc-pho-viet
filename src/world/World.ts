@@ -11,6 +11,7 @@ import { Atmosphere, type Light } from "./Atmosphere";
 import { Customers, type Customer } from "./Customers";
 import { Traffic, type VehicleMeta } from "./Traffic";
 import { Patrol } from "./Patrol";
+import { StaffView, type StaffShown } from "./StaffView";
 import { StreetLaw } from "./StreetLaw";
 import { CROSSING, Crossing, JUNCTION, Signals } from "./Signals";
 import { Crossers } from "./Crossers";
@@ -97,6 +98,9 @@ export class World {
   /** Xe cộ trên đường + lực lượng tuần tra (Phase 18). */
   traffic!: Traffic;
   patrol!: Patrol;
+  /** Phase 41: người phụ quán đứng cạnh xe; Boot cập nhật danh sách đang trong ca. */
+  staffView!: StaffView;
+  staffShown: StaffShown[] = [];
   law!: StreetLaw;
   signals!: Signals;
   crossing!: Crossing;
@@ -392,6 +396,7 @@ export class World {
     this.traffic = new Traffic(this.actors, this.meta.width);
     this.patrol = new Patrol(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.patrol.nav = this.nav;
+    this.staffView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors);
     this.law = new StreetLaw(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.law.inView = (x) => x > this.camX - 160 && x < this.camX + this.viewW + 160;
     this.law.nav = this.nav;
@@ -785,6 +790,7 @@ export class World {
       this.crossers.update(dt, this.crossing.walk, this.clockMinute >= 6 * 60 && this.clockMinute < 22 * 60);
       this.traffic.update(dt);
       this.patrol.update(dt);
+      this.staffView.update(this.staffShown, this.player.home, dt);
       this.updateFruitCart();
       this.law.stallX = this.player.home.x;
       this.law.update(dt);
@@ -1354,6 +1360,7 @@ export class World {
     this.placeBrand();
     this.placeBrandSign();
     this.patrol.setTextures(tex);
+    this.staffView.setTextures(tex);
     const veh = new Map<string, Texture>();
     for (const [id, m] of Object.entries(this.vehMeta)) {
       const im = this.images.get("veh:" + id)!;

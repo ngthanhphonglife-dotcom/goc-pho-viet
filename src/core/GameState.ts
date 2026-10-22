@@ -85,6 +85,8 @@ export interface GameStateData {
   story?: StoryState;
   /** Kế hoạch lớn: Mai phụ bán, công trình đã góp. */
   plans?: PlansState;
+  /** Phase 41: người phụ quán — ca làm và kinh nghiệm từng người. */
+  staff?: import("./Staff").StaffState;
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */
