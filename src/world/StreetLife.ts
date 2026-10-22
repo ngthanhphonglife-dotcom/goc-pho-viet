@@ -453,6 +453,9 @@ export class StreetLife {
   /** 0.42.1: người đang biểu diễn trên sân khấu nhỏ (Lan hát buổi tối) — đứng yên tại chỗ, bỏ qua lịch sinh hoạt. */
   performer: { id: string; x: number; y: number } | null = null;
   private performing = new Set<Agent>();
+  /** Phase 41: cư dân đang phụ quán (đứng ở xe cà phê). */
+  hidden = new Set<string>();
+  private hiding = new Set<Agent>();
 
   update(dt: number): void {
     this.frame++; this.lastDt = dt;
@@ -466,6 +469,9 @@ export class StreetLife {
         c.play("talk"); c.update(dt);
         continue;
       }
+      // Phase 41: người có tên đang đứng quầy phụ bán (Mai) thì ẩn khỏi lịch sinh hoạt, hiện ở cạnh xe
+      if (this.hidden.has(c.info.id) && !c.talkMode) { this.hiding.add(a); c.visible = false; c.tappable = false; continue; }
+      if (this.hiding.has(a)) { this.hiding.delete(a); c.visible = !a.away; c.tappable = !a.away; }
       if (this.performing.has(a)) {
         this.performing.delete(a); c.visible = !a.away; c.tappable = !a.away; c.play("idle");
         // hát xong: đang dở đường thì tìm lại đường từ sân khấu (không đi thẳng xuyên vật cản)

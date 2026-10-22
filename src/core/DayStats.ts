@@ -16,6 +16,8 @@ export interface DayStats {
   repSales?: number;
   /** Hôm nay Mai có giao ly giúp (tính tiền công cuối ngày). */
   helperUsed?: boolean;
+  /** Phase 41: tiền công từng người phụ hôm nay (ghi khi họ làm việc lần đầu trong ngày). */
+  staffPay?: Record<string, number>;
 }
 export interface DayRecord { day: number; revenue: number; tips: number; cost: number; profit: number; cups: number; upkeep?: number; wage?: number }
 export const HISTORY_MAX = 7;
@@ -41,7 +43,7 @@ export function summarize(s: Readonly<GameStateData>): Summary {
   const t: DayStats = s.today ?? { cups: 0, revenue: 0, tips: 0, happy: 0, okay: 0, lost: 0 };
   const cost = t.cost ?? 0;
   const up = s.upgrades ?? {};
-  const wage = t.helperUsed ? HELPER.wage : 0;
+  const wage = t.staffPay ? Object.values(t.staffPay).reduce((a, b) => a + b, 0) : t.helperUsed ? HELPER.wage : 0;
   const upkeep = upkeepOf(1 + Math.min(up.canopy ?? 0, up.machine ?? 0, up.menu ?? 0, up.seats ?? 0), t.cups);
   const total = t.happy + t.okay + t.lost;
   let best: string | null = null;

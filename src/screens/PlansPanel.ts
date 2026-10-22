@@ -7,7 +7,7 @@ const CHARS = import.meta.env.BASE_URL + "art/chars/";
 
 /** Bảng Kế hoạch lớn: nhờ Mai phụ bán + góp sức cho phố. */
 export class PlansPanel extends Modal {
-  constructor(host: HTMLElement, private plans: Plans, private money: () => number, private act: { helper: (on: boolean) => void; fund: (id: string) => void }) { super(host, "Kế hoạch lớn", "Plans"); }
+  constructor(host: HTMLElement, private plans: Plans, private money: () => number, private act: { helper: (on: boolean) => void; fund: (id: string) => void; staff: () => void }) { super(host, "Kế hoạch lớn", "Plans"); }
 
   show(): void {
     this.body.replaceChildren();
@@ -15,7 +15,13 @@ export class PlansPanel extends Modal {
     el("strong", "up-stall", head, "Việc lớn cho quán và cho phố");
     el("span", "up-money", head, "Đang có: " + formatMoney(this.money())).dataset.plan = "money";
 
-    el("h3", "q-section", this.body, "Người phụ bán");
+    el("h3", "q-section", this.body, "Người phụ quán");
+    const st = el("div", "plan-card", this.body);
+    st.dataset.plan = "staff";
+    const si = el("div", "up-info", st);
+    el("strong", "plan-name", si, "Tuyển và xếp ca người phụ");
+    el("span", "up-tier", si, "Mai, Tú, Ngân, chị Hạnh: mỗi người một tính cách, một điểm mạnh. Trong ca họ pha phụ và giao ly cho khách.");
+    button("primary", st, "Xem người phụ", () => this.act.staff()).dataset.plan = "staff-open";
     const h = el("div", "plan-card" + (this.plans.helper ? " on" : ""), this.body);
     h.dataset.plan = "helper";
     img(CHARS + "portrait_mai.svg", "plan-face", h, "Mai");

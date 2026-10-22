@@ -51,6 +51,8 @@ export class Customers {
   types: () => CustomerType[] = () => ["office", "student", "shipper", "casual"];
   /** Hệ số kiên nhẫn (bàn ghế — Phase 12). */
   patienceMul: () => number = () => 1;
+  /** Phase 41: người phụ giữ khách (Ngân) làm khách đang chờ bớt sốt ruột. */
+  drainMul: () => number = () => 1;
   onLost: (c: Customer) => void = () => {};
   /** 0.35: khách rời quầy kèm tâm trạng (để cư dân nhớ quán phục vụ ra sao) */
   onMood: (c: Customer) => void = () => {};
@@ -228,7 +230,7 @@ export class Customers {
           changed = true;
         }
       } else if (cu.state === "waiting" && !paused) {
-        cu.patience -= dt * (cu.slot === 0 ? 1 : 0.5);
+        cu.patience -= dt * (cu.slot === 0 ? 1 : 0.5) * this.drainMul();
         if (cu.patience <= 0) { this.onLost(cu); this.leave(cu, "angry"); changed = false; }
       }
       if (cu.moodT > 0) { cu.moodT -= dt; if (cu.moodT <= 0) cu.bubble.visible = false; }

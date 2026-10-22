@@ -57,7 +57,7 @@ export class Plans {
   }
 
   // ---- Mai phụ bán ----
-  get helper(): boolean { return !!this.d.helper && !this.helperBlocked; }
+  get helper(): boolean { const sh = this.state.value.staff?.mai?.shift; return (sh ? sh !== "off" : !!this.d.helper) && !this.helperBlocked; }
   /** Vì sao chưa nhờ được: câu giải thích, hoặc null. */
   get helperBlocked(): string | null {
     if (currentLevel(this.state.value) < HELPER.needRep) return `Cần uy tín Lv.${HELPER.needRep} — ${levelInfo(HELPER.needRep).name}`;
@@ -66,7 +66,7 @@ export class Plans {
   }
   setHelper(on: boolean): boolean {
     if (on && this.helperBlocked) return false;
-    this.state.update((s) => { s.plans = { ...(s.plans ?? {}), helper: on }; });
+    this.state.update((s) => { s.plans = { ...(s.plans ?? {}), helper: on }; if (s.staff || on) s.staff = { ...(s.staff ?? {}), mai: { shift: on ? "ca" : "off", xp: s.staff?.mai?.xp ?? 0 } }; });
     return true;
   }
 }
