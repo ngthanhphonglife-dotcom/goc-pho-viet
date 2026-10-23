@@ -23,13 +23,13 @@ def acts(t):
     if t.get("river"): a=river_stall(6510,player=False)+[dict(id="player",foot=(7890,1600),pose="serve",face="happy")]+a
     elif t.get("stall",True):
         for x in a:
-            if x["id"]=="player": x["foot"]=sim.PLAYER_POS; x["dir"]=1   # chủ quầy đứng sau xe cà phê như trong game
+            if x.get("id")=="player": x["foot"]=sim.PLAYER_POS; x["dir"]=1   # chủ quầy đứng sau xe cà phê như trong game
     return a
 JIT=0
 def scene(t,vw,vh,y0,tt=0.0,cx=None):
     A=acts(t)
     for a in A:
-        if a["id"] in CAP: a["face"]="normal"
+        if a.get("id") in CAP: a["face"]="normal"
     if cx is None and t["cx"]==1000: cx=1000+JIT
     cv_=cx if cx is not None else t["cx"]
     if tt>0: A=animate(t,A,tt,cv_)
@@ -39,10 +39,10 @@ def animate(t,A,tt,cvx):
     rain=t["w"] in ("lightRain","heavyRain"); rm=1.25 if rain else 1.0; out=[]
     if t.get("stall",True) and not t.get("river"):
         # khách vô danh gần quầy được thay bằng hàng chờ mô phỏng theo game
-        A=[x for x in A if not (x["id"] in EXTRAS and 1650<x["foot"][0]<2300 and 1550<x["foot"][1]<1780)]
-    near=[x for x in A if x["id"]!="player" and 1650<x["foot"][0]<2300 and 1550<x["foot"][1]<1780]
+        A=[x for x in A if not (x.get("id") in EXTRAS and 1650<x["foot"][0]<2300 and 1550<x["foot"][1]<1780)]
+    near=[x for x in A if x.get("id")!="player" and 1650<x["foot"][0]<2300 and 1550<x["foot"][1]<1780]
     for a in A:
-        cid=a["id"]; h=sum(map(ord,cid)); ph=(h%7)*0.7; umb=a.get("umbrella",False) or (rain and cid not in SCRIPTS_NOUMB)
+        cid=a.get("id",""); h=sum(map(ord,cid)); ph=(h%7)*0.7; umb=a.get("umbrella",False) or (rain and cid not in SCRIPTS_NOUMB)
         if a.get("kind")=="img" or cid not in g.CH: out.append(a); continue
         if cid=="player" and not t.get("river"):
             an=sim.script_anim("player",tt,4.0); a["pose"]=sim.pose(an,tt); a["face"]=sim.face_for(cid,an,tt,ph); a["dir"]=1
