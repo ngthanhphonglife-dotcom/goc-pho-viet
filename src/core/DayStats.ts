@@ -1,4 +1,5 @@
 import { HELPER } from "./Plans";
+import { CART2 } from "./Cart2";
 import type { GameStateData } from "./GameState";
 import { upkeepOf } from "../data/economy";
 
@@ -18,8 +19,10 @@ export interface DayStats {
   helperUsed?: boolean;
   /** Phase 41: tiền công từng người phụ hôm nay (ghi khi họ làm việc lần đầu trong ngày). */
   staffPay?: Record<string, number>;
+  /** Phase 42: số liệu xe thứ hai hôm nay. */
+  cart2?: import("./Cart2").Cart2Day;
 }
-export interface DayRecord { day: number; revenue: number; tips: number; cost: number; profit: number; cups: number; upkeep?: number; wage?: number }
+export interface DayRecord { day: number; revenue: number; tips: number; cost: number; profit: number; cups: number; upkeep?: number; wage?: number; cart2?: { cups: number; revenue: number; tips: number; upkeep: number } }
 export const HISTORY_MAX = 7;
 export const HOURS = 18;
 
@@ -49,8 +52,11 @@ export function summarize(s: Readonly<GameStateData>): Summary {
   let best: string | null = null;
   for (const [id, n] of Object.entries(t.byRecipe ?? {})) if (n > 0 && (!best || n > (t.byRecipe![best] ?? 0))) best = id;
   const byHour = Array.from({ length: HOURS }, (_, i) => t.byHour?.[i] ?? 0);
+  // Phase 42: xe thứ hai — doanh thu, tip đã vào ví lúc bán; chi phí giữ xe trừ cuối ngày nếu hôm nay có bán
+  const c2 = t.cart2 && t.cart2.cups ? { cups: t.cart2.cups, revenue: t.cart2.revenue, tips: t.cart2.tips, upkeep: CART2.upkeep } : undefined;
+  const c2net = c2 ? c2.revenue + c2.tips - c2.upkeep : 0;
   return {
-    day: s.day, revenue: t.revenue, tips: t.tips, cost, upkeep, ...(wage ? { wage } : {}), profit: t.revenue + t.tips - cost - upkeep - wage, cups: t.cups,
+    day: s.day, revenue: t.revenue, tips: t.tips, cost, upkeep, ...(wage ? { wage } : {}), ...(c2 ? { cart2: c2 } : {}), profit: t.revenue + t.tips - cost - upkeep - wage + c2net, cups: t.cups,
     served: t.happy + t.okay, happy: t.happy, okay: t.okay, lost: t.lost,
     satisfaction: total ? Math.round((t.happy / total) * 100) : null,
     repDelta: s.reputation - (t.repStart ?? s.reputation), best, byHour,

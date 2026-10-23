@@ -85,10 +85,14 @@ export class Staff {
     return null;
   }
 
-  /** Người đang trong ca lúc `minute`. */
+  /** Phase 42: người đang trông xe thứ hai (không đứng quầy chính). */
+  cart2Helper: () => string | null = () => null;
+  /** Người phụ trong ca lúc `minute` ở quầy chính (không tính người trông xe hai). */
   onDuty(minute: number): StaffDef[] {
-    return STAFF.filter((def) => { const sh = SHIFTS[this.shiftOf(def.id)]; return minute >= sh.from && minute < sh.to; });
+    return STAFF.filter((def) => def.id !== this.cart2Helper() && this.working(def.id, minute));
   }
+  /** Người `id` đang trong ca lúc `minute` (ở bất kỳ xe nào). */
+  working(id: string, minute: number): boolean { const sh = SHIFTS[this.shiftOf(id)]; return minute >= sh.from && minute < sh.to; }
   /** Có người đang làm (bất kỳ ca nào hôm nay). */
   get anyHired(): boolean { return STAFF.some((d) => this.shiftOf(d.id) !== "off"); }
 
@@ -99,7 +103,8 @@ export class Staff {
       if (why) return why;
       const sh = SHIFTS[shift];
       for (let m = sh.from; m < sh.to; m += 60) {
-        const n = STAFF.filter((d) => d.id !== id && (() => { const o = SHIFTS[this.shiftOf(d.id)]; return m >= o.from && m < o.to; })()).length;
+        if (id === this.cart2Helper()) break;   // trông xe hai: không tính vào chỗ đứng ở quầy chính
+        const n = STAFF.filter((d) => d.id !== id && d.id !== this.cart2Helper() && this.working(d.id, m)).length;
         if (n >= STAFF_MAX) return `Xe nhỏ, cùng lúc chỉ đứng được ${STAFF_MAX} người phụ. Đổi ca người khác trước nhé.`;
       }
     }
@@ -119,6 +124,7 @@ export class Staff {
     return after > before ? after : null;
   }
 
+  lookOf(id: string): string { return staffDef(id)?.look ?? "mai"; }
   /** Thời gian pha một ly (giây), theo tay nghề và máy pha. */
   brewTime(id: string, ease = 1): number { const d = staffDef(id)!; return (d.brew * (1 - 0.08 * (this.level(id) - 1))) / ease; }
   deliverEvery(id: string): number { const d = staffDef(id)!; return d.deliver * (1 - 0.06 * (this.level(id) - 1)); }

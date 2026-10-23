@@ -7,7 +7,7 @@ const THUMBS = import.meta.env.BASE_URL + "art/world/zones/";
 
 /** Bản đồ khu phố (Phase 19): các khu nối nhau dọc con đường; chạm "Đi tới" để tới nơi. */
 export class MapPanel extends Modal {
-  constructor(host: HTMLElement, private areas: Areas, private info: { here: () => ZoneId; quest: () => { title: string; zone: ZoneId } | null }, private go: (id: ZoneId) => void, private moveStall: (id: ZoneId) => void = () => {}) {
+  constructor(host: HTMLElement, private areas: Areas, private info: { here: () => ZoneId; quest: () => { title: string; zone: ZoneId } | null; cart2?: () => ZoneId | null }, private go: (id: ZoneId) => void, private moveStall: (id: ZoneId) => void = () => {}) {
     super(host, "Bản đồ khu phố", "Map");
   }
 
@@ -53,11 +53,12 @@ export class MapPanel extends Modal {
       if (z.stall && z.id !== "hoasua") el("span", "map-sell", info, z.stall.note);
       else if (!z.stall) el("span", "map-sell no", info, "Không được bán hàng trước cơ quan.");
       if (at) el("span", "map-stall", info, "Quầy của bạn đang ở đây");
+      if (this.info.cart2?.() === z.id) el("span", "map-stall c2", info, "Xe thứ hai đang bán ở đây").dataset.mapCart2 = "1";
       const act = el("div", "map-act", card);
       if (!open) el("span", "map-need", act, `Mở khi uy tín đạt Lv.${z.level}`);
       else if (z.id === here) el("span", "map-here", act, "Bạn đang ở đây");
       else button("primary small", act, "Đi tới", () => { this.close(); this.go(z.id); }).dataset.go = z.id;
-      if (open && z.stall && !at) button("small", act, "Dời quầy tới đây", () => { this.close(); this.moveStall(z.id); }).dataset.move = z.id;
+      if (open && z.stall && !at && this.info.cart2?.() !== z.id) button("small", act, "Dời quầy tới đây", () => { this.close(); this.moveStall(z.id); }).dataset.move = z.id;
     }
     const n = this.areas.next;
     el("p", "note", this.body, n ? `Khu kế tiếp: ${n.name} — mở khi uy tín đạt Lv.${n.level}. Cũng có thể đi bộ dọc phố về bên phải để tới các khu.` : "Bạn đã mở hết các khu. Có thể đi bộ dọc phố hoặc dùng bản đồ để tới nơi.");
