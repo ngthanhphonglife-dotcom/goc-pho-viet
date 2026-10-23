@@ -80,6 +80,9 @@ export interface WorldStats {
 const DECOR_LIGHTS: Record<string, { at: number; r: number }> = { lantern_stand: { at: 0.3, r: 170 }, light_pole: { at: 0.22, r: 230 }, star_lantern: { at: 0.35, r: 180 }, mini_stage: { at: 0.2, r: 240 } };
 export interface SeasonLook { tint: number; alpha: number; petals: number | null; deco: "flags" | "lanterns" | "tet" | null }
 
+/** Phase 42: xe thứ hai là bản đơn giản của xe gốc: thân xe, mái che, máy pha, bảng phấn. */
+const CART2_PROPS = ["cart", "canopy_0", "machine_0", "chalkboard"];
+
 export class World {
   readonly app = new Application();
   private meta!: WorldMeta;
@@ -101,6 +104,11 @@ export class World {
   /** Phase 41: người phụ quán đứng cạnh xe; Boot cập nhật danh sách đang trong ca. */
   staffView!: StaffView;
   staffShown: StaffShown[] = [];
+  /** Phase 42: xe cà phê thứ hai — lệch bao nhiêu so với chỗ quầy gốc (null = chưa có xe), người trông đứng sau xe. */
+  private cart2Off: number | null = null;
+  private cart2Sprites: Sprite[] = [];
+  cart2View!: StaffView;
+  cart2Shown: StaffShown[] = [];
   law!: StreetLaw;
   signals!: Signals;
   crossing!: Crossing;
@@ -397,6 +405,7 @@ export class World {
     this.patrol = new Patrol(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.patrol.nav = this.nav;
     this.staffView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors);
+    this.cart2View = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);
     this.law = new StreetLaw(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.law.inView = (x) => x > this.camX - 160 && x < this.camX + this.viewW + 160;
     this.law.nav = this.nav;
@@ -671,6 +680,12 @@ export class World {
       const half = Math.max(18, m.w * 0.3);
       boxes.push({ x0: it.x - half, y0: it.y - 22, x1: it.x + half, y1: it.y + 6 });
     }
+    if (this.cart2Off !== null) for (const p of this.meta.props) {
+      if (!CART2_PROPS.includes(p.id)) continue;
+      const d = this.cart2Off;
+      if (p.boxes) for (const [x0, y0, x1, y1] of p.boxes) boxes.push({ x0: x0 + d, y0, x1: x1 + d, y1 });
+      else if (p.solid) boxes.push({ x0: p.solid[0] + d, y0: p.foot - 30, x1: p.solid[1] + d, y1: p.foot + 6 });
+    }
     for (const s of this.life.stationedSpots()) boxes.push({ x0: s.x - 40, y0: s.y - 22, x1: s.x + 40, y1: s.y + 8 });
     return boxes;
   }
@@ -691,6 +706,24 @@ export class World {
     this.placeProps();
     if (this.rasterScale) this.atmo.rebuild(this.rasterScale);
     this.dirty = true;
+  }
+
+  /** Phase 42: đặt (hoặc cất) xe thứ hai ở chỗ lệch dx so với quầy gốc. */
+  setCart2(dx: number | null): void {
+    if (dx === this.cart2Off) return;
+    this.cart2Off = dx;
+    this.placeCart2();
+    if (this.nav) this.nav.setObstacles(this.navBoxes());
+    this.dirty = true;
+  }
+  get cart2DX(): number | null { return this.cart2Off; }
+  private placeCart2(): void {
+    const rs = this.rasterScale, props = this.meta.props.filter((p) => CART2_PROPS.includes(p.id));
+    this.cart2Sprites.forEach((sp, i) => {
+      const p = props[i];
+      sp.visible = this.cart2Off !== null;
+      if (p && this.cart2Off !== null) sp.position.set(Math.round((p.x + this.cart2Off) * rs), Math.round(p.y * rs));
+    });
   }
 
   private placeProps(): void {
@@ -791,6 +824,8 @@ export class World {
       this.traffic.update(dt);
       this.patrol.update(dt);
       this.staffView.update(this.staffShown, this.player.home, dt);
+      if (this.cart2Off !== null) this.cart2View.update(this.cart2Shown, { x: this.homeBase + this.cart2Off, y: this.player.home.y }, dt);
+      else this.cart2View.update([], this.player.home, dt);
       this.updateFruitCart();
       this.law.stallX = this.player.home.x;
       this.law.update(dt);
@@ -1272,8 +1307,9 @@ export class World {
   /** Vẽ các lớp SVG ra canvas ở tỉ lệ rs (pixel thật / đơn vị thiết kế). */
   private rasterize(rs: number): void {
     for (const c of this.layerBoxes.values()) for (const ch of [...c.children]) if (ch instanceof Sprite) { c.removeChild(ch); ch.destroy(); }
-    for (const sp of this.propSprites) { this.actors.removeChild(sp); sp.destroy(); }
+    for (const sp of [...this.propSprites, ...this.cart2Sprites]) { this.actors.removeChild(sp); sp.destroy(); }
     this.propSprites = [];
+    this.cart2Sprites = [];
     for (const t of this.charSubTextures) t.destroy(false);
     this.charSubTextures = [];
     for (const t of this.textures) t.destroy(true);
@@ -1335,7 +1371,15 @@ export class World {
       sp.zIndex = p.foot;
       this.actors.addChild(sp);
       this.propSprites.push(sp);
+      if (CART2_PROPS.includes(p.id)) {
+        const c2 = new Sprite(tex);
+        c2.label = "cart2:" + p.id;
+        c2.zIndex = p.foot;
+        this.actors.addChild(c2);
+        this.cart2Sprites.push(c2);
+      }
     }
+    this.placeCart2();
     this.applyVariants();
     this.decorTex.clear(); // texture cũ đã huỷ cùng đợt raster trước
     this.buildDecor();
@@ -1361,6 +1405,7 @@ export class World {
     this.placeBrandSign();
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
+    this.cart2View.setTextures(tex);
     const veh = new Map<string, Texture>();
     for (const [id, m] of Object.entries(this.vehMeta)) {
       const im = this.images.get("veh:" + id)!;

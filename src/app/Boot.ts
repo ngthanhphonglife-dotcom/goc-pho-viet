@@ -7,6 +7,8 @@ import { Prologue } from "../screens/Prologue";
 import { PROJECT_REP, Plans } from "../core/Plans";
 import { SHIFTS, SKILL_NAMES, Staff, staffDef, type ShiftId } from "../core/Staff";
 import { StaffPanel } from "../screens/StaffPanel";
+import { Cart2 } from "../core/Cart2";
+import { Cart2Panel } from "../screens/Cart2Panel";
 import { Debt, FAMILY, HELP, RENT, YARD, isDueDay, type LoanKind } from "../core/Debt";
 import { Events } from "../core/Events";
 import { FORCES, FORCE_ROUNDS, type ForceId } from "../core/Forces";
@@ -53,7 +55,7 @@ import { music } from "../core/Music";
 import { voice, VOICE_ENABLED } from "../core/Voice";
 import { isNight } from "../core/weather";
 import { HISTORY_MAX, ensureToday, summarize } from "../core/DayStats";
-import { DAY_END } from "../core/TimeSystem";
+import { DAY_END, SECONDS_PER_MINUTE } from "../core/TimeSystem";
 import { DaySummaryPanel } from "../screens/DaySummaryPanel";
 import { LOST_REPUTATION, customerRate, settle } from "../core/Sales";
 import { formatMoney } from "../core/GameState";
@@ -131,6 +133,13 @@ export class Boot {
   /** Phase 41: người phụ quán. */
   readonly staff = new Staff(this.state);
   staffPanel!: StaffPanel;
+  /** Phase 42: xe cà phê thứ hai. */
+  readonly cart2 = new Cart2(this.state);
+  cart2Panel!: Cart2Panel;
+  /** Phút (tuyệt đối) xe hai đã tính tới; số khách dồn lại; vừa bán xong (để người trông làm động tác đưa ly). */
+  private cart2Last = -1;
+  private cart2Acc = 0;
+  private cart2SellT = 0;
   /** Người phụ đang làm gì: đợi giao ly, ly đang pha (còn mấy giây), vừa đưa ly. */
   staffRun: Record<string, { t: number; brewing: string | null; left: number; serveT: number }> = {};
   /** Món người chơi đang pha cho khách đầu hàng (người phụ không pha trùng). */
@@ -468,6 +477,9 @@ export class Boot {
     this.upgradePanel = new UpgradePanel(this.hosts.app, this.upgrades, () => this.state.value.money, (id) => this.buyUpgrade(id), () => this.plansPanel.show());
     this.plans.stallLevel = () => this.upgrades.stallLevel;
     this.staff.stallLevel = () => this.upgrades.stallLevel;
+    this.staff.cart2Helper = () => (this.cart2.owned ? this.cart2.helper : null);
+    this.cart2.mainZone = () => this.areas.stall.id;
+    this.cart2.unlocked = (id) => this.areas.unlocked(id);
     try { if (sessionStorage.getItem("gpv.test.norent") === "1") this.debt.enabled = false; } catch { /* bỏ qua */ }
     this.debtPanel = new DebtPanel(this.hosts.app, this.debt, () => this.state.value.money, () => this.canBrewAny(), {
       borrow: (kind, amount) => this.borrowMoney(kind, amount), repay: (kind, all) => this.repayDebt(kind, all), help: () => this.askHelp(), shop: () => this.openShop(), roles: () => this.openRoles(),
@@ -531,8 +543,9 @@ export class Boot {
     this.world.law.onHandle = (who) => { const k = this.lawNow; this.lawNow = null; return k && k.who === who ? this.settleLaw(k.who, k.kind) : { text: "", fine: false }; };
     this.debtPanel.mods = () => (this.events.enabled ? modLines(this.events.mods, this.state.value.day) : []);
     this.summaryPanel.dues = () => (this.debt.enabled && isDueDay(this.state.value.day) ? this.debt.dues() : []);
-    this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id), staff: () => { this.plansPanel.close(); this.staffPanel.show(); } });
+    this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id), staff: () => { this.plansPanel.close(); this.staffPanel.show(); }, cart2: () => { this.plansPanel.close(); this.cart2Panel.show(); } });
     this.staffPanel = new StaffPanel(this.hosts.app, this.staff, () => this.state.value.minuteOfDay, { shift: (id, sh) => this.setStaffShift(id, sh) });
+    this.cart2Panel = new Cart2Panel(this.hosts.app, this.cart2, this.staff, () => this.state.value, { buy: (z) => this.buyCart2(z), zone: (z) => this.setCart2Zone(z), helper: (id) => this.setCart2Helper(id), staff: () => { this.cart2Panel.close(); this.staffPanel.show(); } });
 
     // Phase 6: hội thoại + nhiệm vụ
     this.dialogue = new Dialogue(this.hosts.app, import.meta.env.BASE_URL + "art/chars/");
@@ -554,6 +567,7 @@ export class Boot {
     this.mapPanel = new MapPanel(this.hosts.app, this.areas, {
       here: () => zoneAt(this.world.player.pos.x).id,
       quest: () => this.questGuide(),
+      cart2: () => this.cart2.zone?.id ?? null,
     }, (id) => void this.travel(id), (id) => void this.moveStall(id));
     this.world.onEdge = () => { const n = this.areas.next; if (n && this.screen === "game") this.ui.toast(`Phía trước là ${n.name} — mở khi uy tín đạt Lv.${n.level}`, 2600); };
 
@@ -822,8 +836,9 @@ export class Boot {
     const duty = this.screen === "game" ? this.staff.onDuty(minute) : [];
     for (const id of Object.keys(this.staffRun)) if (!duty.some((d) => d.id === id)) delete this.staffRun[id];   // hết ca / nghỉ: bỏ ly đang pha dở
     this.world.staffShown = duty.map((d) => { const r = this.staffRun[d.id]; return { look: d.look, anim: r?.brewing ? "brew" : r && r.serveT > 0 ? "serve" : "idle" }; });
+    const c2 = this.cart2Tick(dt, minute);
     const hidden = this.world.life?.hidden;
-    if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai")) hidden.add("mai"); }
+    if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai") || c2 === "mai") hidden.add("mai"); }
     if (!duty.length || this.summarizing || this.talking) return;
     const cs = this.world.customers;
     for (const d of duty) {
@@ -848,6 +863,78 @@ export class Boot {
       const want = this.staffNeed();
       if (want) { run.brewing = want.id; run.left = this.staff.brewTime(d.id, this.upgrades.brewEase); }
     }
+  }
+
+  // ---------------------------------------------------------------- xe thứ hai (Phase 42)
+
+  /** Đặt xe hai trên phố, cho người trông đứng sau xe, và bán theo từng phút game. Trả về id người trông đang trong ca (nếu có). */
+  private cart2Tick(dt: number, minute: number): string | null {
+    const z = this.cart2.zone;
+    this.world.setCart2(z?.stall ? z.stall.dx : null);
+    const id = this.cart2.helper, on = !!(z && id && this.screen === "game" && this.staff.working(id, minute));
+    this.cart2SellT = Math.max(0, this.cart2SellT - dt);
+    this.world.cart2Shown = on ? [{ look: this.staff.lookOf(id!), anim: this.cart2SellT > 0 ? "serve" : "brew" }] : [];
+    const now = this.state.value.day * 1440 + minute;
+    if (this.cart2Last < 0 || now < this.cart2Last || now - this.cart2Last > 120) this.cart2Last = now;
+    if (!on || this.summarizing) { this.cart2Last = now; return on ? id : null; }
+    while (this.cart2Last < now) { this.cart2Last++; this.cart2Minute(this.cart2Last % 1440); }
+    return id;
+  }
+
+  /** Một phút game ở xe hai: khách ghé theo khu và giờ, người trông pha kịp bao nhiêu thì bán bấy nhiêu. */
+  cart2Minute(m: number): void {
+    const id = this.cart2.helper;
+    if (!this.cart2.owned || !id || !this.staff.working(id, m)) return;
+    const per = SECONDS_PER_MINUTE / 60;
+    const demand = customerRate(m, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.cart2.zoneRate(m) * per;
+    const cap = SECONDS_PER_MINUTE / this.staff.brewTime(id, this.upgrades.brewEase);
+    this.cart2Acc += Math.min(demand, cap);
+    while (this.cart2Acc >= 1) { this.cart2Acc -= 1; this.cart2Sell(id); }
+  }
+
+  private cart2Sell(id: string): void {
+    const open = this.biz.openRecipes.filter((r) => this.biz.canMake(r) >= 1);
+    if (!open.length) {
+      const first = !(this.state.value.today?.cart2?.out);
+      this.state.update((s) => { const c = (this.today(s).cart2 ??= { cups: 0, revenue: 0, tips: 0 }); c.out = (c.out ?? 0) + 1; });
+      if (first) this.ui.toast("Xe thứ hai hết nguyên liệu, khách ghé phải về. Mua thêm ở tạp hoá nhé.", 3200);
+      return;
+    }
+    const r = open[Math.floor(this.staff.rng() * open.length) % open.length];
+    this.biz.consume(r);
+    const sale = settle(r, this.staff.roll(id), 0.8, tipBonus(this.biz.level));
+    this.state.update((s) => {
+      const c = (this.today(s).cart2 ??= { cups: 0, revenue: 0, tips: 0 });
+      c.cups++; c.revenue += sale.price; c.tips += sale.tip;
+      s.money += sale.price + sale.tip;
+    });
+    this.cart2SellT = 1.2;
+    this.staffWorked(id, 1);
+  }
+
+  buyCart2(z: ZoneId): void {
+    const why = this.cart2.buy(z);
+    if (why) { sfx.play("error"); this.ui.toast(why); }
+    else { sfx.play("quest"); this.settings.haptic(30); this.fx.confetti(); this.ui.toast(`Đã mua xe cà phê thứ hai, đặt ở ${zone(z).name}! Giao cho một người phụ trông nhé.`, 3200); this.saveNow(); }
+    this.cart2Panel.show();
+  }
+  setCart2Zone(z: ZoneId): void {
+    const why = this.cart2.setZone(z);
+    if (why) { sfx.play("error"); this.ui.toast(why); } else { sfx.play("open"); this.ui.toast(`Xe thứ hai dời tới ${zone(z).name}.`); this.saveNow(); }
+    this.cart2Panel.show();
+  }
+  /** Giao xe hai cho người phụ id (null = cất xe, không ai trông). Người trông cũ về nghỉ; người mới chưa có ca thì làm cả ngày. */
+  setCart2Helper(id: string | null): void {
+    const old = this.cart2.helper;
+    if (id && this.staff.blocked(id)) { sfx.play("error"); this.ui.toast(this.staff.blocked(id)!); return; }
+    this.cart2.setHelper(id);
+    if (old && old !== id) this.staff.setShift(old, "off");
+    if (id && this.staff.get(id).shift === "off") this.staff.setShift(id, "ca");
+    sfx.play("quest");
+    const d = id ? staffDef(id)! : null;
+    this.ui.toast(d ? `${d.name} trông xe thứ hai (${SHIFTS[this.staff.shiftOf(id!)].name.toLowerCase()}). Đổi ca trong bảng Người phụ quán.` : "Xe thứ hai tạm nghỉ, chưa ai trông.");
+    this.saveNow();
+    this.cart2Panel.show();
   }
 
   /** Món khách đang xếp hàng cần mà khay chưa có (đã trừ ly người chơi và người phụ khác đang pha). */
@@ -1107,11 +1194,11 @@ export class Boot {
     if (choice === "stay") { if (!early) this.time.endDay(); return; }
     const rec = summarize(this.state.value);
     // Phase 24: chi phí cố định của ngày có mở bán — trừ một lần khi sang ngày mới, không bao giờ làm tiền âm
-    const upkeep = Math.min(rec.upkeep ?? 0, this.state.value.money);
+    const upkeep = Math.min((rec.upkeep ?? 0) + (rec.cart2?.upkeep ?? 0), this.state.value.money);   // Phase 42: cộng phí giữ xe hai
     const wage = Math.min(rec.wage ?? 0, this.state.value.money - upkeep); // tiền công Mai (nếu hôm nay có phụ)
     this.state.patchQuiet({
       money: this.state.value.money - upkeep - wage,
-      history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups, upkeep, ...(wage ? { wage } : {}) }].slice(-HISTORY_MAX),
+      history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups, upkeep, ...(wage ? { wage } : {}), ...(rec.cart2 ? { cart2: rec.cart2 } : {}) }].slice(-HISTORY_MAX),
       today: undefined,
     });
     // Phase 30: tối Chủ Nhật trả tiền trọ và kỳ góp
@@ -1613,6 +1700,7 @@ export class Boot {
     if (this.screen !== "game" || this.fader.busy) return;
     const z = zone(id), s = this.state.value;
     if (!z.stall || !this.areas.unlocked(id) || this.areas.stall.id === id) return;
+    if (this.cart2.zone?.id === id) { sfx.play("error"); this.ui.toast("Xe thứ hai đang bán ở đây. Dời xe hai sang khu khác trước nhé."); return; }
     if (this.world.customers.queue.length) { sfx.play("error"); this.ui.toast("Còn khách đang chờ — phục vụ xong rồi hãy dời quầy."); return; }
     if (s.minuteOfDay + MOVE_MINUTES >= DAY_END - 1) { sfx.play("error"); this.ui.toast("Trễ rồi, để mai hãy dời quầy."); return; }
     sfx.play("open");

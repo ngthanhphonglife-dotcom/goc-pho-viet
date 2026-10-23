@@ -11,7 +11,7 @@ export class StaffView {
   private chars = new Map<string, Character>();
   private tex: Map<string, CharTextures> | null = null;
   private byId: Map<string, CharInfo>;
-  constructor(infos: CharInfo[], private rig: Rig, private layer: Container) { this.byId = new Map(infos.map((c) => [c.id, c])); }
+  constructor(infos: CharInfo[], private rig: Rig, private layer: Container, private slots = STAFF_SLOTS) { this.byId = new Map(infos.map((c) => [c.id, c])); }
 
   setTextures(tex: Map<string, CharTextures>): void {
     this.tex = tex;
@@ -22,7 +22,7 @@ export class StaffView {
   update(list: StaffShown[], home: Pt, dt: number): void {
     const want = new Set(list.map((l) => l.look));
     for (const [id, c] of this.chars) if (!want.has(id)) c.visible = false;
-    list.slice(0, STAFF_SLOTS.length).forEach((l, i) => {
+    list.slice(0, this.slots.length).forEach((l, i) => {
       let c = this.chars.get(l.look);
       if (!c) {
         const info = this.byId.get(l.look);
@@ -35,7 +35,7 @@ export class StaffView {
         if (t) c.setTextures(t);
         this.chars.set(l.look, c);
       }
-      const s = STAFF_SLOTS[i];
+      const s = this.slots[i];
       c.visible = true;
       c.wx = home.x + s.dx; c.wy = home.y + s.dy; c.dir = s.dir;
       if (c.anim !== l.anim) c.play(l.anim);
