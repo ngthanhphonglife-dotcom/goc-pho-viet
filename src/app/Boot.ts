@@ -9,6 +9,8 @@ import { SHIFTS, SKILL_NAMES, Staff, staffDef, type ShiftId } from "../core/Staf
 import { StaffPanel } from "../screens/StaffPanel";
 import { Cart2 } from "../core/Cart2";
 import { APP, Delivery } from "../core/Delivery";
+import { Regulars, TIER_NAME, regular } from "../core/Regulars";
+import { RegularsPanel } from "../screens/RegularsPanel";
 import { Cart2Panel } from "../screens/Cart2Panel";
 import { Debt, FAMILY, HELP, RENT, YARD, isDueDay, type LoanKind } from "../core/Debt";
 import { Events } from "../core/Events";
@@ -143,6 +145,9 @@ export class Boot {
   private cart2SellT = 0;
   /** Phase 44: đơn giao hàng qua ứng dụng ĂnNgay. */
   readonly delivery = new Delivery(this.state);
+  /** Phase 45: khách quen nói "như mọi khi". */
+  readonly regulars = new Regulars(this.state);
+  regularsPanel!: RegularsPanel;
   private deliveryLast = -1;
   /** Người phụ đang làm gì: đợi giao ly, ly đang pha (còn mấy giây), vừa đưa ly. */
   staffRun: Record<string, { t: number; brewing: string | null; left: number; serveT: number }> = {};
@@ -415,13 +420,25 @@ export class Boot {
     });
     this.ordersPanel.delivery = { delivery: this.delivery, now: () => this.state.value.day * 1440 + this.state.value.minuteOfDay, text: (items) => this.deliveryText(items),
       join: () => this.joinDelivery(), accept: (id) => this.acceptDelivery(id), decline: (id) => this.declineDelivery(id) };
+    // Phase 45: khách quen
+    this.regularsPanel = new RegularsPanel(this.hosts.app, this.regulars, (id) => { const r = this.biz.recipe(id); return { name: r.name, icon: r.icon, open: this.biz.openRecipes.some((o) => o.id === id) }; });
+    this.ordersPanel.regulars = { name: (id) => regular(id)?.name ?? id, tier: (id) => TIER_NAME[this.regulars.tier(id)], guess: (uid, r) => this.guessUsual(uid, r), notebook: () => this.regularsPanel.show() };
+    cs.pickRegular = () => {
+      if (this.tutorial.active) return null;
+      const day = this.state.value.day;
+      const d = this.regulars.pick(day, (id) => this.biz.openRecipes.some((o) => o.id === id), cs.queue.flatMap((c) => c.reg ? [c.reg] : []), false, cs.types());   // chỉ loại khách đang ghé quán ở cấp uy tín này
+      if (!d) return null;
+      this.regulars.arrived(d.id, day);
+      return { id: d.id, look: d.look, type: d.type, recipe: d.fav, usual: this.regulars.known(d.id) };
+    };
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
     cs.rate = () => this.tutorial.holdCustomers ? 0 : finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts());
     cs.patienceMul = () => this.upgrades.patienceMul;
     cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay);
     cs.pick = (type) => this.pickRecipe(type);
     cs.types = () => customerTypes(this.biz.level);
-    cs.onLost = () => {
+    cs.onLost = (c) => {
+      if (c.reg) this.regulars.lost(c.reg);
       this.state.update((s) => { this.today(s).lost++; s.reputation = Math.max(0, s.reputation - LOST_REPUTATION); }); // ghi số liệu trước để nhớ uy tín đầu ngày
       this.brand.onLost();   // Phase 37: khách bỏ về thì người ta chê
       this.achievements.bump({ lost: 1 });
@@ -441,7 +458,7 @@ export class Boot {
         // khách mới tới trước quầy: chuông + gọi món bằng giọng của mình
         sfx.play("arrive");
         const c = cs.front!;
-        voice.say(c.look, `Cho ${c.type === "student" ? "em" : "tôi"} một ly ${this.biz.recipe(c.recipe).name} nha!`);
+        voice.say(c.look, c.usual && !c.guessed ? "Như mọi khi nha!" : `Cho ${c.type === "student" ? "em" : "tôi"} một ly ${this.biz.recipe(c.recipe).name} nha!`);
       }
       lastFront = f;
       this.badge.hidden = n === 0;
@@ -861,7 +878,7 @@ export class Boot {
       }
       run.t += dt;
       const front = cs.front;
-      if (run.t >= this.staff.deliverEvery(d.id) && front && front.state === "waiting" && this.biz.ready.some((c) => c.recipe === front.recipe)) {
+      if (run.t >= this.staff.deliverEvery(d.id) && front && front.state === "waiting" && !(front.usual && !front.guessed) && this.biz.ready.some((c) => c.recipe === front.recipe)) {
         run.t = 0; run.serveT = 0.8;
         this.staffWorked(d.id, 0.5);
         this.serveReady(front.uid);
@@ -1041,7 +1058,7 @@ export class Boot {
     // Phase 44: món của đơn giao hàng đã nhận, shipper sắp tới (trong 30 phút) cũng cần pha sẵn
     const now = this.state.value.day * 1440 + this.state.value.minuteOfDay;
     const soon = this.delivery.open.filter((o) => (o.state === "accepted" && o.pickup - now <= 30) || o.state === "waiting").flatMap((o) => o.items.map((recipe) => ({ recipe })));
-    for (const cu of [...soon, ...this.world.customers.queue]) {
+    for (const cu of [...soon, ...this.world.customers.queue.filter((c) => !(c.usual && !c.guessed))]) {   // Phase 45: món "như mọi khi" người phụ không biết
       const n = have.get(cu.recipe) ?? 0;
       if (n > 0) { have.set(cu.recipe, n - 1); continue; }
       const r = this.biz.recipe(cu.recipe);
@@ -1486,7 +1503,7 @@ export class Boot {
 
   /** Các ưu đãi "khách đông hơn" đang có; nhân lại và chặn trần trong finalRate() (Phase 24). */
   rateParts(): number[] {
-    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul, this.events.rateMul, this.roles.rateMul, this.brand.rateMul, this.arcs.rateMul * (this.stageOn ? STAGE_RATE : 1)];
+    return [this.upgrades.rateMul, this.decor.rateMul, this.papers.trustMul, this.areas.rateMul(), this.areas.stallRate(), this.seasons.rateMul(), this.plans.rateMul, this.events.rateMul, this.roles.rateMul, this.brand.rateMul, this.arcs.rateMul * (this.stageOn ? STAGE_RATE : 1), this.regulars.rateMul];
   }
 
   /** Khách chọn món: sở thích loại khách × thời tiết, chỉ trong các món đã mở. */
@@ -1543,6 +1560,9 @@ export class Boot {
     if (sale.tip && this.events.tipMul * this.roles.tipMul !== 1) sale.tip = Math.round((sale.tip * this.events.tipMul * this.roles.tipMul) / 1000) * 1000; // Phase 32: chuyện đời sống làm khách boa nhiều / ít hơn
     const staffTip = this.staff.tipMul(this.state.value.minuteOfDay);   // Phase 41: Mai trong ca, khách vui boa thêm
     if (sale.tip && staffTip !== 1) sale.tip = Math.round((sale.tip * staffTip) / 1000) * 1000;
+    const regTip = front.reg ? this.regulars.tipMul(front.reg) : 1;   // Phase 45: khách quen thân boa nhiều hơn
+    if (sale.tip && regTip !== 1) sale.tip = Math.round((sale.tip * regTip) / 1000) * 1000;
+    const regInfo = front.reg ? { id: front.reg, right: !front.usual || !!front.right } : null;
     // Phase 26: tiền bay về ví, số tiền nổi lên, tim / sao quanh khách
     const at = { x: front.c.wx, y: front.c.wy - 300 * front.c.size };
     const scr = this.world.toScreen(at.x, at.y), host = this.hosts.app.getBoundingClientRect();
@@ -1580,6 +1600,7 @@ export class Boot {
     const daily = [...this.daily.count("sell-any"), ...this.daily.count("sell:" + r.id), ...this.daily.count("revenue", sale.price), ...(sale.mood === "happy" ? this.daily.count("happy") : [])];
     for (const d of daily) this.ui.toast(`Xong việc hằng ngày: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
     if (capped) this.ui.toast(`Hôm nay quán đã nhận đủ uy tín từ bán hàng (+${REP_SALES_DAILY}). Mai bán tiếp nhé!`);
+    if (regInfo) this.regularServed(regInfo.id, sale.mood, q, regInfo.right);   // Phase 45: báo sau cùng để không bị lời nhắc khác che
     if (this.hasProgress) { this.ordersPanel.close(); await this.progress(); }
     if (this.tutorial.step === "brew") this.tutorial.event("brewed"); // pha thẳng cho khách cũng tính là đã pha
     if (this.tutorial.step === "sell") { this.ordersPanel.close(); this.tutorialEvent("sold"); }
@@ -1993,9 +2014,41 @@ export class Boot {
     if (this.hasProgress) { this.questLog.close(); void this.progress(); }
   }
 
+  /** Phase 45: chọn món cho khách quen nói "như mọi khi". */
+  guessUsual(uid: number, recipe: string): void {
+    const cs = this.world.customers;
+    const cu = cs.queue.find((c) => c.uid === uid);
+    if (!cu || !cu.reg || !cu.usual || cu.guessed) return;
+    const d = regular(cu.reg)!;
+    const ok = this.regulars.guess(cu.reg, recipe);
+    cu.guessed = true;
+    cu.right = ok;
+    cs.refresh(uid);
+    if (ok) { sfx.play("quest"); cu.c.react(1.2); this.ui.toast(`Đúng rồi! ${d.name} cười tít mắt: "Nhớ hay ghê!"`, 2600); }
+    else { sfx.play("error"); this.ui.toast(`${d.name}: "Không phải đâu, mình hay uống ${this.biz.recipe(d.fav).name.toLowerCase()} mà!"`, 3200); }
+    voice.say(cu.look, ok ? "Nhớ hay ghê!" : "Không phải đâu!");
+    this.saveNow();
+    this.ordersPanel.render();
+  }
+
+  /** Phase 45: đã phục vụ khách quen — thành khách quen, lên mốc thân, dẫn bạn tới. */
+  private regularServed(id: string, mood: "happy" | "ok" | "meh", q: number, right: boolean): void {
+    const d = regular(id)!;
+    const res = this.regulars.served(id, mood, q, right);
+    if (res.becameKnown) { sfx.play("quest"); this.ui.toast(`${d.name} giờ là khách quen! Lần sau chỉ nói "như mọi khi". Món ruột đã ghi vào Sổ tay khách quen.`, 4200); }
+    if (res.tierUp === "close") this.ui.toast(`${d.name} giờ thân với quán: boa nhiều hơn, rủ thêm người quen ghé.`, 3600);
+    if (res.tierUp === "dear") this.ui.toast(`${d.name} giờ là khách ruột của quán!`, 3600);
+    if (res.brings) {
+      const f = res.brings;
+      this.ui.toast(`${d.name} dẫn ${f.name} tới quán: "Quán này pha ngon lắm, thử đi!"`, 4200);
+      if (this.biz.openRecipes.some((o) => o.id === f.fav) && this.world.customers.spawnRegular({ id: f.id, look: f.look, type: f.type, recipe: f.fav, usual: false })) this.regulars.arrived(f.id, this.state.value.day);
+    }
+    this.saveNow();
+  }
+
   serveReady(uid: number): void {
     const front = this.world.customers.front;
-    if (!front || front.uid !== uid) return;
+    if (!front || front.uid !== uid || (front.usual && !front.guessed)) return;
     const q = this.biz.takeReady(front.recipe);
     if (q === null) return;
     void this.finishSale(uid, this.biz.recipe(front.recipe), q).then(() => this.ordersPanel.render());
@@ -2003,7 +2056,7 @@ export class Boot {
 
   async brewFor(uid: number): Promise<void> {
     const front = this.world.customers.front;
-    if (!front || front.uid !== uid) return;
+    if (!front || front.uid !== uid || (front.usual && !front.guessed)) return;
     const r = this.biz.recipe(front.recipe);
     if (this.biz.canMake(r) < 1) return;
     this.ordersPanel.close();
@@ -2011,7 +2064,8 @@ export class Boot {
     me.play("brew");
     this.world.vfx.brewing = true;
     this.brewingFor = r.id;
-    const q = await this.brewPanel.show(r, { look: front.look, name: TYPES[front.type].name });
+    const reg = front.reg ? regular(front.reg) : undefined;
+    const q = await this.brewPanel.show(r, { look: front.look, name: reg?.name ?? TYPES[front.type].name, ...(front.usual ? { say: "Như mọi khi nha!" } : {}) });
     this.brewingFor = null;
     this.world.vfx.brewing = false;
     me.play("idle");
