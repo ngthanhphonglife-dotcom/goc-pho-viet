@@ -34,6 +34,8 @@ export interface Weather {
   icon: "sun" | "rain" | "cloud" | "moon";
   /** Loại thời tiết (Phase 5). */
   kind?: "sunny" | "cloudy" | "lightRain" | "heavyRain";
+  /** Phase 47: có bản tin thời tiết lớn trong 2 ngày tới (HUD hiện dấu "!"). */
+  alert?: boolean;
 }
 
 export interface GameStateData {
@@ -95,6 +97,8 @@ export interface GameStateData {
   regulars?: Record<string, import("./Regulars").RegState>;
   /** Phase 46: món của riêng quán (tự phối, đặt tên, định giá). */
   specials?: import("./Specials").SpecialDef[];
+  /** Phase 47: thời tiết lớn (đã chuẩn bị gì, đã báo trước, thiệt hại đã tính). */
+  bigwx?: import("./BigWeather").BigState;
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */

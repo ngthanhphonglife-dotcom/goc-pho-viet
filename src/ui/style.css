@@ -337,3 +337,8 @@ body {
 .quest .title { right: calc(110 * var(--u)); }
 .quest-sum { position: absolute; right: calc(112 * var(--u)); top: calc(12 * var(--u)); height: calc(50 * var(--u)); display: flex; align-items: center; font-weight: 700; font-size: calc(28 * var(--u)); color: var(--ink, #4b2e2e); }
 .quest-sub { position: absolute; left: calc(20 * var(--u)); right: calc(20 * var(--u)); height: calc(40 * var(--u)); display: flex; align-items: center; font-weight: 700; font-size: calc(24 * var(--u)); color: var(--primary); border-top: calc(2 * var(--u)) dashed rgba(75, 46, 46, 0.25); padding-top: calc(6 * var(--u)); }
+
+/* Phase 47: bản tin thời tiết lớn — chấm đỏ có dấu "!" trên ô thời tiết */
+.weather.alert::after { content: "!"; position: absolute; top: calc(-10 * var(--u)); right: calc(-10 * var(--u)); width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; background: #d9463b; color: #fff; border: calc(4 * var(--u)) solid #fff3e0; font-weight: 700; font-size: calc(26 * var(--u)); display: grid; place-items: center; line-height: 1; animation: bwPulse 1.4s ease-in-out infinite; pointer-events: none; }
+@keyframes bwPulse { 50% { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .weather.alert::after { animation: none; } }

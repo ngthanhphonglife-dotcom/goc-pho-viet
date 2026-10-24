@@ -37,13 +37,19 @@ export class Atmosphere {
   cloud = 0;
   rain = 0;
   wet = 0;
+  /** Phase 47: thời tiết lớn đang diễn ra — bão (gió, mưa xiên dày), ngập (nước trên đường), nắng gắt (ánh vàng cam). */
+  big: "bao" | "ngap" | "nong" | null = null;
+  storm = 0;
+  flood = 0;
+  heat = 0;
   /** Giá trị đang hiển thị — cho test. */
-  shown = { tint: [1, 1, 1] as RGB, light: 0, stars: 0, drops: 0 };
+  shown = { tint: [1, 1, 1] as RGB, light: 0, stars: 0, drops: 0, storm: 0, flood: 0, heat: 0 };
 
   private skyFx = new Graphics();
   private stars = new Graphics();
   private cloudFx = new Graphics();
   private wetFx = new Graphics();
+  private floodFx = new Graphics();
   readonly lights = new Container();
   readonly rainFx = new Graphics();
   private drops: Drop[] = [];
@@ -53,7 +59,8 @@ export class Atmosphere {
   constructor(private layers: Map<string, Container>, private actors: Container, private worldW: number, private worldH: number, private lightDefs: Light[]) {
     const sky = layers.get("sky")!;
     sky.addChild(this.skyFx, this.stars, this.cloudFx);
-    layers.get("main")!.addChild(this.wetFx);
+    layers.get("main")!.addChild(this.wetFx, this.floodFx);
+    this.floodFx.alpha = 0;
     this.lights.blendMode = "add";
   }
 
@@ -80,6 +87,16 @@ export class Atmosphere {
     for (let i = 0; i < 16; i++) {
       const x = rnd() * this.worldW, y = (i % 2 ? 1840 + rnd() * 380 : 1330 + rnd() * 420);
       g.ellipse(x * rs, y * rs, (70 + rnd() * 90) * rs, (12 + rnd() * 10) * rs).fill({ color: 0xbcd6ea, alpha: 0.4 });
+    }
+
+    // Phase 47: nước ngập trên mặt đường (lòng đường và mép vỉa hè), gợn sóng nhạt
+    main.addChild(this.floodFx);
+    const f = this.floodFx.clear();
+    f.rect(0, 1790 * rs, this.worldW * rs, (this.worldH - 1790) * rs).fill({ color: 0x6f8fa6, alpha: 0.62 });
+    f.rect(0, 1776 * rs, this.worldW * rs, 16 * rs).fill({ color: 0xcfe2ee, alpha: 0.5 });
+    for (let i = 0; i < 70; i++) {
+      const x = rnd() * this.worldW, y = 1810 + rnd() * 420, w = 60 + rnd() * 180;
+      f.roundRect(x * rs, y * rs, w * rs, 4 * rs, 2 * rs).fill({ color: 0xe8f3fa, alpha: 0.45 });
     }
 
     // đèn
@@ -136,19 +153,25 @@ export class Atmosphere {
   /** Cập nhật mỗi khung hình. Trả về true nếu cần vẽ lại. screen = kích thước khung nhìn (px raster của stage gốc). */
   update(dt: number, viewW: number, viewH: number): boolean {
     const tg = TARGET[this.kind];
-    const before = this.cloud + this.rain * 3 + this.wet * 7 + this.minute;
+    const before = this.cloud + this.rain * 3 + this.wet * 7 + this.minute + this.heat * 11;
     const move = (v: number, to: number, sp: number) => (v < to ? Math.min(to, v + sp * dt) : Math.max(to, v - sp * dt));
     this.cloud = move(this.cloud, tg.cloud, 0.4);
     this.rain = move(this.rain, tg.rain, 0.4);
     this.wet = this.rain > 0.05 ? Math.min(1, this.wet + this.rain * 0.3 * dt) : Math.max(0, this.wet - 0.02 * dt);
-    const changed = this.first || before !== this.cloud + this.rain * 3 + this.wet * 7 + this.minute + 0 || this.lastMinute !== this.minute;
+    this.storm = move(this.storm, this.big === "bao" ? 1 : 0, 0.4);
+    this.flood = move(this.flood, this.big === "ngap" ? 1 : 0, 0.25);
+    this.heat = move(this.heat, this.big === "nong" ? 1 : 0, 0.3);
+    this.floodFx.alpha = this.flood;
+    if (this.flood > 0) this.floodFx.y = Math.sin(performance.now() / 900) * 3;
+    const changed = this.first || before !== this.cloud + this.rain * 3 + this.wet * 7 + this.minute + this.heat * 11 || this.lastMinute !== this.minute;
     this.lastMinute = this.minute;
 
     if (changed) {
       this.first = false;
       const k = this.sample(this.minute / 60);
       const grey: RGB = [0.88, 0.9, 0.94];   // 0.41.1: trời mây / mưa bớt tối
-      const tint: RGB = [k.tint[0] * lerp(1, grey[0], this.cloud), k.tint[1] * lerp(1, grey[1], this.cloud), k.tint[2] * lerp(1, grey[2], this.cloud)];
+      const hot: RGB = [1, 1 - 0.07 * this.heat, 1 - 0.18 * this.heat];   // Phase 47: nắng gắt ngả vàng cam
+      const tint: RGB = [k.tint[0] * lerp(1, grey[0], this.cloud) * hot[0], k.tint[1] * lerp(1, grey[1], this.cloud) * hot[1], k.tint[2] * lerp(1, grey[2], this.cloud) * hot[2]];
       const light = Math.max(k.light, this.rain > 0.7 ? 0.3 * this.rain : 0);
       const t = hex(tint);
       for (const [name, c] of this.layers) if (name !== "sky") c.tint = t;
@@ -161,22 +184,23 @@ export class Atmosphere {
       this.wetFx.alpha = this.wet;
       this.lights.alpha = light * 0.55; // cộng màu chồng nhiều lớp dễ cháy sáng → giảm tổng thể
       this.lights.visible = light > 0.01;
-      this.shown = { tint, light, stars: this.stars.alpha, drops: this.drops.length };
+      this.shown = { tint, light, stars: this.stars.alpha, drops: this.drops.length, storm: this.storm, flood: this.flood, heat: this.heat };
     }
 
     // hạt mưa (toạ độ màn hình)
-    const want = Math.round(this.rain * 170);
+    const want = Math.round(this.rain * 170 * (1 + 0.8 * this.storm));   // bão: mưa dày hơn
+    this.shown.storm = this.storm; this.shown.flood = this.flood; this.shown.heat = this.heat;
     while (this.drops.length < want) this.drops.push({ x: Math.random() * (viewW + 200), y: Math.random() * viewH, v: 0.9 + Math.random() * 0.5, l: 0.6 + Math.random() * 0.7 });
     if (this.drops.length > want) this.drops.length = want;
     this.shown.drops = this.drops.length;
     const g = this.rainFx.clear();
     if (!this.drops.length) return changed;
-    const speed = viewH * 1.5, len = viewH * 0.035;
+    const speed = viewH * 1.5, len = viewH * 0.035, slant = 0.18 + 0.5 * this.storm;   // bão: gió thổi mưa xiên
     for (const d of this.drops) {
       d.y += speed * d.v * dt;
-      d.x -= speed * d.v * dt * 0.18;
+      d.x -= speed * d.v * dt * slant;
       if (d.y > viewH) { d.y = -len; d.x = Math.random() * (viewW + 200); }
-      g.moveTo(d.x, d.y).lineTo(d.x - len * d.l * 0.18, d.y + len * d.l);
+      g.moveTo(d.x, d.y).lineTo(d.x - len * d.l * slant, d.y + len * d.l);
     }
     g.stroke({ width: Math.max(1, viewH / 700), color: 0xd6e8f7, alpha: 0.6 });
     return true;

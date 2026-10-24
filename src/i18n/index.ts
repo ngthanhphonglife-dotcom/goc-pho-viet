@@ -39,7 +39,8 @@ function build(): void {
     HOLE.lastIndex = 0;
     const literal = k.replace(HOLE, "");
     const letters = (literal.match(/\p{L}/gu) ?? []).length;
-    if (letters < 2) continue;                       // mẫu gần như toàn chỗ trống sẽ khớp bừa → để phần tách mảnh lo
+    // mẫu gần như toàn chỗ trống sẽ khớp bừa → để phần tách mảnh lo; riêng "{0} ổ" (số + một đơn vị một chữ) thì cho, chỗ trống chỉ nhận số
+    if (letters < 2) { if (!/^\{0\} \p{L}+$/u.test(k)) continue; patterns.push({ re: new RegExp("^(\\d[\\d.,]*) " + k.slice(4) + "$", "u"), en: v, weight: 1 }); continue; }
     const src = k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\\?\{(\d)\\?\}/g, HOLE_RE);
     patterns.push({ re: new RegExp("^" + src + "$", "su"), en: v, weight: literal.length });
   }
@@ -95,7 +96,7 @@ export function tr(s: string): string {
 export const untranslated = new Set<string>();
 
 /** Chỉ gồm số tiền ("1.000.000đ"), tên riêng giữ nguyên tiếng Việt, ký hiệu → không tính là chưa dịch. */
-const NAME_ONLY = /^(?:[\d.,:+\-−–★♥✓▲▼%/()\s·]|đ|Góc Phố Việt|Hiên Nhà|Chú Tư|Cô Ba|Bạc xỉu|Tết|Bánh mì|Tư|Sáu|Năm|Bảy|Hoàng|Đà Nẵng)+$/u;
+const NAME_ONLY = /^(?:[\d.,:+\-−–★♥✓▲▼%/()\s·]|đ|Góc Phố Việt|Hiên Nhà|Chú Tư|Cô Ba|Bạc xỉu|Tết|Bánh mì|Tư|Sáu|Năm|Bảy|Hoàng|Đà Nẵng|ĂnNgay)+$/u;
 const ATTRS = ["aria-label", "alt", "placeholder", "title"];
 function translateNode(n: Node): void {
   if (n.nodeType === Node.TEXT_NODE) {

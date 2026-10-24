@@ -52,8 +52,8 @@ export class StallPanel extends Modal {
       img(ITEMS + r.icon + ".svg", "menu-icon", c, r.name);
       const t = el("div", "menu-info", c);
       const h = el("div", "menu-head", t);
-      el("strong", "", h, r.name);
-      if (r.custom) el("span", "sp-tag", h, "★ Của quán");
+      const nm = el("strong", "", h, r.name);
+      if (r.custom) { nm.dataset.notr = "1"; el("span", "sp-tag", h, "★ Của quán"); }   // tên món người chơi tự đặt: giữ nguyên
       el("span", "menu-price", h, formatMoney(r.price));
       el("span", "menu-needs", t, Object.entries(r.needs).map(([id, q]) => `${ing(id).name} ${q}${["viên", "miếng", "quả", "cái", "ổ"].includes(ing(id).unit) ? " " + ing(id).unit : ing(id).unit}`).join(" · "));
       el("span", "menu-cost", t, `Vốn ${formatMoney(costOf(r))} · lãi ${formatMoney(r.price - costOf(r))} mỗi ${r.kind === "food" ? "ổ" : "ly"}`);

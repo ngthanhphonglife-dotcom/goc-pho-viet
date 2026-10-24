@@ -354,6 +354,34 @@ export const EVENTS: EventDef[] = [
       { text: "Bảng giá em có, còn sổ nhập hàng thì em chưa ghi…", effects: [{ t: "law", who: "player", kind: "price" }, { t: "flag", id: "ledger-todo" }], result: "“Bán hàng thì phải cho khách biết giá và mình biết hàng từ đâu ra.” Anh ghi vào biên bản kiểm tra, đúng như với mọi tiệm khác trên phố." },
     ],
   },
+  // Phase 47: thời tiết lớn — hàng xóm giúp nhau (chỉ tới theo hẹn, do bản tin thời tiết gọi)
+  {
+    id: "bao-coba", title: "Gió giật bung mái tôn", who: "chars/portrait_coba", name: "Cô Ba", slot: "day",
+    text: () => "Gió giật từng cơn. Một góc mái tôn trước tạp hoá Cô Ba bung ra, đập rầm rầm, thùng mì bên dưới bắt đầu ướt. Cô Ba một mình kéo không nổi.",
+    choices: [
+      { text: "Chạy qua phụ Cô Ba chằng lại mái, khiêng hàng vào.", effects: [{ t: "heart", who: "coba", n: 8 }, { t: "rep", n: 2 }], result: "Hai cô cháu ướt như chuột lột, nhưng mái đã chằng chắc, hàng khô ráo. Cô Ba dúi vào tay gói mứt gừng: “Có hàng xóm vậy là quý lắm con.”" },
+      { text: "Gọi Chú Tư với mấy anh xe ôm cùng qua phụ.", effects: [{ t: "heart", who: "coba", n: 5 }, { t: "heart", who: "chutu", n: 3 }, { t: "rep", n: 1 }], result: "Mỗi người một tay, mười phút là xong. Cả đám đứng trú dưới mái che của quán, cười nói rôm rả." },
+      { text: "Giữ quầy mình trước đã, gió lớn quá.", effects: [], result: "Bạn lo giữ quầy. Lát sau Cô Ba cũng tự xoay xở được, nhưng mấy thùng mì ướt hết." },
+    ],
+  },
+  {
+    id: "ngap-chutu", title: "Xe chết máy giữa đường ngập", who: "chars/portrait_chutu", name: "Chú Tư", slot: "day",
+    text: () => "Nước ngập tới mắt cá. Xe máy chết máy nằm la liệt, ai cũng dắt bộ. Chú Tư xắn quần đứng trước tiệm sửa xe: “Con ơi, phụ chú đẩy mấy chiếc xe vô lề, rồi pha giùm chú bình trà nóng cho bà con nha!”",
+    choices: [
+      { text: "Phụ đẩy xe, pha bình trà nóng mời mọi người.", need: (c) => (c.stock("tea") >= 10 ? null : "Không đủ trà (cần 10 g)"), effects: [{ t: "stock", id: "tea", n: -10 }, { t: "heart", who: "chutu", n: 6 }, { t: "rep", n: 3 }, { t: "mod", id: "ngap-tra", rate: 1.06, days: 2, note: "Người ta còn nhắc bình trà nóng hôm ngập" }], result: "Người dắt xe ngang qua được ly trà nóng, ai cũng cảm ơn. Chú Tư sửa xe miễn phí cho mấy đứa học sinh." },
+      { text: "Phụ đẩy xe thôi, quán còn phải lo hàng.", effects: [{ t: "heart", who: "chutu", n: 4 }, { t: "rep", n: 1 }], result: "Bạn lội nước đẩy xe một lúc rồi về lo quầy. Chú Tư gật gù: “Được rồi, cảm ơn con.”" },
+      { text: "Xin lỗi chú, con bận quá.", effects: [], result: "Chú Tư cười xoà rồi quay đi đẩy xe một mình." },
+    ],
+  },
+  {
+    id: "nong-tra-da", title: "Trưa nắng như đổ lửa", who: "chars/portrait_kh_ship1", name: "Anh shipper", slot: "day",
+    text: () => "Giữa trưa nắng gắt. Mấy anh shipper, cô bán vé số, chú xe ôm đứng nép dưới bóng cây, mồ hôi ướt lưng áo. Có người hỏi quán có ly nước lọc không.",
+    choices: [
+      { text: "Đặt bình trà đá miễn phí trước quầy.", need: (c) => (c.stock("ice") >= 20 && c.stock("tea") >= 8 ? null : "Không đủ đá, trà (cần 20 viên đá, 8 g trà)"), effects: [{ t: "stock", id: "ice", n: -20 }, { t: "stock", id: "tea", n: -8 }, { t: "rep", n: 3 }, { t: "mod", id: "tra-da", rate: 1.08, days: 3, note: "Ai đi ngang cũng nhớ bình trà đá của quán" }], result: "Bình trà đá vơi rồi lại đầy. Người uống xong ghé mua thêm ly cà phê, có anh còn để lại lời khen trên ứng dụng." },
+      { text: "Mời mấy người đang đứng đó mỗi người một ly nước.", need: (c) => (c.stock("ice") >= 8 ? null : "Không đủ đá (cần 8 viên)"), effects: [{ t: "stock", id: "ice", n: -8 }, { t: "rep", n: 1 }], result: "Mấy người cảm ơn rối rít rồi lại lên đường." },
+      { text: "Thôi, đá còn để bán.", effects: [], result: "Bạn giữ đá để bán. Trưa nay nóng quá, ai cũng mệt." },
+    ],
+  },
   // Phase 34: chuyện với những người có vai trò
   ...ROLE_EVENTS,
 ];

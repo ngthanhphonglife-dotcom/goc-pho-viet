@@ -70,7 +70,8 @@ export class OrdersPanel extends Modal {
       if (hidden) el("span", "", drink, "“Như mọi khi nha!”" + (c.state === "arriving" ? " · đang tới…" : ""));
       else {
         img(ITEMS + r.icon + ".svg", "", drink);
-        el("span", "", drink, r.name + (c.state === "arriving" ? " · đang tới…" : ""));
+        const dn = el("span", "", drink, r.name + (c.state === "arriving" ? " · đang tới…" : ""));
+        if (r.custom) dn.dataset.notr = "1";   // tên món người chơi tự đặt
       }
       const bar = el("div", "ord-bar", info);
       el("i", "", bar).style.width = Math.max(0, (c.patience / c.max) * 100).toFixed(0) + "%";

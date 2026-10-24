@@ -32,7 +32,7 @@ export class MasterUI {
   private handlers: Handler[] = [];
   private refs!: {
     day: HTMLElement; weekday: HTMLElement; clock: HTMLElement;
-    weatherIcon: HTMLImageElement; weatherLabel: HTMLElement; weatherTemp: HTMLElement;
+    weatherIcon: HTMLImageElement; weatherLabel: HTMLElement; weatherTemp: HTMLElement; weatherBox: HTMLElement;
     money: HTMLElement; reputation: HTMLElement; quests: HTMLElement;
   };
   private overlay!: HTMLElement;
@@ -143,7 +143,7 @@ export class MasterUI {
     this.questToggle = tog;
     const rows = el("div", "", quest);
 
-    this.refs = { day, weekday, clock, weatherIcon: wIcon, weatherLabel: wLabel, weatherTemp: wTemp, money: mVal, reputation: rVal, quests: rows };
+    this.refs = { day, weekday, clock, weatherIcon: wIcon, weatherLabel: wLabel, weatherTemp: wTemp, weatherBox: weather, money: mVal, reputation: rVal, quests: rows };
   }
 
   private buildQuestPanel(): void {
@@ -278,6 +278,7 @@ export class MasterUI {
     r.weatherIcon.alt = s.weather.label;
     r.weatherLabel.textContent = s.weather.label;
     r.weatherTemp.textContent = s.weather.temperatureC + "°C";
+    r.weatherBox.classList.toggle("alert", !!s.weather.alert);   // Phase 47: có bản tin thời tiết lớn
     r.money.textContent = formatMoney(s.money);
     r.reputation.textContent = String(s.reputation);
 
