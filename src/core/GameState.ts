@@ -93,6 +93,8 @@ export interface GameStateData {
   delivery?: import("./Delivery").DeliveryState;
   /** Phase 45: khách quen (số lần ghé, độ thân, đã thành khách quen chưa). */
   regulars?: Record<string, import("./Regulars").RegState>;
+  /** Phase 46: món của riêng quán (tự phối, đặt tên, định giá). */
+  specials?: import("./Specials").SpecialDef[];
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */

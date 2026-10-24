@@ -64,6 +64,8 @@ export class Customers {
   /** Phase 41: người phụ giữ khách (Ngân) làm khách đang chờ bớt sốt ruột. */
   drainMul: () => number = () => 1;
   onLost: (c: Customer) => void = () => {};
+  /** Phase 46: tên hình ly của một món (món riêng không có hình riêng). */
+  iconOf: (recipe: string) => string = () => "";
   /** Phase 45: lần ra khách này có phải khách quen không (Boot quyết định). */
   pickRegular: () => RegularVisit | null = () => null;
   /** 0.35: khách rời quầy kèm tâm trạng (để cư dân nhớ quán phục vụ ra sao) */
@@ -290,7 +292,7 @@ export class Customers {
       bar.label = "bar";
       b.addChild(bar);
     } else {
-      const t = this.items.get(cu.recipe);
+      const t = this.items.get(cu.recipe) ?? this.items.get(this.iconOf(cu.recipe));   // Phase 46: món riêng dùng hình theo nền
       if (t) {
         const s = new Sprite(t);
         s.anchor.set(0.5);

@@ -136,6 +136,22 @@ ICONS = {
 }
 
 
+# ----- Phase 46: món của riêng quán (ly có nhãn sao vàng) -----
+def star_badge(cx=86, cy=196, r=30):
+    import math
+    pts = []
+    for i in range(10):
+        rr = r if i % 2 == 0 else r * 0.45
+        a = math.radians(-90 + i * 36)
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    return outlined([circle(cx, cy, r + 8, "#FFF6DD"), poly(pts, "#F2B544")], 4)
+
+
+ICONS["drink_rieng_cf"] = lambda: glass([("#3B2318", 0.55), ("#7A4A2C", 0.3)], j(stroke("M100,58 q-8,-12 0,-24", "#B9B2A8", 5), star_badge()))
+ICONS["drink_rieng_sua"] = lambda: glass([("#F1DFC0", 0.3), ("#A06A40", 0.45), ("#F6EAD2", 0.12)], star_badge())
+ICONS["drink_rieng_tra"] = lambda: glass([("#D9822B", 0.5), ("#F2B544", 0.35)], j(outlined([circle(166, 76, 16, "#F7B58A")], 4), star_badge()))
+
+
 # ----- 0.45: đồ nghề trên quầy pha (kéo thả) -----
 STEEL = "#C9CDD3"
 STEEL_D = "#9AA1A9"

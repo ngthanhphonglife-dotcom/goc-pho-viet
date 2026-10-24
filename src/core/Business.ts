@@ -22,7 +22,13 @@ export class Business {
   stock(id: string): number { this.ensure(); return this.state.value.stock![id] ?? 0; }
   get ready() { this.ensure(); return this.state.value.ready!; }
   get readyFull(): boolean { return this.ready.length >= READY_MAX; }
-  recipe(id: string): Recipe { return RECIPES.find((r) => r.id === id)!; }
+  /** Phase 46: món của riêng quán (Boot gắn vào). */
+  specials: { recipe(id: string): Recipe | undefined; readonly onMenu: Recipe[] } | null = null;
+  recipe(id: string): Recipe {
+    return RECIPES.find((r) => r.id === id) ?? this.specials?.recipe(id)
+      // món riêng đã bỏ mà còn ly trên khay / khách đang gọi: vẫn hiện được, không pha thêm được
+      ?? { id, name: "Món riêng cũ", price: 20_000, icon: "drink_rieng_cf", needs: { cup: 1, beans: 99_999 }, steps: [], custom: true };
+  }
 
   /** Cấp uy tín hiện tại. */
   get level(): number { return currentLevel(this.state.value); }
@@ -33,7 +39,7 @@ export class Business {
   /** Dòng chữ điều kiện mở món. */
   lockText(r: Recipe): string { return !this.inSeason(r) ? `Món theo mùa — chỉ bán vào ${season(r.season!).name.toLowerCase()}` : `Mở ở uy tín Lv.${r.level} — ${levelInfo(r.level ?? 1).name}`; }
   /** Thực đơn: món thường + món theo mùa (tắt mùa thì chỉ còn món thường). */
-  get menu(): Recipe[] { return RECIPES.filter((r) => !r.season || seasonsOn()); }
+  get menu(): Recipe[] { return [...RECIPES.filter((r) => !r.season || seasonsOn()), ...(this.specials?.onMenu ?? [])]; }
   /** Các món đã mở. */
   get openRecipes(): Recipe[] { return this.menu.filter((r) => !this.isLocked(r)); }
 

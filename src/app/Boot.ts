@@ -11,6 +11,8 @@ import { Cart2 } from "../core/Cart2";
 import { APP, Delivery } from "../core/Delivery";
 import { Regulars, TIER_NAME, regular } from "../core/Regulars";
 import { RegularsPanel } from "../screens/RegularsPanel";
+import { Specials } from "../core/Specials";
+import { SpecialsPanel } from "../screens/SpecialsPanel";
 import { Cart2Panel } from "../screens/Cart2Panel";
 import { Debt, FAMILY, HELP, RENT, YARD, isDueDay, type LoanKind } from "../core/Debt";
 import { Events } from "../core/Events";
@@ -125,6 +127,9 @@ export class Boot {
   questDone!: QuestDonePanel;
   questLog!: QuestLogPanel;
   readonly biz = new Business(this.state);
+  /** Phase 46: món của riêng quán. */
+  readonly specials = new Specials(this.state);
+  specialsPanel!: SpecialsPanel;
   readonly daily = new Daily(this.state);
   readonly upgrades = new Upgrades(this.state);
   upgradePanel!: UpgradePanel;
@@ -436,6 +441,7 @@ export class Boot {
     cs.patienceMul = () => this.upgrades.patienceMul;
     cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay);
     cs.pick = (type) => this.pickRecipe(type);
+    cs.iconOf = (id) => this.biz.recipe(id).icon;
     cs.types = () => customerTypes(this.biz.level);
     cs.onLost = (c) => {
       if (c.reg) this.regulars.lost(c.reg);
@@ -472,6 +478,7 @@ export class Boot {
     });
     this.summaryPanel = new DaySummaryPanel(this.hosts.app);
     this.summaryPanel.brand = () => this.achievements.profile.shop;
+    this.summaryPanel.recipeOf = (id) => this.biz.recipe(id);
     this.fx = new Fx(this.hosts.app);
     this.buildTutorialBar();
     this.time.onDayEnd(() => void this.daySummary(false));
@@ -479,6 +486,10 @@ export class Boot {
     // Phase 7: kho, thực đơn, pha chế
     this.ingredientsPanel = new IngredientsPanel(this.hosts.app, this.biz, () => this.ui.invoke("shop"));
     this.stallPanel = new StallPanel(this.hosts.app, this.biz, (r) => void this.brew(r), () => void this.daySummary(true));
+    // Phase 46: món của riêng quán
+    this.biz.specials = this.specials;
+    this.specialsPanel = new SpecialsPanel(this.hosts.app, this.specials, { tryBrew: (id) => void this.trySpecial(id), changed: () => this.specialsChanged(), toast: (t) => this.ui.toast(t, 3200) });
+    this.stallPanel.onSpecials = () => this.specialsPanel.show();
     this.brewPanel = new BrewPanel(this.hosts.app);
     this.brewPanel.fxOn = () => this.fx.on;
     this.brewPanel.ease = () => this.upgrades.brewEase;
@@ -861,6 +872,7 @@ export class Boot {
     for (const id of Object.keys(this.staffRun)) if (!duty.some((d) => d.id === id)) delete this.staffRun[id];   // hết ca / nghỉ: bỏ ly đang pha dở
     this.world.staffShown = duty.map((d) => { const r = this.staffRun[d.id]; return { look: d.look, anim: r?.brewing ? "brew" : r && r.serveT > 0 ? "serve" : "idle" }; });
     const c2 = this.cart2Tick(dt, minute);
+    this.world.setSpecials(this.specials.onMenu.map((r) => ({ name: r.name, price: r.price })));   // Phase 46: tấm giấy món của quán trên bảng phấn
     const hidden = this.world.life?.hidden;
     if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai") || c2 === "mai") hidden.add("mai"); }
     if (!duty.length || this.summarizing || this.talking) return;
@@ -1514,7 +1526,7 @@ export class Boot {
     const open = this.biz.openRecipes;
     // món của mùa (Phase 20) được chuộng hơn hẳn
     const morning = this.state.value.minuteOfDay < 10 * 60;   // Phase 43: bánh mì bán chạy buổi sáng
-    const w = open.map((r) => (TYPES[type].likes[r.id] ?? 1) * (r.season ? 2.5 : 1) * (rain && r.id !== "tratac" ? 1.5 : 1) * (hot && r.id === "tratac" ? 1.6 : 1) * (r.kind === "food" ? (morning ? 1.6 : 0.6) : 1));
+    const w = open.map((r) => r.custom ? 1.5 * this.specials.demand(r.id) : (TYPES[type].likes[r.id] ?? 1) * (r.season ? 2.5 : 1) * (rain && r.id !== "tratac" ? 1.5 : 1) * (hot && r.id === "tratac" ? 1.6 : 1) * (r.kind === "food" ? (morning ? 1.6 : 0.6) : 1));
     let x = Math.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < open.length; i++) { x -= w[i]; if (x <= 0) return open[i].id; }
     return open[0].id;
@@ -1562,6 +1574,11 @@ export class Boot {
     if (sale.tip && staffTip !== 1) sale.tip = Math.round((sale.tip * staffTip) / 1000) * 1000;
     const regTip = front.reg ? this.regulars.tipMul(front.reg) : 1;   // Phase 45: khách quen thân boa nhiều hơn
     if (sale.tip && regTip !== 1) sale.tip = Math.round((sale.tip * regTip) / 1000) * 1000;
+    // Phase 46: món riêng lạ miệng hoặc quá đắt thì khách uống xong không vui lắm
+    if (r.custom) {
+      if (this.specials.moodDown(r.id) && sale.mood === "happy") { sale.mood = "ok"; sale.reputation = 1; sale.tip = 0; }
+      this.specials.sold(r.id);
+    }
     const regInfo = front.reg ? { id: front.reg, right: !front.usual || !!front.right } : null;
     // Phase 26: tiền bay về ví, số tiền nổi lên, tim / sao quanh khách
     const at = { x: front.c.wx, y: front.c.wy - 300 * front.c.size };
@@ -2078,7 +2095,27 @@ export class Boot {
   }
 
   /** Pha một ly (minigame). Xong thì trừ nguyên liệu, đặt ly lên khay rồi quay lại thực đơn. */
-  async brew(r: Recipe): Promise<void> {
+  /** Phase 46: pha thử một ly món riêng (lên khay). Xong thì ghi lên bảng phấn được. */
+  async trySpecial(id: string): Promise<void> {
+    const r = this.biz.recipe(id);
+    if (this.biz.readyFull) { this.ui.toast("Khay đầy rồi, bán bớt rồi pha thử nhé."); this.specialsPanel.show(); return; }
+    if (this.biz.canMake(r) < 1) { this.ui.toast("Thiếu nguyên liệu để pha thử món này."); this.specialsPanel.show(); return; }
+    const q = await this.brew(r, () => {});
+    if (q !== null && this.specials.get(id)) {
+      this.specials.markTried(id);
+      this.ui.toast(`Pha thử xong ${r.name}: ${QUALITY[q]}! Ly để trên khay. Giờ ghi lên bảng phấn được rồi.`, 3600);
+      this.saveNow();
+    }
+    if (this.screen === "game") this.specialsPanel.show();
+  }
+
+  /** Phase 46: món riêng vừa đổi — vẽ lại tấm giấy trên bảng phấn, lưu. */
+  specialsChanged(): void {
+    this.world.setSpecials(this.specials.onMenu.map((r) => ({ name: r.name, price: r.price })));
+    this.saveNow();
+  }
+
+  async brew(r: Recipe, back?: () => void): Promise<number | null> {
     const me = this.world.player.c;
     if (this.world.player.atHome) me.play("brew");
     this.world.vfx.brewing = true;
@@ -2086,13 +2123,16 @@ export class Boot {
     this.world.vfx.brewing = false;
     if (q === 3) this.world.player.c.react(1.4);
     if (this.world.player.atHome) me.play("idle");
-    if (this.abortTalk || this.screen !== "game") return;
+    if (this.abortTalk || this.screen !== "game") return null;
+    let done: number | null = null;
     if (q !== null && this.biz.finishBrew(r, q)) {
       this.ui.toast(`${r.name} — ${QUALITY[q]}! Đã đặt lên khay.`);
       this.saveNow();
       this.tutorialEvent("brewed");
+      done = q;
     }
-    this.stallPanel.show();
+    if (back) back(); else this.stallPanel.show();
+    return done;
   }
 
   // ---------------------------------------------------------------- hội thoại & nhiệm vụ (Phase 6)

@@ -34,9 +34,16 @@ export class IngredientsPanel extends Modal {
 /** Thực đơn + khay ly pha sẵn. */
 export class StallPanel extends Modal {
   constructor(host: HTMLElement, private biz: Business, private brew: (r: Recipe) => void, private endDay: () => void = () => {}) { super(host, "Quầy hàng", "Stall"); }
+  /** Phase 46: mở bảng Món của quán. */
+  onSpecials: (() => void) | null = null;
 
   show(): void {
     this.body.replaceChildren();
+    if (this.onSpecials) {
+      const sp = button("", this.body, "★ Món của quán: tự phối món mới", () => { this.close(); this.onSpecials!(); });
+      sp.classList.add("sp-open");
+      sp.dataset.stall = "specials";
+    }
     const list = el("div", "menu-list", this.body);
     for (const r of this.biz.menu) {
       const n = this.biz.canMake(r);
@@ -46,6 +53,7 @@ export class StallPanel extends Modal {
       const t = el("div", "menu-info", c);
       const h = el("div", "menu-head", t);
       el("strong", "", h, r.name);
+      if (r.custom) el("span", "sp-tag", h, "★ Của quán");
       el("span", "menu-price", h, formatMoney(r.price));
       el("span", "menu-needs", t, Object.entries(r.needs).map(([id, q]) => `${ing(id).name} ${q}${["viên", "miếng", "quả", "cái", "ổ"].includes(ing(id).unit) ? " " + ing(id).unit : ing(id).unit}`).join(" · "));
       el("span", "menu-cost", t, `Vốn ${formatMoney(costOf(r))} · lãi ${formatMoney(r.price - costOf(r))} mỗi ${r.kind === "food" ? "ổ" : "ly"}`);

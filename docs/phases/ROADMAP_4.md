@@ -10,7 +10,7 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 | 43 | **Bánh mì và đồ ăn kèm:** bảng phấn đã ghi "Bánh mì 30K"; thêm lò nướng nhỏ, chảo trên quầy — nướng bánh, xẻ, quệt pa-tê, kẹp nhân, ốp la trứng, gói giấy | Xong (0.50.0) |
 | 44 | **Đơn giao hàng:** đơn đặt qua ứng dụng giao đồ ăn (tên hư cấu), shipper tới lấy đúng giờ; trễ thì bị đánh giá thấp | Xong (0.51.0) |
 | 45 | **Khách quen nói "như mọi khi":** khách quen nhớ món ruột, sổ tay khách quen; pha đúng ý thì thân hơn và giới thiệu thêm khách | Xong (0.52.0) |
-| 46 | **Món của riêng quán:** tự phối món trên quầy pha (máy, nguyên liệu), đặt tên, định giá, đưa lên bảng phấn | |
+| 46 | **Món của riêng quán:** tự phối món trên quầy pha (máy, nguyên liệu), đặt tên, định giá, đưa lên bảng phấn | Xong (0.53.0) |
 | 47 | **Thời tiết lớn:** bão, ngập, nắng nóng gay gắt — báo trước, chuẩn bị che chắn, bán nước mát, hàng xóm giúp nhau | |
 | 48 | **Hội chợ cuối tuần:** cả phố dựng gian hàng, quán có gian riêng; trò chơi nhỏ (không tiền thật), giải thưởng uy tín | |
 | 49 | **Phòng trọ và sức khoẻ:** cuối ngày về phòng nghỉ; mệt thì pha chậm hơn; trang trí phòng | |
