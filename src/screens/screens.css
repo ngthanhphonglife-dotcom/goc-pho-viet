@@ -1066,3 +1066,19 @@
 .rm-txt { flex: 1; min-width: 0; display: grid; text-align: left; font-size: calc(22 * var(--u)); color: var(--sub); }
 .rm-txt strong { font-size: calc(26 * var(--u)); color: var(--ink); }
 .modal .rm-item .btn { flex: none; min-width: calc(160 * var(--u)); min-height: calc(70 * var(--u)); font-size: calc(26 * var(--u)); }
+
+/* Phase 50: giấc mơ có mặt bằng */
+.dr-pic { border-radius: calc(20 * var(--u)); overflow: hidden; border: calc(4 * var(--u)) solid var(--ink); line-height: 0; }
+.dr-pic svg { width: 100%; height: auto; display: block; }
+.dr-reqs { margin: calc(10 * var(--u)) 0; padding: 0; list-style: none; display: grid; gap: calc(6 * var(--u)); font-size: calc(26 * var(--u)); color: var(--sub); text-align: left; }
+.dr-reqs li.ok { color: #2f7d3a; font-weight: 700; }
+.dr-save { display: grid; gap: calc(6 * var(--u)); font-size: calc(24 * var(--u)); color: var(--ink); text-align: left; }
+.dr-open, .dr-end { display: grid; gap: calc(10 * var(--u)); text-align: left; font-size: calc(26 * var(--u)); color: var(--ink); line-height: 1.4; }
+.dr-banner { text-align: center; font-size: calc(48 * var(--u)); color: #d9463b; letter-spacing: calc(2 * var(--u)); }
+.dr-wishes { margin: 0; padding: 0; list-style: none; display: grid; gap: calc(8 * var(--u)); }
+.dr-wishes li { padding: calc(8 * var(--u)) calc(12 * var(--u)); border-radius: calc(16 * var(--u)); background: #fffaf1; border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); font-size: calc(24 * var(--u)); }
+.dr-title { text-align: center; font-size: calc(36 * var(--u)); color: var(--primary); }
+.dr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(8 * var(--u)); }
+.dr-stats div { display: grid; padding: calc(8 * var(--u)); border-radius: calc(14 * var(--u)); background: #fff3c4; text-align: center; }
+.dr-stats strong { font-size: calc(30 * var(--u)); }
+.dr-stats span { font-size: calc(20 * var(--u)); color: var(--sub); }

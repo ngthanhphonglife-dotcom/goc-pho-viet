@@ -7,7 +7,7 @@ const CHARS = import.meta.env.BASE_URL + "art/chars/";
 
 /** Bảng Kế hoạch lớn: nhờ Mai phụ bán + góp sức cho phố. */
 export class PlansPanel extends Modal {
-  constructor(host: HTMLElement, private plans: Plans, private money: () => number, private act: { helper: (on: boolean) => void; fund: (id: string) => void; staff: () => void; cart2: () => void }) { super(host, "Kế hoạch lớn", "Plans"); }
+  constructor(host: HTMLElement, private plans: Plans, private money: () => number, private act: { helper: (on: boolean) => void; fund: (id: string) => void; staff: () => void; cart2: () => void; dream?: () => void; dreamOn?: () => boolean }) { super(host, "Kế hoạch lớn", "Plans"); }
 
   show(): void {
     this.body.replaceChildren();
@@ -28,6 +28,15 @@ export class PlansPanel extends Modal {
     el("strong", "plan-name", ci, "Xe cà phê thứ hai");
     el("span", "up-tier", ci, "Mua thêm một xe nhỏ đặt ở khu khác, giao người phụ trông; sổ bán hàng tách riêng từng xe.");
     button("primary", c2, "Xem xe thứ hai", () => this.act.cart2()).dataset.plan = "cart2-open";
+    if (this.act.dream && (this.act.dreamOn?.() ?? true)) {
+      // Phase 50: giấc mơ có mặt bằng
+      const dr = el("div", "plan-card", this.body);
+      dr.dataset.plan = "dream";
+      const di = el("div", "up-info", dr);
+      el("strong", "plan-name", di, "Giấc mơ: quán có chỗ ngồi");
+      el("span", "up-tier", di, "Thuê mặt bằng cho thuê giữa phố, sửa sang rồi khai trương quán có bàn ghế.");
+      button("primary", dr, "Xem mặt bằng", () => this.act.dream!()).dataset.plan = "dream-open";
+    }
     const h = el("div", "plan-card" + (this.plans.helper ? " on" : ""), this.body);
     h.dataset.plan = "helper";
     img(CHARS + "portrait_mai.svg", "plan-face", h, "Mai");

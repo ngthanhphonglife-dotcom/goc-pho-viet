@@ -16,6 +16,8 @@ import { BIG, BIG_INFO, BigWeather, WET_ITEMS, type BigKind } from "../core/BigW
 import { FAIR, Fair } from "../core/Fair";
 import { HEALTH, Health, ROOM_ITEMS } from "../core/Health";
 import { RoomPanel } from "../screens/RoomPanel";
+import { DREAM, DREAM_COST, Dream } from "../core/Dream";
+import { DreamPanel } from "../screens/DreamPanel";
 import { FairPanel } from "../screens/FairPanel";
 import { SpecialsPanel } from "../screens/SpecialsPanel";
 import { Cart2Panel } from "../screens/Cart2Panel";
@@ -85,7 +87,7 @@ import { STYLES } from "../data/decor";
 import { Relations, TASTE_TEXT } from "../core/Relations";
 import { ArcsPanel, GiftPanel, JournalPanel } from "../screens/FriendPanels";
 import { Arcs, type ArcPending } from "../core/Arcs";
-import { BEST_FRIEND, HEART_MAX, friend, storyScript } from "../data/stories";
+import { BEST_FRIEND, FRIENDS, HEART_MAX, friend, storyScript } from "../data/stories";
 import type { Effect, Script } from "../data/dialogues";
 import type { Profile } from "../core/Achievements";
 import { Tutorial, firstSaleScript, introScript, type TutEvent } from "../core/Tutorial";
@@ -140,6 +142,9 @@ export class Boot {
   readonly fair = new Fair(this.state);
   /** Phase 49: sức khoẻ, phòng trọ. */
   readonly health = new Health(this.state);
+  /** Phase 50: giấc mơ có mặt bằng. */
+  readonly dream = new Dream(this.state);
+  dreamPanel!: DreamPanel;
   roomPanel!: RoomPanel;
   private healthAt = { day: 0, minute: 0 };
   private healthTier = "fit";
@@ -455,8 +460,8 @@ export class Boot {
       return { id: d.id, look: d.look, type: d.type, recipe: d.fav, usual: this.regulars.known(d.id) };
     };
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => this.tutorial.holdCustomers ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.fair.rateMul(this.state.value.day, this.state.value.minuteOfDay));   // Phase 47 / 48: hội chợ đông khách; Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
-    cs.patienceMul = () => this.upgrades.patienceMul;
+    cs.rate = () => this.tutorial.holdCustomers ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.fair.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.dream.rateMul(this.state.value.day));   // Phase 47 / 48: hội chợ đông khách; Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
+    cs.patienceMul = () => this.upgrades.patienceMul * this.dream.patienceMul;   // Phase 50: quán có chỗ ngồi, khách chờ được lâu hơn
     cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay) * this.big.drainMul(this.state.value.day, this.state.value.minuteOfDay);
     cs.pick = (type) => this.pickRecipe(type);
     cs.iconOf = (id) => this.biz.recipe(id).icon;
@@ -595,7 +600,7 @@ export class Boot {
     this.world.law.onHandle = (who) => { const k = this.lawNow; this.lawNow = null; return k && k.who === who ? this.settleLaw(k.who, k.kind) : { text: "", fine: false }; };
     this.debtPanel.mods = () => (this.events.enabled ? modLines(this.events.mods, this.state.value.day) : []);
     this.summaryPanel.dues = () => (this.debt.enabled && isDueDay(this.state.value.day) ? this.debt.dues() : []);
-    this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id), staff: () => { this.plansPanel.close(); this.staffPanel.show(); }, cart2: () => { this.plansPanel.close(); this.cart2Panel.show(); } });
+    this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id), staff: () => { this.plansPanel.close(); this.staffPanel.show(); }, cart2: () => { this.plansPanel.close(); this.cart2Panel.show(); }, dream: () => { this.plansPanel.close(); this.dreamPanel.show(); }, dreamOn: () => this.dream.enabled });
     this.staffPanel = new StaffPanel(this.hosts.app, this.staff, () => this.state.value.minuteOfDay, { shift: (id, sh) => this.setStaffShift(id, sh) });
     this.cart2Panel = new Cart2Panel(this.hosts.app, this.cart2, this.staff, () => this.state.value, { buy: (z) => this.buyCart2(z), zone: (z) => this.setCart2Zone(z), helper: (id) => this.setCart2Helper(id), staff: () => { this.cart2Panel.close(); this.staffPanel.show(); } });
 
@@ -688,6 +693,19 @@ export class Boot {
     this.ui.onEnergy = () => { if (this.screen === "game" && this.health.enabled) { sfx.play("tap"); this.roomPanel.show(); } };
     this.brewPanel.speed = () => this.health.speed;
     this.world.onTick(() => this.healthTick());
+    // Phase 50: giấc mơ có mặt bằng
+    try { if (sessionStorage.getItem("gpv.test.nodream") === "1") this.dream.enabled = false; } catch { /* bỏ qua */ }
+    this.dream.hasPaper = () => this.papers.valid(DREAM.paper);
+    this.dreamPanel = new DreamPanel(this.hosts.app, this.dream, {
+      day: () => this.state.value.day, money: () => this.state.value.money,
+      brand: () => this.achievements.profile.shop,
+      motive: () => this.story.motive,
+      stats: () => { const s = this.state.value, l = s.lifetime; return { days: s.day, cups: l?.cups ?? 0, revenue: l?.revenue ?? 0, happy: l?.happy ?? 0, friends: FRIENDS.filter((f) => this.relations.hearts(f.id) >= 3).length, regulars: this.regulars.knownCount, specials: this.specials.list.length }; },
+      wishes: () => this.dreamWishes(),
+      sign: () => this.signDream(), open: () => this.openDream(),
+      continued: () => { this.dream.markEnded(); this.saveNow(); this.ui.toast("Câu chuyện khép lại, nhưng góc phố vẫn thức dậy mỗi sáng. Chơi tiếp thôi!", 3600); },
+    });
+    this.world.onTick(() => { if (this.screen === "game" && this.dream.enabled) this.world.setShop(this.dream.stage, this.achievements.profile.shop); });
     this.world.onTick((dt) => this.staffTick(dt));
     this.world.onTick(() => this.deliveryTick());
     this.world.onTick((dt) => {
@@ -723,6 +741,12 @@ export class Boot {
       // Phase 31: khất tiền trọ từ 3 tuần → mất chỗ gửi xe trong sân, mở quầy trễ; rồi xét chuyện của hôm nay
       if (this.debt.yardLost) { this.time.set(day, YARD.open); this.paperNotes.push(`Xe gửi ngoài bãi xa, ${YARD.open / 60} giờ mới mở quầy được`); }
       this.paperNotes.push(...this.events.notes(day));
+      // Phase 50: tiền thuê mặt bằng (sáng thứ Hai), sửa sang xong
+      if (this.dream.enabled) {
+        const r = this.dream.rentDue(day, this.state.value.money);
+        if (r) { this.state.update((d) => { d.money -= r.paid; }); this.paperNotes.push(`Đã trả tiền thuê mặt bằng ${formatMoney(r.paid)}` + (r.owed ? `, còn nợ ${formatMoney(r.owed)}` : "")); }
+        if (this.dream.stage === "signed" && this.dream.daysLeft(day) === 0) this.paperNotes.push("Thợ đã sửa sang xong mặt bằng. Khai trương được rồi");
+      }
       // Phase 49: ngủ dậy — sức khoẻ theo độ tiện nghi của phòng
       if (this.health.enabled && this.state.value.health) { const e = this.health.wake(day); this.healthAt = { day, minute: this.state.value.minuteOfDay }; this.paperNotes.push(`Ngủ dậy, sức khoẻ ${e}/100`); }
       // Phase 48: hội chợ cuối tuần — báo trước, trao giải còn sót (đóng quầy sớm)
@@ -2157,6 +2181,41 @@ export class Boot {
   }
 
   /** Pha một ly (minigame). Xong thì trừ nguyên liệu, đặt ly lên khay rồi quay lại thực đơn. */
+  /** Phase 50: ký hợp đồng thuê mặt bằng. */
+  signDream(): void {
+    const why = this.dream.signBlocked;
+    if (why) { sfx.play("error"); this.ui.toast(why, 3000); return; }
+    this.state.update((d) => { d.money -= DREAM_COST; });
+    this.dream.sign(this.state.value.day);
+    sfx.play("quest");
+    this.ui.toast(`Đã ký hợp đồng thuê mặt bằng (−${formatMoney(DREAM_COST)})! Thợ sẽ sửa sang trong ${DREAM.buildDays} ngày.`, 4200);
+    this.world.setShop(this.dream.stage, this.achievements.profile.shop);
+    this.saveNow();
+    if (this.dreamPanel.isOpen) this.dreamPanel.render();
+  }
+  /** Phase 50: khai trương quán — lời chúc, rồi màn kết. */
+  openDream(): void {
+    const why = this.dream.openBlocked;
+    if (why) { sfx.play("error"); this.ui.toast(why, 3000); return; }
+    this.dream.openShop(this.state.value.day);
+    this.state.update((d) => { d.reputation += 10; });
+    sfx.play("quest");
+    this.world.setShop("open", this.achievements.profile.shop);
+    this.saveNow();
+    this.dreamPanel.opening();
+  }
+  /** Lời chúc ngày khai trương: hàng xóm, người phụ, khách quen. */
+  private dreamWishes(): [string, string][] {
+    const out: [string, string][] = [
+      ["Chú Tư", "Từ cái xe cà phê ọp ẹp tới cái quán đàng hoàng. Chú biết con làm được mà!"],
+      ["Cô Ba", "Khai trương hồng phát nghen con! Thiếu gì cứ qua tiệm cô lấy."],
+    ];
+    if (this.staff.anyHired) out.push(["Người phụ quán", "Chủ ơi, quán mới đẹp quá, tụi em làm hăng lắm luôn!"]);
+    if (this.regulars.knownCount) out.push(["Khách quen", "Vẫn như mọi khi nha, mà giờ được ngồi lại lâu hơn rồi!"]);
+    out.push(["Mẹ (gọi điện)", "Mẹ mừng lắm. Nhớ giữ sức khoẻ, đừng làm quá sức nghe con."]);
+    return out;
+  }
+
   /** Phase 49: mỗi khung hình — sức khoẻ hao theo giờ (nắng gắt mau mệt), báo khi mệt, kiệt sức thì ngồi nghỉ. */
   private healthTick(): void {
     if (!this.health.enabled || this.screen !== "game") return;
@@ -2532,6 +2591,7 @@ export class Boot {
     await this.reward(this.quests.event("visit", h.id));
     await this.progress();
     if (h.id === "home" && this.health.enabled) { this.roomPanel.show(); return; }   // Phase 49: về phòng trọ
+    if (h.id === "forrent" && this.dream.enabled) { this.dreamPanel.show(); return; }   // Phase 50: mặt bằng cho thuê
     if (h.action === "shop") this.showShop(); // đã đứng ở tiệm
     else if (h.action === "offices") this.officesPanel.show(h.id);   // Phase 36: cuộn tới đúng cơ quan vừa chạm
     else if (h.action === "market") this.showMarket();
