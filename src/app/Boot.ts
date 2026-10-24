@@ -13,6 +13,8 @@ import { Regulars, TIER_NAME, regular } from "../core/Regulars";
 import { RegularsPanel } from "../screens/RegularsPanel";
 import { Specials } from "../core/Specials";
 import { BIG, BIG_INFO, BigWeather, WET_ITEMS, type BigKind } from "../core/BigWeather";
+import { FAIR, Fair } from "../core/Fair";
+import { FairPanel } from "../screens/FairPanel";
 import { SpecialsPanel } from "../screens/SpecialsPanel";
 import { Cart2Panel } from "../screens/Cart2Panel";
 import { Debt, FAMILY, HELP, RENT, YARD, isDueDay, type LoanKind } from "../core/Debt";
@@ -132,6 +134,11 @@ export class Boot {
   readonly specials = new Specials(this.state);
   /** Phase 47: thời tiết lớn (bão, ngập, nắng nóng). */
   readonly big = new BigWeather(this.state);
+  /** Phase 48: hội chợ cuối tuần. */
+  readonly fair = new Fair(this.state);
+  fairPanel!: FairPanel;
+  private trafficDensity: number | null = null;
+  private fairStarted = 0;
   specialsPanel!: SpecialsPanel;
   readonly daily = new Daily(this.state);
   readonly upgrades = new Upgrades(this.state);
@@ -441,7 +448,7 @@ export class Boot {
       return { id: d.id, look: d.look, type: d.type, recipe: d.fav, usual: this.regulars.known(d.id) };
     };
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => this.tutorial.holdCustomers ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay));   // Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
+    cs.rate = () => this.tutorial.holdCustomers ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.fair.rateMul(this.state.value.day, this.state.value.minuteOfDay));   // Phase 47 / 48: hội chợ đông khách; Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
     cs.patienceMul = () => this.upgrades.patienceMul;
     cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay) * this.big.drainMul(this.state.value.day, this.state.value.minuteOfDay);
     cs.pick = (type) => this.pickRecipe(type);
@@ -654,6 +661,17 @@ export class Boot {
       active: (slot) => { const d = this.state.value.day, k = this.big.on(d); if (!k) return null; return k === "bao" ? (slot > 0 ? k : null) : k === "ngap" ? (slot === 0 ? k : null) : (slot < 2 ? k : null); },
     };
     this.world.onTick(() => this.bigTick());
+    // Phase 48: hội chợ cuối tuần
+    try { if (sessionStorage.getItem("gpv.test.nofair") === "1") this.fair.enabled = false; } catch { /* bỏ qua */ }
+    this.fair.stormy = (d) => this.big.on(d) === "bao";
+    this.fairPanel = new FairPanel(this.hosts.app, this.fair, {
+      today: () => ({ day: this.state.value.day, minute: this.state.value.minuteOfDay }),
+      register: (d) => this.registerFair(d),
+      quiz: () => this.biz.openRecipes.filter((r) => !r.custom && r.kind !== "food").map((r) => ({ name: r.name, icon: r.icon, parts: Object.keys(r.needs).filter((id) => id !== "cup").map((id) => INGREDIENTS.find((i) => i.id === id)?.name ?? id) })),
+      played: (g, score) => { const t = this.fair.played(this.state.value.day, g, score); if (t) sfx.play("coin"); this.saveNow(); return t; },
+    });
+    if (this.fair.enabled) this.stallPanel.onFair = () => this.fairPanel.show();
+    this.world.onTick(() => this.fairTick());
     this.world.onTick((dt) => this.staffTick(dt));
     this.world.onTick(() => this.deliveryTick());
     this.world.onTick((dt) => {
@@ -689,6 +707,14 @@ export class Boot {
       // Phase 31: khất tiền trọ từ 3 tuần → mất chỗ gửi xe trong sân, mở quầy trễ; rồi xét chuyện của hôm nay
       if (this.debt.yardLost) { this.time.set(day, YARD.open); this.paperNotes.push(`Xe gửi ngoài bãi xa, ${YARD.open / 60} giờ mới mở quầy được`); }
       this.paperNotes.push(...this.events.notes(day));
+      // Phase 48: hội chợ cuối tuần — báo trước, trao giải còn sót (đóng quầy sớm)
+      if (this.fair.enabled) {
+        const left = this.fair.award(day - 1);
+        if (left?.rep) this.state.update((d) => { d.reputation += left.rep; });
+        if (this.fair.isFairDay(day)) this.paperNotes.push("Tối nay có hội chợ cuối tuần 16:00–22:00. Đăng ký gian ở Quầy hàng");
+        else if (this.fair.isFairDay(day + 1)) this.paperNotes.push("Tối mai có hội chợ cuối tuần. Đăng ký gian ở Quầy hàng");
+        else if (this.fair.postponed(day)) this.paperNotes.push("Hội chợ tối nay hoãn vì bão");
+      }
       this.clearStreet();
       if (!this.tutorial.active && this.events.roll(day)) this.showEvent(2600);
       if (this.debt.enabled && this.state.value.money < HELP.moneyUnder && !this.canBrewAny() && !this.debt.helpBlocked(false)) this.paperNotes.push("Cạn vốn rồi? Chạm vào số tiền để mở Sổ thu chi, Cô Ba cho mua chịu");
@@ -1633,6 +1659,7 @@ export class Boot {
     const daily = [...this.daily.count("sell-any"), ...this.daily.count("sell:" + r.id), ...this.daily.count("revenue", sale.price), ...(sale.mood === "happy" ? this.daily.count("happy") : [])];
     for (const d of daily) this.ui.toast(`Xong việc hằng ngày: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
     if (capped) this.ui.toast(`Hôm nay quán đã nhận đủ uy tín từ bán hàng (+${REP_SALES_DAILY}). Mai bán tiếp nhé!`);
+    if (this.fair.active(this.state.value.day, this.state.value.minuteOfDay)) this.fair.sale(this.state.value.day, sale.mood === "happy");   // Phase 48
     if (regInfo) this.regularServed(regInfo.id, sale.mood, q, regInfo.right);   // Phase 45: báo sau cùng để không bị lời nhắc khác che
     if (this.hasProgress) { this.ordersPanel.close(); await this.progress(); }
     if (this.tutorial.step === "brew") this.tutorial.event("brewed"); // pha thẳng cho khách cũng tính là đã pha
@@ -2111,6 +2138,43 @@ export class Boot {
   }
 
   /** Pha một ly (minigame). Xong thì trừ nguyên liệu, đặt ly lên khay rồi quay lại thực đơn. */
+  /** Phase 48: đăng ký gian hàng ở hội chợ ngày d. */
+  registerFair(d: number): void {
+    const s = this.state.value;
+    const why = this.fair.registerBlocked(d, s.day, s.minuteOfDay, s.money);
+    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    this.state.update((x) => { x.money -= FAIR.fee; });
+    this.fair.register(d);
+    sfx.play("buy");
+    this.ui.toast(`Đã đăng ký gian hàng ở hội chợ ngày ${d} (−${formatMoney(FAIR.fee)}).`, 2800);
+    this.saveNow();
+  }
+
+  /** Phase 48: mỗi khung hình — dựng gian, phố đi bộ, báo hội chợ bắt đầu, trao giải lúc 22:00. */
+  private fairTick(): void {
+    const inGame = this.screen === "game";
+    const s = this.state.value, day = s.day, m = s.minuteOfDay;
+    const on = inGame && this.fair.active(day, m);
+    this.world.setFair(on, on && this.fair.registered(day));
+    // phố đi bộ: xe cộ tạm tránh trong giờ hội chợ
+    if (on && this.trafficDensity === null) { this.trafficDensity = this.world.traffic.density; this.world.traffic.density = 0; }
+    else if (!on && this.trafficDensity !== null) { this.world.traffic.density = this.trafficDensity; this.trafficDensity = null; }
+    if (!inGame || this.fader.busy || this.summarizing) return;
+    if (on && this.fairStarted !== day) {
+      this.fairStarted = day;
+      sfx.play("quest");
+      this.ui.toast(this.fair.registered(day) ? "Hội chợ cuối tuần bắt đầu! Gian của quán đã treo cờ, khách sắp đông." : "Hội chợ cuối tuần bắt đầu! Ghé gian trò chơi bên phải quầy để chơi miễn phí.", 4200);
+    }
+    if (this.fair.over(day, m) && !this.fair.day(day).done && !document.querySelector(".overlay.open, .dialogue.open") && !this.talking) {
+      const r = this.fair.award(day);
+      if (!r) return;
+      if (r.rep) this.state.update((d) => { d.reputation += r.rep; });
+      if (r.fav || r.skill) sfx.play("quest");
+      if (r.reg || r.tickets) this.fairPanel.showResult(r);
+      this.saveNow();
+    }
+  }
+
   /** Phase 47: "Hôm nay", "Ngày mai", "Ngày N". */
   bigDayLabel(d: number): string { const t = this.state.value.day; return d === t ? "hôm nay" : d === t + 1 ? "ngày mai" : `ngày ${d}`; }
 
@@ -2383,6 +2447,7 @@ export class Boot {
     else if (h.action === "fruit") this.showFruit();
     else if (h.action === "flyer") this.postFlyer();
     else if (h.action === "sunset") await this.watchSunset();
+    else if (h.action === "fair") this.fairPanel.show();   // Phase 48: gian trò chơi ở hội chợ
     else if (h.action) this.ui.invoke(h.action as ActionId);
     else this.ui.toast(h.name);
   }

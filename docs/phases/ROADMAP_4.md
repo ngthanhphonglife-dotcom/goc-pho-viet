@@ -12,7 +12,7 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 | 45 | **Khách quen nói "như mọi khi":** khách quen nhớ món ruột, sổ tay khách quen; pha đúng ý thì thân hơn và giới thiệu thêm khách | Xong (0.52.0) |
 | 46 | **Món của riêng quán:** tự phối món trên quầy pha (máy, nguyên liệu), đặt tên, định giá, đưa lên bảng phấn | Xong (0.53.0) |
 | 47 | **Thời tiết lớn:** bão, ngập, nắng nóng gay gắt — báo trước, chuẩn bị che chắn, bán nước mát, hàng xóm giúp nhau | Xong (0.54.0) |
-| 48 | **Hội chợ cuối tuần:** cả phố dựng gian hàng, quán có gian riêng; trò chơi nhỏ (không tiền thật), giải thưởng uy tín | |
+| 48 | **Hội chợ cuối tuần:** cả phố dựng gian hàng, quán có gian riêng; trò chơi nhỏ (không tiền thật), giải thưởng uy tín | Xong (0.55.0) |
 | 49 | **Phòng trọ và sức khoẻ:** cuối ngày về phòng nghỉ; mệt thì pha chậm hơn; trang trí phòng | |
 | 50 | **Giấc mơ có mặt bằng:** dành dụm thuê mặt bằng nhỏ, khai trương quán có chỗ ngồi; màn kết và chơi tiếp sau kết | |
 | 51 | **Quán có bàn ghế:** khách ngồi lại, gọi thêm, phục vụ tận bàn, dọn bàn | |

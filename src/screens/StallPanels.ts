@@ -36,6 +36,8 @@ export class StallPanel extends Modal {
   constructor(host: HTMLElement, private biz: Business, private brew: (r: Recipe) => void, private endDay: () => void = () => {}) { super(host, "Quầy hàng", "Stall"); }
   /** Phase 46: mở bảng Món của quán. */
   onSpecials: (() => void) | null = null;
+  /** Phase 48: mở bảng Hội chợ cuối tuần. */
+  onFair: (() => void) | null = null;
 
   show(): void {
     this.body.replaceChildren();
@@ -43,6 +45,11 @@ export class StallPanel extends Modal {
       const sp = button("", this.body, "★ Món của quán: tự phối món mới", () => { this.close(); this.onSpecials!(); });
       sp.classList.add("sp-open");
       sp.dataset.stall = "specials";
+    }
+    if (this.onFair) {
+      const fb = button("", this.body, "🎪 Hội chợ cuối tuần", () => { this.close(); this.onFair!(); });
+      fb.classList.add("sp-open", "fair-open");
+      fb.dataset.stall = "fair";
     }
     const list = el("div", "menu-list", this.body);
     for (const r of this.biz.menu) {
