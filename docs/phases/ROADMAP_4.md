@@ -15,7 +15,7 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 | 48 | **Hội chợ cuối tuần:** cả phố dựng gian hàng, quán có gian riêng; trò chơi nhỏ (không tiền thật), giải thưởng uy tín | Xong (0.55.0) |
 | 49 | **Phòng trọ và sức khoẻ:** cuối ngày về phòng nghỉ; mệt thì pha chậm hơn; trang trí phòng | Xong (0.56.0) |
 | 50 | **Giấc mơ có mặt bằng:** dành dụm thuê mặt bằng nhỏ, khai trương quán có chỗ ngồi; màn kết và chơi tiếp sau kết | Xong (0.57.0) |
-| 51 | **Quán có bàn ghế:** khách ngồi lại, gọi thêm, phục vụ tận bàn, dọn bàn | |
+| 51 | **Quán có bàn ghế:** khách ngồi lại, gọi thêm, phục vụ tận bàn, dọn bàn | Xong (0.58.0) |
 | 52 | **Cân bằng lại và kiểm tra toàn bộ** | |
 
 Thứ tự có thể đổi theo ý người chơi.

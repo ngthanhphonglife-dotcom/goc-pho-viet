@@ -1,6 +1,6 @@
 import type { Business } from "../core/Business";
 import { formatMoney } from "../core/GameState";
-import { TYPES, type Customers } from "../world/Customers";
+import { TYPES, type Customers, type Seat } from "../world/Customers";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { APP, type Delivery } from "../core/Delivery";
@@ -12,6 +12,9 @@ export interface OrderActions { ready(uid: number): void; brew(uid: number): voi
 /** Phase 44: phần đơn giao hàng (ứng dụng ĂnNgay) ở đầu bảng Đơn hàng. */
 export interface DeliveryHooks { delivery: Delivery; now: () => number; text: (items: string[]) => string; join(): void; accept(id: number): void; decline(id: number): void }
 
+/** Phase 51: bàn ghế — khách ngồi lại, gọi thêm, mang ra bàn, dọn bàn. */
+export interface TableHooks { seats(): Seat[]; serve(uid: number): void; brew(uid: number): void; clean(i: number): void }
+
 /** Phase 45: khách quen — tên, mốc thân, chọn món "như mọi khi", mở Sổ tay khách quen. */
 export interface RegularHooks { name(id: string): string; tier(id: string): string; guess(uid: number, recipe: string): void; notebook(): void }
 
@@ -22,6 +25,7 @@ export class OrdersPanel extends Modal {
 
   delivery: DeliveryHooks | null = null;
   regulars: RegularHooks | null = null;
+  tables: TableHooks | null = null;
   constructor(host: HTMLElement, private customers: Customers, private biz: Business, private actions: OrderActions) {
     super(host, "Đơn hàng", "Orders");
   }
@@ -39,11 +43,13 @@ export class OrdersPanel extends Modal {
     const q = this.customers.queue;
     const front = this.customers.front;
     const D = this.delivery;
-    const sig = q.map((c) => c.uid + c.state + (c.guessed ? "g" : "")).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
+    const T = this.tables, seats = T?.seats() ?? [];
+    const tsig = seats.length ? seats.map((_, i) => { const c = this.customers.takenBy(i); return this.customers.dirty.has(i) ? "d" : c ? c.state + (c.more ?? "") : "-"; }).join("") : "";
+    const sig = tsig + "#" + q.map((c) => c.uid + c.state + (c.guessed ? "g" : "")).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
       + "|" + (D ? `${D.delivery.on}${D.delivery.joinBlocked ?? ""}${D.delivery.open.map((o) => o.id + o.state).join(",")}${D.now()}` : "");
     if (sig === this.sig) {
-      for (const c of q) {
-        const bar = this.body.querySelector<HTMLElement>(`[data-order="${c.uid}"] .ord-bar i`);
+      for (const c of [...q, ...this.customers.seated]) {
+        const bar = this.body.querySelector<HTMLElement>(`[data-order="${c.uid}"] .ord-bar i, [data-tablecu="${c.uid}"] .ord-bar i`);
         if (bar) bar.style.width = Math.max(0, (c.patience / c.max) * 100).toFixed(0) + "%";
       }
       return;
@@ -102,9 +108,43 @@ export class OrdersPanel extends Modal {
         button("", acts, "Hết món", () => this.actions.dismiss(c.uid)).dataset.serve = "dismiss";
       }
     });
+    if (T && seats.length) this.renderTables(T, seats);
     const row = el("div", "modal-actions", this.body);
     if (this.regulars) button("", row, "Sổ tay khách quen", () => this.regulars!.notebook()).dataset.orders = "notebook";
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";
+  }
+
+  /** Phase 51: bàn ghế — mỗi chỗ ngồi: trống, có khách, khách gọi thêm, hoặc còn ly bẩn. */
+  private renderTables(T: TableHooks, seats: Seat[]): void {
+    el("h3", "q-section", this.body, "Bàn ghế");
+    const list = el("div", "tb-list", this.body);
+    seats.forEach((_, i) => {
+      const cu = this.customers.takenBy(i), dirty = this.customers.dirty.has(i);
+      const row = el("div", "tb-row" + (cu?.more ? " ask" : dirty ? " dirty" : cu ? " busy" : ""), list);
+      row.dataset.seat = String(i);
+      el("strong", "tb-no", row, `Ghế ${i + 1}`);
+      if (dirty) {
+        el("span", "tb-txt", row, "Còn ly bẩn, phải dọn mới có người ngồi");
+        const b = button("", row, "Dọn bàn", () => T.clean(i));
+        b.dataset.table = "clean";
+      } else if (cu?.more) {
+        const r = this.biz.recipe(cu.more);
+        const info = el("div", "tb-txt", row);
+        info.dataset.tablecu = String(cu.uid);
+        const d = el("span", "ord-drink", info);
+        img(ITEMS + r.icon + ".svg", "", d);
+        el("span", "", d, `Gọi thêm: ${r.name}`);
+        const bar = el("div", "ord-bar", info);
+        el("i", "", bar).style.width = Math.max(0, (cu.patience / cu.max) * 100).toFixed(0) + "%";
+        const acts = el("div", "tb-acts", row);
+        const b1 = button("primary", acts, "Mang ra bàn", () => T.serve(cu.uid));
+        b1.dataset.table = "serve";
+        b1.disabled = !this.biz.ready.some((x) => x.recipe === cu.more);
+        const b2 = button("", acts, "Pha", () => T.brew(cu.uid));
+        b2.dataset.table = "brew";
+        b2.disabled = this.biz.canMake(r) < 1;
+      } else el("span", "tb-txt", row, cu ? (cu.state === "toSeat" ? "Khách đang tới ngồi" : "Khách đang ngồi uống") : "Trống");
+    });
   }
 
   /** Phase 44: đơn giao hàng — đăng ký bán trên ứng dụng; đơn mới (nhận / từ chối); đơn đã nhận (còn bao lâu shipper tới, khay đã có mấy món); shipper đang chờ. */

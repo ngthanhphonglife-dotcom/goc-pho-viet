@@ -1082,3 +1082,14 @@
 .dr-stats div { display: grid; padding: calc(8 * var(--u)); border-radius: calc(14 * var(--u)); background: #fff3c4; text-align: center; }
 .dr-stats strong { font-size: calc(30 * var(--u)); }
 .dr-stats span { font-size: calc(20 * var(--u)); color: var(--sub); }
+
+/* Phase 51: bàn ghế trong bảng Đơn hàng */
+.tb-list { display: grid; gap: calc(8 * var(--u)); }
+.tb-row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); border-radius: calc(18 * var(--u)); background: #fffaf1; border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); text-align: left; font-size: calc(24 * var(--u)); color: var(--sub); }
+.tb-row.busy { background: #f3f8ee; }
+.tb-row.ask { border-color: var(--primary); background: #fff4ee; }
+.tb-row.dirty { border-color: #b98a5e; background: #f6eadb; }
+.tb-no { flex: none; min-width: calc(90 * var(--u)); color: var(--ink); font-size: calc(26 * var(--u)); }
+.tb-txt { flex: 1; min-width: 0; }
+.tb-acts { flex-basis: 100%; display: grid; grid-template-columns: 2fr 1fr; gap: calc(8 * var(--u)); }
+.modal .tb-row .btn { min-height: calc(72 * var(--u)); font-size: calc(26 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); }
