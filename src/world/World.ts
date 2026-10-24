@@ -82,6 +82,8 @@ export interface SeasonLook { tint: number; alpha: number; petals: number | null
 
 /** Phase 42: xe thứ hai là bản đơn giản của xe gốc: thân xe, mái che, máy pha, bảng phấn. */
 const CART2_PROPS = ["cart", "canopy_0", "machine_0", "chalkboard"];
+/** Phase 46: hình ly của món riêng (theo nền). */
+const SPECIAL_ICONS = ["drink_rieng_cf", "drink_rieng_sua", "drink_rieng_tra"];
 
 export class World {
   readonly app = new Application();
@@ -313,6 +315,44 @@ export class World {
     t.scale.set(k * rs);
     t.position.set(cx * rs, cy * rs);
   }
+  /** Phase 46: tấm giấy "Món của quán" treo trên đầu bảng phấn (tên + giá các món riêng đang bán). */
+  private specials: { name: string; price: number }[] = [];
+  private specialBoard: { g: Graphics; t: Text } | null = null;
+  setSpecials(list: { name: string; price: number }[]): void {
+    const key = JSON.stringify(list);
+    if (key === JSON.stringify(this.specials)) return;
+    this.specials = list.map((x) => ({ ...x }));
+    this.placeSpecialBoard();
+    this.dirty = true;
+  }
+  get specialBoardShown() { return { visible: !!this.specialBoard?.g.visible, text: this.specialBoard?.t.text ?? "" }; }
+  private placeSpecialBoard(): void {
+    const rs = this.rasterScale;
+    if (!rs || !this.player) return;
+    if (!this.specialBoard) {
+      const g = new Graphics(), t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 30, fill: 0x4b2e2e, align: "center", lineHeight: 36 } });
+      g.label = "special-board"; t.anchor.set(0.5);
+      g.zIndex = t.zIndex = 1641;   // ngay trước bảng phấn (chân 1640)
+      this.actors.addChild(g, t);
+      this.specialBoard = { g, t };
+    }
+    const { g, t } = this.specialBoard, on = this.specials.length > 0;
+    g.visible = t.visible = on;
+    if (!on) return;
+    const k = (n: number) => (n >= 1000 ? Math.round(n / 1000) + "K" : String(n));
+    t.text = ["★ MÓN CỦA QUÁN ★", ...this.specials.map((x) => `${x.name.toUpperCase()}  ${k(x.price)}`)].join("\n");
+    t.scale.set(1);
+    const w = 300, h = 40 + 38 * this.specials.length;
+    const cx = 1961 + this.stallOff, top = 1384 - h;
+    g.clear();
+    g.moveTo((cx - 70) * rs, (top + 6) * rs).lineTo((cx - 40) * rs, 1392 * rs).moveTo((cx + 70) * rs, (top + 6) * rs).lineTo((cx + 40) * rs, 1392 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });   // dây treo
+    g.roundRect((cx - w / 2 + 6) * rs, (top + 6) * rs, w * rs, h * rs, 8 * rs).fill({ color: 0x2b1a12, alpha: 0.25 });
+    g.roundRect((cx - w / 2) * rs, top * rs, w * rs, h * rs, 8 * rs).fill(0xfff3c4).stroke({ width: 4 * rs, color: 0x4b2e2e });
+    g.circle((cx - 70) * rs, (top + 10) * rs, 6 * rs).circle((cx + 70) * rs, (top + 10) * rs, 6 * rs).fill(0xd9463b);
+    const s = Math.min(1, (w - 20) / Math.max(1, t.width), (h - 10) / Math.max(1, t.height));
+    t.scale.set(s * rs);
+    t.position.set(cx * rs, (top + h / 2) * rs);
+  }
   /** Chủ quầy nam ("player") hay nữ ("player_f"). */
   setPlayerLook(id: string): void { this.life.setPlayerLook(id); this.dirty = true; }
 
@@ -369,6 +409,7 @@ export class World {
     const layerFiles = this.meta.layers.flatMap((l) => l.chunks ? l.chunks.slice(0, 2).map((c) => [l.name + "#" + c.file, BASE + c.file + ".svg"]) : [[l.name, BASE + l.name + ".svg"]]);
     const files = [...layerFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + "props/" + p.id + ".svg"]),
       ...RECIPES.map((r) => ["item:" + r.id, import.meta.env.BASE_URL + "art/items/" + r.icon + ".svg"]),
+      ...SPECIAL_ICONS.map((ic) => ["item:" + ic, import.meta.env.BASE_URL + "art/items/" + ic + ".svg"]),   // Phase 46: món của riêng quán
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + id + ".svg"]),
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
@@ -703,6 +744,7 @@ export class World {
     this.player.home.x = this.homeBase + dx;
     this.placeBrand();
     this.placeBrandSign();
+    this.placeSpecialBoard();
     this.customers.dx = dx;
     this.patrol.stallDX = dx;
     this.life.setStall(dx);
@@ -1408,6 +1450,7 @@ export class World {
     this.life.setTextures(tex);
     this.placeBrand();
     this.placeBrandSign();
+    this.placeSpecialBoard();
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
     this.cart2View.setTextures(tex);
@@ -1425,10 +1468,10 @@ export class World {
     this.crossing.setScale(rs);
     this.crossers.setTextures(tex);
     const items = new Map<string, Texture>();
-    for (const r of RECIPES) {
-      const im = this.images.get("item:" + r.id)!;
+    for (const id of [...RECIPES.map((r) => r.id), ...SPECIAL_ICONS]) {
+      const im = this.images.get("item:" + id)!;
       const px = Math.max(64, Math.ceil(80 * rs));
-      items.set(r.id, this.makeTexture("item:" + r.id, px, px, (ctx) => ctx.drawImage(im, 0, 0, px, px)));
+      items.set(id, this.makeTexture("item:" + id, px, px, (ctx) => ctx.drawImage(im, 0, 0, px, px)));
     }
     this.customers.setTextures(tex, items, rs);
     this.atmo.rebuild(rs);

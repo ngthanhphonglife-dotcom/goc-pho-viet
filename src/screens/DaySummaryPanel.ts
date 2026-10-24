@@ -12,6 +12,8 @@ const signed = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + formatMoney(M
 export class DaySummaryPanel extends Modal {
   constructor(host: HTMLElement) { super(host, "Tổng kết ngày", "DaySummary"); }
 
+  /** Phase 46: tên, hình của món riêng (bán chạy nhất có thể là món của quán). */
+  recipeOf: (id: string) => { icon: string; name: string } = () => ({ icon: "drink_rieng_cf", name: "Món của quán" });
   /** Các khoản phải trả tối nay (tiền trọ, trả góp) — chỉ có vào Chủ Nhật. */
   dues: () => { key: string; label: string; amount: number }[] = () => [];
   /** Tên thương hiệu — hiện trên đầu sổ. */
@@ -68,12 +70,12 @@ export class DaySummaryPanel extends Modal {
     tile("rep", (d.repDelta > 0 ? "+" : "") + d.repDelta, "uy tín");
 
     if (d.best) {
-      const r = RECIPES.find((x) => x.id === d.best)!;
+      const r = RECIPES.find((x) => x.id === d.best) ?? this.recipeOf(d.best);
       const b = el("div", "sum-best", this.body);
       b.dataset.sum = "best";
       img(ITEMS + r.icon + ".svg", "", b, r.name);
       el("span", "", b, "Bán chạy nhất: ");
-      el("strong", "", b, `${r.name} (${s.today!.byRecipe![r.id]} ly)`);
+      el("strong", "", b, `${r.name} (${s.today!.byRecipe![d.best]} ly)`);
     }
 
     // biểu đồ số ly theo giờ (06h–24h)

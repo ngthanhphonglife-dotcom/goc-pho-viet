@@ -69,6 +69,8 @@ const A = {
   peach: (n: number) => ({ tool: "peach", to: "cup", n, say: `Thêm ${n} miếng đào vào ly` }),
   serve: { tool: "cup", to: "tray", say: "Kéo ly đưa cho khách" },
 } satisfies Record<string, BrewAct | ((...a: never[]) => BrewAct)>;
+/** Phase 46: món của riêng quán ghép công thức từ các thao tác này. */
+export const BREW = A;
 
 export interface Recipe {
   id: string; name: string; price: number; icon: string;
@@ -80,6 +82,8 @@ export interface Recipe {
   season?: SeasonId;
   /** Phase 43: món ăn (bánh mì) — làm trên thớt, lò nướng, chảo; làm song song được nên không chấm thứ tự. */
   kind?: "food";
+  /** Phase 46: món của riêng quán (người chơi tự phối). */
+  custom?: true;
 }
 
 export const INGREDIENTS: Ingredient[] = [
