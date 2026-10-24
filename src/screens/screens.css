@@ -957,3 +957,18 @@
 .bm-dochua { top: -26%; width: 22%; height: 60%; border-radius: 40% 40% 20% 20%; transform: rotate(-6deg); background: repeating-linear-gradient(100deg, #f28c28 0 7%, #fff7e8 7% 13%, #6fa35a 13% 19%, transparent 19% 24%); }
 .bm-sauce { left: 20%; right: 20%; top: 36%; height: 14%; background: repeating-linear-gradient(60deg, transparent 0 calc(10 * var(--s)), #d93a30 calc(10 * var(--s)) calc(16 * var(--s))); border-radius: 30%; }
 .bm-wrap { left: 52%; width: 52%; height: auto; aspect-ratio: 1; top: -60%; }
+
+/* ---------- Phase 44: đơn giao hàng (ứng dụng ĂnNgay) ---------- */
+.dl-box { margin-bottom: calc(16 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)); border-radius: calc(24 * var(--u)); background: #eef8f0; border: calc(3 * var(--u)) solid #2f9a5b; }
+.dl-head { display: flex; align-items: baseline; gap: calc(12 * var(--u)); }
+.dl-app { font-size: calc(32 * var(--u)); color: #fff; background: #2f9a5b; border-radius: calc(14 * var(--u)); padding: calc(2 * var(--u)) calc(14 * var(--u)); }
+.dl-sub { font-size: calc(26 * var(--u)); font-weight: 700; color: #2c6b45; }
+.dl-note { margin: calc(8 * var(--u)) 0; font-size: calc(26 * var(--u)); color: var(--sub); }
+.dl-order { display: flex; flex-wrap: wrap; align-items: center; gap: calc(10 * var(--u)); margin-top: calc(10 * var(--u)); padding: calc(10 * var(--u)) calc(12 * var(--u)); background: #fff; border-radius: calc(18 * var(--u)); border: calc(3 * var(--u)) solid rgba(47, 154, 91, 0.35); }
+.dl-order.offer { border-color: #e9b93a; background: #fffaf0; }
+.dl-order.waiting { border-color: var(--primary); }
+.dl-items { display: flex; gap: calc(4 * var(--u)); }
+.dl-items img { width: calc(60 * var(--u)); height: calc(60 * var(--u)); }
+.dl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: calc(26 * var(--u)); text-align: left; }
+.dl-when { font-size: calc(24 * var(--u)); color: var(--sub); }
+.dl-when.wait { color: var(--primary); font-weight: 700; }
