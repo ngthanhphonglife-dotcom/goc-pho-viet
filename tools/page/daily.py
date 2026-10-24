@@ -70,13 +70,24 @@ def awn(d,W,h,n=12):
     w=W/n
     for k in range(n):
         c=(255,252,245) if k%2 else (205,50,80); d.rectangle([k*w,0,(k+1)*w,h],fill=c); d.pieslice([k*w,h-w/2,(k+1)*w,h+w/2],0,180,fill=c)
-def wrap(txt,sz,maxw):
+def _wrap(txt,sz,maxw):
     out=[];cur=""
     for w in txt.split():
         x=(cur+" "+w).strip()
         if text_w(x,sz)>maxw and cur: out.append(cur);cur=w
         else: cur=x
     return out+[cur]
+def wrap(txt,sz,maxw):
+    """Ngắt dòng cân bằng: giữ số dòng như cách ngắt thường, thu hẹp bề ngang để không rớt một chữ lẻ."""
+    n=len(_wrap(txt,sz,maxw)); w=maxw
+    if n>1:
+        lo,hi=maxw//3,maxw
+        while hi-lo>4:
+            m=(lo+hi)//2
+            if len(_wrap(txt,sz,m))<=n: hi=m
+            else: lo=m
+        w=hi
+    return _wrap(txt,sz,w)
 LCR=(245,237,224); GREEN=(121,168,103)
 THEMES={
  "do":dict(bg=CRIM,dot=(190,36,72),fg=LCR,sh=INK,acc=GOLD,card=LCR,cardfg=INK,btn=GOLD,btnfg=INK),
