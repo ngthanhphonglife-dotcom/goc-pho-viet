@@ -31,7 +31,7 @@ test("Phase 16: túi đồ, hồ sơ (đổi tên, số liệu cả đời), th�
   await page.locator('[data-action="inventory"]').tap();
   await expect(bag).toBeVisible();
   await expect(bag.locator(".seg-btn")).toHaveCount(4); // Túi đồ · Hồ sơ · Thành tựu · Giấy tờ (Phase 17)
-  await expect(bag.locator('[data-bag^="ing:"]')).toHaveCount(9);
+  await expect(bag.locator('[data-bag^="ing:"]')).toHaveCount(14);
   await expect(bag.locator('[data-bag="ing:beans"]')).toContainText("500 g");
   await expect(bag.locator('[data-bag="ing:milk"]')).toHaveClass(/out/);
   await expect(bag).toContainText("Khay đang trống");

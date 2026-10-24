@@ -8,11 +8,15 @@ export interface Ingredient { id: string; name: string; unit: string; icon: stri
  */
 export type BrewTool = "cup" | "phin" | "beans" | "kettle" | "condensed" | "milk" | "sugar" | "ice" | "tea" | "kumquat" | "peach" | "shaker" | "spoon"
   /** 0.47: máy trên quầy — máy xay cà phê, máy pha (chiết, đánh sữa), tay cầm, cây nén, máy xay đá, đá bào, máy dập nắp. */
-  | "grinder" | "espresso" | "steam" | "pf" | "tamper" | "crusher" | "crushed" | "sealer";
+  | "grinder" | "espresso" | "steam" | "pf" | "tamper" | "crusher" | "crushed" | "sealer"
+  /** Phase 43: bánh mì — ổ bánh, dao, pa-tê, chả lụa, đồ chua, tương ớt, trứng, chảo, giấy gói. */
+  | "bread" | "knife" | "pate" | "cha" | "dochua" | "sauce" | "egg" | "pan" | "paper";
 /** mat = thảm pha, rack = giá để phin, shake = lắc bình, tray = đưa cho khách (hoặc khay pha sẵn), bin = đổ ly làm lại. */
 export type BrewSpot = "mat" | "cup" | "phin" | "shaker" | "rack" | "shake" | "tray" | "bin"
   /** 0.47: grind = nút máy xay, pf = tay cầm, pfrest = chỗ để tay cầm, machine = đầu chiết của máy pha, crush = nút máy xay đá, seal = máy dập nắp. */
-  | "grind" | "pf" | "pfrest" | "machine" | "crush" | "seal";
+  | "grind" | "pf" | "pfrest" | "machine" | "crush" | "seal"
+  /** Phase 43: lò nướng, thớt, chảo. */
+  | "oven" | "board" | "pan";
 /**
  * 0.46: thao tác rót có `amt` = lượng cần rót (phần của ly; với nước sôi vào phin là phần của phin). Giữ tay để rót, buông khi tới vạch.
  * Thao tác đếm (`n`): mỗi lần kéo thả là một muỗng / một quả / một vòng khuấy / một lần lắc.
@@ -34,6 +38,18 @@ const A = {
   crush: { tool: "crusher", to: "crush", amt: 1, say: "Giữ nút máy xay đá cho ra một chén đá bào" },
   crushedCup: { tool: "crushed", to: "cup", say: "Cho đá bào vào ly" },
   seal: { tool: "sealer", to: "seal", say: "Kéo ly vào máy dập nắp rồi giữ cần dập" },
+  // Phase 43: bánh mì
+  breadIn: { tool: "bread", to: "oven", say: "Kéo ổ bánh mì vào lò nướng" },
+  breadOut: { tool: "bread", to: "board", say: "Bánh vàng giòn thì kéo ra thớt" },
+  slice: { tool: "knife", to: "board", say: "Kéo dao dọc ổ bánh để xẻ" },
+  pate: (n: number) => ({ tool: "pate", to: "board", n, say: `Quệt pa-tê vào bánh (kéo qua lại ${n} lần)` }),
+  cha: (n: number) => ({ tool: "cha", to: "board", n, say: `Kẹp ${n} lát chả lụa` }),
+  dochua: (n: number) => ({ tool: "dochua", to: "board", n, say: `Thêm ${n} nắm đồ chua, rau thơm` }),
+  sauce: { tool: "sauce", to: "board", amt: 0.3, say: "Giữ tay rưới tương ớt tới vạch" },
+  eggIn: { tool: "egg", to: "pan", say: "Đập trứng vào chảo" },
+  eggOut: { tool: "pan", to: "board", say: "Trứng chín thì kéo chảo, cho trứng vào bánh" },
+  wrap: { tool: "paper", to: "board", say: "Kéo giấy gói bánh" },
+  serveFood: { tool: "bread", to: "tray", say: "Kéo bánh đưa cho khách" },
   water: { tool: "kettle", to: "phin", amt: 1, say: "Giữ tay rót nước sôi đầy phin" },
   lift: { tool: "phin", to: "rack", say: "Chờ cà phê nhỏ giọt hết rồi nhấc phin ra" },
   condensed: { tool: "condensed", to: "cup", amt: 0.15, say: "Giữ tay rót sữa đặc vào ly tới vạch" },
@@ -62,6 +78,8 @@ export interface Recipe {
   level?: number;
   /** Món theo mùa (Phase 20): chỉ bán trong mùa này. */
   season?: SeasonId;
+  /** Phase 43: món ăn (bánh mì) — làm trên thớt, lò nướng, chảo; làm song song được nên không chấm thứ tự. */
+  kind?: "food";
 }
 
 export const INGREDIENTS: Ingredient[] = [
@@ -74,6 +92,12 @@ export const INGREDIENTS: Ingredient[] = [
   { id: "kumquat", name: "Tắc", unit: "quả", icon: "ing_kumquat", start: 30, low: 9 },
   { id: "cup", name: "Ly nhựa", unit: "cái", icon: "ing_cup", start: 50, low: 10 },
   { id: "peach", name: "Đào ngâm", unit: "miếng", icon: "ing_peach", start: 12, low: 6 },
+  // Phase 43: bánh mì
+  { id: "bread", name: "Bánh mì ổ", unit: "ổ", icon: "ing_bread", start: 10, low: 3 },
+  { id: "pate", name: "Pa-tê", unit: "g", icon: "ing_pate", start: 200, low: 40 },
+  { id: "cha", name: "Chả lụa", unit: "g", icon: "ing_cha", start: 300, low: 80 },
+  { id: "dochua", name: "Đồ chua, rau", unit: "g", icon: "ing_dochua", start: 300, low: 50 },
+  { id: "egg", name: "Trứng gà", unit: "quả", icon: "ing_egg", start: 10, low: 3 },
 ];
 
 export const RECIPES: Recipe[] = [
@@ -98,6 +122,16 @@ export const RECIPES: Recipe[] = [
     steps: [{ label: "Pha trà", acts: [A.teaShaker(0.5)] }, { label: "Thêm đường", acts: [A.sugarShaker(1)] },
       { label: "Lắc với đá", acts: [A.iceShaker, A.shake(5)] }, { label: "Rót ra ly, thêm đào, đá bào, dập nắp", acts: [A.cup, A.pour, A.peach(2), A.crush, A.crushedCup, A.seal, A.serve] }] },
 ];
+
+/** Phase 43: bánh mì — bảng phấn ghi "Bánh mì 30K" từ đầu. */
+RECIPES.push(
+  { id: "banhmi", name: "Bánh mì chả", price: 30_000, icon: "food_banhmi", kind: "food", needs: { bread: 1, pate: 15, cha: 40, dochua: 25 },
+    steps: [{ label: "Nướng bánh", acts: [A.breadIn, A.breadOut] }, { label: "Xẻ bánh, quệt pa-tê", acts: [A.slice, A.pate(2)] },
+      { label: "Kẹp chả, đồ chua, tương ớt", acts: [A.cha(3), A.dochua(1), A.sauce] }, { label: "Gói giấy, đưa khách", acts: [A.wrap, A.serveFood] }] },
+  { id: "banhmitrung", name: "Bánh mì ốp la", price: 25_000, icon: "food_banhmitrung", kind: "food", needs: { bread: 1, egg: 1, pate: 10, dochua: 25 }, level: 2,
+    steps: [{ label: "Nướng bánh, ốp la trứng", acts: [A.breadIn, A.eggIn, A.breadOut] }, { label: "Xẻ bánh, quệt pa-tê", acts: [A.slice, A.pate(1)] },
+      { label: "Cho trứng vào bánh", acts: [A.eggOut] }, { label: "Đồ chua, tương ớt, gói giấy", acts: [A.dochua(1), A.sauce, A.wrap, A.serveFood] }] },
+);
 
 /** Món theo mùa: dùng nguyên liệu sẵn có, giá cao hơn món thường. */
 RECIPES.push(
@@ -131,6 +165,11 @@ export const PACKS: Pack[] = [
   { id: "kumquat", label: "Bịch 20 quả", amount: 20, price: 18_000 },
   { id: "cup", label: "Lốc 50 cái", amount: 50, price: 40_000 },
   { id: "peach", label: "Hộp 12 miếng", amount: 12, price: 36_000 },
+  { id: "bread", label: "Túi 10 ổ", amount: 10, price: 40_000 },
+  { id: "pate", label: "Hộp 200 g", amount: 200, price: 25_000 },
+  { id: "cha", label: "Cây 500 g", amount: 500, price: 90_000 },
+  { id: "dochua", label: "Hũ 500 g", amount: 500, price: 30_000 },
+  { id: "egg", label: "Vỉ 10 quả", amount: 10, price: 35_000 },
 ];
 export const SHOP_OPEN = 6 * 60;
 export const SHOP_CLOSE = 21 * 60;

@@ -1399,7 +1399,8 @@ export class Boot {
     const rain = kind === "lightRain" || kind === "heavyRain";
     const open = this.biz.openRecipes;
     // món của mùa (Phase 20) được chuộng hơn hẳn
-    const w = open.map((r) => (TYPES[type].likes[r.id] ?? 1) * (r.season ? 2.5 : 1) * (rain && r.id !== "tratac" ? 1.5 : 1) * (hot && r.id === "tratac" ? 1.6 : 1));
+    const morning = this.state.value.minuteOfDay < 10 * 60;   // Phase 43: bánh mì bán chạy buổi sáng
+    const w = open.map((r) => (TYPES[type].likes[r.id] ?? 1) * (r.season ? 2.5 : 1) * (rain && r.id !== "tratac" ? 1.5 : 1) * (hot && r.id === "tratac" ? 1.6 : 1) * (r.kind === "food" ? (morning ? 1.6 : 0.6) : 1));
     let x = Math.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < open.length; i++) { x -= w[i]; if (x <= 0) return open[i].id; }
     return open[0].id;

@@ -22,7 +22,7 @@ test("Phase 9: mua nguyên liệu, giá theo ngày, giờ mở cửa", async ({ 
   // --- ngày 1: đúng giá gốc ---
   await page.locator('[data-action="shop"]').tap();
   await expect(shop).toBeVisible();
-  await expect(shop.locator(".shop-row")).toHaveCount(9);
+  await expect(shop.locator(".shop-row")).toHaveCount(14);   // Phase 43: thêm 5 gói bánh mì
   await expect(shop.locator('[data-pack="beans"]')).toContainText("110.000đ");
   await expect(shop.locator('[data-pack="beans"]')).toContainText("Gói 500 g · còn 500 g");
   await expect(shop.locator('[data-pack="milk"] .shop-have')).toContainText("hết");

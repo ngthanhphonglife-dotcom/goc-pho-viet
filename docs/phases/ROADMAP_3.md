@@ -21,3 +21,5 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 | 49 | **Cân bằng lại và kiểm tra toàn bộ** | |
 
 Thứ tự có thể đổi theo ý người chơi.
+
+**Cập nhật 24/10/2026:** sau Phase 42, người chơi đồng ý chuyển sang **Lộ trình 4** (`ROADMAP_4.md`). Các phase 43–49 ở trên được sắp xếp lại vào lộ trình mới.

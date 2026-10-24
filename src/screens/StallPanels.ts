@@ -47,11 +47,11 @@ export class StallPanel extends Modal {
       const h = el("div", "menu-head", t);
       el("strong", "", h, r.name);
       el("span", "menu-price", h, formatMoney(r.price));
-      el("span", "menu-needs", t, Object.entries(r.needs).map(([id, q]) => `${ing(id).name} ${q}${ing(id).unit === "viên" || ing(id).unit === "miếng" || ing(id).unit === "quả" || ing(id).unit === "cái" ? " " + ing(id).unit : ing(id).unit}`).join(" · "));
-      el("span", "menu-cost", t, `Vốn ${formatMoney(costOf(r))} · lãi ${formatMoney(r.price - costOf(r))} mỗi ly`);
+      el("span", "menu-needs", t, Object.entries(r.needs).map(([id, q]) => `${ing(id).name} ${q}${["viên", "miếng", "quả", "cái", "ổ"].includes(ing(id).unit) ? " " + ing(id).unit : ing(id).unit}`).join(" · "));
+      el("span", "menu-cost", t, `Vốn ${formatMoney(costOf(r))} · lãi ${formatMoney(r.price - costOf(r))} mỗi ${r.kind === "food" ? "ổ" : "ly"}`);
       if (this.biz.isLocked(r)) { el("span", "menu-lock", t, "🔒 " + this.biz.lockText(r)); continue; }
       el("span", "menu-can" + (n ? "" : " none"), t, n ? `Còn pha được ${n} ly` : "Thiếu nguyên liệu");
-      const b = button("primary", c, "Pha chế", () => { this.close(); this.brew(r); });
+      const b = button("primary", c, r.kind === "food" ? "Làm món" : "Pha chế", () => { this.close(); this.brew(r); });
       b.dataset.brew = r.id;
       b.disabled = n < 1 || this.biz.readyFull;
     }
@@ -105,6 +105,16 @@ const TOOLS: Record<BrewTool, { icon: string; name: string; tap: BrewSpot[] }> =
   crusher: { icon: "tool_crusher", name: "Máy xay đá", tap: [] },
   crushed: { icon: "tool_crushed", name: "Đá bào", tap: ["cup", "shaker"] },
   sealer: { icon: "tool_sealer", name: "Máy dập nắp", tap: [] },
+  // Phase 43: bánh mì
+  bread: { icon: "tool_basket", name: "Rổ bánh mì", tap: ["oven", "board", "tray"] },
+  knife: { icon: "tool_knife", name: "Dao xẻ bánh", tap: ["board"] },
+  pate: { icon: "ing_pate", name: "Pa-tê", tap: ["board"] },
+  cha: { icon: "ing_cha", name: "Chả lụa", tap: ["board"] },
+  dochua: { icon: "ing_dochua", name: "Đồ chua, rau", tap: ["board"] },
+  sauce: { icon: "tool_sauce", name: "Tương ớt", tap: [] },
+  egg: { icon: "ing_egg", name: "Trứng", tap: ["pan"] },
+  pan: { icon: "tool_pan", name: "Chảo", tap: ["board"] },
+  paper: { icon: "tool_paper", name: "Giấy gói", tap: ["board"] },
 };
 /** Máy chạy khi giữ nút: thao tác ghi lại, tốc độ (đơn vị mỗi giây), chữ trên nút. */
 const HOLD = {
@@ -120,9 +130,12 @@ const HOLD_OF: Partial<Record<BrewTool, HoldKind>> = { grinder: "grind", espress
 const COLOR: Record<string, string> = { condensed: "#F3E6C8", milk: "#FBF7EE", tea: "#C98A3A", coffee: "#3B2418", kumquat: "#F2A23A", peach: "#F0865A" };
 /** Tiếng của từng thao tác. */
 const SOUND: Partial<Record<BrewTool, SfxName>> = { beans: "scoop", kettle: "pour", condensed: "pour", milk: "pour", tea: "pour", sugar: "scoop", ice: "ice", spoon: "stir", kumquat: "squeeze", peach: "drip", shaker: "pour", phin: "tap", cup: "tap",
-  grinder: "stir", espresso: "drip", steam: "pour", pf: "tap", tamper: "tap", crusher: "ice", crushed: "ice", sealer: "tap" };
+  grinder: "stir", espresso: "drip", steam: "pour", pf: "tap", tamper: "tap", crusher: "ice", crushed: "ice", sealer: "tap",
+  bread: "tap", knife: "scoop", pate: "scoop", cha: "tap", dochua: "scoop", sauce: "pour", egg: "drip", pan: "pour", paper: "tap" };
 /** Đồ rót (giữ tay để rót): tốc độ rót, phần ly mỗi giây. */
-const POUR: Partial<Record<BrewTool, number>> = { kettle: 0.5, condensed: 0.1, milk: 0.25, tea: 0.3, shaker: 0.6 };
+const POUR: Partial<Record<BrewTool, number>> = { kettle: 0.5, condensed: 0.1, milk: 0.25, tea: 0.3, shaker: 0.6, sauce: 0.2 };
+/** Phase 43: bánh nướng vàng giòn sau 6 giây, trứng chín sau 5 giây (máy pha tốt thì nhanh hơn). Lấy ra trong khoảng vàng là chuẩn. */
+const TOAST = 6, COOK = 5, TOAST_OK: [number, number] = [0.75, 1.25], COOK_OK: [number, number] = [0.7, 1.3];
 /** Lượng mỗi lần cho vào (phần ly) của thứ đếm được. */
 const BIT: Record<string, number> = { kumquat: 0.03, peach: 0.05 };
 /** Thời gian phin nhỏ giọt hết (giây, máy pha tốt thì nhanh hơn). Một phin đầy ra 0,3 ly cà phê. Ấm siêu tốc đun sôi trong 4 giây. */
@@ -151,9 +164,13 @@ type Desk = {
   /** 0.47 — máy: bột đã xay (muỗng), tay cầm (ở đâu, mấy muỗng, đã nén), độ nóng sữa, đá bào, máy dập nắp. */
   grounds: number; pf: "rest" | "machine"; pfBeans: number; tamped: boolean; heat: number;
   crushed: number; crushedIn: number; inSealer: boolean; sealT: number; sealed: boolean;
+  /** Phase 43 — bánh mì: ổ bánh ở đâu, độ giòn (lúc lấy ra), đã xẻ, nhân, tương ớt, trứng (ở đâu, độ chín lúc lấy ra), đã gói. */
+  bread: "none" | "oven" | "board"; toast: number; toastAt: number; sliced: boolean; pate: number; cha: number; dochua: number; sauce: number;
+  egg: "none" | "pan" | "bread"; cook: number; cookAt: number; wrapped: boolean;
 };
 const freshDesk = (): Desk => ({ cup: false, phin: "rack", beans: 0, water: 0, drip: 0, lifted: -1, cupIn: [], vol: {}, mixed: false, shakerIn: [], shakerVol: {}, shakes: 0, ice: 0, shakerIce: 0, stirs: 0, spill: [],
-  grounds: 0, pf: "rest", pfBeans: 0, tamped: false, heat: 0, crushed: 0, crushedIn: 0, inSealer: false, sealT: 0, sealed: false });
+  grounds: 0, pf: "rest", pfBeans: 0, tamped: false, heat: 0, crushed: 0, crushedIn: 0, inSealer: false, sealT: 0, sealed: false,
+  bread: "none", toast: 0, toastAt: -1, sliced: false, pate: 0, cha: 0, dochua: 0, sauce: 0, egg: "none", cook: 0, cookAt: -1, wrapped: false });
 const total = (v: Record<string, number>) => Object.values(v).reduce((a, b) => a + b, 0);
 
 export class BrewPanel extends Modal {
@@ -192,6 +209,11 @@ export class BrewPanel extends Modal {
   private get zones() { const e = this.ease(); return { perfect: Math.min(0.2, 0.09 * e), good: Math.min(0.4, 0.24 * e) }; }
   /** Pha bằng máy pha (tay cầm, nén, chiết) thay cho phin? Tính theo thao tác người chơi đã làm. */
   get byMachine(): boolean { return this.done.some((x) => x.tool === "pf" || x.tool === "tamper" || x.tool === "espresso" || x.to === "pf"); }
+  /** Phase 43: đang làm món ăn (bánh mì) — quầy bày lò nướng, chảo, thớt. */
+  get food(): boolean { return this.recipe?.kind === "food"; }
+  private breadEl!: HTMLElement;
+  private panEl!: HTMLElement;
+  private boardEl!: HTMLElement;
   private stepActs(st: { acts: BrewAct[]; alt?: BrewAct[] }): BrewAct[] { return this.byMachine && st.alt ? st.alt : st.acts; }
   private get acts(): BrewAct[] { return this.recipe.steps.flatMap((st) => this.stepActs(st)); }
 
@@ -215,7 +237,7 @@ export class BrewPanel extends Modal {
     this.body.replaceChildren();
     const stage = el("div", "brew-stage", this.body);
     this.buildGuest(stage);
-    this.buildDesk(stage);
+    if (this.food) this.buildFoodDesk(stage); else this.buildDesk(stage);
     this.render();
     return new Promise((resolve) => {
       this.resolve = resolve;
@@ -233,6 +255,7 @@ export class BrewPanel extends Modal {
           this.drawCup();
         }
         this.kettleTick(dt);
+        if (this.food) this.foodTick(dt);
         this.raf = requestAnimationFrame(loop);
       };
       this.raf = requestAnimationFrame(loop);
@@ -251,7 +274,8 @@ export class BrewPanel extends Modal {
     } else img(ITEMS + "tool_tray.svg", "bs-face bs-traypic", g, "Khay pha sẵn");
     this.bubble = el("div", "bs-bubble", top);
     img(ITEMS + this.recipe.icon + ".svg", "", this.bubble);
-    el("span", "", this.bubble, this.guest ? `Cho mình một ly ${this.recipe.name.toLowerCase()} nha!` : `Pha sẵn một ly ${this.recipe.name.toLowerCase()} để lên khay`);
+    const unit = this.food ? "ổ" : "ly";   // Phase 43: bánh mì tính theo ổ
+    el("span", "", this.bubble, this.guest ? `Cho mình một ${unit} ${this.recipe.name.toLowerCase()} nha!` : `${this.food ? "Làm" : "Pha"} sẵn một ${unit} ${this.recipe.name.toLowerCase()} để lên khay`);
     const card = el("div", "bs-card", top);
     const pic = el("div", "brew-cup", card);
     img(ITEMS + this.recipe.icon + ".svg", "", pic);
@@ -346,6 +370,128 @@ export class BrewPanel extends Modal {
     this.drawMachines();
   }
 
+  // ---------------------------------------------------------------- Phase 43: bánh mì
+
+  /**
+   * Quầy làm bánh mì: hũ pa-tê, chả lụa, đồ chua, trứng, tương ớt phía trong; lò nướng và bếp chảo ở hàng máy;
+   * rổ bánh, dao bên trái, thớt ở giữa (bánh đang làm và vạch đo), giấy gói bên phải; thùng bỏ phía ngoài.
+   */
+  private buildFoodDesk(stage: HTMLElement): void {
+    this.desk = el("div", "brew-desk bm-desk", stage);
+    const back = el("div", "bs-row bs-back", this.desk);
+    for (const t of ["pate", "cha", "dochua", "egg", "sauce"] as BrewTool[]) this.tool(back, t);
+    const mach = el("div", "bs-row bs-mach", this.desk);
+    const oven = el("div", "bs-station bm-oven", mach);
+    oven.dataset.mach = "oven";
+    img(ITEMS + "tool_oven.svg", "bs-machimg", oven, "Lò nướng");
+    el("span", "bd-name", oven, "Lò nướng");
+    const slot = el("div", "bd-spot bm-ovenslot", oven);
+    slot.dataset.spot = "oven";
+    const tb = el("div", "bs-temp bm-bar", oven); tb.dataset.bar = "toast"; el("i", "", tb);
+    const stove = el("div", "bs-station bm-stove", mach);
+    stove.dataset.mach = "stove";
+    this.panEl = this.tool(stove, "pan");
+    this.panEl.dataset.spot = "pan";
+    el("span", "bm-pegg", this.panEl);
+    const cb = el("div", "bs-temp bm-bar", stove); cb.dataset.bar = "cook"; el("i", "", cb);
+    const mid = el("div", "bs-row bs-mid", this.desk);
+    const left = el("div", "bs-col", mid);
+    this.tool(left, "bread");
+    this.tool(left, "knife");
+    const center = el("div", "bs-center", mid);
+    this.boardEl = el("div", "bd-spot bm-board", center);
+    this.boardEl.dataset.spot = "board";
+    el("span", "bd-label", this.boardEl, "Thớt");
+    // ổ bánh đang làm: kéo được (từ lò ra thớt, từ thớt đưa khách / bỏ thùng)
+    this.breadEl = el("div", "bd-tool bm-loaf", this.boardEl);
+    this.breadEl.dataset.tool = "bread";
+    img(ITEMS + "tool_loaf.svg", "", this.breadEl, "Ổ bánh");
+    this.breadEl.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (this.desk$.bread !== "none") this.drag(e, "bread", this.breadEl); });
+    this.gauge = el("div", "bs-gauge", this.boardEl);
+    this.matEl = this.boardEl;
+    this.cupEl = this.breadEl;
+    const right = el("div", "bs-col", mid);
+    this.tool(right, "paper");
+    const front = el("div", "bs-row bs-front", this.desk);
+    const bin = el("div", "bd-spot bs-bin", front);
+    bin.dataset.spot = "bin";
+    el("span", "bd-label", bin, "Bỏ đi làm lại");
+    this.hintEl = el("p", "brew-hint", stage);
+    this.verdict = el("p", "brew-verdict", stage, "");
+    this.drawFood();
+  }
+
+  private foodCan(t: BrewTool, sp: BrewSpot): string | null {
+    const d = this.desk$;
+    if (sp === "bin") return d.bread === "none" && d.egg === "none" ? "Chưa có gì để bỏ." : null;
+    if (sp === "tray") return t !== "bread" ? (this.guest ? "Khách chỉ nhận bánh đã làm xong." : "Khay chỉ để bánh đã làm xong.") : d.bread !== "board" ? "Bánh chưa ra thớt." : !d.sliced ? "Bánh chưa xẻ, chưa có nhân." : null;
+    if (sp === "oven") return t !== "bread" ? "Lò chỉ để nướng bánh." : d.bread !== "none" ? "Đang làm một ổ rồi, làm xong ổ này đã." : null;
+    if (sp === "pan") return t !== "egg" ? "Chảo để chiên trứng." : d.egg !== "none" ? "Chảo đang có trứng rồi." : null;
+    if (sp === "board") {
+      if (t === "bread") return d.bread === "oven" ? null : d.bread === "board" ? "Bánh đang ở trên thớt rồi." : "Nướng bánh trong lò trước đã.";
+      if (t === "egg") return "Đập trứng vào chảo nhé.";
+      if (d.bread !== "board") return "Chưa có bánh trên thớt.";
+      if (d.wrapped) return "Bánh đã gói rồi.";
+      if (t === "knife") return d.sliced ? "Bánh đã xẻ rồi." : null;
+      if (!d.sliced) return "Xẻ bánh trước đã.";
+      if (t === "pan") return d.egg !== "pan" ? "Chảo chưa có trứng." : null;
+      if (t === "pate" || t === "cha" || t === "dochua" || t === "sauce" || t === "paper") return null;
+    }
+    return "Không làm được.";
+  }
+
+  private foodApply(t: BrewTool, sp: BrewSpot): void {
+    const d = this.desk$;
+    if (t === "bread" && sp === "oven") { d.bread = "oven"; d.toast = 0; }
+    else if (t === "bread" && sp === "board") { d.bread = "board"; d.toastAt = d.toast; }
+    else if (t === "knife") d.sliced = true;
+    else if (t === "pate") d.pate++;
+    else if (t === "cha") d.cha++;
+    else if (t === "dochua") d.dochua++;
+    else if (t === "egg") { d.egg = "pan"; d.cook = 0; }
+    else if (t === "pan") { d.egg = "bread"; d.cookAt = d.cook; }
+    else if (t === "paper") d.wrapped = true;
+  }
+
+  /** Bánh trong lò giòn dần, trứng trong chảo chín dần. */
+  private foodTick(dt: number): void {
+    const d = this.desk$;
+    let dirty = false;
+    if (d.bread === "oven") { d.toast += (dt * this.ease()) / TOAST; dirty = true; }
+    if (d.egg === "pan") { d.cook += (dt * this.ease()) / COOK; dirty = true; }
+    if (dirty) { this.drawFood(); this.renderGauge(); }
+  }
+
+  /** Vẽ ổ bánh (trong lò hoặc trên thớt): độ vàng, đường xẻ, nhân, trứng, tương ớt, giấy gói; trứng trong chảo; thanh nhiệt. */
+  private drawFood(): void {
+    const d = this.desk$, b = this.breadEl;
+    if (!b) return;
+    const home = d.bread === "oven" ? this.desk.querySelector<HTMLElement>('[data-spot="oven"]') : this.boardEl;
+    if (home && b.parentElement !== home) home.insertBefore(b, home.firstChild);
+    b.hidden = d.bread === "none";
+    b.classList.toggle("in-oven", d.bread === "oven");
+    const tl = d.bread === "oven" ? d.toast : d.toastAt < 0 ? 0 : d.toastAt;
+    b.style.setProperty("--toast", Math.min(1.6, tl).toFixed(2));
+    b.classList.toggle("burnt", tl > TOAST_OK[1]);
+    b.querySelectorAll(".bm-fill").forEach((n) => n.remove());
+    const fill = (cls: string, src?: string) => { const f = el("span", "bm-fill " + cls, b); if (src) img(ITEMS + src + ".svg", "", f); return f; };
+    if (d.sliced) fill("bm-slit");
+    if (d.pate) fill("bm-pate").style.opacity = String(Math.min(1, 0.45 + d.pate * 0.3));
+    for (let i = 0; i < Math.min(5, d.cha); i++) fill("bm-cha").style.left = 22 + i * 13 + "%";
+    if (d.egg === "bread") fill("bm-egg", "tool_fried");
+    for (let i = 0; i < Math.min(3, d.dochua); i++) fill("bm-dochua").style.left = 24 + i * 20 + "%";
+    if (d.sauce > 0.02) fill("bm-sauce").style.opacity = String(Math.min(1, d.sauce * 3));
+    if (d.wrapped) fill("bm-wrap", "tool_paper");
+    // trứng trong chảo, thanh nhiệt
+    const pe = this.panEl?.querySelector<HTMLElement>(".bm-pegg");
+    if (pe) { pe.hidden = d.egg !== "pan"; pe.style.setProperty("--cook", Math.min(1.6, d.cook).toFixed(2)); pe.classList.toggle("burnt", d.cook > COOK_OK[1]); }
+    const bar = (k: string, v: number, on: boolean) => { const n = this.desk.querySelector<HTMLElement>(`[data-bar="${k}"]`); if (!n) return; n.classList.toggle("on", on); n.querySelector<HTMLElement>("i")!.style.width = Math.min(100, (v / 1.5) * 100) + "%"; };
+    bar("toast", d.bread === "oven" ? d.toast : 0, d.bread === "oven");
+    bar("cook", d.egg === "pan" ? d.cook : 0, d.egg === "pan");
+    this.desk.querySelector('[data-mach="oven"]')?.classList.toggle("run-oven", d.bread === "oven");
+    this.desk.querySelector('[data-mach="stove"]')?.classList.toggle("run-pan", d.egg === "pan");
+  }
+
   /** Một máy trên hàng máy: hình máy và tên. */
   private station(parent: HTMLElement, t: BrewTool, name: string): HTMLElement {
     const s = el("div", "bs-station", parent);
@@ -401,6 +547,7 @@ export class BrewPanel extends Modal {
     const spotAt = (x: number, y: number) => document.elementsFromPoint(x, y).map((n) => (n as HTMLElement).closest<HTMLElement>("[data-spot]")).find((n) => n && n !== src && !src.contains(n))?.dataset.spot as BrewSpot | undefined;
     // khuấy: góc quanh tâm ly; lắc: đổi chiều lên xuống
     let ang: number | null = null, turn = 0, lastY = y0, dir = 0, run = 0, flips = 0;
+    let sx0 = Infinity, sx1 = -Infinity, swiped = false, lastX = x0, hdir = 0, hrun = 0, hflips = 0, spread = 0;
     let poured = false, warned: BrewSpot | undefined, hoverSp: BrewSpot | undefined, hoverAt = 0;
     const stop = () => { if (this.pouring) { this.pouring.ghost.classList.remove("pouring"); this.pouring = null; this.render(); } };
     const move = (ev: PointerEvent) => {
@@ -432,6 +579,20 @@ export class BrewPanel extends Modal {
         return;
       }
       if (t === "spoon") { ang = null; turn = 0; }
+      // Phase 43: kéo dao dọc ổ bánh để xẻ; kéo hũ pa-tê qua lại trên bánh để quệt
+      if ((t === "knife" || t === "pate") && sp === "board" && this.food) {
+        if (t === "knife") {
+          sx0 = Math.min(sx0, ev.clientX); sx1 = Math.max(sx1, ev.clientX);
+          const w = this.boardEl.getBoundingClientRect().width;
+          if (!swiped && sx1 - sx0 > w * 0.45 && this.can("knife", "board") === null) { swiped = true; this.use("knife", "board"); }
+        } else {
+          const dx = ev.clientX - lastX; lastX = ev.clientX;
+          const dd = Math.sign(dx);
+          if (dd && dd !== hdir) { if (hrun > 24) hflips++; hdir = dd; hrun = 0; }
+          hrun += Math.abs(dx);
+          if (hflips >= 2 && this.can("pate", "board") === null) { hflips = 0; spread++; this.use("pate", "board"); }
+        }
+      }
       // lắc
       if (t === "shaker" && this.desk$.shakerIn.length) {
         const dy = ev.clientY - lastY; lastY = ev.clientY;
@@ -454,6 +615,9 @@ export class BrewPanel extends Modal {
       if (t === "cup" && (sp === "cup" || sp === "mat") && src !== this.cupEl) sp = "mat";
       if (t === "cup" && src === this.cupEl && (sp === "cup" || sp === "mat")) return;   // thả lại chỗ cũ
       if (t === "pf" && sp === "pf") return;
+      if (swiped || spread) return;   // đã xẻ / quệt trong lúc kéo
+      if (t === "bread" && src === this.breadEl && (sp === this.desk$.bread || (sp === "board" && this.desk$.bread === "board"))) return;   // thả lại chỗ cũ
+      if (t === "pan" && sp === "pan") return;
       if (sp === "mat" && t !== "cup") sp = "cup";
       if (sp) this.use(t, sp); else this.say("Thả vào đúng chỗ nhé: ly, phin, tay cầm, máy, khách hoặc thùng đổ.");
     };
@@ -464,6 +628,7 @@ export class BrewPanel extends Modal {
   tapTool(t: BrewTool): void {
     if (POUR[t]) { this.say(t === "shaker" ? "Giữ bình lắc kéo lên xuống để lắc; kéo tới ly rồi giữ tay để rót ra." : `Kéo ${TOOLS[t].name.toLowerCase()} tới ${t === "kettle" ? "phin" : "ly hoặc bình lắc"} rồi giữ tay để rót.`); return; }
     if (t === "spoon") { this.say("Kéo muỗng vào ly rồi xoay tròn để khuấy."); return; }
+    if (t === "knife" && this.food) { this.say("Kéo dao dọc theo ổ bánh trên thớt để xẻ."); return; }
     const nx = this.next();
     const spot = nx && nx.tool === t ? nx.to : TOOLS[t].tap.find((sp) => this.can(t, sp) === null);
     if (spot) this.use(t, spot); else this.say(this.can(t, TOOLS[t].tap[0] ?? "cup") ?? "Chưa dùng được cái này.");
@@ -471,6 +636,7 @@ export class BrewPanel extends Modal {
 
   /** Làm được không? Trả về lý do nếu không. */
   private can(t: BrewTool, sp: BrewSpot): string | null {
+    if (this.food) return this.foodCan(t, sp);
     const d = this.desk$;
     if (d.inSealer && (sp === "cup" || sp === "phin" || sp === "tray" || sp === "bin")) return "Ly đang trong máy dập nắp.";
     if (t === "beans" && (sp === "phin" || sp === "pf") && d.grounds < 0.9) return "Chưa có bột, giữ nút máy xay để xay cà phê đã.";
@@ -543,6 +709,8 @@ export class BrewPanel extends Modal {
       d.water += a / 0.5;   // một phin chứa nửa ly nước
       if (d.water > 1.15 && !d.spill.includes("tràn phin")) { d.spill.push("tràn phin"); this.say("Tràn phin rồi!"); }
       if (this.kettle.t < HOT && !d.spill.includes("nước chưa sôi")) { d.spill.push("nước chưa sôi"); this.say("Nước chưa sôi, cà phê sẽ nhạt!"); }
+    } else if (sp === "board") {
+      d.sauce += a;   // Phase 43: rưới tương ớt lên bánh
     } else if (sp === "cup") {
       d.vol[t] = (d.vol[t] ?? 0) + a;
       if (!d.cupIn.includes(t)) d.cupIn.push(t);
@@ -656,8 +824,9 @@ export class BrewPanel extends Modal {
     const why = this.can(t, sp);
     if (why) { sfx.play("error"); this.say(why); return false; }
     const d = this.desk$;
-    if (sp === "bin") { this.desk$ = freshDesk(); this.done = []; sfx.play("pour"); this.say("Đã đổ ly. Làm lại từ đầu nhé."); this.drawCup(); this.drawMachines(); this.render(); return true; }
-    if (sp === "seal") { d.inSealer = true; d.sealT = 0; sfx.play("tap"); this.verdict.textContent = ""; this.drawCup(); this.render(); return true; }   // chưa tính là dập: còn phải giữ cần
+    if (sp === "bin") { this.desk$ = freshDesk(); this.done = []; sfx.play("pour"); this.say(this.food ? "Đã bỏ ổ bánh. Làm lại từ đầu nhé." : "Đã đổ ly. Làm lại từ đầu nhé."); this.drawCup(); this.drawMachines(); this.render(); return true; }
+    if (this.food) this.foodApply(t, sp);
+    else if (sp === "seal") { d.inSealer = true; d.sealT = 0; sfx.play("tap"); this.verdict.textContent = ""; this.drawCup(); this.render(); return true; }   // chưa tính là dập: còn phải giữ cần
     if (t === "cup" && sp === "mat") d.cup = true;
     else if (t === "phin" && sp === "cup") { d.phin = "cup"; d.beans = 0; d.water = 0; d.drip = 0; }
     else if (t === "beans" && sp === "phin") { d.beans++; d.grounds = Math.max(0, d.grounds - 1); }
@@ -716,7 +885,12 @@ export class BrewPanel extends Modal {
     const cur = prog.find((p) => !p.ok);
     const nx = cur?.act, d = this.desk$;
     const coldKettle = nx?.tool === "kettle" && this.kettle.t < HOT;
-    const say = !nx ? "" : coldKettle ? (this.kettle.boiling ? "Chờ ấm sôi rồi rót nước sôi đầy phin" : "Bấm nút Đun cho ấm sôi đã") : nx.tool === "cup" && nx.to === "tray" && !this.guest ? "Kéo ly lên khay pha sẵn" : nx.say;
+    // Phase 43: đang chờ bánh giòn / trứng chín thì nhắc chờ
+    const waitBread = this.food && nx?.tool === "bread" && nx.to === "board" && d.bread === "oven" && d.toast < TOAST_OK[0];
+    const waitEgg = this.food && nx?.tool === "pan" && d.egg === "pan" && d.cook < COOK_OK[0];
+    const say = !nx ? "" : coldKettle ? (this.kettle.boiling ? "Chờ ấm sôi rồi rót nước sôi đầy phin" : "Bấm nút Đun cho ấm sôi đã")
+      : waitBread ? "Chờ bánh nướng vàng giòn (xem vạch Độ giòn) rồi kéo ra thớt" : waitEgg ? "Chờ trứng chín (xem vạch Độ chín) rồi kéo chảo đổ trứng vào bánh"
+      : (nx.tool === "cup" || nx.tool === "bread") && nx.to === "tray" && !this.guest ? (this.food ? "Kéo bánh lên khay pha sẵn" : "Kéo ly lên khay pha sẵn") : nx.say;
     if (this.hintEl) this.hintEl.textContent = !nx ? "" : nx.n && nx.n > 1 ? `Tiếp theo: ${say} (đã ${cur!.have}/${nx.n})` : `Tiếp theo: ${say}`;
     this.desk?.querySelectorAll(".bd-next").forEach((n) => n.classList.remove("bd-next"));
     if (nx) {
@@ -725,6 +899,7 @@ export class BrewPanel extends Modal {
         : nx.tool === "sealer" ? (d.inSealer ? this.desk.querySelector('[data-hold="seal"]') : this.cupEl)
         : hk ? this.desk.querySelector(`[data-hold="${hk}"]`)
         : nx.tool === "cup" && nx.to !== "mat" ? this.cupEl
+        : nx.tool === "bread" && this.food && d.bread !== "none" ? this.breadEl
         : this.desk.querySelector(`.bd-tool[data-tool="${nx.tool}"]`);
       target?.classList.add("bd-next");
     }
@@ -738,7 +913,13 @@ export class BrewPanel extends Modal {
     g.replaceChildren();
     const to = nx?.amt ? nx.to : "cup", tool = nx?.tool;
     let name = "Ly", lvl = total(d.vol), scale = 100, base = 0, color = mixColor(d.vol);
-    if (tool === "grinder") { name = "Bột xay"; lvl = d.grounds; scale = 25; color = "#6B3F22"; }
+    let band: [number, number] | null = null;
+    if (this.food) {
+      // Phase 43: tương ớt rưới tới vạch; chờ bánh giòn / trứng chín thì vạch là khoảng vừa
+      if (tool === "sauce") { name = "Tương ớt"; lvl = d.sauce; scale = 150; color = "#D93A30"; }
+      else if (d.egg === "pan" && (tool === "pan" || d.bread !== "oven")) { name = "Độ chín"; lvl = d.cook; scale = 66; color = "#F7B733"; band = COOK_OK; }
+      else { name = "Độ giòn"; lvl = d.bread === "oven" ? d.toast : Math.max(0, d.toastAt); scale = 66; color = "#C9833F"; band = d.bread === "oven" ? TOAST_OK : null; }
+    } else if (tool === "grinder") { name = "Bột xay"; lvl = d.grounds; scale = 25; color = "#6B3F22"; }
     else if (tool === "crusher") { name = "Đá bào"; lvl = d.crushed; scale = 50; color = "#CFE9F7"; }
     else if (tool === "steam") { name = "Độ nóng"; lvl = d.heat; scale = 66; color = "#E7745A"; }
     else if (to === "phin") { name = "Phin"; lvl = Math.min(1.2, d.water); scale = 80; color = "#9fd3ea"; }
@@ -750,7 +931,11 @@ export class BrewPanel extends Modal {
     const lv = el("i", "bs-glvl", bar);
     lv.style.height = Math.min(100, lvl * scale) + "%";
     lv.style.background = color;
-    if (nx?.amt) {
+    if (band) {
+      const m = el("i", "bs-gmark", bar);
+      m.style.bottom = band[0] * scale + "%";
+      m.style.height = (band[1] - band[0]) * scale + "%";
+    } else if (nx?.amt) {
       const tgt = base + nx.amt, tol = 0.2 * nx.amt * Math.min(1.5, this.ease());
       const m = el("i", "bs-gmark", bar);
       m.style.bottom = Math.max(0, (tgt - tol) * scale) + "%";
@@ -764,7 +949,7 @@ export class BrewPanel extends Modal {
   /** Trạng thái máy: số bột đã xay, đá bào, ấm đang đun / đã sôi, tay cầm trong máy, máy đang chạy. */
   private drawMachines(): void {
     const d = this.desk$, k = this.kettle, root = this.desk;
-    if (!root) return;
+    if (!root || this.food) return;
     const cnt = (what: string, v: number, unit: string) => { const n = root.querySelector<HTMLElement>(`[data-count="${what}"]`); if (n) n.textContent = v >= 0.05 ? `${(Math.floor(v * 10) / 10).toLocaleString("vi-VN")} ${unit}` : ""; };
     cnt("grounds", d.grounds, "muỗng");
     cnt("crushed", d.crushed, "chén");
@@ -792,6 +977,7 @@ export class BrewPanel extends Modal {
 
   /** Vẽ ly trên thảm: các lớp theo thứ đã cho vào (khuấy / lắc rồi thì một màu), đá, phin trên ly; ly trong máy dập nắp; nắp; đá bào; hơi nóng. */
   private drawCup(): void {
+    if (this.food) { this.drawFood(); return; }
     const d = this.desk$, g = this.cupEl;
     if (!g) return;
     const home = d.inSealer ? this.desk.querySelector<HTMLElement>('[data-spot="seal"]') : this.matEl;
@@ -832,8 +1018,8 @@ export class BrewPanel extends Modal {
     const prog = this.progress(), d = this.desk$;
     for (const p of prog) {
       const a = p.act;
-      if (a.tool === "cup" && a.to === "tray") continue;
-      if (p.have <= 0) { if (a.tool === "sealer") { err += 1; errs.push("chưa dập nắp"); } else { err += 3; errs.push("thiếu bước"); } continue; }
+      if ((a.tool === "cup" || a.tool === "bread") && a.to === "tray") continue;
+      if (p.have <= 0) { if (a.tool === "sealer") { err += 1; errs.push("chưa dập nắp"); } else if (a.tool === "paper") { err += 1; errs.push("chưa gói giấy"); } else { err += 3; errs.push("thiếu bước"); } continue; }
       if (a.amt) { const rel = Math.abs(p.have - p.need) / p.need, tol = 0.2 * Math.min(1.5, this.ease()); if (rel > tol) { err += rel > tol * 2.5 ? 3 : 1; /* lệch quá nửa thì hỏng ly như thiếu bước */ errs.push(a.tool === "grinder" ? (p.have < p.need ? "xay hơi ít" : "xay hơi nhiều") : a.tool === "steam" ? (p.have < p.need ? "sữa chưa đủ nóng" : "sữa nóng quá") : p.have < p.need ? "rót hơi ít" : "rót hơi nhiều"); } }
     }
     // số lượng (muỗng, quả, vòng khuấy, lần lắc): so tổng
@@ -849,7 +1035,13 @@ export class BrewPanel extends Modal {
     const order = [...new Set(this.acts.map(key))].map(firstAt).filter((i) => i >= 0);
     let inv = 0;
     for (let i = 1; i < order.length; i++) if (order[i] < order[i - 1]) inv++;
-    if (inv) { err += Math.min(2, inv); errs.push("sai thứ tự"); }
+    if (inv && !this.food) { err += Math.min(2, inv); errs.push("sai thứ tự"); }   // bánh mì: nướng bánh, chiên trứng song song được
+    if (this.food) {
+      if (d.toastAt >= 0 && d.toastAt < TOAST_OK[0]) { err += 1; errs.push("bánh chưa giòn"); }
+      if (d.toastAt > TOAST_OK[1]) { err += d.toastAt > 1.5 ? 2 : 1; errs.push("bánh cháy"); }
+      if (d.cookAt >= 0 && d.cookAt < COOK_OK[0]) { err += 1; errs.push("trứng còn sống"); }
+      if (d.cookAt > COOK_OK[1]) { err += 1; errs.push("trứng cháy"); }
+    }
     if (d.lifted >= 0 && d.lifted < 0.85) { err += 1; errs.push("nhấc phin sớm, hơi nhạt"); }
     if (total(d.shakerVol) > 0.03) { err += 1; errs.push("chưa rót hết bình lắc"); }
     err += d.spill.length; errs.push(...d.spill);

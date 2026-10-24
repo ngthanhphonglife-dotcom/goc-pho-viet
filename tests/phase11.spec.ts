@@ -43,9 +43,9 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   // --- Lv.1: Bạc xỉu, Trà đào còn khoá; khách không gọi món chưa mở; chỉ có khách ghé quán + học sinh ---
   expect(await G(page, "[biz.level, s.repLevel]")).toEqual([1, 1]);
   expect(await G(page, "cs.types().sort()")).toEqual(["casual", "student"]);
-  expect(await G(page, "[...new Set(Array.from({ length: 300 }, () => b.pickRecipe('student')))].sort()")).toEqual(["den", "sua", "tratac"]);
+  expect(await G(page, "[...new Set(Array.from({ length: 300 }, () => b.pickRecipe('student')))].sort()")).toEqual(["banhmi", "den", "sua", "tratac"]);
   await page.locator('[data-action="stall"]').tap();
-  await expect(stall.locator(".menu-card.locked")).toHaveCount(2);
+  await expect(stall.locator(".menu-card.locked")).toHaveCount(3);   // bạc xỉu, bánh mì ốp la (Lv.2), trà đào (Lv.3)
   await expect(stall.locator('[data-recipe="bacxiu"]')).toContainText("Mở ở uy tín Lv.2");
   await expect(stall.locator('[data-recipe="tradao"]')).toContainText("Mở ở uy tín Lv.3");
   await stall.locator(".btn.x").tap();
@@ -72,7 +72,7 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   await expect(up).toBeHidden();
   expect(await G(page, "[biz.level, s.repLevel, s.reputation]")).toEqual([2, 2, 31]);
   expect(await G(page, "cs.types().sort()")).toEqual(["casual", "office", "student"]);
-  expect(await G(page, "biz.openRecipes.map((r) => r.id)")).toEqual(["den", "sua", "tratac", "bacxiu"]);
+  expect(await G(page, "biz.openRecipes.map((r) => r.id)")).toEqual(["den", "sua", "tratac", "bacxiu", "banhmi", "banhmitrung"]);   // Phase 43: bánh mì
   await G(page, "cs.clear()");
   await page.locator('[data-action="stall"]').tap();
   await expect(stall.locator(".menu-card.locked")).toHaveCount(1);
@@ -142,7 +142,7 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   await expect(up).toContainText("Lv.4 — Đông khách");
   await up.locator('[data-panel="ok"]').tap();
   await expect(up).toBeHidden();
-  expect(await G(page, "[biz.level, cs.types().length, biz.openRecipes.length]")).toEqual([4, 4, 5]);
+  expect(await G(page, "[biz.level, cs.types().length, biz.openRecipes.length]")).toEqual([4, 4, 7]);
   const m1 = await G(page, "s.money");
   await sell(page, "sua"); // 25.000 + tip 3.000 + 1.000 (giao nhanh) + 1.000 (Lv.4)
   expect(await G(page, "s.money")).toBe(m1 + 30_000);
