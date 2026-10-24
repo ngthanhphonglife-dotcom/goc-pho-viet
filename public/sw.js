@@ -1,6 +1,6 @@
 // Service worker Góc Phố Việt — chơi lại được khi mất mạng.
 // Đổi VERSION mỗi lần phát hành để người chơi nhận bản mới.
-const VERSION = "gpv-057-0";
+const VERSION = "gpv-058-0";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",
   "./fonts/BeVietnamPro-Bold.woff2", "./fonts/BeVietnamPro-Medium.woff2"];
 

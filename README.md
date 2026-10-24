@@ -2,14 +2,14 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.57.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.7, tương ứng web 0.47.0).
+**Phiên bản web hiện tại: 0.58.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.7, tương ứng web 0.47.0).
 
 - **Chơi:** https://goc-pho-viet.netlify.app/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (miễn phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.57.0)
+## Game có gì (đến bản web 0.58.0)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -31,6 +31,7 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiê
 | **Hội chợ cuối tuần** | Tối Chủ Nhật (từ ngày 7) 16:00–22:00 phố Hiên Nhà thành phố đi bộ: xe cộ tạm tránh, năm gian hàng dựng dưới lòng đường có mái sọc, dây cờ; đăng ký gian riêng 50.000đ ở Quầy hàng › Hội chợ cuối tuần (quầy treo cờ, cắm biển "Gian hội chợ", khách đông hơn 60%); gian trò chơi miễn phí 3 lượt mỗi tối: ném vòng (bấm khi kim vào vùng xanh) và đoán món theo nguyên liệu, mỗi điểm một vé; 22:00 trao giải: "Gian hàng được yêu thích" (bán từ 12 ly, khách vui từ 70%: uy tín +5), "Khéo tay" (từ 4 vé: uy tín +2); bão thì hoãn; không có tiền thật, không may rủi |
 | **Phòng trọ và sức khoẻ** | Thanh sức khoẻ dưới đồng hồ: hao dần theo giờ, mỗi ly tự tay pha tốn thêm, nắng gắt mau mệt; dưới 40 thì "hơi mệt" (rót, xay chậm còn 80%, khó canh vạch), dưới 15 "kiệt sức" (65%), cạn sức thì phải ngồi nghỉ 45 phút; về phòng trọ ở đầu phố (hoặc chạm thanh sức khoẻ): chợp mắt 45 phút (2 lần một ngày), ăn cơm bình dân 35.000đ giờ trưa và tối; sắm 7 món cho phòng (nệm mới, quạt máy, rèm cửa, đèn ngủ, tranh, chậu cây, kệ sách) hiện ngay trong hình căn phòng, tăng tiện nghi; sáng ra sức khoẻ = 75 + tiện nghi, hôm qua kiệt sức thì trừ 10 |
 | **Giấc mơ có mặt bằng** | Mặt bằng "CHO THUÊ" giữa phố Hiên Nhà (chạm vào, hoặc Kế hoạch lớn › Giấc mơ): đủ uy tín Lv.4, đã đăng ký hộ kinh doanh và dành dụm 10.000.000đ thì ký hợp đồng thuê (cọc 3 tháng + sửa sang); thợ sửa 2 ngày (giàn giáo, băng rôn "Đang sửa sang"); khai trương: lời chúc của hàng xóm, người phụ, khách quen, mẹ gọi điện, uy tín +10; màn kết nhìn lại chặng đường theo lý do nghỉ việc, số ngày, số ly, khách quen, món của quán; rồi chơi tiếp: quán có bảng hiệu tên quán, mái hiên sọc, đèn, bàn ghế; khách đông hơn 25% (ngày khai trương 50%), chờ lâu hơn 30%; tiền thuê 700.000đ mỗi sáng thứ Hai, thiếu thì ghi nợ |
+| **Quán có bàn ghế** | Khách nhận ly xong có khi ngồi lại (ngồi thật trên ghế đẩu cạnh xe): 2 ghế quanh bàn đỏ, thêm 2 khi nâng cấp bàn ghế, 2 nữa ở mức cao nhất, 4 ghế trước quán có mặt bằng; ngồi một lúc thì có khi gọi thêm một ly (bong bóng món, thanh chờ): mang ra bàn từ khay hoặc pha ngay cho bàn trong bảng Đơn hàng › Bàn ghế; chờ lâu quá thì đứng dậy về (không mất uy tín); khách đi để lại ly bẩn trên bàn, phải dọn mới có người ngồi, bàn bẩn làm khách đang xếp hàng ngại (kiên nhẫn ×0,9); người phụ trong ca tự mang ra bàn và dọn bàn; tổng kết ngày có dòng khách ngồi lại, ly mang ra bàn, bàn đã dọn |
 | **Người phụ quán** | Bốn người phụ (Mai, Tú, Ngân, chị Hạnh), mỗi người một tính cách và điểm mạnh; xếp ca sáng, chiều tối hoặc cả ngày (cùng lúc tối đa 2 người); trong ca họ đứng cạnh xe, tự pha món khách đang chờ và giao ly; trả công theo ca hôm nào có làm; làm nhiều thì lên tay nghề (5 mức) |
 | **Xe cà phê thứ hai** | Mua thêm một xe nhỏ đặt ở chợ, công viên hoặc bờ sông, giao một người phụ trông; trong ca xe tự bán theo lượng khách của khu và tay nghề người trông, dùng chung kho nguyên liệu; tổng kết ngày tách riêng phần xe hai, có phí giữ xe; thấy xe hai và người trông trên phố |
 | **Tiêu tiền cuối game** | Thuê người phụ quán, mua xe thứ hai, góp sức xây dựng phố (6 công trình) |
@@ -70,7 +71,7 @@ npm test           # Playwright: 5 màn hình (cần Chromium)
 npm run sim        # mô phỏng kinh tế 90 ngày → docs/balance/SIMULATION.md
 ```
 
-Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `phase44`, `phase45`, `phase46`, `phase47`, `phase48`, `phase49`, `phase50`, `brew047`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
+Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `phase44`, `phase45`, `phase46`, `phase47`, `phase48`, `phase49`, `phase50`, `phase51`, `brew047`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
 
 ## Cấu trúc thư mục
 
@@ -128,7 +129,7 @@ Các khoá ký của Apple nằm trong GitHub Secrets (`APPSTORE_*`), không có
 - **Lộ trình 1 (phase 0 đến 27):** xong. Nền web, vòng chơi cà phê, tiến trình, thế giới sống, mùa và sự kiện, âm thanh, lưu game, cài đặt và trợ năng, kinh tế, hướng dẫn, hiệu ứng, hiệu năng. Chi tiết trong `docs/phases/ROADMAP.md`.
 - **Lộ trình 2 (cốt truyện và đời sống khu phố):** xong, mỗi phase đều chơi được trên link web. Đã xong phase 29 đến 34 (cốt truyện mở đầu, bắt đầu từ số 0, bộ máy sự kiện đời sống, luật chung, các lực lượng và phương tiện, nhân vật có vai trò). Phase 35 xong (cư dân có bộ óc, các tầng lớp người); đồ hoạ có chiều sâu đợt 1 (0.36.0) và đợt 2 nhìn chéo ở khu quầy cà phê (0.37.0) xong; 0.37.1 bỏ hết hình ảnh hoa sữa, ảnh và mô tả App Store tự cập nhật; 0.37.2 dời cột điện khỏi mặt tiền UBND, thêm chiều sâu cho các khu (nhà có mái và bệ tường, sạp chợ, đài phun nước, lan can bờ sông, cột đèn); 0.37.3 nhân vật tròn khối (sáng bên trái, tối bên phải ở đầu, thân, tay, chân); tiếp theo vẽ lại các khu còn lại. Phase 36 xong (0.38.0: ngân hàng, điện lực, quản lý thị trường, trường học). Phase 37 xong (0.39.0: thương hiệu quán). Phase 38 xong (0.40.0: ba tuyến truyện dài, mỗi tuyến 3 kết). Phase 39 xong (0.41.0: mô phỏng kinh tế tính cả ngân hàng, thương hiệu, tuyến truyện; độ nhận biết tăng chậm hơn, tin đồn cách nhau ít nhất 4 ngày; chạy lại toàn bộ test). Lộ trình 2 đã xong. Bản 0.42.0: quà của kết truyện hiện ra trên phố, khách cầm ly in tên quán, thêm ba tuyến truyện cho Chú Tư, Cô Ba, Minh; 0.42.1 Lan hát trên sân khấu nhỏ buổi tối.
 - **Lộ trình 3 (mở rộng quán và khu phố, phase 40–42):** xong. Phase 40 xong (0.43.0: tiếng hát của Lan, vỗ tay). 0.44.0–0.47.0: làm lại cách pha chế (quầy pha toàn màn hình, máy như ngoài đời). Phase 41 xong (0.48.0: người phụ quán). Phase 42 xong (0.49.0: xe cà phê thứ hai). Chi tiết trong `docs/phases/ROADMAP_3.md`.
-- **Lộ trình 4 (quán sống như ngoài đời, phase 43–52):** đang làm. Phase 43 xong (0.50.0: bánh mì), phase 44 xong (0.51.0: đơn giao hàng), phase 45 xong (0.52.0: khách quen "như mọi khi"), phase 46 xong (0.53.0: món của riêng quán), phase 47 xong (0.54.0: thời tiết lớn), phase 48 xong (0.55.0: hội chợ cuối tuần), phase 49 xong (0.56.0: phòng trọ và sức khoẻ), phase 50 xong (0.57.0: giấc mơ có mặt bằng). Tiếp theo 51 quán có bàn ghế, 52 cân bằng và kiểm tra. Chi tiết trong `docs/phases/ROADMAP_4.md`.
+- **Lộ trình 4 (quán sống như ngoài đời, phase 43–52):** đang làm. Phase 43 xong (0.50.0: bánh mì), phase 44 xong (0.51.0: đơn giao hàng), phase 45 xong (0.52.0: khách quen "như mọi khi"), phase 46 xong (0.53.0: món của riêng quán), phase 47 xong (0.54.0: thời tiết lớn), phase 48 xong (0.55.0: hội chợ cuối tuần), phase 49 xong (0.56.0: phòng trọ và sức khoẻ), phase 50 xong (0.57.0: giấc mơ có mặt bằng), phase 51 xong (0.58.0: quán có bàn ghế). Tiếp theo 52 cân bằng và kiểm tra. Chi tiết trong `docs/phases/ROADMAP_4.md`.
 
 Việc còn lại ngoài hai lộ trình: đo hiệu năng trên iPhone thật, Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư) và nhờ người bản ngữ soát bản tiếng Anh.
 

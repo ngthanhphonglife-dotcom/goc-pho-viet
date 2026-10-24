@@ -20,7 +20,8 @@ export interface Customer {
   look: string;
   recipe: string;
   c: Character;
-  state: "arriving" | "waiting" | "leaving";
+  /** Phase 51: "toSeat" = đi tới ghế; "seated" = đang ngồi lại quán. */
+  state: "arriving" | "waiting" | "leaving" | "toSeat" | "seated";
   slot: number;
   path: Pt[];
   patience: number;
@@ -38,7 +39,12 @@ export interface Customer {
   guessed?: boolean;
   /** chọn đúng món ruột */
   right?: boolean;
+  /** Phase 51: ghế đang ngồi, thời gian còn ngồi, món gọi thêm (đang chờ mang ra bàn) */
+  seat?: number; sitT?: number; more?: string | null; asked?: boolean;
 }
+/** Phase 51: một chỗ ngồi — ghế (chỗ khách ngồi, hướng mặt) và mặt bàn (chỗ để ly bẩn). */
+export interface Seat { x: number; y: number; dir: 1 | -1; tx: number; ty: number }
+export const SEAT_RULES = { sit: [20, 34] as [number, number], askAt: 12, more: 0.4, wait: 28 };
 /** Phase 45: khách quen sắp ghé (Boot chọn). */
 export interface RegularVisit { id: string; look: string; type: CustomerType; recipe: string; usual: boolean }
 
@@ -66,6 +72,16 @@ export class Customers {
   onLost: (c: Customer) => void = () => {};
   /** Phase 46: tên hình ly của một món (món riêng không có hình riêng). */
   iconOf: (recipe: string) => string = () => "";
+  /** Phase 51: các chỗ ngồi đang có (Boot tính theo bàn ghế đã nâng cấp, quán có mặt bằng). */
+  seats: () => Seat[] = () => [];
+  /** Phase 51: khả năng khách ngồi lại sau khi nhận ly (0 = không ai ngồi). */
+  sitChance: () => number = () => 0;
+  /** Phase 51: ghế bẩn (khách vừa đi, còn ly) — phải dọn mới có người ngồi. */
+  readonly dirty = new Set<number>();
+  onSit: (c: Customer) => void = () => {};
+  private taken = new Map<number, number>();
+  private dirtyG: Graphics | null = null;
+  private dirtyKey = "";
   /** Phase 45: lần ra khách này có phải khách quen không (Boot quyết định). */
   pickRegular: () => RegularVisit | null = () => null;
   /** 0.35: khách rời quầy kèm tâm trạng (để cư dân nhớ quán phục vụ ra sao) */
@@ -160,10 +176,59 @@ export class Customers {
     this.onChange();
   }
 
+  /** Phase 51: ghế còn trống và sạch. */
+  freeSeat(): number {
+    const n = this.seats().length;
+    for (let i = 0; i < n; i++) if (!this.taken.has(i) && !this.dirty.has(i)) return i;
+    return -1;
+  }
+  /** Phase 51: khách đang ngồi (ghế → khách). */
+  get seated(): Customer[] { return this.list.filter((c) => c.state === "seated" || c.state === "toSeat"); }
+  takenBy(i: number): Customer | undefined { const u = this.taken.get(i); return u === undefined ? undefined : this.list.find((c) => c.uid === u); }
+
+  /** Phase 51: khách nhận ly xong thì ngồi lại một lúc. */
+  private sitDown(cu: Customer, seat: number, mood: Customer["mood"]): void {
+    const i = this.queue.indexOf(cu);
+    if (i >= 0) this.queue.splice(i, 1);
+    const sp = this.seats()[seat];
+    cu.state = "toSeat"; cu.seat = seat; cu.slot = -1; cu.asked = false; cu.more = null;
+    cu.mood = mood; cu.moodT = 2.2;
+    cu.c.expression = mood === "happy" ? "happy" : "normal";
+    this.taken.set(seat, cu.uid);
+    this.onMood(cu);
+    this.onSit(cu);
+    this.go(cu, { x: sp.x, y: sp.y });
+    this.drawBubble(cu);
+    this.onChange();
+  }
+  /** Phase 51: khách đứng dậy ra về, bàn còn ly bẩn. */
+  private standUp(cu: Customer, mood: Customer["mood"]): void {
+    if (cu.seat !== undefined) { this.taken.delete(cu.seat); this.dirty.add(cu.seat); }
+    cu.more = null;
+    cu.c.play("walk");
+    this.leave(cu, mood);
+  }
+  /** Phase 51: mang món gọi thêm ra bàn. Trả về khách hoặc null. */
+  serveSeat(uid: number): Customer | null {
+    const cu = this.list.find((c) => c.uid === uid);
+    if (!cu || cu.state !== "seated" || !cu.more) return null;
+    cu.more = null;
+    cu.mood = "happy"; cu.moodT = 2.2;
+    cu.c.expression = "happy";
+    cu.sitT = Math.max(cu.sitT ?? 0, 8);
+    this.drawBubble(cu);
+    this.onChange();
+    return cu;
+  }
+  /** Phase 51: dọn một bàn bẩn. */
+  clean(i: number): boolean { const ok = this.dirty.delete(i); if (ok) this.onChange(); return ok; }
+
   /** Giao ly cho khách đầu hàng. Trả về khách (đã rời hàng) hoặc null nếu khách không còn ở đầu hàng. */
   serve(uid: number, mood: "happy" | "ok" | "meh"): Customer | null {
     const cu = this.front;
     if (!cu || cu.uid !== uid) return null;
+    const seat = mood !== "meh" && Math.random() < this.sitChance() ? this.freeSeat() : -1;
+    if (seat >= 0) { this.sitDown(cu, seat, mood); cu.c.react(1.2); return cu; }
     this.leave(cu, mood);
     cu.c.react(1.2);
     return cu;
@@ -182,8 +247,31 @@ export class Customers {
     for (const cu of this.list) { this.layer.removeChild(cu.c, cu.bubble); cu.c.destroy({ children: true }); cu.bubble.destroy({ children: true }); }
     this.list.length = 0;
     this.queue.length = 0;
+    this.taken.clear();
+    this.dirty.clear();   // sang ngày mới bàn đã dọn
     this.timer = 4;
     this.onChange();
+  }
+
+  /** Phase 51: ly bẩn trên bàn (mỗi ghế bẩn một ly cạnh mép bàn). */
+  private drawDirty(): void {
+    const seats = this.seats();
+    const key = [...this.dirty].sort().map((i) => { const s = seats[i]; return s ? `${i}:${s.tx}:${s.ty}` : ""; }).join("|") + "@" + this.rs;
+    if (key === this.dirtyKey) return;
+    this.dirtyKey = key;
+    if (!this.dirtyG) { this.dirtyG = new Graphics(); this.dirtyG.label = "dirty-cups"; this.layer.addChild(this.dirtyG); }
+    const g = this.dirtyG.clear(), rs = this.rs;
+    let z = 0;
+    for (const i of this.dirty) {
+      const s = seats[i];
+      if (!s) continue;
+      const x = s.tx + (s.dir === 1 ? -22 : 22), y = s.ty;
+      z = Math.max(z, y + 2);
+      g.poly([(x - 9) * rs, (y - 26) * rs, (x + 9) * rs, (y - 26) * rs, (x + 7) * rs, y * rs, (x - 7) * rs, y * rs]).fill({ color: 0xf4fafd, alpha: 0.9 }).stroke({ width: 2 * rs, color: 0x4b2e2e });
+      g.rect((x - 6) * rs, (y - 9) * rs, 12 * rs, 8 * rs).fill(0x8a5632);
+      g.rect((x + 2) * rs, (y - 40) * rs, 3 * rs, 16 * rs).fill(0xd93a30);
+    }
+    g.zIndex = z || 1600;
   }
 
   /** Khách tại toạ độ phố (để chạm). */
@@ -214,8 +302,8 @@ export class Customers {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const cu = this.list[i];
       const c = cu.c;
-      // dồn hàng
-      if (cu.state !== "leaving") {
+      // dồn hàng (khách đang ngồi không nằm trong hàng)
+      if (cu.state === "arriving" || cu.state === "waiting") {
         const slot = this.queue.indexOf(cu);
         if (slot !== cu.slot) { cu.slot = slot; this.go(cu, { x: SLOTS[slot].x + this.dx, y: SLOTS[slot].y }); cu.state = "arriving"; changed = true; }
       }
@@ -248,11 +336,32 @@ export class Customers {
         c.play(c.wx !== x0 || c.wy !== y0 || !cu.path.length ? "walk" : "idle");
         if (!cu.path.length) {
           if (cu.state === "leaving") { this.layer.removeChild(c, cu.bubble); c.destroy({ children: true }); cu.bubble.destroy({ children: true }); this.list.splice(i, 1); continue; }
+          if (cu.state === "toSeat") {
+            // Phase 51: tới ghế thì ngồi xuống, quay mặt vào bàn
+            const sp = this.seats()[cu.seat ?? 0];
+            cu.state = "seated"; cu.sitT = SEAT_RULES.sit[0] + Math.random() * (SEAT_RULES.sit[1] - SEAT_RULES.sit[0]);
+            c.play("sit"); if (sp) c.dir = sp.dir;
+            changed = true;
+            c.update(dt); this.placeBubble(cu);
+            continue;
+          }
           cu.state = "waiting";
           c.play("idle");
           c.dir = -1;
           changed = true;
         }
+      } else if (cu.state === "seated" && !paused) {
+        // Phase 51: ngồi lại; giữa chừng có khi gọi thêm một ly, chờ mang ra bàn
+        if (c.anim !== "sit") c.play("sit");
+        cu.sitT = (cu.sitT ?? 0) - dt;
+        if (!cu.asked && !cu.more && (cu.sitT ?? 0) < SEAT_RULES.askAt) {
+          cu.asked = true;
+          if (Math.random() < SEAT_RULES.more) { cu.more = this.pick(cu.type); cu.recipe = cu.more; cu.mood = null; cu.max = cu.patience = SEAT_RULES.wait * this.patienceMul(); cu.usual = false; this.drawBubble(cu); changed = true; }
+        }
+        if (cu.more) {
+          cu.patience -= dt * 0.5 * this.drainMul();
+          if (cu.patience <= 0) { this.standUp(cu, "meh"); changed = false; }
+        } else if ((cu.sitT ?? 0) <= 0) { this.standUp(cu, cu.mood === "happy" ? "happy" : "ok"); changed = false; }
       } else if (cu.state === "waiting" && !paused) {
         cu.patience -= dt * (cu.slot === 0 ? 1 : 0.5) * this.drainMul();
         if (cu.patience <= 0) { this.onLost(cu); this.leave(cu, "angry"); changed = false; }
@@ -263,6 +372,7 @@ export class Customers {
       c.update(dt);
       this.placeBubble(cu);
     }
+    this.drawDirty();
     if (changed) this.onChange();
   }
 
@@ -309,7 +419,7 @@ export class Customers {
 
   private placeBubble(cu: Customer): void {
     const b = cu.bubble;
-    b.visible = cu.mood ? cu.moodT > 0 : cu.state === "waiting";
+    b.visible = cu.mood ? cu.moodT > 0 : cu.state === "waiting" || (cu.state === "seated" && !!cu.more);
     if (!b.visible) return;
     b.position.set(cu.c.wx * this.rs, (cu.c.wy - 322 * cu.c.size - (cu.slot > 0 && cu.slot % 2 === 0 ? 34 : 0)) * this.rs);
     const bar = b.getChildByLabel("bar") as Graphics | null;
@@ -320,6 +430,6 @@ export class Customers {
   }
 
   snapshot() {
-    return this.list.map((cu) => ({ uid: cu.uid, type: cu.type, look: cu.look, recipe: cu.recipe, state: cu.state, slot: cu.slot, x: cu.c.wx, y: cu.c.wy, patience: cu.patience, max: cu.max, mood: cu.mood, bubble: cu.bubble.visible, reg: cu.reg, usual: cu.usual, guessed: cu.guessed }));
+    return this.list.map((cu) => ({ uid: cu.uid, type: cu.type, look: cu.look, recipe: cu.recipe, state: cu.state, slot: cu.slot, x: cu.c.wx, y: cu.c.wy, patience: cu.patience, max: cu.max, mood: cu.mood, bubble: cu.bubble.visible, reg: cu.reg, usual: cu.usual, guessed: cu.guessed, seat: cu.seat, more: cu.more, anim: cu.c.anim }));
   }
 }
