@@ -64,7 +64,7 @@ test("Phase 38: tuyến truyện dài — chương mở theo ngày, lựa chọn
   const h4 = await talk(page, "hoang");
   expect(h4[0]).toContain("hôm nay tôi nộp đơn rồi");
   expect(await G(page, "[A.get('sach').ending, A.rateMul, A.done, s.reputation - " + rep0 + ", R.get('hoang').pts - " + pts0 + ", b.rateParts().length, b.rateParts()[10]]"))
-    .toEqual(["goc", 1.04, 1, 6, 23, 11, 1.04]);
+    .toEqual(["goc", 1.04, 1, 6, 23, 12, 1.04]);
   expect(await G(page, "A.pendingFor('hoang', 3)")).toBeNull();
 
   // --- kết khác nhau theo lựa chọn ---

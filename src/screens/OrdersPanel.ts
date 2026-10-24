@@ -12,12 +12,16 @@ export interface OrderActions { ready(uid: number): void; brew(uid: number): voi
 /** Phase 44: phần đơn giao hàng (ứng dụng ĂnNgay) ở đầu bảng Đơn hàng. */
 export interface DeliveryHooks { delivery: Delivery; now: () => number; text: (items: string[]) => string; join(): void; accept(id: number): void; decline(id: number): void }
 
+/** Phase 45: khách quen — tên, mốc thân, chọn món "như mọi khi", mở Sổ tay khách quen. */
+export interface RegularHooks { name(id: string): string; tier(id: string): string; guess(uid: number, recipe: string): void; notebook(): void }
+
 /** Bảng Đơn hàng (Phase 8): khách đang chờ; khách đầu hàng có nút giao ly / pha ngay / hết món. */
 export class OrdersPanel extends Modal {
   private timer = 0;
   private sig = "";
 
   delivery: DeliveryHooks | null = null;
+  regulars: RegularHooks | null = null;
   constructor(host: HTMLElement, private customers: Customers, private biz: Business, private actions: OrderActions) {
     super(host, "Đơn hàng", "Orders");
   }
@@ -35,7 +39,7 @@ export class OrdersPanel extends Modal {
     const q = this.customers.queue;
     const front = this.customers.front;
     const D = this.delivery;
-    const sig = q.map((c) => c.uid + c.state).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
+    const sig = q.map((c) => c.uid + c.state + (c.guessed ? "g" : "")).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
       + "|" + (D ? `${D.delivery.on}${D.delivery.joinBlocked ?? ""}${D.delivery.open.map((o) => o.id + o.state).join(",")}${D.now()}` : "");
     if (sig === this.sig) {
       for (const c of q) {
@@ -52,19 +56,39 @@ export class OrdersPanel extends Modal {
     q.forEach((c, i) => {
       const r = this.biz.recipe(c.recipe);
       const isFront = front === c;
+      const R = c.reg ? this.regulars : null;
+      const hidden = !!c.usual && !c.guessed;
       const row = el("div", "ord-row" + (isFront ? " front" : "") + (c.state === "arriving" ? " coming" : ""), list);
       row.dataset.order = String(c.uid);
       img(CHARS + "portrait_" + c.look + ".svg", "ord-face", row);
       const info = el("div", "ord-info", row);
       const head = el("div", "ord-head", info);
-      el("strong", "", head, `${i + 1}. ${TYPES[c.type].name}`);
-      el("span", "ord-price", head, formatMoney(r.price));
-      const drink = el("div", "ord-drink", info);
-      img(ITEMS + r.icon + ".svg", "", drink);
-      el("span", "", drink, r.name + (c.state === "arriving" ? " · đang tới…" : ""));
+      el("strong", "", head, `${i + 1}. ${R ? R.name(c.reg!) : TYPES[c.type].name}`);
+      if (R) el("span", "ord-reg", head, R.tier(c.reg!)).dataset.reg = c.reg!;
+      if (!hidden) el("span", "ord-price", head, formatMoney(r.price));
+      const drink = el("div", "ord-drink" + (hidden ? " usual" : ""), info);
+      if (hidden) el("span", "", drink, "“Như mọi khi nha!”" + (c.state === "arriving" ? " · đang tới…" : ""));
+      else {
+        img(ITEMS + r.icon + ".svg", "", drink);
+        el("span", "", drink, r.name + (c.state === "arriving" ? " · đang tới…" : ""));
+      }
       const bar = el("div", "ord-bar", info);
       el("i", "", bar).style.width = Math.max(0, (c.patience / c.max) * 100).toFixed(0) + "%";
-      if (isFront) {
+      if (isFront && hidden && R) {
+        // Phase 45: nhớ xem khách quen hay uống gì
+        const box = el("div", "ord-usual", row);
+        el("span", "ord-ask", box, "Món gì nhỉ?");
+        const opts = el("div", "ord-guess", box);
+        for (const o of this.biz.openRecipes) {
+          const b = button("", opts, "", () => R.guess(c.uid, o.id));
+          b.dataset.guess = o.id;
+          img(ITEMS + o.icon + ".svg", "", b);
+          el("span", "", b, o.name);
+        }
+        const acts = el("div", "ord-actions", box);
+        button("small", acts, "Giở sổ tay", () => R.notebook()).dataset.serve = "notebook";
+        button("", acts, "Hết món", () => this.actions.dismiss(c.uid)).dataset.serve = "dismiss";
+      } else if (isFront) {
         const acts = el("div", "ord-actions", row);
         const has = this.biz.ready.some((x) => x.recipe === c.recipe);
         const can = this.biz.canMake(r) > 0;
@@ -78,6 +102,7 @@ export class OrdersPanel extends Modal {
       }
     });
     const row = el("div", "modal-actions", this.body);
+    if (this.regulars) button("", row, "Sổ tay khách quen", () => this.regulars!.notebook()).dataset.orders = "notebook";
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";
   }
 

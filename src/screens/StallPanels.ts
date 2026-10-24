@@ -80,7 +80,8 @@ export class StallPanel extends Modal {
  * 0.47: có máy như ngoài đời — máy xay cà phê (giữ nút để xay), máy pha espresso (múc bột vào tay cầm, nén, gắn vào máy,
  * giữ nút Chiết; giữ nút Đánh sữa để hâm sữa), ấm siêu tốc (bấm Đun, chờ sôi), máy xay đá bào, máy dập nắp ly.
  */
-export interface BrewGuest { look: string; name: string }
+/** Phase 45: `say` = câu khách nói ở quầy (khách quen: "Như mọi khi nha!"). */
+export interface BrewGuest { look: string; name: string; say?: string }
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 /** Đồ nghề và nguyên liệu: hình, tên, chỗ đặt mặc định khi chỉ chạm (thao tác đếm). */
 const TOOLS: Record<BrewTool, { icon: string; name: string; tap: BrewSpot[] }> = {
@@ -275,7 +276,7 @@ export class BrewPanel extends Modal {
     this.bubble = el("div", "bs-bubble", top);
     img(ITEMS + this.recipe.icon + ".svg", "", this.bubble);
     const unit = this.food ? "ổ" : "ly";   // Phase 43: bánh mì tính theo ổ
-    el("span", "", this.bubble, this.guest ? `Cho mình một ${unit} ${this.recipe.name.toLowerCase()} nha!` : `${this.food ? "Làm" : "Pha"} sẵn một ${unit} ${this.recipe.name.toLowerCase()} để lên khay`);
+    el("span", "", this.bubble, this.guest ? this.guest.say ?? `Cho mình một ${unit} ${this.recipe.name.toLowerCase()} nha!` : `${this.food ? "Làm" : "Pha"} sẵn một ${unit} ${this.recipe.name.toLowerCase()} để lên khay`);
     const card = el("div", "bs-card", top);
     const pic = el("div", "brew-cup", card);
     img(ITEMS + this.recipe.icon + ".svg", "", pic);

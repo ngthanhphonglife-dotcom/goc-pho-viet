@@ -972,3 +972,19 @@
 .dl-info { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: calc(26 * var(--u)); text-align: left; }
 .dl-when { font-size: calc(24 * var(--u)); color: var(--sub); }
 .dl-when.wait { color: var(--primary); font-weight: 700; }
+
+/* Phase 45: khách quen "như mọi khi", Sổ tay khách quen */
+.ord-reg { margin-right: auto; margin-left: calc(4 * var(--u)); align-self: center; padding: 0 calc(12 * var(--u)); border-radius: calc(16 * var(--u)); background: #fde4e1; color: #ae1c3f; font-size: calc(22 * var(--u)); font-weight: 700; white-space: nowrap; }
+.ord-drink.usual { font-style: italic; color: #ae1c3f; font-weight: 700; }
+.ord-usual { flex-basis: 100%; display: grid; gap: calc(8 * var(--u)); }
+.ord-ask { font-size: calc(26 * var(--u)); color: var(--sub); text-align: left; }
+.ord-guess { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(190 * var(--u)), 1fr)); gap: calc(8 * var(--u)); }
+.modal .ord-guess .btn { display: flex; align-items: center; gap: calc(6 * var(--u)); min-height: calc(76 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); font-size: calc(24 * var(--u)); line-height: 1.1; text-align: left; }
+.ord-guess .btn img { width: calc(48 * var(--u)); height: calc(48 * var(--u)); flex: none; }
+.rg-tier { display: inline-block; padding: 0 calc(12 * var(--u)); border-radius: calc(16 * var(--u)); background: #f3eadb; color: var(--sub); font-size: calc(22 * var(--u)); font-weight: 700; }
+.rg-tier[data-tier="regular"] { background: #fde4e1; color: #ae1c3f; }
+.rg-tier[data-tier="close"], .rg-tier[data-tier="dear"] { background: #ae1c3f; color: #fff; }
+.rg-fav { display: flex; align-items: center; gap: calc(8 * var(--u)); margin: calc(6 * var(--u)) 0; font-size: calc(26 * var(--u)); font-weight: 700; color: var(--ink); }
+.rg-fav img { width: calc(52 * var(--u)); height: calc(52 * var(--u)); }
+.rg-card.locked { opacity: 0.7; }
+.rg-unknown { display: grid; place-items: center; font-size: calc(56 * var(--u)); font-weight: 700; color: var(--sub); }

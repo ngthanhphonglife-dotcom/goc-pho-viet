@@ -15,7 +15,7 @@ test("Phase 37: thương hiệu — độ nhận biết, tiếng tăm, tin đồ
   const panel = page.locator('[data-name="Brand"]');
 
   // --- ván mới: chưa ai biết quán ---
-  expect(await G(page, "[B.awareness, B.regulars, B.buzzLabel, B.rateMul, b.rateParts().length, b.rateParts()[9]]")).toEqual([0, 0, "normal", 1, 11, 1]);
+  expect(await G(page, "[B.awareness, B.regulars, B.buzzLabel, B.rateMul, b.rateParts().length, b.rateParts()[9]]")).toEqual([0, 0, "normal", 1, 12, 1]);
 
   // --- bán hàng: khách vừa ý làm độ nhận biết và tiếng tăm tăng; ly in tên cộng thêm ---
   await G(page, "(() => { for (let i = 0; i < 50; i++) B.onSale('happy'); })()");

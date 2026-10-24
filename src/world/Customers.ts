@@ -30,7 +30,17 @@ export interface Customer {
   moodT: number;
   /** 0.35: cư dân có tên tự ghé quầy (id của họ) — rời quầy thì trả lại cho phố */
   who?: string;
+  /** Phase 45: khách quen (id trong REGULARS) */
+  reg?: string;
+  /** Phase 45: khách quen chỉ nói "Như mọi khi nha!" — món ẩn cho tới khi người bán nhớ ra */
+  usual?: boolean;
+  /** đã chọn món "như mọi khi" (đúng hay sai thì món cũng hiện ra) */
+  guessed?: boolean;
+  /** chọn đúng món ruột */
+  right?: boolean;
 }
+/** Phase 45: khách quen sắp ghé (Boot chọn). */
+export interface RegularVisit { id: string; look: string; type: CustomerType; recipe: string; usual: boolean }
 
 export class Customers {
   readonly list: Customer[] = [];
@@ -54,6 +64,8 @@ export class Customers {
   /** Phase 41: người phụ giữ khách (Ngân) làm khách đang chờ bớt sốt ruột. */
   drainMul: () => number = () => 1;
   onLost: (c: Customer) => void = () => {};
+  /** Phase 45: lần ra khách này có phải khách quen không (Boot quyết định). */
+  pickRegular: () => RegularVisit | null = () => null;
   /** 0.35: khách rời quầy kèm tâm trạng (để cư dân nhớ quán phục vụ ra sao) */
   onMood: (c: Customer) => void = () => {};
   /** 0.35: cư dân có tên đã rời quầy xong — Minds cho họ đi tiếp trên phố */
@@ -79,7 +91,7 @@ export class Customers {
   get front(): Customer | null { const f = this.queue[0]; return f && f.state === "waiting" && f.slot === 0 ? f : null; }
 
   /** Thêm một khách (test có thể chỉ định loại/món/hướng). Trả về null nếu hàng đã đủ 6. */
-  spawn(type?: CustomerType, recipe?: string, fromLeft = Math.random() < 0.5, opts: { look?: string; x?: number; y?: number; who?: string } = {}): Customer | null {
+  spawn(type?: CustomerType, recipe?: string, fromLeft = Math.random() < 0.5, opts: { look?: string; x?: number; y?: number; who?: string; reg?: string; usual?: boolean } = {}): Customer | null {
     if (this.queue.length >= QUEUE_MAX || !this.tex) return null;
     const pool = this.types();
     const t = type ?? pool[Math.floor(Math.random() * pool.length)];
@@ -101,12 +113,21 @@ export class Customers {
     this.layer.addChild(bubble);
     const cu: Customer = { uid: ++this.uid, type: t, look, recipe: recipe ?? this.pick(t), c, state: "arriving", slot: -1, path: [], patience: def.patience * this.patienceMul(), max: def.patience * this.patienceMul(), mood: null, bubble, moodT: 0 };
     if (opts.who) cu.who = opts.who;
+    if (opts.reg) { cu.reg = opts.reg; if (opts.usual) cu.usual = true; }
     this.list.push(cu);
     this.queue.push(cu);
     this.drawBubble(cu);
     this.onChange();
     return cu;
   }
+
+  /** Phase 45: cho một khách quen vào hàng. */
+  spawnRegular(v: RegularVisit, fromLeft = Math.random() < 0.5): Customer | null {
+    return this.spawn(v.type, v.recipe, fromLeft, { look: v.look, reg: v.id, usual: v.usual });
+  }
+
+  /** Phase 45: vẽ lại bong bóng (vừa nhớ ra món "như mọi khi"). */
+  refresh(uid: number): void { const cu = this.list.find((c) => c.uid === uid); if (cu) this.drawBubble(cu); }
 
   /** 0.37.1: có người đứng chắn ngay phía trước điểm (x, y) không (World gắn vào) — để khách không đi xuyên người khác. */
   personAt: (self: Character, x: number, y: number) => boolean = () => false;
@@ -181,7 +202,8 @@ export class Customers {
       if (r > 0) {
         this.timer -= dt;
         if (this.timer <= 0) {
-          this.spawn();
+          const rv = this.queue.length < QUEUE_MAX ? this.pickRegular() : null;
+          if (rv) this.spawnRegular(rv); else this.spawn();
           this.timer = (60 / r) * (0.6 + Math.random() * 0.8);
         }
       }
@@ -258,6 +280,15 @@ export class Customers {
       else if (cu.mood === "angry") m.moveTo(-26, -40).lineTo(-12, -74).lineTo(0, -46).lineTo(12, -74).lineTo(26, -40).stroke({ width: 8, color: 0xae1c3f, join: "round", cap: "round" });
       else m.circle(-22, -56, 7).circle(0, -56, 7).circle(22, -56, 7).fill(cu.mood === "ok" ? 0x79a867 : 0x9b9a9a);
       b.addChild(m);
+    } else if (cu.usual && !cu.guessed) {
+      // Phase 45: "như mọi khi" — trái tim nhỏ và ba chấm, chưa lộ món
+      const h = new Graphics();
+      h.circle(-11, -78, 11).circle(11, -78, 11).fill(0xe2483d).poly([-21, -73, 21, -73, 0, -54]).fill(0xe2483d);
+      h.circle(-20, -40, 5).circle(0, -40, 5).circle(20, -40, 5).fill(0x4b2e2e);
+      b.addChild(h);
+      const bar = new Graphics();
+      bar.label = "bar";
+      b.addChild(bar);
     } else {
       const t = this.items.get(cu.recipe);
       if (t) {
@@ -287,6 +318,6 @@ export class Customers {
   }
 
   snapshot() {
-    return this.list.map((cu) => ({ uid: cu.uid, type: cu.type, look: cu.look, recipe: cu.recipe, state: cu.state, slot: cu.slot, x: cu.c.wx, y: cu.c.wy, patience: cu.patience, max: cu.max, mood: cu.mood, bubble: cu.bubble.visible }));
+    return this.list.map((cu) => ({ uid: cu.uid, type: cu.type, look: cu.look, recipe: cu.recipe, state: cu.state, slot: cu.slot, x: cu.c.wx, y: cu.c.wy, patience: cu.patience, max: cu.max, mood: cu.mood, bubble: cu.bubble.visible, reg: cu.reg, usual: cu.usual, guessed: cu.guessed }));
   }
 }
