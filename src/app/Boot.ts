@@ -14,6 +14,8 @@ import { RegularsPanel } from "../screens/RegularsPanel";
 import { Specials } from "../core/Specials";
 import { BIG, BIG_INFO, BigWeather, WET_ITEMS, type BigKind } from "../core/BigWeather";
 import { FAIR, Fair } from "../core/Fair";
+import { HEALTH, Health, ROOM_ITEMS } from "../core/Health";
+import { RoomPanel } from "../screens/RoomPanel";
 import { FairPanel } from "../screens/FairPanel";
 import { SpecialsPanel } from "../screens/SpecialsPanel";
 import { Cart2Panel } from "../screens/Cart2Panel";
@@ -136,6 +138,11 @@ export class Boot {
   readonly big = new BigWeather(this.state);
   /** Phase 48: hội chợ cuối tuần. */
   readonly fair = new Fair(this.state);
+  /** Phase 49: sức khoẻ, phòng trọ. */
+  readonly health = new Health(this.state);
+  roomPanel!: RoomPanel;
+  private healthAt = { day: 0, minute: 0 };
+  private healthTier = "fit";
   fairPanel!: FairPanel;
   private trafficDensity: number | null = null;
   private fairStarted = 0;
@@ -503,7 +510,7 @@ export class Boot {
     this.stallPanel.onSpecials = () => this.specialsPanel.show();
     this.brewPanel = new BrewPanel(this.hosts.app);
     this.brewPanel.fxOn = () => this.fx.on;
-    this.brewPanel.ease = () => this.upgrades.brewEase;
+    this.brewPanel.ease = () => this.upgrades.brewEase * this.health.easeMul;   // Phase 49: mệt thì khó canh vạch
 
     // Phase 13: trang trí + chế độ sắp xếp
     this.decoratePanel = new DecoratePanel(this.hosts.app, this.decor, () => this.state.value.money, {
@@ -672,6 +679,15 @@ export class Boot {
     });
     if (this.fair.enabled) this.stallPanel.onFair = () => this.fairPanel.show();
     this.world.onTick(() => this.fairTick());
+    // Phase 49: sức khoẻ và phòng trọ
+    try { if (sessionStorage.getItem("gpv.test.nohealth") === "1") this.health.enabled = false; } catch { /* bỏ qua */ }
+    this.roomPanel = new RoomPanel(this.hosts.app, this.health, {
+      today: () => ({ day: this.state.value.day, minute: this.state.value.minuteOfDay, money: this.state.value.money }),
+      nap: () => this.napRoom(), meal: () => this.mealRoom(), buy: (id) => this.buyRoom(id),
+    });
+    this.ui.onEnergy = () => { if (this.screen === "game" && this.health.enabled) { sfx.play("tap"); this.roomPanel.show(); } };
+    this.brewPanel.speed = () => this.health.speed;
+    this.world.onTick(() => this.healthTick());
     this.world.onTick((dt) => this.staffTick(dt));
     this.world.onTick(() => this.deliveryTick());
     this.world.onTick((dt) => {
@@ -707,6 +723,8 @@ export class Boot {
       // Phase 31: khất tiền trọ từ 3 tuần → mất chỗ gửi xe trong sân, mở quầy trễ; rồi xét chuyện của hôm nay
       if (this.debt.yardLost) { this.time.set(day, YARD.open); this.paperNotes.push(`Xe gửi ngoài bãi xa, ${YARD.open / 60} giờ mới mở quầy được`); }
       this.paperNotes.push(...this.events.notes(day));
+      // Phase 49: ngủ dậy — sức khoẻ theo độ tiện nghi của phòng
+      if (this.health.enabled && this.state.value.health) { const e = this.health.wake(day); this.healthAt = { day, minute: this.state.value.minuteOfDay }; this.paperNotes.push(`Ngủ dậy, sức khoẻ ${e}/100`); }
       // Phase 48: hội chợ cuối tuần — báo trước, trao giải còn sót (đóng quầy sớm)
       if (this.fair.enabled) {
         const left = this.fair.award(day - 1);
@@ -2131,6 +2149,7 @@ export class Boot {
     me.play("idle");
     if (this.abortTalk || this.screen !== "game") return;
     if (q !== null && this.biz.consume(r)) {
+      this.healthBrewed();
       me.play("serve");
       await this.finishSale(uid, r, q);
     }
@@ -2138,6 +2157,76 @@ export class Boot {
   }
 
   /** Pha một ly (minigame). Xong thì trừ nguyên liệu, đặt ly lên khay rồi quay lại thực đơn. */
+  /** Phase 49: mỗi khung hình — sức khoẻ hao theo giờ (nắng gắt mau mệt), báo khi mệt, kiệt sức thì ngồi nghỉ. */
+  private healthTick(): void {
+    if (!this.health.enabled || this.screen !== "game") return;
+    const s = this.state.value, day = s.day, m = s.minuteOfDay;
+    if (!s.health) { this.health.set(100); this.healthAt = { day, minute: m }; return; }
+    const at = this.healthAt;
+    const d = at.day === day ? m - at.minute : 0;
+    this.healthAt = { day, minute: m };
+    if (d <= 0 || d > 5 || this.summarizing) return;   // nhảy giờ (chợp mắt, chuyện đời sống) thì không tính hao
+    const fainted = this.health.tick(d, this.big.active(day, m) === "nong" ? 1.5 : 1, day);
+    this.healthNotice(fainted);
+  }
+  private healthBrewed(): void { if (this.health.enabled && this.state.value.health) this.healthNotice(this.health.brewed(this.state.value.day)); }
+  /** Báo khi chuyển sang mệt / kiệt sức; kiệt sức hẳn thì ngồi nghỉ (mỗi ngày một lần). */
+  private healthNotice(fainted: boolean): void {
+    const t = this.health.tier;
+    if (t !== this.healthTier) {
+      if (t === "tired") this.ui.toast("Hơi mệt rồi: tay chậm hơn, khó canh vạch. Chạm thanh sức khoẻ để nghỉ.", 3600);
+      if (t === "exhausted") { sfx.play("error"); this.ui.toast("Mệt lả rồi! Về phòng chợp mắt hoặc ăn bữa cơm cho lại sức.", 3600); }
+      this.healthTier = t;
+    }
+    const s = this.state.value;
+    if (fainted && !this.health.faintedToday(s.day)) {
+      this.health.markFainted(s.day);
+      this.health.add(HEALTH.nap.gain, s.day);
+      this.time.set(s.day, Math.min(24 * 60 - 1, s.minuteOfDay + HEALTH.faint));
+      this.healthAt = { day: s.day, minute: this.state.value.minuteOfDay };
+      sfx.play("error");
+      this.ui.toast(`Bạn kiệt sức, phải ngồi nghỉ ${HEALTH.faint} phút. Nhớ nghỉ ngơi, ăn uống đàng hoàng nhé!`, 4200);
+      this.saveNow();
+    }
+  }
+  /** Chợp mắt ở phòng trọ. */
+  napRoom(): void {
+    const s = this.state.value, why = this.health.napBlocked(s.day, s.minuteOfDay);
+    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    this.health.nap(s.day);
+    this.time.set(s.day, s.minuteOfDay + HEALTH.nap.minutes);
+    this.healthAt = { day: s.day, minute: this.state.value.minuteOfDay };
+    this.healthTier = this.health.tier;
+    sfx.play("done");
+    this.ui.toast(`Chợp mắt ${HEALTH.nap.minutes} phút, khoẻ hơn hẳn! Sức khoẻ ${Math.round(this.health.energy)}/100.`, 3000);
+    this.saveNow();
+    if (this.roomPanel.isOpen) this.roomPanel.render();
+  }
+  /** Ăn một bữa cơm bình dân. */
+  mealRoom(): void {
+    const s = this.state.value, why = this.health.mealBlocked(s.day, s.minuteOfDay, s.money);
+    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    this.health.meal(s.day, s.minuteOfDay);
+    this.state.update((x) => { x.money -= HEALTH.meal.cost; });
+    this.healthTier = this.health.tier;
+    sfx.play("coin");
+    this.ui.toast(`Ăn đĩa cơm nóng, lại sức! Sức khoẻ ${Math.round(this.health.energy)}/100.`, 2600);
+    this.saveNow();
+    if (this.roomPanel.isOpen) this.roomPanel.render();
+  }
+  /** Sắm đồ cho phòng trọ. */
+  buyRoom(id: string): void {
+    const s = this.state.value, why = this.health.buyBlocked(id, s.money);
+    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    const it = ROOM_ITEMS.find((x) => x.id === id)!;
+    this.state.update((x) => { x.money -= it.price; });
+    this.health.buy(id);
+    sfx.play("buy");
+    this.ui.toast(`Đã sắm ${it.name.toLowerCase()} cho phòng (−${formatMoney(it.price)}). Sáng mai thức dậy khoẻ hơn.`, 2800);
+    this.saveNow();
+    if (this.roomPanel.isOpen) this.roomPanel.render();
+  }
+
   /** Phase 48: đăng ký gian hàng ở hội chợ ngày d. */
   registerFair(d: number): void {
     const s = this.state.value;
@@ -2278,6 +2367,7 @@ export class Boot {
     if (this.abortTalk || this.screen !== "game") return null;
     let done: number | null = null;
     if (q !== null && this.biz.finishBrew(r, q)) {
+      this.healthBrewed();
       this.ui.toast(`${r.name} — ${QUALITY[q]}! Đã đặt lên khay.`);
       this.saveNow();
       this.tutorialEvent("brewed");
@@ -2441,6 +2531,7 @@ export class Boot {
     if (this.screen !== "game") return;
     await this.reward(this.quests.event("visit", h.id));
     await this.progress();
+    if (h.id === "home" && this.health.enabled) { this.roomPanel.show(); return; }   // Phase 49: về phòng trọ
     if (h.action === "shop") this.showShop(); // đã đứng ở tiệm
     else if (h.action === "offices") this.officesPanel.show(h.id);   // Phase 36: cuộn tới đúng cơ quan vừa chạm
     else if (h.action === "market") this.showMarket();

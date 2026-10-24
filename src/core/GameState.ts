@@ -101,6 +101,8 @@ export interface GameStateData {
   bigwx?: import("./BigWeather").BigState;
   /** Phase 48: hội chợ cuối tuần (gian đã đăng ký, lượt chơi, vé, ly bán, giải). */
   fair?: import("./Fair").FairState;
+  /** Phase 49: sức khoẻ người bán, đồ trong phòng trọ. */
+  health?: import("./Health").HealthState;
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */

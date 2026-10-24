@@ -222,6 +222,8 @@ export class BrewPanel extends Modal {
   pos = 0;
   /** Hệ số dễ (máy pha nâng cấp — Phase 12): phin nhỏ giọt nhanh hơn, ấm sôi nhanh hơn, vạch rót rộng hơn. */
   ease: () => number = () => 1;
+  /** Phase 49: tay nhanh / chậm theo sức khoẻ (mệt thì rót, xay chậm hơn). */
+  speed: () => number = () => 1;
   private get zones() { const e = this.ease(); return { perfect: Math.min(0.2, 0.09 * e), good: Math.min(0.4, 0.24 * e) }; }
   /** Pha bằng máy pha (tay cầm, nén, chiết) thay cho phin? Tính theo thao tác người chơi đã làm. */
   get byMachine(): boolean { return this.done.some((x) => x.tool === "pf" || x.tool === "tamper" || x.tool === "espresso" || x.to === "pf"); }
@@ -708,7 +710,7 @@ export class BrewPanel extends Modal {
   /** Rót trong dt giây (giữ tay). Cũng dùng cho test: pourFor(t, sp, giây). */
   private pourTick(t: BrewTool, sp: BrewSpot, dt: number): void {
     const d = this.desk$;
-    let a = (POUR[t] ?? 0.3) * dt;
+    let a = (POUR[t] ?? 0.3) * dt * this.speed();
     if (t === "shaker") {
       const left = total(d.shakerVol);
       a = Math.min(a, left);
@@ -745,7 +747,7 @@ export class BrewPanel extends Modal {
   private holdTick(kind: HoldKind, dt: number): void {
     const why = this.holdCan(kind);
     if (why) { this.say(why); this.stopHold(); return; }
-    const d = this.desk$, h = HOLD[kind], a = h.rate * dt;
+    const d = this.desk$, h = HOLD[kind], a = h.rate * dt * this.speed();
     if (kind === "grind") d.grounds += a;
     else if (kind === "crush") d.crushed += a;
     else if (kind === "shot") {
@@ -822,9 +824,9 @@ export class BrewPanel extends Modal {
     return true;
   }
   /** Test / trợ năng: rót tới đúng lượng công thức cần. */
-  pourExact(t: BrewTool, sp: BrewSpot, amt: number): boolean { const rate = POUR[t] ?? 1; return this.pourFor(t, sp, (t === "kettle" ? amt * 0.5 : amt) / rate); }
+  pourExact(t: BrewTool, sp: BrewSpot, amt: number): boolean { const rate = (POUR[t] ?? 1) * this.speed(); return this.pourFor(t, sp, (t === "kettle" ? amt * 0.5 : amt) / rate); }
   /** Test / trợ năng: giữ nút máy tới đúng lượng. */
-  holdExact(kind: HoldKind, amt: number): boolean { return this.holdFor(kind, amt / HOLD[kind].rate); }
+  holdExact(kind: HoldKind, amt: number): boolean { return this.holdFor(kind, amt / (HOLD[kind].rate * this.speed())); }
 
   /** Cà phê từ phin chảy dần xuống ly. */
   private flowCoffee(): void {
