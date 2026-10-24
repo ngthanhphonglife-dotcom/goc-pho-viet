@@ -89,6 +89,8 @@ export interface GameStateData {
   staff?: import("./Staff").StaffState;
   /** Phase 42: xe cà phê thứ hai (khu đặt xe, người trông). */
   cart2?: import("./Cart2").Cart2State;
+  /** Phase 44: đơn giao hàng qua ứng dụng. */
+  delivery?: import("./Delivery").DeliveryState;
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */

@@ -8,6 +8,7 @@ import { PROJECT_REP, Plans } from "../core/Plans";
 import { SHIFTS, SKILL_NAMES, Staff, staffDef, type ShiftId } from "../core/Staff";
 import { StaffPanel } from "../screens/StaffPanel";
 import { Cart2 } from "../core/Cart2";
+import { APP, Delivery } from "../core/Delivery";
 import { Cart2Panel } from "../screens/Cart2Panel";
 import { Debt, FAMILY, HELP, RENT, YARD, isDueDay, type LoanKind } from "../core/Debt";
 import { Events } from "../core/Events";
@@ -140,6 +141,9 @@ export class Boot {
   private cart2Last = -1;
   private cart2Acc = 0;
   private cart2SellT = 0;
+  /** Phase 44: đơn giao hàng qua ứng dụng ĂnNgay. */
+  readonly delivery = new Delivery(this.state);
+  private deliveryLast = -1;
   /** Người phụ đang làm gì: đợi giao ly, ly đang pha (còn mấy giây), vừa đưa ly. */
   staffRun: Record<string, { t: number; brewing: string | null; left: number; serveT: number }> = {};
   /** Món người chơi đang pha cho khách đầu hàng (người phụ không pha trùng). */
@@ -409,6 +413,8 @@ export class Boot {
       brew: (uid) => void this.brewFor(uid),
       dismiss: (uid) => { if (cs.dismiss(uid)) this.ui.toast("Đã báo khách hết món."); this.ordersPanel.render(); },
     });
+    this.ordersPanel.delivery = { delivery: this.delivery, now: () => this.state.value.day * 1440 + this.state.value.minuteOfDay, text: (items) => this.deliveryText(items),
+      join: () => this.joinDelivery(), accept: (id) => this.acceptDelivery(id), decline: (id) => this.declineDelivery(id) };
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
     cs.rate = () => this.tutorial.holdCustomers ? 0 : finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts());
     cs.patienceMul = () => this.upgrades.patienceMul;
@@ -605,6 +611,7 @@ export class Boot {
     // Phase 5: đồng hồ chạy khi đang trong game và không mở bảng nào; ánh sáng + thời tiết theo trạng thái
     this.weatherPanel = new WeatherPanel(this.hosts.app);
     this.world.onTick((dt) => this.staffTick(dt));
+    this.world.onTick(() => this.deliveryTick());
     this.world.onTick((dt) => {
       sfx.setRain(this.screen === "game" ? this.world.atmo.rain : 0);
       // không khí nhạc theo buổi và thời tiết
@@ -937,6 +944,92 @@ export class Boot {
     this.cart2Panel.show();
   }
 
+  // ---------------------------------------------------------------- đơn giao hàng (Phase 44)
+
+  /** Mỗi khung hình: tính từng phút game cho đơn giao hàng; shipper đứng chờ ở quầy khi có đơn tới giờ lấy. */
+  private deliveryTick(): void {
+    const now = this.state.value.day * 1440 + this.state.value.minuteOfDay;
+    if (this.deliveryLast < 0 || now < this.deliveryLast || now - this.deliveryLast > 120) this.deliveryLast = now;
+    if (this.screen === "game" && !this.summarizing) while (this.deliveryLast < now) { this.deliveryLast++; this.deliveryMinute(this.deliveryLast); }
+    else this.deliveryLast = now;
+    this.world.pickupShown = this.screen === "game" && this.delivery.open.some((o) => o.state === "waiting") ? [{ look: "kh_ship2", anim: "idle" }] : [];
+  }
+
+  /** Một phút game: có đơn mới, đơn chưa nhận hết hạn, shipper tới lấy, lấy được thì trả tiền và chấm sao, chờ lâu quá thì huỷ. */
+  deliveryMinute(now: number): void {
+    const D = this.delivery;
+    if (!D.on) return;
+    const m = now % 1440;
+    for (const o of D.open) {
+      if (o.state === "offer" && now - o.offerAt > APP.offer) D.set(o.id, "expired");
+      else if (o.state === "accepted" && now >= o.pickup) { D.set(o.id, "waiting"); sfx.play("tap"); this.ui.toast(`Shipper ${APP.name} tới lấy đơn #${o.id}. Món phải có sẵn trên khay.`, 2600); }
+    }
+    for (const o of D.open.filter((x) => x.state === "waiting")) this.deliveryPickup(o.id, now);
+    // đơn mới: giờ bán của ứng dụng, chưa quá số đơn đang mở
+    if (m < APP.hours[0] || m >= APP.hours[1] || D.open.length >= APP.maxActive) return;
+    const p = (APP.perHour / 60) * D.demandMul * (this.time.kind === "heavyRain" || this.time.kind === "lightRain" ? 1.6 : 1);   // mưa thì người ta đặt giao nhiều hơn
+    if (D.rng() >= p) return;
+    const open = this.biz.openRecipes;
+    if (!open.length) return;
+    const n = 1 + Math.floor(D.rng() * 3);
+    const items = Array.from({ length: n }, () => open[Math.floor(D.rng() * open.length) % open.length].id);
+    const o = D.offer(items, now);
+    sfx.play("quest");
+    this.ui.toast(`Ting! ${APP.name} có đơn mới #${o.id}: ${this.deliveryText(items)}. Mở Bán hàng để nhận đơn.`, 3600);
+    this.ordersPanel.render();
+  }
+
+  /** Tên các món của đơn: "2 Cà phê sữa, 1 Bánh mì chả". */
+  deliveryText(items: string[]): string {
+    const c = new Map<string, number>();
+    for (const id of items) c.set(id, (c.get(id) ?? 0) + 1);
+    return [...c].map(([id, n]) => `${n} ${this.biz.recipe(id).name}`).join(", ");
+  }
+
+  /** Shipper đang chờ: khay có đủ món thì lấy, trả tiền (trừ phí ứng dụng), chấm sao; chờ quá lâu thì huỷ đơn. */
+  private deliveryPickup(id: number, now: number): void {
+    const D = this.delivery, o = D.get(id);
+    if (!o) return;
+    const need = new Map<string, number>(), have = new Map<string, number>();
+    for (const r of o.items) need.set(r, (need.get(r) ?? 0) + 1);
+    for (const c of this.biz.ready) have.set(c.recipe, (have.get(c.recipe) ?? 0) + 1);
+    const ok = [...need].every(([r, n]) => (have.get(r) ?? 0) >= n);
+    const waited = now - o.pickup;
+    if (ok) {
+      const qs = o.items.map((r) => this.biz.takeReady(r) ?? 2);
+      const gross = o.items.reduce((s, r) => s + this.biz.recipe(r).price, 0);
+      const paid = Math.round((gross * (1 - APP.fee)) / 1000) * 1000;
+      const stars = Delivery.stars(qs, waited);
+      D.set(id, "done", { stars, paid });
+      D.rate(stars);
+      this.state.update((s) => {
+        s.money += paid;
+        const t = (this.today(s).delivery ??= { orders: 0, paid: 0, fee: 0, failed: 0 });
+        t.orders++; t.paid += paid; t.fee += gross - paid;
+      });
+      sfx.play(stars >= 4 ? "perfect" : "good");
+      this.ui.toast(`Shipper đã lấy đơn #${id}: +${formatMoney(paid)} (đã trừ phí ${Math.round(APP.fee * 100)}%) · ${"★".repeat(stars)}`, 3200);
+      this.ordersPanel.render();
+      return;
+    }
+    if (waited > APP.wait) {
+      D.set(id, "failed", { stars: 1 });
+      D.rate(1);
+      this.state.update((s) => { const t = (this.today(s).delivery ??= { orders: 0, paid: 0, fee: 0, failed: 0 }); t.failed++; s.reputation = Math.max(0, s.reputation - 2); });
+      sfx.play("lost");
+      this.ui.toast(`Shipper chờ lâu quá nên huỷ đơn #${id}. Quán bị đánh giá ★ trên ${APP.name}, uy tín −2.`, 3600);
+      this.ordersPanel.render();
+    }
+  }
+  acceptDelivery(id: number): void { if (this.delivery.accept(id)) { sfx.play("quest"); this.saveNow(); } this.ordersPanel.render(); }
+  declineDelivery(id: number): void { if (this.delivery.decline(id)) sfx.play("close"); this.ordersPanel.render(); }
+  joinDelivery(): void {
+    const why = this.delivery.join();
+    if (why) { sfx.play("error"); this.ui.toast(why); }
+    else { sfx.play("quest"); this.ui.toast(`Đã mở bán trên ${APP.name}! Có đơn mới sẽ báo "Ting!".`, 3000); this.saveNow(); }
+    this.ordersPanel.render();
+  }
+
   /** Món khách đang xếp hàng cần mà khay chưa có (đã trừ ly người chơi và người phụ khác đang pha). */
   private staffNeed(): Recipe | null {
     if (this.biz.readyFull) return null;
@@ -945,7 +1038,10 @@ export class Boot {
     for (const c of this.biz.ready) add(c.recipe);
     for (const r of Object.values(this.staffRun)) if (r.brewing) add(r.brewing);
     if (this.brewingFor) add(this.brewingFor);
-    for (const cu of this.world.customers.queue) {
+    // Phase 44: món của đơn giao hàng đã nhận, shipper sắp tới (trong 30 phút) cũng cần pha sẵn
+    const now = this.state.value.day * 1440 + this.state.value.minuteOfDay;
+    const soon = this.delivery.open.filter((o) => (o.state === "accepted" && o.pickup - now <= 30) || o.state === "waiting").flatMap((o) => o.items.map((recipe) => ({ recipe })));
+    for (const cu of [...soon, ...this.world.customers.queue]) {
       const n = have.get(cu.recipe) ?? 0;
       if (n > 0) { have.set(cu.recipe, n - 1); continue; }
       const r = this.biz.recipe(cu.recipe);
@@ -1198,9 +1294,10 @@ export class Boot {
     const wage = Math.min(rec.wage ?? 0, this.state.value.money - upkeep); // tiền công Mai (nếu hôm nay có phụ)
     this.state.patchQuiet({
       money: this.state.value.money - upkeep - wage,
-      history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups, upkeep, ...(wage ? { wage } : {}), ...(rec.cart2 ? { cart2: rec.cart2 } : {}) }].slice(-HISTORY_MAX),
+      history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups, upkeep, ...(wage ? { wage } : {}), ...(rec.cart2 ? { cart2: rec.cart2 } : {}), ...(rec.delivery ? { delivery: rec.delivery } : {}) }].slice(-HISTORY_MAX),
       today: undefined,
     });
+    this.delivery.clearOpen();   // Phase 44: đơn còn dở cuối ngày thì ứng dụng tự huỷ
     // Phase 30: tối Chủ Nhật trả tiền trọ và kỳ góp
     this.weekNote = "";
     this.events.mark("_lost3", rec.lost >= 3);

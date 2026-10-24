@@ -109,6 +109,9 @@ export class World {
   private cart2Sprites: Sprite[] = [];
   cart2View!: StaffView;
   cart2Shown: StaffShown[] = [];
+  /** Phase 44: shipper đứng chờ lấy đơn giao hàng trước quầy. */
+  pickupView!: StaffView;
+  pickupShown: StaffShown[] = [];
   law!: StreetLaw;
   signals!: Signals;
   crossing!: Crossing;
@@ -405,6 +408,7 @@ export class World {
     this.patrol = new Patrol(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.patrol.nav = this.nav;
     this.staffView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors);
+    this.pickupView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 330, dy: 60, dir: -1 }]);
     this.cart2View = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);
     this.law = new StreetLaw(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.law.inView = (x) => x > this.camX - 160 && x < this.camX + this.viewW + 160;
@@ -824,6 +828,7 @@ export class World {
       this.traffic.update(dt);
       this.patrol.update(dt);
       this.staffView.update(this.staffShown, this.player.home, dt);
+      this.pickupView.update(this.pickupShown, this.player.home, dt);
       if (this.cart2Off !== null) this.cart2View.update(this.cart2Shown, { x: this.homeBase + this.cart2Off, y: this.player.home.y }, dt);
       else this.cart2View.update([], this.player.home, dt);
       this.updateFruitCart();
@@ -1406,6 +1411,7 @@ export class World {
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
     this.cart2View.setTextures(tex);
+    this.pickupView.setTextures(tex);
     const veh = new Map<string, Texture>();
     for (const [id, m] of Object.entries(this.vehMeta)) {
       const im = this.images.get("veh:" + id)!;

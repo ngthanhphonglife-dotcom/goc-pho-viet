@@ -3,6 +3,7 @@ import { formatMoney, weekdayOf, type GameStateData } from "../core/GameState";
 import { RECIPES } from "../data/items";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
+import { APP } from "../core/Delivery";
 
 const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const signed = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + formatMoney(Math.abs(n));
@@ -37,6 +38,10 @@ export class DaySummaryPanel extends Modal {
     if (d.cart2) {
       line(`Xe thứ hai: ${d.cart2.cups} ly (doanh thu và tip)`, "+" + formatMoney(d.cart2.revenue + d.cart2.tips), "", "cart2");
       line("Giữ xe thứ hai, điện nước", "−" + formatMoney(d.cart2.upkeep), "cost", "cart2-upkeep");
+    }
+    if (d.delivery) {
+      line(`Đơn giao hàng ${APP.name}: ${d.delivery.orders} đơn (đã trừ phí ứng dụng)`, "+" + formatMoney(d.delivery.paid), "", "delivery");
+      if (d.delivery.failed) line("Đơn bị huỷ vì shipper chờ lâu", String(d.delivery.failed), "cost", "delivery-failed");
     }
     line("Lợi nhuận", signed(d.profit), "profit " + (d.profit >= 0 ? "pos" : "neg"), "profit");
 

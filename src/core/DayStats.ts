@@ -21,8 +21,10 @@ export interface DayStats {
   staffPay?: Record<string, number>;
   /** Phase 42: số liệu xe thứ hai hôm nay. */
   cart2?: import("./Cart2").Cart2Day;
+  /** Phase 44: đơn giao hàng hôm nay. */
+  delivery?: import("./Delivery").DeliveryDay;
 }
-export interface DayRecord { day: number; revenue: number; tips: number; cost: number; profit: number; cups: number; upkeep?: number; wage?: number; cart2?: { cups: number; revenue: number; tips: number; upkeep: number } }
+export interface DayRecord { day: number; revenue: number; tips: number; cost: number; profit: number; cups: number; upkeep?: number; wage?: number; cart2?: { cups: number; revenue: number; tips: number; upkeep: number }; delivery?: { orders: number; paid: number; fee: number; failed: number } }
 export const HISTORY_MAX = 7;
 export const HOURS = 18;
 
@@ -55,8 +57,10 @@ export function summarize(s: Readonly<GameStateData>): Summary {
   // Phase 42: xe thứ hai — doanh thu, tip đã vào ví lúc bán; chi phí giữ xe trừ cuối ngày nếu hôm nay có bán
   const c2 = t.cart2 && t.cart2.cups ? { cups: t.cart2.cups, revenue: t.cart2.revenue, tips: t.cart2.tips, upkeep: CART2.upkeep } : undefined;
   const c2net = c2 ? c2.revenue + c2.tips - c2.upkeep : 0;
+  // Phase 44: đơn giao hàng — tiền (đã trừ phí ứng dụng) vào ví lúc shipper lấy đơn
+  const dl = t.delivery && (t.delivery.orders || t.delivery.failed) ? { ...t.delivery } : undefined;
   return {
-    day: s.day, revenue: t.revenue, tips: t.tips, cost, upkeep, ...(wage ? { wage } : {}), ...(c2 ? { cart2: c2 } : {}), profit: t.revenue + t.tips - cost - upkeep - wage + c2net, cups: t.cups,
+    day: s.day, revenue: t.revenue, tips: t.tips, cost, upkeep, ...(wage ? { wage } : {}), ...(c2 ? { cart2: c2 } : {}), ...(dl ? { delivery: dl } : {}), profit: t.revenue + t.tips - cost - upkeep - wage + c2net + (dl?.paid ?? 0), cups: t.cups,
     served: t.happy + t.okay, happy: t.happy, okay: t.okay, lost: t.lost,
     satisfaction: total ? Math.round((t.happy / total) * 100) : null,
     repDelta: s.reputation - (t.repStart ?? s.reputation), best, byHour,

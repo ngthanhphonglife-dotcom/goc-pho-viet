@@ -3,17 +3,21 @@ import { formatMoney } from "../core/GameState";
 import { TYPES, type Customers } from "../world/Customers";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
+import { APP, type Delivery } from "../core/Delivery";
 
 const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 
 export interface OrderActions { ready(uid: number): void; brew(uid: number): void; dismiss(uid: number): void }
+/** Phase 44: phần đơn giao hàng (ứng dụng ĂnNgay) ở đầu bảng Đơn hàng. */
+export interface DeliveryHooks { delivery: Delivery; now: () => number; text: (items: string[]) => string; join(): void; accept(id: number): void; decline(id: number): void }
 
 /** Bảng Đơn hàng (Phase 8): khách đang chờ; khách đầu hàng có nút giao ly / pha ngay / hết món. */
 export class OrdersPanel extends Modal {
   private timer = 0;
   private sig = "";
 
+  delivery: DeliveryHooks | null = null;
   constructor(host: HTMLElement, private customers: Customers, private biz: Business, private actions: OrderActions) {
     super(host, "Đơn hàng", "Orders");
   }
@@ -30,7 +34,9 @@ export class OrdersPanel extends Modal {
   render(): void {
     const q = this.customers.queue;
     const front = this.customers.front;
-    const sig = q.map((c) => c.uid + c.state).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.length + "|" + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0);
+    const D = this.delivery;
+    const sig = q.map((c) => c.uid + c.state).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
+      + "|" + (D ? `${D.delivery.on}${D.delivery.joinBlocked ?? ""}${D.delivery.open.map((o) => o.id + o.state).join(",")}${D.now()}` : "");
     if (sig === this.sig) {
       for (const c of q) {
         const bar = this.body.querySelector<HTMLElement>(`[data-order="${c.uid}"] .ord-bar i`);
@@ -40,6 +46,7 @@ export class OrdersPanel extends Modal {
     }
     this.sig = sig;
     this.body.replaceChildren();
+    if (D) this.renderDelivery(D);
     el("p", "ord-count", this.body, q.length ? `${q.length} khách đang ghé quán` : "Chưa có khách. Pha sẵn vài ly trong lúc chờ nhé!");
     const list = el("div", "ord-list", this.body);
     q.forEach((c, i) => {
@@ -72,5 +79,51 @@ export class OrdersPanel extends Modal {
     });
     const row = el("div", "modal-actions", this.body);
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";
+  }
+
+  /** Phase 44: đơn giao hàng — đăng ký bán trên ứng dụng; đơn mới (nhận / từ chối); đơn đã nhận (còn bao lâu shipper tới, khay đã có mấy món); shipper đang chờ. */
+  private renderDelivery(D: DeliveryHooks): void {
+    const box = el("div", "dl-box", this.body);
+    box.dataset.delivery = "box";
+    const head = el("div", "dl-head", box);
+    el("strong", "dl-app", head, APP.name);
+    const del = D.delivery;
+    if (!del.on) {
+      el("span", "dl-sub", head, "Ứng dụng giao đồ ăn");
+      el("p", "dl-note", box, `Mở bán trên ${APP.name}: khách đặt qua điện thoại, shipper tới quầy lấy món. Ứng dụng giữ ${Math.round(APP.fee * 100)}% tiền món.`);
+      const why = del.joinBlocked;
+      if (why) el("span", "up-why", box, why);
+      const b = button("primary", box, "Đăng ký bán (miễn phí)", () => D.join());
+      b.dataset.delivery = "join";
+      b.disabled = !!why;
+      return;
+    }
+    const rt = del.rating;
+    el("span", "dl-sub", head, rt === null ? "Chưa có đánh giá" : `★ ${rt.toLocaleString("vi-VN")} · ${del.ratingCount} đánh giá`).dataset.delivery = "rating";
+    const list = del.open;
+    if (!list.length) { el("p", "dl-note", box, "Chưa có đơn. Có đơn mới sẽ báo \"Ting!\"."); return; }
+    const now = D.now(), tray = new Map<string, number>();
+    for (const c of this.biz.ready) tray.set(c.recipe, (tray.get(c.recipe) ?? 0) + 1);
+    const hh = (abs: number) => { const m = ((abs % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; };
+    for (const o of list) {
+      const row = el("div", "dl-order " + o.state, box);
+      row.dataset.dorder = String(o.id);
+      const icons = el("div", "dl-items", row);
+      for (const id of o.items) img(ITEMS + this.biz.recipe(id).icon + ".svg", "", icons, this.biz.recipe(id).name);
+      const info = el("div", "dl-info", row);
+      el("strong", "", info, `Đơn #${o.id}: ${D.text(o.items)}`);
+      const left = new Map(tray);
+      const ready = o.items.filter((r) => { const n = left.get(r) ?? 0; if (n > 0) { left.set(r, n - 1); return true; } return false; }).length;
+      if (o.state === "offer") {
+        el("span", "dl-when", info, `Shipper tới lấy lúc ${hh(o.pickup)} · hết hạn nhận sau ${Math.max(0, APP.offer - (now - o.offerAt))} phút`);
+        const acts = el("div", "ord-actions", row);
+        button("primary", acts, "Nhận đơn", () => D.accept(o.id)).dataset.delivery = "accept";
+        button("", acts, "Từ chối", () => D.decline(o.id)).dataset.delivery = "decline";
+      } else if (o.state === "accepted") {
+        el("span", "dl-when", info, `Shipper tới lúc ${hh(o.pickup)} (còn ${Math.max(0, o.pickup - now)} phút) · khay đã có ${ready}/${o.items.length} món`);
+      } else {
+        el("span", "dl-when wait", info, `Shipper đang chờ ở quầy (${Math.max(0, now - o.pickup)}/${APP.wait} phút) · khay có ${ready}/${o.items.length} món`);
+      }
+    }
   }
 }
