@@ -1,4 +1,4 @@
-import type { GameState } from "./GameState";
+import type { GameState, Weather } from "./GameState";
 import { forecast, slotOf, weatherAt, type WeatherKind } from "./weather";
 
 /** Đồng hồ trong game (Phase 5): 1 phút game = 0,8 giây thật. Ngày chạy 06:00 → 24:00 rồi sang ngày mới. */
@@ -11,6 +11,8 @@ export class TimeSystem {
   private newDayHandlers: ((day: number) => void)[] = [];
   /** Ép thời tiết (test / sự kiện); null = theo dự báo. */
   forced: WeatherKind | null = null;
+  /** Phase 47: thời tiết lớn đổi thời tiết của buổi và nhãn trên HUD. */
+  big: { kindAt(day: number, slot: number): WeatherKind | null; decorate(w: Weather, day: number, minute: number): Weather } | null = null;
 
   constructor(private state: GameState) {}
 
@@ -20,7 +22,11 @@ export class TimeSystem {
 
   get kind(): WeatherKind {
     const s = this.state.value;
-    return this.forced ?? forecast(s.day)[slotOf(s.minuteOfDay)];
+    return this.forced ?? this.kindOf(s.day, slotOf(s.minuteOfDay));
+  }
+  /** Thời tiết của một buổi (dự báo, hoặc thời tiết lớn nếu có). */
+  kindOf(day: number, slot: number): WeatherKind {
+    return this.big?.kindAt(day, slot) ?? forecast(day)[slot];
   }
 
   /** Hết ngày (24:00): đồng hồ dừng chờ người chơi xem tổng kết rồi gọi startNewDay(). */
@@ -78,6 +84,7 @@ export class TimeSystem {
   /** Tính lại thời tiết hiển thị theo giờ hiện tại rồi báo cho UI. */
   sync(): void {
     const s = this.state.value;
-    this.state.update({ weather: weatherAt(s.minuteOfDay, this.kind, s.day) });
+    const w = weatherAt(s.minuteOfDay, this.kind, s.day);
+    this.state.update({ weather: this.big ? this.big.decorate(w, s.day, s.minuteOfDay) : w });
   }
 }

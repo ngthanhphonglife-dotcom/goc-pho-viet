@@ -52,6 +52,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   // Phase 38: tuyến truyện dài chen vào hội thoại với Hoàng, Lan, Nam, Mai → test các phase cũ tắt đi
   if (!opts.arcs) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noarcs", "1"));
   if (!opts.events) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noevents", "1"));
+  // Phase 47: thời tiết lớn (bão, ngập, nắng nóng) đổi thời tiết theo lịch → test các phase cũ tắt đi
+  if (!(opts as any).bigwx) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nobigwx", "1"));
   if (!opts.hud) await page.addInitScript(() => sessionStorage.setItem("gpv.test.hud", "l"));
   if (opts.clear !== false) await page.addInitScript(() => { if (!sessionStorage.getItem("gpv.test.keep")) localStorage.clear(); });
   await page.goto("./");

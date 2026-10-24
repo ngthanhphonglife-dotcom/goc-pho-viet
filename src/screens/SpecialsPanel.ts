@@ -39,7 +39,7 @@ export class SpecialsPanel extends Modal {
       img(ITEMS + r.icon + ".svg", "menu-icon", c, d.name);
       const info = el("div", "menu-info", c);
       const h = el("div", "menu-head", info);
-      el("strong", "", h, d.name);
+      el("strong", "", h, d.name).dataset.notr = "1";
       el("span", "menu-price", h, formatMoney(d.price));
       el("span", "sp-stars", info, "★".repeat(t.stars) + "☆".repeat(5 - t.stars)).dataset.stars = String(t.stars);
       el("span", "menu-needs", info, [BASES[d.base], ...d.adds.map((a) => ADDS[a]), STYLES[d.style]].join(" · "));

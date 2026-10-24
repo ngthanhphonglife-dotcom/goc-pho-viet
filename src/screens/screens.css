@@ -1012,3 +1012,16 @@
 .sp-hint[data-level="bad"] { color: #ae1c3f; }
 .sp-notes li::before { content: "+ "; font-weight: 700; }
 .sp-notes li.bad::before { content: "− "; }
+
+/* Phase 47: bản tin thời tiết lớn trong bảng Dự báo */
+.bw-box { margin-top: calc(14 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)); border-radius: calc(22 * var(--u)); background: #fff1e8; border: calc(3 * var(--u)) solid #d9463b; text-align: left; }
+.bw-box[data-big="nong"] { background: #fff6dc; border-color: #e08a1b; }
+.bw-box[data-big="ngap"] { background: #eaf3fa; border-color: #3d7fb3; }
+.bw-title { display: block; font-size: calc(30 * var(--u)); color: var(--ink); }
+.bw-note { margin: calc(6 * var(--u)) 0; font-size: calc(24 * var(--u)); color: var(--sub); }
+.bw-ask { display: block; font-size: calc(24 * var(--u)); font-weight: 700; color: var(--ink); }
+.bw-prep { display: flex; align-items: center; gap: calc(12 * var(--u)); margin-top: calc(8 * var(--u)); padding: calc(8 * var(--u)) calc(10 * var(--u)); border-radius: calc(16 * var(--u)); background: rgba(255, 255, 255, 0.7); }
+.bw-prep.done { opacity: 0.75; }
+.bw-txt { flex: 1; min-width: 0; display: grid; font-size: calc(22 * var(--u)); color: var(--sub); }
+.bw-txt strong { font-size: calc(26 * var(--u)); color: var(--ink); }
+.modal .bw-prep .btn { flex: none; min-width: calc(170 * var(--u)); min-height: calc(72 * var(--u)); font-size: calc(26 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); }

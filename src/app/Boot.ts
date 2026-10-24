@@ -12,6 +12,7 @@ import { APP, Delivery } from "../core/Delivery";
 import { Regulars, TIER_NAME, regular } from "../core/Regulars";
 import { RegularsPanel } from "../screens/RegularsPanel";
 import { Specials } from "../core/Specials";
+import { BIG, BIG_INFO, BigWeather, WET_ITEMS, type BigKind } from "../core/BigWeather";
 import { SpecialsPanel } from "../screens/SpecialsPanel";
 import { Cart2Panel } from "../screens/Cart2Panel";
 import { Debt, FAMILY, HELP, RENT, YARD, isDueDay, type LoanKind } from "../core/Debt";
@@ -30,7 +31,7 @@ import { PlansPanel } from "../screens/PlansPanel";
 import { advise, lowerQuality, slowBelow, type Quality } from "../core/Perf";
 import { PerfPanel, type BenchResult } from "../screens/PerfPanel";
 import { Fx } from "../ui/Fx";
-import { REP_SALES_DAILY, finalRate } from "../data/economy";
+import { RATE_MAX, REP_SALES_DAILY, finalRate } from "../data/economy";
 import { GameState, newGameState, type GameStateData } from "../core/GameState";
 import { AssetLoader, loadImage, type LoadTask } from "../core/preload";
 import { SaveService } from "../core/save";
@@ -129,6 +130,8 @@ export class Boot {
   readonly biz = new Business(this.state);
   /** Phase 46: món của riêng quán. */
   readonly specials = new Specials(this.state);
+  /** Phase 47: thời tiết lớn (bão, ngập, nắng nóng). */
+  readonly big = new BigWeather(this.state);
   specialsPanel!: SpecialsPanel;
   readonly daily = new Daily(this.state);
   readonly upgrades = new Upgrades(this.state);
@@ -399,7 +402,8 @@ export class Boot {
         return true;
       }
       if (id === "weather") {
-        this.weatherPanel.show(this.state.value, this.time.kind);
+        const d = this.state.value.day;
+        this.weatherPanel.show(this.state.value, this.time.kind, [0, 1, 2].map((i) => this.time.kindOf(d, i)));
         return true;
       }
       return false;
@@ -437,9 +441,9 @@ export class Boot {
       return { id: d.id, look: d.look, type: d.type, recipe: d.fav, usual: this.regulars.known(d.id) };
     };
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => this.tutorial.holdCustomers ? 0 : finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts());
+    cs.rate = () => this.tutorial.holdCustomers ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay));   // Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
     cs.patienceMul = () => this.upgrades.patienceMul;
-    cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay);
+    cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay) * this.big.drainMul(this.state.value.day, this.state.value.minuteOfDay);
     cs.pick = (type) => this.pickRecipe(type);
     cs.iconOf = (id) => this.biz.recipe(id).icon;
     cs.types = () => customerTypes(this.biz.level);
@@ -638,6 +642,18 @@ export class Boot {
 
     // Phase 5: đồng hồ chạy khi đang trong game và không mở bảng nào; ánh sáng + thời tiết theo trạng thái
     this.weatherPanel = new WeatherPanel(this.hosts.app);
+    // Phase 47: thời tiết lớn — bản tin, chuẩn bị, đổi thời tiết của buổi
+    try { if (sessionStorage.getItem("gpv.test.nobigwx") === "1") this.big.enabled = false; } catch { /* bỏ qua */ }
+    this.time.big = { kindAt: (d, sl) => this.big.kindAt(d, sl), decorate: (w, d, m) => this.big.decorate(w, d, m) };
+    this.weatherPanel.big = {
+      upcoming: () => this.big.upcoming(this.state.value.day),
+      prepped: (d, id) => this.big.prepped(d, id),
+      prepare: (d, id) => this.prepareBig(d, id),
+      dayLabel: (d) => this.bigDayLabel(d),
+      hot: (k) => (k === "nong" ? 6 : 0),
+      active: (slot) => { const d = this.state.value.day, k = this.big.on(d); if (!k) return null; return k === "bao" ? (slot > 0 ? k : null) : k === "ngap" ? (slot === 0 ? k : null) : (slot < 2 ? k : null); },
+    };
+    this.world.onTick(() => this.bigTick());
     this.world.onTick((dt) => this.staffTick(dt));
     this.world.onTick(() => this.deliveryTick());
     this.world.onTick((dt) => {
@@ -1526,7 +1542,7 @@ export class Boot {
     const open = this.biz.openRecipes;
     // món của mùa (Phase 20) được chuộng hơn hẳn
     const morning = this.state.value.minuteOfDay < 10 * 60;   // Phase 43: bánh mì bán chạy buổi sáng
-    const w = open.map((r) => r.custom ? 1.5 * this.specials.demand(r.id) : (TYPES[type].likes[r.id] ?? 1) * (r.season ? 2.5 : 1) * (rain && r.id !== "tratac" ? 1.5 : 1) * (hot && r.id === "tratac" ? 1.6 : 1) * (r.kind === "food" ? (morning ? 1.6 : 0.6) : 1));
+    const w = open.map((r) => r.custom ? 1.5 * this.specials.demand(r.id) : (TYPES[type].likes[r.id] ?? 1) * (r.season ? 2.5 : 1) * (rain && r.id !== "tratac" ? 1.5 : 1) * (hot && r.id === "tratac" ? 1.6 : 1) * (r.kind === "food" ? (morning ? 1.6 : 0.6) : 1) * this.big.pickMul(this.state.value.day, this.state.value.minuteOfDay, (r.needs.ice ?? 0) > 0, r.kind === "food"));
     let x = Math.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < open.length; i++) { x -= w[i]; if (x <= 0) return open[i].id; }
     return open[0].id;
@@ -2095,6 +2111,78 @@ export class Boot {
   }
 
   /** Pha một ly (minigame). Xong thì trừ nguyên liệu, đặt ly lên khay rồi quay lại thực đơn. */
+  /** Phase 47: "Hôm nay", "Ngày mai", "Ngày N". */
+  bigDayLabel(d: number): string { const t = this.state.value.day; return d === t ? "hôm nay" : d === t + 1 ? "ngày mai" : `ngày ${d}`; }
+
+  /** Phase 47: chuẩn bị cho thời tiết lớn (trừ tiền; đặt thêm đá thì cộng vào kho). */
+  prepareBig(day: number, id: string): void {
+    const s = this.state.value, k = this.big.on(day);
+    const why = this.big.prepare(day, id, s.day, s.money);
+    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    const p = BIG_INFO[k!].preps.find((x) => x.id === id)!;
+    this.state.update((d) => { d.money -= p.cost; if (id === "da" && d.stock) d.stock.ice = (d.stock.ice ?? 0) + 160; });
+    sfx.play("buy");
+    this.ui.toast(`Đã chuẩn bị: ${p.label} (−${formatMoney(p.cost)}).`, 2600);
+    this.saveNow();
+  }
+
+  /** Phase 47: mỗi khung hình — bản tin báo trước, hiệu ứng trên phố, hậu quả đúng giờ, hàng xóm nhờ giúp. */
+  private bigTick(): void {
+    const inGame = this.screen === "game";
+    const s = this.state.value, day = s.day, m = s.minuteOfDay;
+    this.world.atmo.big = inGame ? this.big.active(day, m) : null;
+    if (!inGame || !this.big.enabled || this.fader.busy || this.summarizing || this.tutorial.active) return;
+    for (const u of this.big.upcoming(day)) {
+      if (this.big.warned(u.day)) continue;
+      this.big.markWarned(u.day);
+      sfx.play("quest");
+      this.ui.toast(`Bản tin thời tiết: ${BIG_INFO[u.kind].title} ${this.bigDayLabel(u.day)}. Chạm vào ô thời tiết để xem và chuẩn bị.`, 4600);
+      this.time.sync();
+      return;
+    }
+    const k = this.big.on(day);
+    if (!k) return;
+    const at: Record<BigKind, number> = { bao: 13 * 60, ngap: 6 * 60 + 30, nong: 10 * 60 };
+    if (m >= at[k] && !this.big.hit(day, k)) { this.bigHit(day, k); return; }
+    // hàng xóm nhờ giúp (chuyện đời sống), mỗi lần thời tiết lớn một chuyện
+    const help: Record<BigKind, [number, string]> = { bao: [14 * 60, "bao-coba"], ngap: [7 * 60 + 30, "ngap-chutu"], nong: [12 * 60, "nong-tra-da"] };
+    const [hm, ev] = help[k];
+    if (m >= hm && m < hm + 120 && !this.big.hit(day, "help") && this.events.enabled && !this.events.pending && !this.talking) {
+      this.big.markHit(day, "help", ev);
+      if (this.events.start(ev)) this.showEvent(400);
+    }
+  }
+
+  /** Phase 47: thời tiết lớn ập tới — thiệt hại nếu chưa chuẩn bị. */
+  private bigHit(day: number, k: BigKind): void {
+    let text = "", bad = false;
+    if (k === "bao") {
+      if (this.big.prepped(day, "chang")) text = "Gió giật mạnh, nhưng mái che đã chằng chắc, ly trên khay vẫn yên.";
+      else {
+        const s = this.state.value, cost = Math.min(s.money, BIG.repair), lost = s.ready?.length ?? 0;
+        this.state.update((d) => { d.money -= cost; d.ready = []; });
+        text = lost ? `Gió lật mái che! Sửa mái −${formatMoney(cost)}, ${lost} ly trên khay đổ hết.` : `Gió lật mái che! Sửa mái −${formatMoney(cost)}.`;
+        bad = true;
+      }
+    } else if (k === "ngap") {
+      if (this.big.prepped(day, "ke")) text = "Nước ngập đường, nhưng hàng đã kê cao, không ướt gì.";
+      else {
+        const gone: string[] = [];
+        this.state.update((d) => { for (const id of WET_ITEMS) { const n = d.stock?.[id] ?? 0, x = Math.floor(n * BIG.wet); if (x > 0 && d.stock) { d.stock[id] = n - x; gone.push(id); } } });
+        bad = gone.length > 0;
+        text = gone.length ? `Nước ngập vào gầm xe, hàng để thấp bị ướt: mất khoảng ${Math.round(BIG.wet * 100)}% ${gone.map((id) => (INGREDIENTS.find((i) => i.id === id)?.name ?? id).toLowerCase()).join(", ")}.` : "Nước ngập đường.";
+      }
+    } else {
+      bad = !this.big.prepped(day, "du");
+      text = bad ? "Nắng gắt rồi! Khách thèm đồ uống đá, đứng chờ dưới nắng mau mệt." : "Nắng gắt rồi! Dù lớn, quạt phun sương mát rượi, khách ghé tránh nắng.";
+    }
+    this.big.markHit(day, k, text);
+    sfx.play(bad ? "error" : "quest");
+    this.ui.toast(text, 4200);
+    this.saveNow();
+    if (this.stallPanel.isOpen) this.stallPanel.show();
+  }
+
   /** Phase 46: pha thử một ly món riêng (lên khay). Xong thì ghi lên bảng phấn được. */
   async trySpecial(id: string): Promise<void> {
     const r = this.biz.recipe(id);
