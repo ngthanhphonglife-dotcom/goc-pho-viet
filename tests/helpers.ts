@@ -56,6 +56,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!(opts as any).bigwx) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nobigwx", "1"));
   // Phase 48: hội chợ tối Chủ Nhật (phố đi bộ, khách đông) → test các phase cũ tắt đi
   if (!(opts as any).fair) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nofair", "1"));
+  // Phase 49: sức khoẻ hao theo giờ, mệt thì pha chậm → test các phase cũ tắt đi
+  if (!(opts as any).health) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nohealth", "1"));
   if (!opts.hud) await page.addInitScript(() => sessionStorage.setItem("gpv.test.hud", "l"));
   if (opts.clear !== false) await page.addInitScript(() => { if (!sessionStorage.getItem("gpv.test.keep")) localStorage.clear(); });
   await page.goto("./");

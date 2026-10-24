@@ -342,3 +342,9 @@ body {
 .weather.alert::after { content: "!"; position: absolute; top: calc(-10 * var(--u)); right: calc(-10 * var(--u)); width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; background: #d9463b; color: #fff; border: calc(4 * var(--u)) solid #fff3e0; font-weight: 700; font-size: calc(26 * var(--u)); display: grid; place-items: center; line-height: 1; animation: bwPulse 1.4s ease-in-out infinite; pointer-events: none; }
 @keyframes bwPulse { 50% { transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .weather.alert::after { animation: none; } }
+
+/* Phase 49: thanh sức khoẻ dưới đồng hồ */
+.calendar .energy { position: absolute; left: calc(18 * var(--u)); right: calc(18 * var(--u)); bottom: calc(10 * var(--u)); height: calc(16 * var(--u)); padding: 0; border: calc(3 * var(--u)) solid var(--ink); border-radius: calc(8 * var(--u)); background: #f3eadb; overflow: hidden; cursor: pointer; pointer-events: auto; }
+.calendar .energy i { display: block; height: 100%; background: #5aa84f; transition: width 0.4s; }
+.calendar .energy[data-tier="tired"] i { background: #e9b93a; }
+.calendar .energy[data-tier="exhausted"] i { background: #d9463b; }

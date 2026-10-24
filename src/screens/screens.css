@@ -1047,3 +1047,22 @@
 .modal .fr-opts .btn.right { background: #dff0d8; border-color: #2f7d3a; }
 .modal .fr-opts .btn.wrong { background: #fde4e1; border-color: #ae1c3f; }
 .fr-prize { color: #8a5a12; font-weight: 700; font-size: calc(28 * var(--u)); }
+
+/* Phase 49: phòng trọ */
+.rm-pic { border-radius: calc(20 * var(--u)); overflow: hidden; border: calc(4 * var(--u)) solid var(--ink); line-height: 0; }
+.rm-pic svg { width: 100%; height: auto; display: block; }
+.rm-energy { display: grid; gap: calc(6 * var(--u)); margin: calc(12 * var(--u)) 0; font-size: calc(24 * var(--u)); color: var(--sub); text-align: left; }
+.rm-energy strong { font-size: calc(30 * var(--u)); color: var(--ink); }
+.rm-track { height: calc(22 * var(--u)); border-radius: calc(11 * var(--u)); background: #f3eadb; border: calc(3 * var(--u)) solid var(--ink); overflow: hidden; }
+.rm-track i { display: block; height: 100%; background: #5aa84f; }
+.rm-energy[data-tier="tired"] .rm-track i { background: #e9b93a; }
+.rm-energy[data-tier="exhausted"] .rm-track i { background: #d9463b; }
+.rm-acts { display: grid; gap: calc(8 * var(--u)); }
+.modal .rm-acts .btn { min-height: calc(84 * var(--u)); font-size: calc(26 * var(--u)); }
+.rm-why { font-size: calc(22 * var(--u)); color: var(--sub); font-style: italic; text-align: left; }
+.rm-items { display: grid; gap: calc(8 * var(--u)); }
+.rm-item { display: flex; align-items: center; gap: calc(12 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); border-radius: calc(16 * var(--u)); background: #fffaf1; border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); }
+.rm-item.own { opacity: 0.75; }
+.rm-txt { flex: 1; min-width: 0; display: grid; text-align: left; font-size: calc(22 * var(--u)); color: var(--sub); }
+.rm-txt strong { font-size: calc(26 * var(--u)); color: var(--ink); }
+.modal .rm-item .btn { flex: none; min-width: calc(160 * var(--u)); min-height: calc(70 * var(--u)); font-size: calc(26 * var(--u)); }

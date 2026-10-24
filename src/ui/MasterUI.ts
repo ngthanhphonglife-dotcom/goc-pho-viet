@@ -32,7 +32,7 @@ export class MasterUI {
   private handlers: Handler[] = [];
   private refs!: {
     day: HTMLElement; weekday: HTMLElement; clock: HTMLElement;
-    weatherIcon: HTMLImageElement; weatherLabel: HTMLElement; weatherTemp: HTMLElement; weatherBox: HTMLElement;
+    weatherIcon: HTMLImageElement; weatherLabel: HTMLElement; weatherTemp: HTMLElement; weatherBox: HTMLElement; energy: HTMLButtonElement; energyFill: HTMLElement;
     money: HTMLElement; reputation: HTMLElement; quests: HTMLElement;
   };
   private overlay!: HTMLElement;
@@ -96,6 +96,14 @@ export class MasterUI {
     const day = el("span", "", head);
     const weekday = el("div", "weekday fit", cal);
     const clock = el("div", "clock fit", cal);
+    // Phase 49: thanh sức khoẻ dưới đồng hồ, chạm để mở Phòng trọ
+    const energy = el("button", "energy", cal) as HTMLButtonElement;
+    energy.type = "button";
+    energy.dataset.name = "EnergyBar";
+    energy.setAttribute("aria-label", "Sức khoẻ");
+    energy.hidden = true;
+    const energyFill = el("i", "", energy);
+    energy.addEventListener("click", (e) => { e.stopPropagation(); this.onEnergy?.(); });   // không mở Lịch mùa của ô lịch
 
     const weather = this.button("weather", "panel weather", top);
     weather.dataset.name = "WeatherPanel";
@@ -143,7 +151,7 @@ export class MasterUI {
     this.questToggle = tog;
     const rows = el("div", "", quest);
 
-    this.refs = { day, weekday, clock, weatherIcon: wIcon, weatherLabel: wLabel, weatherTemp: wTemp, weatherBox: weather, money: mVal, reputation: rVal, quests: rows };
+    this.refs = { day, weekday, clock, weatherIcon: wIcon, weatherLabel: wLabel, weatherTemp: wTemp, weatherBox: weather, energy, energyFill, money: mVal, reputation: rVal, quests: rows };
   }
 
   private buildQuestPanel(): void {
@@ -259,6 +267,8 @@ export class MasterUI {
   /** Cách hiện bảng nhiệm vụ: "mini" = chỉ tiêu đề, "main" = nhiệm vụ chính (mặc định), "full" = thêm nhiệm vụ phụ trong ngày. Nhớ theo máy. */
   /** Boot gắn: tạo bộ nhiệm vụ phụ của hôm nay nếu chưa có. */
   needDaily: (() => void) | null = null;
+  /** Phase 49: chạm thanh sức khoẻ. */
+  onEnergy: (() => void) | null = null;
   questMode: "mini" | "main" | "full" = (() => { try { const v = localStorage.getItem("gpv.questbox"); return v === "mini" || v === "full" ? v : "main"; } catch { return "main"; } })();
   private lastState: Parameters<MasterUI["render"]>[0] | null = null;
   setQuestMode(m: "mini" | "main" | "full"): void {
@@ -278,7 +288,10 @@ export class MasterUI {
     r.weatherIcon.alt = s.weather.label;
     r.weatherLabel.textContent = s.weather.label;
     r.weatherTemp.textContent = s.weather.temperatureC + "°C";
-    r.weatherBox.classList.toggle("alert", !!s.weather.alert);   // Phase 47: có bản tin thời tiết lớn
+    r.weatherBox.classList.toggle("alert", !!s.weather.alert);
+    const hp = s.health;   // Phase 49
+    r.energy.hidden = !hp;
+    if (hp) { const e = Math.round(hp.energy); r.energyFill.style.width = e + "%"; r.energy.dataset.tier = e < 15 ? "exhausted" : e < 40 ? "tired" : "fit"; r.energy.title = `Sức khoẻ ${e}/100`; }   // Phase 47: có bản tin thời tiết lớn
     r.money.textContent = formatMoney(s.money);
     r.reputation.textContent = String(s.reputation);
 
