@@ -103,6 +103,8 @@ export interface GameStateData {
   fair?: import("./Fair").FairState;
   /** Phase 49: sức khoẻ người bán, đồ trong phòng trọ. */
   health?: import("./Health").HealthState;
+  /** Phase 50: giấc mơ có mặt bằng (đã ký thuê, khai trương, màn kết, tiền thuê). */
+  dream?: import("./Dream").DreamState;
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */

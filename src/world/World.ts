@@ -315,6 +315,73 @@ export class World {
     t.scale.set(k * rs);
     t.position.set(cx * rs, cy * rs);
   }
+  /** Phase 50: mặt bằng cho thuê — giàn giáo khi đang sửa, quán có bảng hiệu và bàn ghế khi đã khai trương. */
+  private shopStage: "dream" | "signed" | "open" = "dream";
+  private shopBrand = "";
+  private shopFx: { g: Graphics; front: Graphics; texts: Text[] } | null = null;
+  setShop(stage: "dream" | "signed" | "open", brand: string): void {
+    if (stage === this.shopStage && brand === this.shopBrand) return;
+    this.shopStage = stage; this.shopBrand = brand;
+    this.placeShop();
+    this.dirty = true;
+  }
+  get shopShown() { return { stage: this.shopStage, visible: !!this.shopFx?.g.visible, texts: this.shopFx?.texts.map((t) => t.text) ?? [] }; }
+  private placeShop(): void {
+    const rs = this.rasterScale;
+    if (!rs) return;
+    if (!this.shopFx) {
+      const g = new Graphics(), front = new Graphics();
+      g.label = "shop"; g.zIndex = 1270;          // mặt tiền: sau lưng người đi vỉa hè
+      front.label = "shop-front"; front.zIndex = 1318;   // bàn ghế trước cửa
+      this.actors.addChild(g, front);
+      this.shopFx = { g, front, texts: [] };
+    }
+    const { g, front } = this.shopFx;
+    for (const t of this.shopFx.texts) t.destroy();
+    this.shopFx.texts = [];
+    g.clear(); front.clear();
+    g.visible = front.visible = this.shopStage !== "dream";
+    if (this.shopStage === "dream") return;
+    const R = (n: number) => n * rs, O = 0x4b2e2e;
+    const label = (text: string, x: number, y: number, w: number, size: number, fill: number, z: number) => {
+      const t = new Text({ text, style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: size, fill } });
+      t.anchor.set(0.5); t.zIndex = z;
+      t.scale.set(Math.min(1, w / Math.max(1, t.width)) * rs);
+      t.position.set(R(x), R(y));
+      this.actors.addChild(t);
+      this.shopFx!.texts.push(t);
+    };
+    if (this.shopStage === "signed") {
+      for (const x of [2800, 2880, 2960, 3040, 3112]) g.rect(R(x), R(880), R(10), R(392)).fill(0xc8a46a).stroke({ width: R(2), color: O });
+      for (const y of [960, 1060, 1160]) g.rect(R(2790), R(y), R(334), R(12)).fill(0xb98a5e).stroke({ width: R(2), color: O });
+      g.roundRect(R(2850), R(935), R(220), R(56), R(8)).fill(0xe0a21b).stroke({ width: R(4), color: O });
+      label("ĐANG SỬA SANG", 2960, 963, 200, 30, 0x4b2e2e, 1271);
+      return;
+    }
+    // quán đã mở: lòng quán ấm áp, cửa kính, đèn treo
+    g.rect(R(2812), R(858), R(300), R(412)).fill(0xf6e3c2);
+    g.rect(R(2812), R(858), R(300), R(412)).stroke({ width: R(4), color: O });
+    for (const x of [2830, 2990]) g.roundRect(R(x), R(1060), R(110), R(150), R(6)).fill(0xbfe3f2).stroke({ width: R(4), color: O });
+    g.rect(R(2944), R(1052), R(42), R(218)).fill(0x8a5a33).stroke({ width: R(4), color: O });
+    g.circle(R(2978), R(1160), R(5)).fill(0xf2b544);
+    for (const x of [2885, 3045]) { g.moveTo(R(x), R(1012)).lineTo(R(x), R(1078)).stroke({ width: R(3), color: O }); g.circle(R(x), R(1088), R(13)).fill(0xffd98a).stroke({ width: R(2), color: O }); }
+    // mái hiên sọc
+    for (let i = 0; i < 10; i++) g.rect(R(2792 + i * 34), R(1000), R(34), R(46)).fill(i % 2 ? 0xfffaf1 : 0xd9463b);
+    g.rect(R(2792), R(1000), R(340), R(46)).stroke({ width: R(4), color: O });
+    for (let i = 0; i < 10; i++) { const cx = 2809 + i * 34; g.moveTo(R(cx + 17), R(1046)).arc(R(cx), R(1046), R(17), 0, Math.PI).closePath().fill(i % 2 ? 0xfffaf1 : 0xd9463b); }
+    // bảng hiệu
+    g.roundRect(R(2826), R(890), R(272), R(86), R(10)).fill(0x2f4a3a).stroke({ width: R(5), color: O });
+    g.roundRect(R(2836), R(900), R(252), R(66), R(6)).stroke({ width: R(2), color: 0xc8a46a });
+    label((this.shopBrand || "Cà Phê Góc Phố").toUpperCase(), 2962, 933, 236, 34, 0xfff3e0, 1271);
+    // hai bộ bàn ghế trước cửa
+    for (const x of [2858, 3066]) {
+      front.ellipse(R(x), R(1318), R(56), R(8)).fill({ color: 0x2b1a12, alpha: 0.2 });
+      front.rect(R(x - 3), R(1282), R(6), R(34)).fill(O);
+      front.roundRect(R(x - 34), R(1272), R(68), R(12), R(5)).fill(0xa87545).stroke({ width: R(3), color: O });
+      for (const dx of [-46, 46]) front.roundRect(R(x + dx - 12), R(1294), R(24), R(20), R(5)).fill(0xd9463b).stroke({ width: R(2), color: O });
+    }
+  }
+
   /** Phase 48: hội chợ cuối tuần — gian hàng dưới lòng đường (phố đi bộ), dây cờ, gian trò chơi chạm được. */
   private fairOn = false;
   private fairReg = false;
@@ -1558,6 +1625,7 @@ export class World {
     this.placeBrandSign();
     this.placeSpecialBoard();
     this.placeFair();
+    this.placeShop();
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
     this.cart2View.setTextures(tex);
