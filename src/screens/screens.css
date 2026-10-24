@@ -925,3 +925,35 @@
 .staff-duty.c2, .map-stall.c2 { background: #4e8cc4; color: #fff; }
 .map-stall.c2 { display: inline-block; border-radius: calc(16 * var(--u)); padding: calc(2 * var(--u)) calc(10 * var(--u)); }
 [data-cart2="staff"] { margin-top: calc(10 * var(--u)); }
+
+/* ---------- Phase 43: quầy làm bánh mì (lò nướng, chảo, thớt) ---------- */
+.bm-oven .bs-machimg { width: calc(230 * var(--s)); height: calc(170 * var(--s)); }
+.bm-ovenslot { position: absolute; left: calc(36 * var(--s)); top: calc(52 * var(--s)); width: calc(130 * var(--s)); height: calc(70 * var(--s)); border-radius: calc(10 * var(--s)); }
+.bm-oven.run-oven .bm-ovenslot { box-shadow: inset 0 0 calc(18 * var(--s)) #ff9a3c; }
+.bm-bar { width: calc(170 * var(--s)); visibility: hidden; }
+.bm-bar.on { visibility: visible; }
+.bm-bar i { background: linear-gradient(90deg, #f2d29a, #c9833f 55%, #5a3420) !important; }
+.bm-stove .bd-tool { width: calc(220 * var(--s)); }
+.bm-stove .bd-tool img { width: calc(210 * var(--s)); height: calc(170 * var(--s)); }
+.bm-stove.run-pan .bd-tool img { animation: bsSteam 1.2s ease-in-out infinite; }
+.bm-pegg { position: absolute; left: 26%; top: 18%; width: calc(90 * var(--s)); height: calc(70 * var(--s)); pointer-events: none; background: radial-gradient(circle at 52% 50%, #f7b733 0 22%, transparent 23%), radial-gradient(ellipse at 50% 50%, rgba(255, 253, 247, var(--cook-a, 1)) 0 60%, transparent 62%); filter: brightness(calc(1.12 - var(--cook, 0) * 0.12)) sepia(calc(var(--cook, 0) * 0.25)); }
+.bm-pegg.burnt { filter: brightness(0.6) sepia(0.8); }
+.bm-board { flex: 1; width: 100%; max-width: calc(620 * var(--s)); min-height: calc(380 * var(--s)); justify-content: center; background: linear-gradient(#d9a066, #c98f55); box-shadow: inset 0 0 0 calc(6 * var(--s)) #a8743f, inset 0 calc(-14 * var(--s)) 0 rgba(0, 0, 0, 0.12); border-radius: calc(40 * var(--s)); }
+.bm-board > .bd-label { color: rgba(80, 50, 20, 0.6); }
+.bm-loaf { position: relative; width: calc(470 * var(--s)); margin-right: calc(70 * var(--s)); cursor: grab; transition: transform 0.9s cubic-bezier(.4, -0.2, .6, 1), opacity 0.9s; }
+.bm-loaf > img { display: block; width: 100%; height: auto; aspect-ratio: 1; margin: -35% 0; filter: brightness(calc(1.18 - var(--toast, 0) * 0.28)) saturate(calc(0.7 + var(--toast, 0) * 0.5)); pointer-events: none; }
+.bm-loaf.burnt > img { filter: brightness(0.55) saturate(0.6) sepia(0.6); }
+.bm-loaf > .bd-name { display: none; }
+.bm-loaf.in-oven { width: calc(130 * var(--s)); margin: calc(20 * var(--s)) 0 0; }
+.bm-loaf.in-oven > img { height: auto; }
+.bm-loaf.in-oven .bm-fill { display: none; }
+.bm-loaf.served { transform: translateY(-160%) scale(0.6); opacity: 0; }
+.bm-fill { position: absolute; pointer-events: none; }
+.bm-fill img { width: 100%; height: 100%; }
+.bm-slit { left: 14%; right: 14%; top: 44%; height: 9%; border-radius: 50%; background: #8a5632; transform: rotate(-2deg); }
+.bm-pate { left: 16%; right: 16%; top: 42%; height: 12%; border-radius: 50%; background: #6b3f22; }
+.bm-cha { top: -6%; width: 13%; height: auto; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #f7eadb 0 55%, #e9d3b8 56%); border: calc(2 * var(--s)) solid #c9a47a; }
+.bm-egg { left: 36%; top: -62%; width: 28%; height: auto; aspect-ratio: 1; }
+.bm-dochua { top: -26%; width: 22%; height: 60%; border-radius: 40% 40% 20% 20%; transform: rotate(-6deg); background: repeating-linear-gradient(100deg, #f28c28 0 7%, #fff7e8 7% 13%, #6fa35a 13% 19%, transparent 19% 24%); }
+.bm-sauce { left: 20%; right: 20%; top: 36%; height: 14%; background: repeating-linear-gradient(60deg, transparent 0 calc(10 * var(--s)), #d93a30 calc(10 * var(--s)) calc(16 * var(--s))); border-radius: 30%; }
+.bm-wrap { left: 52%; width: 52%; height: auto; aspect-ratio: 1; top: -60%; }

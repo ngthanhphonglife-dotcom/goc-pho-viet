@@ -22,8 +22,8 @@ test("Phase 20: bốn mùa, món theo mùa, sự kiện và quà, đồ trang tr
   // --- ngày 1: mùa thu, lá vàng rơi, chưa có sự kiện ---
   expect(await G(page, "[S.season.id, S.dayInSeason, S.daysLeft, S.year, S.event, S.rateMul()]")).toEqual(["thu", 1, 6, 1, null, 1]);
   expect(await G(page, "w.season")).toEqual({ tint: 0xffffff, alpha: 0, petals: 0xe0a640, deco: null });
-  expect(await G(page, "b.biz.openRecipes.map((r) => r.id)")).toEqual(["den", "sua", "tratac", "com"]);
-  expect(await G(page, "[b.biz.lockText(b.biz.recipe('cacao')), b.biz.menu.length]")).toEqual(["Món theo mùa — chỉ bán vào mùa đông", 9]);
+  expect(await G(page, "b.biz.openRecipes.map((r) => r.id)")).toEqual(["den", "sua", "tratac", "banhmi", "com"]);
+  expect(await G(page, "[b.biz.lockText(b.biz.recipe('cacao')), b.biz.menu.length]")).toEqual(["Món theo mùa — chỉ bán vào mùa đông", 11]);
 
   // --- chạm tờ lịch → Lịch mùa ---
   await page.locator('[data-name="CalendarPanel"]').tap();
@@ -97,7 +97,7 @@ test("Phase 20: bốn mùa, món theo mùa, sự kiện và quà, đồ trang tr
   await G(page, "go(8, 13)");
   expect(await G(page, "(t.sync(), [S.season.id, S.event, s.weather.temperatureC, S.rateMul()])")).toEqual(["dong", null, tThu - 8, 0.92]);
   expect(await G(page, "w.season")).toEqual({ tint: 0x9fb4d6, alpha: 0.1, petals: null, deco: null });
-  expect(await G(page, "b.biz.openRecipes.map((r) => r.id)")).toEqual(["den", "sua", "tratac", "cacao"]);
+  expect(await G(page, "b.biz.openRecipes.map((r) => r.id)")).toEqual(["den", "sua", "tratac", "banhmi", "cacao"]);
   expect(await G(page, "S.notes(8)[0]")).toContain("Sang mùa đông");
   // đồ giới hạn: món đã mua vẫn còn trong danh sách nhưng không mua thêm được; món chưa có thì ẩn
   expect(await G(page, "[D.catalog.filter((d) => d.event).map((d) => d.id), D.onSale('fest_flag'), D.buy('fest_flag'), D.owned('fest_flag')]")).toEqual([["fest_flag", "star_lantern"], false, false, 1]);
@@ -166,7 +166,7 @@ test("Phase 20: sang ngày mới báo đổi mùa; test các phase cũ chạy v�
   await page.evaluate(() => { const g = (window as any).__gpv; g.world.customers.autoSpawn = false; g.world.lifeEnabled = false; });
   await newGame(page);
   await G(page, "go(5)");
-  expect(await G(page, "[S.season.id, S.event, S.rateMul(), b.biz.menu.length, w.season.petals, w.season.deco]")).toEqual(["thu", null, 1, 5, null, null]);
+  expect(await G(page, "[S.season.id, S.event, S.rateMul(), b.biz.menu.length, w.season.petals, w.season.deco]")).toEqual(["thu", null, 1, 7, null, null]);
   await G(page, "go(22)");
-  expect(await G(page, "[S.season.id, b.biz.openRecipes.length]")).toEqual(["thu", 3]);
+  expect(await G(page, "[S.season.id, b.biz.openRecipes.length]")).toEqual(["thu", 4]);
 });

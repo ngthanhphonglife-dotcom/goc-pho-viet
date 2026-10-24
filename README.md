@@ -2,14 +2,14 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.49.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.7, tương ứng web 0.47.0).
+**Phiên bản web hiện tại: 0.50.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.7, tương ứng web 0.47.0).
 
 - **Chơi:** https://goc-pho-viet.netlify.app/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (miễn phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.49.0)
+## Game có gì (đến bản web 0.50.0)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -23,6 +23,7 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiê
 | **Cư dân có bộ óc** | Mỗi người trên phố có nhu cầu tăng theo giờ (đói, thèm cà phê, mệt, muốn nói chuyện) và tự chọn việc: tự ghé quầy xếp hàng, ghé tạp hoá mua đồ ăn, dừng lại trò chuyện với người quen (có bong bóng câu nói), mệt thì về sớm; nhớ quán phục vụ ra sao và kể lại cho người khác (lời khen / chê đổi uy tín); chạm vào người để biết họ đang nghĩ gì |
 | **Các tầng lớp trên phố** | Người qua đường thuộc các nhóm có giờ ra đường và thói quen riêng: công nhân đi ca, nhân viên văn phòng và doanh nhân vừa đi vừa nghe điện thoại, sinh viên và học sinh đi thành cặp, shipper vội, khách du lịch dừng chụp ảnh, cô Út đồng nát rao mua ve chai, bà Tư bán xôi rao và mời người đi đường; chú Bảy xe ôm chờ khách sát lề, chở khách đi rồi quay lại |
 | **Nhân vật có vai trò** | Bà Tám chủ trọ, anh Khoa (xe cà phê đầu phố), cô Hai mối hàng, chị Hạnh Quỹ tín dụng, anh Quân sếp cũ và đồng nghiệp cũ; mỗi người có mức tin cậy 0–5 đổi theo cách cư xử và tác động lâu dài tới tiền trọ, lượng khách, giá nhập, phí vay, tiền tip; bảng "Người làm ăn với quán" mở từ Sổ thu chi |
+| **Bánh mì** | Bánh mì chả (30.000đ, có từ đầu) và bánh mì ốp la (uy tín Lv.2) làm trên quầy riêng: kéo ổ bánh vào lò nướng, chờ vàng giòn rồi lấy ra (sớm thì mềm, lâu thì cháy), kéo dao dọc ổ để xẻ, quệt pa-tê qua lại, kẹp chả lụa, đồ chua, giữ tay rưới tương ớt tới vạch, chiên trứng trong chảo, gói giấy, đưa khách; nguyên liệu mới bán ở tạp hoá; khách gọi bánh mì nhiều vào buổi sáng |
 | **Người phụ quán** | Bốn người phụ (Mai, Tú, Ngân, chị Hạnh), mỗi người một tính cách và điểm mạnh; xếp ca sáng, chiều tối hoặc cả ngày (cùng lúc tối đa 2 người); trong ca họ đứng cạnh xe, tự pha món khách đang chờ và giao ly; trả công theo ca hôm nào có làm; làm nhiều thì lên tay nghề (5 mức) |
 | **Xe cà phê thứ hai** | Mua thêm một xe nhỏ đặt ở chợ, công viên hoặc bờ sông, giao một người phụ trông; trong ca xe tự bán theo lượng khách của khu và tay nghề người trông, dùng chung kho nguyên liệu; tổng kết ngày tách riêng phần xe hai, có phí giữ xe; thấy xe hai và người trông trên phố |
 | **Tiêu tiền cuối game** | Thuê người phụ quán, mua xe thứ hai, góp sức xây dựng phố (6 công trình) |
@@ -62,7 +63,7 @@ npm test           # Playwright: 5 màn hình (cần Chromium)
 npm run sim        # mô phỏng kinh tế 90 ngày → docs/balance/SIMULATION.md
 ```
 
-Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `brew047`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
+Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `brew047`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
 
 ## Cấu trúc thư mục
 
@@ -120,7 +121,7 @@ Các khoá ký của Apple nằm trong GitHub Secrets (`APPSTORE_*`), không có
 - **Lộ trình 1 (phase 0 đến 27):** xong. Nền web, vòng chơi cà phê, tiến trình, thế giới sống, mùa và sự kiện, âm thanh, lưu game, cài đặt và trợ năng, kinh tế, hướng dẫn, hiệu ứng, hiệu năng. Chi tiết trong `docs/phases/ROADMAP.md`.
 - **Lộ trình 2 (cốt truyện và đời sống khu phố):** xong, mỗi phase đều chơi được trên link web. Đã xong phase 29 đến 34 (cốt truyện mở đầu, bắt đầu từ số 0, bộ máy sự kiện đời sống, luật chung, các lực lượng và phương tiện, nhân vật có vai trò). Phase 35 xong (cư dân có bộ óc, các tầng lớp người); đồ hoạ có chiều sâu đợt 1 (0.36.0) và đợt 2 nhìn chéo ở khu quầy cà phê (0.37.0) xong; 0.37.1 bỏ hết hình ảnh hoa sữa, ảnh và mô tả App Store tự cập nhật; 0.37.2 dời cột điện khỏi mặt tiền UBND, thêm chiều sâu cho các khu (nhà có mái và bệ tường, sạp chợ, đài phun nước, lan can bờ sông, cột đèn); 0.37.3 nhân vật tròn khối (sáng bên trái, tối bên phải ở đầu, thân, tay, chân); tiếp theo vẽ lại các khu còn lại. Phase 36 xong (0.38.0: ngân hàng, điện lực, quản lý thị trường, trường học). Phase 37 xong (0.39.0: thương hiệu quán). Phase 38 xong (0.40.0: ba tuyến truyện dài, mỗi tuyến 3 kết). Phase 39 xong (0.41.0: mô phỏng kinh tế tính cả ngân hàng, thương hiệu, tuyến truyện; độ nhận biết tăng chậm hơn, tin đồn cách nhau ít nhất 4 ngày; chạy lại toàn bộ test). Lộ trình 2 đã xong. Bản 0.42.0: quà của kết truyện hiện ra trên phố, khách cầm ly in tên quán, thêm ba tuyến truyện cho Chú Tư, Cô Ba, Minh; 0.42.1 Lan hát trên sân khấu nhỏ buổi tối.
 - **Lộ trình 3 (mở rộng quán và khu phố, phase 40–42):** xong. Phase 40 xong (0.43.0: tiếng hát của Lan, vỗ tay). 0.44.0–0.47.0: làm lại cách pha chế (quầy pha toàn màn hình, máy như ngoài đời). Phase 41 xong (0.48.0: người phụ quán). Phase 42 xong (0.49.0: xe cà phê thứ hai). Chi tiết trong `docs/phases/ROADMAP_3.md`.
-- **Lộ trình 4 (quán sống như ngoài đời, phase 43–52):** đang làm. Tiếp theo 43 bánh mì và đồ ăn kèm, 44 đơn giao hàng, 45 khách quen "như mọi khi", 46 món của riêng quán, 47 thời tiết lớn, 48 hội chợ cuối tuần, 49 phòng trọ và sức khoẻ, 50 giấc mơ có mặt bằng, 51 quán có bàn ghế, 52 cân bằng và kiểm tra. Chi tiết trong `docs/phases/ROADMAP_4.md`.
+- **Lộ trình 4 (quán sống như ngoài đời, phase 43–52):** đang làm. Phase 43 xong (0.50.0: bánh mì). Tiếp theo 44 đơn giao hàng, 45 khách quen "như mọi khi", 46 món của riêng quán, 47 thời tiết lớn, 48 hội chợ cuối tuần, 49 phòng trọ và sức khoẻ, 50 giấc mơ có mặt bằng, 51 quán có bàn ghế, 52 cân bằng và kiểm tra. Chi tiết trong `docs/phases/ROADMAP_4.md`.
 
 Việc còn lại ngoài hai lộ trình: đo hiệu năng trên iPhone thật, Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư) và nhờ người bản ngữ soát bản tiếng Anh.
 

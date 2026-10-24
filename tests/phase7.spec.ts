@@ -35,11 +35,11 @@ test("Phase 7: kho, thực đơn, pha chế, khay pha sẵn", async ({ page }, i
   await newGame(page);
 
   // --- kho khởi đầu ---
-  expect(await G(page, "s.stock")).toEqual({ beans: 500, condensed: 400, milk: 0, sugar: 500, ice: 80, tea: 200, kumquat: 30, cup: 50, peach: 12 });
+  expect(await G(page, "s.stock")).toEqual({ beans: 500, condensed: 400, milk: 0, sugar: 500, ice: 80, tea: 200, kumquat: 30, cup: 50, peach: 12, bread: 10, pate: 200, cha: 300, dochua: 300, egg: 10 });
   await page.locator('[data-action="ingredients"]').tap();
   const inv = page.locator('[data-name="Ingredients"]');
   await expect(inv).toBeVisible();
-  await expect(inv.locator(".inv-cell")).toHaveCount(9);
+  await expect(inv.locator(".inv-cell")).toHaveCount(14);   // Phase 43: thêm 5 nguyên liệu bánh mì
   await expect(inv.locator('[data-item="beans"]')).toContainText("500 g");
   await expect(inv.locator('[data-item="milk"]')).toContainText("Hết");
   await expect(inv.locator(".inv-tag")).toHaveCount(1);
@@ -54,12 +54,12 @@ test("Phase 7: kho, thực đơn, pha chế, khay pha sẵn", async ({ page }, i
   await page.locator('[data-action="stall"]').tap();
   const stall = page.locator('[data-name="Stall"]');
   await expect(stall).toBeVisible();
-  await expect(stall.locator(".menu-card")).toHaveCount(5);
+  await expect(stall.locator(".menu-card")).toHaveCount(7);   // Phase 43: bánh mì chả, bánh mì ốp la
   await expect(stall.locator('[data-recipe="den"]')).toContainText("25.000đ");
   await expect(stall.locator('[data-recipe="tratac"]')).toContainText("20.000đ");
   await expect(stall.locator('[data-recipe="den"]')).toContainText("Còn pha được 20 ly"); // đá 80 / 4
   await expect(stall.locator('[data-recipe="tratac"]')).toContainText("Còn pha được 10 ly"); // tắc 30 / 3
-  await expect(stall.locator(".menu-card.locked")).toHaveCount(2);
+  await expect(stall.locator(".menu-card.locked")).toHaveCount(3);
   await expect(stall.locator('[data-brew="bacxiu"]')).toHaveCount(0);
   await expect(stall.locator('[data-name="ReadyTray"]')).toContainText("0/6");
   const vp = page.viewportSize()!;

@@ -7,7 +7,7 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 
 | Phase | Nội dung | Trạng thái |
 |---|---|---|
-| 43 | **Bánh mì và đồ ăn kèm:** bảng phấn đã ghi "Bánh mì 30K"; thêm lò nướng nhỏ, chảo trên quầy — nướng bánh, xẻ, quệt pa-tê, kẹp nhân, ốp la trứng, gói giấy | |
+| 43 | **Bánh mì và đồ ăn kèm:** bảng phấn đã ghi "Bánh mì 30K"; thêm lò nướng nhỏ, chảo trên quầy — nướng bánh, xẻ, quệt pa-tê, kẹp nhân, ốp la trứng, gói giấy | Xong (0.50.0) |
 | 44 | **Đơn giao hàng:** đơn đặt qua ứng dụng giao đồ ăn (tên hư cấu), shipper tới lấy đúng giờ; trễ thì bị đánh giá thấp | |
 | 45 | **Khách quen nói "như mọi khi":** khách quen nhớ món ruột, sổ tay khách quen; pha đúng ý thì thân hơn và giới thiệu thêm khách | |
 | 46 | **Món của riêng quán:** tự phối món trên quầy pha (máy, nguyên liệu), đặt tên, định giá, đưa lên bảng phấn | |

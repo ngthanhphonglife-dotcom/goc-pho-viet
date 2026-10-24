@@ -26,7 +26,7 @@ test("Phase 24: bảng giá, trần khách, uy tín theo ngày, chi phí cố đ
 
   // --- bảng giá vốn / giá bán: món nào cũng có lãi hợp lý, giá vốn tính đúng từ công thức ---
   const table: { id: string; price: number; cost: number; profit: number; margin: number }[] = await G(page, "E.priceTable()");
-  expect(table.length).toBe(9);
+  expect(table.length).toBe(11);   // Phase 43: thêm 2 món bánh mì
   for (const r of table) {
     expect(r.cost, r.id + ": giá vốn").toBeGreaterThan(5_000);
     expect(r.margin, r.id + ": tỉ lệ lãi").toBeGreaterThanOrEqual(50);
@@ -35,7 +35,7 @@ test("Phase 24: bảng giá, trần khách, uy tín theo ngày, chi phí cố đ
   }
   expect(table.find((r) => r.id === "den")).toMatchObject({ price: 25_000, cost: 6_700 });
   // nguyên liệu nào trong công thức cũng mua được ở tạp hoá
-  expect(await G(page, "(() => { const packs = new Set(g.boot.shopPanel ? ['beans','condensed','milk','sugar','ice','tea','kumquat','cup','peach'] : []); return biz.menu.every((r) => Object.keys(r.needs).every((id) => packs.has(id) && biz.price(id) > 0)); })()")).toBe(true);
+  expect(await G(page, "(() => { const packs = new Set(g.boot.shopPanel ? ['beans','condensed','milk','sugar','ice','tea','kumquat','cup','peach','bread','pate','cha','dochua','egg'] : []); return biz.menu.every((r) => Object.keys(r.needs).every((id) => packs.has(id) && biz.price(id) > 0)); })()")).toBe(true);
   // Trà đào giờ cần Đào ngâm; ván mới có sẵn 12 miếng
   expect(await G(page, "[biz.recipe('tradao').needs.peach, s.stock.peach, biz.price('peach')]")).toEqual([2, 12, 36_000]);
   // save cũ chưa có Đào ngâm → được cấp phần khởi đầu, các món khác giữ nguyên
@@ -46,7 +46,7 @@ test("Phase 24: bảng giá, trần khách, uy tín theo ngày, chi phí cố đ
   const stall = page.locator('[data-name="Stall"]');
   await expect(stall).toBeVisible();
   await expect(stall.locator('[data-recipe="den"] .menu-cost')).toHaveText("Vốn 6.700đ · lãi 18.300đ mỗi ly");
-  await expect(stall.locator(".menu-cost")).toHaveCount(9);
+  await expect(stall.locator(".menu-cost")).toHaveCount(11);
   const over = await stall.locator(".menu-card").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
   expect(over, "Thẻ món bị tràn ngang").toBe(0);
   await page.screenshot({ path: shot(info, "gia_von") });

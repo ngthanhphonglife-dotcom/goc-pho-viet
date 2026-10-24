@@ -271,6 +271,119 @@ ICONS.update({"tool_grinder": t_grinder, "tool_grounds": t_grounds, "tool_espres
               "tool_crusher": t_crusher, "tool_crushed": t_crushed, "tool_sealer": t_sealer, "tool_ekettle": t_ekettle})
 
 
+# ----- Phase 43: bánh mì và đồ ăn kèm -----
+CRUST = "#D9934A"
+CRUST_D = "#B8722F"
+
+
+def baguette(cx, cy, w=200, h=64, rot=-12, fill=CRUST):
+    """Ổ bánh mì Việt: dài, hai đầu thon, vài đường rạch."""
+    body = path("M%d,%d Q%d,%d %d,%d Q%d,%d %d,%d Q%d,%d %d,%d Q%d,%d %d,%d Z" % (-w // 2, 0, -w // 2 + 10, -h // 2 - 6, 0, -h // 2, w // 2 - 10, -h // 2 - 6, w // 2, 0, w // 2 - 10, h // 2 + 6, 0, h // 2, -w // 2 + 10, h // 2 + 6, -w // 2, 0), fill)
+    cuts = j(*[stroke("M%d,%d q12,-8 26,-4" % (x, -h // 4), CRUST_D, 4) for x in range(-w // 2 + 40, w // 2 - 40, 34)])
+    shine = path("M%d,%d Q0,%d %d,%d" % (-w // 2 + 30, -h // 3, -h // 2 + 4, w // 2 - 40, -h // 3), "none", 'stroke="#F6C98A" stroke-width="5" stroke-linecap="round" opacity="0.8"')
+    return group(j(outlined([body], W), cuts, shine), 'transform="translate(%d,%d) rotate(%d)"' % (cx, cy, rot))
+
+
+def i_bread():
+    return j(baguette(128, 120, 210, 66, -14), baguette(128, 168, 190, 60, -4, "#E3A35E"))
+
+
+def i_pate():
+    return j(outlined([ellipse(128, 176, 74, 26, STEEL), rect(54, 110, 148, 66, "#E9E7E2"), ellipse(128, 110, 74, 26, STEEL)], W),
+             rect(54, 124, 148, 40, "#8A5632"), text("PA-TÊ", 128, 152, 26, "#F6E7C1", "Bold"), ellipse(128, 106, 54, 14, "#C9CDD3"))
+
+
+def i_cha():
+    leaf = outlined([path("M40,170 Q128,96 216,150 Q150,214 40,170 Z", "#6FA35A")], W)
+    roll = outlined([rect(70, 112, 120, 64, "#F2E3D0", 30)], W)
+    slice_ = outlined([ellipse(188, 150, 30, 34, "#F7EADB")], 4)
+    return j(leaf, roll, slice_, circle(188, 150, 18, "#EADBC6"), stroke("M84,124 L176,124", "#E1CDB3", 4))
+
+
+def i_dochua():
+    strips = j(*[rect(x, 116 + (i % 3) * 18, 10, 64, c, 4, 'transform="rotate(%d %d %d)"' % (r, x, 140)) for i, (x, c, r) in enumerate([(84, "#F28C28", -12), (104, "#FFFFFF", 8), (124, "#F28C28", -6), (144, "#FFFFFF", 14), (164, "#F28C28", 4)])])
+    herbs = outlined([path("M82,96 Q104,60 128,92 Q150,58 176,96 Q128,110 82,96 Z", "#6FA35A")], 4)
+    return j(outlined([rect(64, 90, 128, 134, "#EAF3F7", 20)], W), strips, herbs, rect(72, 102, 12, 100, "#FFFFFF", 6, 'opacity="0.5"'))
+
+
+def i_egg():
+    egg = lambda x, y, r: j(outlined([ellipse(x, y, 34, 44, "#F8EEDC")], W), ellipse(x - 10, y - 16, 9, 14, "#FFFFFF", 'opacity="0.8"'))
+    return j(egg(98, 150, 0), egg(158, 140, 0))
+
+
+def fried_egg(cx=128, cy=128, s=1.0):
+    white = path("M%d,%d Q%d,%d %d,%d Q%d,%d %d,%d Q%d,%d %d,%d Z" % (cx - 70 * s, cy, cx - 50 * s, cy - 60 * s, cx, cy - 52 * s, cx + 66 * s, cy - 48 * s, cx + 68 * s, cy + 6 * s, cx + 40 * s, cy + 60 * s, cx - 70 * s, cy), "#FFFDF7")
+    return j(outlined([white], 4), outlined([circle(cx + 4 * s, cy, 24 * s, "#F7B733")], 4), ellipse(cx - 4 * s, cy - 8 * s, 8 * s, 5 * s, "#FFE08A"))
+
+
+def t_fried():
+    return fried_egg()
+
+
+def t_oven():
+    """Lò nướng nhỏ để bàn: cửa kính, hai núm vặn, đèn đỏ."""
+    return j(outlined([rect(26, 70, 204, 140, "#C8473B", 18), rect(40, 92, 132, 96, "#3B2A28", 10)], W),
+             rect(48, 100, 116, 80, "#5A3E33", 8), stroke("M54,170 L158,170", "#F2A23A", 5), stroke("M54,116 L158,116", "#F2A23A", 5),
+             outlined([circle(200, 112, 13, "#F2F0EA"), circle(200, 156, 13, "#F2F0EA")], 4), circle(200, 188, 5, "#FFB020"),
+             outlined([rect(40, 206, 22, 14, DARK, 4), rect(194, 206, 22, 14, DARK, 4)], 3))
+
+
+def t_pan():
+    """Chảo chiên trên bếp gas mini."""
+    return j(outlined([rect(40, 176, 156, 40, "#3D3A38", 10)], W), ellipse(118, 178, 50, 8, "#6EC6FF", 'opacity="0.8"'),
+             outlined([ellipse(118, 150, 86, 34, "#4A4744"), rect(196, 140, 54, 18, DARK, 9)], W), ellipse(118, 146, 70, 24, "#6A6662"))
+
+
+def t_knife():
+    return j(outlined([path("M40,150 L186,118 L196,132 L54,170 Q38,168 40,150 Z", STEEL)], W),
+             outlined([rect(190, 112, 52, 22, "#7A4B2E", 8, 'transform="rotate(-12 216 123)"')], 4),
+             stroke("M60,152 L176,126", "#FFFFFF", 4), j(*[stroke("M%d,%d l4,8" % (64 + i * 18, 166 - i * 4), STEEL_D, 3) for i in range(6)]))
+
+
+def t_sauce():
+    """Chai tương ớt bóp."""
+    return j(outlined([rect(92, 84, 72, 136, "#D93A30", 22), path("M110,84 L146,84 L136,46 L120,46 Z", "#F2F0EA"), rect(124, 26, 8, 22, "#F2F0EA", 3)], W),
+             rect(98, 126, 60, 56, "#FFF3DF", 8), text("ỚT", 128, 162, 26, "#D93A30", "Bold"), rect(100, 96, 10, 110, "#FFFFFF", 5, 'opacity="0.35"'))
+
+
+def t_paper():
+    """Giấy gói bánh mì."""
+    return j(outlined([poly([(40, 80), (206, 62), (220, 186), (52, 204)], "#F6EBD2")], W),
+             stroke("M70,100 L190,86", "#C9A46A", 4), stroke("M74,130 L196,116", "#C9A46A", 4), stroke("M78,160 L200,146", "#C9A46A", 4),
+             text("GÓC PHỐ", 136, 186, 18, "#B5473F", "Bold"))
+
+
+def t_basket():
+    """Rổ bánh mì."""
+    weave = j(*[stroke("M%d,150 L%d,214" % (x, x + 6), "#9A6B3A", 4) for x in range(56, 206, 18)])
+    return j(baguette(110, 120, 170, 52, -24), baguette(150, 124, 170, 52, 18, "#E3A35E"),
+             outlined([path("M40,140 L216,140 L196,220 L60,220 Z", "#C8955F")], W), weave, stroke("M44,152 L212,152", "#9A6B3A", 5))
+
+
+def t_board():
+    """Thớt gỗ."""
+    return j(outlined([rect(24, 90, 208, 110, "#C98F55", 24), circle(206, 112, 8, "#8A5A2E")], W), stroke("M44,118 L190,118", "#B57B45", 4), stroke("M44,160 L200,160", "#B57B45", 4))
+
+
+def banhmi(filling_egg=False):
+    """Ổ bánh mì xẻ có nhân, gói giấy một đầu."""
+    s = [group(j(outlined([path("M30,150 Q30,112 70,104 L210,90 Q236,92 232,122 Q230,150 200,156 L60,176 Q30,178 30,150 Z", CRUST)], W)), "")]
+    s.append(path("M50,140 Q130,114 220,112", "none", 'stroke="#8A5632" stroke-width="10" stroke-linecap="round"'))
+    if filling_egg:
+        s.append(fried_egg(128, 118, 0.55))
+    else:
+        s.append(path("M64,132 Q130,108 210,106 L208,118 Q130,122 66,142 Z", "#F2E3D0", 'stroke="%s" stroke-width="3"' % O))
+    s.append(j(*[rect(x, 104 - (x - 70) // 8, 8, 26, c, 3, 'transform="rotate(-20 %d 110)"' % x) for x, c in [(90, "#F28C28"), (120, "#6FA35A"), (150, "#F28C28"), (176, "#6FA35A")]]))
+    s.append(outlined([poly([(150, 150), (236, 136), (240, 200), (162, 214)], "#F6EBD2")], W))
+    s.append(text("GÓC PHỐ", 198, 186, 16, "#B5473F", "Bold"))
+    return j(s)
+
+
+ICONS.update({"ing_bread": i_bread, "ing_pate": i_pate, "ing_cha": i_cha, "ing_dochua": i_dochua, "ing_egg": i_egg,
+              "tool_oven": t_oven, "tool_pan": t_pan, "tool_knife": t_knife, "tool_sauce": t_sauce, "tool_paper": t_paper, "tool_basket": t_basket,
+              "tool_board": t_board, "tool_fried": t_fried, "tool_loaf": lambda: baguette(128, 128, 236, 76, 0), "food_banhmi": lambda: banhmi(False), "food_banhmitrung": lambda: banhmi(True)})
+
+
 def main():
     import cairosvg
     from PIL import Image
