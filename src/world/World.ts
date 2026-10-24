@@ -315,6 +315,111 @@ export class World {
     t.scale.set(k * rs);
     t.position.set(cx * rs, cy * rs);
   }
+  /** Phase 48: hội chợ cuối tuần — gian hàng dưới lòng đường (phố đi bộ), dây cờ, gian trò chơi chạm được. */
+  private fairOn = false;
+  private fairReg = false;
+  private fairFx: { g: Graphics; cart: Graphics; texts: Text[] } | null = null;
+  static readonly FAIR_TENTS = [
+    { dx: -1150, name: "ĐỒ KHÔ CÔ BA", color: 0xd9463b },
+    { dx: -700, name: "TRÁI CÂY", color: 0x3d9a5b },
+    { dx: 620, name: "TRÒ CHƠI", color: 0xe0a21b, game: true },
+    { dx: 1080, name: "XÔI NÓNG", color: 0x3d7fb3 },
+    { dx: 1500, name: "ĐỒ THỦ CÔNG", color: 0x9b59b6 },
+  ];
+  setFair(on: boolean, reg: boolean): void {
+    if (on === this.fairOn && reg === this.fairReg) return;
+    this.fairOn = on; this.fairReg = reg;
+    this.placeFair();
+    this.dirty = true;
+  }
+  get fairShown() { return { on: this.fairOn, reg: this.fairReg, tents: this.fairFx?.texts.filter((t) => t.visible).map((t) => t.text) ?? [], hotspot: this.meta.hotspots.some((h) => h.id === "fairgames") }; }
+  private placeFair(): void {
+    // điểm chạm "Gian trò chơi": thêm / bỏ theo hội chợ
+    this.meta.hotspots = this.meta.hotspots.filter((h) => h.id !== "fairgames");
+    const rs = this.rasterScale;
+    if (this.fairOn) {
+      const gx = this.player.home.x + 620;
+      this.meta.hotspots.push({ id: "fairgames", name: "Gian trò chơi", rect: [gx - 150, 1640, gx + 150, 1935], stand: [gx, 1765], action: "fair" });
+    }
+    if (!rs || !this.player) return;
+    if (!this.fairFx) {
+      const g = new Graphics(), cart = new Graphics();
+      g.label = "fair"; g.zIndex = 1925;
+      cart.label = "fair-cart"; cart.zIndex = 1541;   // đồ trang trí trên quầy mình: ngay trước xe, sau lưng khách
+      this.actors.addChild(g, cart);
+      this.fairFx = { g, cart, texts: [] };
+    }
+    const { g, cart } = this.fairFx;
+    for (const t of this.fairFx.texts) t.destroy();
+    this.fairFx.texts = [];
+    g.clear(); cart.clear();
+    g.visible = cart.visible = this.fairOn;
+    if (!this.fairOn) return;
+    const foot = 1925, home = this.player.home.x;
+    const R = (n: number) => n * rs;
+    const tops: [number, number][] = [];
+    for (const tdef of World.FAIR_TENTS) {
+      const x = home + tdef.dx, w = 300, top = foot - 250;
+      // bóng đổ, cột, mặt bàn
+      g.ellipse(R(x), R(foot), R(170), R(18)).fill({ color: 0x2b1a12, alpha: 0.25 });
+      for (const px of [x - 135, x + 129]) g.rect(R(px), R(top + 20), R(6), R(foot - top - 20)).fill(0x5a3b2a);
+      g.roundRect(R(x - 120), R(foot - 92), R(240), R(22), R(4)).fill(0xc8a46a).stroke({ width: R(3), color: 0x4b2e2e });
+      g.rect(R(x - 112), R(foot - 70), R(224), R(60)).fill({ color: 0xfff3e0, alpha: 0.9 });
+      // hàng hoá / đồ chơi trên bàn
+      if (tdef.game) {
+        for (let i = 0; i < 5; i++) g.roundRect(R(x - 90 + i * 40), R(foot - 140), R(16), R(48), R(6)).fill([0x3d9a5b, 0xd9463b, 0x3d7fb3, 0xe0a21b, 0x9b59b6][i]).stroke({ width: R(2), color: 0x4b2e2e });
+        for (let i = 0; i < 3; i++) g.ellipse(R(x - 60 + i * 60), R(foot - 40), R(22), R(8)).stroke({ width: R(5), color: [0xd9463b, 0x3d7fb3, 0xe0a21b][i] });
+      } else for (let i = 0; i < 6; i++) g.circle(R(x - 95 + i * 38), R(foot - 104), R(14)).fill([0xf2b544, 0xd9463b, 0x7fb24a, 0xf0865a, 0xfff3c4, 0xb98a5e][(i + tdef.dx / 10) % 6 | 0]).stroke({ width: R(2), color: 0x4b2e2e });
+      // mái sọc
+      const stripes = 6;
+      for (let i = 0; i < stripes; i++) {
+        const x0 = x - w / 2 + (w / stripes) * i, x1 = x0 + w / stripes;
+        g.poly([R(x0 + 18), R(top), R(x1 + 18 - 36 / stripes), R(top), R(x1), R(top + 60), R(x0), R(top + 60)]).fill(i % 2 ? 0xfffaf1 : tdef.color);
+      }
+      g.poly([R(x - w / 2 + 18), R(top), R(x + w / 2 - 18), R(top), R(x + w / 2), R(top + 60), R(x - w / 2), R(top + 60)]).stroke({ width: R(4), color: 0x4b2e2e });
+      for (let i = 0; i < 10; i++) { const cx = x - w / 2 + 15 + i * 30; g.moveTo(R(cx + 15), R(top + 60)).arc(R(cx), R(top + 60), R(15), 0, Math.PI).closePath().fill(i % 2 ? 0xfffaf1 : tdef.color); }   // diềm mái (bắt đầu đường mới, không nối từ điểm trước)
+      // bảng tên
+      g.roundRect(R(x - 100), R(top - 46), R(200), R(40), R(8)).fill(0x2f4a3a).stroke({ width: R(3), color: 0x4b2e2e });
+      const t = new Text({ text: tdef.name, style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 26, fill: 0xfff3e0 } });
+      t.anchor.set(0.5);
+      t.zIndex = 1926;
+      t.scale.set(1);
+      t.scale.set(Math.min(1, 180 / Math.max(1, t.width)) * rs);
+      t.position.set(R(x), R(top - 26));
+      this.actors.addChild(t);
+      this.fairFx.texts.push(t);
+      tops.push([x, top - 50]);
+    }
+    // dây cờ đuôi nheo nối các gian
+    tops.sort((a, b) => a[0] - b[0]);
+    const flag = [0xd9463b, 0xf2b544, 0x3d9a5b, 0x3d7fb3, 0xfff3e0];
+    for (let i = 0; i + 1 < tops.length; i++) {
+      const [ax, ay] = tops[i], [bx, by] = tops[i + 1];
+      if (bx - ax > 700) continue;   // khoảng có quầy mình ở giữa thì treo dây trên quầy riêng
+      const n = Math.max(4, Math.round((bx - ax) / 60));
+      const pt = (k: number): [number, number] => { const u = k / n; return [ax + (bx - ax) * u, ay + (by - ay) * u + Math.sin(u * Math.PI) * 50]; };
+      for (let k = 0; k < n; k++) { const [x0, y0] = pt(k), [x1, y1] = pt(k + 1); g.moveTo(R(x0), R(y0)).lineTo(R(x1), R(y1)).stroke({ width: R(2), color: 0x4b2e2e }); g.poly([R(x0 + 6), R(y0 + 2), R(x1 - 6), R(y1 + 2), R((x0 + x1) / 2), R((y0 + y1) / 2 + 30)]).fill(flag[k % flag.length]); }
+    }
+    // quầy mình có gian riêng: dây cờ trước mái che và tấm bảng "GIAN HỘI CHỢ"
+    if (this.fairReg) {
+      const ax = home - 230, bx = home + 160, y = 1150, n = 7;
+      for (let k = 0; k < n; k++) {
+        const x0 = ax + ((bx - ax) * k) / n, x1 = ax + ((bx - ax) * (k + 1)) / n, y0 = y + Math.sin((k / n) * Math.PI) * 26, y1 = y + Math.sin(((k + 1) / n) * Math.PI) * 26;
+        cart.moveTo(R(x0), R(y0)).lineTo(R(x1), R(y1)).stroke({ width: R(2), color: 0x4b2e2e });
+        cart.poly([R(x0 + 5), R(y0 + 2), R(x1 - 5), R(y1 + 2), R((x0 + x1) / 2), R((y0 + y1) / 2 + 28)]).fill(flag[k % flag.length]);
+      }
+      // biển "GIAN HỘI CHỢ" cắm cạnh xe
+      cart.rect(R(home - 314), R(1478), R(6), R(57)).fill(0x5a3b2a);
+      cart.roundRect(R(home - 381), R(1436), R(140), R(44), R(8)).fill(0xd9463b).stroke({ width: R(3), color: 0x4b2e2e });
+      const t = new Text({ text: "GIAN HỘI CHỢ", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 24, fill: 0xfff3e0 } });
+      t.anchor.set(0.5); t.zIndex = 1542;
+      t.scale.set(Math.min(1, 124 / Math.max(1, t.width)) * rs);
+      t.position.set(R(home - 311), R(1458));
+      this.actors.addChild(t);
+      this.fairFx.texts.push(t);
+    }
+  }
+
   /** Phase 46: tấm giấy "Món của quán" treo trên đầu bảng phấn (tên + giá các món riêng đang bán). */
   private specials: { name: string; price: number }[] = [];
   private specialBoard: { g: Graphics; t: Text } | null = null;
@@ -745,6 +850,7 @@ export class World {
     this.placeBrand();
     this.placeBrandSign();
     this.placeSpecialBoard();
+    this.placeFair();
     this.customers.dx = dx;
     this.patrol.stallDX = dx;
     this.life.setStall(dx);
@@ -1451,6 +1557,7 @@ export class World {
     this.placeBrand();
     this.placeBrandSign();
     this.placeSpecialBoard();
+    this.placeFair();
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
     this.cart2View.setTextures(tex);

@@ -99,6 +99,8 @@ export interface GameStateData {
   specials?: import("./Specials").SpecialDef[];
   /** Phase 47: thời tiết lớn (đã chuẩn bị gì, đã báo trước, thiệt hại đã tính). */
   bigwx?: import("./BigWeather").BigState;
+  /** Phase 48: hội chợ cuối tuần (gian đã đăng ký, lượt chơi, vé, ly bán, giải). */
+  fair?: import("./Fair").FairState;
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */
