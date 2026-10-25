@@ -41,6 +41,8 @@ export interface Customer {
   right?: boolean;
   /** Phase 51: ghế đang ngồi, thời gian còn ngồi, món gọi thêm (đang chờ mang ra bàn) */
   seat?: number; sitT?: number; more?: string | null; asked?: boolean;
+  /** Phase 56: khách vãng lai sang quán đối diện (băng qua đường, đứng mua bên đó rồi đi) */
+  rival?: boolean; rivalT?: number;
 }
 /** Phase 51: một chỗ ngồi — ghế (chỗ khách ngồi, hướng mặt) và mặt bàn (chỗ để ly bẩn). */
 export interface Seat { x: number; y: number; dir: 1 | -1; tx: number; ty: number }
@@ -89,6 +91,15 @@ export class Customers {
   /** 0.35: cư dân có tên đã rời quầy xong — Minds cho họ đi tiếp trên phố */
   onRelease: (c: Customer) => void = () => {};
   onChange: () => void = () => {};
+  /** Phase 56: khách vãng lai này có sang quán đối diện không (Boot quyết định). */
+  toRival: () => boolean = () => false;
+  /** Phase 56: lối băng qua đường (đầu vỉa hè bên này, đầu bên kia) và chỗ đứng mua ở quán đối diện. */
+  rivalWay: () => { top: Pt; bottom: Pt; spot: Pt } | null = () => null;
+  onRival: (c: Customer) => void = () => {};
+  /** Phase 56: đèn cho người đi bộ đang xanh (băng qua đường đúng luật). */
+  canCross: () => boolean = () => true;
+  /** Phase 56: khách tới quầy bên kia (để anh Khang pha). */
+  onRivalBuy: (c: Customer) => void = () => {};
   private uid = 0;
   private timer = 4;
   private tex: Map<string, CharTextures> | null = null;
@@ -142,6 +153,35 @@ export class Customers {
   /** Phase 45: cho một khách quen vào hàng. */
   spawnRegular(v: RegularVisit, fromLeft = Math.random() < 0.5): Customer | null {
     return this.spawn(v.type, v.recipe, fromLeft, { look: v.look, reg: v.id, usual: v.usual });
+  }
+
+  /** Phase 56: một khách vãng lai đi ngang rồi băng qua đường sang quán đối diện (không vào hàng của mình). */
+  spawnRival(fromLeft = Math.random() < 0.5): Customer | null {
+    const way = this.rivalWay();
+    if (!way || !this.tex) return null;
+    const pool = this.types();
+    const t = pool[Math.floor(Math.random() * pool.length)];
+    const def = TYPES[t];
+    const look = def.looks[Math.floor(Math.random() * def.looks.length)];
+    const info = this.chars.find((c) => c.id === look)!;
+    const c = new Character(info, this.rig);
+    c.label = "customer";
+    c.wx = fromLeft ? -140 : this.worldW + 140;
+    c.wy = 1736;
+    c.setTextures(this.tex.get(look)!);
+    c.play("walk");
+    this.layer.addChild(c);
+    const bubble = new Container();
+    bubble.zIndex = 9000;
+    bubble.visible = false;
+    this.layer.addChild(bubble);
+    const cu: Customer = { uid: ++this.uid, type: t, look, recipe: "", c, state: "leaving", slot: -1, path: [], patience: 0, max: 1, mood: null, bubble, moodT: 0, rival: true };
+    this.list.push(cu);
+    this.go(cu, way.top);
+    const jx = Math.random() * 40;
+    cu.path.push({ x: way.bottom.x + jx, y: way.bottom.y }, { x: way.spot.x + jx, y: way.spot.y + Math.random() * 30 });
+    this.onRival(cu);
+    return cu;
   }
 
   /** Phase 45: vẽ lại bong bóng (vừa nhớ ra món "như mọi khi"). */
@@ -293,7 +333,9 @@ export class Customers {
         this.timer -= dt;
         if (this.timer <= 0) {
           const rv = this.queue.length < QUEUE_MAX ? this.pickRegular() : null;
-          if (rv) this.spawnRegular(rv); else this.spawn();
+          if (rv) this.spawnRegular(rv);
+          else if (this.rivalWay() && this.toRival()) this.spawnRival();   // Phase 56: khách vãng lai sang quán đối diện
+          else this.spawn();
           this.timer = (60 / r) * (0.6 + Math.random() * 0.8);
         }
       }
@@ -313,6 +355,8 @@ export class Customers {
         // 0.37.1: không đi xuyên người khác — chốt chặn canStep bên dưới (đứng chờ, quá 6 giây thì cho qua);
         // 0.39.0: bỏ lượt chờ 4 giây riêng ở đây, vì hai lượt chờ xen nhau làm khách kẹt rất lâu
         const x0 = c.wx, y0 = c.wy;
+        // Phase 56: khách sang quán đối diện đứng ở đầu vạch, chờ đèn đi bộ mới băng qua
+        if (cu.rival && cu.rivalT === undefined && cu.path.length === 2 && c.wy < 1830 && !this.canCross()) left = 0;
         while (left > 0 && cu.path.length) {
           const t = cu.path[0];
           const d = Math.hypot(t.x - c.wx, t.y - c.wy);
@@ -328,13 +372,20 @@ export class Customers {
               const tx = c.wx + (uy * 0.8 + ux * 0.4) * left, ty = c.wy + (-ux * 0.8 + uy * 0.4) * left;
               const free = (x: number, y: number) => !this.nav.blocked(x, y) && !this.nav.blocked(x + (x - c.wx) * 6, y + (y - c.wy) * 6) && this.canStep(c, x, y);
               const goal = cu.path[cu.path.length - 1];
-              if (free(sx, sy)) { c.wx = sx; c.wy = sy; this.go(cu, goal); } else if (free(tx, ty)) { c.wx = tx; c.wy = ty; this.go(cu, goal); } else c.play("idle");
+              const repath = () => { if (!cu.rival) this.go(cu, goal); };   // Phase 56: khách sang bên kia đi ngoài lưới đường đi, giữ nguyên lộ trình
+              if (free(sx, sy)) { c.wx = sx; c.wy = sy; repath(); } else if (free(tx, ty)) { c.wx = tx; c.wy = ty; repath(); } else c.play("idle");
             }
             left = 0;
           }
         }
         c.play(c.wx !== x0 || c.wy !== y0 || !cu.path.length ? "walk" : "idle");
         if (!cu.path.length) {
+          if (cu.state === "leaving" && cu.rival && cu.rivalT === undefined) {
+            // Phase 56: tới quầy bên kia: đứng mua một lúc rồi đi tiếp ra mép phố
+            cu.rivalT = 3 + Math.random() * 3; c.dir = -1; c.play("idle"); this.onRivalBuy(cu);
+            c.update(dt); this.placeBubble(cu);
+            continue;
+          }
           if (cu.state === "leaving") { this.layer.removeChild(c, cu.bubble); c.destroy({ children: true }); cu.bubble.destroy({ children: true }); this.list.splice(i, 1); continue; }
           if (cu.state === "toSeat") {
             // Phase 51: tới ghế thì ngồi xuống, quay mặt vào bàn
@@ -350,6 +401,9 @@ export class Customers {
           c.dir = -1;
           changed = true;
         }
+      } else if (cu.rival && cu.rivalT !== undefined && cu.rivalT > 0) {
+        cu.rivalT -= dt;
+        if (cu.rivalT <= 0) cu.path = [{ x: c.wx + (Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 160), y: 3500 }];   // mua xong đi tiếp về phía cuối phố bên này (ra khỏi khung)
       } else if (cu.state === "seated" && !paused) {
         // Phase 51: ngồi lại; giữa chừng có khi gọi thêm một ly, chờ mang ra bàn
         if (c.anim !== "sit") c.play("sit");
@@ -430,6 +484,6 @@ export class Customers {
   }
 
   snapshot() {
-    return this.list.map((cu) => ({ uid: cu.uid, type: cu.type, look: cu.look, recipe: cu.recipe, state: cu.state, slot: cu.slot, x: cu.c.wx, y: cu.c.wy, patience: cu.patience, max: cu.max, mood: cu.mood, bubble: cu.bubble.visible, reg: cu.reg, usual: cu.usual, guessed: cu.guessed, seat: cu.seat, more: cu.more, anim: cu.c.anim }));
+    return this.list.map((cu) => ({ uid: cu.uid, type: cu.type, look: cu.look, recipe: cu.recipe, state: cu.state, slot: cu.slot, x: cu.c.wx, y: cu.c.wy, patience: cu.patience, max: cu.max, mood: cu.mood, bubble: cu.bubble.visible, reg: cu.reg, usual: cu.usual, guessed: cu.guessed, seat: cu.seat, more: cu.more, anim: cu.c.anim, rival: cu.rival }));
   }
 }
