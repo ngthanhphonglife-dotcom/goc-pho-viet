@@ -77,3 +77,13 @@ Tạo bằng `npm run sim`. Số liệu là ước lượng trung bình từ đ�
 | Tiền cuối kỳ | 418.000đ | 11.536.500đ | 55.723.500đ |
 | Lãi mỗi ngày (7 ngày cuối) | 185.500đ | 693.000đ | 1.194.857đ |
 | Ly mỗi ngày: ngày 1 → ngày cuối | 14 → 17 | 31 → 47 | 43 → 66 |
+
+## 120 ngày, có cả lộ trình 4 (giao hàng, hội chợ, ăn uống, mặt bằng)
+
+| | Chơi thong thả | Chơi đều tay | Chơi rất giỏi |
+|---|---:|---:|---:|
+| Uy tín Lv.4 | ngày 13 | ngày 8 | ngày 7 |
+| Khai trương quán có mặt bằng | chưa | ngày 61 | ngày 32 |
+| Số ly đã bán | 2023 | 5496 | 7764 |
+| Tiền cuối kỳ | 1.495.000đ | 31.643.000đ | 95.124.500đ |
+| Lãi mỗi ngày (7 ngày cuối) | 187.286đ | 703.429đ | 1.217.286đ |

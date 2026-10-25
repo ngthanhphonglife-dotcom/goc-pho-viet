@@ -16,6 +16,6 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 | 49 | **Phòng trọ và sức khoẻ:** cuối ngày về phòng nghỉ; mệt thì pha chậm hơn; trang trí phòng | Xong (0.56.0) |
 | 50 | **Giấc mơ có mặt bằng:** dành dụm thuê mặt bằng nhỏ, khai trương quán có chỗ ngồi; màn kết và chơi tiếp sau kết | Xong (0.57.0) |
 | 51 | **Quán có bàn ghế:** khách ngồi lại, gọi thêm, phục vụ tận bàn, dọn bàn | Xong (0.58.0) |
-| 52 | **Cân bằng lại và kiểm tra toàn bộ** | |
+| 52 | **Cân bằng lại và kiểm tra toàn bộ:** chạy mô phỏng kinh tế với mọi tính năng mới, chỉnh giá mặt bằng và sức khoẻ, test bật hết tính năng cùng lúc | Xong (0.59.0) |
 
 Thứ tự có thể đổi theo ý người chơi.

@@ -67,7 +67,7 @@ export class DreamPanel extends Modal {
       el("span", "", bar, `Đã dành dụm ${formatMoney(Math.min(m, DREAM_COST))} / ${formatMoney(DREAM_COST)}`);
       const tr = el("div", "rm-track", bar);
       el("i", "", tr).style.width = Math.min(100, Math.round((m / DREAM_COST) * 100)) + "%";
-      el("p", "note", this.body, `Ký hợp đồng: cọc 3 tháng ${formatMoney(DREAM.deposit)} và sửa sang ${formatMoney(DREAM.renovate)}. Sau khi mở quán, mỗi sáng thứ Hai trả tiền thuê ${formatMoney(DREAM.rent)} cho tuần trước.`);
+      el("p", "note", this.body, `Ký hợp đồng: cọc 2 tháng ${formatMoney(DREAM.deposit)} và sửa sang ${formatMoney(DREAM.renovate)}. Sau khi mở quán, mỗi sáng thứ Hai trả tiền thuê ${formatMoney(DREAM.rent)} cho tuần trước.`);
       const why = D.signBlocked;
       const row = el("div", "modal-actions", this.body);
       const b = button("primary", row, `Ký hợp đồng thuê (${formatMoney(DREAM_COST)})`, () => this.h.sign());
