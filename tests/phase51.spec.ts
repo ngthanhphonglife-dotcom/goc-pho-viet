@@ -32,7 +32,8 @@ test("Phase 51: quán có bàn ghế — ngồi lại, gọi thêm, mang ra bàn
   const uid = await G(page, "cs.spawn('casual', 'sua', false, { x: 1720 + cs.dx, y: 1592 }).uid");
   await page.waitForFunction((u) => (window as any).__gpv.world.customers.front?.uid === u, uid);
   await G(page, `(biz.addReady('sua', 3), b.serveReady(${uid}), 0)`);
-  await page.waitForFunction(() => (window as any).__gpv.world.customers.seated[0]?.state === "seated", null, { timeout: 30_000 });
+  await G(page, `(() => { for (let i = 0; i < 400 && cs.seated[0]?.state !== "seated"; i++) w.step(0.1); return 0; })()`);   // tua nhanh: máy test chậm thì khách đi rất lâu
+  expect(await G(page, "cs.seated[0]?.state")).toBe("seated");
   const snap = await G(page, `cs.snapshot().find((c) => c.uid === ${uid})`);
   expect([snap.state, snap.seat, snap.anim]).toEqual(["seated", 0, "sit"]);
   expect(await G(page, "[cs.queue.length, cs.freeSeat(), s.today.tables.sat]")).toEqual([0, 1, 1]);
@@ -82,7 +83,8 @@ test("Phase 51: quán có bàn ghế — ngồi lại, gọi thêm, mang ra bàn
   const uid2 = await G(page, "cs.spawn('casual', 'den', false, { x: 1720 + cs.dx, y: 1592 }).uid");
   await page.waitForFunction((u) => (window as any).__gpv.world.customers.front?.uid === u, uid2);
   await G(page, `(biz.addReady('den', 3), b.serveReady(${uid2}), 0)`);
-  await page.waitForFunction(() => (window as any).__gpv.world.customers.seated[0]?.state === "seated", null, { timeout: 30_000 });
+  await G(page, `(() => { for (let i = 0; i < 400 && cs.seated[0]?.state !== "seated"; i++) w.step(0.1); return 0; })()`);   // tua nhanh: máy test chậm thì khách đi rất lâu
+  expect(await G(page, "cs.seated[0]?.state")).toBe("seated");
   const rep0 = await G(page, "s.reputation");
   await G(page, "(ask('tratac'), cu().patience = 0.05, step(3), 0)");
   expect(await G(page, `[cs.seated.length, cs.dirty.size, s.reputation - ${rep0}]`)).toEqual([0, 1, 0]);

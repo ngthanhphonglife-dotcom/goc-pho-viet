@@ -7,15 +7,15 @@ import type { GameState } from "./GameState";
  * Chợp mắt ở phòng trọ, ăn một bữa tử tế thì khoẻ lại. Cuối ngày về phòng ngủ; phòng càng tiện nghi sáng mai càng khoẻ.
  */
 export const HEALTH = {
-  /** hao mỗi phút game (06:00–24:00 hao khoảng 65) */
-  drain: 0.06,
+  /** hao mỗi phút game (06:00–24:00 hao khoảng 54) */
+  drain: 0.05,   // Phase 52: 0,06 → 0,05
   /** mỗi ly / ổ tự tay làm */
-  brew: 0.8,
+  brew: 0.5,   // Phase 52: 0,8 → 0,5 (người chơi bán 50 ly mỗi ngày vẫn trụ được tới chiều)
   tired: 40, exhausted: 15,
   nap: { gain: 25, minutes: 45, perDay: 2 },
   meal: { gain: 15, cost: 35_000, windows: [[11 * 60, 14 * 60], [17 * 60 + 30, 20 * 60 + 30]] as [number, number][] },
   /** sức khoẻ sáng ra = nền + độ tiện nghi của phòng (tối đa 100); hôm qua kiệt sức thì trừ thêm */
-  morning: 75, overworked: 10,
+  morning: 80, overworked: 10,   // Phase 52: 75 → 80
   /** kiệt sức thì ngồi nghỉ bấy nhiêu phút */
   faint: 45,
 };

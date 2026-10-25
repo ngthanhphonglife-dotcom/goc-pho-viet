@@ -1657,47 +1657,47 @@
 {
 "id": 331,
 "vi": "Uy tín Lv.{0} — {1}",
-"at": "core/Dream.ts:47"
+"at": "core/Dream.ts:48"
 },
 {
 "id": 332,
 "vi": "Đã đăng ký hộ kinh doanh ở Uỷ ban phường",
-"at": "core/Dream.ts:48"
+"at": "core/Dream.ts:49"
 },
 {
 "id": 333,
-"vi": "Dành dụm đủ {0} triệu (cọc 3 tháng + sửa sang)",
-"at": "core/Dream.ts:49"
+"vi": "Dành dụm đủ {0} triệu (cọc 2 tháng + sửa sang)",
+"at": "core/Dream.ts:50"
 },
 {
 "id": 334,
 "vi": "Chưa mở.",
-"at": "core/Dream.ts:53"
+"at": "core/Dream.ts:54"
 },
 {
 "id": 335,
 "vi": "Đã ký hợp đồng rồi.",
-"at": "core/Dream.ts:54"
+"at": "core/Dream.ts:55"
 },
 {
 "id": 336,
 "vi": "Chưa đủ: ",
-"at": "core/Dream.ts:56"
+"at": "core/Dream.ts:57"
 },
 {
 "id": 337,
 "vi": "Quán đã khai trương rồi.",
-"at": "core/Dream.ts:63"
+"at": "core/Dream.ts:64"
 },
 {
 "id": 338,
 "vi": "Chưa ký hợp đồng thuê.",
-"at": "core/Dream.ts:63"
+"at": "core/Dream.ts:64"
 },
 {
 "id": 339,
 "vi": "Thợ còn sửa sang {0} ngày nữa.",
-"at": "core/Dream.ts:65"
+"at": "core/Dream.ts:66"
 },
 {
 "id": 340,
@@ -10796,7 +10796,7 @@
 },
 {
 "id": 2159,
-"vi": "Ký hợp đồng: cọc 3 tháng {0} và sửa sang {1}. Sau khi mở quán, mỗi sáng thứ Hai trả tiền thuê {2} cho tuần trước.",
+"vi": "Ký hợp đồng: cọc 2 tháng {0} và sửa sang {1}. Sau khi mở quán, mỗi sáng thứ Hai trả tiền thuê {2} cho tuần trước.",
 "at": "screens/DreamPanel.ts:70"
 },
 {
@@ -13857,17 +13857,17 @@
 {
 "id": 2771,
 "vi": "Chơi thong thả",
-"at": "sim/economy.ts:27"
+"at": "sim/economy.ts:31"
 },
 {
 "id": 2772,
 "vi": "Chơi đều tay",
-"at": "sim/economy.ts:28"
+"at": "sim/economy.ts:32"
 },
 {
 "id": 2773,
 "vi": "Chơi rất giỏi",
-"at": "sim/economy.ts:29"
+"at": "sim/economy.ts:33"
 },
 {
 "id": 2774,

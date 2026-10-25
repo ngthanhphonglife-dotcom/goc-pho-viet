@@ -9,8 +9,9 @@ import { currentLevel, levelInfo } from "./Reputation";
  */
 export const DREAM = {
   needRep: 4,
-  deposit: 6_000_000, renovate: 4_000_000,
-  rent: 700_000,
+  /** Phase 52: cân bằng lại — cọc 2 tháng thuê (2 × 4 tuần × 600.000đ) + sửa sang */
+  deposit: 4_800_000, renovate: 3_200_000,
+  rent: 600_000,
   buildDays: 2,
   /** khách đông hơn / kiên nhẫn hơn khi đã có quán */
   rate: 1.25, patience: 1.3,
@@ -46,7 +47,7 @@ export class Dream {
     return [
       { id: "rep", text: `Uy tín Lv.${DREAM.needRep} — ${levelInfo(DREAM.needRep).name}`, ok: currentLevel(s) >= DREAM.needRep },
       { id: "paper", text: "Đã đăng ký hộ kinh doanh ở Uỷ ban phường", ok: this.hasPaper() },
-      { id: "money", text: `Dành dụm đủ ${(DREAM_COST / 1_000_000).toLocaleString("vi-VN")} triệu (cọc 3 tháng + sửa sang)`, ok: s.money >= DREAM_COST },
+      { id: "money", text: `Dành dụm đủ ${(DREAM_COST / 1_000_000).toLocaleString("vi-VN")} triệu (cọc 2 tháng + sửa sang)`, ok: s.money >= DREAM_COST },
     ];
   }
   get signBlocked(): string | null {

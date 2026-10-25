@@ -16,6 +16,10 @@ import { FLYER_RATE, MARKET_MUL, PARK_RATE, RIVER_HOURS, RIVER_RATE, SUNSET_REP,
 import { TYPES } from "../world/customerTypes";
 import { RENT } from "../core/Debt";
 import { HELPER, PROJECTS, PROJECT_RATE, PROJECT_REP } from "../core/Plans";
+import { APP } from "../core/Delivery";
+import { DREAM, DREAM_COST } from "../core/Dream";
+import { FAIR } from "../core/Fair";
+import { HEALTH } from "../core/Health";
 
 /**
  * Mô phỏng kinh tế (Phase 24): chạy N ngày bằng đúng các bảng số của game, không cần mở game.
@@ -28,14 +32,16 @@ export const STYLES_OF_PLAY: Record<Style, StyleDef> = {
   steady: { name: "Chơi đều tay", attend: 0.7, speed: 4.5, q3: 0.32, q1: 0.1, dailies: 2, smart: true },
   expert: { name: "Chơi rất giỏi", attend: 0.95, speed: 6, q3: 0.62, q1: 0.03, dailies: 3, smart: true },
 };
-export interface Tuning { rateMax: number; bonusMax: number; repDaily: number; startMoney: number; /** tính cả chuyện đời sống (Phase 31–32) */ events?: boolean; /** tính cả ngân hàng, thương hiệu, tuyến truyện (Phase 36–38) */ modern?: boolean }
+export interface Tuning { rateMax: number; bonusMax: number; repDaily: number; startMoney: number; /** tính cả chuyện đời sống (Phase 31–32) */ events?: boolean; /** tính cả ngân hàng, thương hiệu, tuyến truyện (Phase 36–38) */ modern?: boolean;
+  /** Phase 52: thử giá mặt bằng khác */ dreamCost?: number;
+  /** Phase 52: tính cả lộ trình 4 — đơn giao hàng, hội chợ, ăn uống, mặt bằng (thuê khi đủ tiền, đông khách hơn, trả tiền thuê) */ r4?: boolean }
 export const TUNING: Tuning = { rateMax: RATE_MAX, bonusMax: BONUS_MAX, repDaily: REP_SALES_DAILY, startMoney: 1_000_000 };
 
 export interface SimDay { day: number; money: number; reputation: number; repLevel: number; stallLevel: number; cups: number; lost: number; revenue: number; tips: number; cost: number; rewards: number; spent: number; profit: number; charm: number }
 export interface SimResult {
   style: Style; days: SimDay[];
   /** Ngày đạt từng mốc (null = chưa đạt trong thời gian mô phỏng). */
-  milestones: { rep2: number | null; rep3: number | null; rep4: number | null; rep5: number | null; stall2: number | null; stall3: number | null; stall4: number | null; decorFull: number | null; allBought: number | null; projects: number | null };
+  milestones: { rep2: number | null; rep3: number | null; rep4: number | null; rep5: number | null; stall2: number | null; stall3: number | null; stall4: number | null; decorFull: number | null; allBought: number | null; projects: number | null; dream?: number | null };
   totals: { revenue: number; tips: number; cost: number; rewards: number; spent: number; cups: number; lost: number; tax: number; upkeep: number; rent: number };
   final: { money: number; reputation: number };
   /** Thu nhập ròng trung bình mỗi ngày ở 7 ngày cuối. */
@@ -59,7 +65,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
   const done = new Set<string>();
   const gifts = new Set<string>();
   const chain = ["sell-20-coffee", "rep-30", "sell-bacxiu-10", "rep-80", "sell-tradao-10", "happy-50", "rep-160", "rep-280"];
-  let chainAt = 0, chainCount = 0, projects = 0;
+  let chainAt = 0, chainCount = 0, projects = 0, dreamDay = 0;
   const weekRevenue: number[] = [];
   const out: SimDay[] = [];
   const ms: SimResult["milestones"] = { rep2: null, rep3: null, rep4: null, rep5: null, stall2: null, stall3: null, stall4: null, decorFull: null, allBought: null, projects: null };
@@ -115,7 +121,12 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
       const ns = SIGNS.find((x) => x.tier === brand.sign + 1);
       if (P.smart && ns && repLevel >= ns.needRep && money >= ns.price + 400_000) { pay(ns.price); brand.sign = ns.tier; brand.aw = Math.min(100, brand.aw + 5); }
     }
-    const modernMul = T.modern ? brandMul() * arcMul * (P.smart ? 1 + QR_BONUS : 1) : 1;
+    // Phase 52: mặt bằng — thuê khi đủ uy tín, quầy tối đa và dư tiền (giữ lại một khoản), sửa sang 2 ngày rồi mở
+    if (T.r4 && !dreamDay && repLevel >= DREAM.needRep && money >= (T.dreamCost ?? DREAM_COST) + 500_000 && paper.biz && paper.biz <= day) { pay(T.dreamCost ?? DREAM_COST); dreamDay = day + DREAM.buildDays; }
+    if (T.r4 && dreamDay && day > dreamDay && day % 7 === 1) pay(Math.min(DREAM.rent, Math.max(0, money)));
+    if (T.r4 && P.smart) pay(Math.min(HEALTH.meal.cost, Math.max(0, money - 100_000)));   // một bữa cơm mỗi ngày
+    const r4Mul = T.r4 ? (dreamDay && day >= dreamDay ? DREAM.rate : 1) * (day >= FAIR.firstDay && day % 7 === 0 ? 1 + (FAIR.rateReg - 1) * 6 / 16 : 1) : 1;
+    const modernMul = (T.r4 ? r4Mul : 1) * (T.modern ? brandMul() * arcMul * (P.smart ? 1 + QR_BONUS : 1) : 1);
     const fee = (id: string) => PAPERS.find((p) => p.id === id)!.fee;
     const wantDecor = Object.keys(owned).length > 0 || tier.seats > 0;
     if (wantDecor && paper.sidewalkUntil < day && money >= fee("sidewalk")) { pay(fee("sidewalk")); paper.sidewalkUntil = day + 6; }
@@ -201,6 +212,8 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     const happy = Math.round(cups * (q3 + q2 * 0.85)), okay = cups - happy;
     const upkeep = Math.min(upkeepOf(stallLevel(), cups) + (helper && cups > 0 ? HELPER.wage : 0), Math.max(0, money + revenue + tips - cost));
     money += revenue + tips - cost - upkeep;
+    // Phase 52: đơn giao hàng (từ uy tín Lv.2, người chơi đều tay trở lên): số đơn mỗi ngày × số món × giá, trừ phí ứng dụng và vốn
+    if (T.r4 && P.smart && repLevel >= APP.needRep) { const orders = (APP.perHour * 14) * P.attend, items = orders * 1.9; money += Math.round(items * (avgPrice * (1 - APP.fee) - avgCost * market) / 1000) * 1000; }
     totals.upkeep += upkeep;
     if (day % 7 === 0) { const rent = Math.min(RENT.weekly, Math.max(0, money)); money -= rent; totals.rent += rent; } // Phase 30: tiền trọ tối Chủ Nhật
     if (day % 7 === 0 && paper.power) { const bill = Math.min(POWER_BILL[Math.min(POWER_BILL.length - 1, tier.machine)] ?? 0, Math.max(0, money)); money -= bill; } // Phase 36: tiền điện mỗi tuần
@@ -240,6 +253,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     if (charm(day) >= CHARM_MAX) ms.decorFull ??= day;
     if (sl >= 4 && charm(day) >= CHARM_MAX && styles.size === STYLES.length) ms.allBought ??= day;
     if (projects >= PROJECTS.length) ms.projects ??= day;
+    if (T.r4) ms.dream = dreamDay ? (ms.dream ?? dreamDay) : null;
     out.push({ day, money, reputation: rep, repLevel, stallLevel: sl, cups, lost, revenue, tips, cost, rewards, spent, profit: revenue + tips - cost - upkeep, charm: charm(day) });
   }
   const tail = out.slice(-7);

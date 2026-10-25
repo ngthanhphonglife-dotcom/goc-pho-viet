@@ -31,5 +31,14 @@ for (const n of [30, 90]) {
   row("Tiền cuối kỳ", (r) => vnd(r.final.money)); row("Lãi mỗi ngày (7 ngày cuối)", (r) => vnd(r.lateIncome));
   row("Ly mỗi ngày: ngày 1 → ngày cuối", (r) => `${r.days[0].cups} → ${r.days[n - 1].cups}`);
 }
+// Phase 52: cả lộ trình 4 — đơn giao hàng, hội chợ, bữa cơm, thuê mặt bằng (đủ uy tín Lv.4 + giấy phép + tiền)
+{
+  const n = 120;
+  md += `\n## ${n} ngày, có cả lộ trình 4 (giao hàng, hội chợ, ăn uống, mặt bằng)\n\n| | ${styles.map((s) => STYLES_OF_PLAY[s].name).join(" | ")} |\n|---|${styles.map(() => "---:").join("|")}|\n`;
+  const rs = styles.map((s) => simulate(n, s, { events: true, modern: true, r4: true }));
+  const row = (label: string, f: (r: (typeof rs)[number]) => string) => { md += `| ${label} | ${rs.map(f).join(" | ")} |\n`; };
+  row("Uy tín Lv.4", (r) => d(r.milestones.rep4)); row("Khai trương quán có mặt bằng", (r) => d(r.milestones.dream ?? null));
+  row("Số ly đã bán", (r) => String(r.totals.cups)); row("Tiền cuối kỳ", (r) => vnd(r.final.money)); row("Lãi mỗi ngày (7 ngày cuối)", (r) => vnd(r.lateIncome));
+}
 console.log(md);
 if (!before) { mkdirSync("docs/balance", { recursive: true }); writeFileSync("docs/balance/SIMULATION.md", md); }

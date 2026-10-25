@@ -25,11 +25,11 @@ test("Phase 49: sức khoẻ, mệt thì pha chậm, kiệt sức, phòng trọ,
   await expect(bar).toHaveAttribute("data-tier", "fit");
   await G(page, "(t.set(1, s.minuteOfDay + 4), step(3), 0)");
   const ea = await G(page, "s.health.energy");
-  expect(ea).toBeLessThan(99.8);   // ít nhất 4 phút × 0,06
+  expect(ea).toBeLessThan(99.81);   // ít nhất 4 phút × 0,05
   expect(ea).toBeGreaterThan(99);
   await G(page, "(t.set(1, H(11)), step(3), 0)");   // nhảy giờ (chợp mắt, chuyện đời sống) thì không tính hao
   expect(ea - (await G(page, "s.health.energy"))).toBeLessThan(0.3);
-  expect(await G(page, "(() => { const e = s.health.energy; HL.tick(10, 1.5, 1); return Math.round((e - s.health.energy) * 100); })()")).toBe(90);   // nắng gắt hao ×1,5
+  expect(await G(page, "(() => { const e = s.health.energy; HL.tick(10, 1.5, 1); return Math.round((e - s.health.energy) * 100); })()")).toBe(75);   // nắng gắt hao ×1,5
 
   // --- mỗi ly tự tay pha tốn chút sức ---
   const e0 = await G(page, "s.health.energy");
@@ -39,8 +39,8 @@ test("Phase 49: sức khoẻ, mệt thì pha chậm, kiệt sức, phòng trọ,
   await page.waitForFunction(() => (window as any).__done === true, null, { timeout: 10_000 });
   await G(page, "(b.stallPanel.close(), 0)");
   const used = await G(page, `${e0} - s.health.energy`);
-  expect(used).toBeGreaterThan(0.79);
-  expect(used).toBeLessThan(1.1);
+  expect(used).toBeGreaterThan(0.49);
+  expect(used).toBeLessThan(0.8);
   expect(await G(page, "biz.ready.length")).toBe(1);
 
   // --- mệt: tay chậm, khó canh vạch ---
@@ -79,11 +79,11 @@ test("Phase 49: sức khoẻ, mệt thì pha chậm, kiệt sức, phòng trọ,
   await expect(room.locator('[data-room="meal"]')).toBeDisabled();
   expect(await G(page, "HL.mealBlocked(1, H(12, 30), 9e6)")).toBe("Đã ăn trưa rồi.");
   // sắm đồ cho phòng: tiện nghi lên, sáng mai khoẻ hơn
-  await expect(room.locator('[data-room="morning"]')).toContainText("Sáng mai thức dậy: sức khoẻ 75");
+  await expect(room.locator('[data-room="morning"]')).toContainText("Sáng mai thức dậy: sức khoẻ 80");
   await room.locator('[data-item="nem"] .btn').tap();
   await room.locator('[data-item="quat"] .btn').tap();
   await expect(room.locator('[data-item="nem"]')).toHaveClass(/own/);
-  await expect(room.locator('[data-room="morning"]')).toContainText("Sáng mai thức dậy: sức khoẻ 87");
+  await expect(room.locator('[data-room="morning"]')).toContainText("Sáng mai thức dậy: sức khoẻ 92");
   expect(await G(page, "[HL.comfort, s.money]")).toEqual([12, money0 - 35_000 - 450_000]);
   await page.screenshot({ path: shot(info, "phong_tro") });
   await room.locator('[data-panel="close"]').tap();
@@ -99,9 +99,9 @@ test("Phase 49: sức khoẻ, mệt thì pha chậm, kiệt sức, phòng trọ,
   await expect(sum).toBeVisible();
   await sum.locator('[data-panel="next"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.state.value.day === 2);
-  expect(await G(page, "Math.round(s.health.energy)")).toBe(77);   // 75 + 12 tiện nghi − 10 vì hôm qua kiệt sức
-  await expect(page.locator(".toast")).toContainText("Ngủ dậy, sức khoẻ 77/100");
-  expect(await G(page, "[HL.napsLeft(2), HL.faintedToday(2), HL.morningEnergy(false)]")).toEqual([2, false, 87]);
+  expect(await G(page, "Math.round(s.health.energy)")).toBe(82);   // 80 + 12 tiện nghi − 10 vì hôm qua kiệt sức
+  await expect(page.locator(".toast")).toContainText("Ngủ dậy, sức khoẻ 82/100");
+  expect(await G(page, "[HL.napsLeft(2), HL.faintedToday(2), HL.morningEnergy(false)]")).toEqual([2, false, 92]);
   await page.waitForTimeout(800);
   await page.screenshot({ path: shot(info, "suc_khoe_hud") });
   expect(errors, errors.join("\n")).toEqual([]);
