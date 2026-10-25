@@ -517,6 +517,11 @@ CHARS += [
     dict(id="dichin", name="Dì Chín", role="Bán trái cây", skin="#EBB98F", hair="#3B2A28", top="#D9703E", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=head_bun, torso=t_woman),
 ]
 
+# Phase 56: anh Khang — chủ ki-ốt "Phố Mới Coffee" bên kia đường (áo thun xanh ngọc, tạp dề đen)
+CHARS += [
+    dict(id="khang", name="Anh Khang", role="Chủ quán Phố Mới Coffee", skin=SKIN, hair="#2E2B2B", top="#2A9D8F", sleeve="short", pants="#2E3440", shoes="#F6F1E6", head=head_spiky, torso=t_player),
+]
+
 
 def standing(c, parts, face="normal", ox=0, oy=0):
     """Ghép dáng đứng (để xem trước)."""

@@ -46,6 +46,7 @@ export class DaySummaryPanel extends Modal {
       if (d.delivery.failed) line("Đơn bị huỷ vì shipper chờ lâu", String(d.delivery.failed), "cost", "delivery-failed");
     }
     if (d.tables) line(`Khách ngồi lại: ${d.tables.sat} · mang ra bàn ${d.tables.served} ly · dọn ${d.tables.cleaned} bàn`, "", "", "tables");   // Phase 51
+    if (d.rival) line(`Khách vãng lai sang quán đối diện: ${d.rival} người`, "", "", "rival");   // Phase 56
     line("Lợi nhuận", signed(d.profit), "profit " + (d.profit >= 0 ? "pos" : "neg"), "profit");
 
     const dues = this.dues();

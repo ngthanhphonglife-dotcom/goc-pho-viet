@@ -382,6 +382,90 @@ export class World {
     }
   }
 
+  /** Phase 56: quán đối diện — ki-ốt "Phố Mới Coffee" trên vỉa hè bên kia đường (bên này khung nhìn), anh Khang đứng quầy. */
+  static readonly RIVAL = { x: 2020, base: 2615, spot: { x: 2175, y: 2680 } };   // giữa hai bồn cây, ngay đầu vạch qua đường
+  private rivalStage: "none" | "coming" | "open" | "friends" = "none";
+  private rivalPromo = "";
+  private rivalFx: { g: Graphics; front: Graphics; texts: Text[] } | null = null;
+  /** anh Khang đang pha (giây) — có khách tới mua thì pha một lúc */
+  rivalBusy = 0;
+  rivalKhang: StaffView | null = null;
+  setRival(stage: "none" | "coming" | "open" | "friends", promo: string): void {
+    if (stage === this.rivalStage && promo === this.rivalPromo) return;
+    this.rivalStage = stage; this.rivalPromo = promo;
+    this.placeRival();
+    this.dirty = true;
+  }
+  get rivalShown() { return { stage: this.rivalStage, promo: this.rivalPromo, visible: !!this.rivalFx?.g.visible, texts: this.rivalFx?.texts.map((t) => t.text) ?? [], hotspot: this.meta.hotspots.some((h) => h.id === "rival"), khang: this.rivalKhang?.shown ?? [] }; }
+  /** Lối băng qua đường và chỗ đứng mua ở ki-ốt (cho khách sang bên kia). */
+  get rivalWay() { return this.rivalStage === "open" || this.rivalStage === "friends" ? { top: { x: CROSSING.top.x, y: CROSSING.top.y - 30 }, bottom: CROSSING.bottom, spot: World.RIVAL.spot } : null; }
+  private placeRival(): void {
+    this.meta.hotspots = this.meta.hotspots.filter((h) => h.id !== "rival");
+    const K = World.RIVAL;
+    if (this.rivalStage !== "none") this.meta.hotspots.push({ id: "rival", name: "Phố Mới Coffee — quán đối diện", rect: [K.x - 150, K.base - 430, K.x + 170, K.base + 20], stand: [CROSSING.top.x, 1765] });
+    const rs = this.rasterScale;
+    if (!rs) return;
+    if (!this.rivalFx) {
+      const g = new Graphics(), front = new Graphics();
+      g.label = "rival"; g.zIndex = K.base - 120;          // thân ki-ốt: sau lưng anh Khang
+      front.label = "rival-front"; front.zIndex = K.base + 5;   // mặt quầy: trước anh Khang, sau lưng khách đứng mua
+      this.actors.addChild(g, front);
+      this.rivalFx = { g, front, texts: [] };
+    }
+    const { g, front } = this.rivalFx;
+    for (const t of this.rivalFx.texts) t.destroy();
+    this.rivalFx.texts = [];
+    g.clear(); front.clear();
+    g.visible = front.visible = this.rivalStage !== "none";
+    if (this.rivalStage === "none") return;
+    const R = (n: number) => n * rs, O = 0x4b2e2e, x0 = K.x - 140, x1 = K.x + 140, b = K.base;
+    const label = (text: string, x: number, y: number, w: number, size: number, fill: number, z: number) => {
+      const t = new Text({ text, style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: size, fill } });
+      t.anchor.set(0.5); t.zIndex = z;
+      t.scale.set(Math.min(1, w / Math.max(1, t.width)) * rs);
+      t.position.set(R(x), R(y));
+      this.actors.addChild(t);
+      this.rivalFx!.texts.push(t);
+    };
+    g.ellipse(R(K.x), R(b + 6), R(170), R(16)).fill({ color: 0x2b1a12, alpha: 0.18 });
+    if (this.rivalStage === "coming") {
+      // khung ki-ốt đang dựng, phủ bạt, bảng "sắp khai trương"
+      g.rect(R(x0), R(b - 300), R(280), R(300)).fill(0x9fb7b3).stroke({ width: R(4), color: O });
+      for (let i = 0; i < 6; i++) g.moveTo(R(x0 + 20 + i * 48), R(b - 300)).lineTo(R(x0 + 6 + i * 48), R(b)).stroke({ width: R(2), color: 0x7e9692 });
+      for (const x of [x0 - 10, x1 + 2]) g.rect(R(x), R(b - 340), R(10), R(340)).fill(0xc8a46a).stroke({ width: R(2), color: O });
+      g.rect(R(x0 - 14), R(b - 344), R(300), R(10)).fill(0xc8a46a).stroke({ width: R(2), color: O });
+      g.roundRect(R(K.x - 120), R(b - 230), R(240), R(64), R(8)).fill(0xfffaf1).stroke({ width: R(4), color: O });
+      label("SẮP KHAI TRƯƠNG", K.x, b - 198, 220, 30, 0x2a9d8f, K.base - 119);
+      return;
+    }
+    // ki-ốt: thân xanh ngọc, ô cửa bán hàng, mái hiên sọc, bảng hiệu trên nóc
+    const teal = 0x2a9d8f, tealD = 0x1f7a6f;
+    g.rect(R(x0), R(b - 300), R(280), R(300)).fill(teal).stroke({ width: R(4), color: O });
+    g.rect(R(x0 + 24), R(b - 240), R(232), R(150)).fill(0x3a2c28).stroke({ width: R(3), color: O });   // ô cửa (trong tối)
+    g.rect(R(x0 + 34), R(b - 230), R(70), R(40)).fill(0xc9b48a);   // kệ ly phía sau
+    for (let i = 0; i < 4; i++) g.roundRect(R(x0 + 40 + i * 16), R(b - 226), R(12), R(28), R(3)).fill(0xfffaf1);
+    g.roundRect(R(x1 - 96), R(b - 232), R(60), R(54), R(6)).fill(0xb8bdc2).stroke({ width: R(3), color: O });   // máy pha
+    g.circle(R(x1 - 66), R(b - 206), R(9)).fill(0x2e2b2b);
+    for (let i = 0; i < 8; i++) g.rect(R(x0 - 10 + i * 37.5), R(b - 300), R(37.5), R(40)).fill(i % 2 ? 0xfffaf1 : this.rivalStage === "friends" ? 0xe57b8a : teal);
+    g.rect(R(x0 - 10), R(b - 300), R(300), R(40)).stroke({ width: R(4), color: O });
+    g.roundRect(R(K.x - 130), R(b - 392), R(260), R(80), R(12)).fill(0x203a44).stroke({ width: R(5), color: O });
+    g.roundRect(R(K.x - 120), R(b - 382), R(240), R(60), R(8)).stroke({ width: R(2), color: 0x7ff0e0 });
+    g.rect(R(K.x - 60), R(b - 312), R(8), R(14)).fill(O); g.rect(R(K.x + 52), R(b - 312), R(8), R(14)).fill(O);
+    label("PHỐ MỚI COFFEE", K.x, b - 352, 220, 34, 0xbff7ef, K.base - 119);
+    // mặt quầy + băng-rôn chương trình (trước anh Khang)
+    front.rect(R(x0 + 10), R(b - 92), R(260), R(92)).fill(tealD).stroke({ width: R(4), color: O });
+    front.rect(R(x0 + 4), R(b - 100), R(272), R(14)).fill(0xc9b48a).stroke({ width: R(3), color: O });
+    const banner = this.rivalStage === "friends" ? "TRÀ SỮA NHÀ LÀM" : this.rivalPromo === "opening" ? "KHAI TRƯƠNG · MUA 1 TẶNG 1" : this.rivalPromo === "war" ? "ĐỒNG GIÁ 15K" : "";
+    if (banner) {
+      front.roundRect(R(x0 + 22), R(b - 74), R(236), R(48), R(6)).fill(this.rivalStage === "friends" ? 0xfffaf1 : 0xf2c14e).stroke({ width: R(3), color: O });
+      label(banner, K.x, b - 50, 220, 26, this.rivalStage === "friends" ? teal : 0xb5473f, K.base + 6);
+    }
+    // bảng menu đứng bên cạnh
+    front.rect(R(x1 + 20), R(b - 120), R(6), R(120)).fill(O);
+    front.roundRect(R(x1 + 2), R(b - 170), R(44), R(70), R(6)).fill(0x2e2b2b).stroke({ width: R(3), color: O });
+    for (let i = 0; i < 3; i++) front.rect(R(x1 + 10), R(b - 158 + i * 18), R(28), R(5)).fill(0xfffaf1);
+  }
+
   /** Phase 48: hội chợ cuối tuần — gian hàng dưới lòng đường (phố đi bộ), dây cờ, gian trò chơi chạm được. */
   private fairOn = false;
   private fairReg = false;
@@ -623,6 +707,7 @@ export class World {
     this.staffView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors);
     this.pickupView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 330, dy: 60, dir: -1 }]);
     this.cart2View = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);
+    this.rivalKhang = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);   // Phase 56: anh Khang đứng quầy bên kia
     this.law = new StreetLaw(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.law.inView = (x) => x > this.camX - 160 && x < this.camX + this.viewW + 160;
     this.law.nav = this.nav;
@@ -639,6 +724,9 @@ export class World {
     this.homeBase = me.c.wx;
     me.hold = () => !this.player.idleAtHome;
     this.customers = new Customers(this.charMeta.chars, this.charMeta.rig, this.actors, this.nav, this.meta.width);
+    this.customers.rivalWay = () => this.rivalWay;   // Phase 56
+    this.customers.canCross = () => !this.crossing.enabled || this.crossing.walk;
+    this.customers.onRivalBuy = () => { this.rivalBusy = 3; };
     // 0.35: bộ óc của cư dân — người có tên đi dạo trên phố tự ghé quầy, đi mua đồ, dừng lại trò chuyện
     this.minds = new Minds(this.actors);
     this.minds.worldWidth = this.meta.width;
@@ -918,6 +1006,7 @@ export class World {
     this.placeBrandSign();
     this.placeSpecialBoard();
     this.placeFair();
+    this.placeRival();
     this.customers.dx = dx;
     this.patrol.stallDX = dx;
     this.life.setStall(dx);
@@ -1046,6 +1135,8 @@ export class World {
       this.pickupView.update(this.pickupShown, this.player.home, dt);
       if (this.cart2Off !== null) this.cart2View.update(this.cart2Shown, { x: this.homeBase + this.cart2Off, y: this.player.home.y }, dt);
       else this.cart2View.update([], this.player.home, dt);
+      this.rivalKhang?.update(this.rivalStage === "open" || this.rivalStage === "friends" ? [{ look: "khang", anim: this.rivalBusy > 0 ? "brew" : "idle" }] : [], { x: World.RIVAL.x - 20, y: World.RIVAL.base - 2 }, dt);
+      this.rivalBusy = Math.max(0, this.rivalBusy - dt);
       this.updateFruitCart();
       this.law.stallX = this.player.home.x;
       this.law.update(dt);
@@ -1626,6 +1717,8 @@ export class World {
     this.placeSpecialBoard();
     this.placeFair();
     this.placeShop();
+    this.placeRival();
+    this.rivalKhang?.setTextures(tex);
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
     this.cart2View.setTextures(tex);

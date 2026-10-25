@@ -18,6 +18,8 @@ import { HEALTH, Health, ROOM_ITEMS } from "../core/Health";
 import { RoomPanel } from "../screens/RoomPanel";
 import { DREAM, DREAM_COST, Dream } from "../core/Dream";
 import { DreamPanel } from "../screens/DreamPanel";
+import { RIVAL, Rival } from "../core/Rival";
+import { RivalPanel } from "../screens/RivalPanel";
 import type { Customer, Seat } from "../world/Customers";
 import { FairPanel } from "../screens/FairPanel";
 import { SpecialsPanel } from "../screens/SpecialsPanel";
@@ -145,6 +147,9 @@ export class Boot {
   readonly health = new Health(this.state);
   /** Phase 50: giấc mơ có mặt bằng. */
   readonly dream = new Dream(this.state);
+  /** Phase 56: quán đối diện */
+  readonly rival = new Rival(this.state);
+  rivalPanel!: RivalPanel;
   /** Phase 51: khách ngồi lại bàn (tắt được cho test cũ). */
   seatsOn = true;
   dreamPanel!: DreamPanel;
@@ -715,6 +720,17 @@ export class Boot {
     this.world.customers.onSit = () => this.tableStat((t) => { t.sat++; });
     this.ordersPanel.tables = { seats: () => this.seatList(), serve: (uid) => this.serveTable(uid), brew: (uid) => void this.brewTable(uid), clean: (i) => this.cleanTable(i) };
     this.world.onTick(() => { if (this.screen === "game" && this.dream.enabled) this.world.setShop(this.dream.stage, this.achievements.profile.shop); });
+    // Phase 56: quán đối diện — ki-ốt bên kia đường kéo bớt khách vãng lai
+    try { if (sessionStorage.getItem("gpv.test.norival") === "1") this.rival.enabled = false; } catch { /* bỏ qua */ }
+    this.rival.regulars = () => this.regulars.knownCount;
+    this.rivalPanel = new RivalPanel(this.hosts.app, this.rival, {
+      day: () => this.state.value.day, money: () => this.state.value.money,
+      repLevel: () => currentLevel(this.state.value), regulars: () => this.regulars.knownCount,
+      buyCard: () => this.rivalCard(), cookie: () => this.rivalCookie(),
+    });
+    this.world.customers.toRival = () => this.screen === "game" && Math.random() < this.rival.pull(this.state.value.day);
+    this.world.customers.onRival = () => { const d = this.state.value.day; this.rival.lose(d); this.state.update((s) => { const t = this.today(s); t.rival = (t.rival ?? 0) + 1; }); };
+    this.world.onTick(() => this.rivalTick());
     this.world.onTick((dt) => this.staffTick(dt));
     this.world.onTick(() => this.deliveryTick());
     this.world.onTick((dt) => {
@@ -756,6 +772,9 @@ export class Boot {
         if (r) { this.state.update((d) => { d.money -= r.paid; }); this.paperNotes.push(`Đã trả tiền thuê mặt bằng ${formatMoney(r.paid)}` + (r.owed ? `, còn nợ ${formatMoney(r.owed)}` : "")); }
         if (this.dream.stage === "signed" && this.dream.daysLeft(day) === 0) this.paperNotes.push("Thợ đã sửa sang xong mặt bằng. Khai trương được rồi");
       }
+      // Phase 56: quán đối diện khai trương
+      if (this.rival.maybeOpen(day)) this.paperNotes.push(`Hôm nay ${RIVAL.name} bên kia đường khai trương`);
+      else if (this.rival.stage === "coming") this.paperNotes.push(`${RIVAL.name} bên kia đường còn ${this.rival.daysLeft(day)} ngày nữa khai trương`);
       // Phase 49: ngủ dậy — sức khoẻ theo độ tiện nghi của phòng
       if (this.health.enabled && this.state.value.health) { const e = this.health.wake(day); this.healthAt = { day, minute: this.state.value.minuteOfDay }; this.paperNotes.push(`Ngủ dậy, sức khoẻ ${e}/100`); }
       // Phase 48: hội chợ cuối tuần — báo trước, trao giải còn sót (đóng quầy sớm)
@@ -2265,6 +2284,58 @@ export class Boot {
     this.ordersPanel.render();
   }
 
+  /** Phase 56: quán đối diện — vẽ ki-ốt, có người tới dựng, kể chuyện theo thứ tự, bắt tay. */
+  private rivalTick(): void {
+    const inGame = this.screen === "game";
+    const s = this.state.value, day = s.day, m = s.minuteOfDay;
+    this.world.setRival(inGame ? this.rival.stage : "none", inGame ? this.rival.promo(day) ?? "" : "");
+    if (!inGame || !this.rival.enabled || this.fader.busy || this.summarizing) return;
+    if (this.rival.shouldAnnounce(day) && m >= 6 * 60 + 30) {
+      this.rival.announce(day);
+      this.world.setRival(this.rival.stage, "");
+      this.saveNow();
+      if (!this.events.enabled) this.ui.toast(`Có người dựng ki-ốt cà phê “${RIVAL.name}” ở vỉa hè bên kia đường. ${RIVAL.buildDays} ngày nữa khai trương.`, 4200);
+    }
+    // bắt tay (chọn trong chuyện với anh Khang)
+    if (this.rival.stage === "open" && this.events.flag("rival-friends")) {
+      this.rival.makeFriends(day);
+      sfx.play("quest");
+      this.ui.toast(`Hai quán đã bắt tay: ${RIVAL.name} bán trà sữa, quán mình giữ gu cà phê phin.`, 4200);
+      this.saveNow();
+    }
+    if (!this.events.enabled || this.events.pending || this.talking || this.tutorial.active || document.querySelector(".overlay.open, .dialogue.open")) return;
+    const solo = this.events.flag("rival-solo") ? this.rival.toldDay("rival-peace") : null;
+    const id = this.rival.nextStory(day, this.events.flag("rival-helped"), this.events.flag("rival-talk"), solo);
+    if (!id) return;
+    const at: Record<string, number> = { "rival-coming": 6 * 60 + 40, "rival-open": 9 * 60, "rival-price": 7 * 60, "rival-trouble": 14 * 60, "rival-peace": 7 * 60 + 30, "rival-peace2": 10 * 60 };
+    if (m < (at[id] ?? 7 * 60) || m >= 21 * 60) return;
+    this.rival.markTold(id, day);
+    if (id === "rival-price") this.rival.startWar(day);
+    if (this.events.start(id)) this.showEvent(400);
+    this.saveNow();
+  }
+  rivalCard(): void {
+    if (this.rival.hasCard || this.rival.stage !== "open") return;
+    if (this.state.value.money < RIVAL.card.cost) { sfx.play("error"); this.ui.toast("Chưa đủ tiền in thẻ.", 2400); return; }
+    this.state.update((d) => { d.money -= RIVAL.card.cost; });
+    this.rival.buyCard();
+    sfx.play("coin");
+    this.ui.toast(`Đã in thẻ tích điểm (−${formatMoney(RIVAL.card.cost)}). Khách đóng dấu mỗi lần ghé, nhớ quán hơn.`, 3600);
+    this.saveNow();
+    if (this.rivalPanel.isOpen) this.rivalPanel.render();
+  }
+  rivalCookie(): void {
+    const day = this.state.value.day;
+    if (this.rival.cookieToday(day) || this.rival.stage !== "open") return;
+    if (this.state.value.money < RIVAL.cookie.cost) { sfx.play("error"); this.ui.toast("Chưa đủ tiền mua bánh quy.", 2400); return; }
+    this.state.update((d) => { d.money -= RIVAL.cookie.cost; });
+    this.rival.giveCookie(day);
+    sfx.play("coin");
+    this.ui.toast(`Hôm nay mỗi ly tặng kèm một miếng bánh quy (−${formatMoney(RIVAL.cookie.cost)}).`, 3200);
+    this.saveNow();
+    if (this.rivalPanel.isOpen) this.rivalPanel.render();
+  }
+
   /** Phase 50: ký hợp đồng thuê mặt bằng. */
   signDream(): void {
     const why = this.dream.signBlocked;
@@ -2676,6 +2747,7 @@ export class Boot {
     await this.progress();
     if (h.id === "home" && this.health.enabled) { this.roomPanel.show(); return; }   // Phase 49: về phòng trọ
     if (h.id === "forrent" && this.dream.enabled) { this.dreamPanel.show(); return; }   // Phase 50: mặt bằng cho thuê
+    if (h.id === "rival") { this.rivalPanel.show(); return; }   // Phase 56: quán đối diện
     if (h.action === "shop") this.showShop(); // đã đứng ở tiệm
     else if (h.action === "offices") this.officesPanel.show(h.id);   // Phase 36: cuộn tới đúng cơ quan vừa chạm
     else if (h.action === "market") this.showMarket();
