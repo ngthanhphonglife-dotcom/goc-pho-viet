@@ -111,6 +111,8 @@ export interface GameStateData {
   ch2?: import("./Chapter2").Ch2State;
   /** Phase 58: sổ ảnh kỷ niệm (khoảnh khắc tự dán, ảnh tự chụp, ghi chú). Ảnh tự chụp lưu riêng trên máy. */
   album?: import("./Album").Photo[];
+  /** Phase 59: phố đổi thay theo năm tháng (đổi thay nào đã tới, ngày nào). */
+  growth?: import("./Growth").GrowthState;
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */

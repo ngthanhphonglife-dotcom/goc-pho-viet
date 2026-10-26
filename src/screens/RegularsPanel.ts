@@ -7,6 +7,8 @@ const ITEMS = import.meta.env.BASE_URL + "art/items/";
 
 /** Phase 45: Sổ tay khách quen — ai hay ghé, món ruột, thân tới đâu, ai sẽ dẫn bạn tới. */
 export class RegularsPanel extends Modal {
+  /** Phase 59: tin mới của khách quen (đổi việc, chuyển nhà…). */
+  news: (id: string) => string | null = () => null;
   constructor(host: HTMLElement, private reg: Regulars, private recipe: (id: string) => { name: string; icon: string; open: boolean }) { super(host, "Sổ tay khách quen", "Regulars"); }
 
   show(): void {
@@ -37,6 +39,8 @@ export class RegularsPanel extends Modal {
         el("span", "fr-next", t, s.bond >= REG.dear ? "Thân như người nhà" : s.bond >= REG.close ? `Còn ${REG.dear - s.bond} điểm thành khách ruột` : `Còn ${REG.close - s.bond} điểm tới mức thân`);
       } else el("span", "fr-next", t, `Đã ghé ${s.visits}/${REG.visits} lần`);
       el("p", "fr-taste", c, d.note);
+      const nw = this.news(d.id);
+      if (nw) el("p", "fr-role", c, `Tin mới: ${nw}`).dataset.news = d.id;
       const fav = this.recipe(d.fav);
       const f = el("div", "rg-fav", c);
       f.dataset.fav = d.id;

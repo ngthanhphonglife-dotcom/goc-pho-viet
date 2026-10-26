@@ -93,6 +93,12 @@ export function momentArt(p: Photo, h: Pick<AlbumHooks, "brand" | "gender" | "ur
     case "ban-hang-xom": return kioskSvg("friends", "friends");
     case "me-tham": return svg(day() + cart(96, 176) + face(`${ART}story/p_me.svg`, 232, 96, 54) + heart(292, 40), "mẹ");
     case "nga-re": return `<img src="${ART}story/room_${h.gender()}.svg" alt="">`;
+    case "cay-lon": {
+      let s = day("#cfe6f2", "#d8c6a5");
+      for (const x of [70, 250]) s += `<rect x="${x - 7}" y="96" width="14" height="70" fill="#7a4b2e" stroke="${O}" stroke-width="2"/><ellipse cx="${x}" cy="80" rx="62" ry="46" fill="#4f9d5b" stroke="${O}" stroke-width="2.5"/><ellipse cx="${x - 16}" cy="68" rx="26" ry="16" fill="#7fbf6a"/>`;
+      return svg(s + cart(160, 178), "cây");
+    }
+    case "chia-tay": return svg(day("#f6d9b8") + cart(96, 176) + face(`${ART}chars/portrait_kh_hs2.svg`, 232, 96, 52) + cup(292, 176, 0.9), "chia tay");
   }
 }
 
