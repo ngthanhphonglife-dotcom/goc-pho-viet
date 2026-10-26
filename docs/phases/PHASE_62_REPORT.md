@@ -43,7 +43,8 @@ Sau 150 ngày (người chơi đều tay): mở chuỗi 49,6 triệu, sống ch�
 - `tests/phase62.spec.ts`: bán thật một ly ngon, đường sống chậm được tip thêm đúng 1.000đ; đường khác không; về quê 300.000đ, mở chuỗi 400.000đ; màn kết ghi tác dụng mới.
 - `tests/phase57.spec.ts` sửa theo tiền về quê 300.000đ.
 - `tests/phase3.spec.ts`: số hình nhân vật 40 → 41 (thêm anh Khang từ phase 56, test cũ chưa cập nhật).
-- **Chạy lại toàn bộ test** (máy iPhone 15, 134 bài): đều qua. `phase14` (người qua đường lách cột điện) có một lần trượt vì canh giờ, chạy lại thì qua.
+- `tests/phase7.spec.ts`: kho lúc bắt đầu có thêm 6 nguyên liệu món theo buổi (số lượng 0, từ phase 60).
+- **Chạy lại toàn bộ test** (máy iPhone 15, 134 bài, chia nhiều đợt): đều qua. `phase14` (người qua đường lách cột điện) có một lần trượt vì canh giờ, chạy lại thì qua. `phase57` trượt vì lỗi bảng bị ẩn ở trên, sửa xong thì qua.
 
 ## Ghi chú
 
