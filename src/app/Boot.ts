@@ -9,7 +9,7 @@ import { SHIFTS, SKILL_NAMES, Staff, staffDef, type ShiftId } from "../core/Staf
 import { StaffPanel } from "../screens/StaffPanel";
 import { Cart2 } from "../core/Cart2";
 import { APP, Delivery } from "../core/Delivery";
-import { Regulars, TIER_NAME, regular } from "../core/Regulars";
+import { REGULARS, Regulars, TIER_NAME, regular } from "../core/Regulars";
 import { RegularsPanel } from "../screens/RegularsPanel";
 import { Specials } from "../core/Specials";
 import { BIG, BIG_INFO, BigWeather, WET_ITEMS, type BigKind } from "../core/BigWeather";
@@ -22,6 +22,8 @@ import { RIVAL, Rival } from "../core/Rival";
 import { RivalPanel } from "../screens/RivalPanel";
 import { CH2, Chapter2, PATH_NAME, endingLines, type Path } from "../core/Chapter2";
 import { Chapter2Panel } from "../screens/Chapter2Panel";
+import { Album, MOMENTS, SHOTS_MAX as SHOTS_MAX_UI, type MomentKind } from "../core/Album";
+import { AlbumPanel, renderAlbum } from "../screens/AlbumPanel";
 import type { Customer, Seat } from "../world/Customers";
 import { FairPanel } from "../screens/FairPanel";
 import { SpecialsPanel } from "../screens/SpecialsPanel";
@@ -155,6 +157,12 @@ export class Boot {
   /** Phase 57: chương 2 của câu chuyện */
   readonly ch2 = new Chapter2(this.state);
   ch2Panel!: Chapter2Panel;
+  /** Phase 58: sổ ảnh kỷ niệm */
+  readonly album = new Album(this.state);
+  albumPanel!: AlbumPanel;
+  private albumT = 0;
+  /** lần dò đầu tiên sau khi vào ván: dán lặng lẽ những khoảnh khắc đã qua, không báo dồn dập */
+  private albumPrimed = false;
   /** Phase 51: khách ngồi lại bàn (tắt được cho test cũ). */
   seatsOn = true;
   dreamPanel!: DreamPanel;
@@ -743,6 +751,19 @@ export class Boot {
     this.ch2.opened = () => (this.dream.open ? this.dream.openedDay : null);
     this.ch2Panel = new Chapter2Panel(this.hosts.app);
     this.world.onTick(() => this.ch2Tick());
+    // Phase 58: sổ ảnh kỷ niệm (trong Túi đồ)
+    try { if (sessionStorage.getItem("gpv.test.noalbum") === "1") this.album.enabled = false; } catch { /* bỏ qua */ }
+    const albumHooks = {
+      brand: () => this.achievements.profile.shop, gender: () => this.story.gender,
+      url: (id: string) => this.saves.photos()[id],
+      shoot: () => this.shootPhoto(),
+      note: (id: string, t: string) => { this.album.setNote(id, t); this.saveNow(); },
+      remove: (id: string) => { if (this.album.remove(id)) { this.saves.setPhoto(id, null); this.saveNow(); this.ui.toast("Đã bỏ ảnh khỏi sổ.", 1800); } },
+    };
+    this.albumPanel = new AlbumPanel(this.hosts.app, this.album, albumHooks);
+    this.albumPanel.onBack = () => { if (this.screen === "game") this.bagPanel.show("album"); };
+    if (this.album.enabled) this.bagPanel.album = (page) => renderAlbum(page, this.album, { ...albumHooks, open: (id) => { this.bagPanel.close(); this.albumPanel.show(id); } });
+    this.world.onTick((dt) => { this.albumT -= dt; if (this.albumT <= 0) { this.albumT = 1; this.albumTick(); } });
     this.world.onTick((dt) => this.staffTick(dt));
     this.world.onTick(() => this.deliveryTick());
     this.world.onTick((dt) => {
@@ -2297,6 +2318,52 @@ export class Boot {
     sfx.play("tap");
     if (!byStaff) this.ui.toast("Đã dọn bàn, sạch sẽ đón khách mới.", 1800);
     this.ordersPanel.render();
+  }
+
+  /** Phase 58: dò khoảnh khắc đáng nhớ để dán vào sổ ảnh (mỗi loại một lần). */
+  albumTick(): void {
+    if (this.screen !== "game" || !this.album.enabled || this.fader.busy) { if (this.screen !== "game") this.albumPrimed = false; return; }
+    const s = this.state.value, A = this.album;
+    const found: [MomentKind, { x?: string; look?: string }][] = [];
+    const cups = s.lifetime?.cups ?? 0;
+    if (cups >= 1) found.push(["ly-dau", {}]);
+    if (cups >= 100) found.push(["ly-100", {}]);
+    if (cups >= 1000) found.push(["ly-1000", {}]);
+    if (!A.has("khach-quen")) { const r = REGULARS.find((d) => this.regulars.known(d.id)); if (r) found.push(["khach-quen", { x: r.name, look: r.look }]); }
+    const lv = currentLevel(s);
+    if (lv >= 3) found.push(["lv3", {}]);
+    if (lv >= 5) found.push(["lv5", {}]);
+    if (Object.values(s.fair?.days ?? {}).some((d) => d.reg && d.done)) found.push(["hoi-cho", {}]);
+    const hit = Object.keys(s.bigwx?.hit ?? {});
+    for (const k of ["bao", "ngap", "nong"] as const) if (hit.some((h) => h.endsWith(":" + k))) found.push([k, {}]);
+    if (this.dream.open) found.push(["khai-truong", { x: this.achievements.profile.shop }]);
+    if (this.rival.stage === "friends") found.push(["ban-hang-xom", {}]);
+    if (this.ch2.told("c2-mom")) found.push(["me-tham", {}]);
+    if (this.ch2.path) found.push(["nga-re", { x: PATH_NAME[this.ch2.path] }]);
+    const quiet = !this.albumPrimed;
+    this.albumPrimed = true;
+    let added = 0;
+    for (const [k, ex] of found) {
+      if (A.has(k)) continue;
+      const p = A.add(k, s.day, s.minuteOfDay, ex);
+      if (!p) continue;
+      added++;
+      if (!quiet) this.ui.toast(`📷 Dán vào Sổ ảnh: ${MOMENTS[k].title}`, 2600);
+    }
+    if (added) this.saveNow();
+  }
+  /** Phase 58: chụp góc phố lúc này (ảnh lưu trên máy). */
+  shootPhoto(): void {
+    if (this.album.shots >= SHOTS_MAX_UI) { sfx.play("error"); this.ui.toast("Sổ đã đủ ảnh tự chụp. Bỏ bớt một tấm để chụp thêm.", 3000); return; }
+    const url = this.world.thumbnail(360, 270);
+    if (!url) { sfx.play("error"); this.ui.toast("Máy chưa chụp được góc phố lúc này.", 2600); return; }
+    const s = this.state.value, p = this.album.add("chup", s.day, s.minuteOfDay);
+    if (!p) return;
+    if (!this.saves.setPhoto(p.id, url)) { this.album.remove(p.id); sfx.play("error"); this.ui.toast("Bộ nhớ trên máy đầy, chưa lưu được ảnh.", 3000); return; }
+    sfx.play("perfect");
+    this.ui.toast("📷 Tách! Đã dán ảnh vào Sổ ảnh.", 2200);
+    this.saveNow();
+    if (this.bagPanel.isOpen) this.bagPanel.show("album");
   }
 
   /** Phase 57: chương 2 — kể chuyện theo thứ tự sau khai trương; chọn xong ngã rẽ thì hiện màn kết. */
