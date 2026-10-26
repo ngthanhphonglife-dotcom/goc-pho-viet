@@ -24,6 +24,7 @@ import { CH2, Chapter2, PATH_NAME, endingLines, type Path } from "../core/Chapte
 import { Chapter2Panel } from "../screens/Chapter2Panel";
 import { Album, MOMENTS, SHOTS_MAX as SHOTS_MAX_UI, type MomentKind } from "../core/Album";
 import { AlbumPanel, renderAlbum } from "../screens/AlbumPanel";
+import { Growth } from "../core/Growth";
 import type { Customer, Seat } from "../world/Customers";
 import { FairPanel } from "../screens/FairPanel";
 import { SpecialsPanel } from "../screens/SpecialsPanel";
@@ -163,6 +164,9 @@ export class Boot {
   private albumT = 0;
   /** lần dò đầu tiên sau khi vào ván: dán lặng lẽ những khoảnh khắc đã qua, không báo dồn dập */
   private albumPrimed = false;
+  /** Phase 59: phố đổi thay theo năm tháng */
+  readonly growth = new Growth(this.state);
+  private growthPrimed = false;
   /** Phase 51: khách ngồi lại bàn (tắt được cho test cũ). */
   seatsOn = true;
   dreamPanel!: DreamPanel;
@@ -475,7 +479,7 @@ export class Boot {
     cs.pickRegular = () => {
       if (this.tutorial.active) return null;
       const day = this.state.value.day;
-      const d = this.regulars.pick(day, (id) => this.biz.openRecipes.some((o) => o.id === id), cs.queue.flatMap((c) => c.reg ? [c.reg] : []), false, cs.types());   // chỉ loại khách đang ghé quán ở cấp uy tín này
+      const d = this.regulars.pick(day, (id) => this.biz.openRecipes.some((o) => o.id === id), [...cs.queue.flatMap((c) => c.reg ? [c.reg] : []), ...this.growth.moved], false, cs.types());   // Phase 59: khách quen đã chuyển đi thì không ghé nữa   // chỉ loại khách đang ghé quán ở cấp uy tín này
       if (!d) return null;
       this.regulars.arrived(d.id, day);
       return { id: d.id, look: d.look, type: d.type, recipe: d.fav, usual: this.regulars.known(d.id) };
@@ -646,6 +650,7 @@ export class Boot {
       here: () => zoneAt(this.world.player.pos.x).id,
       quest: () => this.questGuide(),
       cart2: () => this.cart2.zone?.id ?? null,
+      changes: () => this.growth.log,
     }, (id) => void this.travel(id), (id) => void this.moveStall(id));
     this.world.onEdge = () => { const n = this.areas.next; if (n && this.screen === "game") this.ui.toast(`Phía trước là ${n.name} — mở khi uy tín đạt Lv.${n.level}`, 2600); };
 
@@ -764,6 +769,10 @@ export class Boot {
     this.albumPanel.onBack = () => { if (this.screen === "game") this.bagPanel.show("album"); };
     if (this.album.enabled) this.bagPanel.album = (page) => renderAlbum(page, this.album, { ...albumHooks, open: (id) => { this.bagPanel.close(); this.albumPanel.show(id); } });
     this.world.onTick((dt) => { this.albumT -= dt; if (this.albumT <= 0) { this.albumT = 1; this.albumTick(); } });
+    // Phase 59: phố đổi thay theo năm tháng
+    try { if (sessionStorage.getItem("gpv.test.nogrowth") === "1") this.growth.enabled = false; } catch { /* bỏ qua */ }
+    this.regularsPanel.news = (id) => this.growth.regularNews(id);
+    this.world.onTick(() => this.growthTick());
     this.world.onTick((dt) => this.staffTick(dt));
     this.world.onTick(() => this.deliveryTick());
     this.world.onTick((dt) => {
@@ -808,6 +817,8 @@ export class Boot {
       // Phase 57: tiền gửi về hằng tuần theo con đường đã chọn ở chương 2
       const wk = this.ch2.weekly(day);
       if (wk) { this.state.update((d) => { d.money += wk.amount; }); this.paperNotes.push(`${wk.note}: +${formatMoney(wk.amount)}`); }
+      // Phase 59: phố đổi thay — những đổi thay không có chuyện kể thì lên báo buổi sáng
+      for (const c of this.growth.due(day)) if (!c.event) { this.growth.mark(c.id, day); this.paperNotes.push(c.note); }
       // Phase 56: quán đối diện khai trương
       if (this.rival.maybeOpen(day)) this.paperNotes.push(`Hôm nay ${RIVAL.name} bên kia đường khai trương`);
       else if (this.rival.stage === "coming") this.paperNotes.push(`${RIVAL.name} bên kia đường còn ${this.rival.daysLeft(day)} ngày nữa khai trương`);
@@ -2320,6 +2331,30 @@ export class Boot {
     this.ordersPanel.render();
   }
 
+  /** Phase 59: vẽ phố theo năm tháng; tới ngày thì kể chuyện người quen hoặc báo đổi thay. */
+  growthTick(): void {
+    const inGame = this.screen === "game", s = this.state.value, day = s.day, G = this.growth;
+    const bakery = G.has("bakery") ? (this.events.flag("c2-vy-quit") ? "Tiệm bánh chị Vy" : "Tiệm bánh Hiên Nhà") : null;
+    this.world.setGrowth(inGame && G.enabled ? { trees: G.treeStage(day), coba: G.cobaShop, baby: G.has("baby"), chutu: G.has("chutu-paint"), flowers: G.has("flowers"), bakery } : { trees: 0, coba: "old", baby: false, chutu: false, flowers: false, bakery: null });
+    if (!inGame) { this.growthPrimed = false; return; }
+    if (!G.enabled || this.fader.busy || this.summarizing) return;
+    const due = G.due(day);
+    if (!due.length) { this.growthPrimed = true; return; }
+    // vào ván: những đổi thay của những ngày trước ghi lặng lẽ, không kể dồn
+    if (!this.growthPrimed) { this.growthPrimed = true; let n = 0; for (const c of due) if (c.day < day) { G.mark(c.id, c.day); n++; } if (n) { this.saveNow(); return; } }
+    const c = due[0];
+    if (c.event && this.events.enabled) {
+      if (this.events.pending || this.talking || this.tutorial.active || document.querySelector(".overlay.open, .dialogue.open")) return;
+      if (s.minuteOfDay < (c.at ?? 7 * 60) || s.minuteOfDay >= 22 * 60) return;
+      G.mark(c.id, day);
+      if (this.events.start(c.event)) this.showEvent(400);
+    } else {
+      G.mark(c.id, day);
+      this.ui.toast(`Phố đổi thay: ${c.note}.`, 3600);
+    }
+    this.saveNow();
+  }
+
   /** Phase 58: dò khoảnh khắc đáng nhớ để dán vào sổ ảnh (mỗi loại một lần). */
   albumTick(): void {
     if (this.screen !== "game" || !this.album.enabled || this.fader.busy) { if (this.screen !== "game") this.albumPrimed = false; return; }
@@ -2340,6 +2375,8 @@ export class Boot {
     if (this.rival.stage === "friends") found.push(["ban-hang-xom", {}]);
     if (this.ch2.told("c2-mom")) found.push(["me-tham", {}]);
     if (this.ch2.path) found.push(["nga-re", { x: PATH_NAME[this.ch2.path] }]);
+    if (this.growth.treeStage(s.day) >= 3) found.push(["cay-lon", {}]);
+    if (this.growth.has("vy-move")) found.push(["chia-tay", {}]);
     const quiet = !this.albumPrimed;
     this.albumPrimed = true;
     let added = 0;

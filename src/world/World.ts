@@ -382,6 +382,133 @@ export class World {
     }
   }
 
+  /** Phase 59: phố đổi thay theo năm tháng — hàng cây bên kia đường lớn dần, tạp hoá Cô Ba sửa sang, xe nôi, bảng hiệu mới
+   *  của Chú Tư, xe hoa, tiệm bánh. Vẽ thêm bằng mã trên nền phố có sẵn. */
+  static readonly TREES = [460, 1500, 2540, 3580, 4620, 5660, 6700, 7740];
+  private growthKey = "";
+  private growthFx: { g: Graphics; texts: Text[] } | null = null;
+  growthView: { trees: number; coba: "old" | "fixing" | "new"; baby: boolean; chutu: boolean; flowers: boolean; bakery: string | null } = { trees: 0, coba: "old", baby: false, chutu: false, flowers: false, bakery: null };
+  setGrowth(v: World["growthView"]): void {
+    const key = JSON.stringify(v);
+    if (key === this.growthKey) return;
+    this.growthKey = key;
+    this.growthView = v;
+    this.placeGrowth();
+    this.dirty = true;
+  }
+  get growthShown() { return { ...this.growthView, visible: !!this.growthFx?.g.visible, texts: this.growthFx?.texts.map((t) => t.text) ?? [] }; }
+  private placeGrowth(): void {
+    const rs = this.rasterScale;
+    if (!rs) return;
+    if (!this.growthFx) this.growthFx = { g: new Graphics(), texts: [] };
+    const fx = this.growthFx;
+    // mỗi món một lớp Graphics riêng để xếp trước / sau người đúng chỗ
+    for (const t of fx.texts) t.destroy();
+    fx.texts = [];
+    for (const ch of this.actors.children.filter((c) => c.label === "growth")) { this.actors.removeChild(ch); ch.destroy(); }
+    const v = this.growthView, R = (n: number) => n * rs, O = 0x4b2e2e;
+    fx.g.visible = v.trees > 0 || v.coba !== "old" || v.baby || v.chutu || v.flowers || !!v.bakery;
+    const layer = (z: number) => { const g = new Graphics(); g.label = "growth"; g.zIndex = z; this.actors.addChild(g); return g; };
+    const label = (text: string, x: number, y: number, w: number, size: number, fill: number, z: number) => {
+      const t = new Text({ text, style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: size, fill } });
+      t.anchor.set(0.5); t.zIndex = z; t.label = "growth";
+      t.scale.set(Math.min(1, w / Math.max(1, t.width)) * rs);
+      t.position.set(R(x), R(y));
+      this.actors.addChild(t);
+      fx.texts.push(t);
+    };
+    // hàng cây bên kia đường
+    if (v.trees) for (const x of World.TREES) {
+      const b = 2650, g = layer(b);
+      g.ellipse(R(x), R(b + 4), R(v.trees === 3 ? 120 : v.trees === 2 ? 70 : 30), R(12)).fill({ color: 0x2b1a12, alpha: 0.16 });
+      if (v.trees === 1) {
+        g.rect(R(x - 4), R(b - 96), R(8), R(96)).fill(0x8a5a33).stroke({ width: R(2), color: O });
+        for (const [dx, dy, r] of [[-14, -100, 16], [12, -108, 18], [0, -122, 16]]) g.circle(R(x + dx), R(b + dy), R(r)).fill(0x7fbf6a).stroke({ width: R(2), color: O });
+        for (const dx of [-26, 26]) g.moveTo(R(x + dx), R(b)).lineTo(R(x), R(b - 70)).stroke({ width: R(4), color: 0xc8a46a });
+      } else {
+        const big = v.trees === 3, h = big ? 240 : 170, w = big ? 22 : 14;
+        g.rect(R(x - w / 2), R(b - h), R(w), R(h)).fill(0x7a4b2e).stroke({ width: R(3), color: O });
+        const blobs: [number, number, number, number][] = big
+          ? [[-80, -250, 80, 62], [70, -258, 84, 64], [0, -310, 104, 74], [-30, -228, 74, 50], [40, -222, 70, 48]]
+          : [[-40, -186, 52, 44], [36, -192, 54, 44], [0, -224, 62, 50]];
+        for (const [dx, dy, rx, ry] of blobs) g.ellipse(R(x + dx), R(b + dy), R(rx), R(ry)).fill(0x4f9d5b).stroke({ width: R(3), color: O });
+        for (const [dx, dy, rx, ry] of blobs) g.ellipse(R(x + dx - rx * 0.25), R(b + dy - ry * 0.3), R(rx * 0.45), R(ry * 0.35)).fill(0x7fbf6a);
+        g.circle(R(x), R(b - 6), R(big ? 30 : 22)).stroke({ width: R(3), color: 0x9c9282 });   // gốc cây có ô đất
+      }
+    }
+    // tạp hoá Cô Ba: giàn giáo khi đang sửa; mái hiên mới, đèn dây, chậu hoa khi đã sửa
+    if (v.coba === "fixing") {
+      const g = layer(1286);
+      for (const x of [1880, 1955, 2030, 2105, 2180]) g.rect(R(x - 4), R(800), R(8), R(485)).fill(0xc8a46a).stroke({ width: R(2), color: O });
+      for (const y of [905, 1010, 1120, 1225]) g.rect(R(1870), R(y), R(320), R(10)).fill(0xb98a5e).stroke({ width: R(2), color: O });
+      g.rect(R(1876), R(1012), R(308), R(106)).fill({ color: 0x3d9a5b, alpha: 0.35 });
+      g.roundRect(R(1940), R(948), R(180), R(46), R(6)).fill(0xe0a21b).stroke({ width: R(3), color: O });
+      label("ĐANG SỬA SANG", 2030, 971, 166, 26, 0x4b2e2e, 1287);
+    } else if (v.coba === "new") {
+      const g = layer(1000);
+      for (let i = 0; i < 10; i++) g.rect(R(1872 + i * 31.4), R(946), R(31.4), R(44)).fill(i % 2 ? 0xfffaf1 : 0x3d9a5b);
+      g.rect(R(1872), R(946), R(314), R(44)).stroke({ width: R(3), color: O });
+      for (let i = 0; i < 10; i++) { const cx = 1887.7 + i * 31.4; g.moveTo(R(cx + 15.7), R(990)).arc(R(cx), R(990), R(15.7), 0, Math.PI).closePath().fill(i % 2 ? 0xfffaf1 : 0x3d9a5b); }
+      g.moveTo(R(1872), R(940)).quadraticCurveTo(R(2029), R(960), R(2186), R(940)).stroke({ width: R(2), color: O });
+      for (let i = 0; i < 9; i++) { const x = 1890 + i * 35, y = 940 + Math.sin((i / 8) * Math.PI) * 10; g.circle(R(x), R(y + 6), R(5)).fill(0xffe08a).stroke({ width: R(1.5), color: O }); }
+      const pots = layer(1284);
+      for (const x of [2100]) {
+        pots.roundRect(R(x - 22), R(1250), R(44), R(34), R(5)).fill(0xc9643b).stroke({ width: R(3), color: O });
+        for (const [dx, dy, c] of [[-12, 1238, 0xe57b8a], [10, 1232, 0xf2c14e], [0, 1222, 0xe2483d], [-2, 1244, 0x4f9d5b]] as [number, number, number][]) pots.circle(R(x + dx), R(dy), R(10)).fill(c).stroke({ width: R(1.5), color: O });
+      }
+    }
+    // xe nôi cháu Cô Ba
+    if (v.baby) {
+      const g = layer(1296), x = 2180, b = 1296;
+      g.ellipse(R(x), R(b + 2), R(44), R(7)).fill({ color: 0x2b1a12, alpha: 0.18 });
+      g.roundRect(R(x - 34), R(b - 62), R(68), R(36), R(14)).fill(0x8ec5e8).stroke({ width: R(3), color: O });
+      g.moveTo(R(x - 34), R(b - 44)).arc(R(x - 10), R(b - 48), R(26), Math.PI, Math.PI * 1.75).lineTo(R(x - 10), R(b - 48)).closePath().fill(0x5aa0d0).stroke({ width: R(3), color: O });
+      g.moveTo(R(x + 32), R(b - 56)).lineTo(R(x + 50), R(b - 82)).stroke({ width: R(4), color: O });
+      for (const dx of [-22, 22]) g.circle(R(x + dx), R(b - 14), R(11)).fill(0x3a2c28).stroke({ width: R(2), color: O });
+    }
+    // bảng hiệu mới của Chú Tư (thêm rửa xe), viền đèn
+    if (v.chutu) {
+      const g = layer(960);
+      g.roundRect(R(1530), R(808), R(300), R(140), R(10)).fill(0xfdfaf2).stroke({ width: R(6), color: 0x2b4a6b });
+      g.roundRect(R(1542), R(820), R(276), R(116), R(6)).stroke({ width: R(2), color: 0xe0a21b });
+      for (let i = 0; i < 12; i++) g.circle(R(1545 + i * 24.5), R(948), R(5)).fill(0xffe08a).stroke({ width: R(1.5), color: O });
+      label("SỬA XE", 1680, 850, 240, 46, 0xc8362e, 961);
+      label("Chú Tư", 1680, 892, 200, 32, 0x2b4a6b, 961);
+      label("THAY NHỚT · VÁ XE · RỬA XE", 1680, 924, 260, 18, 0x4b2e2e, 961);
+    }
+    // xe hoa chị Hồng bên kia đường
+    if (v.flowers) {
+      const g = layer(2640), x = 3060, b = 2640;
+      g.ellipse(R(x), R(b + 6), R(110), R(12)).fill({ color: 0x2b1a12, alpha: 0.18 });
+      g.moveTo(R(x), R(b - 120)).lineTo(R(x), R(b - 230)).stroke({ width: R(5), color: O });
+      g.moveTo(R(x - 110), R(b - 230)).quadraticCurveTo(R(x), R(b - 300), R(x + 110), R(b - 230)).closePath().fill(0xf4a6b6).stroke({ width: R(3), color: O });
+      g.roundRect(R(x - 90), R(b - 110), R(180), R(80), R(8)).fill(0x8a5a33).stroke({ width: R(3), color: O });
+      for (const dx of [-60, 60]) g.circle(R(x + dx), R(b - 18), R(16)).fill(0x3a2c28).stroke({ width: R(2), color: O });
+      const cols = [0xe2483d, 0xf2c14e, 0xe57b8a, 0xfffaf1, 0x9b59b6];
+      for (let i = 0; i < 6; i++) {
+        const bx = x - 75 + i * 30;
+        g.rect(R(bx - 11), R(b - 136), R(22), R(28)).fill(0x5d8aa8).stroke({ width: R(2), color: O });
+        for (let k = 0; k < 3; k++) g.circle(R(bx - 7 + k * 7), R(b - 144 - (k % 2) * 8), R(7)).fill(cols[(i + k) % cols.length]).stroke({ width: R(1.5), color: O });
+      }
+      g.roundRect(R(x - 52), R(b - 92), R(104), R(34), R(5)).fill(0xfffaf1).stroke({ width: R(2), color: O });
+      label("HOA TƯƠI", x, b - 75, 92, 22, 0xc8362e, 2641);
+    }
+    // tiệm bánh bên kia đường
+    if (v.bakery) {
+      const g = layer(2640), x = 980, b = 2640;
+      g.ellipse(R(x), R(b + 6), R(150), R(14)).fill({ color: 0x2b1a12, alpha: 0.18 });
+      g.rect(R(x - 120), R(b - 250), R(240), R(250)).fill(0xfbe3d3).stroke({ width: R(4), color: O });
+      for (let i = 0; i < 8; i++) g.rect(R(x - 130 + i * 32.5), R(b - 256), R(32.5), R(36)).fill(i % 2 ? 0xfffaf1 : 0xe57b8a);
+      g.rect(R(x - 130), R(b - 256), R(260), R(36)).stroke({ width: R(3), color: O });
+      g.roundRect(R(x - 100), R(b - 330), R(200), R(64), R(10)).fill(0x7a4b2e).stroke({ width: R(4), color: O });
+      g.roundRect(R(x - 96), R(b - 200), R(192), R(100), R(6)).fill(0xcfe6f2).stroke({ width: R(3), color: O });
+      for (let i = 0; i < 5; i++) g.ellipse(R(x - 72 + i * 36), R(b - 130), R(15), R(10)).fill(0xd99a4e).stroke({ width: R(2), color: O });
+      for (let i = 0; i < 4; i++) g.circle(R(x - 54 + i * 36), R(b - 166), R(11)).fill(0xf2c14e).stroke({ width: R(2), color: O });
+      g.rect(R(x - 110), R(b - 92), R(220), R(92)).fill(0xe8c39e).stroke({ width: R(3), color: O });
+      label(v.bakery.toUpperCase(), x, b - 298, 184, 30, 0xfff3e0, 2641);
+    }
+  }
+
   /** Phase 56: quán đối diện — ki-ốt "Phố Mới Coffee" trên vỉa hè bên kia đường (bên này khung nhìn), anh Khang đứng quầy. */
   static readonly RIVAL = { x: 2020, base: 2615, spot: { x: 2175, y: 2680 } };   // giữa hai bồn cây, ngay đầu vạch qua đường
   private rivalStage: "none" | "coming" | "open" | "friends" = "none";
@@ -1718,6 +1845,7 @@ export class World {
     this.placeFair();
     this.placeShop();
     this.placeRival();
+    this.placeGrowth();
     this.rivalKhang?.setTextures(tex);
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
