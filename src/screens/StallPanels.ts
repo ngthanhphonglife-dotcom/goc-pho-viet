@@ -1,7 +1,7 @@
 import { costOf } from "../data/economy";
 import type { Business } from "../core/Business";
 import { formatMoney } from "../core/GameState";
-import { INGREDIENTS, QUALITY, READY_MAX, type BrewAct, type BrewSpot, type BrewTool, type Recipe } from "../data/items";
+import { INGREDIENTS, QUALITY, READY_MAX, ingShown, unitOf, type BrewAct, type BrewSpot, type BrewTool, type Recipe } from "../data/items";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { sfx, brewSound, type SfxName } from "../core/Sfx";
@@ -16,7 +16,7 @@ export class IngredientsPanel extends Modal {
   show(): void {
     this.body.replaceChildren();
     const grid = el("div", "inv-grid", this.body);
-    for (const i of INGREDIENTS) {
+    for (const i of INGREDIENTS.filter(ingShown)) {
       const st = this.biz.status(i.id);
       const c = el("div", "inv-cell " + st, grid);
       c.dataset.item = i.id;
@@ -63,7 +63,7 @@ export class StallPanel extends Modal {
       if (r.custom) { nm.dataset.notr = "1"; el("span", "sp-tag", h, "★ Của quán"); }   // tên món người chơi tự đặt: giữ nguyên
       el("span", "menu-price", h, formatMoney(r.price));
       el("span", "menu-needs", t, Object.entries(r.needs).map(([id, q]) => `${ing(id).name} ${q}${["viên", "miếng", "quả", "cái", "ổ"].includes(ing(id).unit) ? " " + ing(id).unit : ing(id).unit}`).join(" · "));
-      el("span", "menu-cost", t, `Vốn ${formatMoney(costOf(r))} · lãi ${formatMoney(r.price - costOf(r))} mỗi ${r.kind === "food" ? "ổ" : "ly"}`);
+      el("span", "menu-cost", t, `Vốn ${formatMoney(costOf(r))} · lãi ${formatMoney(r.price - costOf(r))} mỗi ${unitOf(r)}`);
       if (this.biz.isLocked(r)) { el("span", "menu-lock", t, "🔒 " + this.biz.lockText(r)); continue; }
       el("span", "menu-can" + (n ? "" : " none"), t, n ? `Còn pha được ${n} ly` : "Thiếu nguyên liệu");
       const b = button("primary", c, r.kind === "food" ? "Làm món" : "Pha chế", () => { this.close(); this.brew(r); });
@@ -131,7 +131,16 @@ const TOOLS: Record<BrewTool, { icon: string; name: string; tap: BrewSpot[] }> =
   egg: { icon: "ing_egg", name: "Trứng", tap: ["pan"] },
   pan: { icon: "tool_pan", name: "Chảo", tap: ["board"] },
   paper: { icon: "tool_paper", name: "Giấy gói", tap: ["board"] },
+  // Phase 60: thực đơn theo buổi
+  xoi: { icon: "ing_xoi", name: "Nồi xôi", tap: ["cup"] },
+  topping: { icon: "ing_topping", name: "Đậu xanh, hành phi", tap: ["cup"] },
+  orange: { icon: "ing_orange", name: "Cam", tap: ["shaker", "cup"] },
+  yogurt: { icon: "ing_yogurt", name: "Sữa chua", tap: ["cup"] },
+  redbean: { icon: "ing_redbean", name: "Đậu đỏ", tap: ["cup"] },
+  coconut: { icon: "ing_coconut", name: "Nước cốt dừa", tap: [] },
 };
+/** Phase 60: đồ của thực đơn theo buổi chỉ bày ra khi món đang pha cần tới. */
+const SLOT_TOOLS: BrewTool[] = ["xoi", "topping", "orange", "yogurt", "redbean", "coconut"];
 /** Máy chạy khi giữ nút: thao tác ghi lại, tốc độ (đơn vị mỗi giây), chữ trên nút. */
 const HOLD = {
   grind: { tool: "grinder", to: "grind", rate: 1, label: "Giữ để xay" },
@@ -143,17 +152,19 @@ const HOLD = {
 export type HoldKind = keyof typeof HOLD;
 const HOLD_OF: Partial<Record<BrewTool, HoldKind>> = { grinder: "grind", espresso: "shot", steam: "steam", crusher: "crush", sealer: "seal" };
 /** Màu từng thứ trong ly / bình. */
-const COLOR: Record<string, string> = { condensed: "#F3E6C8", milk: "#FBF7EE", tea: "#C98A3A", coffee: "#3B2418", kumquat: "#F2A23A", peach: "#F0865A" };
+const COLOR: Record<string, string> = { condensed: "#F3E6C8", milk: "#FBF7EE", tea: "#C98A3A", coffee: "#3B2418", kumquat: "#F2A23A", peach: "#F0865A",
+  xoi: "#FBF7EE", topping: "#F2C14E", orange: "#F5A623", yogurt: "#FFFDF7", redbean: "#8E2F2A", coconut: "#F6F1E6" };
 /** Tiếng của từng thao tác. */
 const SOUND: Partial<Record<BrewTool, SfxName>> = { beans: "scoop", kettle: "pour", condensed: "pour", milk: "pour", tea: "pour", sugar: "scoop", ice: "ice", spoon: "stir", kumquat: "squeeze", peach: "drip", shaker: "pour", phin: "tap", cup: "tap",
   grinder: "stir", espresso: "drip", steam: "pour", pf: "tap", tamper: "tap", crusher: "ice", crushed: "ice", sealer: "tap",
-  bread: "tap", knife: "scoop", pate: "scoop", cha: "tap", dochua: "scoop", sauce: "pour", egg: "drip", pan: "pour", paper: "tap" };
+  bread: "tap", knife: "scoop", pate: "scoop", cha: "tap", dochua: "scoop", sauce: "pour", egg: "drip", pan: "pour", paper: "tap",
+  xoi: "scoop", topping: "scoop", orange: "squeeze", yogurt: "drip", redbean: "scoop", coconut: "pour" };
 /** Đồ rót (giữ tay để rót): tốc độ rót, phần ly mỗi giây. */
-const POUR: Partial<Record<BrewTool, number>> = { kettle: 0.5, condensed: 0.1, milk: 0.25, tea: 0.3, shaker: 0.6, sauce: 0.2 };
+const POUR: Partial<Record<BrewTool, number>> = { kettle: 0.5, condensed: 0.1, milk: 0.25, tea: 0.3, shaker: 0.6, sauce: 0.2, coconut: 0.12 };
 /** Phase 43: bánh nướng vàng giòn sau 6 giây, trứng chín sau 5 giây (máy pha tốt thì nhanh hơn). Lấy ra trong khoảng vàng là chuẩn. */
 const TOAST = 6, COOK = 5, TOAST_OK: [number, number] = [0.75, 1.25], COOK_OK: [number, number] = [0.7, 1.3];
 /** Lượng mỗi lần cho vào (phần ly) của thứ đếm được. */
-const BIT: Record<string, number> = { kumquat: 0.03, peach: 0.05 };
+const BIT: Record<string, number> = { kumquat: 0.03, peach: 0.05, xoi: 0.3, topping: 0.08, orange: 0.2, yogurt: 0.4, redbean: 0.12 };
 /** Thời gian phin nhỏ giọt hết (giây, máy pha tốt thì nhanh hơn). Một phin đầy ra 0,3 ly cà phê. Ấm siêu tốc đun sôi trong 4 giây. */
 const DRIP = 6, PHIN_OUT = 0.3, BOIL = 4, HOT = 0.85;
 const key = (a: { tool: string; to: string }) => a.tool + ">" + a.to;
@@ -292,8 +303,8 @@ export class BrewPanel extends Modal {
     } else img(ITEMS + "tool_tray.svg", "bs-face bs-traypic", g, "Khay pha sẵn");
     this.bubble = el("div", "bs-bubble", top);
     img(ITEMS + this.recipe.icon + ".svg", "", this.bubble);
-    const unit = this.food ? "ổ" : "ly";   // Phase 43: bánh mì tính theo ổ
-    el("span", "", this.bubble, this.guest ? this.guest.say ?? `Cho mình một ${unit} ${this.recipe.name.toLowerCase()} nha!` : `${this.food ? "Làm" : "Pha"} sẵn một ${unit} ${this.recipe.name.toLowerCase()} để lên khay`);
+    const unit = unitOf(this.recipe);   // Phase 43: bánh mì tính theo ổ; Phase 60: xôi tính theo hộp
+    el("span", "", this.bubble, this.guest ? this.guest.say ?? `Cho mình một ${unit} ${this.recipe.name.toLowerCase()} nha!` : `${this.food || this.recipe.unit ? "Làm" : "Pha"} sẵn một ${unit} ${this.recipe.name.toLowerCase()} để lên khay`);
     const card = el("div", "bs-card", top);
     const pic = el("div", "brew-cup", card);
     img(ITEMS + this.recipe.icon + ".svg", "", pic);
@@ -317,7 +328,11 @@ export class BrewPanel extends Modal {
   private buildDesk(stage: HTMLElement): void {
     this.desk = el("div", "brew-desk", stage);
     const back = el("div", "bs-row bs-back", this.desk);
-    for (const t of ["sugar", "condensed", "milk", "tea", "kumquat", "peach"] as BrewTool[]) this.tool(back, t);
+    const uses = new Set(this.recipe.steps.flatMap((st) => [...st.acts, ...(st.alt ?? [])]).map((a) => a.tool));
+    const slotTools = SLOT_TOOLS.filter((t) => uses.has(t));
+    // Phase 60: món theo buổi thì bày đồ của món đó thay cho mấy hũ ít dùng
+    const shelf: BrewTool[] = slotTools.length ? [...(["sugar", "condensed"] as BrewTool[]), ...slotTools] : ["sugar", "condensed", "milk", "tea", "kumquat", "peach"];
+    for (const t of shelf) this.tool(back, t);
     // hàng máy
     const mach = el("div", "bs-row bs-mach", this.desk);
     const grinder = this.station(mach, "grinder", "Máy xay cà phê");
@@ -684,7 +699,7 @@ export class BrewPanel extends Modal {
       if (t === "shaker") return d.shakerIn.length ? null : "Bình lắc còn trống.";
       return null;
     }
-    if (sp === "shaker") return ["cup", "phin", "beans", "kettle", "shaker", "spoon", "peach", "pf", "tamper"].includes(t) ? "Cái này không cho vào bình lắc." : null;
+    if (sp === "shaker") return ["cup", "phin", "beans", "kettle", "shaker", "spoon", "peach", "pf", "tamper", "xoi", "topping", "yogurt", "redbean"].includes(t) ? "Cái này không cho vào bình lắc." : null;
     return "Không làm được.";
   }
 

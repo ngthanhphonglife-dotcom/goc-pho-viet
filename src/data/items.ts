@@ -1,6 +1,6 @@
 import type { SeasonId } from "./seasons";
 /** Nguyên liệu và công thức (Phase 7). Giá bán theo bảng phấn trên quầy; giá vốn cân bằng ở Phase 24 (xem data/economy.ts). */
-export interface Ingredient { id: string; name: string; unit: string; icon: string; start: number; low: number }
+export interface Ingredient { id: string; name: string; unit: string; icon: string; start: number; low: number; /** Phase 60: nguyên liệu của thực đơn theo buổi */ slot?: true }
 /**
  * 0.45: pha chế trên quầy bằng kéo thả, như ngoài đời. Mỗi bước (giai đoạn) gồm vài thao tác "đưa đồ nghề / nguyên liệu tới chỗ":
  * lấy ly ra thảm, đặt phin lên ly, xúc cà phê vào phin, rót nước sôi lên phin, chờ nhỏ giọt rồi nhấc phin, rót sữa đặc vào ly, thả đá,
@@ -10,7 +10,9 @@ export type BrewTool = "cup" | "phin" | "beans" | "kettle" | "condensed" | "milk
   /** 0.47: máy trên quầy — máy xay cà phê, máy pha (chiết, đánh sữa), tay cầm, cây nén, máy xay đá, đá bào, máy dập nắp. */
   | "grinder" | "espresso" | "steam" | "pf" | "tamper" | "crusher" | "crushed" | "sealer"
   /** Phase 43: bánh mì — ổ bánh, dao, pa-tê, chả lụa, đồ chua, tương ớt, trứng, chảo, giấy gói. */
-  | "bread" | "knife" | "pate" | "cha" | "dochua" | "sauce" | "egg" | "pan" | "paper";
+  | "bread" | "knife" | "pate" | "cha" | "dochua" | "sauce" | "egg" | "pan" | "paper"
+  /** Phase 60: nồi xôi, đậu xanh hành phi, cam, sữa chua, đậu đỏ, nước cốt dừa. */
+  | "xoi" | "topping" | "orange" | "yogurt" | "redbean" | "coconut";
 /** mat = thảm pha, rack = giá để phin, shake = lắc bình, tray = đưa cho khách (hoặc khay pha sẵn), bin = đổ ly làm lại. */
 export type BrewSpot = "mat" | "cup" | "phin" | "shaker" | "rack" | "shake" | "tray" | "bin"
   /** 0.47: grind = nút máy xay, pf = tay cầm, pfrest = chỗ để tay cầm, machine = đầu chiết của máy pha, crush = nút máy xay đá, seal = máy dập nắp. */
@@ -68,6 +70,15 @@ const A = {
   pour: { tool: "shaker", to: "cup", say: "Kéo bình lắc tới ly, giữ tay để rót ra" },
   peach: (n: number) => ({ tool: "peach", to: "cup", n, say: `Thêm ${n} miếng đào vào ly` }),
   serve: { tool: "cup", to: "tray", say: "Kéo ly đưa cho khách" },
+  // Phase 60: thực đơn theo buổi
+  box: { tool: "cup", to: "mat", say: "Lấy một hộp đặt lên thảm" },
+  xoi: (n: number) => ({ tool: "xoi", to: "cup", n, say: `Xới ${n} vá xôi vào hộp` }),
+  topping: (n: number) => ({ tool: "topping", to: "cup", n, say: `Rắc ${n} muỗng đậu xanh, hành phi` }),
+  serveBox: { tool: "cup", to: "tray", say: "Kéo hộp xôi đưa cho khách" },
+  orange: (n: number) => ({ tool: "orange", to: "shaker", n, say: `Vắt ${n} trái cam vào bình lắc` }),
+  yogurt: { tool: "yogurt", to: "cup", n: 1, say: "Cho một hũ sữa chua vào ly" },
+  redbean: (n: number) => ({ tool: "redbean", to: "cup", n, say: `Múc ${n} muỗng đậu đỏ vào ly` }),
+  coconut: { tool: "coconut", to: "cup", amt: 0.15, say: "Giữ tay rót nước cốt dừa tới vạch" },
 } satisfies Record<string, BrewAct | ((...a: never[]) => BrewAct)>;
 /** Phase 46: món của riêng quán ghép công thức từ các thao tác này. */
 export const BREW = A;
@@ -84,7 +95,26 @@ export interface Recipe {
   kind?: "food";
   /** Phase 46: món của riêng quán (người chơi tự phối). */
   custom?: true;
+  /** Phase 60: món theo buổi — khách chỉ gọi trong buổi này, bảng phấn ghi theo buổi. */
+  slot?: Slot;
+  /** Phase 60: đơn vị khi gọi (mặc định: ly; bánh mì: ổ). */
+  unit?: string;
 }
+
+/** Phase 60: thực đơn theo buổi. */
+export type Slot = "sang" | "trua" | "toi";
+export const SLOTS: Record<Slot, { name: string; from: number; to: number }> = {
+  sang: { name: "Buổi sáng", from: 5 * 60, to: 11 * 60 },
+  trua: { name: "Buổi trưa", from: 11 * 60, to: 16 * 60 },
+  toi: { name: "Buổi tối", from: 16 * 60, to: 24 * 60 },
+};
+export const slotAt = (minute: number): Slot => (minute < SLOTS.sang.to ? "sang" : minute < SLOTS.trua.to ? "trua" : "toi");
+let slotsEnabled = (() => { try { return sessionStorage.getItem("gpv.test.noslots") !== "1"; } catch { return true; } })();
+/** Thực đơn theo buổi đang bật (test các phase cũ tắt đi). */
+export const slotsOn = (): boolean => slotsEnabled;
+export const setSlotsOn = (on: boolean): void => { slotsEnabled = on; };
+/** Nguyên liệu có hiện trong cửa hàng / túi đồ không. */
+export const ingShown = (i: { slot?: true }): boolean => !i.slot || slotsEnabled;
 
 export const INGREDIENTS: Ingredient[] = [
   { id: "beans", name: "Cà phê hạt", unit: "g", icon: "ing_beans", start: 500, low: 100 },
@@ -102,6 +132,13 @@ export const INGREDIENTS: Ingredient[] = [
   { id: "cha", name: "Chả lụa", unit: "g", icon: "ing_cha", start: 300, low: 80 },
   { id: "dochua", name: "Đồ chua, rau", unit: "g", icon: "ing_dochua", start: 300, low: 50 },
   { id: "egg", name: "Trứng gà", unit: "quả", icon: "ing_egg", start: 10, low: 3 },
+  // Phase 60: thực đơn theo buổi
+  { id: "xoi", name: "Xôi nấu sẵn", unit: "vá", icon: "ing_xoi", start: 0, low: 4, slot: true },
+  { id: "topping", name: "Đậu xanh, hành phi", unit: "g", icon: "ing_topping", start: 0, low: 40, slot: true },
+  { id: "orange", name: "Cam sành", unit: "trái", icon: "ing_orange", start: 0, low: 6, slot: true },
+  { id: "yogurt", name: "Sữa chua hũ", unit: "hũ", icon: "ing_yogurt", start: 0, low: 3, slot: true },
+  { id: "redbean", name: "Đậu đỏ nấu", unit: "g", icon: "ing_redbean", start: 0, low: 80, slot: true },
+  { id: "coconut", name: "Nước cốt dừa", unit: "ml", icon: "ing_coconut", start: 0, low: 60, slot: true },
 ];
 
 export const RECIPES: Recipe[] = [
@@ -154,6 +191,24 @@ RECIPES.push(
       { label: "Thêm sữa đặc", acts: [A.condShaker] }, { label: "Lắc với đá, rót ra, dập nắp", acts: [A.iceShaker, A.shake(5), A.cup, A.pour, A.seal, A.serve] }] },
 );
 
+/** Phase 60: thực đơn theo buổi — sáng xôi, trưa nước cam, tối sữa chua và chè. */
+RECIPES.push(
+  { id: "xoi", name: "Xôi đậu xanh", price: 15_000, icon: "food_xoi", slot: "sang", unit: "hộp", needs: { xoi: 2, topping: 20, cup: 1 },
+    steps: [{ label: "Lấy hộp", acts: [A.box] }, { label: "Xới xôi", acts: [A.xoi(2)] }, { label: "Rắc đậu xanh, hành phi", acts: [A.topping(2)] }, { label: "Đưa khách", acts: [A.serveBox] }] },
+  { id: "camep", name: "Nước cam", price: 25_000, icon: "drink_camep", slot: "trua", level: 2, needs: { orange: 3, sugar: 10, ice: 5, cup: 1 },
+    steps: [{ label: "Vắt cam", acts: [A.orange(3)] }, { label: "Thêm đường", acts: [A.sugarShaker(1)] },
+      { label: "Lắc với đá", acts: [A.iceShaker, A.shake(4)] }, { label: "Rót ra ly, dập nắp", acts: [A.cup, A.pour, A.seal, A.serve] }] },
+  { id: "suachua", name: "Sữa chua đá", price: 22_000, icon: "drink_suachua", slot: "toi", level: 2, needs: { yogurt: 1, condensed: 10, ice: 4, cup: 1 },
+    steps: [{ label: "Cho sữa chua vào ly", acts: [A.cup, A.yogurt] }, { label: "Thêm chút sữa đặc", acts: [A.condensed] },
+      { label: "Thêm đá bào", acts: [A.crush, A.crushedCup] }, { label: "Khuấy nhẹ", acts: [A.stir(2), A.serve] }] },
+  { id: "che", name: "Chè đậu đỏ", price: 20_000, icon: "drink_che", slot: "toi", level: 3, needs: { redbean: 60, coconut: 30, ice: 4, cup: 1 },
+    steps: [{ label: "Múc đậu đỏ", acts: [A.cup, A.redbean(3)] }, { label: "Thêm đá bào", acts: [A.crush, A.crushedCup] },
+      { label: "Rưới nước cốt dừa", acts: [A.coconut] }, { label: "Đưa khách", acts: [A.serve] }] },
+);
+
+/** Đơn vị khi gọi món: hộp xôi, ổ bánh mì, ly nước. */
+export const unitOf = (r: { kind?: string; unit?: string }): string => r.unit ?? (r.kind === "food" ? "ổ" : "ly");
+
 export const QUALITY = ["", "Tạm được", "Ngon", "Tuyệt hảo"] as const;
 export const READY_MAX = 6;
 
@@ -174,6 +229,13 @@ export const PACKS: Pack[] = [
   { id: "cha", label: "Cây 500 g", amount: 500, price: 90_000 },
   { id: "dochua", label: "Hũ 500 g", amount: 500, price: 30_000 },
   { id: "egg", label: "Vỉ 10 quả", amount: 10, price: 35_000 },
+  // Phase 60
+  { id: "xoi", label: "Nồi 20 vá", amount: 20, price: 60_000 },
+  { id: "topping", label: "Hũ 300 g", amount: 300, price: 30_000 },
+  { id: "orange", label: "Túi 12 trái", amount: 12, price: 42_000 },
+  { id: "yogurt", label: "Lốc 8 hũ", amount: 8, price: 48_000 },
+  { id: "redbean", label: "Hũ 500 g", amount: 500, price: 35_000 },
+  { id: "coconut", label: "Hộp 400 ml", amount: 400, price: 30_000 },
 ];
 export const SHOP_OPEN = 6 * 60;
 export const SHOP_CLOSE = 21 * 60;

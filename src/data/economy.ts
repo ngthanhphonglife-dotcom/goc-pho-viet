@@ -1,4 +1,4 @@
-import { PACKS, RECIPES, type Recipe } from "./items";
+import { PACKS, RECIPES, slotsOn, type Recipe } from "./items";
 
 /**
  * Kinh tế & cân bằng (Phase 24): các con số chung của cả game nằm ở đây.
@@ -44,7 +44,7 @@ export function costOf(r: Recipe): number {
 export interface PriceRow { id: string; name: string; price: number; cost: number; profit: number; margin: number }
 /** Bảng giá vốn / giá bán / lãi của mọi món. */
 export function priceTable(): PriceRow[] {
-  return RECIPES.map((r) => { const cost = costOf(r); return { id: r.id, name: r.name, price: r.price, cost, profit: r.price - cost, margin: Math.round(((r.price - cost) / r.price) * 100) }; });
+  return RECIPES.filter((r) => !r.slot || slotsOn()).map((r) => { const cost = costOf(r); return { id: r.id, name: r.name, price: r.price, cost, profit: r.price - cost, margin: Math.round(((r.price - cost) / r.price) * 100) }; });
 }
 
 /** Làm sạch số tiền: số nguyên, 0 … MONEY_MAX. Số hỏng (NaN, vô cực) → giữ số cũ. */

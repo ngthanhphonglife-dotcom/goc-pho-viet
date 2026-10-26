@@ -1,6 +1,6 @@
 import type { Business } from "../core/Business";
 import { formatMoney, type GameState } from "../core/GameState";
-import { INGREDIENTS, PACKS, packPrice } from "../data/items";
+import { INGREDIENTS, PACKS, ingShown, packPrice } from "../data/items";
 import { MARKET_MUL } from "../data/zones";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
@@ -41,7 +41,7 @@ export class ShopPanel extends Modal {
     this.body.replaceChildren();
     this.moneyEl = el("p", "shop-money", this.body);
     const list = el("div", "shop-list", this.body);
-    for (const p of this.fruit ? PACKS.filter((x) => FRUIT_PACKS.includes(x.id)) : PACKS) {
+    for (const p of this.fruit ? PACKS.filter((x) => FRUIT_PACKS.includes(x.id)) : PACKS.filter((x) => ingShown(INGREDIENTS.find((i) => i.id === x.id) ?? {}))) {   // Phase 60: hàng của thực đơn theo buổi chỉ bày khi đang bật
       const ing = INGREDIENTS.find((i) => i.id === p.id)!;
       const base = packPrice(p, s.day);
       const price = this.biz.price(p.id);

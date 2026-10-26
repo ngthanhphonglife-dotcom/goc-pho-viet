@@ -400,6 +400,66 @@ ICONS.update({"ing_bread": i_bread, "ing_pate": i_pate, "ing_cha": i_cha, "ing_d
               "tool_board": t_board, "tool_fried": t_fried, "tool_loaf": lambda: baguette(128, 128, 236, 76, 0), "food_banhmi": lambda: banhmi(False), "food_banhmitrung": lambda: banhmi(True)})
 
 
+# ---------------------------------------------------------------- Phase 60: thực đơn theo buổi (xôi, nước cam, sữa chua, chè)
+def i_xoi():
+    """Nồi xôi: nồi nhôm, xôi trắng đầy, hơi bốc lên."""
+    return j(outlined([rect(46, 120, 164, 100, "#C9CED3", 18), rect(30, 128, 24, 16, "#9AA1A8", 6), rect(202, 128, 24, 16, "#9AA1A8", 6)], W),
+             outlined([path("M52,124 Q128,64 204,124 Z", "#FBF7EE")], W),
+             *[circle(x, y, 4, "#E8E0CF") for (x, y) in [(96, 110), (120, 98), (146, 102), (170, 114), (132, 116)]],
+             stroke("M100,74 q-10,-14 0,-28", "#B9B2A8", 5), stroke("M150,70 q-10,-14 0,-28", "#B9B2A8", 5))
+
+
+def i_topping():
+    """Chén đậu xanh đánh nhuyễn và hành phi."""
+    return j(outlined([path("M40,128 L216,128 Q206,212 128,214 Q50,212 40,128 Z", "#F6F1E6")], W),
+             outlined([path("M52,128 Q128,78 204,128 Z", "#F2C14E")], 4),
+             *[ellipse(x, y, 9, 5, "#A8662E") for (x, y) in [(96, 116), (124, 104), (150, 112), (174, 122), (112, 124), (140, 124)]])
+
+
+def i_orange():
+    """Cam sành: vỏ xanh ngả vàng, một trái bổ đôi."""
+    whole = j(outlined([circle(96, 146, 54, "#8DB84A")], W), ellipse(80, 126, 18, 10, "#C9DE8A"), circle(96, 94, 5, "#3C6B36"))
+    half = j(outlined([circle(170, 160, 44, "#F2A23A")], W), circle(170, 160, 32, "#FFC66A"),
+             *[line(170, 160, 170 + int(30 * c), 160 + int(30 * s_), "#F2A23A", 3) for (c, s_) in [(1, 0), (0.5, 0.87), (-0.5, 0.87), (-1, 0), (-0.5, -0.87), (0.5, -0.87)]])
+    return j(whole, half, outlined([path("M98,92 Q126,60 150,74 Q126,96 98,92 Z", "#6FA35A")], 4))
+
+
+def i_yogurt():
+    """Hũ sữa chua thuỷ tinh, nắp giấy bạc."""
+    return j(outlined([path("M76,92 L180,92 L170,214 Q128,224 86,214 Z", "#FFFDF7")], W),
+             rect(82, 96, 92, 26, "#F4EEDF", 4), outlined([rect(70, 76, 116, 22, "#C9CED3", 6)], W),
+             rect(92, 132, 70, 30, "#E2483D", 6, 'opacity="0.9"'), text("SỮA CHUA", 127, 153, 14, "#FFFFFF", "Bold"))
+
+
+def i_redbean():
+    """Chén đậu đỏ nấu."""
+    return j(outlined([path("M40,128 L216,128 Q206,212 128,214 Q50,212 40,128 Z", "#F6F1E6")], W),
+             outlined([path("M52,128 Q128,84 204,128 Z", "#8E2F2A")], 4),
+             *[ellipse(x, y, 10, 7, "#B5473F", 'stroke="%s" stroke-width="2"' % O) for (x, y) in [(90, 118), (114, 106), (140, 104), (164, 114), (102, 124), (130, 120), (156, 124)]])
+
+
+def i_coconut():
+    """Trái dừa bổ đôi, nước cốt trắng."""
+    return j(outlined([path("M36,130 Q36,220 128,222 Q220,220 220,130 Z", "#7A4B2E")], W),
+             outlined([ellipse(128, 130, 92, 26, "#FBF7EE")], W), ellipse(128, 130, 72, 16, "#FFFFFF"),
+             outlined([path("M160,60 Q196,40 214,78 Q186,92 160,60 Z", "#6FA35A")], 4))
+
+
+def xoi_leaf():
+    """Xôi gói lá chuối, rắc đậu xanh, hành phi."""
+    return j(outlined([path("M24,176 L128,72 L232,176 Q128,214 24,176 Z", "#6FA35A")], W), stroke("M128,76 L128,196", "#3C6B36", 3),
+             outlined([path("M58,170 Q128,86 198,170 Q128,196 58,170 Z", "#FBF7EE")], W),
+             outlined([path("M84,160 Q128,112 172,160 Q128,174 84,160 Z", "#F2C14E")], 3),
+             *[ellipse(x, y, 8, 4, "#A8662E") for (x, y) in [(108, 146), (128, 138), (148, 148), (122, 156)]])
+
+
+ICONS.update({"ing_xoi": i_xoi, "ing_topping": i_topping, "ing_orange": i_orange, "ing_yogurt": i_yogurt, "ing_redbean": i_redbean, "ing_coconut": i_coconut,
+              "food_xoi": xoi_leaf,
+              "drink_camep": lambda: glass([("#F5A623", 0.88)], outlined([circle(176, 70, 26, "#FFC66A")], 4)),
+              "drink_suachua": lambda: glass([("#FBF7EE", 0.55), ("#F1DFC0", 0.12), ("#FFFFFF", 0.2)], j(*[circle(x, y, 7, "#E9F4F8", 'stroke="#B9D2DD" stroke-width="2"') for (x, y) in [(96, 84), (120, 78), (144, 86), (108, 92), (132, 94)]])),
+              "drink_che": lambda: glass([("#8E2F2A", 0.4), ("#E9F4F8", 0.25), ("#FBF7EE", 0.18)], j(*[ellipse(x, y, 9, 6, "#B5473F") for (x, y) in [(96, 206), (118, 212), (142, 206), (160, 212), (108, 196), (150, 196)]]))})
+
+
 def main():
     import cairosvg
     from PIL import Image

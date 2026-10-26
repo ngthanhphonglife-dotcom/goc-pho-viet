@@ -15,7 +15,7 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 | 57 | **Chương 2 của câu chuyện:** sau khai trương — mẹ lên thăm quán, bạn cũ ở văn phòng ghé, một quyết định lớn về tương lai quán; nhiều kết khác nhau | Xong (0.61.0) |
 | 58 | **Sổ ảnh kỷ niệm:** chụp khoảnh khắc trong game (khai trương, hội chợ, bão qua, khách quen thân), dán vào sổ ảnh, ghi chú; ảnh chỉ lưu trên máy | Xong (0.62.0) |
 | 59 | **Phố đổi thay theo năm tháng:** khu phố lớn lên theo quán: hàng xóm sửa nhà, cây lớn, có thêm cửa hàng; người quen đổi việc, có em bé, chuyển đi | Xong (0.63.0) |
-| 60 | **Thực đơn theo buổi:** sáng (cà phê, bánh mì, xôi), trưa (nước ép, trà), tối (sữa chua, chè); bảng phấn tự đổi theo giờ; khách theo buổi gọi món khác nhau | |
+| 60 | **Thực đơn theo buổi:** sáng (cà phê, bánh mì, xôi), trưa (nước ép, trà), tối (sữa chua, chè); bảng phấn tự đổi theo giờ; khách theo buổi gọi món khác nhau | Xong (0.64.0) |
 | 61 | **Chạy mượt trên máy yếu:** đo hiệu năng, giảm vẽ lại, gộp hình, tự hạ chất lượng khi máy chậm; màn hướng dẫn gọn lại cho người mới | |
 | 62 | **Cân bằng lại và kiểm tra toàn bộ** | |
 
