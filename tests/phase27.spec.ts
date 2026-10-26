@@ -46,7 +46,13 @@ test("Phase 27: đo khung hình, tự hạ chất lượng khi giật, ô số k
   expect(await G(page, fed(120, 40, "[b.autoQualityCheck(), set.value.quality]")), "đang trong khoảng nghỉ").toEqual([null, "med"]);
   expect(await G(page, fed(120, 40, "(b.perfCool = 0, [b.autoQualityCheck(), set.value.quality])"))).toEqual(["low", "low"]);
   await G(page, "(b.perfCool = 0, 0)");
-  expect(await G(page, fed(120, 40, "[b.autoQualityCheck(), set.value.quality]")), "đã thấp nhất thì thôi").toEqual([null, "low"]);
+  // Phase 61: đã thấp nhất mà vẫn giật → 30 khung hình, rồi chế độ nhẹ, rồi mới thôi
+  expect(await G(page, fed(120, 40, "[b.autoQualityCheck(), set.value.quality, set.value.fps, set.value.lite]")), "thấp nhất → 30 khung hình").toEqual(["low", "low", 30, false]);
+  await G(page, "(b.perfCool = 0, 0)");
+  expect(await G(page, fed(120, 60, "[b.autoQualityCheck(), set.value.fps, set.value.lite, w.lite]")), "30 khung hình vẫn giật → chế độ nhẹ").toEqual(["low", 30, true, true]);
+  await G(page, "(b.perfCool = 0, 0)");
+  expect(await G(page, fed(120, 60, "[b.autoQualityCheck(), set.value.quality]")), "đã nhẹ nhất thì thôi").toEqual([null, "low"]);
+  await G(page, "(set.set({ fps: 60, lite: false }), 0)");
   // chạy mượt thì không đụng tới; khoá 30 khung hình thì 25 khung hình vẫn coi là ổn; tắt tự chỉnh thì không hạ
   await G(page, "(set.set({ quality: 'high' }), b.perfCool = 0, 0)");
   expect(await G(page, fed(200, 17, "[b.autoQualityCheck(), set.value.quality]"))).toEqual([null, "high"]);

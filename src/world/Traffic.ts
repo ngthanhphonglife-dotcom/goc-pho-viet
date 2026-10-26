@@ -53,6 +53,8 @@ export class Traffic {
   rng: () => number = Math.random;
   /** 0.34: độ đông của xe (1 = như các bản trước). */
   density = 1;
+  /** Phase 61: chế độ nhẹ — bớt xe (nhân thêm vào mật độ). */
+  thin = 1;
   readonly side: SideVehicle[] = [];
   private sideTimer = 9;
   /** Số xe từ đường nhánh đã nhập vào phố chính, và số xe đã rẽ vào đường nhánh (cho test). */
@@ -158,7 +160,7 @@ export class Traffic {
   private updateSide(dt: number): void {
     if (!this.signals) { if (this.side.length) { for (const s of this.side) { this.layer.removeChild(s.sp); s.sp.destroy(); } this.side.length = 0; } return; }
     this.sideTimer -= dt;
-    if (this.sideTimer <= 0) { this.sideTimer = 10 + this.rng() * 16; if (this.rng() < trafficRate(this.minute, this.kind) * 2.2 * this.density) this.spawnSide(); }
+    if (this.sideTimer <= 0) { this.sideTimer = 10 + this.rng() * 16; if (this.rng() < trafficRate(this.minute, this.kind) * 2.2 * this.density * this.thin) this.spawnSide(); }
     for (let i = this.side.length - 1; i >= 0; i--) {
       const s = this.side[i];
       if (s.up) {
@@ -185,7 +187,7 @@ export class Traffic {
   update(dt: number): boolean {
     if (!this.enabled) { if (this.vehicles.length) { this.clear(); return true; } return false; }
     if (this.busDue && this.spawn("bus", 0)) this.busDue = false;
-    const rate = trafficRate(this.minute, this.kind) * this.density;
+    const rate = trafficRate(this.minute, this.kind) * this.density * this.thin;
     if (this.auto) LANES.forEach((_, i) => {
       this.timers[i] -= dt;
       if (this.timers[i] <= 0) { this.timers[i] = (1 / rate) * (0.5 + Math.random()); if (!(i === 0 && this.busDue)) this.spawn(undefined, i); }

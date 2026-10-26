@@ -895,6 +895,7 @@ export class Boot {
       this.world.fps = s.fps;
       this.world.setQuality(s.quality);
       this.world.setReduceMotion(s.reduceMotion);
+      this.world.setLite(s.lite);   // Phase 61: chế độ nhẹ
       this.fx.reduce = s.reduceMotion;
       this.world.customers.colorblind = s.colorblind;
       this.fader.instant = s.reduceMotion;
@@ -1278,7 +1279,12 @@ export class Boot {
     const next = lowerQuality(s.quality);
     this.world.perf.reset();
     this.perfCool = 8;
-    if (!next) return null;
+    // Phase 61: đã ở mức thấp nhất mà vẫn giật → 30 khung hình, rồi chế độ nhẹ (bớt người, bớt xe)
+    if (!next) {
+      if (s.fps === 60) { this.settings.set({ fps: 30 }); this.ui.toast("Máy vẫn còn giật nên đã chuyển sang 30 khung hình. Đổi lại trong Cài đặt.", 3200); return "low"; }
+      if (!s.lite) { this.settings.set({ lite: true }); this.ui.toast("Đã bật chế độ nhẹ: phố bớt người, bớt xe cho máy chạy mượt. Đổi lại trong Cài đặt.", 3600); return "low"; }
+      return null;
+    }
     this.settings.set({ quality: next });
     this.ui.toast("Máy hơi giật nên đã hạ chất lượng hình một bậc. Đổi lại trong Cài đặt.", 3200);
     return next;
@@ -1303,7 +1309,7 @@ export class Boot {
     if (this.screen !== "game") return null;
     const stats = w.perf.stats, s = this.settings.value, adv = advise(stats, s.quality, s.fps), cv = w.canvasSize;
     const result: BenchResult = { stats, verdict: adv.verdict, text: adv.text, quality: adv.quality, fps: adv.fps, current: { quality: s.quality, fps: s.fps },
-      device: { screen: `${window.innerWidth}×${window.innerHeight}`, ratio: Math.round((window.devicePixelRatio || 1) * 100) / 100, canvas: `${cv.w}×${cv.h}` } };
+      device: { screen: `${window.innerWidth}×${window.innerHeight}`, ratio: Math.round((window.devicePixelRatio || 1) * 100) / 100, canvas: `${cv.w}×${cv.h}` }, drawn: { ...w.cullStats }, lite: s.lite };
     this.perfCool = 8;
     this.perfPanel.show(result);
     return result;
@@ -1385,6 +1391,8 @@ export class Boot {
     const text = document.createElement("p");
     text.className = "tut-text";
     bar.append(head, text);
+    // Phase 61: chạm tên bước để thu gọn / mở lại khung hướng dẫn (đỡ che màn hình)
+    head.querySelector(".tut-title")!.addEventListener("click", () => { bar.classList.toggle("min"); bar.dataset.min = bar.classList.contains("min") ? "1" : "0"; });
     this.ui.root.appendChild(bar);
     this.tutBar = bar;
     this.tutorial.onChange = () => this.paintTutorial();

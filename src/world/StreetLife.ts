@@ -81,6 +81,8 @@ export class StreetLife {
   crowdScale = 1;
   /** 0.34: độ đông của người qua đường (1 = như các bản trước). */
   calm = 1;
+  /** Phase 61: chế độ nhẹ — bớt người qua đường. */
+  thin = 1;
   /** Quầy đang lệch bao nhiêu so với chỗ gốc; khách quen ngồi ở quầy đi theo. */
   stallDX = 0;
   setStall(dx: number): void {
@@ -351,7 +353,7 @@ export class StreetLife {
 
   /** Thêm một người qua đường ở đầu phố (test có thể gọi trực tiếp). */
   spawnPasser(fromLeft = Math.random() < 0.5, clsId?: string, buddyOf?: Passer): Passer | null {
-    if (!this.tex || (!buddyOf && this.crowd.length >= Math.round(CROWD_MAX * this.crowdScale * this.calm))) return null;
+    if (!this.tex || (!buddyOf && this.crowd.length >= Math.round(CROWD_MAX * this.crowdScale * this.calm * this.thin))) return null;
     const cls = this.classesOn ? (buddyOf?.cls ?? (clsId ? CLASSES.find((k) => k.id === clsId) : undefined) ?? pickClass(this.minute)) : undefined;
     const look = cls ? cls.looks[Math.floor(Math.random() * cls.looks.length)] : CROWD_LOOKS[Math.floor(Math.random() * CROWD_LOOKS.length)];
     const c = new Character(this.byId.get(look)!, this.rig);
@@ -418,7 +420,7 @@ export class StreetLife {
     this.crowdTimer -= dt;
     if (this.crowdTimer <= 0) {
       this.crowdTimer = 1.5 + Math.random() * 2.5;
-      if (this.crowd.length < Math.round(crowdTarget(this.minute, this.kind) * this.crowdScale * this.calm)) this.spawnPasser();
+      if (this.crowd.length < Math.round(crowdTarget(this.minute, this.kind) * this.crowdScale * this.calm * this.thin)) this.spawnPasser();
     }
     const rain = this.raining;
     for (let i = this.crowd.length - 1; i >= 0; i--) {

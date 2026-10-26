@@ -2316,3 +2316,15 @@ Sữa chua => Yogurt
 Cam => Oranges
 Đưa khách => Serve
 — {0} — => — {0} —
+# Phase 61: chạy mượt trên máy yếu
+Máy vẫn còn giật nên đã chuyển sang 30 khung hình. Đổi lại trong Cài đặt. => Still stuttering, so the game switched to 30 frames per second. Change it back in Settings.
+Đã bật chế độ nhẹ: phố bớt người, bớt xe cho máy chạy mượt. Đổi lại trong Cài đặt. => Light mode is on: fewer people and vehicles on the street so the game runs smoothly. Change it in Settings.
+Chạm Cửa hàng, bấm + một món (ví dụ bịch đá) rồi Mua hàng. => Tap Shop, press + on an item (a bag of ice, say), then Buy.
+Chạm Quầy hàng, chọn món, bấm Pha chế. Trên quầy cứ làm theo dòng gợi ý phía dưới. => Tap Stall, pick a drink, press Brew. At the counter just follow the hint line at the bottom.
+Có khách rồi! Chạm Bán hàng rồi giao ly cho khách. => A customer! Tap Sell and hand them the drink.
+Bán tới tối, hoặc Quầy hàng › Đóng quầy để xem tổng kết ngày. => Sell until evening, or Stall › Close up to see the day's summary.
+Hình {0} · {1} khung hình · chế độ nhẹ => {0} graphics · {1} fps · light mode
+Hình đang vẽ => Objects drawn
+{0} / {1} (ngoài màn hình thì không vẽ) => {0} / {1} (off-screen objects are skipped)
+Chế độ nhẹ => Light mode
+Cho máy yếu: phố bớt người, bớt xe, không có cánh hoa bay. => For slower devices: fewer people and vehicles, no falling petals.
