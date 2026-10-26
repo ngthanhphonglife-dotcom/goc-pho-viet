@@ -15,8 +15,8 @@ import { renderPapers } from "./OfficePanels";
 const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const DECOR_ART = import.meta.env.BASE_URL + "art/decor/";
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
-export type BagTab = "bag" | "profile" | "achievements" | "papers";
-const TABS: [BagTab, string][] = [["bag", "Túi đồ"], ["profile", "Hồ sơ"], ["achievements", "Thành tựu"], ["papers", "Giấy tờ"]];
+export type BagTab = "bag" | "profile" | "achievements" | "papers" | "album";
+const TABS: [BagTab, string][] = [["bag", "Túi đồ"], ["profile", "Hồ sơ"], ["achievements", "Thành tựu"], ["papers", "Giấy tờ"], ["album", "Sổ ảnh"]];
 
 /** Túi đồ · Hồ sơ người chơi · Thành tựu (Phase 16) — ba thẻ trong một bảng. */
 export class BagPanel extends Modal {
@@ -24,6 +24,8 @@ export class BagPanel extends Modal {
   playerLook: () => string = () => "player";
   /** Lý do ra bán cà phê (cốt truyện) — hiện trong Hồ sơ. */
   motive: () => string = () => "";
+  /** Phase 58: trang Sổ ảnh (Boot gắn vào; null = tắt). */
+  album: ((page: HTMLElement) => void) | null = null;
   private tab: BagTab = "bag";
   constructor(host: HTMLElement, private biz: Business, private decor: Decor, private ach: Achievements, private onRename: () => void,
     private papers: Papers | null = null, private goOffices: () => void = () => {}) { super(host, "Túi đồ", "Bag"); }
@@ -34,6 +36,7 @@ export class BagPanel extends Modal {
     const seg = el("div", "seg bag-tabs", this.body);
     for (const [id, label] of TABS) {
       if (id === "papers" && !this.papers) continue;
+      if (id === "album" && !this.album) continue;
       const b = el("button", "seg-btn" + (id === tab ? " on" : ""), seg, label);
       b.type = "button";
       b.dataset.tab = id;
@@ -44,6 +47,7 @@ export class BagPanel extends Modal {
     if (tab === "bag") this.bag(page);
     else if (tab === "profile") this.profile(page);
     else if (tab === "papers" && this.papers) renderPapers(page, this.papers, () => { this.close(); this.goOffices(); });
+    else if (tab === "album" && this.album) this.album(page);
     else this.achievements(page);
     const row = el("div", "modal-actions", this.body);
     button("primary", row, "Đóng", () => this.close()).dataset.panel = "close";

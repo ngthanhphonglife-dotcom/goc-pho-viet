@@ -1,3 +1,4 @@
+import { cleanAlbum } from "./Album";
 import { cleanRoles } from "./Roles";
 import { cleanDebt } from "./Debt";
 import { cleanEvents } from "./Events";
@@ -76,6 +77,7 @@ export function validate(raw: unknown): SaveFile | null {
   if (s.debt !== undefined) s.debt = cleanDebt(s.debt);
   if (s.law !== undefined) s.law = cleanLaw(s.law);
   if (s.roles !== undefined) s.roles = cleanRoles(s.roles);
+  if (s.album !== undefined) s.album = cleanAlbum(s.album);   // Phase 58
   if (s.minds !== undefined) {
     const out: NonNullable<typeof s.minds> = {};
     if (s.minds && typeof s.minds === "object") for (const [k, v] of Object.entries(s.minds).slice(0, 40)) {
@@ -101,6 +103,8 @@ const keyOf = (slot: number) => (slot === 1 ? KEY : KEY + "." + slot);
 const bakOf = (slot: number) => (slot === 1 ? BACKUP : KEY + "." + slot + ".bak");
 const metaOf = (slot: number) => "gpv.meta." + slot;
 const dailyOf = (slot: number) => "gpv.daily." + slot;
+/** Phase 58: ảnh tự chụp trong Sổ ảnh (data URL JPEG), để riêng khỏi save cho save nhẹ. */
+const photosOf = (slot: number) => "gpv.photos." + slot;
 
 export interface SlotInfo {
   slot: number;
@@ -187,13 +191,29 @@ export class SaveService {
 
   /** Xoá một ô (mặc định ô đang chơi): save, bản dự phòng, ảnh thu nhỏ, các bản sao lưu theo ngày. */
   clear(slot = this.slot): void {
-    for (const k of [keyOf(slot), bakOf(slot), metaOf(slot), dailyOf(slot)]) this.store.remove(k);
+    for (const k of [keyOf(slot), bakOf(slot), metaOf(slot), dailyOf(slot), photosOf(slot)]) this.store.remove(k);
   }
 
   /** Xoá toàn bộ dữ liệu ván chơi ở mọi ô (không đụng tới Cài đặt). */
   clearAll(): void {
     for (let s = 1; s <= SLOT_COUNT; s++) this.clear(s);
     this.store.remove(SLOT_KEY);
+  }
+
+  // ------------------------------------------------------------ Phase 58: ảnh tự chụp của Sổ ảnh (chỉ lưu trên máy)
+  photos(slot = this.slot): Record<string, string> {
+    try {
+      const m = JSON.parse(this.store.read(photosOf(slot)) ?? "{}");
+      const out: Record<string, string> = {};
+      if (m && typeof m === "object") for (const [k, v] of Object.entries(m)) if (typeof v === "string" && v.startsWith("data:image/") && k.length <= 24) out[k] = v;
+      return out;
+    } catch { return {}; }
+  }
+  /** Ghi một ảnh; false nếu bộ nhớ đầy. */
+  setPhoto(id: string, url: string | null, slot = this.slot): boolean {
+    const all = this.photos(slot);
+    if (url) all[id] = url; else delete all[id];
+    try { this.store.write(photosOf(slot), JSON.stringify(all)); return true; } catch { return false; }
   }
 
   private thumbOf(slot: number): string | undefined {
