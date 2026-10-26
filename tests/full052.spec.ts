@@ -36,7 +36,7 @@ test("Phase 52: bật hết tính năng, người chơi máy bán qua cuối tu�
   test.setTimeout(3_000_000);
   const errors = await boot(page, info.project.metadata?.safe as Safe, {
     life: true, customers: true, crowd: true, traffic: true, patrol: true, events: true, debt: true, seasons: true, lights: true,
-    ...({ bigwx: true, fair: true, health: true, dream: true, seats: true, rival: true, ch2: true, album: true, growth: true, minds: true, classes: true } as object),
+    ...({ bigwx: true, fair: true, health: true, dream: true, seats: true, rival: true, ch2: true, album: true, growth: true, slots: true, minds: true, classes: true } as object),
   });
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-panel="start"]').tap();

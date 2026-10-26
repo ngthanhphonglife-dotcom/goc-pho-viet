@@ -709,6 +709,15 @@ export class World {
     this.dirty = true;
   }
   get specialBoardShown() { return { visible: !!this.specialBoard?.g.visible, text: this.specialBoard?.t.text ?? "" }; }
+  /** Phase 60: thực đơn theo buổi viết thêm trên tấm giấy (tên buổi + món của buổi). */
+  private slotMenu: { title: string; items: { name: string; price: number }[] } | null = null;
+  setSlotMenu(m: { title: string; items: { name: string; price: number }[] } | null): void {
+    const v = m && m.items.length ? m : null;
+    if (JSON.stringify(v) === JSON.stringify(this.slotMenu)) return;
+    this.slotMenu = v ? { title: v.title, items: v.items.map((x) => ({ ...x })) } : null;
+    this.placeSpecialBoard();
+    this.dirty = true;
+  }
   private placeSpecialBoard(): void {
     const rs = this.rasterScale;
     if (!rs || !this.player) return;
@@ -719,13 +728,15 @@ export class World {
       this.actors.addChild(g, t);
       this.specialBoard = { g, t };
     }
-    const { g, t } = this.specialBoard, on = this.specials.length > 0;
+    const { g, t } = this.specialBoard, sm = this.slotMenu, on = this.specials.length > 0 || !!sm;
     g.visible = t.visible = on;
     if (!on) return;
     const k = (n: number) => (n >= 1000 ? Math.round(n / 1000) + "K" : String(n));
-    t.text = ["★ MÓN CỦA QUÁN ★", ...this.specials.map((x) => `${x.name.toUpperCase()}  ${k(x.price)}`)].join("\n");
+    const lines = this.specials.length ? ["★ MÓN CỦA QUÁN ★", ...this.specials.map((x) => `${x.name.toUpperCase()}  ${k(x.price)}`)] : [];
+    if (sm) lines.push(`— ${sm.title.toUpperCase()} —`, ...sm.items.map((x) => `${x.name.toUpperCase()}  ${k(x.price)}`));   // Phase 60
+    t.text = lines.join("\n");
     t.scale.set(1);
-    const w = 300, h = 40 + 38 * this.specials.length;
+    const w = 300, h = 40 + 38 * (lines.length - 1);
     const cx = 1961 + this.stallOff, top = 1384 - h;
     g.clear();
     g.moveTo((cx - 70) * rs, (top + 6) * rs).lineTo((cx - 40) * rs, 1392 * rs).moveTo((cx + 70) * rs, (top + 6) * rs).lineTo((cx + 40) * rs, 1392 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });   // dây treo

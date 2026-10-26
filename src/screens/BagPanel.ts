@@ -6,7 +6,7 @@ import { formatMoney } from "../core/GameState";
 import { levelInfo } from "../core/Reputation";
 import { STALL_NAMES } from "../core/Upgrades";
 import { DECOR, STYLES } from "../data/decor";
-import { INGREDIENTS, QUALITY, READY_MAX } from "../data/items";
+import { INGREDIENTS, QUALITY, READY_MAX, ingShown } from "../data/items";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import type { Papers } from "../core/Papers";
@@ -65,7 +65,7 @@ export class BagPanel extends Modal {
   private bag(page: HTMLElement): void {
     el("h3", "q-section", page, "Nguyên liệu");
     let grid = el("div", "inv-grid", page);
-    for (const i of INGREDIENTS) this.cell(grid, ITEMS + i.icon + ".svg", i.name, `${this.biz.stock(i.id)} ${i.unit}`, "ing:" + i.id, this.biz.stock(i.id) <= 0);
+    for (const i of INGREDIENTS.filter(ingShown)) this.cell(grid, ITEMS + i.icon + ".svg", i.name, `${this.biz.stock(i.id)} ${i.unit}`, "ing:" + i.id, this.biz.stock(i.id) <= 0);
     el("h3", "q-section", page, `Ly pha sẵn (${this.biz.ready.length}/${READY_MAX})`);
     if (!this.biz.ready.length) el("p", "note", page, "Khay đang trống.");
     else {
