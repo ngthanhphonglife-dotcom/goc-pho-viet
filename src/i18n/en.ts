@@ -3331,4 +3331,5 @@ export const PAIRS: [vi: string, en: string][] = [
   ["{0} / {1} (ngoài màn hình thì không vẽ)", "{0} / {1} (off-screen objects are skipped)"],
   ["Chế độ nhẹ", "Light mode"],
   ["Cho máy yếu: phố bớt người, bớt xe, không có cánh hoa bay.", "For slower devices: fewer people and vehicles, no falling petals."],
+  ["Từ nay: quán thong thả, khách chờ được lâu hơn {0}%, ly ngon được khách tip thêm {1}.", "From now on: a relaxed café, customers wait {0}% longer and tip {1} more for a good cup."],
 ];

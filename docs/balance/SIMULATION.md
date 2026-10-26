@@ -31,25 +31,25 @@ Tạo bằng `npm run sim`. Số liệu là ước lượng trung bình từ đ�
 | Uy tín Lv.4 | ngày 13 | ngày 8 | ngày 7 |
 | Uy tín Lv.5 | ngày 24 | ngày 13 | ngày 12 |
 | Quầy Lv.2 | ngày 1 | ngày 2 | ngày 2 |
-| Quầy Lv.3 | ngày 18 | ngày 9 | ngày 6 |
-| Quầy Lv.4 (tối đa) | chưa | ngày 28 | ngày 17 |
+| Quầy Lv.3 | ngày 17 | ngày 9 | ngày 6 |
+| Quầy Lv.4 (tối đa) | chưa | ngày 27 | ngày 17 |
 | Trang trí đủ sức hút | ngày 1 | ngày 1 | ngày 1 |
-| Mua hết mọi thứ | chưa | ngày 28 | ngày 17 |
+| Mua hết mọi thứ | chưa | ngày 27 | ngày 17 |
 | Xong 6 công trình cho phố | chưa | chưa | chưa |
 | Số ly đã bán | 495 | 1315 | 1887 |
-| Khách bỏ đi | 63 | 6 | 0 |
-| Doanh thu | 12.268.000đ | 32.586.000đ | 46.758.000đ |
-| Tiền tip | 784.000đ | 4.290.000đ | 9.304.000đ |
-| Tiền nguyên liệu | 4.862.500đ | 12.011.500đ | 17.250.000đ |
+| Khách bỏ đi | 64 | 6 | 0 |
+| Doanh thu | 12.562.000đ | 33.195.000đ | 47.614.000đ |
+| Tiền tip | 786.000đ | 4.301.000đ | 9.304.000đ |
+| Tiền nguyên liệu | 4.866.500đ | 11.952.500đ | 17.152.500đ |
 | Độ nhận biết cuối kỳ · tin đồn tốt · khách đông hơn nhờ thương hiệu | 28 · 0 · ×1.05 | 100 · 8 · ×1.23 | 100 · 8 · ×1.23 |
 | Tổng số ly: có chuyện đời sống, ngân hàng, thương hiệu, tuyến truyện / không có | 495 / 496 | 1315 / 1285 | 1887 / 1851 |
-| Tiền thưởng | 2.755.000đ | 4.740.000đ | 5.140.000đ |
-| Đã chi (nâng cấp, trang trí, giấy tờ, thuế) | 7.793.000đ | 21.513.000đ | 31.910.000đ |
-| Trong đó thuế | 343.000đ | 908.000đ | 1.305.000đ |
-| Chi phí cố định hằng ngày | 2.020.000đ | 6.255.000đ | 7.075.000đ |
+| Tiền thưởng | 2.755.000đ | 4.740.000đ | 5.160.000đ |
+| Đã chi (nâng cấp, trang trí, giấy tờ, thuế) | 7.800.000đ | 21.529.000đ | 31.933.000đ |
+| Trong đó thuế | 350.000đ | 924.000đ | 1.328.000đ |
+| Chi phí cố định hằng ngày | 2.060.000đ | 6.305.000đ | 7.075.000đ |
 | Tiền trọ (mỗi tuần) | 1.400.000đ | 1.400.000đ | 1.400.000đ |
-| Tiền cuối kỳ | 661.500đ | 1.311.500đ | 4.387.000đ |
-| Lãi mỗi ngày (7 ngày cuối) | 200.643đ | 628.786đ | 1.073.071đ |
+| Tiền cuối kỳ | 906.500đ | 1.924.500đ | 5.337.500đ |
+| Lãi mỗi ngày (7 ngày cuối) | 210.714đ | 647.214đ | 1.104.857đ |
 | Ly mỗi ngày: ngày 1 → ngày cuối | 14 → 17 | 31 → 47 | 43 → 66 |
 
 ## 90 ngày
@@ -61,25 +61,25 @@ Tạo bằng `npm run sim`. Số liệu là ước lượng trung bình từ đ�
 | Uy tín Lv.4 | ngày 13 | ngày 8 | ngày 7 |
 | Uy tín Lv.5 | ngày 24 | ngày 13 | ngày 12 |
 | Quầy Lv.2 | ngày 1 | ngày 2 | ngày 2 |
-| Quầy Lv.3 | ngày 18 | ngày 9 | ngày 6 |
-| Quầy Lv.4 (tối đa) | chưa | ngày 28 | ngày 17 |
+| Quầy Lv.3 | ngày 17 | ngày 9 | ngày 6 |
+| Quầy Lv.4 (tối đa) | ngày 87 | ngày 27 | ngày 17 |
 | Trang trí đủ sức hút | ngày 1 | ngày 1 | ngày 1 |
-| Mua hết mọi thứ | chưa | ngày 28 | ngày 17 |
-| Xong 6 công trình cho phố | chưa | ngày 80 | ngày 46 |
+| Mua hết mọi thứ | ngày 88 | ngày 27 | ngày 17 |
+| Xong 6 công trình cho phố | chưa | ngày 77 | ngày 45 |
 | Số ly đã bán | 1513 | 4097 | 5804 |
-| Khách bỏ đi | 206 | 6 | 0 |
-| Doanh thu | 37.494.000đ | 101.525.000đ | 143.835.000đ |
-| Tiền tip | 3.478.000đ | 15.778.000đ | 31.516.000đ |
-| Tiền nguyên liệu | 14.926.500đ | 37.431.000đ | 53.049.500đ |
-| Độ nhận biết cuối kỳ · tin đồn tốt · khách đông hơn nhờ thương hiệu | 45 · 0 · ×1.07 | 100 · 23 · ×1.23 | 100 · 23 · ×1.23 |
-| Tổng số ly: có chuyện đời sống, ngân hàng, thương hiệu, tuyến truyện / không có | 1513 / 1516 | 4097 / 4047 | 5804 / 5753 |
-| Tiền thưởng | 3.875.000đ | 8.675.000đ | 9.595.000đ |
-| Đã chi (nâng cấp, trang trí, giấy tờ, thuế) | 14.288.000đ | 54.346.000đ | 55.530.000đ |
-| Trong đó thuế | 1.048.000đ | 2.836.000đ | 4.020.000đ |
-| Chi phí cố định hằng ngày | 7.420.000đ | 23.655.000đ | 24.475.000đ |
+| Khách bỏ đi | 207 | 6 | 0 |
+| Doanh thu | 38.647.000đ | 103.559.000đ | 146.562.000đ |
+| Tiền tip | 3.488.000đ | 15.789.000đ | 31.516.000đ |
+| Tiền nguyên liệu | 15.041.000đ | 37.298.000đ | 52.790.000đ |
+| Độ nhận biết cuối kỳ · tin đồn tốt · khách đông hơn nhờ thương hiệu | 45 · 0 · ×1.08 | 100 · 23 · ×1.23 | 100 · 23 · ×1.23 |
+| Tổng số ly: có chuyện đời sống, ngân hàng, thương hiệu, tuyến truyện / không có | 1513 / 1516 | 4097 / 4048 | 5804 / 5753 |
+| Tiền thưởng | 4.025.000đ | 8.675.000đ | 9.695.000đ |
+| Đã chi (nâng cấp, trang trí, giấy tờ, thuế) | 19.059.000đ | 54.402.000đ | 55.607.000đ |
+| Trong đó thuế | 1.079.000đ | 2.892.000đ | 4.097.000đ |
+| Chi phí cố định hằng ngày | 7.660.000đ | 23.705.000đ | 24.475.000đ |
 | Tiền trọ (mỗi tuần) | 4.200.000đ | 4.200.000đ | 4.200.000đ |
-| Tiền cuối kỳ | 4.662.500đ | 6.781.000đ | 48.071.500đ |
-| Lãi mỗi ngày (7 ngày cuối) | 211.000đ | 633.857đ | 1.111.071đ |
+| Tiền cuối kỳ | 850.000đ | 8.853.000đ | 51.081.000đ |
+| Lãi mỗi ngày (7 ngày cuối) | 196.571đ | 659.286đ | 1.145.000đ |
 | Ly mỗi ngày: ngày 1 → ngày cuối | 14 → 17 | 31 → 47 | 43 → 66 |
 
 ## 120 ngày, có cả lộ trình 4 (giao hàng, hội chợ, ăn uống, mặt bằng)
@@ -87,7 +87,30 @@ Tạo bằng `npm run sim`. Số liệu là ước lượng trung bình từ đ�
 | | Chơi thong thả | Chơi đều tay | Chơi rất giỏi |
 |---|---:|---:|---:|
 | Uy tín Lv.4 | ngày 13 | ngày 8 | ngày 7 |
-| Khai trương quán có mặt bằng | chưa | ngày 65 | ngày 33 |
+| Khai trương quán có mặt bằng | chưa | ngày 63 | ngày 32 |
 | Số ly đã bán | 2023 | 5489 | 7764 |
-| Tiền cuối kỳ | 1.608.500đ | 24.329.500đ | 82.649.000đ |
-| Lãi mỗi ngày (7 ngày cuối) | 164.429đ | 643.000đ | 1.131.357đ |
+| Tiền cuối kỳ | 695.500đ | 27.232.000đ | 87.679.500đ |
+| Lãi mỗi ngày (7 ngày cuối) | 177.214đ | 669.571đ | 1.162.929đ |
+
+## 120 ngày, có cả lộ trình 4 và 5 (thêm quán đối diện, chương 2)
+
+| | Chơi thong thả | Chơi đều tay | Chơi rất giỏi |
+|---|---:|---:|---:|
+| Uy tín Lv.4 | ngày 13 | ngày 8 | ngày 7 |
+| Quán đối diện khai trương | ngày 12 | ngày 12 | ngày 12 |
+| Hai quán làm hoà | ngày 32 | ngày 24 | ngày 24 |
+| Khách vãng lai sang bên kia (cả kỳ) | 135 | 111 | 151 |
+| Khai trương quán có mặt bằng | chưa | ngày 64 | ngày 34 |
+| Chọn con đường chương 2 | chưa | ngày 79 | ngày 49 |
+| Số ly đã bán | 2016 | 5455 | 7611 |
+| Tiền cuối kỳ | 668.000đ | 28.666.500đ | 88.213.500đ |
+| Lãi mỗi ngày (7 ngày cuối) | 177.000đ | 663.929đ | 1.137.857đ |
+| Khai trương nếu đủ Lv.4 thì để dành tiền | chưa | ngày 38 | ngày 25 |
+
+### Ba con đường chương 2 (150 ngày): tiền cuối kỳ · lãi mỗi ngày 7 ngày cuối
+
+| Con đường | Chơi đều tay | Chơi rất giỏi |
+|---|---:|---:|
+| Mở chuỗi | 49.621.500đ · 653.500đ | 124.881.000đ · 1.122.929đ |
+| Sống chậm | 48.729.500đ · 696.500đ | 125.329.000đ · 1.185.929đ |
+| Về quê | 48.621.500đ · 653.500đ | 123.381.000đ · 1.122.929đ |

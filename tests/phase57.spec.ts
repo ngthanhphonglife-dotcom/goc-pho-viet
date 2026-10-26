@@ -93,8 +93,8 @@ test("Phase 57: chương 2 — mẹ, chị Vy, anh Quân, ngã rẽ, màn kết 
   await end.locator('[data-ch2="continue"]').tap();
   await G(page, "(st.update((d) => { d.ch2.path = 'home'; }), b.ch2Ending(false), 0)");
   await expect(end.locator('[data-ch2="title"]')).toContainText("Quán nhỏ dưới quê");
-  await expect(end.locator('[data-ch2="effect"]')).toContainText("250.000");
-  expect(await G(page, "C.weekly(57)?.amount")).toBe(250_000);
+  await expect(end.locator('[data-ch2="effect"]')).toContainText("300.000");
+  expect(await G(page, "C.weekly(57)?.amount")).toBe(300_000);
   await end.locator('[data-ch2="continue"]').tap();
 
   // --- tiền gửi về hằng tuần vào ví khi sang ngày thứ Hai ---
@@ -104,7 +104,7 @@ test("Phase 57: chương 2 — mẹ, chị Vy, anh Quân, ngã rẽ, màn kết 
   await expect(sum).toBeVisible();
   await sum.locator('[data-panel="next"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.state.value.day === 64);
-  expect(await G(page, "s.money")).toBeGreaterThanOrEqual(m0 + 250_000 - 700_000);   // trừ tiền thuê mặt bằng 600.000đ cùng sáng thứ Hai
+  expect(await G(page, "s.money")).toBeGreaterThanOrEqual(m0 + 300_000 - 700_000);   // trừ tiền thuê mặt bằng 600.000đ cùng sáng thứ Hai
   expect(await G(page, "s.ch2.paidWeek")).toBe(64);
   expect(errors, errors.join("\n")).toEqual([]);
 });

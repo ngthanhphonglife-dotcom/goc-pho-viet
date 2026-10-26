@@ -791,7 +791,7 @@
 },
 {
 "id": 158,
-"vi": "Từ nay: quán thong thả, khách chờ được lâu hơn {0}%.",
+"vi": "Từ nay: quán thong thả, khách chờ được lâu hơn {0}%, ly ngon được khách tip thêm {1}.",
 "at": "app/Boot.ts:2463"
 },
 {
@@ -1792,112 +1792,112 @@
 {
 "id": 358,
 "vi": "Thương hiệu của cả phố",
-"at": "core/Chapter2.ts:24"
+"at": "core/Chapter2.ts:25"
 },
 {
 "id": 359,
 "vi": "Một góc phố bình yên",
-"at": "core/Chapter2.ts:25"
+"at": "core/Chapter2.ts:26"
 },
 {
 "id": 360,
 "vi": "Quán nhỏ dưới quê",
-"at": "core/Chapter2.ts:26"
+"at": "core/Chapter2.ts:27"
 },
 {
 "id": 361,
 "vi": "Tiền thương hiệu từ các quán nhượng quyền",
-"at": "core/Chapter2.ts:70"
+"at": "core/Chapter2.ts:73"
 },
 {
 "id": 362,
 "vi": "Quán nhỏ dưới quê mẹ trông gửi lên",
-"at": "core/Chapter2.ts:70"
+"at": "core/Chapter2.ts:73"
 },
 {
 "id": 363,
 "vi": "Một năm sau, cái tên “{0}” đã có mặt ở năm quận. Quán nào cũng pha đúng công thức của bạn, và bạn vẫn giữ thói quen tự tay pha ly đầu tiên mỗi sáng ở góc phố cũ.",
-"at": "core/Chapter2.ts:84"
+"at": "core/Chapter2.ts:87"
 },
 {
 "id": 364,
 "vi": "Một năm sau, “{0}” vẫn là một quán nhỏ giữa phố Hiên Nhà. Bạn mở cửa lúc 6 giờ, đóng cửa khi phố lên đèn, có thời gian đọc sách, đi chợ, ngồi uống trà với hàng xóm.",
-"at": "core/Chapter2.ts:85"
+"at": "core/Chapter2.ts:88"
 },
 {
 "id": 365,
 "vi": "Một năm sau, dưới quê có thêm một quán nhỏ mang tên “{0}”. Mẹ trông quán buổi sáng, chiều nào cũng gọi video khoe hôm nay bán được bao nhiêu ly.",
-"at": "core/Chapter2.ts:86"
+"at": "core/Chapter2.ts:89"
 },
 {
 "id": 366,
 "vi": "Mẹ vẫn hay kể với cả xóm về lần lên phố, được Cô Ba nắm tay, được Chú Tư mời trà.",
-"at": "core/Chapter2.ts:87"
+"at": "core/Chapter2.ts:90"
 },
 {
 "id": 367,
 "vi": "Mấy hôm mẹ phụ quán năm đó, khách quen giờ vẫn còn hỏi thăm: “Bác gái dạo này khoẻ không?”",
-"at": "core/Chapter2.ts:88"
+"at": "core/Chapter2.ts:91"
 },
 {
 "id": 368,
 "vi": "Từ buổi tối ngồi với mẹ, tháng nào bạn cũng về quê ít nhất một lần.",
-"at": "core/Chapter2.ts:89"
+"at": "core/Chapter2.ts:92"
 },
 {
 "id": 369,
 "vi": "Chị Vy giờ lo đào tạo người pha cho các quán mới.",
-"at": "core/Chapter2.ts:90"
+"at": "core/Chapter2.ts:93"
 },
 {
 "id": 370,
 "vi": "Chị Vy vẫn trông ca chiều, khách văn phòng gọi chị là “chị quản lý”.",
-"at": "core/Chapter2.ts:90"
+"at": "core/Chapter2.ts:93"
 },
 {
 "id": 371,
 "vi": "Chị Vy nghỉ việc, mở tiệm bánh nhỏ đầu hẻm. Sáng nào chị cũng ghé lấy một ly mang đi.",
-"at": "core/Chapter2.ts:91"
+"at": "core/Chapter2.ts:94"
 },
 {
 "id": 372,
 "vi": "Chị Vy vẫn đi làm văn phòng, cuối tuần lại dẫn cả phòng ghé quán.",
-"at": "core/Chapter2.ts:92"
+"at": "core/Chapter2.ts:95"
 },
 {
 "id": 373,
 "vi": "Bên kia đường, Khang vẫn bán trà sữa; hai quán vẫn chỉ khách qua lại cho nhau.",
-"at": "core/Chapter2.ts:93"
+"at": "core/Chapter2.ts:96"
 },
 {
 "id": 374,
 "vi": "Bên kia đường, ki-ốt của Khang vẫn sáng đèn. Cạnh tranh thì cạnh tranh, gặp nhau vẫn gật đầu chào.",
-"at": "core/Chapter2.ts:94"
+"at": "core/Chapter2.ts:97"
 },
 {
 "id": 375,
 "vi": "{0} vị khách quen vẫn gọi “như mọi khi”, và bạn vẫn nhớ món của từng người.",
-"at": "core/Chapter2.ts:95"
+"at": "core/Chapter2.ts:98"
 },
 {
 "id": 376,
 "vi": "Những vị khách đầu tiên giờ đã thành người quen của quán.",
-"at": "core/Chapter2.ts:95"
+"at": "core/Chapter2.ts:98"
 },
 {
 "id": 377,
 "vi": "Bạn đã đưa ly cà phê của góc phố này đi thật xa.",
-"at": "core/Chapter2.ts:96"
+"at": "core/Chapter2.ts:99"
 },
 {
 "id": 378,
 "vi": "Bạn đã tìm được nhịp sống mà ngày nộp đơn nghỉ việc mình hằng mong.",
-"at": "core/Chapter2.ts:96"
+"at": "core/Chapter2.ts:99"
 },
 {
 "id": 379,
 "vi": "Bạn đã mang ly cà phê của phố về tới tận nhà.",
-"at": "core/Chapter2.ts:96"
+"at": "core/Chapter2.ts:99"
 },
 {
 "id": 380,
@@ -15352,17 +15352,17 @@
 {
 "id": 3070,
 "vi": "Chơi thong thả",
-"at": "sim/economy.ts:31"
+"at": "sim/economy.ts:33"
 },
 {
 "id": 3071,
 "vi": "Chơi đều tay",
-"at": "sim/economy.ts:32"
+"at": "sim/economy.ts:34"
 },
 {
 "id": 3072,
 "vi": "Chơi rất giỏi",
-"at": "sim/economy.ts:33"
+"at": "sim/economy.ts:35"
 },
 {
 "id": 3073,
