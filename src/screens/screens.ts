@@ -221,7 +221,11 @@ export abstract class Modal {
   /** Mẹo lần đầu (Phase 25): Boot cho biết bảng `name` có mẹo chưa xem hay không. */
   static tip: ((name: string) => string | null) | null = null;
 
+  /** Phase 62: hẹn giờ ẩn của lần đóng trước — mở lại ngay thì huỷ, kẻo bảng vừa mở bị ẩn mất (máy chậm, khung hình thưa). */
+  private hideTimer: ReturnType<typeof setTimeout> | null = null;
+
   open(): void {
+    if (this.hideTimer !== null) { clearTimeout(this.hideTimer); this.hideTimer = null; }
     if (this.el.hidden) {
       sfx.play("open");
       this.card.querySelector(".tip")?.remove();
@@ -253,7 +257,8 @@ export abstract class Modal {
     document.removeEventListener("keydown", this.keyHandler);
     if (this.el.classList.contains("open")) sfx.play("close");
     this.el.classList.remove("open");
-    setTimeout(() => { if (!this.el.classList.contains("open")) this.el.hidden = true; }, 180);
+    if (this.hideTimer !== null) clearTimeout(this.hideTimer);
+    this.hideTimer = setTimeout(() => { this.hideTimer = null; if (!this.el.classList.contains("open")) this.el.hidden = true; }, 180);
   }
 }
 

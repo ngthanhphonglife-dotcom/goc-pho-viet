@@ -17,6 +17,6 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 | 59 | **Phố đổi thay theo năm tháng:** khu phố lớn lên theo quán: hàng xóm sửa nhà, cây lớn, có thêm cửa hàng; người quen đổi việc, có em bé, chuyển đi | Xong (0.63.0) |
 | 60 | **Thực đơn theo buổi:** sáng (cà phê, bánh mì, xôi), trưa (nước ép, trà), tối (sữa chua, chè); bảng phấn tự đổi theo giờ; khách theo buổi gọi món khác nhau | Xong (0.64.0) |
 | 61 | **Chạy mượt trên máy yếu:** đo hiệu năng, giảm vẽ lại, gộp hình, tự hạ chất lượng khi máy chậm; màn hướng dẫn gọn lại cho người mới | Xong (0.65.0) |
-| 62 | **Cân bằng lại và kiểm tra toàn bộ** | |
+| 62 | **Cân bằng lại và kiểm tra toàn bộ** | Xong (0.66.0) |
 
 Thứ tự có thể đổi theo ý người chơi.

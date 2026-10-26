@@ -17,8 +17,9 @@ export const CH2 = {
   ],
   /** tác dụng của từng con đường */
   chain: { rate: 1.08, weekly: 400_000 },
-  slow: { patience: 1.15 },
-  home: { weekly: 250_000 },
+  /** Phase 62: sống chậm thì khách quý quán, ly ngon được tip thêm (bù cho hai đường kia có tiền gửi về) */
+  slow: { patience: 1.15, tip: 1000 },
+  home: { weekly: 300_000 },
 };
 export const PATH_NAME: Record<Path, string> = {
   chain: "Thương hiệu của cả phố",
@@ -62,6 +63,8 @@ export class Chapter2 {
 
   rateMul(): number { return this.path === "chain" ? CH2.chain.rate : 1; }
   patienceMul(): number { return this.path === "slow" ? CH2.slow.patience : 1; }
+  /** Phase 62: tiền tip thêm cho mỗi ly ngon (sống chậm). */
+  tipBonus(): number { return this.path === "slow" ? CH2.slow.tip : 0; }
   /** Sáng thứ Hai: tiền gửi về hằng tuần (chuỗi nhượng quyền hoặc quán dưới quê). */
   weekly(day: number): { amount: number; note: string } | null {
     const p = this.path;

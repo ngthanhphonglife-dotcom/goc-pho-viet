@@ -223,6 +223,8 @@ export class MasterUI {
 
   // ------------------------------------------------------------------ popup / toast
 
+  private hideTimer = 0;
+
   showPlaceholder(id: ActionId): void {
     const a = ACTIONS[id];
     this.openAction = id;
@@ -231,6 +233,7 @@ export class MasterUI {
     this.popup.tag.textContent = "Sẽ có ở " + a.phase;
     this.popup.body.textContent = a.description;
     this.lastFocus = document.activeElement as HTMLElement | null;
+    if (this.hideTimer) { window.clearTimeout(this.hideTimer); this.hideTimer = 0; }   // Phase 62: mở lại ngay sau khi đóng thì không bị ẩn mất
     this.overlay.hidden = false;
     requestAnimationFrame(() => this.overlay.classList.add("open"));
     this.popup.close.focus({ preventScroll: true });
@@ -240,7 +243,7 @@ export class MasterUI {
     if (this.overlay.hidden) return;
     this.openAction = null;
     this.overlay.classList.remove("open");
-    window.setTimeout(() => { if (!this.overlay.classList.contains("open")) this.overlay.hidden = true; }, 180);
+    this.hideTimer = window.setTimeout(() => { this.hideTimer = 0; if (!this.overlay.classList.contains("open")) this.overlay.hidden = true; }, 180);
     this.lastFocus?.focus?.({ preventScroll: true });
   }
 
