@@ -64,6 +64,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!(opts as any).seats) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noseat", "1"));
   // Phase 56: quán đối diện kéo bớt khách vãng lai → test các phase cũ tắt đi
   if (!(opts as any).rival) await page.addInitScript(() => sessionStorage.setItem("gpv.test.norival", "1"));
+  // Phase 57: chương 2 (chuyện sau khai trương) → test các phase cũ tắt đi
+  if (!(opts as any).ch2) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noch2", "1"));
   if (!opts.hud) await page.addInitScript(() => sessionStorage.setItem("gpv.test.hud", "l"));
   if (opts.clear !== false) await page.addInitScript(() => { if (!sessionStorage.getItem("gpv.test.keep")) localStorage.clear(); });
   await page.goto("./");

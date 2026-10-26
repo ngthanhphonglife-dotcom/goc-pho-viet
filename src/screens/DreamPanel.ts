@@ -16,6 +16,9 @@ export interface DreamHooks {
   sign(): void;
   open(): void;
   continued(): void;
+  /** Phase 57: chương 2 (null = chưa bắt đầu): đã qua mấy chuyện, con đường đã chọn */
+  ch2(): { progress: number; path: string | null } | null;
+  ch2End(): void;
 }
 
 /** Mặt tiền mặt bằng vẽ bằng mã: cửa cuốn "CHO THUÊ", giàn giáo đang sửa, hoặc quán đã mở có bảng hiệu. */
@@ -89,8 +92,11 @@ export class DreamPanel extends Modal {
     }
     el("p", "intro", this.body, `Quán ${this.h.brand()} đã khai trương ngày ${D.openedDay}. Có chỗ ngồi nên khách đông hơn ${Math.round((DREAM.rate - 1) * 100)}%, chờ được lâu hơn ${Math.round((DREAM.patience - 1) * 100)}%.`).dataset.dream = "opened";
     el("p", "note", this.body, `Tiền thuê mặt bằng ${formatMoney(DREAM.rent)} mỗi tuần, trả sáng thứ Hai.` + (D.owed ? ` Đang còn nợ ${formatMoney(D.owed)}.` : "")).dataset.dream = "rent";
+    const c2 = this.h.ch2();
+    if (c2) el("p", "note", this.body, c2.path ? `Chương 2 đã khép lại: ${c2.path}.` : `Chương 2 đang diễn ra: đã qua ${c2.progress}/4 chuyện. Mẹ, chị Vy, anh Quân sẽ lần lượt ghé quán.`).dataset.dream = "ch2";
     const row = el("div", "modal-actions", this.body);
     button("", row, "Xem lại màn kết", () => this.ending(false)).dataset.dream = "ending";
+    if (c2?.path) button("", row, "Màn kết chương 2", () => this.h.ch2End()).dataset.dream = "ch2-end";
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";
   }
 
