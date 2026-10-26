@@ -34,6 +34,10 @@ Trước đây đường "sống chậm" chỉ có khách chờ lâu hơn, trong
 
 Sau 150 ngày (người chơi đều tay): mở chuỗi 49,6 triệu, sống chậm 48,7 triệu, về quê 48,6 triệu; chênh nhau chưa tới 3% (trước khi chỉnh: sống chậm kém khoảng 7%).
 
+## Sửa lỗi tìm ra khi kiểm tra toàn bộ
+
+- **Bảng vừa mở lại bị ẩn mất:** đóng một bảng rồi mở lại ngay (ví dụ xem màn kết chương 2 lần nữa) thì lệnh "ẩn bảng sau 180 ms" của lần đóng trước vẫn chạy và ẩn luôn bảng vừa mở, người chơi không thấy nút nào để bấm. Máy chậm, khung hình thưa thì dễ gặp. Giờ mở lại thì huỷ lệnh ẩn cũ (`Modal` trong `screens.ts`, bảng tạm trong `MasterUI.ts`).
+
 ## Kiểm thử
 
 - `tests/phase62.spec.ts`: bán thật một ly ngon, đường sống chậm được tip thêm đúng 1.000đ; đường khác không; về quê 300.000đ, mở chuỗi 400.000đ; màn kết ghi tác dụng mới.
