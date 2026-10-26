@@ -901,6 +901,7 @@ export class World {
       const t1 = performance.now();
       if (dirty || this.dirty) {
         this.dirty = false;
+        this.cullView();   // Phase 61: không vẽ những thứ nằm ngoài khung nhìn
         this.app.renderer.render(this.app.stage);
       }
       if (!document.hidden) this.perf.frame(dt, t1 - t0, performance.now() - t1);
@@ -977,6 +978,7 @@ export class World {
   thumbnail(w = 150, h = 200): string | null {
     try {
       const r = this.app.renderer, src = this.app.canvas as HTMLCanvasElement;
+      this.cullView();
       r.render(this.app.stage);                                   // vẽ rồi chụp ngay trong cùng một lượt (WebGL không giữ khung hình cũ)
       const k = src.width / r.screen.width;
       const p = this.toScreen(this.player.home.x, this.player.home.y);
@@ -1016,6 +1018,41 @@ export class World {
     this.refillPetals();
     this.dirty = true;
   }
+  /** Phase 61: chế độ nhẹ — bớt người, bớt xe, không có cánh hoa bay, hiệu ứng ít hơn. */
+  lite = false;
+  setLite(on: boolean): void {
+    this.lite = on;
+    this.life.thin = on ? 0.5 : 1;
+    this.traffic.thin = on ? 0.5 : 1;
+    this.vfx.quality = on ? "low" : this.quality;
+    this.refillPetals();
+    this.dirty = true;
+  }
+  /** Phase 61: bật / tắt việc bỏ qua những thứ ngoài khung nhìn khi vẽ (để đo so sánh). */
+  culling = true;
+  /** Số hình đang vẽ / tổng số (lần vẽ gần nhất). */
+  readonly cullStats = { drawn: 0, total: 0 };
+  /** Phase 61: những thứ nằm ngoài khung nhìn (người, xe, đồ vật, ô nền phố) thì không vẽ. Đồ vẽ theo toạ độ tuyệt đối (x = 0) luôn vẽ. */
+  cullView(): void {
+    const rs = this.rasterScale;
+    let drawn = 0, total = 0;
+    if (!rs) return;
+    const W = this.viewW * rs, M = 700 * rs;
+    const sweep = (box: Container, wide: (c: Container) => number) => {
+      const k = box.scale.x || 1, lx0 = (-box.x - M) / k, lx1 = (-box.x + W + M) / k;
+      for (const c of box.children) {
+        total++;
+        if (!this.culling || c.x === 0) { c.renderable = true; drawn++; continue; }
+        const on = c.x + wide(c) >= lx0 && c.x <= lx1;
+        c.renderable = on;
+        if (on) drawn++;
+      }
+    };
+    sweep(this.actors, () => 0);
+    for (const box of this.layerBoxes.values()) sweep(box, (c) => (c instanceof Sprite ? c.width : 0));
+    this.cullStats.drawn = drawn;
+    this.cullStats.total = total;
+  }
   setReduceMotion(on: boolean): void {
     this.reduceMotion = on;
     this.vfx.reduce = on;
@@ -1023,7 +1060,7 @@ export class World {
     this.dirty = true;
   }
   private refillPetals(): void {
-    const n = this.seasonLook.petals === null || this.reduceMotion ? 0 : this.quality === "low" ? 10 : this.quality === "med" ? 18 : 26;
+    const n = this.seasonLook.petals === null || this.reduceMotion || this.lite ? 0 : this.quality === "low" ? 10 : this.quality === "med" ? 18 : 26;
     this.petals = [];
     for (let i = 0; i < n; i++) this.petals.push(this.newPetal(Math.random()));
     this.drawPetals();
@@ -1888,6 +1925,7 @@ export class World {
   /** Màu điểm ảnh thật trên canvas tại (x, y) CSS px — cho test (kiểm tra không hở nền). */
   samplePixel(x: number, y: number): [number, number, number, number] {
     const r = this.app.renderer as unknown as { gl: WebGL2RenderingContext };
+    this.cullView();
     this.app.renderer.render(this.app.stage);
     const gl = r.gl;
     const res = this.app.renderer.resolution;

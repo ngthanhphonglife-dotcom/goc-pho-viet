@@ -2,7 +2,7 @@ import type { PerfStats, Quality } from "../core/Perf";
 import { button, el } from "./dom";
 import { Modal } from "./screens";
 
-export interface BenchResult { stats: PerfStats; verdict: "good" | "ok" | "slow"; text: string; quality: Quality; fps: 30 | 60; current: { quality: Quality; fps: number }; device: { screen: string; ratio: number; canvas: string } }
+export interface BenchResult { stats: PerfStats; verdict: "good" | "ok" | "slow"; text: string; quality: Quality; fps: 30 | 60; current: { quality: Quality; fps: number }; device: { screen: string; ratio: number; canvas: string }; /** Phase 61 */ drawn?: { drawn: number; total: number }; lite?: boolean }
 const Q_NAME: Record<Quality, string> = { low: "Thấp", med: "Vừa", high: "Cao" };
 
 /** Kết quả đo hiệu năng (Phase 27): số khung hình, lời khuyên, nút áp dụng. */
@@ -22,7 +22,8 @@ export class PerfPanel extends Modal {
     row("update", "Tính toán mỗi khung", `${r.stats.updateMs} ms`);
     row("render", "Vẽ mỗi khung", `${r.stats.renderMs} ms`);
     row("hitches", "Số lần khựng", String(r.stats.hitches));
-    row("now", "Đang dùng", `Hình ${Q_NAME[r.current.quality]} · ${r.current.fps} khung hình`);
+    row("now", "Đang dùng", r.lite ? `Hình ${Q_NAME[r.current.quality]} · ${r.current.fps} khung hình · chế độ nhẹ` : `Hình ${Q_NAME[r.current.quality]} · ${r.current.fps} khung hình`);
+    if (r.drawn) row("drawn", "Hình đang vẽ", `${r.drawn.drawn} / ${r.drawn.total} (ngoài màn hình thì không vẽ)`);   // Phase 61
     row("device", "Màn hình", `${r.device.screen} · ×${r.device.ratio}`);
     row("canvas", "Khung vẽ", r.device.canvas);
     const acts = el("div", "modal-actions", this.body);

@@ -348,3 +348,9 @@ body {
 .calendar .energy i { display: block; height: 100%; background: #5aa84f; transition: width 0.4s; }
 .calendar .energy[data-tier="tired"] i { background: #e9b93a; }
 .calendar .energy[data-tier="exhausted"] i { background: #d9463b; }
+/* Phase 61: khung hướng dẫn thu gọn được (chạm tên bước) */
+.tut-title { cursor: pointer; }
+.tut-title::after { content: " ▾"; font-size: 0.7em; opacity: 0.6; }
+.tut.min .tut-title::after { content: " ▸"; }
+.tut.min .tut-text { display: none; }
+.tut.min { padding-bottom: calc(14 * var(--u)); }
