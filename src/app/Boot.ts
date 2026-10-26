@@ -1759,7 +1759,7 @@ export class Boot {
       this.ui.toast(this.biz.addReady(r.id, q) ? "Khách đi mất rồi — ly để lên khay." : "Khách đi mất rồi, khay cũng đầy…");
       return;
     }
-    const sale = settle(r, q, front.patience / front.max, tipBonus(this.biz.level));
+    const sale = settle(r, q, front.patience / front.max, tipBonus(this.biz.level) + this.ch2.tipBonus());   // Phase 62: sống chậm thì khách tip thêm
     if (sale.tip && this.events.tipMul * this.roles.tipMul !== 1) sale.tip = Math.round((sale.tip * this.events.tipMul * this.roles.tipMul) / 1000) * 1000; // Phase 32: chuyện đời sống làm khách boa nhiều / ít hơn
     const staffTip = this.staff.tipMul(this.state.value.minuteOfDay);   // Phase 41: Mai trong ca, khách vui boa thêm
     if (sale.tip && staffTip !== 1) sale.tip = Math.round((sale.tip * staffTip) / 1000) * 1000;
@@ -2328,7 +2328,7 @@ export class Boot {
   }
   private tableSale(cu: Customer, q: number, byStaff: boolean): void {
     const r = this.biz.recipe(cu.more!);
-    const sale = settle(r, q, cu.patience / Math.max(1, cu.max), tipBonus(this.biz.level));
+    const sale = settle(r, q, cu.patience / Math.max(1, cu.max), tipBonus(this.biz.level) + this.ch2.tipBonus());
     if (!this.world.customers.serveSeat(cu.uid)) { this.biz.addReady(r.id, q); return; }
     this.state.update((s) => {
       const t = this.today(s);
@@ -2460,7 +2460,7 @@ export class Boot {
       khang: this.rival.stage === "friends" ? "friends" : this.rival.stage === "open" ? "open" : null,
     });
     const effect = p === "chain" ? `Từ nay: khách đông hơn ${Math.round((CH2.chain.rate - 1) * 100)}% nhờ cái tên quán được biết nhiều, sáng thứ Hai nhận ${formatMoney(CH2.chain.weekly)} tiền thương hiệu từ các quán nhượng quyền.`
-      : p === "slow" ? `Từ nay: quán thong thả, khách chờ được lâu hơn ${Math.round((CH2.slow.patience - 1) * 100)}%.`
+      : p === "slow" ? `Từ nay: quán thong thả, khách chờ được lâu hơn ${Math.round((CH2.slow.patience - 1) * 100)}%, ly ngon được khách tip thêm ${formatMoney(CH2.slow.tip)}.`
       : `Từ nay: sáng thứ Hai, quán nhỏ dưới quê mẹ trông gửi lên ${formatMoney(CH2.home.weekly)}.`;
     if (first) sfx.play("quest");
     this.ch2Panel.ending(p, this.achievements.profile.shop, lines, effect, first, first ? () => { this.ch2.markSeen(); this.saveNow(); this.ui.toast(`Chương 2 khép lại: ${PATH_NAME[p]}. Chơi tiếp thôi!`, 3600); } : undefined);

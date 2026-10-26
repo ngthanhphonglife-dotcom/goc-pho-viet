@@ -35,7 +35,7 @@ test("Phase 7: kho, thực đơn, pha chế, khay pha sẵn", async ({ page }, i
   await newGame(page);
 
   // --- kho khởi đầu ---
-  expect(await G(page, "s.stock")).toEqual({ beans: 500, condensed: 400, milk: 0, sugar: 500, ice: 80, tea: 200, kumquat: 30, cup: 50, peach: 12, bread: 10, pate: 200, cha: 300, dochua: 300, egg: 10 });
+  expect(await G(page, "s.stock")).toEqual({ beans: 500, condensed: 400, milk: 0, sugar: 500, ice: 80, tea: 200, kumquat: 30, cup: 50, peach: 12, bread: 10, pate: 200, cha: 300, dochua: 300, egg: 10, xoi: 0, topping: 0, orange: 0, yogurt: 0, redbean: 0, coconut: 0 });   // Phase 60: nguyên liệu món theo buổi bắt đầu từ 0
   await page.locator('[data-action="ingredients"]').tap();
   const inv = page.locator('[data-name="Ingredients"]');
   await expect(inv).toBeVisible();

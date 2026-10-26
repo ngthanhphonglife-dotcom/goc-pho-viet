@@ -40,5 +40,20 @@ for (const n of [30, 90]) {
   row("Uy tín Lv.4", (r) => d(r.milestones.rep4)); row("Khai trương quán có mặt bằng", (r) => d(r.milestones.dream ?? null));
   row("Số ly đã bán", (r) => String(r.totals.cups)); row("Tiền cuối kỳ", (r) => vnd(r.final.money)); row("Lãi mỗi ngày (7 ngày cuối)", (r) => vnd(r.lateIncome));
 }
+// Phase 62: thêm lộ trình 5 — món theo buổi (luôn tính), quán đối diện kéo bớt khách vãng lai, chương 2 sau khai trương
+{
+  const n = 120;
+  md += `\n## ${n} ngày, có cả lộ trình 4 và 5 (thêm quán đối diện, chương 2)\n\n| | ${styles.map((s) => STYLES_OF_PLAY[s].name).join(" | ")} |\n|---|${styles.map(() => "---:").join("|")}|\n`;
+  const rs = styles.map((s) => simulate(n, s, { events: true, modern: true, r4: true, r5: true }));
+  const row = (label: string, f: (r: (typeof rs)[number]) => string) => { md += `| ${label} | ${rs.map(f).join(" | ")} |\n`; };
+  row("Uy tín Lv.4", (r) => d(r.milestones.rep4)); row("Quán đối diện khai trương", (r) => d(r.milestones.rival ?? null)); row("Hai quán làm hoà", (r) => d(r.milestones.friends ?? null));
+  row("Khách vãng lai sang bên kia (cả kỳ)", (r) => String(r.totals.rival ?? 0));
+  row("Khai trương quán có mặt bằng", (r) => d(r.milestones.dream ?? null)); row("Chọn con đường chương 2", (r) => d(r.milestones.ch2 ?? null));
+  row("Số ly đã bán", (r) => String(r.totals.cups)); row("Tiền cuối kỳ", (r) => vnd(r.final.money)); row("Lãi mỗi ngày (7 ngày cuối)", (r) => vnd(r.lateIncome));
+  const saved = styles.map((s) => simulate(n, s, { events: true, modern: true, r4: true, r5: true, save: true }));
+  md += `| Khai trương nếu đủ Lv.4 thì để dành tiền | ${saved.map((r) => d(r.milestones.dream ?? null)).join(" | ")} |\n`;
+  md += "\n### Ba con đường chương 2 (150 ngày): tiền cuối kỳ · lãi mỗi ngày 7 ngày cuối\n\n| Con đường | " + styles.slice(1).map((s) => STYLES_OF_PLAY[s].name).join(" | ") + " |\n|---|---:|---:|\n";
+  for (const [p, name] of [["chain", "Mở chuỗi"], ["slow", "Sống chậm"], ["home", "Về quê"]] as const) md += `| ${name} | ${styles.slice(1).map((s) => { const r = simulate(150, s, { events: true, modern: true, r4: true, r5: true, ch2: p }); return `${vnd(r.final.money)} · ${vnd(r.lateIncome)}`; }).join(" | ")} |\n`;
+}
 console.log(md);
 if (!before) { mkdirSync("docs/balance", { recursive: true }); writeFileSync("docs/balance/SIMULATION.md", md); }
