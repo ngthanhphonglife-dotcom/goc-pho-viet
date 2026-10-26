@@ -12,7 +12,7 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 | 54 | (làm sau) **Rang xay tại quán:** rang hạt trong chảo / máy rang nhỏ, canh lửa và màu hạt (rang vừa, rang đậm); phối gu riêng cho quán | |
 | 55 | (làm sau) **Dạy nghề:** kèm người phụ học món khó, người phụ lên tay theo bài dạy; mở buổi dạy pha cà phê cho người trong phố (thêm uy tín, không thu tiền thật) | |
 | 56 | **Quán đối diện:** một quán mới mở bên kia đường; khuyến mãi, kéo khách; người chơi giữ khách bằng chất lượng, giá hợp lý, khách quen; cạnh tranh lành mạnh, có ngày hai quán làm hoà | Xong (0.60.0) |
-| 57 | **Chương 2 của câu chuyện:** sau khai trương — mẹ lên thăm quán, bạn cũ ở văn phòng ghé, một quyết định lớn về tương lai quán; nhiều kết khác nhau | |
+| 57 | **Chương 2 của câu chuyện:** sau khai trương — mẹ lên thăm quán, bạn cũ ở văn phòng ghé, một quyết định lớn về tương lai quán; nhiều kết khác nhau | Xong (0.61.0) |
 | 58 | **Sổ ảnh kỷ niệm:** chụp khoảnh khắc trong game (khai trương, hội chợ, bão qua, khách quen thân), dán vào sổ ảnh, ghi chú; ảnh chỉ lưu trên máy | |
 | 59 | **Phố đổi thay theo năm tháng:** khu phố lớn lên theo quán: hàng xóm sửa nhà, cây lớn, có thêm cửa hàng; người quen đổi việc, có em bé, chuyển đi | |
 | 60 | **Thực đơn theo buổi:** sáng (cà phê, bánh mì, xôi), trưa (nước ép, trà), tối (sữa chua, chè); bảng phấn tự đổi theo giờ; khách theo buổi gọi món khác nhau | |

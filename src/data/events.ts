@@ -1,6 +1,7 @@
 import type { Ctx, EventDef } from "../core/Events";
 import { ROLE_EVENTS } from "./roleEvents";
 import { RIVAL_EVENTS } from "./rivalEvents";
+import { CHAPTER2_EVENTS } from "./chapter2Events";
 
 /**
  * Các chuyện đời sống (Phase 31). Viết theo lối đời thường, không bạo lực, không đút lót;
@@ -387,4 +388,6 @@ export const EVENTS: EventDef[] = [
   ...ROLE_EVENTS,
   // Phase 56: quán đối diện
   ...RIVAL_EVENTS,
+  // Phase 57: chương 2 của câu chuyện
+  ...CHAPTER2_EVENTS,
 ];

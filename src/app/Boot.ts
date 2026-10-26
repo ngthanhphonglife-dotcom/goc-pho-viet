@@ -20,6 +20,8 @@ import { DREAM, DREAM_COST, Dream } from "../core/Dream";
 import { DreamPanel } from "../screens/DreamPanel";
 import { RIVAL, Rival } from "../core/Rival";
 import { RivalPanel } from "../screens/RivalPanel";
+import { CH2, Chapter2, PATH_NAME, endingLines, type Path } from "../core/Chapter2";
+import { Chapter2Panel } from "../screens/Chapter2Panel";
 import type { Customer, Seat } from "../world/Customers";
 import { FairPanel } from "../screens/FairPanel";
 import { SpecialsPanel } from "../screens/SpecialsPanel";
@@ -150,6 +152,9 @@ export class Boot {
   /** Phase 56: quán đối diện */
   readonly rival = new Rival(this.state);
   rivalPanel!: RivalPanel;
+  /** Phase 57: chương 2 của câu chuyện */
+  readonly ch2 = new Chapter2(this.state);
+  ch2Panel!: Chapter2Panel;
   /** Phase 51: khách ngồi lại bàn (tắt được cho test cũ). */
   seatsOn = true;
   dreamPanel!: DreamPanel;
@@ -468,8 +473,8 @@ export class Boot {
       return { id: d.id, look: d.look, type: d.type, recipe: d.fav, usual: this.regulars.known(d.id) };
     };
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => this.tutorial.holdCustomers ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.fair.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.dream.rateMul(this.state.value.day));   // Phase 47 / 48: hội chợ đông khách; Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
-    cs.patienceMul = () => this.upgrades.patienceMul * this.dream.patienceMul * (cs.dirty.size ? 0.9 : 1);   // Phase 51: bàn bẩn thì khách ngại   // Phase 50: quán có chỗ ngồi, khách chờ được lâu hơn
+    cs.rate = () => this.tutorial.holdCustomers ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.fair.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.dream.rateMul(this.state.value.day) * this.ch2.rateMul());   // Phase 57: mở chuỗi thì cái tên quán được biết nhiều hơn   // Phase 47 / 48: hội chợ đông khách; Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
+    cs.patienceMul = () => this.upgrades.patienceMul * this.dream.patienceMul * this.ch2.patienceMul() * (cs.dirty.size ? 0.9 : 1);   // Phase 51: bàn bẩn thì khách ngại   // Phase 50: quán có chỗ ngồi, khách chờ được lâu hơn
     cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay) * this.big.drainMul(this.state.value.day, this.state.value.minuteOfDay);
     cs.pick = (type) => this.pickRecipe(type);
     cs.iconOf = (id) => this.biz.recipe(id).icon;
@@ -711,6 +716,8 @@ export class Boot {
       stats: () => { const s = this.state.value, l = s.lifetime; return { days: s.day, cups: l?.cups ?? 0, revenue: l?.revenue ?? 0, happy: l?.happy ?? 0, friends: FRIENDS.filter((f) => this.relations.hearts(f.id) >= 3).length, regulars: this.regulars.knownCount, specials: this.specials.list.length }; },
       wishes: () => this.dreamWishes(),
       sign: () => this.signDream(), open: () => this.openDream(),
+      ch2: () => (this.ch2.started ? { progress: this.ch2.progress, path: this.ch2.path ? PATH_NAME[this.ch2.path] : null } : null),
+      ch2End: () => { this.dreamPanel.close(); this.ch2Ending(false); },
       continued: () => { this.dream.markEnded(); this.saveNow(); this.ui.toast("Câu chuyện khép lại, nhưng góc phố vẫn thức dậy mỗi sáng. Chơi tiếp thôi!", 3600); },
     });
     // Phase 51: bàn ghế — khách ngồi lại, gọi thêm, mang ra bàn, dọn bàn
@@ -731,6 +738,11 @@ export class Boot {
     this.world.customers.toRival = () => this.screen === "game" && Math.random() < this.rival.pull(this.state.value.day);
     this.world.customers.onRival = () => { const d = this.state.value.day; this.rival.lose(d); this.state.update((s) => { const t = this.today(s); t.rival = (t.rival ?? 0) + 1; }); };
     this.world.onTick(() => this.rivalTick());
+    // Phase 57: chương 2 — sau khai trương
+    try { if (sessionStorage.getItem("gpv.test.noch2") === "1") this.ch2.enabled = false; } catch { /* bỏ qua */ }
+    this.ch2.opened = () => (this.dream.open ? this.dream.openedDay : null);
+    this.ch2Panel = new Chapter2Panel(this.hosts.app);
+    this.world.onTick(() => this.ch2Tick());
     this.world.onTick((dt) => this.staffTick(dt));
     this.world.onTick(() => this.deliveryTick());
     this.world.onTick((dt) => {
@@ -772,6 +784,9 @@ export class Boot {
         if (r) { this.state.update((d) => { d.money -= r.paid; }); this.paperNotes.push(`Đã trả tiền thuê mặt bằng ${formatMoney(r.paid)}` + (r.owed ? `, còn nợ ${formatMoney(r.owed)}` : "")); }
         if (this.dream.stage === "signed" && this.dream.daysLeft(day) === 0) this.paperNotes.push("Thợ đã sửa sang xong mặt bằng. Khai trương được rồi");
       }
+      // Phase 57: tiền gửi về hằng tuần theo con đường đã chọn ở chương 2
+      const wk = this.ch2.weekly(day);
+      if (wk) { this.state.update((d) => { d.money += wk.amount; }); this.paperNotes.push(`${wk.note}: +${formatMoney(wk.amount)}`); }
       // Phase 56: quán đối diện khai trương
       if (this.rival.maybeOpen(day)) this.paperNotes.push(`Hôm nay ${RIVAL.name} bên kia đường khai trương`);
       else if (this.rival.stage === "coming") this.paperNotes.push(`${RIVAL.name} bên kia đường còn ${this.rival.daysLeft(day)} ngày nữa khai trương`);
@@ -2282,6 +2297,44 @@ export class Boot {
     sfx.play("tap");
     if (!byStaff) this.ui.toast("Đã dọn bàn, sạch sẽ đón khách mới.", 1800);
     this.ordersPanel.render();
+  }
+
+  /** Phase 57: chương 2 — kể chuyện theo thứ tự sau khai trương; chọn xong ngã rẽ thì hiện màn kết. */
+  private ch2Tick(): void {
+    if (this.screen !== "game" || !this.ch2.enabled || this.fader.busy || this.summarizing) return;
+    const s = this.state.value, day = s.day;
+    if (!this.ch2.path) {
+      const p: Path | null = this.events.flag("c2-chain") ? "chain" : this.events.flag("c2-slow") ? "slow" : this.events.flag("c2-home") ? "home" : null;
+      if (p && !this.events.pending && !document.querySelector(".overlay.open")) {
+        this.ch2.choose(p, day);
+        this.saveNow();
+        this.ch2Ending(true);
+        return;
+      }
+    }
+    if (!this.events.enabled || this.events.pending || this.talking || this.tutorial.active || document.querySelector(".overlay.open, .dialogue.open")) return;
+    const id = this.ch2.next(day, s.minuteOfDay);
+    if (!id) return;
+    this.ch2.markTold(id, day);
+    if (this.events.start(id)) this.showEvent(400);
+    this.saveNow();
+  }
+  /** Phase 57: màn kết chương 2 (first = vừa chọn xong). */
+  ch2Ending(first: boolean): void {
+    const p = this.ch2.path;
+    if (!p) return;
+    const f = (id: string) => this.events.flag(id);
+    const lines = endingLines(p, {
+      shop: this.achievements.profile.shop, days: this.state.value.day, regulars: this.regulars.knownCount, motive: this.story.motive,
+      mom: f("c2-mom-tour") ? "tour" : f("c2-mom-stay") ? "stay" : f("c2-mom-sorry") ? "sorry" : null,
+      vy: f("c2-vy-join") ? "join" : f("c2-vy-quit") ? "quit" : null,
+      khang: this.rival.stage === "friends" ? "friends" : this.rival.stage === "open" ? "open" : null,
+    });
+    const effect = p === "chain" ? `Từ nay: khách đông hơn ${Math.round((CH2.chain.rate - 1) * 100)}% nhờ cái tên quán được biết nhiều, sáng thứ Hai nhận ${formatMoney(CH2.chain.weekly)} tiền thương hiệu từ các quán nhượng quyền.`
+      : p === "slow" ? `Từ nay: quán thong thả, khách chờ được lâu hơn ${Math.round((CH2.slow.patience - 1) * 100)}%.`
+      : `Từ nay: sáng thứ Hai, quán nhỏ dưới quê mẹ trông gửi lên ${formatMoney(CH2.home.weekly)}.`;
+    if (first) sfx.play("quest");
+    this.ch2Panel.ending(p, this.achievements.profile.shop, lines, effect, first, first ? () => { this.ch2.markSeen(); this.saveNow(); this.ui.toast(`Chương 2 khép lại: ${PATH_NAME[p]}. Chơi tiếp thôi!`, 3600); } : undefined);
   }
 
   /** Phase 56: quán đối diện — vẽ ki-ốt, có người tới dựng, kể chuyện theo thứ tự, bắt tay. */
