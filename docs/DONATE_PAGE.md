@@ -8,6 +8,6 @@
 
 ## Nút mở app ngân hàng
 
-- Người chơi chọn số tiền (20.000 / 50.000 / 100.000đ) rồi bấm tên app ngân hàng của họ; link dạng `https://dl.vietqr.io/pay?app=<app>&ba=<stk>@icb&am=<tiền>&tn=<nội dung>&bn=<tên>` (tài liệu: https://www.vietqr.io/danh-sach-api/deeplink-app-ngan-hang/). `app` là app của người chuyển, `ba` là tài khoản nhận (VietinBank = `icb`).
+- Người chơi chọn số tiền (20.000 / 50.000 / 100.000đ) (hoặc "Số khác": tự nhập 1.000 đến 500.000.000đ), chọn app ngân hàng trong danh sách sổ xuống rồi bấm nút "Chuyển tới app ngân hàng"; link dạng `https://dl.vietqr.io/pay?app=<app>&ba=<stk>@icb&am=<tiền>&tn=<nội dung>&bn=<tên>` (tài liệu: https://www.vietqr.io/danh-sach-api/deeplink-app-ngan-hang/). `app` là app của người chuyển, `ba` là tài khoản nhận (VietinBank = `icb`).
 - Danh sách app lấy lúc mở trang từ `api.vietqr.io/v2/{ios,android}-app-deeplinks`; lỗi mạng thì dùng danh sách rút gọn (icb, bidv, mb, acb, ocb).
 - Chưa thử được trên điện thoại thật (máy phát triển không vào được dl.vietqr.io). Cần thử một lần bằng app ngân hàng thật; nếu cấu trúc API khác dự kiến thì trang vẫn dùng danh sách rút gọn.
