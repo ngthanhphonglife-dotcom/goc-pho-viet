@@ -13,10 +13,13 @@ a{color:#ae1c3f}
 .qr{display:block;width:100%;max-width:360px;height:auto;margin:16px auto;border-radius:14px;border:1px solid #e6d9c6}
 .pay{background:#fff;border:1px solid #e6d9c6;border-radius:10px;padding:12px 14px;margin:16px 0}
 .pay h2{color:#ae1c3f;font-size:1.05rem;margin:0 0 .4em}
-.chips,.banks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips,.banks{margin:8px 0}
 .chip{border:1px solid #ae1c3f;color:#ae1c3f;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
 .chip[aria-pressed="true"]{background:#ae1c3f;color:#fff}
-.bank{display:inline-block;background:#ae1c3f;color:#fff;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:600}
+.field{display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid #cdbba0;border-radius:10px;background:#fff;color:#3b2a2a;margin:6px 0}
+.go{display:block;width:100%;background:#ae1c3f;color:#fff;border:0;border-radius:10px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+.go:disabled{background:#c9b7b7;cursor:not-allowed}
+.err{color:#b00020;font-size:.9rem;min-height:1.2em;margin:4px 0 0}
 .small{font-size:.9rem;color:#6b5a5a}
 </style>
 </head>
@@ -25,13 +28,18 @@ a{color:#ae1c3f}
 <p>Cảm ơn bạn đã chơi <b>Góc Phố Việt</b>. Game miễn phí và sẽ luôn chơi đầy đủ, không cần ủng hộ. Nếu bạn thích và muốn tiếp sức để mình làm thêm nội dung mới, bạn có thể quét mã dưới đây bằng app ngân hàng.</p>
 <div class="pay">
 <h2>Chuyển nhanh bằng app ngân hàng (trên điện thoại)</h2>
-<p class="small">Chọn số tiền, rồi chọn app ngân hàng bạn đang dùng. App sẽ mở sẵn màn hình chuyển khoản, bạn chỉ cần xác nhận. Nếu không mở được, hãy mở trang này bằng Safari hoặc Chrome (không phải trong Facebook hay Zalo), hoặc dùng mã QR bên dưới.</p>
+<p class="small">Chọn số tiền và app ngân hàng bạn đang dùng, rồi bấm nút chuyển. App sẽ mở sẵn màn hình chuyển khoản, bạn chỉ cần xác nhận. Nếu không mở được, hãy mở trang này bằng Safari hoặc Chrome (không phải trong Facebook hay Zalo), hoặc dùng mã QR bên dưới.</p>
 <div class="chips" id="amounts" role="group" aria-label="Số tiền">
 <button class="chip" type="button" data-am="20000" aria-pressed="false">20.000đ</button>
 <button class="chip" type="button" data-am="50000" aria-pressed="true">50.000đ</button>
 <button class="chip" type="button" data-am="100000" aria-pressed="false">100.000đ</button>
+<button class="chip" type="button" data-am="0" aria-pressed="false">Số khác</button>
 </div>
-<div class="banks" id="banks"></div>
+<input class="field" id="custom" type="text" inputmode="numeric" placeholder="Nhập số tiền (đồng)" aria-label="Số tiền tuỳ ý" hidden>
+<label class="small" for="bank">App ngân hàng của bạn</label>
+<select class="field" id="bank"><option value="">Chọn app ngân hàng…</option></select>
+<button class="go" id="go" type="button" disabled>Chuyển tới app ngân hàng</button>
+<p class="err" id="err" role="alert"></p>
 </div>
 <p class="small">Hoặc quét mã QR bằng app ngân hàng (trên máy tính, hoặc lưu ảnh mã rồi chọn quét từ ảnh trong app):</p>
 <img class="qr" src="ung-ho-qr.jpg" alt="Mã VietQR ủng hộ tác giả Nguyễn Thanh Phong, VietinBank" width="527" height="597">
@@ -45,31 +53,50 @@ a{color:#ae1c3f}
 <script>
 (function () {
   var ACC = "109879958615", BANK = "icb", NAME = "NGUYEN THANH PHONG", NOTE = "Ung ho Goc Pho Viet";
-  var amount = 50000;
+  var MIN = 1000, MAX = 500000000;
+  var amount = 50000, custom = false;
   var FALLBACK = [["icb", "VietinBank iPay"], ["bidv", "BIDV SmartBanking"], ["mb", "MB Bank"], ["acb", "ACB ONE"], ["ocb", "OCB OMNI"]];
-  var box = document.getElementById("banks");
-  var apps = FALLBACK.map(function (a) { return { id: a[0], name: a[1] }; });
-  function link(id) {
-    return "https://dl.vietqr.io/pay?app=" + encodeURIComponent(id) + "&ba=" + ACC + "@" + BANK +
-      "&am=" + amount + "&tn=" + encodeURIComponent(NOTE) + "&bn=" + encodeURIComponent(NAME);
+  var sel = document.getElementById("bank"), go = document.getElementById("go"), err = document.getElementById("err"), inp = document.getElementById("custom");
+  var chips = document.querySelectorAll("#amounts .chip");
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+  function fill(list) {
+    var keep = sel.value || store("gpv.donate.bank") || "";
+    sel.textContent = "";
+    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Chọn app ngân hàng…"; sel.appendChild(o0);
+    list.forEach(function (a) { var o = document.createElement("option"); o.value = a.id; o.textContent = a.name; sel.appendChild(o); });
+    if (keep && list.some(function (a) { return a.id === keep; })) sel.value = keep;
+    sync();
   }
-  function render() {
-    box.textContent = "";
-    apps.forEach(function (a) {
-      var el = document.createElement("a");
-      el.className = "bank"; el.textContent = a.name; el.href = link(a.id); el.rel = "noopener";
-      box.appendChild(el);
-    });
+  function value() {
+    if (!custom) return amount;
+    var n = parseInt(inp.value.replace(/[^0-9]/g, ""), 10);
+    return isNaN(n) ? 0 : n;
   }
-  Array.prototype.forEach.call(document.querySelectorAll("#amounts .chip"), function (c) {
+  function sync() { go.disabled = !sel.value; }
+  Array.prototype.forEach.call(chips, function (c) {
     c.addEventListener("click", function () {
-      amount = +c.getAttribute("data-am");
-      Array.prototype.forEach.call(document.querySelectorAll("#amounts .chip"), function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
-      render();
+      custom = c.getAttribute("data-am") === "0";
+      if (!custom) amount = +c.getAttribute("data-am");
+      Array.prototype.forEach.call(chips, function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
+      inp.hidden = !custom; err.textContent = "";
+      if (custom) inp.focus();
     });
   });
-  render();
-  // Lấy danh sách đầy đủ các app ngân hàng từ VietQR; lỗi thì giữ danh sách rút gọn ở trên.
+  inp.addEventListener("input", function () {
+    var d = inp.value.replace(/[^0-9]/g, "");
+    inp.value = d ? Number(d).toLocaleString("vi-VN") : "";
+  });
+  sel.addEventListener("change", sync);
+  go.addEventListener("click", function () {
+    var n = value();
+    if (n < MIN || n > MAX) { err.textContent = "Nhập số tiền từ 1.000đ đến 500.000.000đ."; return; }
+    err.textContent = "";
+    store("gpv.donate.bank", sel.value);
+    location.href = "https://dl.vietqr.io/pay?app=" + encodeURIComponent(sel.value) + "&ba=" + ACC + "@" + BANK +
+      "&am=" + n + "&tn=" + encodeURIComponent(NOTE) + "&bn=" + encodeURIComponent(NAME);
+  });
+  fill(FALLBACK.map(function (a) { return { id: a[0], name: a[1] }; }));
+  // Lấy danh sách đầy đủ các app ngân hàng từ VietQR; lỗi thì giữ danh sách rút gọn.
   try {
     var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
     var ctl = new AbortController(); var t = setTimeout(function () { ctl.abort(); }, 6000);
@@ -79,9 +106,9 @@ a{color:#ae1c3f}
         clearTimeout(t);
         var list = (j && (j.apps || j.data)) || [];
         var out = list.filter(function (a) { return a && a.appId && (a.appName || a.bankName); })
-          .sort(function (a, b) { return (b.monthlyInstall || 0) - (a.monthlyInstall || 0); })
-          .map(function (a) { return { id: a.appId, name: a.appName || a.bankName }; });
-        if (out.length >= 5) { apps = out; render(); }
+          .map(function (a) { return { id: a.appId, name: a.appName || a.bankName }; })
+          .sort(function (a, b) { return a.name.localeCompare(b.name, "vi"); });
+        if (out.length >= 5) fill(out);
       }).catch(function () {});
   } catch (e) {}
 })();
