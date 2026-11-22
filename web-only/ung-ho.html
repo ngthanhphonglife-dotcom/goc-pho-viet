@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ủng hộ tác giả - Góc Phố Việt</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:560px;margin:0 auto;padding:24px 16px 48px;line-height:1.6;color:#3b2a2a;background:#fbf4e6}
+h1{color:#ae1c3f;font-size:1.6rem}
+a{color:#ae1c3f}
+.note{background:#fff;border:1px solid #e6d9c6;border-radius:10px;padding:12px 14px}
+.qr{display:block;width:100%;max-width:360px;height:auto;margin:16px auto;border-radius:14px;border:1px solid #e6d9c6}
+.pay{background:#fff;border:1px solid #e6d9c6;border-radius:10px;padding:12px 14px;margin:16px 0}
+.pay h2{color:#ae1c3f;font-size:1.05rem;margin:0 0 .4em}
+.chips,.banks{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid #ae1c3f;color:#ae1c3f;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+.chip[aria-pressed="true"]{background:#ae1c3f;color:#fff}
+.bank{display:inline-block;background:#ae1c3f;color:#fff;text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:600}
+.small{font-size:.9rem;color:#6b5a5a}
+</style>
+</head>
+<body>
+<h1>Mời tác giả ly cà phê ☕</h1>
+<p>Cảm ơn bạn đã chơi <b>Góc Phố Việt</b>. Game miễn phí và sẽ luôn chơi đầy đủ, không cần ủng hộ. Nếu bạn thích và muốn tiếp sức để mình làm thêm nội dung mới, bạn có thể quét mã dưới đây bằng app ngân hàng.</p>
+<div class="pay">
+<h2>Chuyển nhanh bằng app ngân hàng (trên điện thoại)</h2>
+<p class="small">Chọn số tiền, rồi chọn app ngân hàng bạn đang dùng. App sẽ mở sẵn màn hình chuyển khoản, bạn chỉ cần xác nhận. Nếu không mở được, hãy mở trang này bằng Safari hoặc Chrome (không phải trong Facebook hay Zalo), hoặc dùng mã QR bên dưới.</p>
+<div class="chips" id="amounts" role="group" aria-label="Số tiền">
+<button class="chip" type="button" data-am="20000" aria-pressed="false">20.000đ</button>
+<button class="chip" type="button" data-am="50000" aria-pressed="true">50.000đ</button>
+<button class="chip" type="button" data-am="100000" aria-pressed="false">100.000đ</button>
+</div>
+<div class="banks" id="banks"></div>
+</div>
+<p class="small">Hoặc quét mã QR bằng app ngân hàng (trên máy tính, hoặc lưu ảnh mã rồi chọn quét từ ảnh trong app):</p>
+<img class="qr" src="ung-ho-qr.jpg" alt="Mã VietQR ủng hộ tác giả Nguyễn Thanh Phong, VietinBank" width="527" height="597">
+<p class="note">Ủng hộ hoàn toàn tự nguyện, bạn chọn số tiền tuỳ ý. Việc này không mở khoá gì trong game và không ảnh hưởng ván chơi của bạn. Tiền chuyển thẳng tới tài khoản của tác giả qua ngân hàng, game không thu hay lưu thông tin thanh toán của bạn.</p>
+<p><a href="./">← Về trang chơi game</a></p>
+
+<hr>
+<h1>Buy the author a coffee ☕</h1>
+<p>Thank you for playing <b>Goc Pho Viet</b>. The game is free and fully playable without any support. If you enjoy it and want to help me make more content, you can scan the Vietnamese VietQR code above with a Vietnamese banking app.</p>
+<p class="small">Support is entirely voluntary, unlocks nothing in the game and does not affect your save. Money goes straight to the author's bank account; the game does not collect or store any payment information.</p>
+<script>
+(function () {
+  var ACC = "109879958615", BANK = "icb", NAME = "NGUYEN THANH PHONG", NOTE = "Ung ho Goc Pho Viet";
+  var amount = 50000;
+  var FALLBACK = [["icb", "VietinBank iPay"], ["bidv", "BIDV SmartBanking"], ["mb", "MB Bank"], ["acb", "ACB ONE"], ["ocb", "OCB OMNI"]];
+  var box = document.getElementById("banks");
+  var apps = FALLBACK.map(function (a) { return { id: a[0], name: a[1] }; });
+  function link(id) {
+    return "https://dl.vietqr.io/pay?app=" + encodeURIComponent(id) + "&ba=" + ACC + "@" + BANK +
+      "&am=" + amount + "&tn=" + encodeURIComponent(NOTE) + "&bn=" + encodeURIComponent(NAME);
+  }
+  function render() {
+    box.textContent = "";
+    apps.forEach(function (a) {
+      var el = document.createElement("a");
+      el.className = "bank"; el.textContent = a.name; el.href = link(a.id); el.rel = "noopener";
+      box.appendChild(el);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#amounts .chip"), function (c) {
+    c.addEventListener("click", function () {
+      amount = +c.getAttribute("data-am");
+      Array.prototype.forEach.call(document.querySelectorAll("#amounts .chip"), function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
+      render();
+    });
+  });
+  render();
+  // Lấy danh sách đầy đủ các app ngân hàng từ VietQR; lỗi thì giữ danh sách rút gọn ở trên.
+  try {
+    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    var ctl = new AbortController(); var t = setTimeout(function () { ctl.abort(); }, 6000);
+    fetch("https://api.vietqr.io/v2/" + (ios ? "ios" : "android") + "-app-deeplinks", { signal: ctl.signal })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (j) {
+        clearTimeout(t);
+        var list = (j && (j.apps || j.data)) || [];
+        var out = list.filter(function (a) { return a && a.appId && (a.appName || a.bankName); })
+          .sort(function (a, b) { return (b.monthlyInstall || 0) - (a.monthlyInstall || 0); })
+          .map(function (a) { return { id: a.appId, name: a.appName || a.bankName }; });
+        if (out.length >= 5) { apps = out; render(); }
+      }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

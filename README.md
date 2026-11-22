@@ -125,7 +125,7 @@ Hoạ sĩ có thể thay từng lớp SVG trong `public/art/world/` nếu giữ 
 
 ## Phát hành
 
-- **Web:** chạy trên Netlify (https://goc-pho-viet.netlify.app/), tự build lại mỗi lần đẩy lên `main` theo `netlify.toml`. Trang hỗ trợ: `/support.html`; chính sách riêng tư: `/privacy.html`.
+- **Web:** chạy trên Netlify (https://goc-pho-viet.netlify.app/), tự build lại mỗi lần đẩy lên `main` theo `netlify.toml`. Trang hỗ trợ: `/support.html`; chính sách riêng tư: `/privacy.html`. Trang ủng hộ tác giả (mã VietQR, chỉ có trên web, không link từ app iOS, Hỗ trợ hay Chính sách): `/ung-ho.html`; tệp nằm trong `web-only/` và `netlify.toml` chép vào `dist` nên không vào bản iOS.
 - **Trước mỗi bản:** làm theo `docs/RELEASE_CHECKLIST.md` (đo hiệu năng trên iPhone thật, chơi thử, build và test) và tăng `VERSION` trong `src/version.ts` và `public/sw.js`.
 - **iOS:** bản app dùng Capacitor, nằm trên nhánh `app-capacitor` và build với `--mode app` (đường dẫn tương đối). Workflow `auto-ios-release.yml` tự gộp `main` vào `app-capacitor`, build, ký và đưa lên TestFlight mỗi khi có thay đổi mã. Chỉ bước **Gửi duyệt (Add for Review)** trong App Store Connect là làm tay. Workflow `ios-testflight.yml` chạy tay khi cần.
 - **Android / Google Play:** làm sau (cần tài khoản nhà phát triển và đợt thử kín 12 người trong 14 ngày).

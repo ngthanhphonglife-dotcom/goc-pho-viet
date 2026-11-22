@@ -1,6 +1,7 @@
+# Tệp trong web-only/ chỉ đưa lên Netlify (không vào bản iOS vì workflow iOS tự build không chạy lệnh cp này).
 # Bản web chạy trên Netlify (https://goc-pho-viet.netlify.app/). Netlify tự dựng lại mỗi lần đẩy lên nhánh main.
 [build]
-  command = "npm run build"
+  command = "npm run build && cp web-only/* dist/"
   publish = "dist"
 
 [build.environment]
