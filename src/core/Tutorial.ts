@@ -11,25 +11,26 @@ export interface TutorialState { step: TutStep; skipped?: boolean }
 
 export interface TutStepInfo { id: TutStep; title: string; text: string; /** nút trên màn hình cần chỉ vào */ target?: "shop" | "stall" | "sell" }
 export const TUT_STEPS: TutStepInfo[] = [
-  { id: "buy", title: "Mua nguyên liệu", text: "Chạm Cửa hàng, bấm + một món (ví dụ bịch đá) rồi Mua hàng.", target: "shop" },
-  { id: "brew", title: "Pha ly đầu tiên", text: "Chạm Quầy hàng, chọn món, bấm Pha chế. Trên quầy cứ làm theo dòng gợi ý phía dưới.", target: "stall" },
-  { id: "sell", title: "Bán ly đầu tiên", text: "Có khách rồi! Chạm Bán hàng rồi giao ly cho khách.", target: "sell" },
-  { id: "day", title: "Kết thúc ngày", text: "Bán tới tối, hoặc Quầy hàng › Đóng quầy để xem tổng kết ngày." },
+  { id: "buy", title: "Mua nguyên liệu", text: "Chạm Cửa hàng › bấm + một món › Mua hàng.", target: "shop" },
+  { id: "brew", title: "Pha ly đầu tiên", text: "Chạm Quầy hàng › chọn món › Pha chế. Trên quầy làm theo ô vàng.", target: "stall" },
+  { id: "sell", title: "Bán ly đầu tiên", text: "Có khách rồi! Chạm Bán hàng để giao ly.", target: "sell" },
+  { id: "day", title: "Kết thúc ngày", text: "Bán tới tối để xem tổng kết ngày." },
 ];
-/** Mẹo hiện một lần khi mở bảng lần đầu (tên bảng → câu mẹo). */
+/** Mẹo hiện một lần khi mở bảng lần đầu (tên bảng → câu mẹo). Bản 0.67: mỗi mẹo một câu ngắn. */
 export const TIPS: Record<string, string> = {
-  Debt: "Mỗi tối Chủ Nhật trả tiền trọ. Thiếu vốn thì mượn mẹ hoặc vay quỹ tín dụng; trễ hẹn sẽ mất uy tín và chưa vay thêm được.",
-  Upgrade: "Mỗi hạng mục có 3 mức. Mức 1 mua được ngay; mức cao hơn cần uy tín và giấy tờ. Cả bốn hạng mục cùng lên mức thì quầy lên cấp.",
-  Decorate: "Mua đồ rồi bấm Đặt để bày ra vỉa hè. Mỗi điểm sức hút thêm 1% khách. Bày đồ trên vỉa hè cần Giấy phép vỉa hè còn hạn.",
-  Map: "Chạm một khu để đi tới đó. Khu mới mở dần theo cấp uy tín; có khu cho dời quầy tới bán, mỗi nơi đông khách vào giờ khác nhau.",
-  Offices: "Làm giấy tờ ở đây trong giờ làm việc. Nâng quầy lên mức 2 cần Đăng ký hộ kinh doanh; có đăng ký thì mỗi tuần nộp thuế một lần.",
-  Ingredients: "Ô viền đỏ là sắp hết. Hết nguyên liệu thì không pha được — ghé tạp hoá Cô Ba trước giờ đông khách.",
-  Reputation: "Khách hài lòng thì uy tín tăng, khách bỏ đi thì giảm. Uy tín từ bán hàng tối đa +12 mỗi ngày; nhiệm vụ và câu chuyện hàng xóm cho thêm.",
-  Bag: "Túi đồ gom mọi thứ của bạn: nguyên liệu, giấy tờ, thành tựu và hồ sơ (đổi tên ở đây).",
-  Plans: "Đây là chỗ tiêu tiền khi quán đã vững: thuê người phụ quán (xếp ca, trả công theo ngày) và góp tiền làm sáu công trình cho phố Hiên Nhà.",
-  Season: "Một năm trong game dài 28 ngày, mỗi mùa 7 ngày. Mỗi mùa có một món riêng và lượng khách khác nhau; ngày lễ hội nhớ chạm vào đây nhận quà.",
-  Journal: "Nói chuyện và tặng nước để thêm tim với hàng xóm. Đủ tim thì họ kể chuyện riêng — nghe chuyện được thêm uy tín.",
-  QuestLog: "Việc hằng ngày đổi mỗi sáng. Làm xong nhớ bấm nhận thưởng trước khi sang ngày mới.",
+  Brew: "Kéo đồ thả vào ly. Đồ rót thì giữ tay, thả ra khi mực chạm vạch vàng. Cứ làm theo món đang nhún ▼.",
+  Debt: "Tối Chủ Nhật trả tiền trọ. Thiếu thì mượn mẹ hoặc vay quỹ, đừng trễ hẹn.",
+  Upgrade: "Mỗi hạng mục có 3 mức. Cả bốn cùng lên mức thì quầy lên cấp.",
+  Decorate: "Mua đồ rồi bấm Đặt để bày ra vỉa hè; mỗi điểm sức hút thêm 1% khách.",
+  Map: "Chạm một khu để đi tới; khu mới mở dần theo uy tín.",
+  Offices: "Làm giấy tờ trong giờ hành chính; nâng quầy mức 2 cần Đăng ký hộ kinh doanh.",
+  Ingredients: "Ô viền đỏ là sắp hết; ghé Cô Ba trước giờ đông khách.",
+  Reputation: "Khách vui thì uy tín tăng, khách bỏ đi thì giảm.",
+  Bag: "Túi đồ gom nguyên liệu, giấy tờ, thành tựu và hồ sơ của bạn.",
+  Plans: "Quán vững rồi thì thuê người phụ và góp tiền làm công trình cho phố.",
+  Season: "Mỗi mùa 7 ngày, có món riêng; ngày lễ chạm vào đây nhận quà.",
+  Journal: "Nói chuyện, tặng nước để thêm tim; đủ tim thì hàng xóm kể chuyện riêng.",
+  QuestLog: "Việc hằng ngày đổi mỗi sáng; làm xong nhớ bấm nhận thưởng.",
 };
 const ORDER: TutStep[] = ["intro", "buy", "brew", "sell", "day", "done"];
 const NEXT: Record<TutEvent, [TutStep, TutStep]> = { intro: ["intro", "buy"], bought: ["buy", "brew"], brewed: ["brew", "sell"], sold: ["sell", "day"], newDay: ["day", "done"] };
@@ -39,11 +40,10 @@ export function introScript(name: string, shop: string, hello = ""): Script {
   return {
     start: "a",
     nodes: {
-      a: { who: "npc", text: `Ủa, ${name} đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con bỏ việc văn phòng ra đây bán cà phê hả? Gan dữ! Chú ưng mấy đứa dám làm lắm.`, goto: hello ? "a2" : "b" },
+      a: { who: "npc", text: `Ủa, ${name} đó hả? Chú là Tư, sửa xe sát bên. Bỏ văn phòng ra bán cà phê hả? Gan dữ!`, goto: hello ? "a2" : "b" },
       ...(hello ? { a2: { who: "npc" as const, text: hello, goto: "b" } } : {}),
-      b: { who: "me", text: `Dạ con chào chú Tư! Con mới mua lại chiếc xe cũ, đặt tên là “${shop}”. Mà con chưa biết bắt đầu từ đâu…`, goto: "c" },
-      c: { who: "npc", text: "Dễ ợt hà! Sáng mua nguyên liệu ở tạp hoá Cô Ba, về quầy pha, rồi bán cho bà con. Tối coi sổ lời lỗ là xong một ngày.", goto: "d" },
-      d: { who: "npc", text: "Giờ con làm thử một lượt nghen: mua một món, pha một ly, bán một ly. Chú đứng đây coi cho.", choices: [{ text: "Dạ, con làm thử liền!" }, { text: "Dạ con biết rồi, để con tự làm ạ. (Bỏ qua hướng dẫn)", effects: [{ type: "action", id: "tutorial-skip" }] }] },
+      b: { who: "me", text: `Dạ chào chú! Con mới mua xe, đặt tên “${shop}”. Mà chưa biết làm sao…`, goto: "c" },
+      c: { who: "npc", text: "Dễ ợt: mua đồ ở Cô Ba, pha, rồi bán. Làm thử một ly nghen!", choices: [{ text: "Dạ, con làm thử liền!" }, { text: "Con tự làm được. (Bỏ qua hướng dẫn)", effects: [{ type: "action", id: "tutorial-skip" }] }] },
     },
   };
 }
@@ -52,8 +52,8 @@ export function firstSaleScript(): Script {
   return {
     start: "a",
     nodes: {
-      a: { who: "npc", text: "Đó, mở hàng rồi đó! Khách vui thì quán có thêm uy tín, uy tín cao thì mở được món mới với nâng cấp quầy.", goto: "b" },
-      b: { who: "npc", text: "Giờ cứ bán tới tối. Hết nguyên liệu thì qua Cô Ba. Lát rảnh ghé tiệm chú chơi nghen!", choices: [{ text: "Dạ, con cảm ơn chú Tư!" }] },
+      a: { who: "npc", text: "Mở hàng rồi đó! Khách vui thì có uy tín, uy tín cao mở được món mới.", goto: "b" },
+      b: { who: "npc", text: "Cứ bán tới tối, hết đồ thì qua Cô Ba nghen!", choices: [{ text: "Dạ, con cảm ơn chú Tư!" }] },
     },
   };
 }

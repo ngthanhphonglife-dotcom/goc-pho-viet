@@ -277,7 +277,20 @@
 .bd-ghost.shaking img { animation: bdShake 0.18s linear infinite; }
 @keyframes bdShake { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
 .bd-ghost[style*="--rot"] img { transform: rotate(var(--rot)); }
-.brew-hint { flex: none; margin: calc(10 * var(--s)) calc(14 * var(--s)) 0; text-align: center; font-weight: 700; font-size: calc(30 * var(--s)); color: #fff4dc; min-height: calc(40 * var(--s)); }
+.brew-hint { flex: none; margin: calc(10 * var(--s)) calc(14 * var(--s)) 0; padding: calc(12 * var(--s)) calc(20 * var(--s)); text-align: center; font-weight: 800; font-size: calc(32 * var(--s)); line-height: 1.25; color: #3a2416; background: #ffe08a; border: calc(4 * var(--s)) solid #4b2e2e; border-radius: calc(24 * var(--s)); box-shadow: 0 calc(5 * var(--s)) 0 #4b2e2e; min-height: calc(40 * var(--s)); }
+.brew-hint:empty { visibility: hidden; }
+/* Bản 0.67: đang rót — tới vạch thì xanh nhấp nháy "thả tay", quá vạch thì đỏ */
+.brew-hint[data-mode="stop"] { background: #7fd67a; animation: bsPulseHint 0.5s ease-in-out infinite; }
+.brew-hint[data-mode="over"] { background: #ff8f7a; color: #fff; }
+@keyframes bsPulseHint { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+.bs-gauge.at-mark .bs-gmark { background: #7fd67a !important; box-shadow: 0 0 calc(12 * var(--s)) #7fd67a; }
+.bs-gauge.over-mark .bs-gbar { box-shadow: 0 0 0 calc(4 * var(--s)) #ff8f7a; }
+/* Bản 0.67: đồ món này không dùng thì mờ đi cho đỡ rối */
+.bd-tool.bd-unused { opacity: 0.35; filter: grayscale(0.7); }
+/* Bản 0.67: ly chưa đạt — vì sao và lần sau làm thế nào */
+.brew-review { position: absolute; left: calc(30 * var(--s)); right: calc(30 * var(--s)); bottom: calc(150 * var(--s)); z-index: 20; padding: calc(24 * var(--s)) calc(28 * var(--s)); background: #fff8ea; color: #3a2416; border: calc(5 * var(--s)) solid #4b2e2e; border-radius: calc(28 * var(--s)); box-shadow: 0 calc(10 * var(--s)) calc(30 * var(--s)) rgba(0,0,0,0.4); font-size: calc(30 * var(--s)); display: flex; flex-direction: column; gap: calc(12 * var(--s)); }
+.brew-review ul { margin: 0; padding-left: calc(36 * var(--s)); display: flex; flex-direction: column; gap: calc(8 * var(--s)); }
+.brew-review button { align-self: center; min-width: calc(260 * var(--s)); }
 .brew-verdict { flex: none; margin: calc(4 * var(--s)) calc(14 * var(--s)) 0; text-align: center; font-weight: 700; font-size: calc(30 * var(--s)); color: #f1d9b0; min-height: calc(40 * var(--s)); }
 .brew-verdict[data-pts="2"] { color: #9fe39a; }
 .brew-verdict[data-pts="0"] { color: #ffb4a0; }
@@ -343,6 +356,7 @@
   .bs-top { grid-row: 1 / span 3; align-content: start; grid-template-columns: 1fr; border-radius: calc(28 * var(--s)); border-bottom: calc(5 * var(--s)) solid #4b2e2e; }
   .bs-guest { grid-row: auto; }
   .bs-cancel.btn { bottom: auto; top: calc(10 * var(--s)); }
+  .bs-help.btn { bottom: auto; top: calc(10 * var(--s)); }
   .brew-desk { border-radius: calc(28 * var(--s)); }
 }
 
@@ -1109,3 +1123,8 @@
 .ph.big .ph-title { font-size: calc(30 * var(--u)); }
 .ph-edit { display: grid; gap: calc(6 * var(--u)); font-size: calc(24 * var(--u)); color: var(--sub); text-align: left; margin: calc(8 * var(--u)) 0; }
 .ph-edit input { font: inherit; font-size: calc(26 * var(--u)); padding: calc(12 * var(--u)); border-radius: calc(14 * var(--u)); border: calc(3 * var(--u)) solid var(--border); color: var(--ink); }
+
+/* Bản 0.67: nút "?" và khung Cách pha trên quầy */
+.bs-help.btn { position: absolute; z-index: 2; right: calc(150 * var(--s)); bottom: calc(-30 * var(--s)); min-height: 0; min-width: 0; width: calc(64 * var(--s)); height: calc(64 * var(--s)); padding: 0; border-radius: 50%; font-size: calc(34 * var(--s)); font-weight: 800; }
+.brew-howto { position: absolute; left: calc(30 * var(--s)); right: calc(30 * var(--s)); top: calc(330 * var(--s)); z-index: 21; padding: calc(24 * var(--s)) calc(28 * var(--s)); background: #fff8ea; color: #3a2416; border: calc(5 * var(--s)) solid #4b2e2e; border-radius: calc(28 * var(--s)); box-shadow: 0 calc(10 * var(--s)) calc(30 * var(--s)) rgba(0,0,0,0.4); font-size: calc(30 * var(--s)); }
+.brew-howto ol { margin: calc(10 * var(--s)) 0 0; padding-left: calc(40 * var(--s)); display: flex; flex-direction: column; gap: calc(8 * var(--s)); }

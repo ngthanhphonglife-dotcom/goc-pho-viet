@@ -541,6 +541,8 @@ export class Boot {
     this.brewPanel = new BrewPanel(this.hosts.app);
     this.brewPanel.fxOn = () => this.fx.on;
     this.brewPanel.ease = () => this.upgrades.brewEase * this.health.easeMul;   // Phase 49: mệt thì khó canh vạch
+    const noBeginner = (() => { try { return sessionStorage.getItem("gpv.test.nobeginner") === "1"; } catch { return false; } })();
+    this.brewPanel.beginner = () => !noBeginner && this.screen === "game" && (this.state.value.lifetime?.cups ?? 0) < 10;   // Bản 0.67: 10 ly đầu khách dễ tính hơn
 
     // Phase 13: trang trí + chế độ sắp xếp
     this.decoratePanel = new DecoratePanel(this.hosts.app, this.decor, () => this.state.value.money, {
