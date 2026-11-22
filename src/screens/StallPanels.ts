@@ -235,12 +235,20 @@ export class BrewPanel extends Modal {
   ease: () => number = () => 1;
   /** Phase 49: tay nhanh / chậm theo sức khoẻ (mệt thì rót, xay chậm hơn). */
   speed: () => number = () => 1;
+  /** Bản 0.67: người mới (bán chưa đủ 10 ly) — vạch rót rộng hơn, không bị trừ vì sai thứ tự. */
+  beginner: () => boolean = () => false;
+  /** Độ lệch cho phép khi rót / xay (tỉ lệ so với lượng cần). */
+  private tolerance(): number { return 0.2 * Math.min(1.5, this.ease()) * (this.beginner() ? 1.5 : 1); }
   private get zones() { const e = this.ease(); return { perfect: Math.min(0.2, 0.09 * e), good: Math.min(0.4, 0.24 * e) }; }
   /** Pha bằng máy pha (tay cầm, nén, chiết) thay cho phin? Tính theo thao tác người chơi đã làm. */
   get byMachine(): boolean { return this.done.some((x) => x.tool === "pf" || x.tool === "tamper" || x.tool === "espresso" || x.to === "pf"); }
   /** Phase 43: đang làm món ăn (bánh mì) — quầy bày lò nướng, chảo, thớt. */
   get food(): boolean { return this.recipe?.kind === "food"; }
   private breadEl!: HTMLElement;
+  /** Đồ món này có dùng (đồ không dùng thì làm mờ cho đỡ rối mắt). */
+  private uses: Set<BrewTool> | null = null;
+  /** Đang đọc lời nhận xét sau khi giao ly chưa đạt. */
+  private reviewTimer = 0;
   private panEl!: HTMLElement;
   private boardEl!: HTMLElement;
   private stepActs(st: { acts: BrewAct[]; alt?: BrewAct[] }): BrewAct[] { return this.byMachine && st.alt ? st.alt : st.acts; }
@@ -259,6 +267,8 @@ export class BrewPanel extends Modal {
     this.recipe = r;
     this.guest = guest;
     this.step = 0; this.score = 0; this.done = []; this.holding = null;
+    this.uses = null;
+    window.clearTimeout(this.reviewTimer);
     this.desk$ = freshDesk();
     const k = this.kettle, now = performance.now();
     if (k.at) k.t = Math.max(0.35, k.t - ((now - k.at) / 1000) * 0.004);
@@ -285,6 +295,7 @@ export class BrewPanel extends Modal {
         }
         this.kettleTick(dt);
         if (this.food) this.foodTick(dt);
+        this.liveHint();
         this.raf = requestAnimationFrame(loop);
       };
       this.raf = requestAnimationFrame(loop);
@@ -315,6 +326,11 @@ export class BrewPanel extends Modal {
     const x = button("", top, "Huỷ", () => this.close());
     x.classList.add("bs-cancel");
     x.dataset.panel = "cancel";
+    // Bản 0.67: quên cách pha thì chạm "?" xem lại ba thao tác
+    const help = button("", top, "?", () => this.toggleHowto(stage));
+    help.classList.add("bs-help");
+    help.dataset.panel = "howto";
+    help.setAttribute("aria-label", "Cách pha");
     const auto = button("", top, "Làm bước này", () => this.hit());
     auto.dataset.panel = "hit";
     auto.hidden = true;   // chỉ cho test / trợ năng gọi qua mã
@@ -331,6 +347,7 @@ export class BrewPanel extends Modal {
     const uses = new Set(this.recipe.steps.flatMap((st) => [...st.acts, ...(st.alt ?? [])]).map((a) => a.tool));
     const slotTools = SLOT_TOOLS.filter((t) => uses.has(t));
     // Phase 60: món theo buổi thì bày đồ của món đó thay cho mấy hũ ít dùng
+    this.uses = uses;
     const shelf: BrewTool[] = slotTools.length ? [...(["sugar", "condensed"] as BrewTool[]), ...slotTools] : ["sugar", "condensed", "milk", "tea", "kumquat", "peach"];
     for (const t of shelf) this.tool(back, t);
     // hàng máy
@@ -399,6 +416,13 @@ export class BrewPanel extends Modal {
     el("span", "bd-label", bin, "Đổ đi làm lại");
     this.hintEl = el("p", "brew-hint", stage);
     this.verdict = el("p", "brew-verdict", stage, "");
+    // Bản 0.67: đồ món này không dùng thì làm mờ (vẫn kéo được)
+    const need = this.uses;
+    if (need) for (const t of this.desk.querySelectorAll<HTMLElement>(".bd-tool[data-tool]")) {
+      const id = t.dataset.tool as BrewTool;
+      const used = need.has(id) || (id === "beans" && (need.has("grinder") || need.has("beans"))) || (id === "crushed" && need.has("crusher"));
+      t.classList.toggle("bd-unused", !used);
+    }
     this.drawCup();
     this.drawMachines();
   }
@@ -969,7 +993,7 @@ export class BrewPanel extends Modal {
       m.style.bottom = band[0] * scale + "%";
       m.style.height = (band[1] - band[0]) * scale + "%";
     } else if (nx?.amt) {
-      const tgt = base + nx.amt, tol = 0.2 * nx.amt * Math.min(1.5, this.ease());
+      const tgt = base + nx.amt, tol = this.tolerance() * nx.amt;
       const m = el("i", "bs-gmark", bar);
       m.style.bottom = Math.max(0, (tgt - tol) * scale) + "%";
       m.style.height = Math.max(2, 2 * tol * scale) + "%";
@@ -1044,6 +1068,65 @@ export class BrewPanel extends Modal {
     if (d.phin === "cup") this.phinEl.dataset.spot = "phin"; else delete this.phinEl.dataset.spot;
   }
 
+  /**
+   * Bản 0.67: đang giữ tay rót / giữ nút máy thì dòng gợi ý báo ngay: còn thiếu, đã tới vạch (thả tay!), hay đã quá vạch.
+   * Trước đây rót được 85% là dòng gợi ý đã nhảy sang bước sau, người mới tưởng phải rót tiếp nên hay rót quá tay.
+   */
+  private liveHint(): void {
+    if (!this.hintEl) return;
+    const hk = this.holding, po = this.pouring;
+    const tool: BrewTool | null = po ? po.t : hk && hk !== "seal" ? (HOLD[hk].tool as BrewTool) : null;
+    const sp: BrewSpot | null = po ? po.sp : hk && hk !== "seal" ? (HOLD[hk].to as BrewSpot) : null;
+    if (!tool || !sp || tool === "shaker") { if (this.hintEl.dataset.mode) { delete this.hintEl.dataset.mode; this.gauge?.classList.remove("at-mark", "over-mark"); this.render(); } return; }
+    const k = `${tool}>${sp}`;
+    const need = this.acts.filter((a) => a.amt && key(a) === k).reduce((n, a) => n + a.amt!, 0);
+    if (!need) return;
+    const have = this.done.filter((x) => key(x) === k).reduce((n, x) => n + x.amt, 0);
+    const tol = this.tolerance(), r = have / need;
+    const mode = r > 1 + tol ? "over" : r >= 1 - tol ? "stop" : "pour";
+    const text = mode === "over" ? "Quá vạch rồi! Thả tay ra ngay" : mode === "stop" ? "Tới vạch rồi, thả tay ra!" : `Giữ tay… (${Math.min(99, Math.round(r * 100))}%) — thả khi chạm vạch vàng`;
+    if (this.hintEl.textContent !== text) this.hintEl.textContent = text;
+    this.hintEl.dataset.mode = mode;
+    this.gauge?.classList.toggle("at-mark", mode === "stop");
+    this.gauge?.classList.toggle("over-mark", mode === "over");
+  }
+
+  /** Bản 0.67: khung "Cách pha" (ba thao tác), chạm lần nữa hoặc chạm khung để ẩn. */
+  private toggleHowto(stage: HTMLElement): void {
+    const old = stage.querySelector(".brew-howto");
+    if (old) { old.remove(); return; }
+    const box = el("div", "brew-howto", stage);
+    box.dataset.howto = "1";
+    el("strong", "", box, this.food ? "Cách làm" : "Cách pha");
+    const ul = el("ol", "", box);
+    for (const t of [
+      "Kéo đồ thả vào ly (hoặc vào máy, phin, bình lắc).",
+      "Đồ rót và nút máy: giữ tay, thả ra khi mực chạm vạch vàng.",
+      "Món đang nhún ▼ là việc cần làm tiếp; đồ mờ là món này không cần.",
+      "Xong thì kéo ly đưa cho khách.",
+    ]) el("li", "", ul, t);
+    box.addEventListener("pointerdown", () => box.remove());
+  }
+
+  /** Bản 0.67: lỗi khi pha → lời khuyên cụ thể cho lần sau. */
+  private static tipFor(e: string): string {
+    if (e.includes("rót hơi nhiều")) return "Rót quá vạch: thả tay khi mực vừa chạm vạch vàng.";
+    if (e.includes("rót hơi ít")) return "Rót chưa tới vạch: giữ tay lâu thêm chút.";
+    if (e.startsWith("xay")) return "Xay chưa đúng: nhìn số muỗng hiện dưới máy xay.";
+    if (e.startsWith("sữa")) return "Đánh sữa: thả nút khi vạch Độ nóng tới vạch vàng.";
+    if (e === "thiếu bước") return "Thiếu bước: làm lần lượt theo món đang nhún ▼.";
+    if (e === "sai thứ tự") return "Sai thứ tự: làm theo dòng \"Tiếp theo\" bên dưới.";
+    if (e === "hơi ít" || e === "hơi nhiều") return "Sai số lần: nhìn số (đã x/y) ở dòng \"Tiếp theo\".";
+    if (e.startsWith("nhấc phin")) return "Chờ cà phê nhỏ giọt hết rồi mới nhấc phin.";
+    if (e === "chưa dập nắp") return "Nhớ dập nắp trước khi đưa khách.";
+    if (e === "chưa gói giấy") return "Nhớ gói giấy trước khi đưa khách.";
+    if (e.startsWith("cho thứ")) return "Lỡ cho thêm thứ khác: chỉ dùng đồ đang sáng, đồ mờ là món này không cần.";
+    if (e === "nước chưa sôi") return "Bấm Đun, chờ ấm sôi rồi mới rót.";
+    if (e.includes("tràn")) return "Bị tràn: thả tay sớm hơn.";
+    if (e.includes("bánh") || e.includes("trứng")) return "Canh vạch Độ giòn / Độ chín, tới khoảng vàng thì lấy ra.";
+    return "Làm chậm lại, theo dòng \"Tiếp theo\" bên dưới.";
+  }
+
   /** Giao ly: chấm theo công thức — thiếu / thừa / sai lượng / sai thứ tự / nhấc phin sớm / tràn. Khách nhận ly và nói cảm nhận. */
   private serve(): void {
     const errs: string[] = [];
@@ -1053,7 +1136,7 @@ export class BrewPanel extends Modal {
       const a = p.act;
       if ((a.tool === "cup" || a.tool === "bread") && a.to === "tray") continue;
       if (p.have <= 0) { if (a.tool === "sealer") { err += 1; errs.push("chưa dập nắp"); } else if (a.tool === "paper") { err += 1; errs.push("chưa gói giấy"); } else { err += 3; errs.push("thiếu bước"); } continue; }
-      if (a.amt) { const rel = Math.abs(p.have - p.need) / p.need, tol = 0.2 * Math.min(1.5, this.ease()); if (rel > tol) { err += rel > tol * 2.5 ? 3 : 1; /* lệch quá nửa thì hỏng ly như thiếu bước */ errs.push(a.tool === "grinder" ? (p.have < p.need ? "xay hơi ít" : "xay hơi nhiều") : a.tool === "steam" ? (p.have < p.need ? "sữa chưa đủ nóng" : "sữa nóng quá") : p.have < p.need ? "rót hơi ít" : "rót hơi nhiều"); } }
+      if (a.amt) { const rel = Math.abs(p.have - p.need) / p.need, tol = this.tolerance(); if (rel > tol) { err += rel > tol * 2.5 ? 3 : 1; /* lệch quá nửa thì hỏng ly như thiếu bước */ errs.push(a.tool === "grinder" ? (p.have < p.need ? "xay hơi ít" : "xay hơi nhiều") : a.tool === "steam" ? (p.have < p.need ? "sữa chưa đủ nóng" : "sữa nóng quá") : p.have < p.need ? "rót hơi ít" : "rót hơi nhiều"); } }
     }
     // số lượng (muỗng, quả, vòng khuấy, lần lắc): so tổng
     const want = new Map<string, number>(), got = new Map<string, number>();
@@ -1068,7 +1151,7 @@ export class BrewPanel extends Modal {
     const order = [...new Set(this.acts.map(key))].map(firstAt).filter((i) => i >= 0);
     let inv = 0;
     for (let i = 1; i < order.length; i++) if (order[i] < order[i - 1]) inv++;
-    if (inv && !this.food) { err += Math.min(2, inv); errs.push("sai thứ tự"); }   // bánh mì: nướng bánh, chiên trứng song song được
+    if (inv && !this.food && !this.beginner()) { err += Math.min(2, inv); errs.push("sai thứ tự"); }   // bánh mì: nướng bánh, chiên trứng song song được
     if (this.food) {
       if (d.toastAt >= 0 && d.toastAt < TOAST_OK[0]) { err += 1; errs.push("bánh chưa giòn"); }
       if (d.toastAt > TOAST_OK[1]) { err += d.toastAt > 1.5 ? 2 : 1; errs.push("bánh cháy"); }
@@ -1091,7 +1174,19 @@ export class BrewPanel extends Modal {
     sfx.play(q === 3 ? "perfect" : q === 2 ? "good" : "miss");
     sfx.play("done");
     if (q === 3) this.splash("giọt", 2);
-    window.setTimeout(() => this.finish(q), 1100);
+    const quick = (() => { try { return sessionStorage.getItem("gpv.test.noreview") === "1"; } catch { return false; } })();   // test cũ
+    if (q === 3 || quick) { window.setTimeout(() => this.finish(q), 1100); return; }
+    // Bản 0.67: chưa đạt thì để người chơi đọc vì sao và cách sửa (trước đây chỉ hiện 1 giây rồi đóng)
+    const tips = [...new Set(errs.map((e) => BrewPanel.tipFor(e)))].slice(0, 2);
+    if (this.hintEl) this.hintEl.textContent = "";
+    const box = el("div", "brew-review", this.body.querySelector(".brew-stage") ?? this.body);
+    el("strong", "", box, q === 2 ? "Ly này tạm được. Lần sau:" : "Ly này chưa ngon. Lần sau:");
+    const ul = el("ul", "", box);
+    for (const t of tips) el("li", "", ul, t);
+    const ok = button("", box, "Đã hiểu", () => { window.clearTimeout(this.reviewTimer); this.finish(q); });
+    ok.dataset.review = "ok";
+    this.onClose = () => { window.clearTimeout(this.reviewTimer); this.finish(q); };   // đóng bảng lúc đang đọc vẫn tính ly đã giao
+    this.reviewTimer = window.setTimeout(() => this.finish(q), 6000);
   }
 
   /** Test cũ / trợ năng: làm trọn giai đoạn hiện tại; khi đặt debugPos thì chấm theo khoảng cách tới 0,5 như trước. */

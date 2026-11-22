@@ -66,7 +66,7 @@ test("Phase 25: đặt tên, Chú Tư hướng dẫn, mua – pha – bán ly đ
   await page.waitForTimeout(700);
   await page.screenshot({ path: shot(info, "huong_dan_chu_tu") });
   const intro = await readAll(page, [0]);
-  expect(intro.length).toBe(4);
+  expect(intro.length).toBe(3);   // 0.67: Chú Tư nói ngắn lại (trước 4 câu)
   expect(intro[0]).toContain("Chú Tư: Ủa, Phong đó hả?");
   expect(intro[1]).toContain("Bạn: ");
   expect(intro[1]).toContain("“Quán Phố Nhỏ”");
@@ -144,7 +144,7 @@ test("Phase 25: đặt tên, Chú Tư hướng dẫn, mua – pha – bán ly đ
   await waitDialogue(page);
   const praise = await readAll(page, [0]);
   expect(praise.length).toBe(2);
-  expect(praise[0]).toContain("Chú Tư: Đó, mở hàng rồi đó!");
+  expect(praise[0]).toContain("Chú Tư: Mở hàng rồi đó!");
   expect(await G(page, "[T.step, s.today.cups, T.holdCustomers, cs.rate() > 0]")).toEqual(["day", 1, false, true]);
 
   // --- bước 4/4: hết Ngày 1 → xem tổng kết → sang ngày mới là xong hướng dẫn ---
@@ -180,7 +180,7 @@ test("Phase 25: đặt tên, Chú Tư hướng dẫn, mua – pha – bán ly đ
   await expect(up.locator(".tip")).toHaveCount(0);
   await up.locator(".btn.x").tap();
   await expect(up).toBeHidden();
-  expect(await G(page, "s.tips")).toEqual(["Upgrade"]);
+  expect(await G(page, "s.tips")).toEqual(["Brew", "Upgrade"]);   // 0.67: mẹo cách pha khi mở quầy lần đầu
 
   // --- Cài đặt › Xem lại hướng dẫn: Chú Tư nói lại, bảng 4 bước chạy lại, mẹo hiện lại; không thưởng lần hai ---
   const money = await G(page, "s.money");
@@ -302,7 +302,7 @@ test("Phase 25: bảng hướng dẫn ở cỡ nút mặc định và khi xoay n
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await waitDialogue(page);
   const lines = await readAll(page, [0]);
-  expect(lines[0]).toContain("Uncle Tư: Well, is that Phong?");
+  expect(lines[0]).toContain("Uncle Tư: Oh, you're Phong?");
   expect(lines[1]).toContain("You: ");
   await page.locator('[data-name="QuestDone"] [data-panel="claim"]').tap();
   await expect(page.locator('[data-name="QuestDone"]')).toBeHidden();
