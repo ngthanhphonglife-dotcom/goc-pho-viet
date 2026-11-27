@@ -25,6 +25,8 @@ import { Chapter2Panel } from "../screens/Chapter2Panel";
 import { Album, MOMENTS, SHOTS_MAX as SHOTS_MAX_UI, type MomentKind } from "../core/Album";
 import { AlbumPanel, renderAlbum } from "../screens/AlbumPanel";
 import { Growth } from "../core/Growth";
+import { Wholesale } from "../core/Wholesale";
+import { WholesalePanel } from "../screens/WholesalePanel";
 import type { Customer, Seat } from "../world/Customers";
 import { FairPanel } from "../screens/FairPanel";
 import { SpecialsPanel } from "../screens/SpecialsPanel";
@@ -166,6 +168,9 @@ export class Boot {
   private albumPrimed = false;
   /** Phase 59: phố đổi thay theo năm tháng */
   readonly growth = new Growth(this.state);
+  /** Phase 53: chợ đầu mối sáng sớm */
+  readonly wholesale = new Wholesale(this.state);
+  wholesalePanel!: WholesalePanel;
   private growthPrimed = false;
   /** Phase 51: khách ngồi lại bàn (tắt được cho test cũ). */
   seatsOn = true;
@@ -463,6 +468,16 @@ export class Boot {
       this.saveNow();
       this.tutorialEvent("bought");
     });
+    // Phase 53: chợ đầu mối
+    this.biz.wholesale = this.wholesale;
+    this.wholesale.costMul = () => this.biz.costMul();
+    this.wholesale.gate = () => this.areas.unlocked("cho");
+    try { if (sessionStorage.getItem("gpv.test.nowholesale") === "1") this.wholesale.enabled = false; } catch { /* bỏ qua */ }
+    this.wholesalePanel = new WholesalePanel(this.hosts.app, this.state, this.wholesale, (total) => {
+      sfx.play("buy");
+      this.ui.toast(`Đã mua hàng ở chợ: −${formatMoney(total)}`);
+      this.saveNow();
+    });
 
     // Phase 8: khách hàng + đơn hàng
     const cs = this.world.customers;
@@ -527,6 +542,7 @@ export class Boot {
     this.summaryPanel = new DaySummaryPanel(this.hosts.app);
     this.summaryPanel.brand = () => this.achievements.profile.shop;
     this.summaryPanel.recipeOf = (id) => this.biz.recipe(id);
+    this.summaryPanel.market = () => this.wholesale.available();
     this.fx = new Fx(this.hosts.app);
     this.buildTutorialBar();
     this.time.onDayEnd(() => void this.daySummary(false));
@@ -812,6 +828,8 @@ export class Boot {
     this.state.subscribe((s) => { if (this.screen === "game") this.world.atmo.set(s.minuteOfDay, this.time.kind); this.world.vfx.open = this.screen !== "game" || (s.minuteOfDay >= 6 * 60 && s.minuteOfDay < 22 * 60); });
     this.time.onNewDay((day) => {
       this.paperNotes = [...this.papers.onNewDay(day), ...this.brand.onNewDay(day), ...this.arcs.onNewDay(currentLevel(this.state.value), (id) => friend(id)?.name ?? id), ...this.seasons.notes(day), ...(this.weekNote ? [this.weekNote.replace(/\.$/, "")] : []), ...this.debt.reminders(day)];
+      // Phase 53: hàng tươi mua ở chợ đầu mối quá hạn thì hỏng
+      for (const b of this.wholesale.spoil(day)) this.paperNotes.push(`Hàng tươi quá hạn, phải bỏ ${b.n} ${b.unit} ${b.name.toLowerCase()}`);
       this.weekNote = "";
       // Phase 31: khất tiền trọ từ 3 tuần → mất chỗ gửi xe trong sân, mở quầy trễ; rồi xét chuyện của hôm nay
       if (this.debt.yardLost) { this.time.set(day, YARD.open); this.paperNotes.push(`Xe gửi ngoài bãi xa, ${YARD.open / 60} giờ mới mở quầy được`); }
@@ -1111,8 +1129,7 @@ export class Boot {
       return;
     }
     const r = open[Math.floor(this.staff.rng() * open.length) % open.length];
-    this.biz.consume(r);
-    const sale = settle(r, this.staff.roll(id), 0.8, tipBonus(this.biz.level));
+    const sale = settle(r, this.biz.use(r, this.staff.roll(id)) ?? 1, 0.8, tipBonus(this.biz.level));
     this.state.update((s) => {
       const c = (this.today(s).cart2 ??= { cups: 0, revenue: 0, tips: 0 });
       c.cups++; c.revenue += sale.price; c.tips += sale.tip;
@@ -1491,7 +1508,7 @@ export class Boot {
     if (this.summarizing || this.screen !== "game" || this.eventPanel.isOpen) return;
     this.summarizing = true;
     this.controls.reset();
-    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
+    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
     this.endEdit();
     this.ui.closePlaceholder();
     this.saveNow();
@@ -1529,6 +1546,19 @@ export class Boot {
     this.time.ended = false;
     this.time.startNewDay();
     this.tutorialEvent("newDay");
+    if (choice === "market") void this.goWholesale();
+  }
+
+  /** Phase 53: sáng sớm đi chợ đầu mối: mở bảng chợ, về tới quán thì đồng hồ chạy thêm số phút đã mất. */
+  async goWholesale(): Promise<void> {
+    // chờ các bảng buổi sáng (báo, chuyện đời sống) đóng rồi mới mở chợ
+    for (let i = 0; i < 40 && document.querySelector(".overlay.open"); i++) await new Promise((r) => setTimeout(r, 150));
+    if (this.screen !== "game" || this.time.ended) return;
+    const mins = await this.wholesalePanel.show();
+    if (this.screen !== "game") return;
+    this.time.advance(mins);
+    this.ui.toast(`Về tới quán lúc ${String(Math.floor(this.state.value.minuteOfDay / 60)).padStart(2, "0")}:${String(this.state.value.minuteOfDay % 60).padStart(2, "0")}. Hàng chợ đã vào kho.`, 3200);
+    this.saveNow();
   }
 
   // ---------------------------------------------------------------- luật chung cho mọi người (Phase 32)
@@ -2281,10 +2311,11 @@ export class Boot {
     this.world.vfx.brewing = false;
     me.play("idle");
     if (this.abortTalk || this.screen !== "game") return;
-    if (q !== null && this.biz.consume(r)) {
+    const q2 = q === null ? null : this.biz.use(r, q);   // Phase 53: nguyên liệu chợ đầu mối thì ly lên hạng
+    if (q2 !== null) {
       this.healthBrewed();
       me.play("serve");
-      await this.finishSale(uid, r, q);
+      await this.finishSale(uid, r, q2);
     }
     if (this.screen === "game" && !document.querySelector(".overlay.open") && this.world.customers.queue.length) this.ordersPanel.show();
   }
@@ -2321,10 +2352,11 @@ export class Boot {
     this.ordersPanel.close();
     const q = await this.brewPanel.show(r, { look: cu.look, name: "Khách ngồi bàn", say: `Cho thêm một ${unitOf(r)} ${r.name.toLowerCase()} nha!` });
     if (this.abortTalk || this.screen !== "game") return;
-    if (q !== null && this.biz.consume(r)) {
+    const q2 = q === null ? null : this.biz.use(r, q);
+    if (q2 !== null) {
       this.healthBrewed();
-      if (cu.more === r.id && cu.state === "seated") this.tableSale(cu, q, false);
-      else this.ui.toast(this.biz.addReady(r.id, q) ? "Khách đi mất rồi — ly để lên khay." : "Khách đi mất rồi, khay cũng đầy…");
+      if (cu.more === r.id && cu.state === "seated") this.tableSale(cu, q2, false);
+      else this.ui.toast(this.biz.addReady(r.id, q2) ? "Khách đi mất rồi — ly để lên khay." : "Khách đi mất rồi, khay cũng đầy…");
     }
     if (this.screen === "game" && !document.querySelector(".overlay.open")) this.ordersPanel.show();
   }
@@ -2765,11 +2797,12 @@ export class Boot {
     if (this.abortTalk || this.screen !== "game") return null;
     let done: number | null = null;
     if (q !== null && this.biz.finishBrew(r, q)) {
+      const lifted = this.biz.lastQuality;   // Phase 53: nguyên liệu chợ đầu mối thì ly lên hạng
       this.healthBrewed();
-      this.ui.toast(`${r.name} — ${QUALITY[q]}! Đã đặt lên khay.`);
+      this.ui.toast(`${r.name} — ${QUALITY[lifted]}!${lifted > q ? " (nhờ nguyên liệu ngon)" : ""} Đã đặt lên khay.`);
       this.saveNow();
       this.tutorialEvent("brewed");
-      done = q;
+      done = lifted;
     }
     if (back) back(); else this.stallPanel.show();
     return done;

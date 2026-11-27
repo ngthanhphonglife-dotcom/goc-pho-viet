@@ -1128,3 +1128,10 @@
 .bs-help.btn { position: absolute; z-index: 2; right: calc(150 * var(--s)); bottom: calc(-30 * var(--s)); min-height: 0; min-width: 0; width: calc(64 * var(--s)); height: calc(64 * var(--s)); padding: 0; border-radius: 50%; font-size: calc(34 * var(--s)); font-weight: 800; }
 .brew-howto { position: absolute; left: calc(30 * var(--s)); right: calc(30 * var(--s)); top: calc(330 * var(--s)); z-index: 21; padding: calc(24 * var(--s)) calc(28 * var(--s)); background: #fff8ea; color: #3a2416; border: calc(5 * var(--s)) solid #4b2e2e; border-radius: calc(28 * var(--s)); box-shadow: 0 calc(10 * var(--s)) calc(30 * var(--s)) rgba(0,0,0,0.4); font-size: calc(30 * var(--s)); }
 .brew-howto ol { margin: calc(10 * var(--s)) 0 0; padding-left: calc(40 * var(--s)); display: flex; flex-direction: column; gap: calc(8 * var(--s)); }
+
+/* Phase 53: chợ đầu mối */
+.wh-time { margin: 0 0 calc(8 * var(--u)); text-align: center; font-size: calc(26 * var(--u)); color: var(--sub); }
+.wh-note { font-size: calc(21 * var(--u)); color: #2f7d3a; }
+.wh-msg { margin: calc(8 * var(--u)) 0 0; text-align: center; font-weight: 700; color: var(--ink); font-size: calc(26 * var(--u)); }
+.wh-haggle { align-self: flex-start; margin-top: calc(6 * var(--u)); font-size: calc(22 * var(--u)); padding: calc(4 * var(--u)) calc(14 * var(--u)); min-height: 0; }
+.inv-wh { background: #e6f3e1; color: #2f7d3a; }
