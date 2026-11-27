@@ -8,7 +8,7 @@ tên và biểu tượng hư cấu; hình vẽ vector gốc; âm thanh tự tổ
 
 | Phase | Nội dung | Trạng thái |
 |---|---|---|
-| 53 | (làm sau) **Đi chợ đầu mối sáng sớm:** 5:00 đi chợ chọn hàng (hạt cà phê theo vùng, sữa, trái cây, bánh mì); hàng tươi / hàng để lâu; mặc cả vừa phải; nguyên liệu tốt thì ly ngon hơn | |
+| 53 | **Đi chợ đầu mối sáng sớm:** 5:00 đi chợ chọn hàng (hạt cà phê theo vùng, sữa, trái cây, bánh mì); hàng tươi / hàng để lâu; mặc cả vừa phải; nguyên liệu tốt thì ly ngon hơn | Xong (0.68.0) |
 | 54 | (làm sau) **Rang xay tại quán:** rang hạt trong chảo / máy rang nhỏ, canh lửa và màu hạt (rang vừa, rang đậm); phối gu riêng cho quán | |
 | 55 | (làm sau) **Dạy nghề:** kèm người phụ học món khó, người phụ lên tay theo bài dạy; mở buổi dạy pha cà phê cho người trong phố (thêm uy tín, không thu tiền thật) | |
 | 56 | **Quán đối diện:** một quán mới mở bên kia đường; khuyến mãi, kéo khách; người chơi giữ khách bằng chất lượng, giá hợp lý, khách quen; cạnh tranh lành mạnh, có ngày hai quán làm hoà | Xong (0.60.0) |
