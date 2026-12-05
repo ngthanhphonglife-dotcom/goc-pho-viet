@@ -27,6 +27,8 @@ import { AlbumPanel, renderAlbum } from "../screens/AlbumPanel";
 import { Growth } from "../core/Growth";
 import { Wholesale } from "../core/Wholesale";
 import { WholesalePanel } from "../screens/WholesalePanel";
+import { Roast } from "../core/Roast";
+import { RoastPanel } from "../screens/RoastPanel";
 import type { Customer, Seat } from "../world/Customers";
 import { FairPanel } from "../screens/FairPanel";
 import { SpecialsPanel } from "../screens/SpecialsPanel";
@@ -171,6 +173,8 @@ export class Boot {
   /** Phase 53: chợ đầu mối sáng sớm */
   readonly wholesale = new Wholesale(this.state);
   wholesalePanel!: WholesalePanel;
+  readonly roast = new Roast(this.state);
+  roastPanel!: RoastPanel;
   private growthPrimed = false;
   /** Phase 51: khách ngồi lại bàn (tắt được cho test cũ). */
   seatsOn = true;
@@ -479,6 +483,15 @@ export class Boot {
       this.saveNow();
     });
 
+    // Phase 54: rang xay tại quán (mở từ uy tín Lv.3)
+    this.roast.costMul = () => this.biz.costMul();
+    this.roast.gate = () => (this.state.value.repLevel ?? 1) >= 3;
+    try { if (sessionStorage.getItem("gpv.test.noroast") === "1") this.roast.enabled = false; } catch { /* bỏ qua */ }
+    this.roastPanel = new RoastPanel(this.hosts.app, this.state, this.roast, () => {
+      sfx.play("buy");
+      this.saveNow();
+    });
+
     // Phase 8: khách hàng + đơn hàng
     const cs = this.world.customers;
     this.ordersPanel = new OrdersPanel(this.hosts.app, cs, this.biz, {
@@ -543,6 +556,7 @@ export class Boot {
     this.summaryPanel.brand = () => this.achievements.profile.shop;
     this.summaryPanel.recipeOf = (id) => this.biz.recipe(id);
     this.summaryPanel.market = () => this.wholesale.available();
+    this.summaryPanel.roast = () => this.roast.available();
     this.fx = new Fx(this.hosts.app);
     this.buildTutorialBar();
     this.time.onDayEnd(() => void this.daySummary(false));
@@ -1508,7 +1522,7 @@ export class Boot {
     if (this.summarizing || this.screen !== "game" || this.eventPanel.isOpen) return;
     this.summarizing = true;
     this.controls.reset();
-    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
+    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.roastPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
     this.endEdit();
     this.ui.closePlaceholder();
     this.saveNow();
@@ -1547,6 +1561,7 @@ export class Boot {
     this.time.startNewDay();
     this.tutorialEvent("newDay");
     if (choice === "market") void this.goWholesale();
+    if (choice === "roast") void this.goRoast();
   }
 
   /** Phase 53: sáng sớm đi chợ đầu mối: mở bảng chợ, về tới quán thì đồng hồ chạy thêm số phút đã mất. */
@@ -1558,6 +1573,18 @@ export class Boot {
     if (this.screen !== "game") return;
     this.time.advance(mins);
     this.ui.toast(`Về tới quán lúc ${String(Math.floor(this.state.value.minuteOfDay / 60)).padStart(2, "0")}:${String(this.state.value.minuteOfDay % 60).padStart(2, "0")}. Hàng chợ đã vào kho.`, 3200);
+    this.saveNow();
+  }
+
+  /** Phase 54: sáng sớm rang cà phê tại quán: mở bảng rang, về quán thì đồng hồ chạy thêm số phút đã rang. */
+  async goRoast(): Promise<void> {
+    for (let i = 0; i < 40 && document.querySelector(".overlay.open"); i++) await new Promise((r) => setTimeout(r, 150));
+    if (this.screen !== "game" || this.time.ended) return;
+    const mins = await this.roastPanel.show();
+    if (this.screen !== "game") return;
+    if (mins > 0) this.time.advance(mins);
+    const m = this.state.value.minuteOfDay;
+    this.ui.toast(mins > 0 ? `Rang xong lúc ${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}. Hạt rang đã vào kho.` : "Hôm nay không rang mẻ nào.", 3200);
     this.saveNow();
   }
 
