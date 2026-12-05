@@ -1,19 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.18"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.24"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.12"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.22"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvSide" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.30"/><stop offset="0.38" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.62" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.14"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.32"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>tool_cups — Góc Phố Việt (original vector art)</title>
-<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="10.0" stroke-linejoin="round" stroke-linecap="round">
-<path d="M70,92 L166,92 L154,222 L82,222 Z" fill="#4B2E2E"/>
-</g>
-<path d="M70,92 L166,92 L154,222 L82,222 Z" fill="#F4FAFD"/>
-<path d="M70,92 L166,92 L154,222 L82,222 Z" fill="url(#gpvVol)" pointer-events="none"/>
-<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="10.0" stroke-linejoin="round" stroke-linecap="round">
-<path d="M80,80 L176,80 L164,210 L92,210 Z" fill="#4B2E2E"/>
-</g>
-<path d="M80,80 L176,80 L164,210 L92,210 Z" fill="#F4FAFD"/>
-<path d="M80,80 L176,80 L164,210 L92,210 Z" fill="url(#gpvVol)" pointer-events="none"/>
-<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="10.0" stroke-linejoin="round" stroke-linecap="round">
-<path d="M90,70 L186,70 L174,200 L102,200 Z" fill="#4B2E2E"/>
-</g>
-<path d="M90,70 L186,70 L174,200 L102,200 Z" fill="#F4FAFD"/>
-<path d="M90,70 L186,70 L174,200 L102,200 Z" fill="url(#gpvVol)" pointer-events="none"/>
-<polygon points="100.0,84.0 112.0,84.0 116.0,190.0 106.0,190.0" fill="#FFFFFF" opacity="0.7"/>
+<path d="M64,92 L176,92 L162,216 Q120,226 78,216 Z" fill="#EAF4F8" stroke="#4B2E2E" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64,92 L176,92 L162,216 Q120,226 78,216 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M82,70 L194,70 L180,194 Q138,204 96,194 Z" fill="#F6FBFD" stroke="#4B2E2E" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M82,70 L194,70 L180,194 Q138,204 96,194 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<ellipse cx="138" cy="70" rx="56" ry="9" fill="#FFFFFF" stroke="#4B2E2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64,92 L176,92" stroke="#4B2E2E" stroke-width="6" stroke-linecap="round"/>
+<path d="M108,110 L116,186" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
 </svg>
