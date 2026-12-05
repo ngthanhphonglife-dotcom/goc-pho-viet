@@ -1147,3 +1147,18 @@
 .modal .pf-input, .modal input[type="text"], .modal select { min-height: var(--tap-min); font-size: max(16px, 1em); }
 .modal .card .btn:not(.x), .modal .card .seg-btn { min-height: var(--tap-min) !important; }
 .modal .card .btn.x { min-width: 36px; min-height: 36px !important; }
+
+/* ---------- Bản 0.71: quầy pha giống quầy thật ----------
+   Kệ gỗ đựng hũ ở trong, mặt inox đặt máy, thảm pha ở giữa, thanh gỗ phía ngoài; thớt bánh mì là tấm gỗ sáng, phủ kín khoảng giữa. */
+.bs-back { background: linear-gradient(#e6bd86, #d6a56d); border-bottom: calc(14 * var(--s)) solid #8a5a35; border-radius: calc(14 * var(--s)); box-shadow: 0 calc(8 * var(--s)) calc(10 * var(--s)) rgba(60, 30, 10, 0.25), inset 0 calc(4 * var(--s)) 0 rgba(255, 255, 255, 0.25); padding: calc(10 * var(--s)) calc(8 * var(--s)) calc(8 * var(--s)); }
+.bs-mach { background: linear-gradient(#e9eef0, #c3ccd1 55%, #aab5bb); border: calc(4 * var(--s)) solid #7e8a90; border-bottom: calc(14 * var(--s)) solid #66727a; border-radius: calc(14 * var(--s)); box-shadow: 0 calc(8 * var(--s)) calc(10 * var(--s)) rgba(40, 30, 20, 0.28), inset 0 calc(4 * var(--s)) 0 rgba(255, 255, 255, 0.6); padding: calc(10 * var(--s)) calc(8 * var(--s)) calc(6 * var(--s)); }
+.bs-mach .bd-name, .bs-mach .bs-count { background: rgba(255, 255, 255, 0.85); }
+.bs-front { background: linear-gradient(#d9a972, #c99660); border-top: calc(6 * var(--s)) solid #8a5a35; border-radius: calc(14 * var(--s)); padding: calc(10 * var(--s)) calc(8 * var(--s)); box-shadow: inset 0 calc(4 * var(--s)) calc(8 * var(--s)) rgba(0, 0, 0, 0.15); }
+.bs-col { background: rgba(75, 46, 46, 0.10); border-radius: calc(18 * var(--s)); padding: calc(14 * var(--s)) calc(8 * var(--s)); }
+/* bánh mì: giữa quầy giãn kín, thớt là tấm gỗ sáng có vân */
+.bm-desk .bs-mid { align-items: stretch; }
+.bm-desk .bs-center { max-width: calc(640 * var(--s)); }
+.bm-board { min-height: calc(560 * var(--s)); background: repeating-linear-gradient(90deg, #f0d2a0 0 calc(44 * var(--s)), #e8c58e calc(44 * var(--s)) calc(48 * var(--s))); box-shadow: inset 0 0 0 calc(8 * var(--s)) #c99660, 0 calc(12 * var(--s)) 0 #8a5a35, 0 calc(18 * var(--s)) calc(16 * var(--s)) rgba(40, 20, 10, 0.35); border-radius: calc(34 * var(--s)); }
+.bm-board::before { content: ""; position: absolute; right: calc(28 * var(--s)); top: calc(16 * var(--s)); width: calc(46 * var(--s)); height: calc(18 * var(--s)); border-radius: calc(9 * var(--s)); background: #8a5a35; opacity: 0.55; pointer-events: none; }
+.bm-board > .bd-label { color: rgba(90, 52, 20, 0.75); font-size: calc(24 * var(--s)); }
+.bm-desk .bs-col { justify-content: space-evenly; }

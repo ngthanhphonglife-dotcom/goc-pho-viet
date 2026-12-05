@@ -4,9 +4,9 @@ import sys,os,subprocess,shutil,math
 import daily as D
 from daily import *
 FPS=20; SEG=4.0; END=3.0
-SC=[("sang","Mỗi sáng, một chiếc xe cà phê nhỏ mở hàng trên phố Hiên Nhà."),
-    ("mua","Mưa cũng có người ghé. Có người vội, có người ngồi lại trò chuyện."),
-    ("dem","Rồi phố lên đèn. Một ngày khép lại bằng ly cà phê và vài lời hỏi thăm.")]
+SC=[("sang","Cảm ơn bạn đã ghé quầy cà phê nhỏ trên phố Hiên Nhà."),
+    ("mua","Mưa hay nắng, mỗi ngày đều có người ghé và vài lời hỏi thăm."),
+    ("dem","Từ nay, tải Góc Phố Việt trên App Store sẽ có phí, chỉ trả một lần.")]
 TOP={t["k"]:t for t in T}
 def text_card(txt,a):
     W,H=1080,1920; ov=Image.new("RGBA",(W,H),(0,0,0,0)); L=wrap(txt,54,W-200); h=len(L)*70+70; y0=1500-h
@@ -20,8 +20,8 @@ def end_frame(tt,th):
     W,H=1080,1920; im=band(W,H,th); im.alpha_composite(awning(W,150,12),(0,0))
     a=min(1,tt/.7); o=Image.new("RGBA",(W,H),(0,0,0,0))
     shadow_text(o,(W//2,760),"GÓC PHỐ",150,LCR,INK,9); shadow_text(o,(W//2,920),"VIỆT",150,LCR,INK,9)
-    draw_text(o,(W//2,1090),"Xe cà phê của cả khu phố",46,GOLD,anchor="mm")
-    pill(o,W//2,1330,820,110,"Có trên App Store · Trả một lần",42,THEMES["vang"])
+    draw_text(o,(W//2,1090),"Xe cà phê của cả khu phố",46,GOLD,anchor="mm"); lines(o,["Game trả phí một lần khi tải","Giá xem trên App Store"],W//2,1190,40,LCR,56)
+    pill(o,W//2,1400,820,110,"Tải trên App Store · Trả phí một lần",42,THEMES["do"])
     o.putalpha(o.getchannel("A").point(lambda v:int(v*a))); im.alpha_composite(o); return im
 def frame(f):
     t=f/FPS; th=THEMES["nau"]; n=len(SC)*SEG
