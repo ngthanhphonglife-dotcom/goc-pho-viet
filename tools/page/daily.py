@@ -153,21 +153,21 @@ def post(t,path,look):
         sc=scene(t,1500,1038,800).resize((pw,ph),Image.LANCZOS).convert("RGBA"); cd.alpha_composite(sc,(30,30))
         lines(cd,wrap(t["s"],28,cw-80)[:2],cw//2,ph+30+70,28,th["cardfg"],36)
         cd=cd.rotate(look["tilt"],expand=True,resample=Image.BICUBIC); im.alpha_composite(cd,((W-cd.width)//2,int(y)-10))
-    lines(im,[TAG],W//2,H-150,26,th["acc"],0); pill(im,W//2,H-80,700,80,"Tải miễn phí trên App Store",36,th)
+    lines(im,[TAG],W//2,H-150,26,th["acc"],0); pill(im,W//2,H-80,700,80,"Tải về trên App Store",36,th)
     im.convert("RGB").save(path)
 def overlay(t,look):
     W,H=1080,1920; th=THEMES[look["theme"]]; lay=look["story"]; fg,sh=th["fg"],th["sh"]
     ov=Image.new("RGBA",(W,H),(0,0,0,0)); L=wrap(t["h"],64,W-110)
     if lay=="duoi":
         BH=430; ov.alpha_composite(awning(W,90,12),(0,0)); ov.alpha_composite(band(W,BH,th),(0,H-BH)); d=ImageDraw.Draw(ov); d.rectangle([0,H-BH-10,W,H-BH],fill=th["acc"]+(255,))
-        lines(ov,L,W//2,H-BH+75,64,fg,76,sh); draw_text(ov,(W//2,H-110),"Góc Phố Việt · Tải miễn phí trên App Store",32,th["acc"],anchor="mm")
+        lines(ov,L,W//2,H-BH+75,64,fg,76,sh); draw_text(ov,(W//2,H-110),"Góc Phố Việt · Tải về trên App Store",32,th["acc"],anchor="mm")
     elif lay=="tren":
         BH=440; ov.alpha_composite(band(W,BH,th),(0,0)); ov.alpha_composite(awning(W,90,12),(0,0)); d=ImageDraw.Draw(ov); d.rectangle([0,BH,W,BH+10],fill=th["acc"]+(255,))
-        lines(ov,L,W//2,260,64,fg,76,sh); pill(ov,W//2,H-120,760,96,"Tải miễn phí trên App Store",38,th)
+        lines(ov,L,W//2,260,64,fg,76,sh); pill(ov,W//2,H-120,760,96,"Tải về trên App Store",38,th)
     else:
         ov.alpha_composite(awning(W,90,12),(0,0)); n=len(L); ch=n*76+150; y0=H-ch-230
         card(ov,(60,y0,W-60,y0+ch),th); lines(ov,L,W//2,y0+60,64,th["cardfg"],76); draw_text(ov,(W//2,y0+ch-50),"Xe cà phê của cả khu phố",32,CRIM,anchor="mm")
-        pill(ov,W//2,H-120,760,96,"Tải miễn phí trên App Store",38,th)
+        pill(ov,W//2,H-120,760,96,"Tải về trên App Store",38,th)
     return ov
 def vframe(t,tt,dur,ov,look):
     cx=t["cx"]+(JIT if t["cx"]==1000 else 0)+look["dir"]*60*tt/dur*3; lay=look["story"]; th=THEMES[look["theme"]]
@@ -193,7 +193,7 @@ def look_for(date,st):
     L.update(dir=r.choice([-1,1]),tilt=r.choice([-3,-2,2,3]),seed=r.randrange(1000),cap=r.randrange(100),jit=r.randrange(-260,261))
     return L
 HOOK=["Chào buổi mới ở phố Hiên Nhà.","Ghé quầy một chút nhé.","Có chuyện nhỏ trên phố hôm nay.","Một góc nhỏ của Góc Phố Việt.","Hôm nay trên phố có gì?","Mời bạn ghé xe cà phê."]
-CTA=["Tải Góc Phố Việt miễn phí trên App Store.","Góc Phố Việt có trên App Store, miễn phí, không quảng cáo.","Chơi thử Góc Phố Việt, miễn phí trên App Store.","Mở quầy của bạn: Góc Phố Việt, miễn phí trên App Store."]
+CTA=["Tải Góc Phố Việt trên App Store, trả một lần, chơi mãi.","Góc Phố Việt có trên App Store, mua một lần là chơi trọn vẹn.","Mở quầy của bạn: Góc Phố Việt, trả một lần trên App Store.","Góc Phố Việt đã có trên App Store. Trả một lần, không cần mua thêm."]
 TAGS=["#GocPhoViet #CaPhe #GameViet","#GocPhoViet #GameChill #XeCaPhe","#GocPhoViet #LoFi #GameDiDong","#GocPhoViet #PhoHienNha #GameVietNam"]
 def caption(t,look):
     r=random.Random(look["cap"]); return f"{r.choice(HOOK)}\n\n{t['c']}\n\n{r.choice(CTA)}\n{r.choice(TAGS)}"
@@ -207,7 +207,9 @@ if __name__=="__main__" and "--reel" in sys.argv:
     open(d+f"/caption-reel{n}.txt","w").write(caption(tr,lr)); st["done"].append(tr["k"]); st["reel_moi"]=n; json.dump(st,open(STATE,"w")); print(d,tr["k"],n); sys.exit()
 if __name__=="__main__":
     date=datetime.date.today() if len(sys.argv)<2 else datetime.date.fromisoformat(sys.argv[1])
-    (tp,ts,tr),st=pick(date); look=look_for(date,st); JIT=look['jit']
+    (tp,ts,tr),st=pick(date)
+    if os.environ.get('GPV_TOPICS'): tp,ts,tr=[next(x for x in T if x['k']==k) for k in os.environ['GPV_TOPICS'].split(',')]
+    look=look_for(date,st); JIT=look['jit']
     d=f"{OUT}/{date}"; os.makedirs(d,exist_ok=True)
     # story và reel đổi màu + bố cục so với bài đăng và so với nhau
     r=random.Random(date.toordinal()*13+5); ths=[x for x in THEMES if x!=look["theme"]]; lays=["duoi","tren","the"]
