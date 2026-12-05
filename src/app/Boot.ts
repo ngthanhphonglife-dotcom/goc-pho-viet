@@ -7,6 +7,8 @@ import { Prologue } from "../screens/Prologue";
 import { PROJECT_REP, Plans } from "../core/Plans";
 import { SHIFTS, SKILL_NAMES, Staff, staffDef, type ShiftId } from "../core/Staff";
 import { StaffPanel } from "../screens/StaffPanel";
+import { Mentor, LESSON_MIN, CLASS_MIN } from "../core/Mentor";
+import { MentorPanel } from "../screens/MentorPanel";
 import { Cart2 } from "../core/Cart2";
 import { APP, Delivery } from "../core/Delivery";
 import { REGULARS, Regulars, TIER_NAME, regular } from "../core/Regulars";
@@ -197,6 +199,8 @@ export class Boot {
   /** Phase 41: người phụ quán. */
   readonly staff = new Staff(this.state);
   staffPanel!: StaffPanel;
+  readonly mentor = new Mentor(this.state, this.staff);
+  mentorPanel!: MentorPanel;
   /** Phase 42: xe cà phê thứ hai. */
   readonly cart2 = new Cart2(this.state);
   cart2Panel!: Cart2Panel;
@@ -658,7 +662,12 @@ export class Boot {
     this.debtPanel.mods = () => (this.events.enabled ? modLines(this.events.mods, this.state.value.day) : []);
     this.summaryPanel.dues = () => (this.debt.enabled && isDueDay(this.state.value.day) ? this.debt.dues() : []);
     this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id), staff: () => { this.plansPanel.close(); this.staffPanel.show(); }, cart2: () => { this.plansPanel.close(); this.cart2Panel.show(); }, dream: () => { this.plansPanel.close(); this.dreamPanel.show(); }, dreamOn: () => this.dream.enabled });
-    this.staffPanel = new StaffPanel(this.hosts.app, this.staff, () => this.state.value.minuteOfDay, { shift: (id, sh) => this.setStaffShift(id, sh) });
+    // Phase 55: dạy nghề
+    this.staff.lessonGood = (id) => this.mentor.goodBonus(id);
+    this.staff.lessonFast = (id) => this.mentor.fastMul(id);
+    try { if (sessionStorage.getItem("gpv.test.nomentor") === "1") this.mentor.enabled = false; } catch { /* bỏ qua */ }
+    this.mentorPanel = new MentorPanel(this.hosts.app, this.mentor, this.staff, { teach: (id) => this.teachStaff(id), holdClass: () => this.holdMentorClass() });
+    this.staffPanel = new StaffPanel(this.hosts.app, this.staff, () => this.state.value.minuteOfDay, { shift: (id, sh) => this.setStaffShift(id, sh), mentor: () => this.mentor.available(), openMentor: () => { this.staffPanel.close(); this.mentorPanel.show(); } });
     this.cart2Panel = new Cart2Panel(this.hosts.app, this.cart2, this.staff, () => this.state.value, { buy: (z) => this.buyCart2(z), zone: (z) => this.setCart2Zone(z), helper: (id) => this.setCart2Helper(id), staff: () => { this.cart2Panel.close(); this.staffPanel.show(); } });
 
     // Phase 6: hội thoại + nhiệm vụ
@@ -1048,6 +1057,29 @@ export class Boot {
     this.saveNow();
     this.plansPanel.show();
     void this.progress();
+  }
+
+  /** Phase 55: kèm người phụ một bài (mất LESSON_MIN phút). */
+  teachStaff(id: string): void {
+    const d = staffDef(id)!, l = this.mentor.teach(id);
+    if (!l) { sfx.play("error"); const why = this.mentor.whyNot(id); if (why) this.ui.toast(why, 3000); this.mentorPanel.show(); return; }
+    this.time.advance(LESSON_MIN);
+    sfx.play("quest");
+    this.ui.toast(`${d.name} học xong bài: ${l.name}. Pha nhanh hơn, ly ngon hơn.`, 3200);
+    this.saveNow();
+    this.mentorPanel.show();
+  }
+
+  /** Phase 55: mở lớp pha cà phê cho người trong phố: uy tín tăng, mất CLASS_MIN phút và một ít hạt. */
+  holdMentorClass(): void {
+    const rep = this.mentor.holdClass();
+    if (!rep) { sfx.play("error"); const why = this.mentor.classWhyNot(); if (why) this.ui.toast(why, 3000); this.mentorPanel.show(); return; }
+    this.time.advance(CLASS_MIN);
+    sfx.play("quest");
+    this.ui.toast(`Lớp pha cà phê vui lắm: bà con quý bạn hơn, +${rep} uy tín.`, 3200);
+    void this.progress();
+    this.saveNow();
+    this.mentorPanel.show();
   }
 
   /** Phase 41: xếp ca cho người phụ. */
@@ -1522,7 +1554,7 @@ export class Boot {
     if (this.summarizing || this.screen !== "game" || this.eventPanel.isOpen) return;
     this.summarizing = true;
     this.controls.reset();
-    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.roastPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
+    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.roastPanel, this.mentorPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
     this.endEdit();
     this.ui.closePlaceholder();
     this.saveNow();

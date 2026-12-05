@@ -1180,3 +1180,7 @@
 .rs-bean { width: calc(120 * var(--u)); height: calc(70 * var(--u)); margin: 0 auto; border-radius: 50%; border: calc(4 * var(--u)) solid #4b2e2e; box-shadow: inset 0 calc(-8 * var(--u)) 0 rgba(0, 0, 0, 0.2); }
 .wh-msg.rs-perfect { color: #2f7d3a; }
 .wh-msg.rs-burnt, .wh-msg.rs-raw { color: var(--primary); }
+
+/* ---------- Phase 55: dạy nghề ---------- */
+.ms-chips { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); margin: calc(10 * var(--u)) 0; }
+.ms-chips .pp-chip { flex: none; padding: calc(4 * var(--u)) calc(18 * var(--u)); }

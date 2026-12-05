@@ -8,7 +8,7 @@ const hh = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0
 
 /** Phase 41: bảng Người phụ quán — tính cách, điểm mạnh, tay nghề, lương, xếp ca. */
 export class StaffPanel extends Modal {
-  constructor(host: HTMLElement, private staff: Staff, private minute: () => number, private act: { shift: (id: string, sh: ShiftId) => void }) { super(host, "Người phụ quán", "Staff"); }
+  constructor(host: HTMLElement, private staff: Staff, private minute: () => number, private act: { shift: (id: string, sh: ShiftId) => void; mentor?: () => boolean; openMentor?: () => void }) { super(host, "Người phụ quán", "Staff"); }
 
   show(): void {
     this.body.replaceChildren();
@@ -48,6 +48,7 @@ export class StaffPanel extends Modal {
       }
     }
     const row = el("div", "modal-actions", this.body);
+    if (this.act.mentor?.()) button("primary", row, "Dạy nghề", () => this.act.openMentor?.()).dataset.panel = "mentor";
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";
     this.open();
   }
