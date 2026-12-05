@@ -1162,3 +1162,10 @@
 .bm-board::before { content: ""; position: absolute; right: calc(28 * var(--s)); top: calc(16 * var(--s)); width: calc(46 * var(--s)); height: calc(18 * var(--s)); border-radius: calc(9 * var(--s)); background: #8a5a35; opacity: 0.55; pointer-events: none; }
 .bm-board > .bd-label { color: rgba(90, 52, 20, 0.75); font-size: calc(24 * var(--s)); }
 .bm-desk .bs-col { justify-content: space-evenly; }
+/* gọn lại để máy tai thỏ (430×932, 440×956) không bị tràn mặt quầy */
+.brew-desk { gap: calc(10 * var(--s)); }
+.bs-back { padding: calc(4 * var(--s)) calc(8 * var(--s)); border-bottom-width: calc(9 * var(--s)); }
+.bs-mach { padding: calc(4 * var(--s)) calc(8 * var(--s)) calc(2 * var(--s)); border-bottom-width: calc(9 * var(--s)); }
+.bs-front { padding: calc(4 * var(--s)) calc(8 * var(--s)); }
+.bs-col { padding: calc(4 * var(--s)) calc(8 * var(--s)); }
+.bd-mat { min-height: calc(400 * var(--s)); }
