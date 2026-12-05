@@ -113,6 +113,8 @@ export interface GameStateData {
   album?: import("./Album").Photo[];
   /** Phase 59: phố đổi thay theo năm tháng (đổi thay nào đã tới, ngày nào). */
   growth?: import("./Growth").GrowthState;
+  /** Phase 53: chợ đầu mối (lô hàng ngon / tươi còn trong kho, số chuyến đã đi). */
+  wholesale?: import("./Wholesale").WholesaleState;
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */

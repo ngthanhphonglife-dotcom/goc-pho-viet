@@ -22,6 +22,10 @@ export class Business {
   stock(id: string): number { this.ensure(); return this.state.value.stock![id] ?? 0; }
   get ready() { this.ensure(); return this.state.value.ready!; }
   get readyFull(): boolean { return this.ready.length >= READY_MAX; }
+  /** Phase 53: nguyên liệu chợ đầu mối (Boot gắn vào): ly pha bằng hàng ngon thì lên hạng, hàng chợ dùng trước. */
+  wholesale: { lift(r: Recipe, q: number): number; take(r: Recipe): void; lotOf(ing: string): { n: number; grade: number; exp: number } | null } | null = null;
+  /** Chất lượng sau khi lên hạng của ly vừa pha (use / finishBrew). */
+  lastQuality = 0;
   /** Phase 46: món của riêng quán (Boot gắn vào). */
   specials: { recipe(id: string): Recipe | undefined; readonly onMenu: Recipe[] } | null = null;
   recipe(id: string): Recipe {
@@ -100,7 +104,15 @@ export class Business {
   consume(r: Recipe): boolean {
     if (this.canMake(r) < 1) return false;
     this.state.update((s) => { for (const [id, n] of Object.entries(r.needs)) s.stock![id] -= n; });
+    this.wholesale?.take(r);
     return true;
+  }
+
+  /** Phase 53: pha một ly chất lượng q: nguyên liệu chợ đầu mối thì ly lên hạng. Trả về chất lượng cuối, hoặc null nếu thiếu nguyên liệu. */
+  use(r: Recipe, q: number): number | null {
+    const lifted = this.wholesale?.lift(r, q) ?? q;
+    if (!this.consume(r)) return null;
+    return (this.lastQuality = lifted);
   }
 
   /** Lấy ly ngon nhất của món này trên khay. Trả về chất lượng, hoặc null nếu khay không có. */
@@ -132,10 +144,13 @@ export class Business {
   /** Pha xong một ly: trừ nguyên liệu, thêm vào khay. Trả về false nếu thiếu nguyên liệu hoặc khay đầy. */
   finishBrew(r: Recipe, quality: number): boolean {
     if (this.canMake(r) < 1 || this.readyFull) return false;
+    const lifted = this.wholesale?.lift(r, quality) ?? quality;
     this.state.update((s) => {
       for (const [id, n] of Object.entries(r.needs)) s.stock![id] -= n;
-      s.ready!.push({ recipe: r.id, quality });
+      s.ready!.push({ recipe: r.id, quality: lifted });
     });
+    this.wholesale?.take(r);
+    this.lastQuality = lifted;
     return true;
   }
 }
