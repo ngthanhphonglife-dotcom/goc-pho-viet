@@ -2,14 +2,14 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.71.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.11, tương ứng web 0.67.0).
+**Phiên bản web hiện tại: 0.72.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.11, tương ứng web 0.67.0).
 
 - **Chơi:** https://goc-pho-viet.netlify.app/
 - **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
 - **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (trả phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.71.0)
+## Game có gì (đến bản web 0.72.0)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -41,7 +41,7 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiê
 | **Cân bằng lại (lộ trình 5)** | Mô phỏng kinh tế tính thêm món theo buổi (giá từng buổi), quán đối diện kéo bớt khách vãng lai và ba con đường chương 2. Ba con đường cân nhau hơn: sống chậm thì ly ngon được khách tip thêm 1.000đ, về quê nhận 300.000đ mỗi tuần (trước 250.000đ), mở chuỗi giữ nguyên. Chạy lại toàn bộ test |
 | **Chợ đầu mối sáng sớm (phase 53, 0.68)** | Từ uy tín Lv.2 (mở chợ Hiên Nhà), bảng Tổng kết ngày có nút "Dậy 5:00 đi chợ đầu mối": mua hạt Tây Nguyên / Cầu Đất, sữa tươi, tắc, cam, bánh mì lò sáng nay, rẻ hơn tạp hoá; mặc cả 2 lần mỗi chuyến (65% được giảm 10%, mỗi lần mất 10 phút); đi chợ mất 45 phút đầu ngày (quán mở lúc 06:45). Hàng chợ là lô riêng trong kho, dùng trước: ly pha bằng hàng ngon lên hạng (ly khá thành ngon; hạt Cầu Đất cả ly dở cũng khá lên); hàng tươi quá hạn (bánh mì 1 ngày, sữa / trái cây 2 ngày) thì hỏng. Kho hiện phần hàng chợ và hạn dùng |
 | **Bảng gọn cho điện thoại (0.69)** | Mọi bảng trong game: chữ tối thiểu 11 px, nút bấm tối thiểu 40 px, thanh kéo dày hơn, ô nhập không bị iOS phóng to. Không đổi luật chơi. |
-| **Dụng cụ pha chế dễ nhận ra (0.70)** | Vẽ lại phin (đặt trên ly), tay cầm máy pha, bột cà phê, cây nén, muỗng khuấy cho giống đồ thật. |
+| **Dụng cụ pha chế dễ nhận ra (0.70)** | Vẽ lại phin (đặt trên ly), tay cầm máy pha, bột cà phê, cây nén, muỗng khuấy, thớt, bình lắc, chồng ly, khay giao món cho giống đồ thật. |
 | **Quầy pha giống quầy thật (0.71)** | Kệ gỗ đựng hũ, mặt inox đặt máy, thảm pha ở giữa, thanh gỗ phía ngoài; quầy bánh mì có thớt gỗ sáng phủ kín khoảng giữa. Chỉ đổi giao diện. |
 | **Pha dễ hiểu hơn, hướng dẫn gọn (0.67, theo nhận xét App Store)** | Quầy pha: dòng gợi ý to, rõ, đang rót thì báo "Tới vạch rồi, thả tay ra!" / "Quá vạch rồi"; đồ món này không dùng thì mờ đi; nút "?" xem lại cách pha; ly chưa đạt thì hiện lời khuyên cụ thể cho lần sau (không đóng ngay); 10 ly đầu khách dễ tính hơn. Hướng dẫn đầu game: lời ngắn, Chú Tư nói ít, mẹo lần đầu mỗi bảng chỉ một câu, mẹo cách pha khi mở quầy lần đầu |
 | **Người phụ quán** | Bốn người phụ (Mai, Tú, Ngân, chị Hạnh), mỗi người một tính cách và điểm mạnh; xếp ca sáng, chiều tối hoặc cả ngày (cùng lúc tối đa 2 người); trong ca họ đứng cạnh xe, tự pha món khách đang chờ và giao ly; trả công theo ca hôm nào có làm; làm nhiều thì lên tay nghề (5 mức) |
