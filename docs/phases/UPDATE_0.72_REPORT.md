@@ -11,3 +11,6 @@ Góp ý: các hình khác cũng cần giống thực tế, dễ nhận ra.
 Cộng với năm hình ở bản 0.70 (phin, tay cầm, bột cà phê, cây nén, muỗng). Test `brew047` đạt.
 
 README: đã cập nhật; chính sách riêng tư: không đổi
+
+## 0.72.1: sửa tràn quầy pha ở máy tai thỏ
+Kệ gỗ và mặt inox ở 0.71 làm quầy cao thêm, máy 430×932 trở lên bị tràn đáy (hàng đá/muỗng đè lên thanh gợi ý). Đã giảm khoảng đệm và chiều cao tối thiểu của thảm pha; đo lại ở 360, 390, 430: không còn tràn. Chụp lại bộ ảnh App Store iPhone (`docs/store/iphone/`, `tools/store/shots.spec.ts`).
