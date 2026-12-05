@@ -1,24 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="gpvVol" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.46"/><stop offset="0.22" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.5" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.18"/></linearGradient><filter id="gpvSoft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gpvDrop" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="16" dy="12" stdDeviation="9" flood-color="#2B1A12" flood-opacity="0.24"/></filter><linearGradient id="gpvSun" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="#FFF4D6" stop-opacity="0.32"/><stop offset="0.5" stop-color="#FFF4D6" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.12"/></linearGradient><linearGradient id="gpvBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B1A12" stop-opacity="0.22"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0"/></linearGradient><linearGradient id="gpvSide" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0" stop-color="#FFF6E0" stop-opacity="0.30"/><stop offset="0.38" stop-color="#FFF6E0" stop-opacity="0"/><stop offset="0.62" stop-color="#2B1A12" stop-opacity="0"/><stop offset="1" stop-color="#2B1A12" stop-opacity="0.14"/></linearGradient><linearGradient id="gpvGutter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15161A" stop-opacity="0.32"/><stop offset="1" stop-color="#15161A" stop-opacity="0"/></linearGradient></defs>
 <title>tool_phin — Góc Phố Việt (original vector art)</title>
-<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="10.0" stroke-linejoin="round" stroke-linecap="round">
-<rect x="70.0" y="150.0" width="116.0" height="22.0" rx="8.0" fill="#4B2E2E"/>
-<path d="M86,74 L170,74 L162,150 L94,150 Z" fill="#4B2E2E"/>
-<rect x="80.0" y="60.0" width="96.0" height="18.0" rx="8.0" fill="#4B2E2E"/>
-</g>
-<rect x="70.0" y="150.0" width="116.0" height="22.0" rx="8.0" fill="#C9CDD3"/>
-<path d="M86,74 L170,74 L162,150 L94,150 Z" fill="#C9CDD3"/>
-<rect x="80.0" y="60.0" width="96.0" height="18.0" rx="8.0" fill="#9AA1A9"/>
-<rect x="70.0" y="150.0" width="116.0" height="22.0" rx="8.0" fill="url(#gpvVol)" pointer-events="none"/>
-<path d="M86,74 L170,74 L162,150 L94,150 Z" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="80.0" y="60.0" width="96.0" height="18.0" rx="8.0" fill="url(#gpvVol)" pointer-events="none"/>
-<path d="M98,92 L158,92" fill="none" stroke="#9AA1A9" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M100,116 L156,116" fill="none" stroke="#9AA1A9" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="8.0" stroke-linejoin="round" stroke-linecap="round">
-<rect x="108.0" y="44.0" width="40.0" height="18.0" rx="6.0" fill="#4B2E2E"/>
-<circle cx="128.0" cy="40.0" r="8.0" fill="#4B2E2E"/>
-</g>
-<rect x="108.0" y="44.0" width="40.0" height="18.0" rx="6.0" fill="#9AA1A9"/>
-<circle cx="128.0" cy="40.0" r="8.0" fill="#9AA1A9"/>
-<rect x="108.0" y="44.0" width="40.0" height="18.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="128.0" cy="40.0" r="8.0" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M72,150 L184,150 L172,236 L84,236 Z" fill="#DCEBF2" stroke="#4B2E2E" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M80,196 L176,196 L172,236 L84,236 Z" fill="#5A3420"/>
+<path d="M72,150 L184,150 L172,236 L84,236 Z" fill="none" stroke="#4B2E2E" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="84" y="158" width="9" height="62" rx="4" fill="#fff" opacity="0.6"/>
+<rect x="48" y="138" width="160" height="18" rx="8" fill="#C9CDD3" stroke="#4B2E2E" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="48" y="138" width="160" height="18" rx="8" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="82" y="80" width="92" height="62" rx="8" fill="#C9CDD3" stroke="#4B2E2E" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="82" y="80" width="92" height="62" rx="8" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M96,100 L160,100 M96,120 L160,120" stroke="#9AA1A9" stroke-width="5" stroke-linecap="round"/>
+<rect x="76" y="64" width="104" height="18" rx="8" fill="#9AA1A9" stroke="#4B2E2E" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="76" y="64" width="104" height="18" rx="8" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="108" y="46" width="40" height="20" rx="8" fill="#9AA1A9" stroke="#4B2E2E" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="108" y="46" width="40" height="20" rx="8" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="94" y="88" width="8" height="46" rx="4" fill="#fff" opacity="0.5"/>
 </svg>
