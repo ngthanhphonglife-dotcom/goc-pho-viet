@@ -159,15 +159,15 @@ def overlay(t,look):
     W,H=1080,1920; th=THEMES[look["theme"]]; lay=look["story"]; fg,sh=th["fg"],th["sh"]
     ov=Image.new("RGBA",(W,H),(0,0,0,0)); L=wrap(t["h"],64,W-110)
     if lay=="duoi":
-        BH=430; ov.alpha_composite(awning(W,90,12),(0,0)); ov.alpha_composite(band(W,BH,th),(0,H-BH)); d=ImageDraw.Draw(ov); d.rectangle([0,H-BH-10,W,H-BH],fill=th["acc"]+(255,))
-        lines(ov,L,W//2,H-BH+75,64,fg,76,sh); draw_text(ov,(W//2,H-110),"Góc Phố Việt · Tải về trên App Store",32,th["acc"],anchor="mm")
+        BH=560; ov.alpha_composite(awning(W,90,12),(0,0)); ov.alpha_composite(band(W,BH,th),(0,H-BH)); d=ImageDraw.Draw(ov); d.rectangle([0,H-BH-10,W,H-BH],fill=th["acc"]+(255,))
+        lines(ov,L,W//2,H-BH+70,64,fg,76,sh); draw_text(ov,(W//2,1535),"Góc Phố Việt · Tải về trên App Store",32,th["acc"],anchor="mm")
     elif lay=="tren":
         BH=440; ov.alpha_composite(band(W,BH,th),(0,0)); ov.alpha_composite(awning(W,90,12),(0,0)); d=ImageDraw.Draw(ov); d.rectangle([0,BH,W,BH+10],fill=th["acc"]+(255,))
-        lines(ov,L,W//2,260,64,fg,76,sh); pill(ov,W//2,H-120,760,96,"Tải về trên App Store",38,th)
+        lines(ov,L,W//2,290,64,fg,76,sh); pill(ov,W//2,1490,760,96,"Tải về trên App Store",38,th)
     else:
-        ov.alpha_composite(awning(W,90,12),(0,0)); n=len(L); ch=n*76+150; y0=H-ch-230
+        ov.alpha_composite(awning(W,90,12),(0,0)); n=len(L); ch=n*76+150; y0=1470-ch-110
         card(ov,(60,y0,W-60,y0+ch),th); lines(ov,L,W//2,y0+60,64,th["cardfg"],76); draw_text(ov,(W//2,y0+ch-50),"Xe cà phê của cả khu phố",32,CRIM,anchor="mm")
-        pill(ov,W//2,H-120,760,96,"Tải về trên App Store",38,th)
+        pill(ov,W//2,1490,760,96,"Tải về trên App Store",38,th)
     return ov
 def vframe(t,tt,dur,ov,look):
     cx=t["cx"]+(JIT if t["cx"]==1000 else 0)+look["dir"]*60*tt/dur*3; lay=look["story"]; th=THEMES[look["theme"]]
