@@ -75,6 +75,7 @@ import { QUALITY, type Recipe } from "../data/items";
 import { OrdersPanel } from "../screens/OrdersPanel";
 import { ShopPanel } from "../screens/ShopPanel";
 import { PACKS, SHOP_CLOSE, SHOP_OPEN } from "../data/items";
+import { FLOOR, ShopFloor, type FloorGuest } from "../core/ShopFloor";
 import { singer } from "../core/Singer";
 import { sfx } from "../core/Sfx";
 import { music } from "../core/Music";
@@ -160,6 +161,10 @@ export class Boot {
   readonly health = new Health(this.state);
   /** Phase 50: giấc mơ có mặt bằng. */
   readonly dream = new Dream(this.state);
+  /** Phase 65: khách trong quán (khi đã khai trương và đang ở trong). */
+  readonly floor = new ShopFloor();
+  /** Phase 65: nút Vào quán / Ra phố. */
+  private insideBtn: HTMLButtonElement | null = null;
   /** Phase 56: quán đối diện */
   readonly rival = new Rival(this.state);
   rivalPanel!: RivalPanel;
@@ -530,7 +535,7 @@ export class Boot {
       return { id: d.id, look: d.look, type: d.type, recipe: d.fav, usual: this.regulars.known(d.id) };
     };
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
-    cs.rate = () => this.tutorial.holdCustomers ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.fair.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.dream.rateMul(this.state.value.day) * this.ch2.rateMul());   // Phase 57: mở chuỗi thì cái tên quán được biết nhiều hơn   // Phase 47 / 48: hội chợ đông khách; Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
+    cs.rate = () => this.tutorial.holdCustomers || this.world.inside ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.fair.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.dream.rateMul(this.state.value.day) * this.ch2.rateMul());   // Phase 57: mở chuỗi thì cái tên quán được biết nhiều hơn   // Phase 47 / 48: hội chợ đông khách; Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
     cs.patienceMul = () => this.upgrades.patienceMul * this.dream.patienceMul * this.ch2.patienceMul() * (cs.dirty.size ? 0.9 : 1);   // Phase 51: bàn bẩn thì khách ngại   // Phase 50: quán có chỗ ngồi, khách chờ được lâu hơn
     cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay) * this.big.drainMul(this.state.value.day, this.state.value.minuteOfDay);
     cs.pick = (type) => this.pickRecipe(type);
@@ -784,6 +789,7 @@ export class Boot {
       stats: () => { const s = this.state.value, l = s.lifetime; return { days: s.day, cups: l?.cups ?? 0, revenue: l?.revenue ?? 0, happy: l?.happy ?? 0, friends: FRIENDS.filter((f) => this.relations.hearts(f.id) >= 3).length, regulars: this.regulars.knownCount, specials: this.specials.list.length }; },
       wishes: () => this.dreamWishes(),
       sign: () => this.signDream(), open: () => this.openDream(),
+      enter: () => void this.toggleInside(true),
       ch2: () => (this.ch2.started ? { progress: this.ch2.progress, path: this.ch2.path ? PATH_NAME[this.ch2.path] : null } : null),
       ch2End: () => { this.dreamPanel.close(); this.ch2Ending(false); },
       continued: () => { this.dream.markEnded(); this.saveNow(); this.ui.toast("Câu chuyện khép lại, nhưng góc phố vẫn thức dậy mỗi sáng. Chơi tiếp thôi!", 3600); },
@@ -795,6 +801,7 @@ export class Boot {
     this.world.customers.onSit = () => this.tableStat((t) => { t.sat++; });
     this.ordersPanel.tables = { seats: () => this.seatList(), serve: (uid) => this.serveTable(uid), brew: (uid) => void this.brewTable(uid), clean: (i) => this.cleanTable(i) };
     this.world.onTick(() => { if (this.screen === "game" && this.dream.enabled) this.world.setShop(this.dream.stage, this.achievements.profile.shop); });
+    this.setupFloor();
     // Phase 56: quán đối diện — ki-ốt bên kia đường kéo bớt khách vãng lai
     try { if (sessionStorage.getItem("gpv.test.norival") === "1") this.rival.enabled = false; } catch { /* bỏ qua */ }
     this.rival.regulars = () => this.regulars.knownCount;
@@ -992,6 +999,8 @@ export class Boot {
   private enterGame(data: GameStateData): Promise<void> {
     return this.fader.run(() => {
       this.state.replace(data);
+      if (this.world.inside) this.world.setInside(false);   // Phase 65: ván mới / tải ván luôn bắt đầu ngoài phố
+      this.floor.clear();
       this.menu.el.hidden = true;
       this.hosts.ui.classList.remove("hidden");
       fitTexts(this.ui.root);
@@ -1137,6 +1146,21 @@ export class Boot {
         continue;
       }
       run.t += dt;
+      // Phase 65: trong quán — mang ly ra bàn, dọn bàn, pha món khách gọi, rảnh thì làm việc vặt
+      if (this.world.inside) {
+        if (run.t >= this.staff.deliverEvery(d.id)) {
+          const g = this.floor.waiting.find((x) => this.biz.ready.some((c) => c.recipe === x.recipe));
+          const q = g ? this.biz.takeReady(g.recipe) : null;
+          if (g && q !== null) { run.t = 0; run.serveT = 0.8; this.staffWorked(d.id, 0.5); this.floorSale(g, q, true); continue; }
+          const seat = [...this.floor.dirty][0];
+          if (seat !== undefined) { run.t = 0; run.serveT = 0.8; this.floorClean(seat, true); continue; }
+        }
+        const w = this.staffNeed() ?? this.staffStock(d.id);
+        if (w) { run.brewing = w.id; run.left = this.staff.brewTime(d.id, this.upgrades.brewEase); continue; }
+        run.chore = (run.chore ?? 0) + dt;
+        if (run.chore >= 6) { run.chore = 0; this.staffChores(d.id, minute); }
+        continue;
+      }
       const front = cs.front;
       // Phase 63: người phụ lành nghề nhớ món "như mọi khi" của khách quen, khỏi nhờ chủ đoán
       if (front && front.usual && !front.guessed && front.reg && this.staff.level(d.id) >= STAFF_USUAL_LV) { this.guessUsual(front.uid, regular(front.reg)!.fav, d.id); continue; }
@@ -1379,7 +1403,8 @@ export class Boot {
     const soon = this.delivery.open.filter((o) => (o.state === "accepted" && o.pickup - now <= 30) || o.state === "waiting").flatMap((o) => o.items.map((recipe) => ({ recipe })));
     const tables = this.world.customers.seated.filter((c) => c.more).map((c) => ({ recipe: c.more! }));   // Phase 51: khách ngồi bàn gọi thêm
     const knows = this.staff.knowsUsual(this.state.value.minuteOfDay);   // Phase 63
-    for (const cu of [...soon, ...this.world.customers.queue.filter((c) => !(c.usual && !c.guessed) || knows), ...tables]) {   // Phase 45: món "như mọi khi" người phụ không biết
+    const floor = this.floor.waiting.map((g) => ({ recipe: g.recipe }));   // Phase 65: khách trong quán
+    for (const cu of [...soon, ...floor, ...this.world.customers.queue.filter((c) => !(c.usual && !c.guessed) || knows), ...tables]) {   // Phase 45: món "như mọi khi" người phụ không biết
       const n = have.get(cu.recipe) ?? 0;
       if (n > 0) { have.set(cu.recipe, n - 1); continue; }
       const r = this.biz.recipe(cu.recipe);
@@ -1643,6 +1668,7 @@ export class Boot {
   async daySummary(early: boolean): Promise<void> {
     if (this.summarizing || this.screen !== "game" || this.eventPanel.isOpen) return;
     this.summarizing = true;
+    if (this.world.inside) { this.floor.clear(); this.world.setInside(false); }   // Phase 65: hết ngày thì đóng cửa quán, mai ra phố
     this.controls.reset();
     for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.roastPanel, this.mentorPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
     this.endEdit();
@@ -2495,6 +2521,151 @@ export class Boot {
   }
 
   /** Pha một ly (minigame). Xong thì trừ nguyên liệu, đặt ly lên khay rồi quay lại thực đơn. */
+  // ---------------------------------------------------------------- trong quán (Phase 65)
+
+  /** Phase 65: nối ShopFloor với kinh tế, cảnh trong quán, nút Vào quán / Ra phố. */
+  private setupFloor(): void {
+    const F = this.floor;
+    F.rate = () => {
+      const s = this.state.value;
+      if (!this.world.inside || !this.dream.open) return 0;
+      // trong nhà không sợ mưa nắng (như có mái che đủ)
+      return Math.min(RATE_MAX, finalRate(customerRate(s.minuteOfDay, "sunny", s.reputation, 1), this.rateParts()) * this.dream.rateMul(s.day) * this.ch2.rateMul() * FLOOR.rateMul);
+    };
+    F.pick = () => {
+      const types = Object.keys(TYPES) as CustomerType[], type = types[Math.floor(F.rng() * types.length) % types.length];
+      const looks = TYPES[type].looks, recipe = this.pickRecipe(type);
+      if (!recipe) return null;
+      return { type, look: looks[Math.floor(F.rng() * looks.length) % looks.length], recipe };
+    };
+    F.patienceMul = () => this.upgrades.patienceMul * this.dream.patienceMul * this.staff.calmMul(this.state.value.minuteOfDay);
+    F.onLost = () => {
+      this.state.update((s) => { this.today(s).lost++; s.reputation = Math.max(0, s.reputation - LOST_REPUTATION); });
+      this.brand.onLost();
+      this.achievements.bump({ lost: 1 });
+      this.ui.toast("Một khách trong quán bỏ về vì chờ lâu…");
+      sfx.play("lost");
+    };
+    this.world.onTick((dt) => {
+      if (this.world.inside && this.screen === "game") this.floor.update(dt, this.world.isPaused() || this.summarizing || this.talking);
+      this.syncInsideBtn();
+    });
+    this.world.interiorSource = () => {
+      const minute = this.state.value.minuteOfDay;
+      const duty = this.staff.onDuty(minute);
+      return {
+        guests: F.guests, dirty: [...F.dirty],
+        staff: duty.map((d) => { const r = this.staffRun[d.id]; return { look: d.look, anim: r?.brewing ? "brew" as const : r && r.serveT > 0 ? "serve" as const : "idle" as const }; }),
+        me: { look: this.world.player.c.info.id, anim: this.brewingFor ? "brew" : "idle" },
+        brand: brandLabel(this.achievements.profile.shop), minute, ready: this.biz.ready.map((c) => c.recipe),
+        names: Object.fromEntries(this.biz.menu.map((r) => [r.id, tr(r.name)])),
+      };
+    };
+    this.world.onInteriorTap = (px, py) => {
+      const hit = this.world.interior.hit(px, py, F.guests, [...F.dirty]);
+      if (!hit) return;
+      if (hit.kind === "guest") void this.floorTap(hit.uid);
+      else this.floorClean(hit.seat, false);
+    };
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn inside-btn";
+    b.dataset.action = "inside";
+    b.hidden = true;
+    b.addEventListener("click", () => void this.toggleInside());
+    this.ui.root.appendChild(b);
+    this.insideBtn = b;
+  }
+
+  private syncInsideBtn(): void {
+    const b = this.insideBtn;
+    if (!b) return;
+    const show = this.screen === "game" && this.dream.open && !this.summarizing;
+    if (b.hidden === show) b.hidden = !show;
+    const ctl = document.getElementById("controls");   // trong quán không cần cần điều khiển đi lại
+    if (ctl) { const v = this.world.inside ? "hidden" : ""; if (ctl.style.visibility !== v) ctl.style.visibility = v; }
+    const label = this.world.inside ? "Ra phố" : "Vào quán";
+    if (b.textContent !== label) b.textContent = label;
+  }
+
+  /** Phase 65: vào quán / ra phố (màn hình mờ đi rồi hiện cảnh mới). */
+  async toggleInside(on = !this.world.inside): Promise<void> {
+    if (this.screen !== "game" || this.fader.busy || on === this.world.inside) return;
+    if (on && !this.dream.open) return;
+    if (on && this.world.customers.queue.length) { sfx.play("error"); this.ui.toast("Còn khách đang chờ ở xe. Phục vụ xong rồi hãy vào quán."); return; }
+    if (!on && this.floor.waiting.length) { sfx.play("error"); this.ui.toast("Còn khách trong quán đang chờ món. Mang món ra xong rồi hãy ra phố."); return; }
+    sfx.play("open");
+    await this.fader.run(() => {
+      this.endEdit();
+      this.floor.clear();
+      if (on) this.world.customers.clear();
+      this.world.setInside(on);
+    });
+    if (on) this.ui.toast("Vào quán! Khách ngồi bàn gọi món: chạm vào khách để mang ra (khay có sẵn) hoặc pha ngay. Ly để lại trên bàn thì chạm để dọn.", 4200);
+    else this.ui.toast("Ra phố bán ở xe cà phê.", 2000);
+  }
+
+  /** Phase 65: chạm khách trong quán — khay có món thì mang ra, chưa có thì pha ngay. */
+  async floorTap(uid: number): Promise<void> {
+    const g = this.floor.guests.find((x) => x.uid === uid && x.state === "order");
+    if (!g) return;
+    const r = this.biz.recipe(g.recipe);
+    const q = this.biz.takeReady(g.recipe);
+    if (q !== null) { this.floorSale(g, q, false); return; }
+    if (this.biz.canMake(r) < 1) { sfx.play("error"); this.ui.toast(`Hết nguyên liệu pha ${r.name}. Mở Nguyên liệu để mua thêm.`); return; }
+    this.brewingFor = r.id;
+    const q1 = await this.brewPanel.show(r, { look: g.look, name: TYPES[g.type as CustomerType]?.name ?? "Khách", say: `Cho một ${unitOf(r)} ${r.name.toLowerCase()} nha!` });
+    this.brewingFor = null;
+    if (this.abortTalk || this.screen !== "game") return;
+    const q2 = q1 === null ? null : this.biz.use(r, q1);
+    if (q2 === null) return;
+    this.healthBrewed();
+    if (g.state === "order" && this.floor.guests.includes(g)) this.floorSale(g, q2, false);
+    else this.ui.toast(this.biz.addReady(r.id, q2) ? "Khách về mất rồi — ly để lên khay." : "Khách về mất rồi, khay cũng đầy…");
+  }
+
+  /** Phase 65: tính tiền một ly mang ra bàn trong quán (người chơi hoặc người phụ). */
+  private floorSale(g: FloorGuest, q: number, byStaff: boolean): void {
+    const r = this.biz.recipe(g.recipe);
+    const sale = settle(r, q, g.patience / Math.max(1, g.max), tipBonus(this.biz.level) + this.ch2.tipBonus());
+    const staffTip = this.staff.tipMul(this.state.value.minuteOfDay);
+    if (sale.tip && staffTip !== 1) sale.tip = Math.round((sale.tip * staffTip) / 1000) * 1000;
+    if (!this.floor.serve(g.uid, q)) { this.biz.addReady(r.id, q); return; }
+    this.brand.onSale(sale.mood);
+    this.state.update((s) => {
+      const t = this.today(s);
+      s.money += sale.price + sale.tip;
+      const got = t.repSales ?? 0, add = Math.max(0, Math.min(sale.reputation, REP_SALES_DAILY - got));
+      s.reputation += add; t.repSales = got + add;
+      t.cups++; t.revenue += sale.price; t.tips += sale.tip;
+      (t.byRecipe ??= {})[r.id] = (t.byRecipe[r.id] ?? 0) + 1;
+      const hour = Math.min(17, Math.max(0, Math.floor(s.minuteOfDay / 60) - 6));
+      (t.byHour ??= [])[hour] = (t.byHour[hour] ?? 0) + 1;
+      if (sale.mood === "happy") t.happy++; else t.okay++;
+      const fl = (t.floor ??= { served: 0, cleaned: 0 }); fl.served++;
+    });
+    this.achievements.bump({ cups: 1, revenue: sale.price, tips: sale.tip, happy: sale.mood === "happy" ? 1 : 0, perfect: q === 3 ? 1 : 0 });
+    sfx.play("coin");
+    this.ui.toast(`${byStaff ? "Người phụ mang ra bàn" : "Mang ra bàn"}: +${formatMoney(sale.price)}${sale.tip ? ` (tip +${formatMoney(sale.tip)})` : ""} · ${QUALITY[q]}`, 2200);
+    if (r.id === "den" || r.id === "sua") this.quests.count("sell-coffee");
+    this.quests.count("sell:" + r.id);
+    if (sale.mood === "happy") this.quests.count("happy");
+    const done = [...this.daily.count("sell-any"), ...this.daily.count("sell:" + r.id), ...this.daily.count("revenue", sale.price), ...(sale.mood === "happy" ? this.daily.count("happy") : [])];
+    for (const d of done) this.ui.toast(`Xong việc hằng ngày: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
+    const ev = [...this.eventq.count("sell-any"), ...this.eventq.count("sell:" + r.id), ...this.eventq.count("revenue", sale.price), ...(sale.mood === "happy" ? this.eventq.count("happy") : []), ...(this.state.value.minuteOfDay >= 17 * 60 ? this.eventq.count("sell-evening") : [])];
+    for (const d of ev) this.ui.toast(`Xong nhiệm vụ sự kiện: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
+    this.saveNow();
+    if (this.hasProgress && !byStaff) void this.progress();
+  }
+
+  /** Phase 65: dọn ly trên bàn trong quán. */
+  floorClean(seat: number, byStaff: boolean): void {
+    if (!this.floor.clean(seat)) return;
+    if (!byStaff && this.health.enabled && this.state.value.health) this.health.add(-0.3, this.state.value.day);
+    this.state.update((s) => { const fl = (this.today(s).floor ??= { served: 0, cleaned: 0 }); fl.cleaned++; });
+    sfx.play("tap");
+  }
+
   /** Phase 51: các chỗ ngồi theo bàn ghế đã nâng cấp (dời theo quầy) và quán có mặt bằng. */
   seatList(): Seat[] {
     if (!this.seatsOn) return [];
