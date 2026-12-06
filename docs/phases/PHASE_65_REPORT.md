@@ -8,9 +8,10 @@ Yêu cầu (06/12/2026): tới một cấp uy tín thì từ bán xe cà phê m�
 
 ## Cảnh trong quán (`src/world/Interior.ts`)
 
-- Phòng nhìn ngang vẽ hoàn toàn bằng mã (PixiJS Graphics), đơn vị thiết kế 1080 × 1300: tường kẻ sọc, ốp gỗ, hai cửa sổ nhìn ra phố (trời đổi màu theo giờ: ngày, hoàng hôn, đêm có trăng), bảng tên quán, hai kệ hũ, ba đèn treo, cửa ra vào, sàn gỗ, quầy pha bên trái (máy pha, máy tính tiền; mặt quầy che chân người đứng sau), 3 bàn mỗi bàn 2 ghế có lọ hoa.
+- Góc nhìn từ trên xuống chéo 3/4 như các game quản lý quán chủ dự án gửi (Hàng Rong Tuổi Thơ…), vẽ hoàn toàn bằng mã (PixiJS Graphics), đơn vị thiết kế 1080 × 1800. Dải tường sau trên cùng: bảng phấn thực đơn, đồng hồ, tranh phố, hai cửa sổ nhìn ra phố (trời đổi màu theo giờ: ngày, hoàng hôn, đêm có trăng), kệ hũ, bảng tên quán treo dây, quầy sau lưng có máy pha, máy xay, máy tính tiền. Sàn gạch bông. Quầy pha nhìn từ trên (mặt quầy che chân người đứng sau, lộ nửa người trên; trên quầy có hũ bánh, chồng ly, khay), tủ mát nước ngọt, 3 bàn gỗ (khăn, lọ hoa, hũ đường) với ghế nhựa đỏ, cây xanh các góc, ghế băng chờ có tờ báo, thảm chùi chân và vệt nắng ở cửa.
+- Sửa sau góp ý (cùng ngày): bản đầu là nhìn ngang, bàn ghế đơn giản, người sau quầy chỉ lộ đầu, bảng nhiệm vụ che bảng tên → đổi sang nhìn từ trên xuống, vẽ lại bàn ghế, hạ quầy, ẩn bảng nhiệm vụ chính và cần điều khiển khi ở trong quán (nút Nhiệm vụ vẫn mở được).
 - Chủ quán đứng giữa quầy, người phụ trong ca đứng hai bên (động tác pha / đưa ly). Khách là nhân vật có khớp như ngoài phố: đi từ cửa tới ghế, ngồi, uống, đứng dậy ra về. Bong bóng tên món kèm thanh chờ (xanh / vàng / đỏ), viền xanh khi khay đã có món ấy. Ly bẩn hiện trên bàn.
-- Phòng đặt vừa khoảng 4–82% chiều cao màn hình (chừa thanh dưới), dọc vừa chiều ngang; tường và sàn kéo dài ra ngoài khung nên không hở nền trên mọi màn hình. Khi ở trong, phố bị ẩn (`World.setInside`), không kéo camera, cần điều khiển đi lại bị ẩn.
+- Phòng vừa chiều ngang màn hình dọc, dồn xuống sát trên thanh dưới (nút Bán hàng); tường và sàn kéo dài ra ngoài khung nên không hở nền trên mọi màn hình. Khi ở trong, phố bị ẩn (`World.setInside`), không kéo camera, cần điều khiển đi lại bị ẩn.
 
 ## Luật chơi trong quán (`src/core/ShopFloor.ts`, `Boot`)
 
@@ -19,6 +20,17 @@ Yêu cầu (06/12/2026): tới một cấp uy tín thì từ bán xe cà phê m�
 - Chạm khách đang chờ: khay có món thì mang ra ngay, chưa có thì mở quầy pha để pha cho khách (đủ nguyên liệu). Tiền, tip, uy tín (có trần mỗi ngày), số liệu ngày, thành tựu, nhiệm vụ chính / hằng ngày / sự kiện đều tính như bán ngoài phố. Chờ quá lâu (48 giây × hệ số kiên nhẫn) thì bỏ về, trừ uy tín.
 - Uống xong khách về để lại ly trên bàn; bàn bẩn không có khách ngồi cho tới khi chạm để dọn. Số liệu ngày ghi `floor: { served, cleaned }`.
 - Người phụ trong ca: mang ly có sẵn ra bàn, dọn bàn, pha món khách trong quán đang gọi (tính vào `staffNeed`), rảnh thì pha sẵn món bán chạy và làm việc vặt như ngoài phố.
+
+## Cân bằng (`npm run sim`, 120 ngày, lộ trình 4 + 5)
+
+| | Chơi thong thả | Chơi đều tay | Chơi rất giỏi |
+|---|---:|---:|---:|
+| Khai trương quán (giá cũ: Lv.4, 8 triệu, phase 62) | chưa | ngày 64 | ngày 34 |
+| Khai trương quán (giá mới: Lv.3, 5 triệu) | chưa | ngày 42 | ngày 18 |
+| Khai trương nếu để dành tiền (cũ → mới) | chưa → chưa | ngày 38 → 33 | ngày 25 → 21 |
+| Tiền cuối kỳ (giá mới) | 668.000đ | 32.866.500đ | 93.968.500đ |
+
+Mở quán sớm hơn khoảng 3 tuần với người chơi đều tay, đúng ý muốn; không ai bị tiền thuê làm âm tiền (tiền thuê tự trừ phần còn có, nợ dồn tuần sau). Người chơi thong thả vẫn chưa mở quán trong 120 ngày vì chưa đủ vốn. Mô phỏng chưa tính phần khách đông hơn 15% trong nhà (chỉ tính hệ số quán +25%), nên thu nhập thật sau khai trương cao hơn một chút; theo dõi thêm ở phase 66.
 
 ## Kiểm thử
 

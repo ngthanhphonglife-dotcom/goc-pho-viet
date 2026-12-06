@@ -87,9 +87,9 @@ Tạo bằng `npm run sim`. Số liệu là ước lượng trung bình từ đ�
 | | Chơi thong thả | Chơi đều tay | Chơi rất giỏi |
 |---|---:|---:|---:|
 | Uy tín Lv.4 | ngày 13 | ngày 8 | ngày 7 |
-| Khai trương quán có mặt bằng | chưa | ngày 63 | ngày 32 |
+| Khai trương quán có mặt bằng | chưa | ngày 41 | ngày 26 |
 | Số ly đã bán | 2023 | 5489 | 7764 |
-| Tiền cuối kỳ | 695.500đ | 27.232.000đ | 87.679.500đ |
+| Tiền cuối kỳ | 695.500đ | 30.832.000đ | 92.879.500đ |
 | Lãi mỗi ngày (7 ngày cuối) | 177.214đ | 669.571đ | 1.162.929đ |
 
 ## 120 ngày, có cả lộ trình 4 và 5 (thêm quán đối diện, chương 2)
@@ -100,17 +100,17 @@ Tạo bằng `npm run sim`. Số liệu là ước lượng trung bình từ đ�
 | Quán đối diện khai trương | ngày 12 | ngày 12 | ngày 12 |
 | Hai quán làm hoà | ngày 32 | ngày 24 | ngày 24 |
 | Khách vãng lai sang bên kia (cả kỳ) | 135 | 111 | 151 |
-| Khai trương quán có mặt bằng | chưa | ngày 64 | ngày 34 |
-| Chọn con đường chương 2 | chưa | ngày 79 | ngày 49 |
+| Khai trương quán có mặt bằng | chưa | ngày 42 | ngày 18 |
+| Chọn con đường chương 2 | chưa | ngày 57 | ngày 33 |
 | Số ly đã bán | 2016 | 5455 | 7611 |
-| Tiền cuối kỳ | 668.000đ | 28.666.500đ | 88.213.500đ |
+| Tiền cuối kỳ | 668.000đ | 32.866.500đ | 93.968.500đ |
 | Lãi mỗi ngày (7 ngày cuối) | 177.000đ | 663.929đ | 1.137.857đ |
-| Khai trương nếu đủ Lv.4 thì để dành tiền | chưa | ngày 38 | ngày 25 |
+| Khai trương nếu đủ Lv.4 thì để dành tiền | chưa | ngày 33 | ngày 21 |
 
 ### Ba con đường chương 2 (150 ngày): tiền cuối kỳ · lãi mỗi ngày 7 ngày cuối
 
 | Con đường | Chơi đều tay | Chơi rất giỏi |
 |---|---:|---:|
-| Mở chuỗi | 49.621.500đ · 653.500đ | 124.881.000đ · 1.122.929đ |
-| Sống chậm | 48.729.500đ · 696.500đ | 125.329.000đ · 1.185.929đ |
-| Về quê | 48.621.500đ · 653.500đ | 123.381.000đ · 1.122.929đ |
+| Mở chuỗi | 54.621.500đ · 653.500đ | 131.436.000đ · 1.122.929đ |
+| Sống chậm | 53.487.500đ · 696.500đ | 132.096.000đ · 1.185.929đ |
+| Về quê | 53.321.500đ · 653.500đ | 129.736.000đ · 1.122.929đ |
