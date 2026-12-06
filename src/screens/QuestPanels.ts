@@ -1,6 +1,8 @@
 import { formatMoney } from "../core/GameState";
 import type { QuestDef, QuestSystem } from "../core/QuestSystem";
 import type { Daily } from "../core/Daily";
+import { CHECKIN_REWARDS, type CheckIn } from "../core/CheckIn";
+import type { EQItem, EventQuests } from "../core/EventQuests";
 import { ICONS, button, el, img } from "./dom";
 import { Modal } from "./screens";
 
@@ -76,11 +78,63 @@ export class QuestDonePanel extends Modal {
 export class QuestLogPanel extends Modal {
   constructor(host: HTMLElement, private quests: QuestSystem, private currentOf: (id: string) => number,
     private daily: Daily | null = null, private day: () => number = () => 1, private onClaim: (id: string) => void = () => {},
-    private onJournal: (() => void) | null = null) { super(host, "Sổ nhiệm vụ", "QuestLog"); }
+    private onJournal: (() => void) | null = null,
+    private extra: { checkin: CheckIn; events: EventQuests; onCheckIn: () => void; onClaimEvent: (id: string) => void } | null = null) { super(host, "Sổ nhiệm vụ", "QuestLog"); }
+
+  /** Phase 63: dải điểm danh 7 ngày. */
+  private checkinBlock(list: HTMLElement): void {
+    const x = this.extra!, st = x.checkin.status;
+    const box = el("div", "checkin", list);
+    box.dataset.checkin = st.claimedToday ? "done" : "due";
+    el("h3", "q-section", box, "Điểm danh hằng ngày");
+    const grid = el("div", "ci-grid", box);
+    CHECKIN_REWARDS.forEach((r, i) => {
+      const day = i + 1, got = day <= st.got || (st.claimedToday && day <= st.day), today = !st.claimedToday && day === st.day;
+      const c = el("div", "ci-cell" + (got ? " got" : "") + (today ? " today" : "") + (r.big ? " ci-big" : ""), grid);
+      c.dataset.ciDay = String(day);
+      el("span", "ci-day", c, String(day));
+      el("span", "ci-mark" + (got ? " ok" : ""), c, got ? "✓" : r.icon);
+    });
+    // phần quà của ngày sắp nhận (hoặc vừa nhận)
+    el("p", "ci-next", box, `Quà ngày ${st.day}: ${CHECKIN_REWARDS[st.day - 1].text}`);
+    const row = el("div", "ci-row", box);
+    el("span", "daily-prog", row, st.run > 0 ? `Chuỗi ${st.run} ngày · Đã điểm danh ${st.total} ngày` : st.total ? `Đã điểm danh ${st.total} ngày` : "Vào quán mỗi ngày để nhận quà. Bỏ lỡ một ngày vẫn giữ chuỗi.");
+    const b = button("primary", row, st.claimedToday ? "Hôm nay đã điểm danh" : "Điểm danh", () => { this.extra!.onCheckIn(); this.show(); });
+    b.dataset.claim = "checkin";
+    b.disabled = !st.canClaim;
+  }
+
+  /** Phase 63: nhiệm vụ của sự kiện / mùa đang mở. */
+  private eventBlock(list: HTMLElement): void {
+    for (const g of this.extra!.events.groups) {
+      el("h3", "q-section", list, `${g.kind === "event" ? "Sự kiện" : "Theo mùa"}: ${g.name}`).dataset.eventGroup = g.kind;
+      el("p", "note", list, `${g.blurb} Còn ${g.daysLeft} ngày.`);
+      for (const q of g.items) this.eventCard(list, q);
+    }
+  }
+  private eventCard(list: HTMLElement, q: EQItem): void {
+    const full = q.current >= q.target;
+    const c = el("div", "daily-card" + (q.claimed ? " claimed" : full ? " full" : ""), list);
+    c.dataset.eventq = q.id;
+    const t = el("div", "daily-info", c);
+    el("strong", "", t, q.title);
+    const shown = q.key === "revenue" ? `${formatMoney(q.current)} / ${formatMoney(q.target)}` : `${q.current}/${q.target}`;
+    el("span", "daily-prog", t, `${shown} · thưởng +${formatMoney(q.money)}, +${q.reputation} uy tín`);
+    const bar = el("div", "daily-bar", t);
+    el("i", "", bar).style.width = Math.round((q.current / q.target) * 100) + "%";
+    if (q.claimed) el("span", "daily-done", c, "✓ Đã nhận");
+    else {
+      const b = button("primary", c, "Nhận", () => { this.extra!.onClaimEvent(q.id); this.show(); });
+      b.dataset.claim = q.id;
+      b.disabled = !full;
+    }
+  }
 
   show(): void {
     this.body.replaceChildren();
     const list = el("div", "q-list", this.body);
+    if (this.extra) this.checkinBlock(list);
+    if (this.extra) this.eventBlock(list);
     el("h3", "q-section", list, "Đang làm");
     const active = this.quests.active;
     if (!active.length) el("p", "note", list, "Chưa có nhiệm vụ nào. Hãy trò chuyện với hàng xóm!");

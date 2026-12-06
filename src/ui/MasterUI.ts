@@ -1,4 +1,5 @@
 import { ACTIONS, type ActionId } from "../core/actions";
+import { checkInDue } from "../core/CheckIn";
 import { formatClock, formatMoney, weekdayOf, type GameState, type GameStateData } from "../core/GameState";
 
 const ICON_BASE = import.meta.env.BASE_URL + "art/icons/";
@@ -270,6 +271,8 @@ export class MasterUI {
   /** Cách hiện bảng nhiệm vụ: "mini" = chỉ tiêu đề, "main" = nhiệm vụ chính (mặc định), "full" = thêm nhiệm vụ phụ trong ngày. Nhớ theo máy. */
   /** Boot gắn: tạo bộ nhiệm vụ phụ của hôm nay nếu chưa có. */
   needDaily: (() => void) | null = null;
+  /** Phase 63: có nhiệm vụ (hằng ngày / sự kiện) đã xong chờ nhận thưởng không. */
+  hasReward: (() => boolean) | null = null;
   /** Phase 49: chạm thanh sức khoẻ. */
   onEnergy: (() => void) | null = null;
   questMode: "mini" | "main" | "full" = (() => { try { const v = localStorage.getItem("gpv.questbox"); return v === "mini" || v === "full" ? v : "main"; } catch { return "main"; } })();
@@ -292,6 +295,9 @@ export class MasterUI {
     r.weatherLabel.textContent = s.weather.label;
     r.weatherTemp.textContent = s.weather.temperatureC + "°C";
     r.weatherBox.classList.toggle("alert", !!s.weather.alert);
+    // Phase 63: chấm đỏ trên nút Nhiệm vụ khi hôm nay chưa điểm danh hoặc có thưởng chưa nhận
+    const qb = this.buttons.get("quests");
+    if (qb) qb.classList.toggle("dot", checkInDue(s) || !!this.hasReward?.());
     const hp = s.health;   // Phase 49
     r.energy.hidden = !hp;
     if (hp) { const e = Math.round(hp.energy); r.energyFill.style.width = e + "%"; r.energy.dataset.tier = e < 15 ? "exhausted" : e < 40 ? "tired" : "fit"; r.energy.title = `Sức khoẻ ${e}/100`; }   // Phase 47: có bản tin thời tiết lớn

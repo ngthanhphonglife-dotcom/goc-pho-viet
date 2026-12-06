@@ -54,6 +54,9 @@ export const staffDef = (id: string) => STAFF.find((s) => s.id === id);
 /** Kinh nghiệm cần cho từng mức tay nghề (1–5). */
 export const SKILL_XP = [0, 10, 25, 50, 90];
 export const SKILL_MAX = SKILL_XP.length;
+/** Phase 63: tay nghề để người phụ tự pha sẵn món bán chạy lúc rảnh, và để nhớ món "như mọi khi" của khách quen. */
+export const STAFF_STOCK_LV = 2;
+export const STAFF_USUAL_LV = 4;
 export const SKILL_NAMES = ["", "Mới vào", "Quen tay", "Thạo việc", "Lành nghề", "Cao tay"];
 
 export interface StaffMember { shift: ShiftId; xp: number }
@@ -95,6 +98,10 @@ export class Staff {
   onDuty(minute: number): StaffDef[] {
     return STAFF.filter((def) => def.id !== this.cart2Helper() && this.working(def.id, minute));
   }
+  /** Phase 63: có người đang trong ca ở quầy chính nhớ được món quen của khách quen. */
+  knowsUsual(minute: number): boolean { return this.onDuty(minute).some((d) => this.level(d.id) >= STAFF_USUAL_LV); }
+  /** Phase 63: số ly người phụ tự pha sẵn lúc rảnh (0 = chưa biết làm). */
+  stockTarget(id: string): number { const lv = this.level(id); return lv >= STAFF_STOCK_LV ? Math.min(4, lv) : 0; }
   /** Người `id` đang trong ca lúc `minute` (ở bất kỳ xe nào). */
   working(id: string, minute: number): boolean { const sh = SHIFTS[this.shiftOf(id)]; return minute >= sh.from && minute < sh.to; }
   /** Có người đang làm (bất kỳ ca nào hôm nay). */

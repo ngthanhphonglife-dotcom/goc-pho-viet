@@ -354,3 +354,7 @@ body {
 .tut.min .tut-title::after { content: " ▸"; }
 .tut.min .tut-text { display: none; }
 .tut.min { padding-bottom: calc(14 * var(--u)); }
+
+/* Phase 63: chấm đỏ báo điểm danh / thưởng chưa nhận trên nút Nhiệm vụ */
+.rbtn.dot::after { content: ""; position: absolute; top: calc(-8 * var(--u)); right: calc(-8 * var(--u)); width: calc(36 * var(--u)); height: calc(36 * var(--u)); border-radius: 50%; background: #d9463b; border: calc(4 * var(--u)) solid #fff3e0; animation: bwPulse 1.4s ease-in-out infinite; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .rbtn.dot::after { animation: none; } }

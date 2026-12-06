@@ -2,12 +2,12 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.75.1.** Bản app trên App Store đánh số riêng (đang phát hành: 1.12, tương ứng web 0.72.1).
+**Phiên bản web hiện tại: 0.76.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.12, tương ứng web 0.72.1).
 
 - **Chơi trên web: ĐÃ ĐÓNG từ 06/12/2026** (https://goc-pho-viet.netlify.app/ là trang giới thiệu game cho nhà phát triển, phong cách game: ảnh, tính năng, trang Hướng dẫn chơi, nhật ký cập nhật, nút App Store, liên hệ; cùng trang hỗ trợ và chính sách riêng tư). Game chỉ có trên App Store. Mở lại: xem ghi chú đầu `netlify.toml`.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (trả phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.75.1)
+## Game có gì (đến bản web 0.76.0)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -44,7 +44,8 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiê
 | **Dụng cụ pha chế dễ nhận ra (0.70)** | Vẽ lại phin (đặt trên ly), tay cầm máy pha, bột cà phê, cây nén, muỗng khuấy, thớt, bình lắc, chồng ly, khay giao món cho giống đồ thật. |
 | **Quầy pha giống quầy thật (0.71)** | Kệ gỗ đựng hũ, mặt inox đặt máy, thảm pha ở giữa, thanh gỗ phía ngoài; quầy bánh mì có thớt gỗ sáng phủ kín khoảng giữa. Chỉ đổi giao diện. |
 | **Pha dễ hiểu hơn, hướng dẫn gọn (0.67, theo nhận xét App Store)** | Quầy pha: dòng gợi ý to, rõ, đang rót thì báo "Tới vạch rồi, thả tay ra!" / "Quá vạch rồi"; đồ món này không dùng thì mờ đi; nút "?" xem lại cách pha; ly chưa đạt thì hiện lời khuyên cụ thể cho lần sau (không đóng ngay); 10 ly đầu khách dễ tính hơn. Hướng dẫn đầu game: lời ngắn, Chú Tư nói ít, mẹo lần đầu mỗi bảng chỉ một câu, mẹo cách pha khi mở quầy lần đầu |
-| **Người phụ quán** | Bốn người phụ (Mai, Tú, Ngân, chị Hạnh), mỗi người một tính cách và điểm mạnh; xếp ca sáng, chiều tối hoặc cả ngày (cùng lúc tối đa 2 người); trong ca họ đứng cạnh xe, tự pha món khách đang chờ và giao ly; trả công theo ca hôm nào có làm; làm nhiều thì lên tay nghề (5 mức) |
+| **Người phụ quán** | Bốn người phụ (Mai, Tú, Ngân, chị Hạnh), mỗi người một tính cách và điểm mạnh; xếp ca sáng, chiều tối hoặc cả ngày (cùng lúc tối đa 2 người); trong ca họ đứng cạnh xe, tự pha món khách đang chờ và giao ly; trả công theo ca hôm nào có làm; làm nhiều thì lên tay nghề (5 mức); từ tay nghề 2 rảnh là tự pha sẵn món bán chạy lên khay, từ tay nghề 4 nhớ món "như mọi khi" của khách quen (phase 63, 0.76) |
+| **Điểm danh và nhiệm vụ sự kiện (phase 63, 0.76)** | Đầu Sổ nhiệm vụ có dải điểm danh 7 ngày thật (tiền, nguyên liệu, uy tín; bỏ lỡ một ngày vẫn giữ chuỗi; chấm đỏ trên nút Nhiệm vụ; lưu trên máy, không thông báo đẩy). Mỗi sự kiện (Lễ hội Hiên Nhà, Trung Thu, Tết) và mỗi mùa có bộ nhiệm vụ riêng, mục tiêu theo cấp uy tín, thưởng lớn hơn việc hằng ngày, hết sự kiện thì mất |
 | **Xe cà phê thứ hai** | Mua thêm một xe nhỏ đặt ở chợ, công viên hoặc bờ sông, giao một người phụ trông; trong ca xe tự bán theo lượng khách của khu và tay nghề người trông, dùng chung kho nguyên liệu; tổng kết ngày tách riêng phần xe hai, có phí giữ xe; thấy xe hai và người trông trên phố |
 | **Tiêu tiền cuối game** | Thuê người phụ quán, mua xe thứ hai, góp sức xây dựng phố (6 công trình) |
 | **Kinh doanh** | Kho nguyên liệu, công thức, quầy pha toàn màn hình như ngoài đời (khách đứng trước quầy gọi món; có máy xay cà phê, máy pha espresso có vòi đánh sữa, ấm siêu tốc, máy xay đá bào, máy dập nắp ly; pha bằng phin hoặc bằng máy; kéo ly ra thảm, đặt phin, múc từng muỗng; kéo ấm, sữa, bình trà tới rồi giữ tay để rót tới vạch; chờ phin nhỏ giọt rồi nhấc; xoay tròn để khuấy, kéo lên xuống để lắc; đưa ly tận tay khách; sai, thiếu, rót lệch hay tràn thì ly kém ngon), khách hàng có hàng chờ và hẹn giờ, giao món – nhận tiền – tip, mua nguyên liệu ở tạp hoá Cô Ba, tổng kết cuối ngày; quầy pha vừa khít các iPhone từ SE đến 16 Pro Max, kể cả tai thỏ |
@@ -83,7 +84,7 @@ npm test           # Playwright: 5 màn hình (cần Chromium)
 npm run sim        # mô phỏng kinh tế 90 ngày → docs/balance/SIMULATION.md
 ```
 
-Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `phase44`, `phase45`, `phase46`, `phase47`, `phase48`, `phase49`, `phase50`, `phase51`, `brew047`, `full052` (bật hết tính năng cùng lúc), `phase56`, `phase57`, `phase58`, `phase59`, `phase60`, `phase61`, `phase62`, `fix067`, `phase53`, `phase54`, `phase55`, `devices0751`, `devices0751b`, `devices0751c`, `devices0751d`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
+Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `phase44`, `phase45`, `phase46`, `phase47`, `phase48`, `phase49`, `phase50`, `phase51`, `brew047`, `full052` (bật hết tính năng cùng lúc), `phase56`, `phase57`, `phase58`, `phase59`, `phase60`, `phase61`, `phase62`, `phase63`, `fix067`, `phase53`, `phase54`, `phase55`, `devices0751`, `devices0751b`, `devices0751c`, `devices0751d`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
 
 ## Cấu trúc thư mục
 
@@ -143,6 +144,7 @@ Các khoá ký của Apple nằm trong GitHub Secrets (`APPSTORE_*`), không có
 - **Lộ trình 3 (mở rộng quán và khu phố, phase 40–42):** xong. Phase 40 xong (0.43.0: tiếng hát của Lan, vỗ tay). 0.44.0–0.47.0: làm lại cách pha chế (quầy pha toàn màn hình, máy như ngoài đời). Phase 41 xong (0.48.0: người phụ quán). Phase 42 xong (0.49.0: xe cà phê thứ hai). Chi tiết trong `docs/phases/ROADMAP_3.md`.
 - **Lộ trình 4 (quán sống như ngoài đời, phase 43–52):** đã xong. Phase 43 xong (0.50.0: bánh mì), phase 44 xong (0.51.0: đơn giao hàng), phase 45 xong (0.52.0: khách quen "như mọi khi"), phase 46 xong (0.53.0: món của riêng quán), phase 47 xong (0.54.0: thời tiết lớn), phase 48 xong (0.55.0: hội chợ cuối tuần), phase 49 xong (0.56.0: phòng trọ và sức khoẻ), phase 50 xong (0.57.0: giấc mơ có mặt bằng), phase 51 xong (0.58.0: quán có bàn ghế), phase 52 xong (0.59.0: cân bằng lại và kiểm tra toàn bộ). Chi tiết trong `docs/phases/ROADMAP_4.md`.
 - **Lộ trình 5 (quán lớn lên cùng khu phố, phase 53–62):** đang làm, bắt đầu từ phase 56 (54–55 làm sau). Phase 56 xong (0.60.0: quán đối diện), phase 57 xong (0.61.0: chương 2 của câu chuyện), phase 58 xong (0.62.0: sổ ảnh kỷ niệm), phase 59 xong (0.63.0: phố đổi thay theo năm tháng), phase 60 xong (0.64.0: thực đơn theo buổi), phase 61 xong (0.65.0: chạy mượt trên máy yếu), phase 62 xong (0.66.0: cân bằng lại và kiểm tra toàn bộ). Bản 0.67.0: sửa theo nhận xét trên App Store (pha nước dễ hiểu hơn, hướng dẫn đầu game gọn hơn). Phase 53 xong (0.68.0: chợ đầu mối sáng sớm), phase 54 xong (0.73.0: rang xay tại quán), phase 55 xong (0.74.0: dạy nghề). Bản 0.75.0: rà soát giao diện; 0.75.1: giao diện (màn pha chế, bảng Cài đặt) vừa khít mọi iPhone từ SE đến 16 Pro Max. Lộ trình 5 đã xong hết các phase. Chi tiết trong `docs/phases/ROADMAP_5.md`. Chi tiết trong `docs/phases/ROADMAP_4.md`.
+- **Lộ trình 6 (vòng chơi hằng ngày):** đang làm. Phase 63 xong (0.76.0: điểm danh 7 ngày, nhiệm vụ sự kiện và theo mùa, người phụ tự pha sẵn và nhớ "như mọi khi"). Chi tiết trong `docs/phases/ROADMAP_6.md`.
 
 Việc còn lại ngoài hai lộ trình: đo hiệu năng trên iPhone thật, Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư) và nhờ người bản ngữ soát bản tiếng Anh.
 
