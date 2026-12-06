@@ -9,6 +9,7 @@ Chủ app quyết định tắt game trên web trước, vì game chưa có gi�
 - `web-only/site.css` (mới): kiểu chung, dùng phông Be Vietnam Pro có sẵn trong `dist/fonts`, không gọi mạng ngoài. Mọi tệp để phẳng trong `web-only/` vì lệnh `cp` không đệ quy.
 - `web-only/shot-1..10.jpg`: 10 ảnh màn hình.
 - Sửa theo góp ý: game **trả phí** (mua một lần), trang giới thiệu không còn ghi "Miễn phí" (chip, mô tả, hỏi đáp, phần English). `web-only/ung-ho.html` làm lại cùng phong cách (dùng `site.css`, thanh trên, chân trang), giữ nguyên mã chuyển khoản VietQR và mã QR.
+- Menu trên cùng dùng chung cho cả 4 trang (Tính năng, Hình ảnh, Hướng dẫn chơi, Cập nhật, Góp ý & hỗ trợ, Ủng hộ). `web-only/support.html` (mới, ghi đè `public/support.html` trên Netlify) là trang Góp ý & hỗ trợ cùng phong cách: 3 nút gửi thư mẫu (báo lỗi, góp ý, cảm nhận) tới email hỗ trợ, hỏi đáp vi + en. Chưa có diễn đàn thật (cần máy chủ hoặc dịch vụ ngoài, sẽ đụng chính sách riêng tư). `public/support.html` giữ bản gọn cho kho dự phòng và bản iOS; **sửa nội dung hỏi đáp thì sửa cả hai**. Cả hai bỏ câu bảo người chơi chỉnh chất lượng hình / 30 khung hình (tuỳ chọn đó bị ẩn trong Cài đặt).
 - `web-only/sw.js` (mới): service worker tự gỡ và xoá bộ nhớ đệm, người từng cài lên màn hình chính không còn thấy game cũ.
 - `web-only/ung-ho.html`: link "Về trang chơi game" đổi thành "Về trang chủ". Trang ủng hộ vẫn còn.
 

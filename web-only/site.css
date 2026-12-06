@@ -99,5 +99,5 @@ footer { margin-top: 3rem; background: linear-gradient(var(--wood), var(--wood-d
 footer a { color: var(--gold); margin: 0 .5rem; }
 footer .small { opacity: .8; margin-top: .6rem; font-size: .85rem; }
 .cta { text-align: center; margin: 2rem 0 0; }
-@media (max-width: 560px) { .hero::before { display: none; } .phone { width: 180px; } .nav a.l { padding: .3rem .55rem; } .nav .brand { flex: 0 0 auto; margin-right: .2rem; } .nav .brand span { display: none; } }
+@media (max-width: 560px) { .hero::before { display: none; } .phone { width: 180px; } .nav .wrap { gap: .1rem; padding: 0 .6rem; } .nav a.l { padding: .3rem .5rem; font-size: .82rem; } .nav .brand { flex: 0 0 auto; margin-right: .2rem; } .nav .brand span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hero .logo { animation: none; } html { scroll-behavior: auto; } }
