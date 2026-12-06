@@ -15,7 +15,7 @@
   [headers.values]
     Cache-Control = "no-cache"
 
-# Bộ nhớ đệm và an toàn cho trang giới thiệu
+# Bộ nhớ đệm và an toàn cho trang giới thiệu. KHÔNG đặt max-age cho .html/.css/.js (tệp không có mã băm trong tên): để mặc định của Netlify (luôn hỏi lại, nhanh nhờ ETag) kẻo trình duyệt giữ CSS cũ ghép với HTML mới.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -43,13 +43,3 @@
   for = "/*.jpg"
   [headers.values]
     Cache-Control = "public, max-age=604800"
-
-[[headers]]
-  for = "/*.css"
-  [headers.values]
-    Cache-Control = "public, max-age=3600"
-
-[[headers]]
-  for = "/*.js"
-  [headers.values]
-    Cache-Control = "public, max-age=3600"
