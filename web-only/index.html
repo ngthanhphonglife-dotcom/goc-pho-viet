@@ -3,26 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Góc Phố Việt</title>
+<title>Góc Phố Việt — Xe cà phê trên phố Việt</title>
+<meta name="description" content="Góc Phố Việt: trò chơi mô phỏng nhẹ nhàng, mở xe cà phê nhỏ ở phố Hiên Nhà, pha từng ly, làm quen hàng xóm. Miễn phí, không quảng cáo, có trên App Store.">
+<meta property="og:title" content="Góc Phố Việt — Xe cà phê trên phố Việt">
+<meta property="og:description" content="Mở xe cà phê nhỏ ở phố Hiên Nhà, pha từng ly, làm quen hàng xóm và biến góc phố thành nơi ai cũng muốn ghé.">
+<meta property="og:image" content="https://goc-pho-viet.netlify.app/shot-1.jpg">
+<link rel="icon" href="./icons/icon-192.png">
 <style>
-  :root { color-scheme: light dark; }
-  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f6efe3; color: #3b2a1c; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  @media (prefers-color-scheme: dark) { body { background: #2a1f16; color: #f2e6d4; } a { color: #f0b46c; } }
-  main { max-width: 30rem; padding: 2rem 1.25rem; text-align: center; }
-  h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
-  a { color: #a4521c; }
-  .links { margin-top: 1.25rem; font-size: .9rem; }
+  :root { --bg:#f8f1e5; --card:#fffaf1; --ink:#3b2a1c; --soft:#7a6552; --accent:#a4521c; --line:rgba(59,42,28,.14); color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#241a12; --card:#2f2318; --ink:#f3e8d6; --soft:#bfa88f; --accent:#f0b46c; --line:rgba(243,232,214,.16); } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  a { color:var(--accent); }
+  .wrap { max-width:56rem; margin:0 auto; padding:0 1.25rem; }
+  header { padding:3rem 0 1.5rem; text-align:center; }
+  header img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 18px rgba(0,0,0,.18); }
+  h1 { font-size:clamp(1.9rem,6vw,2.6rem); margin:.9rem 0 .2rem; letter-spacing:-.01em; }
+  .sub { color:var(--soft); margin:0 0 1.25rem; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:.75rem 1.4rem; border-radius:999px; }
+  @media (prefers-color-scheme: dark) { .btn { color:#2a1d10; } }
+  .note { font-size:.85rem; color:var(--soft); margin-top:.6rem; }
+  .shots { display:flex; gap:.9rem; overflow-x:auto; padding:1rem 1.25rem 1.5rem; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
+  .shots img { height:420px; width:auto; border-radius:18px; border:1px solid var(--line); scroll-snap-align:center; flex:0 0 auto; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem; margin:1rem 0 2rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1rem 1.1rem; }
+  .card h3 { margin:0 0 .35rem; font-size:1.02rem; }
+  .card p { margin:0; color:var(--soft); font-size:.95rem; }
+  h2 { font-size:1.3rem; margin:2rem 0 .5rem; }
+  .about { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.1rem 1.25rem; }
+  footer { border-top:1px solid var(--line); margin-top:2.5rem; padding:1.5rem 0 2.5rem; color:var(--soft); font-size:.9rem; text-align:center; }
+  footer a { margin:0 .5rem; }
+  .en { margin-top:2.5rem; }
 </style>
 </head>
 <body>
-<main>
+<header class="wrap">
+  <img src="./icons/icon-192.png" alt="Biểu tượng Góc Phố Việt" width="96" height="96">
   <h1>Góc Phố Việt</h1>
-  <p>Bản chơi trên web hiện tạm đóng.<br>Game có trên App Store (iPhone, iPad).</p>
-  <p><a href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">Mở trên App Store</a></p>
-  <hr style="border:0;border-top:1px solid currentColor;opacity:.2;margin:1.5rem 0">
-  <p lang="en">The web version is temporarily closed.<br>The game is available on the App Store for iPhone and iPad.</p>
-  <p class="links"><a href="./support.html">Hỗ trợ / Support</a> · <a href="./privacy.html">Chính sách riêng tư / Privacy</a></p>
+  <p class="sub">Xe cà phê trên phố Việt — trò chơi mô phỏng nhẹ nhàng cho iPhone và iPad</p>
+  <a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">Tải trên App Store</a>
+  <p class="note">Miễn phí · Không quảng cáo · Không thu thập dữ liệu · Tiếng Việt và English</p>
+</header>
+
+<div class="shots" aria-label="Ảnh màn hình">
+  <img src="./shot-1.jpg" alt="Phố Hiên Nhà ban ngày" loading="lazy" height="420">
+  <img src="./shot-2.jpg" alt="Quầy pha chế" loading="lazy" height="420">
+  <img src="./shot-3.jpg" alt="Cư dân trên phố" loading="lazy" height="420">
+  <img src="./shot-4.jpg" alt="Thương hiệu quán" loading="lazy" height="420">
+  <img src="./shot-5.jpg" alt="Phố về đêm" loading="lazy" height="420">
+  <img src="./shot-6.jpg" alt="Cốt truyện mở đầu" loading="lazy" height="420">
+</div>
+
+<main class="wrap">
+  <p style="font-size:1.1rem">Bạn nghỉ việc văn phòng, mua một chiếc xe cà phê nhỏ và mở quầy bên vỉa hè phố Hiên Nhà, rồi từng ngày biến nó thành góc quen của cả khu phố.</p>
+  <div class="grid">
+    <div class="card"><h3>Pha từng ly</h3><p>Pha thủ công bằng phin hoặc máy: rót đúng vạch, bấm đúng lúc để ly nước thật ngon.</p></div>
+    <div class="card"><h3>Bắt đầu từ số 0</h3><p>Lo tiền trọ mỗi tuần, mượn mẹ, vay quỹ tín dụng hay mua chịu của Cô Ba. Luôn có đường làm lại.</p></div>
+    <div class="card"><h3>Khu phố có hồn</h3><p>Mỗi người có nhu cầu và suy nghĩ riêng; họ nhớ quán phục vụ ra sao và kể lại cho người khác.</p></div>
+    <div class="card"><h3>Bốn mùa, ngày và đêm</h3><p>Nắng, mưa, thu lá vàng, hạ bằng lăng tím; Trung Thu, Tết và hội chợ cuối tuần.</p></div>
+    <div class="card"><h3>Hàng xóm và chuyện đời</h3><p>Chú Tư, Cô Ba, Mai và những người bạn mới, mỗi người một câu chuyện nhiều chương.</p></div>
+    <div class="card"><h3>Rang xay, dạy nghề</h3><p>Tự rang hạt cà phê, kèm người phụ quán, mở lớp pha cà phê cho bà con trong phố.</p></div>
+  </div>
+
+  <h2>Về nhà phát triển</h2>
+  <div class="about">
+    <p style="margin:0">Góc Phố Việt là dự án game độc lập do <strong>Nguyễn Thanh Phong</strong> làm một mình, với mong muốn có một trò chơi thư giãn mang không khí quen thuộc của phố Việt. Góp ý và báo lỗi xin gửi về <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a>.</p>
+  </div>
+
+  <section class="en" lang="en">
+    <h2>Goc Pho Viet — a coffee cart on a Vietnamese street</h2>
+    <p>A gentle simulation game for iPhone and iPad: quit your office job, open a tiny coffee cart on Hien Nha street, brew every cup by hand, get to know the neighbours and turn your corner into everyone's favourite stop. Free, no ads, no data collected.</p>
+    <p><a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">Get it on the App Store</a></p>
+    <p style="color:var(--soft);font-size:.95rem">An independent game made by Nguyen Thanh Phong. Feedback: <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a></p>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <a href="./support.html">Hỗ trợ / Support</a> · <a href="./privacy.html">Chính sách quyền riêng tư / Privacy Policy</a>
+    <p>© 2026 Nguyễn Thanh Phong</p>
+  </div>
+</footer>
 </body>
 </html>
