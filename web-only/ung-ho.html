@@ -22,55 +22,69 @@
 .donate .qr{display:block;width:100%;max-width:340px;height:auto;margin:1rem auto;border-radius:16px;border:4px solid var(--ink);box-shadow:0 6px 0 rgba(75,46,46,.25)}
 .donate .note{margin-top:1rem}
 </style>
+<script>
+(function(){var T={vi:'Ủng hộ tác giả - Góc Phố Việt',en:'Support the author - Góc Phố Việt'};
+function set(l,save){document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;document.title=T[l];
+var f=document.querySelectorAll(".flag");for(var i=0;i<f.length;i++)f[i].setAttribute("aria-pressed",f[i].getAttribute("data-l")===l?"true":"false");
+if(save){try{localStorage.setItem("gpv.lang",l)}catch(e){}}}
+var l="vi";try{l=localStorage.getItem("gpv.lang")||((navigator.language||"vi").toLowerCase().indexOf("vi")===0?"vi":"en")}catch(e){}
+if(l!=="vi"&&l!=="en")l="vi";
+document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;
+document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+function jump(id){var el=document.getElementById(id);if(!el||el.offsetParent===null)el=document.getElementById(id+"-en")||document.getElementById(id.replace(/-en$/,""))||el;if(el&&el.offsetParent!==null)el.scrollIntoView();}
+document.addEventListener("DOMContentLoaded",function(){if(location.hash)jump(decodeURIComponent(location.hash.slice(1)))});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".flag");if(b){set(b.getAttribute("data-l"),true);return}
+var a=e.target.closest&&e.target.closest("a[href*='#']");if(!a)return;var u;try{u=new URL(a.href,location.href)}catch(x){return}
+if(u.hash&&u.origin===location.origin&&u.pathname.replace(/\/index\.html$/,"/")===location.pathname.replace(/\/index\.html$/,"/")){e.preventDefault();jump(decodeURIComponent(u.hash.slice(1)));try{history.pushState(null,"",u.hash)}catch(x){}}});
+})();
+</script>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
   <a class="brand" href="./index.html"><img src="./icons/icon-192.png" alt="" width="34" height="34"><span>Góc Phố Việt</span></a>
-  <a class="l" href="./index.html#tinh-nang">Tính năng</a><a class="l" href="./index.html#anh">Hình ảnh</a><a class="l" href="./huong-dan.html">Hướng dẫn chơi</a><a class="l" href="./index.html#cap-nhat">Cập nhật</a><a class="l" href="./support.html">Góp ý &amp; hỗ trợ</a><a class="l on" href="./ung-ho.html">Ủng hộ</a>
+  <a class="l" href="./index.html#tinh-nang"><span class="vi">Tính năng</span><span class="en">Features</span></a><a class="l" href="./index.html#anh"><span class="vi">Hình ảnh</span><span class="en">Screenshots</span></a><a class="l" href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a class="l" href="./index.html#cap-nhat"><span class="vi">Cập nhật</span><span class="en">Updates</span></a><a class="l" href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback &amp; support</span></a><a class="l on" href="./ung-ho.html"><span class="vi">Ủng hộ</span><span class="en">Support the author</span></a>
+  <span class="langs"><button class="flag flag-vi" type="button" data-l="vi" aria-label="Tiếng Việt" title="Tiếng Việt"></button><button class="flag flag-en" type="button" data-l="en" aria-label="English" title="English"></button></span>
 </div></nav>
 <header class="hero" style="padding:2rem 0 3.6rem">
   <div class="bunting"></div>
   <div class="wrap">
-    <div class="signboard"><h1 style="font-size:clamp(1.4rem,5.5vw,2.2rem)">Mời tác giả ly cà phê ☕</h1></div>
-    <p class="tag">Hoàn toàn tự nguyện, chỉ khi bạn thích game.</p>
+    <div class="signboard"><h1 style="font-size:clamp(1.4rem,5.5vw,2.2rem)"><span class="vi">Mời tác giả ly cà phê ☕</span><span class="en">Buy the author a coffee ☕</span></h1></div>
+    <p class="tag"><span class="vi">Hoàn toàn tự nguyện, chỉ khi bạn thích game.</span><span class="en">Entirely voluntary, only if you enjoy the game.</span></p>
   </div>
   <div class="awning"></div>
 </header>
 <main class="wrap donate">
 
 
-<p class="lead">Cảm ơn bạn đã chơi <b>Góc Phố Việt</b>. Bạn đã mua game rồi nên đây hoàn toàn không bắt buộc. Nếu bạn thích và muốn tiếp sức để mình làm thêm nội dung mới, bạn có thể quét mã dưới đây bằng app ngân hàng.</p>
+<div class="vi"><p class="lead">Cảm ơn bạn đã chơi <b>Góc Phố Việt</b>. Bạn đã mua game rồi nên đây hoàn toàn không bắt buộc. Nếu bạn thích và muốn tiếp sức để mình làm thêm nội dung mới, bạn có thể quét mã dưới đây bằng app ngân hàng.</p></div><div class="en"><p class="lead">Thank you for playing <b>Góc Phố Việt</b>. Since you have already bought the game, this is entirely optional. If you enjoy it and want to help me make more content, you can transfer by banking app below or scan the Vietnamese VietQR code.</p></div>
 <div class="panel pay">
-<h3>Chuyển nhanh bằng app ngân hàng (trên điện thoại)</h3>
-<p class="small">Chọn số tiền và app ngân hàng bạn đang dùng, rồi bấm nút chuyển. App sẽ mở sẵn màn hình chuyển khoản, bạn chỉ cần xác nhận. Nếu không mở được, hãy mở trang này bằng Safari hoặc Chrome (không phải trong Facebook hay Zalo), hoặc dùng mã QR bên dưới.</p>
+<h3><span class="vi">Chuyển nhanh bằng app ngân hàng (trên điện thoại)</span><span class="en">Quick transfer with your banking app (on a phone)</span></h3>
+<p class="small vi">Chọn số tiền và app ngân hàng bạn đang dùng, rồi bấm nút chuyển. App sẽ mở sẵn màn hình chuyển khoản, bạn chỉ cần xác nhận. Nếu không mở được, hãy mở trang này bằng Safari hoặc Chrome (không phải trong Facebook hay Zalo), hoặc dùng mã QR bên dưới.</p><p class="small en">Choose an amount and your banking app, then press the button. The app opens with the transfer screen ready and you only need to confirm. If it does not open, open this page in Safari or Chrome (not inside Facebook or Zalo), or use the QR code below.</p>
 <div class="chips" id="amounts" role="group" aria-label="Số tiền">
 <button class="chip" type="button" data-am="20000" aria-pressed="false">20.000đ</button>
 <button class="chip" type="button" data-am="50000" aria-pressed="true">50.000đ</button>
 <button class="chip" type="button" data-am="100000" aria-pressed="false">100.000đ</button>
-<button class="chip" type="button" data-am="0" aria-pressed="false">Số khác</button>
+<button class="chip" type="button" data-am="0" aria-pressed="false"><span class="vi">Số khác</span><span class="en">Other</span></button>
 </div>
-<input class="field" id="custom" type="text" inputmode="numeric" placeholder="Nhập số tiền (đồng)" aria-label="Số tiền tuỳ ý" hidden>
-<label class="small" for="bank">App ngân hàng của bạn</label>
+<input class="field" id="custom" type="text" inputmode="numeric" placeholder="Nhập số tiền (đồng) / Amount (VND)" aria-label="Amount / Số tiền" hidden>
+<label class="small" for="bank"><span class="vi">App ngân hàng của bạn</span><span class="en">Your banking app</span></label>
 <select class="field" id="bank"><option value="">Chọn app ngân hàng…</option></select>
-<button class="go" id="go" type="button" disabled>Chuyển tới app ngân hàng</button>
+<button class="go" id="go" type="button" disabled><span class="vi">Chuyển tới app ngân hàng</span><span class="en">Go to my banking app</span></button>
 <p class="err" id="err" role="alert"></p>
 </div>
-<p class="small">Hoặc quét mã QR bằng app ngân hàng (trên máy tính, hoặc lưu ảnh mã rồi chọn quét từ ảnh trong app):</p>
+<p class="small vi">Hoặc quét mã QR bằng app ngân hàng (trên máy tính, hoặc lưu ảnh mã rồi chọn quét từ ảnh trong app):</p><p class="small en">Or scan the QR code with your banking app (on a computer, or save the image and choose scan from photo in the app):</p>
 <img class="qr" src="ung-ho-qr.jpg" alt="Mã VietQR ủng hộ tác giả Nguyễn Thanh Phong, VietinBank" width="527" height="597">
-<p class="panel note">Ủng hộ hoàn toàn tự nguyện, bạn chọn số tiền tuỳ ý. Việc này không mở khoá gì trong game và không ảnh hưởng ván chơi của bạn. Tiền chuyển thẳng tới tài khoản của tác giả qua ngân hàng, game không thu hay lưu thông tin thanh toán của bạn.</p>
+<p class="panel note vi">Ủng hộ hoàn toàn tự nguyện, bạn chọn số tiền tuỳ ý. Việc này không mở khoá gì trong game và không ảnh hưởng ván chơi của bạn. Tiền chuyển thẳng tới tài khoản của tác giả qua ngân hàng, game không thu hay lưu thông tin thanh toán của bạn.</p><p class="panel note en">Support is entirely voluntary and you choose any amount. It unlocks nothing in the game and does not affect your save. Money goes straight to the author's bank account; the game does not collect or store any payment information.</p>
 
 
 
-<section id="en">
-<h2 class="rib" style="margin-top:2.4rem">Buy the author a coffee ☕</h2>
-<div class="panel"><p>Thank you for playing <b>Goc Pho Viet</b>. Support is entirely optional, since you have already bought the game. If you enjoy it and want to help me make more content, you can scan the Vietnamese VietQR code above with a Vietnamese banking app.</p>
-<p class="small">Support is entirely voluntary, unlocks nothing in the game and does not affect your save. Money goes straight to the author's bank account; the game does not collect or store any payment information.</p></div>
-</section>
-<p class="cta"><a class="btn alt" href="./index.html">← Về trang chủ</a></p>
+
+<p class="cta"><a class="btn alt" href="./index.html"><span class="vi">← Về trang chủ</span><span class="en">← Back to home</span></a></p>
 </main>
 <footer><div class="wrap">
-  <p><a href="./index.html">Trang chủ</a><a href="./huong-dan.html">Hướng dẫn chơi</a><a href="./support.html">Hỗ trợ / Support</a><a href="./privacy.html">Quyền riêng tư / Privacy</a><a href="./ung-ho.html">Ủng hộ tác giả</a></p>
-  <p class="small">Góc Phố Việt là trò chơi hư cấu. Nhân vật, địa danh, cơ quan, ứng dụng và mức phạt trong game đều là tên tưởng tượng, đã giản lược. © Nguyễn Thanh Phong.</p>
+  <p><a href="./index.html"><span class="vi">Trang chủ</span><span class="en">Home</span></a><a href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback &amp; support</span></a><a href="./privacy.html"><span class="vi">Quyền riêng tư</span><span class="en">Privacy</span></a><a href="./ung-ho.html"><span class="vi">Ủng hộ tác giả</span><span class="en">Support the author</span></a></p>
+  <p class="small vi">Góc Phố Việt là trò chơi hư cấu. Nhân vật, địa danh, cơ quan, ứng dụng và mức phạt trong game đều là tên tưởng tượng, đã giản lược. © Nguyễn Thanh Phong.</p>
+  <p class="small en">Góc Phố Việt is a work of fiction. Characters, places, agencies, apps and fines in the game are imaginary and simplified. © Nguyen Thanh Phong.</p>
 </div></footer>
 <script>
 (function () {
@@ -84,7 +98,7 @@
   function fill(list) {
     var keep = sel.value || store("gpv.donate.bank") || "";
     sel.textContent = "";
-    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Chọn app ngân hàng…"; sel.appendChild(o0);
+    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Chọn app ngân hàng… / Choose your banking app…"; sel.appendChild(o0);
     list.forEach(function (a) { var o = document.createElement("option"); o.value = a.id; o.textContent = a.name; sel.appendChild(o); });
     if (keep && list.some(function (a) { return a.id === keep; })) sel.value = keep;
     sync();
@@ -111,7 +125,7 @@
   sel.addEventListener("change", sync);
   go.addEventListener("click", function () {
     var n = value();
-    if (n < MIN || n > MAX) { err.textContent = "Nhập số tiền từ 1.000đ đến 500.000.000đ."; return; }
+    if (n < MIN || n > MAX) { err.textContent = (document.documentElement.lang==="en"?"Enter an amount from 1,000đ to 500,000,000đ.":"Nhập số tiền từ 1.000đ đến 500.000.000đ."); return; }
     err.textContent = "";
     store("gpv.donate.bank", sel.value);
     location.href = "https://dl.vietqr.io/pay?app=" + encodeURIComponent(sel.value) + "&ba=" + ACC + "@" + BANK +
@@ -136,5 +150,4 @@
 })();
 </script>
 
-</body>
-</html>
+</body></html>

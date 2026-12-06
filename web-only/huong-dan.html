@@ -11,12 +11,30 @@
 <meta name="theme-color" content="#6b4128">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./site.css">
+<script>
+(function(){var T={vi:'Hướng dẫn chơi — Góc Phố Việt',en:'How to play — Góc Phố Việt'};
+function set(l,save){document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;document.title=T[l];
+var f=document.querySelectorAll(".flag");for(var i=0;i<f.length;i++)f[i].setAttribute("aria-pressed",f[i].getAttribute("data-l")===l?"true":"false");
+if(save){try{localStorage.setItem("gpv.lang",l)}catch(e){}}}
+var l="vi";try{l=localStorage.getItem("gpv.lang")||((navigator.language||"vi").toLowerCase().indexOf("vi")===0?"vi":"en")}catch(e){}
+if(l!=="vi"&&l!=="en")l="vi";
+document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;
+document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+function jump(id){var el=document.getElementById(id);if(!el||el.offsetParent===null)el=document.getElementById(id+"-en")||document.getElementById(id.replace(/-en$/,""))||el;if(el&&el.offsetParent!==null)el.scrollIntoView();}
+document.addEventListener("DOMContentLoaded",function(){if(location.hash)jump(decodeURIComponent(location.hash.slice(1)))});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".flag");if(b){set(b.getAttribute("data-l"),true);return}
+var a=e.target.closest&&e.target.closest("a[href*='#']");if(!a)return;var u;try{u=new URL(a.href,location.href)}catch(x){return}
+if(u.hash&&u.origin===location.origin&&u.pathname.replace(/\/index\.html$/,"/")===location.pathname.replace(/\/index\.html$/,"/")){e.preventDefault();jump(decodeURIComponent(u.hash.slice(1)));try{history.pushState(null,"",u.hash)}catch(x){}}});
+})();
+</script>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
   <a class="brand" href="./index.html"><img src="./icons/icon-192.png" alt="" width="34" height="34"><span>Góc Phố Việt</span></a>
-  <a class="l" href="./index.html#tinh-nang">Tính năng</a><a class="l" href="./index.html#anh">Hình ảnh</a><a class="l on" href="./huong-dan.html">Hướng dẫn chơi</a><a class="l" href="./index.html#cap-nhat">Cập nhật</a><a class="l" href="./support.html">Góp ý &amp; hỗ trợ</a><a class="l" href="./ung-ho.html">Ủng hộ</a>
+  <a class="l" href="./index.html#tinh-nang"><span class="vi">Tính năng</span><span class="en">Features</span></a><a class="l" href="./index.html#anh"><span class="vi">Hình ảnh</span><span class="en">Screenshots</span></a><a class="l on" href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a class="l" href="./index.html#cap-nhat"><span class="vi">Cập nhật</span><span class="en">Updates</span></a><a class="l" href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback &amp; support</span></a><a class="l" href="./ung-ho.html"><span class="vi">Ủng hộ</span><span class="en">Support the author</span></a>
+  <span class="langs"><button class="flag flag-vi" type="button" data-l="vi" aria-label="Tiếng Việt" title="Tiếng Việt"></button><button class="flag flag-en" type="button" data-l="en" aria-label="English" title="English"></button></span>
 </div></nav>
+<div class="vi">
 
 
 <header class="hero" style="padding:2rem 0 3.6rem">
@@ -165,8 +183,73 @@
     <p class="cta"><a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">🍎 Mua trên App Store</a></p>
   </section>
 </main>
+</div>
+<div class="en">
+<header class="hero" style="padding:2rem 0 3.6rem">
+  <div class="bunting"></div>
+  <div class="wrap">
+    <div class="signboard"><h1 style="font-size:clamp(1.6rem,6vw,2.4rem)">How to play</h1></div>
+    <p class="tag">From your very first day to the opening of a café of your own.</p>
+    <div class="btns"><a class="btn" href="#ngay-dau-en">Start here</a><a class="btn alt" href="#hoi-dap-en">Quick Q&amp;A</a></div>
+  </div>
+  <div class="awning"></div>
+</header>
+<main class="wrap">
+<section><div class="panel"><h3>Contents</h3><ul style="columns:2;column-gap:2rem;list-style:none;padding-left:0"><li><a href="#ngay-dau-en">1. Your first day</a></li><li><a href="#man-hinh-en">2. The main screen</a></li><li><a href="#pha-en">3. Brewing and bánh mì</a></li><li><a href="#tien-en">4. Money, rent and loans</a></li><li><a href="#uy-tin-en">5. Reputation and unlocks</a></li><li><a href="#hang-xom-en">6. Neighbours and stories</a></li><li><a href="#thoi-gian-en">7. Seasons, weather, health</a></li><li><a href="#mo-rong-en">8. Growing your café</a></li><li><a href="#may-yeu-en">9. Slow phones, settings, saves</a></li><li><a href="#hoi-dap-en">10. Q&amp;A</a></li></ul></div></section>
+<section id="ngay-dau-en">
+<h2 class="rib">1. Your first day</h2>
+<p class="lead">Pick a male or female character, watch the opening, then name your coffee cart. The name appears on the cart, so choose one you like. To skip the opening, tap “Skip intro” at any time.</p>
+<div class="tip"><div class="who">👨‍🔧</div><div class="say">“Easy: buy supplies at Cô Ba's, brew, then sell. Try one cup!” — Chú Tư, the mechanic next door (in the game he speaks Vietnamese)</div></div>
+<p>Chú Tư walks you through four steps. While you learn, customers do not arrive on their own, so you will not miss any.</p>
+<div class="steps">
+<div class="step panel"><h3>Buy ingredients</h3><p>Tap <b>Shop</b> (right-hand button), press <b>+</b> on an item and then <b>Buy</b>. A red-outlined slot in the Ingredients panel means it is running out.</p></div>
+<div class="step panel"><h3>Brew your first cup</h3><p>Tap <b>Stall</b>, choose a drink and press <b>Brew</b>. At the counter follow the gold slot; whichever item is bobbing ▼ is the one to use.</p></div>
+<div class="step panel"><h3>Sell your first cup</h3><p>A customer is here! Tap <b>Sell</b> (the big red round button at bottom centre) to hand over the cup.</p></div>
+<div class="step panel"><h3>End the day</h3><p>Keep selling until evening to see the day summary: how much you sold, profit and loss, and how your reputation changed. Out of stock? Visit Cô Ba's grocery.</p></div>
+</div>
+<p>To replay the tutorial: <b>Settings › Replay tutorial</b>.</p>
+</section><section id="man-hinh-en">
+<h2 class="rib">2. The main screen</h2>
+<div class="grid"><div class="panel"><h3>Top</h3><p>In-game date and time, weather, money, reputation (the star) and the Settings button (the gear). Under the clock is your health bar.</p></div><div class="panel"><h3>Bottom left</h3><p>A joystick to walk around the street. Tap people, shops or objects directly to deal with them.</p></div><div class="panel"><h3>Bottom bar</h3><p>Stall, Ingredients, <b>Sell</b> (the big red button; the small number is how many customers are waiting), Upgrade, Decorate.</p></div><div class="panel"><h3>Right column</h3><p>Map, Quests, Bag and Shop. The Bag holds ingredients, papers, achievements, your profile and the Photo Album.</p></div></div><div class="grid" style="margin-top:1.1rem"><div class="panel"><h3>Map</h3><p>Tap an area to go there. New areas open with reputation: the administrative area is open from the start, then the Hiên Nhà market (Lv.2), the park (Lv.3) and the riverside (Lv.4). You can move your cart to sell there; each place is busy at different hours.</p></div><div class="panel"><h3>Quests</h3><p>There are main quests, side quests and daily tasks. Daily tasks change every morning; remember to tap to claim your reward.</p></div></div>
+</section><section id="pha-en">
+<h2 class="rib">3. Brewing and bánh mì</h2>
+<p class="lead">The brewing counter is the heart of the game. You make every cup by hand, and the better the cup the happier the customer.</p><div class="grid"><div class="panel"><h3>Drag and drop</h3><p>Drag the glass onto the mat, set the filter on top, scoop the grounds one spoon at a time, drag items into the glass. The item you need next <b>bobs ▼</b>; items this drink does not use are dimmed.</p></div><div class="panel"><h3>Pouring: hold</h3><p>Kettle, milk, tea jug: <b>hold</b> to pour and <b>let go when the level reaches the gold line</b>. The game tells you “At the mark, let go!” or “Past the mark”.</p></div><div class="panel"><h3>The “?” button and the hint line</h3><p>The hint line below always shows the next step. Tap <b>?</b> to review how to brew at any time, or <b>Cancel</b> to drop the cup you are making.</p></div><div class="panel"><h3>A cup that did not work?</h3><p>The counter keeps specific advice for next time (poured past the mark, missed a step…). Customers are more forgiving for your first 10 cups, with wider pouring marks.</p></div></div><div class="grid" style="margin-top:1.1rem"><div class="panel"><h3>Filter or machine?</h3><p>Brew with a filter or a machine (grinder, espresso machine with steam wand, kettle, ice shaver, lid sealer). Electric machines need a power contract from the electricity office.</p></div><div class="panel"><h3>Bánh mì</h3><p>Bánh mì with ham is there from the start; fried-egg bánh mì opens at reputation Lv.2. Slide the loaf into the oven: <b>too early and it is soft, too late and it burns</b>. Slice it, spread pâté, add ham, pickles, hold to drizzle chili sauce to the line, wrap and hand over.</p></div><div class="panel"><h3>Menu by time of day</h3><p>Morning (5:00 – 11:00) has green-bean sticky rice. Noon (11:00 – 16:00) has orange juice. Evening (16:00 – 24:00) has iced yoghurt and sweet red-bean soup. A drink of one period is only ordered during that period; customers prefer coffee in the morning and tea at noon.</p></div><div class="panel"><h3>Your own drinks</h3><p>From reputation Lv.2, open Stall › Café drinks to design up to 2 drinks: choose a base (strong coffee, light coffee, tea), add flavours, pick a style (iced, shaken, shaved ice, hot), name it and set a price. Drinks are rated 1 to 5 stars with a comment.</p></div></div>
+</section><section id="tien-en">
+<h2 class="rib">4. Money, rent and loans</h2>
+<div class="grid"><div class="panel"><h3>Rent</h3><p>Pay rent to Bà Tám every week, due <b>Sunday night</b>. Put it off three weeks in a row and your opening time gets pushed back.</p></div><div class="panel"><h3>Out of money?</h3><p>The game never really ends. You can borrow from Mom (no interest), take a loan from the ward credit fund, or buy on credit at Cô Ba's grocery. Borrow, but remember to pay back on time.</p></div><div class="panel"><h3>Ledger</h3><p>Records income and spending, reminds you what to do, and opens the “People you do business with” panel.</p></div><div class="panel"><h3>Papers and tax</h3><p>The offices in the game have their own opening hours. Upgrading the cart to level 2 needs a household business registration. Missing papers can bring a warning or a fine. It is all the game's simplified simulation.</p></div><div class="panel"><h3>Bank and power company</h3><p>Hiên Nhà Bank (a fictional name) lets you open an account so customers can scan to pay, and save at interest. The power company has a contract for electric machines, with the bill paid automatically each week.</p></div><div class="panel"><h3>Upgrade and decorate</h3><p>Each category has <b>3 levels</b>; when all four categories rise together the cart levels up. Decorating: buy an item then press <b>Place</b> to put it on the pavement; each appeal point brings 1% more customers.</p></div></div>
+</section><section id="uy-tin-en">
+<h2 class="rib">5. Reputation and unlocks</h2>
+<p class="lead">Happy customers raise your reputation, those who leave unhappy lower it. The higher it is, the more your café can offer.</p>
+<table>
+<tr><th>Reputation</th><th>Unlocks</th></tr>
+<tr><td class="lv">Lv.1</td><td>Hiên Nhà street, the administrative area, coffee, bánh mì with ham, green-bean sticky rice.</td></tr>
+<tr><td class="lv">Lv.2</td><td>The Hiên Nhà market, fried-egg bánh mì, orange juice, iced yoghurt, delivery orders, your own drinks, the early wholesale market.</td></tr>
+<tr><td class="lv">Lv.3</td><td>The park, roasting at the café, teaching, sweet red-bean soup, and the café across the street begins to appear.</td></tr>
+<tr><td class="lv">Lv.4</td><td>The riverside and the dream storefront (with the business registration and savings it needs).</td></tr>
+<tr><td class="lv">Lv.5</td><td>The highest reputation level, recorded as its own picture in the Photo Album.</td></tr>
+</table>
+<p style="margin-top:1rem"><b>Brand</b> is a separate matter: awareness grows with every cup sold, named cups, flyers and signs, and fades if people do not see your café for a while. Happy customers bring good rumours, customers who leave bring bad ones.</p>
+</section><section id="hang-xom-en">
+<h2 class="rib">6. Neighbours and stories</h2>
+<div class="grid"><div class="panel"><h3>Chat and give drinks</h3><p>Talk to people and give them a drink to earn hearts. Enough hearts and a neighbour tells you a personal story. Follow progress in the Journal.</p></div><div class="panel"><h3>Regulars: “the usual”</h3><p>Eight regulars, each with a favourite drink. Visit three times to become a regular; after that they just say “The usual, please!” and you must pick the right drink (or open the Regulars notebook). Get it right and they grow closer and tip more.</p></div><div class="panel"><h3>People with a role</h3><p>Bà Tám the landlady, Khoa (the cart at the head of the street), Cô Hai the supplier, Hạnh from the credit fund, Quân your old boss. Each has a trust level of 0–5 that changes with how you treat them and affects rent, customers, wholesale prices and loan fees.</p></div><div class="panel"><h3>Six long story arcs</h3><p>The bookshop at the end of the street (Hoàng), the night of music (Lan, Nam), Hiên Nhà in a sketchbook (Mai), Dad's toolbox (Chú Tư), the corner grocery (Cô Ba), the shipper's rest stop (Minh). A choice every chapter, three different endings per arc.</p></div><div class="panel"><h3>Surprise events</h3><p>Each day something unexpected may happen (rent, electricity, debt, neighbours…). You choose how to handle it, and every choice has consequences.</p></div><div class="panel"><h3>The café across the street</h3><p>From day 10, once your café reaches reputation Lv.3, Khang puts up a kiosk on the opposite pavement. Some passers-by will cross over; hold on to them with reputation, regulars and loyalty cards. Regulars do not leave you.</p></div></div>
+</section><section id="thoi-gian-en">
+<h2 class="rib">7. Seasons, weather, health</h2>
+<div class="grid"><div class="panel"><h3>Four seasons</h3><p>A game year is 28 days, 7 days per season (autumn, winter, spring, rainy summer), each with its own drinks. On holidays (Hiên Nhà festival, Mid-Autumn, Tết) open the Season calendar to claim gifts.</p></div><div class="panel"><h3>Big weather</h3><p>Storms, floods and heat waves are announced 2 days ahead (a “!” on the weather tile). Prepare in the Forecast panel, for example by tying down the awning before the storm.</p></div><div class="panel"><h3>Weekend market</h3><p>Sunday evening (from day 7) 16:00 – 22:00 the street becomes a pedestrian street. Sign up for your own stall under Stall › Weekend market for a bigger crowd.</p></div><div class="panel"><h3>Health bar</h3><p>It slowly drains with the hours, each hand-brewed cup costs a bit more, and harsh sun tires you faster. Below 40 you are “a bit tired” (pouring and grinding slow down), below 15 you are “exhausted”. Go back to the room at the head of the street, or tap the health bar, to take a nap.</p></div></div>
+</section><section id="mo-rong-en">
+<h2 class="rib">8. Growing your café</h2>
+<div class="grid"><div class="panel"><h3>Helpers</h3><p>Four people to hire: Mai, Tú, Ngân and Hạnh, each with a different personality. Schedule morning, evening or full-day shifts, up to 2 at once. They brew what customers are waiting for and hand it over; wages are paid for the shifts they actually worked.</p></div><div class="panel"><h3>Teaching</h3><p>From Lv.3, coach a helper through three lessons: filter brewing, the machine and milk frothing, and cold drinks. They then brew better and faster. You can also run a coffee class for the neighbours to earn reputation.</p></div><div class="panel"><h3>A second cart</h3><p>Buy a small second cart for the market, park or riverside and put a helper in charge. It sells on its own based on that area's crowd and shares your stock.</p></div><div class="panel"><h3>Wholesale market</h3><p>From Lv.2, at the end of the day choose “Get up at 5:00 for the wholesale market”: beans, fresh milk, kumquat, oranges and fresh bánh mì cheaper than the grocery, with two haggles per trip. In return the café opens 45 minutes later and fresh stock left too long spoils (the Ingredients panel shows expiry).</p></div><div class="panel"><h3>Roasting</h3><p>From Lv.3, at the end of the day choose “Get up early to roast”, pick a medium or dark roast, watch the needle on the colour scale and press “Pull”. The dark green zone is perfect; too early is raw, too late is burnt.</p></div><div class="panel"><h3>The dream storefront</h3><p>With reputation Lv.4, a household business registration and enough savings you can sign a lease on the “FOR RENT” storefront in the middle of the street. Two days of refurbishing, then your neighbours come to the opening. After that the story continues into chapter 2.</p></div></div>
+</section><section id="may-yeu-en">
+<h2 class="rib">9. Slow phones, settings, saves</h2>
+<div class="grid"><div class="panel"><h3>Running smoothly</h3><p>The game does not draw what is off-screen and lowers graphics quality by itself when it detects a slow device. If it is still choppy or the phone gets hot, email the author with your iPhone model to have it looked at.</p></div><div class="panel"><h3>Saving</h3><p>The game saves automatically on your device and plays offline. Updating keeps your current game. Your save lives only on the phone, so deleting the app deletes it.</p></div><div class="panel"><h3>Sound</h3><p>Background music follows the hour, weather and holidays. In Settings you can adjust music, ambient sound and effects separately.</p></div><div class="panel"><h3>Language</h3><p>The game comes in Vietnamese and English; change it under Settings › Language (the game reloads). Street signs and proper names remain Vietnamese.</p></div></div>
+</section><section id="hoi-dap-en">
+<h2 class="rib">10. Q&amp;A</h2>
+<details><summary>I am stuck, what next?</summary><p>Open <b>Quests</b> to see what is waiting. If you are out of stock visit Cô Ba; if you are short of money see section 4.</p></details><details><summary>Customers leave after waiting too long?</summary><p>Reputation drops a little. Brew faster by preparing ingredients ahead, hiring a helper or upgrading the cart.</p></details><details><summary>I brewed it wrong!</summary><p>Tap <b>Cancel</b> to drop the cup and start over, or tap <b>?</b> to review how to brew. A cup that falls short comes with specific advice.</p></details><details><summary>Why can't I open a new area?</summary><p>New areas unlock with reputation (section 5). Tap an area on the Map to see its requirement.</p></details><details><summary>I want to send feedback or report a bug</summary><p>Email <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a> with your iPhone model and iOS version. Thank you!</p></details><p class="cta"><a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">🍎 Buy on the App Store</a></p>
+</section>
+</main>
+</div>
 <footer><div class="wrap">
-  <p><a href="./index.html">Trang chủ</a><a href="./huong-dan.html">Hướng dẫn chơi</a><a href="./support.html">Hỗ trợ / Support</a><a href="./privacy.html">Quyền riêng tư / Privacy</a><a href="./ung-ho.html">Ủng hộ tác giả</a></p>
-  <p class="small">Góc Phố Việt là trò chơi hư cấu. Nhân vật, địa danh, cơ quan, ứng dụng và mức phạt trong game đều là tên tưởng tượng, đã giản lược. © Nguyễn Thanh Phong.</p>
+  <p><a href="./index.html"><span class="vi">Trang chủ</span><span class="en">Home</span></a><a href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback &amp; support</span></a><a href="./privacy.html"><span class="vi">Quyền riêng tư</span><span class="en">Privacy</span></a><a href="./ung-ho.html"><span class="vi">Ủng hộ tác giả</span><span class="en">Support the author</span></a></p>
+  <p class="small vi">Góc Phố Việt là trò chơi hư cấu. Nhân vật, địa danh, cơ quan, ứng dụng và mức phạt trong game đều là tên tưởng tượng, đã giản lược. © Nguyễn Thanh Phong.</p>
+  <p class="small en">Góc Phố Việt is a work of fiction. Characters, places, agencies, apps and fines in the game are imaginary and simplified. © Nguyen Thanh Phong.</p>
 </div></footer>
 </body></html>
