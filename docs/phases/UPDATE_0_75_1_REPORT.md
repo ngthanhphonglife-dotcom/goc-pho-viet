@@ -20,6 +20,7 @@ Người chơi gửi ảnh chụp màn pha trên iPhone: hàng đồ nghề dư�
 - Đo cả 15 món trên 8 khung máy (SE, 11, 11 Pro/X, 12 mini, 13/14, 15/16, 16 Pro, 16 Pro Max): bàn pha không tràn, hàng cuối không lòi, thanh gợi ý nằm trong màn hình, nút không đè thẻ.
 - `tests/devices0751.spec.ts` (mới): 8 khung máy × 5 món (có món nhãn dài, thẻ dài); qua hết.
 - `tests/devices0751b.spec.ts` (mới): HUD không tràn / không đè nhau / không lấn tai thỏ + 11 bảng nằm trong vùng an toàn, nút ✕ bấm được; 8 khung máy, qua hết.
+- `tests/devices0751c.spec.ts` (mới): menu, hội thoại có lựa chọn, quầy pha (2 món) trên 8 khung máy × dọc và ngang (16 bài); qua hết, không cần sửa mã thêm.
 - `tests/brew047`, `ui-layout`, `phase23`, `ux0331` qua ở iPhone 15 và 15 Pro Max (tai thỏ).
 - `tests/ux0331.spec.ts` (bài âm thanh) trượt từ trước trên bản 0.75.0: tiếng bước chân chen vào cuối nhật ký âm thanh; sửa bài test tìm "tap" trong 8 tiếng cuối.
 
