@@ -159,6 +159,14 @@ async function syncUrls(appId, versionId, versionLocs) {
       catch (e) { console.log(`::warning::Không đặt được Support URL (${l.attributes.locale}): ${e.message}`); }
     }
   } else console.log(`::warning::Support URL ${cfg.supportUrl} chưa mở được, giữ nguyên địa chỉ cũ.`);
+  // 0.78.0: Marketing URL (trang giới thiệu game), điền cho mọi ngôn ngữ của phiên bản
+  if (cfg.marketingUrl && await reachable(cfg.marketingUrl)) {
+    for (const l of versionLocs) {
+      if (l.attributes.marketingUrl === cfg.marketingUrl) continue;
+      try { await api("PATCH", `/v1/appStoreVersionLocalizations/${l.id}`, { data: { type: "appStoreVersionLocalizations", id: l.id, attributes: { marketingUrl: cfg.marketingUrl } } }); console.log(`Đã đặt Marketing URL (${l.attributes.locale})`); }
+      catch (e) { console.log(`::warning::Không đặt được Marketing URL (${l.attributes.locale}): ${e.message}`); }
+    }
+  } else if (cfg.marketingUrl) console.log(`::warning::Marketing URL ${cfg.marketingUrl} chưa mở được, để trống.`);
   if (cfg.privacyPolicyUrl && await reachable(cfg.privacyPolicyUrl)) {
     try {
       const infos = await api("GET", `/v1/apps/${appId}/appInfos`);
