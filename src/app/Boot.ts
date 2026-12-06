@@ -5,7 +5,7 @@ import { RolesPanel } from "../screens/RolesPanel";
 import { CARTS, MOTIVES, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
 import { Prologue } from "../screens/Prologue";
 import { PROJECT_REP, Plans } from "../core/Plans";
-import { SHIFTS, SKILL_NAMES, STAFF_STOCK_LV, STAFF_USUAL_LV, Staff, staffDef, type ShiftId } from "../core/Staff";
+import { SHIFTS, SKILL_NAMES, STAFF_ORDER_LV, STAFF_SHOP_KEEP, STAFF_SHOP_LV, STAFF_SHOP_TRIPS, STAFF_STOCK_LV, STAFF_USUAL_LV, Staff, staffDef, type ShiftId } from "../core/Staff";
 import { StaffPanel } from "../screens/StaffPanel";
 import { Mentor, LESSON_MIN, CLASS_MIN } from "../core/Mentor";
 import { MentorPanel } from "../screens/MentorPanel";
@@ -74,7 +74,7 @@ import { BrewPanel, IngredientsPanel, StallPanel } from "../screens/StallPanels"
 import { QUALITY, type Recipe } from "../data/items";
 import { OrdersPanel } from "../screens/OrdersPanel";
 import { ShopPanel } from "../screens/ShopPanel";
-import { SHOP_CLOSE, SHOP_OPEN } from "../data/items";
+import { PACKS, SHOP_CLOSE, SHOP_OPEN } from "../data/items";
 import { singer } from "../core/Singer";
 import { sfx } from "../core/Sfx";
 import { music } from "../core/Music";
@@ -217,7 +217,9 @@ export class Boot {
   regularsPanel!: RegularsPanel;
   private deliveryLast = -1;
   /** Người phụ đang làm gì: đợi giao ly, ly đang pha (còn mấy giây), vừa đưa ly. */
-  staffRun: Record<string, { t: number; brewing: string | null; left: number; serveT: number }> = {};
+  staffRun: Record<string, { t: number; brewing: string | null; left: number; serveT: number; chore?: number }> = {};
+  /** Phase 64: số chuyến người phụ đã đi chợ giùm trong ngày. */
+  staffTrips = { day: -1, n: 0 };
   /** Món người chơi đang pha cho khách đầu hàng (người phụ không pha trùng). */
   private brewingFor: string | null = null;
   readonly story = new Story(this.state);
@@ -1151,8 +1153,60 @@ export class Boot {
         if (cs.dirty.size) { run.t = 0; run.serveT = 0.8; this.cleanTable([...cs.dirty][0], true); continue; }
       }
       const want = this.staffNeed() ?? this.staffStock(d.id);   // Phase 63: không có đơn thì pha sẵn món bán chạy
-      if (want) { run.brewing = want.id; run.left = this.staff.brewTime(d.id, this.upgrades.brewEase); }
+      if (want) { run.brewing = want.id; run.left = this.staff.brewTime(d.id, this.upgrades.brewEase); continue; }
+      // Phase 64: rảnh tay thì làm thêm việc của chủ (nhận đơn giao hàng, đi chợ mua bù hàng)
+      run.chore = (run.chore ?? 0) + dt;
+      if (run.chore >= 6) { run.chore = 0; this.staffChores(d.id, minute); }
     }
+  }
+
+  /**
+   * Phase 64: người phụ rảnh làm thay chủ hai việc vặt.
+   * Tay nghề 3: nhận đơn giao hàng nếu món nào cũng làm được, nguyên liệu đủ và chưa nhận quá 2 đơn (đơn khó vẫn để chủ quyết).
+   * Tay nghề 4: chạy qua tạp hoá Cô Ba mua một gói thứ món bán chạy sắp hết (chừa lại tiền cho chủ, tối đa 3 chuyến một ngày).
+   */
+  private staffChores(id: string, minute: number): void {
+    const lv = this.staff.level(id), name = staffDef(id)!.name;
+    if (lv >= STAFF_ORDER_LV && this.delivery.on) {
+      const open = this.delivery.open;
+      if (open.filter((o) => o.state === "accepted" || o.state === "waiting").length < 2) {
+        const o = open.find((x) => x.state === "offer" && this.deliveryDoable(x.items));
+        if (o) { this.delivery.accept(o.id); this.staffWorked(id, 0.5); sfx.play("quest"); this.ui.toast(`${name} nhận giúp đơn #${o.id}: ${this.deliveryText(o.items)}.`, 3000); this.saveNow(); this.ordersPanel.render(); return; }
+      }
+    }
+    if (lv >= STAFF_SHOP_LV && minute >= SHOP_OPEN && minute < SHOP_CLOSE) {
+      const day = this.state.value.day;
+      if (this.staffTrips.day !== day) this.staffTrips = { day, n: 0 };
+      if (this.staffTrips.n >= STAFF_SHOP_TRIPS) return;
+      const by = this.state.value.today?.byRecipe ?? {};
+      for (const r of this.biz.openRecipes.filter((x) => (by[x.id] ?? 0) > 0 && this.slotOk(x)).sort((a, b) => (by[b.id] ?? 0) - (by[a.id] ?? 0))) {
+        const lack = Object.entries(r.needs).find(([ing, n]) => Math.floor(this.biz.stock(ing) / n) < 3 && PACKS.some((p) => p.id === ing));
+        if (!lack) continue;
+        const pack = PACKS.find((p) => p.id === lack[0])!, mul = this.biz.priceMul;
+        this.biz.priceMul = 1;   // tạp hoá Cô Ba: giá gốc trong ngày
+        const cost = this.biz.price(pack.id);
+        const paid = this.state.value.money - cost >= STAFF_SHOP_KEEP ? this.biz.buy({ [pack.id]: 1 }) : 0;
+        this.biz.priceMul = mul;
+        if (!paid) return;
+        this.staffTrips.n++;
+        this.staffWorked(id, 0.5);
+        sfx.play("buy");
+        this.ui.toast(`${name} chạy qua tạp hoá Cô Ba mua ${INGREDIENTS.find((i) => i.id === pack.id)?.name.toLowerCase() ?? "nguyên liệu"} cho quán: −${formatMoney(paid)}.`, 3000);
+        this.saveNow();
+        return;
+      }
+    }
+  }
+
+  /** Đơn giao hàng này người phụ làm nổi: món nào cũng đã mở, đúng buổi, và đủ nguyên liệu cho cả đơn. */
+  private deliveryDoable(items: string[]): boolean {
+    const need: Record<string, number> = {};
+    for (const rid of items) {
+      const r = this.biz.recipe(rid);
+      if (this.biz.isLocked(r) || !this.slotOk(r)) return false;
+      for (const [ing, n] of Object.entries(r.needs)) need[ing] = (need[ing] ?? 0) + n;
+    }
+    return Object.entries(need).every(([ing, n]) => this.biz.stock(ing) >= n);
   }
 
   // ---------------------------------------------------------------- xe thứ hai (Phase 42)
@@ -1358,7 +1412,7 @@ export class Boot {
     const pay = this.staff.pay(id);
     this.state.update((s) => { const t = this.today(s); t.staffPay ??= {}; if (t.staffPay[id] === undefined) t.staffPay[id] = pay; if (id === "mai") t.helperUsed = true; });
     const up = this.staff.addXp(id, xp);
-    if (up) { sfx.play("quest"); this.ui.toast(`${staffDef(id)!.name} lên tay nghề: ${SKILL_NAMES[up]}! Pha nhanh và ngon hơn.` + (up === STAFF_STOCK_LV ? ` Giờ rảnh là ${staffDef(id)!.name} tự pha sẵn món bán chạy.` : up === STAFF_USUAL_LV ? ` Giờ ${staffDef(id)!.name} nhớ cả món "như mọi khi" của khách quen.` : ""), 3600); }
+    if (up) { sfx.play("quest"); this.ui.toast(`${staffDef(id)!.name} lên tay nghề: ${SKILL_NAMES[up]}! Pha nhanh và ngon hơn.` + (up === STAFF_STOCK_LV ? ` Giờ rảnh là ${staffDef(id)!.name} tự pha sẵn món bán chạy.` : up === STAFF_ORDER_LV ? ` Giờ ${staffDef(id)!.name} tự nhận đơn giao hàng làm được.` : up === STAFF_USUAL_LV ? ` Giờ ${staffDef(id)!.name} nhớ cả món "như mọi khi" của khách quen và chạy qua tạp hoá mua bù hàng sắp hết.` : ""), 3600); }
   }
 
   // ---------------------------------------------------------------- hiệu năng (Phase 27)
