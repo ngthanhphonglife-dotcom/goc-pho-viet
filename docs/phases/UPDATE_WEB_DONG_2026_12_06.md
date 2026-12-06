@@ -4,7 +4,10 @@ Chủ app quyết định tắt game trên web trước, vì game chưa có gi�
 
 ## Đã làm
 - `netlify.toml`: lệnh build xoá `dist/assets`, `dist/art`, `dist/thu-am.html` rồi chép `web-only/*` vào `dist`.
-- `web-only/index.html` (mới): trang giới thiệu game cho nhà phát triển (vi + en): ảnh màn hình (`web-only/shot-1..6.jpg`), mô tả, nút App Store, thông tin nhà phát triển và email, link Hỗ trợ, Chính sách riêng tư. Dùng làm "Trang web nhà phát triển" trên App Store (ô Marketing URL).
+- `web-only/index.html` (viết lại, phong cách game: khung gỗ, bảng giấy kem, nút đỏ bo tròn, dải cờ và mái hiên sọc): trang chủ chi tiết gồm giới thiệu, 12 điểm nổi bật, 10 ảnh màn hình trong khung điện thoại, cách chơi tóm tắt, hỏi đáp, nhật ký cập nhật 1.9–1.13, thông tin tác giả, phần English.
+- `web-only/huong-dan.html` (mới): hướng dẫn chơi 10 mục (ngày đầu, màn hình chính, pha chế và bánh mì, tiền và vay mượn, uy tín và mở khoá, hàng xóm, mùa và thời tiết, mở rộng quán, máy yếu và lưu ván, hỏi đáp). Nội dung lấy từ `Tutorial.ts`, README và ghi chú phát hành; không hứa tuỳ chọn nào bị ẩn trong Cài đặt (Chế độ nhẹ, chất lượng hình và số khung hình đang ẩn từ 0.33.1).
+- `web-only/site.css` (mới): kiểu chung, dùng phông Be Vietnam Pro có sẵn trong `dist/fonts`, không gọi mạng ngoài. Mọi tệp để phẳng trong `web-only/` vì lệnh `cp` không đệ quy.
+- `web-only/shot-1..10.jpg`: 10 ảnh màn hình.
 - `web-only/sw.js` (mới): service worker tự gỡ và xoá bộ nhớ đệm, người từng cài lên màn hình chính không còn thấy game cũ.
 - `web-only/ung-ho.html`: link "Về trang chơi game" đổi thành "Về trang chủ". Trang ủng hộ vẫn còn.
 
@@ -14,6 +17,6 @@ Chủ app quyết định tắt game trên web trước, vì game chưa có gi�
 - Việc tắt Việt Nam trên App Store Connect chưa làm, chờ chủ app quyết định.
 
 ## Mở lại web
-Đổi lệnh build trong `netlify.toml` về `npm run build && cp web-only/* dist/`, xoá `web-only/index.html` và `web-only/sw.js`.
+Đổi lệnh build trong `netlify.toml` về `npm run build && cp web-only/* dist/`, xoá `web-only/index.html`, `web-only/huong-dan.html`, `web-only/site.css` và `web-only/sw.js`.
 
 README: đã cập nhật; chính sách riêng tư: không đổi
