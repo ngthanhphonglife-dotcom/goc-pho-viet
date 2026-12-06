@@ -218,8 +218,9 @@ footer { content-visibility: auto; contain-intrinsic-size: auto 200px; }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .stars, .panel, .tile { animation: none; transition: none; } }
 
 /* máy tính bảng: gọn logo, vừa một hàng */
-@media (max-width: 759px) { .nav .brand span { display: none; } .nav a.l { padding: .35rem .5rem; font-size: .86rem; } }
-@media (min-width: 760px) and (max-width: 1099px) {
+@media (max-width: 859px) { .nav .brand span { display: none; } .nav a.l { padding: .35rem .5rem; font-size: .86rem; } }
+@media (max-width: 1199px) { .nav .brand span { display: none; } }
+@media (min-width: 860px) and (max-width: 1099px) {
   .nav .brand span { display: none; }
   .nav .wrap { gap: .15rem; padding: 0 .8rem; justify-content: center; }
   .nav .brand { margin-right: .4rem; }
