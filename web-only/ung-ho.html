@@ -14,18 +14,26 @@
 <link rel="preload" href="./fonts/BeVietnamPro-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./site.css?v=20261206c">
 <style>
-.donate{max-width:40rem}
-.donate .pay{margin:1.2rem 0}
-.donate .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0;justify-content:flex-start}
-.donate .chip{font:inherit;cursor:pointer;background:var(--paper);color:var(--primary);border:3px solid var(--primary);border-radius:999px;padding:.3rem 1rem;font-weight:700;box-shadow:0 3px 0 rgba(75,46,46,.25)}
-.donate .chip[aria-pressed="true"]{background:var(--primary);color:#fff;border-color:var(--primary-d)}
-.donate .field{display:block;width:100%;font:inherit;padding:.65rem .8rem;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);margin:.4rem 0}
-.donate .go{display:block;width:100%;color:#fff;background:linear-gradient(#cf3358,var(--primary));border:3px solid var(--primary-d);border-bottom-width:7px;border-radius:999px;padding:.7rem 1rem;font:inherit;font-weight:800;cursor:pointer;margin-top:.8rem}
-.donate .go:disabled{background:#c9b7b7;border-color:#9d8a8a;cursor:not-allowed}
-.donate .err{color:#b00020;font-size:.9rem;min-height:1.2em;margin:.3rem 0 0}
-.donate .small{font-size:.92rem;color:var(--sub)}
-.donate .qr{display:block;width:100%;max-width:340px;height:auto;margin:1rem auto;border-radius:16px;border:4px solid var(--ink);box-shadow:0 6px 0 rgba(75,46,46,.25)}
-.donate .note{margin-top:1rem}
+.donate2{max-width:66rem}
+.donate2{padding-top:2.4rem}
+.donate-grid{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"lead" "qr" "steps";gap:1.4rem;align-items:start}
+.donate-lead{grid-area:lead}.donate-steps{grid-area:steps}.donate-qr{grid-area:qr}
+@media (min-width:900px){.donate-grid{grid-template-columns:minmax(0,1fr) 23.5rem;grid-template-areas:"lead qr" "steps qr";grid-template-rows:auto 1fr;column-gap:2.4rem;row-gap:0}.donate-qr{position:sticky;top:5.2rem}}
+.donate2 .lead{text-align:left;max-width:none;margin:0 0 1.2rem;font-size:1.1rem}
+.donate2 .sub{margin:.2rem 0 .7rem;font-size:1.2rem;color:var(--primary)}
+.donate2 .steps{grid-template-columns:1fr!important}
+.donate2 .note{margin:1rem 0 0}
+.donate-qr{text-align:center;padding:1.1rem 1.1rem 1.3rem}
+.donate-qr .tagrib{display:inline-block;background:var(--primary);color:var(--cream);font-weight:800;border:3px solid var(--gold);border-radius:999px;padding:.15rem 1.1rem;margin:-1.9rem 0 .7rem;box-shadow:0 3px 0 rgba(75,46,46,.25)}
+.donate-qr .qrlink{display:block;border-radius:16px;outline-offset:4px}
+.donate-qr .qr{display:block;width:100%;max-width:340px;height:auto;margin:.2rem auto .9rem;border-radius:16px;border:4px solid var(--ink);box-shadow:0 6px 0 rgba(75,46,46,.25);background:#fff;transition:transform .18s ease}
+.donate-qr .qrlink:hover .qr{transform:scale(1.015)}
+.donate-qr .qr-btns{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+.donate-qr .btn{font-size:.95rem;padding:.55rem 1.1rem}
+.donate-qr .small{font-size:.9rem;color:var(--sub);margin:.8rem 0 0}
+.cup{display:inline-block;animation:bob 3.6s ease-in-out infinite}
+@media (max-width:899px){.donate-qr{margin-top:1.2rem}}
+@media (prefers-reduced-motion:reduce){.cup{animation:none}}
 </style>
 <script src="./theme.js?v=20261206c" defer></script>
 <script>
@@ -54,23 +62,33 @@ if(u.hash&&u.origin===location.origin&&u.pathname.replace(/\/index\.html$/,"/")=
 <header class="hero" style="padding:2rem 0 3.6rem">
   <div class="bunting"></div>
   <div class="wrap">
-    <div class="signboard"><h1 style="font-size:clamp(1.4rem,5.5vw,2.2rem)"><span class="vi">Mời tác giả ly cà phê ☕</span><span class="en">Buy the author a coffee ☕</span></h1></div>
+    <div class="signboard"><h1 style="font-size:clamp(1.25rem,5.2vw,2.2rem);text-wrap:balance"><span class="vi">Mời tác giả ly cà phê&nbsp;<span class="cup">☕</span></span><span class="en">Buy the author a coffee&nbsp;<span class="cup">☕</span></span></h1></div>
     <p class="tag"><span class="vi">Hoàn toàn tự nguyện, chỉ khi bạn thích game.</span><span class="en">Entirely voluntary, only if you enjoy the game.</span></p>
   </div>
   <div class="awning"></div>
 </header>
-<main class="wrap donate">
-
-
-<div class="vi"><p class="lead">Cảm ơn bạn đã chơi <b>Góc Phố Việt</b>. Bạn đã mua game rồi nên đây hoàn toàn không bắt buộc. Nếu bạn thích và muốn tiếp sức để mình làm thêm nội dung mới, bạn có thể quét mã dưới đây bằng app ngân hàng.</p></div><div class="en"><p class="lead">Thank you for playing <b>Góc Phố Việt</b>. Since you have already bought the game, this is entirely optional. If you enjoy it and want to help me make more content, you can scan the Vietnamese VietQR code below with a banking app.</p></div>
-
-<p class="small vi">Quét mã QR bằng app ngân hàng (trên máy tính, hoặc lưu ảnh mã rồi chọn quét từ ảnh trong app):</p><p class="small en">Scan the QR code with your banking app (on a computer, or save the image and choose scan from photo in the app):</p>
-<img class="qr" src="ung-ho-qr.jpg" alt="Mã VietQR ủng hộ tác giả Nguyễn Thanh Phong, VietinBank" width="527" height="597">
-<p class="panel note vi">Ủng hộ hoàn toàn tự nguyện, bạn chọn số tiền tuỳ ý. Việc này không mở khoá gì trong game và không ảnh hưởng ván chơi của bạn. Tiền chuyển thẳng tới tài khoản của tác giả qua ngân hàng, game không thu hay lưu thông tin thanh toán của bạn.</p><p class="panel note en">Support is entirely voluntary and you choose any amount. It unlocks nothing in the game and does not affect your save. Money goes straight to the author's bank account; the game does not collect or store any payment information.</p>
-
-
-
-
+<main class="wrap donate2">
+<div class="donate-grid">
+<div class="donate-lead">
+  <p class="lead vi">Cảm ơn bạn đã chơi <b>Góc Phố Việt</b>. Bạn đã mua game rồi nên đây hoàn toàn không bắt buộc. Nếu bạn thích và muốn tiếp sức để mình làm thêm nội dung mới, bạn có thể quét mã VietQR bên cạnh bằng app ngân hàng.</p>
+  <p class="lead en">Thank you for playing <b>Góc Phố Việt</b>. Since you have already bought the game, this is entirely optional. If you enjoy it and want to help me make more content, you can scan the Vietnamese VietQR code next to this text with a banking app.</p>
+</div>
+<div class="donate-steps">
+  <h2 class="sub vi">Cách ủng hộ</h2><h2 class="sub en">How to support</h2>
+  <div class="steps">
+    <div class="step panel"><h3><span class="vi">Lưu ảnh mã QR</span><span class="en">Save the QR image</span></h3><p class="vi">Bấm nút "Lưu ảnh mã QR" (trên điện thoại cũng có thể nhấn giữ vào ảnh). Nếu đang ngồi máy tính, bạn quét thẳng mã trên màn hình bằng điện thoại.</p><p class="en">Press "Save QR image" (on a phone you can also long-press the image). On a computer, simply scan the code on the screen with your phone.</p></div>
+    <div class="step panel"><h3><span class="vi">Mở app ngân hàng</span><span class="en">Open your banking app</span></h3><p class="vi">Chọn Quét mã QR, rồi chọn quét từ ảnh nếu mã đang nằm trong điện thoại của bạn.</p><p class="en">Choose Scan QR, then scan from photo if the code is saved on your phone.</p></div>
+    <div class="step panel"><h3><span class="vi">Nhập số tiền tuỳ ý</span><span class="en">Enter any amount</span></h3><p class="vi">Kiểm tra tên người nhận là NGUYEN THANH PHONG rồi xác nhận chuyển.</p><p class="en">Check that the recipient name is NGUYEN THANH PHONG, then confirm the transfer.</p></div>
+  </div>
+  <p class="panel note vi">Ủng hộ hoàn toàn tự nguyện, bạn chọn số tiền tuỳ ý. Việc này không mở khoá gì trong game và không ảnh hưởng ván chơi của bạn. Tiền chuyển thẳng tới tài khoản của tác giả qua ngân hàng, game không thu hay lưu thông tin thanh toán của bạn.</p><p class="panel note en">Support is entirely voluntary and you choose any amount. It unlocks nothing in the game and does not affect your save. Money goes straight to the author's bank account; the game does not collect or store any payment information.</p>
+</div>
+<aside class="donate-qr panel" aria-labelledby="qr-t">
+  <span class="tagrib" id="qr-t"><span class="vi">Mã VietQR</span><span class="en">VietQR code</span></span>
+  <a class="qrlink" href="./ung-ho-qr.jpg" target="_blank" rel="noopener" aria-label="Xem ảnh mã QR lớn / View the QR image larger"><picture><source type="image/webp" srcset="./ung-ho-qr.webp"><img class="qr" src="./ung-ho-qr.jpg" alt="Mã VietQR ủng hộ tác giả Nguyễn Thanh Phong, VietinBank" width="1054" height="1194" decoding="async"></picture></a>
+  <div class="qr-btns"><a class="btn" href="./ung-ho-qr.jpg" download="ung-ho-goc-pho-viet-qr.jpg"><span class="vi">⬇ Lưu ảnh mã QR</span><span class="en">⬇ Save QR image</span></a><a class="btn alt" href="./ung-ho-qr.jpg" target="_blank" rel="noopener"><span class="vi">🔍 Xem lớn</span><span class="en">🔍 View larger</span></a></div>
+  <p class="small vi">Mã dùng được với mọi app ngân hàng và ví hỗ trợ VietQR tại Việt Nam.</p><p class="small en">Works with any banking app or wallet that supports VietQR in Vietnam.</p>
+</aside>
+</div>
 <p class="cta"><a class="btn alt" href="./index.html"><span class="vi">← Về trang chủ</span><span class="en">← Back to home</span></a></p>
 </main>
 <footer><div class="wrap">
