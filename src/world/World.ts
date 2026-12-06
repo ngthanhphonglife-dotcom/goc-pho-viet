@@ -12,6 +12,7 @@ import { Customers, type Customer } from "./Customers";
 import { Traffic, type VehicleMeta } from "./Traffic";
 import { Patrol } from "./Patrol";
 import { StaffView, type StaffShown } from "./StaffView";
+import { Interior, type InteriorView } from "./Interior";
 import { StreetLaw } from "./StreetLaw";
 import { CROSSING, Crossing, JUNCTION, Signals } from "./Signals";
 import { Crossers } from "./Crossers";
@@ -105,6 +106,14 @@ export class World {
   patrol!: Patrol;
   /** Phase 41: người phụ quán đứng cạnh xe; Boot cập nhật danh sách đang trong ca. */
   staffView!: StaffView;
+  /** Phase 65: cảnh trong quán (ẩn phố khi đang ở trong). */
+  interior!: Interior;
+  /** Phase 65: đang ở trong quán. */
+  inside = false;
+  /** Phase 65: dữ liệu vẽ cảnh trong quán (Boot cung cấp). */
+  interiorSource: () => InteriorView | null = () => null;
+  /** Phase 65: chạm trong quán (toạ độ px CSS). */
+  onInteriorTap: (px: number, py: number) => void = () => {};
   staffShown: StaffShown[] = [];
   /** Phase 42: xe cà phê thứ hai — lệch bao nhiêu so với chỗ quầy gốc (null = chưa có xe), người trông đứng sau xe. */
   private cart2Off: number | null = null;
@@ -843,6 +852,8 @@ export class World {
     this.patrol = new Patrol(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.patrol.nav = this.nav;
     this.staffView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors);
+    this.interior = new Interior(this.charMeta.chars, this.charMeta.rig);
+    this.app.stage.addChild(this.interior.root);
     this.pickupView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 330, dy: 60, dir: -1 }]);
     this.cart2View = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);
     this.rivalKhang = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);   // Phase 56: anh Khang đứng quầy bên kia
@@ -1171,6 +1182,19 @@ export class World {
   }
 
   /** Dời cả quầy (xe, mái, máy, bảng menu, bàn ghế, đèn, chỗ khách xếp hàng, chỗ chủ quầy đứng) sang lệch dx. */
+  /** Phase 65: vào / ra quán — ẩn phố, hiện cảnh trong quán. */
+  setInside(on: boolean): void {
+    this.inside = on;
+    this.stage.visible = !on;
+    if (this.interior) {
+      this.interior.root.visible = on;
+      const r = this.app.renderer.screen;
+      this.interior.layout(r.width, r.height);
+    }
+    this.vel = 0; this.target = null;
+    this.dirty = true;
+  }
+
   setStall(dx: number): void {
     if (dx === this.stallOff) return;
     this.stallOff = dx;
@@ -1287,8 +1311,12 @@ export class World {
         .stroke({ width: 8 * this.rasterScale * (1 - k) + 1, color: 0xffffff, alpha: 0.9 * (1 - k) });
       moved = true;
     }
+    if (this.inside && this.interior && !document.hidden) {
+      const v = this.interiorSource();
+      if (v) { this.interior.update(v, dt); moved = true; }
+    }
     if (this.lifeEnabled && !document.hidden) {
-      if (this.interactive && !this.editMode) {
+      if (this.interactive && !this.editMode && !this.inside) {
         if (this.player.update(dt)) this.follow = true;
         this.edgeCool -= dt;
         if (this.edgeCool <= 0 && this.limit < this.meta.width && this.player.c.wx > this.limit - 150) { this.edgeCool = 8; this.onEdge(); }
@@ -1624,6 +1652,7 @@ export class World {
         d.lastX = p.x;
         return;
       }
+      if (d.moved && this.inside) { d.lastX = p.x; return; }
       if (d.moved) {
         this.follow = false; // kéo phố = xem tự do
         const now = performance.now();
@@ -1660,6 +1689,7 @@ export class World {
       this.vel = Math.max(-6000, Math.min(6000, this.vel));
       if (cancelled || d.moved || !this.interactive || now - d.t0 > 450) return;
       this.vel = 0;
+      if (this.inside) { const q = local(e); this.onInteriorTap(q.x, q.y); return; }
       const p = local(e);
       const w = this.toWorld(p.x, p.y);
       const cu = this.customers.at(w.x, w.y);
@@ -1742,6 +1772,7 @@ export class World {
     const rs = Math.min(scale * dpr, MAX_TEX / H, Math.sqrt(MAX_MAIN_PX / (this.loadedWidth * H))); // giới hạn texture
     if (rasterize && Math.abs(rs - this.rasterScale) > 0.01) this.rasterize(rs);
     this.stage.scale.set(scale / this.rasterScale);
+    this.interior?.layout(cssW, cssH);
     this.applyCamera();
 
     this.stats = {
@@ -1897,6 +1928,7 @@ export class World {
     this.rivalKhang?.setTextures(tex);
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
+    this.interior?.setTextures(tex, rs);
     this.cart2View.setTextures(tex);
     this.pickupView.setTextures(tex);
     const veh = new Map<string, Texture>();

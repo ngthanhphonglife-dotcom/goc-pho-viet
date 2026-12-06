@@ -25,6 +25,8 @@ export interface DayStats {
   delivery?: import("./Delivery").DeliveryDay;
   /** Phase 51: khách ngồi lại, ly mang ra bàn, bàn đã dọn hôm nay. */
   tables?: { sat: number; served: number; cleaned: number };
+  /** Phase 65: ly mang ra bàn và bàn dọn trong quán. */
+  floor?: { served: number; cleaned: number };
   /** Phase 56: khách vãng lai sang quán đối diện hôm nay. */
   rival?: number;
 }

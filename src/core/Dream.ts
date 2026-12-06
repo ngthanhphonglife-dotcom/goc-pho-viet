@@ -8,10 +8,11 @@ import { currentLevel, levelInfo } from "./Reputation";
  * quán đông hơn, khách ngồi lâu hơn, mỗi tuần trả tiền thuê mặt bằng.
  */
 export const DREAM = {
-  needRep: 4,
-  /** Phase 52: cân bằng lại — cọc 2 tháng thuê (2 × 4 tuần × 600.000đ) + sửa sang */
-  deposit: 4_800_000, renovate: 3_200_000,
-  rent: 600_000,
+  /** Phase 65: mở quán sớm hơn (trước là Lv.4) và rẻ hơn (trước cọc 4.800.000đ + sửa 3.200.000đ, thuê 600.000đ/tuần) */
+  needRep: 3,
+  /** cọc 2 tháng thuê (2 × 4 tuần × 400.000đ) + sửa sang */
+  deposit: 3_200_000, renovate: 1_800_000,
+  rent: 400_000,
   buildDays: 2,
   /** khách đông hơn / kiên nhẫn hơn khi đã có quán */
   rate: 1.25, patience: 1.3,
