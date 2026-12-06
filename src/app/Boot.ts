@@ -2584,6 +2584,9 @@ export class Boot {
     if (b.hidden === show) b.hidden = !show;
     const ctl = document.getElementById("controls");   // trong quán không cần cần điều khiển đi lại
     if (ctl) { const v = this.world.inside ? "hidden" : ""; if (ctl.style.visibility !== v) ctl.style.visibility = v; }
+    // trong quán: ẩn bảng nhiệm vụ chính góc trên trái cho rộng chỗ nhìn quầy (nút Nhiệm vụ vẫn mở được)
+    const qp = this.ui.root.querySelector<HTMLElement>('[data-name="QuestPanel"]');
+    if (qp) { const v = this.world.inside ? "hidden" : ""; if (qp.style.visibility !== v) qp.style.visibility = v; }
     const label = this.world.inside ? "Ra phố" : "Vào quán";
     if (b.textContent !== label) b.textContent = label;
   }

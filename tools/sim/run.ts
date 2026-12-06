@@ -5,6 +5,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { priceTable } from "../../src/data/economy";
 import { simulate, STYLES_OF_PLAY, type Style, type Tuning } from "../../src/sim/economy";
+import { DREAM } from "../../src/core/Dream";
 
 const vnd = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "đ";
 const d = (n: number | null) => (n === null ? "chưa" : "ngày " + n);
@@ -51,7 +52,7 @@ for (const n of [30, 90]) {
   row("Khai trương quán có mặt bằng", (r) => d(r.milestones.dream ?? null)); row("Chọn con đường chương 2", (r) => d(r.milestones.ch2 ?? null));
   row("Số ly đã bán", (r) => String(r.totals.cups)); row("Tiền cuối kỳ", (r) => vnd(r.final.money)); row("Lãi mỗi ngày (7 ngày cuối)", (r) => vnd(r.lateIncome));
   const saved = styles.map((s) => simulate(n, s, { events: true, modern: true, r4: true, r5: true, save: true }));
-  md += `| Khai trương nếu đủ Lv.4 thì để dành tiền | ${saved.map((r) => d(r.milestones.dream ?? null)).join(" | ")} |\n`;
+  md += `| Khai trương nếu đủ uy tín mở quán (Lv.${DREAM.needRep}) thì để dành tiền | ${saved.map((r) => d(r.milestones.dream ?? null)).join(" | ")} |\n`;
   md += "\n### Ba con đường chương 2 (150 ngày): tiền cuối kỳ · lãi mỗi ngày 7 ngày cuối\n\n| Con đường | " + styles.slice(1).map((s) => STYLES_OF_PLAY[s].name).join(" | ") + " |\n|---|---:|---:|\n";
   for (const [p, name] of [["chain", "Mở chuỗi"], ["slow", "Sống chậm"], ["home", "Về quê"]] as const) md += `| ${name} | ${styles.slice(1).map((s) => { const r = simulate(150, s, { events: true, modern: true, r4: true, r5: true, ch2: p }); return `${vnd(r.final.money)} · ${vnd(r.lateIncome)}`; }).join(" | ")} |\n`;
 }
