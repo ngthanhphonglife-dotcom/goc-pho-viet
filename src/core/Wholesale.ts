@@ -11,7 +11,7 @@ import type { GameState } from "./GameState";
  */
 
 /** Một lô hàng chợ còn trong kho. grade 1 = ngon (ly trung bình thành ly ngon), 2 = rất ngon (ly dở cũng khá lên). exp = ngày cuối còn dùng được, 0 = để lâu. */
-export interface Lot { n: number; grade: 1 | 2; exp: number }
+export interface Lot { n: number; grade: 1 | 2; exp: number; src?: "roast" }
 export interface WholesaleState { lots: Record<string, Lot>; trips: number }
 
 export interface Good {
@@ -46,6 +46,15 @@ export const HAGGLE_MAX = 2;
 export const HAGGLE_OFF = 0.1;
 /** Xác suất mặc cả được giảm giá (vừa phải: không thành thì giá vẫn như cũ). */
 const HAGGLE_CHANCE = 65;
+
+/** Gộp một lô mới vào lô cùng nguyên liệu: hạng cao hơn thắng, hạn gần hơn thắng. */
+export function mergeLot(w: WholesaleState, ing: string, n: number, grade: 1 | 2, exp: number, src?: "roast"): void {
+  const old = w.lots[ing];
+  if (!old || old.n <= 0) { w.lots[ing] = { n, grade, exp, ...(src ? { src } : {}) }; return; }
+  const better = grade > old.grade;
+  const keep = better ? src : old.src;
+  w.lots[ing] = { n: old.n + n, grade: Math.max(old.grade, grade) as 1 | 2, exp: old.exp && exp ? Math.min(old.exp, exp) : old.exp || exp, ...(keep ? { src: keep } : {}) };
+}
 
 const flag = (): boolean => { try { return sessionStorage.getItem("gpv.test.nowholesale") !== "1"; } catch { return true; } };
 
@@ -98,9 +107,7 @@ export class Wholesale {
         s.stock[g.ing] = after;
         const add = after - before;
         const exp = g.shelf > 0 ? day + g.shelf - 1 : 0;
-        const old = w.lots[g.ing];
-        if (!old || old.n <= 0) w.lots[g.ing] = { n: add, grade: g.grade, exp };
-        else w.lots[g.ing] = { n: old.n + add, grade: Math.max(old.grade, g.grade) as 1 | 2, exp: old.exp && exp ? Math.min(old.exp, exp) : old.exp || exp };
+        mergeLot(w, g.ing, add, g.grade, exp);
       }
       const t = ensureToday(s);
       t.cost = (t.cost ?? 0) + total;
@@ -113,9 +120,9 @@ export class Wholesale {
 
   /** Ly này pha bằng nguyên liệu chợ thì lên hạng. Cần lô đủ cho một ly. Trả về chất lượng mới (1–3). */
   lift(r: Recipe, q: number): number {
-    if (!this.enabled) return q;
     let g = 0;
-    for (const [id, n] of Object.entries(r.needs)) { const l = this.lotOf(id); if (l && l.n >= n) g = Math.max(g, l.grade); }
+    // hạt tự rang (Phase 54) lên hạng kể cả khi tắt chợ đầu mối
+    for (const [id, n] of Object.entries(r.needs)) { const l = this.lotOf(id); if (l && l.n >= n && (this.enabled || l.src === "roast")) g = Math.max(g, l.grade); }
     if (g >= 2 && q >= 1) return Math.min(3, q + 1);
     if (g === 1 && q === 2) return 3;
     return q;

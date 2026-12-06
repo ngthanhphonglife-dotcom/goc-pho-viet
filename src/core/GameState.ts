@@ -115,6 +115,10 @@ export interface GameStateData {
   growth?: import("./Growth").GrowthState;
   /** Phase 53: chợ đầu mối (lô hàng ngon / tươi còn trong kho, số chuyến đã đi). */
   wholesale?: import("./Wholesale").WholesaleState;
+  /** Phase 54: số mẻ đã rang, số mẻ hoàn hảo, kiểu rang lần trước. */
+  /** Phase 55: bài đã học của người phụ, ngày kèm gần nhất, lớp dạy pha cà phê. */
+  mentor?: import("./Mentor").MentorState;
+  roast?: { batches: number; perfect: number; level: "light" | "dark" };
   /** Tiền trọ, các khoản vay, mua chịu (Phase 30). */
   debt?: DebtState;
   /** Các chuyện đời sống (Phase 31): chuyện đang chờ trả lời, hậu quả còn hiệu lực, chuyện đã hẹn. */

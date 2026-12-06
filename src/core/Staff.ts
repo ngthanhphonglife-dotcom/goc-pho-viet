@@ -85,6 +85,10 @@ export class Staff {
     return null;
   }
 
+  /** Phase 55: số bài đã học → thưởng khéo tay / nhanh tay (Boot cung cấp). */
+  lessonGood: (id: string) => number = () => 0;
+  lessonFast: (id: string) => number = () => 1;
+
   /** Phase 42: người đang trông xe thứ hai (không đứng quầy chính). */
   cart2Helper: () => string | null = () => null;
   /** Người phụ trong ca lúc `minute` ở quầy chính (không tính người trông xe hai). */
@@ -126,12 +130,12 @@ export class Staff {
 
   lookOf(id: string): string { return staffDef(id)?.look ?? "mai"; }
   /** Thời gian pha một ly (giây), theo tay nghề và máy pha. */
-  brewTime(id: string, ease = 1): number { const d = staffDef(id)!; return (d.brew * (1 - 0.08 * (this.level(id) - 1))) / ease; }
+  brewTime(id: string, ease = 1): number { const d = staffDef(id)!; return (d.brew * (1 - 0.08 * (this.level(id) - 1)) * this.lessonFast(id)) / ease; }
   deliverEvery(id: string): number { const d = staffDef(id)!; return d.deliver * (1 - 0.06 * (this.level(id) - 1)); }
   /** Chất lượng ly người phụ pha: 3 Tuyệt hảo / 2 Ngon / 1 Tạm được. */
   roll(id: string): number {
     const d = staffDef(id)!, lv = this.level(id), r = this.rng();
-    const p3 = Math.min(0.9, d.good + 0.08 * (lv - 1)), p1 = Math.max(0, 0.25 - d.good * 0.4 - 0.05 * (lv - 1));
+    const p3 = Math.min(0.9, d.good + 0.08 * (lv - 1) + this.lessonGood(id)), p1 = Math.max(0, 0.25 - d.good * 0.4 - 0.05 * (lv - 1));
     return r < p3 ? 3 : r < 1 - p1 ? 2 : 1;
   }
   /** Tiền công một ngày theo ca. */

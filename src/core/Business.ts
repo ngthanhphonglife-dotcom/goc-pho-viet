@@ -23,7 +23,7 @@ export class Business {
   get ready() { this.ensure(); return this.state.value.ready!; }
   get readyFull(): boolean { return this.ready.length >= READY_MAX; }
   /** Phase 53: nguyên liệu chợ đầu mối (Boot gắn vào): ly pha bằng hàng ngon thì lên hạng, hàng chợ dùng trước. */
-  wholesale: { lift(r: Recipe, q: number): number; take(r: Recipe): void; lotOf(ing: string): { n: number; grade: number; exp: number } | null } | null = null;
+  wholesale: { lift(r: Recipe, q: number): number; take(r: Recipe): void; lotOf(ing: string): { n: number; grade: number; exp: number; src?: string } | null } | null = null;
   /** Chất lượng sau khi lên hạng của ly vừa pha (use / finishBrew). */
   lastQuality = 0;
   /** Phase 46: món của riêng quán (Boot gắn vào). */

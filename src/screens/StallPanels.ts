@@ -26,7 +26,7 @@ export class IngredientsPanel extends Modal {
       if (st !== "ok") el("span", "inv-tag", c, st === "out" ? "Hết" : "Sắp hết");
       // Phase 53: phần hàng chợ đầu mối còn trong kho
       const lot = this.biz.wholesale?.lotOf(i.id);
-      if (lot) el("span", "inv-tag inv-wh", c, lot.exp ? `Hàng chợ ${lot.n} · hạn ngày ${lot.exp}` : `Hàng chợ ${lot.n}`).dataset.lot = i.id;
+      if (lot) el("span", "inv-tag inv-wh", c, lot.src === "roast" ? `Tự rang ${lot.n}` : lot.exp ? `Hàng chợ ${lot.n} · hạn ngày ${lot.exp}` : `Hàng chợ ${lot.n}`).dataset.lot = i.id;
     }
     const row = el("div", "modal-actions", this.body);
     button("primary", row, "Mua ở Tạp hoá Cô Ba", () => { this.close(); this.goShop(); }).dataset.panel = "shop";

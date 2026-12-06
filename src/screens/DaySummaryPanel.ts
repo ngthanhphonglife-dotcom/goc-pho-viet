@@ -21,8 +21,9 @@ export class DaySummaryPanel extends Modal {
 
   /** Phase 53: có được chọn "Dậy 5:00 đi chợ đầu mối" không (Boot gắn vào). */
   market: () => boolean = () => false;
+  roast: () => boolean = () => false;
 
-  show(s: Readonly<GameStateData>, early: boolean): Promise<"next" | "stay" | "market"> {
+  show(s: Readonly<GameStateData>, early: boolean): Promise<"next" | "stay" | "market" | "roast"> {
     const d = summarize(s);
     this.body.replaceChildren();
     if (this.brand()) { const b = el("div", "sum-brand", this.body, `Sổ bán hàng · ${this.brand()}`); b.dataset.sum = "brand"; }
@@ -93,10 +94,11 @@ export class DaySummaryPanel extends Modal {
 
     return new Promise((resolve) => {
       let answered = false;
-      const done = (v: "next" | "stay" | "market") => { if (answered) return; answered = true; this.onClose = null; this.close(); resolve(v); };
+      const done = (v: "next" | "stay" | "market" | "roast") => { if (answered) return; answered = true; this.onClose = null; this.close(); resolve(v); };
       const row = el("div", "modal-actions", this.body);
       if (early) button("", row, "Bán tiếp", () => done("stay")).dataset.panel = "stay";
       if (this.market()) { const m = button("", row, "Dậy 5:00 đi chợ đầu mối", () => done("market")); m.dataset.panel = "market"; m.title = "Hàng rẻ và ngon hơn, nhưng quán mở muộn hơn một chút"; }
+      if (this.roast()) { const r = button("", row, "Dậy sớm rang cà phê", () => done("roast")); r.dataset.panel = "roast"; r.title = "Hạt xanh rẻ hơn, rang đẹp thì ly pha ngon hơn, nhưng quán mở muộn hơn"; }
       button("primary", row, "Sang ngày mới", () => done("next")).dataset.panel = "next";
       // đóng bằng X: kết thúc sớm = bán tiếp; hết ngày thật = sang ngày mới
       this.onClose = () => done(early ? "stay" : "next");
