@@ -101,3 +101,16 @@ footer .small { opacity: .8; margin-top: .6rem; font-size: .85rem; }
 .cta { text-align: center; margin: 2rem 0 0; }
 @media (max-width: 560px) { .hero::before { display: none; } .phone { width: 180px; } .nav .wrap { gap: .1rem; padding: 0 .6rem; } .nav a.l { padding: .3rem .5rem; font-size: .82rem; } .nav .brand { flex: 0 0 auto; margin-right: .2rem; } .nav .brand span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hero .logo { animation: none; } html { scroll-behavior: auto; } }
+
+/* Chuyển ngôn ngữ Việt / English (lá cờ trên menu) */
+html[data-lang="en"] .vi { display: none !important; }
+html:not([data-lang="en"]) .en { display: none !important; }
+.langs { display: flex; gap: .35rem; margin-left: .4rem; flex: 0 0 auto; }
+.flag { width: 36px; height: 26px; padding: 0; border-radius: 6px; border: 2px solid rgba(255,255,255,.35); background-size: cover; background-position: center; cursor: pointer; opacity: .65; }
+.flag:hover { opacity: 1; } .flag[aria-pressed="true"] { opacity: 1; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(230,179,37,.35); }
+.flag-vi { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'><rect width='30' height='20' fill='%23da251d'/><polygon fill='%23ffff00' points='15,4 16.76,9.42 22.46,9.42 17.85,12.77 19.61,18.18 15,14.83 10.39,18.18 12.15,12.77 7.54,9.42 13.24,9.42'/></svg>"); }
+.flag-en { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'><clipPath id='s'><path d='M0 0v30h60V0z'/></clipPath><clipPath id='t'><path d='M30 15h30v15zv15H0zH0V0zV0h30z'/></clipPath><g clip-path='url(%23s)'><path d='M0 0v30h60V0z' fill='%23012169'/><path d='M0 0l60 30m0-30L0 30' stroke='%23fff' stroke-width='6'/><path d='M0 0l60 30m0-30L0 30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/><path d='M30 0v30M0 15h60' stroke='%23fff' stroke-width='10'/><path d='M30 0v30M0 15h60' stroke='%23C8102E' stroke-width='6'/></g></svg>"); }
+@media (max-width: 560px) { .flag { width: 30px; height: 22px; } .langs { margin-left: .15rem; } }
+.nav .langs { position: sticky; right: 0; padding: .3rem 0 .3rem .9rem; margin-left: auto; background: linear-gradient(90deg, rgba(74,43,25,0), var(--wood-d) 22%); }
+.nav .brand { margin-right: 0; }
+@media (max-width: 560px) { .nav .brand { margin-right: .2rem; } }

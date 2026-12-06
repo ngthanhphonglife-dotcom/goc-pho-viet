@@ -11,12 +11,30 @@
 <meta name="theme-color" content="#6b4128">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./site.css">
+<script>
+(function(){var T={vi:'Góc Phố Việt — Xe cà phê trên phố Việt',en:'Góc Phố Việt — A coffee cart on a Vietnamese street'};
+function set(l,save){document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;document.title=T[l];
+var f=document.querySelectorAll(".flag");for(var i=0;i<f.length;i++)f[i].setAttribute("aria-pressed",f[i].getAttribute("data-l")===l?"true":"false");
+if(save){try{localStorage.setItem("gpv.lang",l)}catch(e){}}}
+var l="vi";try{l=localStorage.getItem("gpv.lang")||((navigator.language||"vi").toLowerCase().indexOf("vi")===0?"vi":"en")}catch(e){}
+if(l!=="vi"&&l!=="en")l="vi";
+document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;
+document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+function jump(id){var el=document.getElementById(id);if(!el||el.offsetParent===null)el=document.getElementById(id+"-en")||document.getElementById(id.replace(/-en$/,""))||el;if(el&&el.offsetParent!==null)el.scrollIntoView();}
+document.addEventListener("DOMContentLoaded",function(){if(location.hash)jump(decodeURIComponent(location.hash.slice(1)))});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".flag");if(b){set(b.getAttribute("data-l"),true);return}
+var a=e.target.closest&&e.target.closest("a[href*='#']");if(!a)return;var u;try{u=new URL(a.href,location.href)}catch(x){return}
+if(u.hash&&u.origin===location.origin&&u.pathname.replace(/\/index\.html$/,"/")===location.pathname.replace(/\/index\.html$/,"/")){e.preventDefault();jump(decodeURIComponent(u.hash.slice(1)));try{history.pushState(null,"",u.hash)}catch(x){}}});
+})();
+</script>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
   <a class="brand" href="./index.html"><img src="./icons/icon-192.png" alt="" width="34" height="34"><span>Góc Phố Việt</span></a>
-  <a class="l" href="./index.html#tinh-nang">Tính năng</a><a class="l" href="./index.html#anh">Hình ảnh</a><a class="l" href="./huong-dan.html">Hướng dẫn chơi</a><a class="l" href="./index.html#cap-nhat">Cập nhật</a><a class="l" href="./support.html">Góp ý &amp; hỗ trợ</a><a class="l" href="./ung-ho.html">Ủng hộ</a>
+  <a class="l" href="./index.html#tinh-nang"><span class="vi">Tính năng</span><span class="en">Features</span></a><a class="l" href="./index.html#anh"><span class="vi">Hình ảnh</span><span class="en">Screenshots</span></a><a class="l" href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a class="l" href="./index.html#cap-nhat"><span class="vi">Cập nhật</span><span class="en">Updates</span></a><a class="l" href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback &amp; support</span></a><a class="l" href="./ung-ho.html"><span class="vi">Ủng hộ</span><span class="en">Support the author</span></a>
+  <span class="langs"><button class="flag flag-vi" type="button" data-l="vi" aria-label="Tiếng Việt" title="Tiếng Việt"></button><button class="flag flag-en" type="button" data-l="en" aria-label="English" title="English"></button></span>
 </div></nav>
+<div class="vi">
 
 <header class="hero">
   <div class="bunting"></div>
@@ -90,18 +108,73 @@
     </div>
   </section>
 
-  <section id="en">
-    <h2 class="rib">English</h2>
+  
+</main>
+</div>
+<div class="en">
+<header class="hero">
+  <div class="bunting"></div>
+  <div class="wrap">
+    <img class="logo" src="./icons/icon-192.png" alt="Góc Phố Việt app icon" width="108" height="108">
+    <div><div class="signboard"><h1>Góc Phố Việt</h1></div></div>
+    <p class="tag">Run a tiny coffee cart on a Hiên Nhà street pavement, brew every cup by hand and turn a street corner into a place everyone wants to stop by.</p>
+    <div class="btns"><a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">🍎 Buy on the App Store</a><a class="btn alt" href="./huong-dan.html">📖 How to play</a></div>
+  </div>
+  <div class="awning"></div>
+</header>
+<main class="wrap">
+  <div class="chips"><span class="chip"><b>One-time</b> purchase</span><span class="chip"><b>No</b> ads</span><span class="chip">Plays <b>offline</b></span><span class="chip">Vietnamese &amp; English</span><span class="chip">iOS 15.0+</span></div>
+  <section id="gioi-thieu-en">
+    <h2 class="rib">Your story</h2>
+    <p class="lead">You quit your office job, buy a secondhand coffee cart and open up on Hiên Nhà street, where purple crape myrtles hang over the doorways. Chú Tư the mechanic, Cô Ba from the grocery and Bà Tám the landlady are the first people you meet.</p>
+    <div class="grid">
+      <div class="panel"><h3>🏁 Day one</h3><p>Chú Tư walks you through four steps: buy ingredients, brew your first cup, sell it, and close day 1. Remember to have the rent ready by Sunday night.</p></div>
+      <div class="panel"><h3>📈 Growing</h3><p>Sell well and your reputation rises (levels 1–5), opening new drinks, customers and places: the market, the park, the riverside.</p></div>
+      <div class="panel"><h3>🏠 The dream storefront</h3><p>Save up, register your household business, rent a storefront in the middle of the street and open your very own café.</p></div>
+    </div>
+  </section>
+  <section id="tinh-nang-en">
+    <h2 class="rib">What is in the game</h2>
+    <div class="grid"><div class="panel"><span class="ico">☕</span><h3>Brew every cup by hand</h3><p>A full-screen counter like the real thing: drag the glass onto the mat, set the filter on top, scoop the grounds, hold to pour and let go when the level hits the gold line. Grinder, espresso machine, kettle, ice shaver and lid sealer included.</p></div><div class="panel"><span class="ico">🥖</span><h3>Bánh mì made right at the counter</h3><p>Toast the loaf until golden (too early and it is soft, too late and it burns), slice it, spread the pâté, add ham, pickles and chili sauce, fry an egg, wrap and serve.</p></div><div class="panel"><span class="ico">🧾</span><h3>Start from zero</h3><p>Weekly rent, an interest-free loan from Mom, a loan from the ward credit fund, or credit at Cô Ba's grocery when you run dry. You can never really lose: there is always a way back.</p></div><div class="panel"><span class="ico">🏘️</span><h3>A neighbourhood with a soul</h3><p>Every person on the street has needs of their own (hungry, craving coffee, tired, wanting a chat) and picks what to do. They remember how your café treated them and tell others.</p></div><div class="panel"><span class="ico">🧑‍🤝‍🧑</span><h3>Regulars and “the usual”</h3><p>Eight regulars, each with a favourite drink. Visit three times and they become regulars; after that they just say “The usual, please!” and you have to remember the order.</p></div><div class="panel"><span class="ico">📖</span><h3>Six long story arcs</h3><p>The bookshop at the end of the street, a night of music, Hiên Nhà in a sketchbook, Dad's toolbox, the corner grocery, the shipper's rest stop. A choice every chapter, three endings per arc.</p></div><div class="panel"><span class="ico">🌦️</span><h3>Four seasons, day and night</h3><p>Sun, rain, storms, floods and heat waves; golden autumn leaves, purple summer crape myrtle; the Hiên Nhà festival, Mid-Autumn, Tết and the weekend market. One in-game year is 28 days.</p></div><div class="panel"><span class="ico">🧑‍🍳</span><h3>Helpers, a second cart, teaching</h3><p>Hire four helpers, schedule shifts, teach them the craft, and buy a second coffee cart at the market, park or riverside.</p></div><div class="panel"><span class="ico">🫘</span><h3>Wholesale market and roasting</h3><p>Get up at 5:00 for cheaper goods and haggle twice; roast your own beans, watching the needle on the colour scale and pulling them out at just the right moment.</p></div><div class="panel"><span class="ico">🏛️</span><h3>Ward offices and agencies</h3><p>Bank, power company, market inspectors, ward police… each with its own opening hours, paperwork and weekly tax. A simplified simulation; the fines are the game's own.</p></div><div class="panel"><span class="ico">🎨</span><h3>Decorate and upgrade</h3><p>Upgrade the cart, add tables and chairs, a chalkboard, signs and string lights that glow at night. The Photo Album automatically pastes in memorable moments.</p></div><div class="panel"><span class="ico">🎧</span><h3>Music and sounds, synthesized</h3><p>Lo-fi music that follows the hour, weather and holidays; street, traffic, wind, rain, crickets and birds. The game skips drawing what is off-screen, so it runs light.</p></div></div>
+    <p class="cta"><a class="btn alt" href="./huong-dan.html">Read the full guide →</a></p>
+  </section>
+</main>
+<section id="anh-en">
+  <h2 class="rib">Screenshots</h2>
+  <div class="phones"><figure style="margin:0"><div class="phone"><img src="./shot-1.jpg" alt="Phố Hiên Nhà ban ngày" loading="lazy" width="420" height="912"></div><div class="cap">Hiên Nhà street in the morning</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-2.jpg" alt="Quầy pha chế" loading="lazy" width="420" height="912"></div><div class="cap">The full-screen brewing counter</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-3.jpg" alt="Cư dân trên phố" loading="lazy" width="420" height="912"></div><div class="cap">Neighbours on the street</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-4.jpg" alt="Bảng thương hiệu quán" loading="lazy" width="420" height="912"></div><div class="cap">Your café brand</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-5.jpg" alt="Phố về đêm" loading="lazy" width="420" height="912"></div><div class="cap">The street at night</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-6.jpg" alt="Cốt truyện mở đầu" loading="lazy" width="420" height="912"></div><div class="cap">The opening story</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-7.jpg" alt="Hội thoại với anh Hoàng" loading="lazy" width="420" height="912"></div><div class="cap">Chatting with customers</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-8.jpg" alt="Phố ngày mưa" loading="lazy" width="420" height="912"></div><div class="cap">A rainy day</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-9.jpg" alt="Hội thoại hàng xóm" loading="lazy" width="420" height="912"></div><div class="cap">Neighbours' stories</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-10.jpg" alt="Bảng cơ quan, đơn vị" loading="lazy" width="420" height="912"></div><div class="cap">Offices and agencies</div></figure></div>
+</section>
+<main class="wrap">
+  <section id="cach-choi-en">
+    <h2 class="rib">How to play</h2>
+    <div class="steps">
+      <div class="step panel"><h3>Pick a character, name your café</h3><p>Choose a male or female character, watch the five-scene opening (skippable any time), then name your coffee cart. The name appears on the cart itself.</p></div>
+      <div class="step panel"><h3>Buy, brew and sell</h3><p>Buy ingredients at the Shop, open the Stall, pick a drink and brew: drag items into the glass, hold to pour and let go when the level reaches the gold line. When a customer is waiting, tap Sell to hand over the cup.</p></div>
+      <div class="step panel"><h3>Watch your money and rent</h3><p>Rent is due every week. If you are short, borrow from Mom, take a fund loan or buy on credit, as long as you pay it back.</p></div>
+      <div class="step panel"><h3>Upgrade, decorate, make friends</h3><p>Upgrade the cart, add tables and chairs, chat with neighbours, take quests and follow the story arcs.</p></div>
+    </div>
+    <div class="tip"><div class="who">💡</div><div class="say">In-game tip: follow the item that is bobbing ▼ and you can make any drink. Not sure yet? Tap ? to review how to brew at any time.</div></div>
+    <p class="cta"><a class="btn" href="./huong-dan.html">Read the full guide</a></p>
+  </section>
+  <section id="hoi-dap-en">
+    <h2 class="rib">Quick answers</h2>
+    <details><summary>Is the game paid or free? Are there ads?</summary><p>The game is a paid app, bought once on the App Store (the price shown on the App Store page depends on your country). There are no ads. Once you buy it you play everything with nothing more to pay. If you enjoy it and want to support the author, you can leave a voluntary tip on the <a href="./ung-ho.html">Support page</a>; it is never required.</p></details><details><summary>What do I need to play?</summary><p>An iPhone with iOS 15.0 or later. The game is only released on the App Store and cannot be played in a web browser.</p></details><details><summary>Do I need internet? Does the game collect data?</summary><p>You play fully offline. Progress and photos are stored only on your device; there are no accounts and no ads. Details in the <a href="./privacy.html">Privacy Policy</a>.</p></details><details><summary>How long is the game?</summary><p>There is no fixed ending. There are six story arcs, reputation levels 1–5, the dream storefront, a chain of cafés… You can play calmly for a few minutes a day.</p></details><details><summary>Will I lose my game when I update?</summary><p>No. Every new version keeps the game you are playing.</p></details><details><summary>My phone is slow or hot, what can I do?</summary><p>The game lowers graphics quality by itself when it detects a slow device, and does not draw anything off-screen, so it runs fairly light. If it is still choppy or hot, send an email with your iPhone model so the author can take another look.</p></details><details><summary>I found a bug or have an idea</summary><p>Email <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a> with your iPhone model and iOS version. Many changes in versions 1.11–1.13 came from player feedback.</p></details>
+  </section>
+  <section id="cap-nhat-en">
+    <h2 class="rib">Update log</h2>
+    <div class="ver panel"><span class="v">Version 1.13</span><p class="intro">Roasting at the café, teaching, a layout that fits every iPhone</p><p>Roast beans in your café from reputation level 3; coach your helpers and run coffee classes for the neighbours; a layout that fits iPhones from SE to 16 Pro Max in portrait and landscape.</p></div><div class="ver panel"><span class="v">Version 1.12</span><p class="intro">The early-morning wholesale market</p><p>Get up at 5:00 for cheaper, better goods and haggle twice per trip; fresh stock left too long spoils. Tidier panels on phones and redrawn brewing tools that are easier to recognise.</p></div><div class="ver panel"><span class="v">Version 1.11</span><p class="intro">Fixes from player feedback</p><p>A big, clear hint line while brewing (“At the mark, let go!”), a “?” button to review how to brew, specific advice on a failed cup, easier customers for your first 10 cups, a shorter intro.</p></div><div class="ver panel"><span class="v">Version 1.10</span><p class="intro">Photo album, a changing street, menu by time of day</p><p>Memorable moments paste themselves into the album; trees grow and neighbours move on; rice in the morning, orange juice at noon, iced yoghurt and sweet soup in the evening; smoother on older phones.</p></div><div class="ver panel"><span class="v">Version 1.9</span><p class="intro">Helpers, a second cart, bánh mì, delivery orders</p><p>Bánh mì at the counter, four helpers to hire, “the usual” regulars, your own signature drinks, big weather, the weekend market, a rented room and a dream storefront.</p></div>
+  </section>
+  <section id="lien-he-en">
+    <h2 class="rib">About the author</h2>
     <div class="panel">
-      <h3>Góc Phố Việt (Vietnamese Street Corner)</h3>
-      <p>A cozy, hand-crafted simulation: run a tiny coffee cart on a Vietnamese street, brew every cup by hand, bake bánh mì, get to know the neighbours, and watch the street grow with you across four seasons. A paid app: one-time purchase on the App Store, no ads, plays offline. Requires iOS 15.0 or later. The game is in Vietnamese and English.</p>
-      <p>An independent game made by Nguyen Thanh Phong. Feedback: <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a></p>
-      <p class="cta" style="margin:.8rem 0 0"><a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">Get it on the App Store</a></p>
+      <p>Góc Phố Việt is an independent game made alone by <strong>Nguyen Thanh Phong</strong>, hoping for a relaxing game with the familiar feel of a Vietnamese street. The music, ambient sound and effects are all synthesized inside the app.</p>
+      <p>Feedback and bug reports: <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a> · <a href="./support.html">Support page</a> · <a href="./ung-ho.html">Support the author</a></p>
     </div>
   </section>
 </main>
+</div>
 <footer><div class="wrap">
-  <p><a href="./index.html">Trang chủ</a><a href="./huong-dan.html">Hướng dẫn chơi</a><a href="./support.html">Hỗ trợ / Support</a><a href="./privacy.html">Quyền riêng tư / Privacy</a><a href="./ung-ho.html">Ủng hộ tác giả</a></p>
-  <p class="small">Góc Phố Việt là trò chơi hư cấu. Nhân vật, địa danh, cơ quan, ứng dụng và mức phạt trong game đều là tên tưởng tượng, đã giản lược. © Nguyễn Thanh Phong.</p>
+  <p><a href="./index.html"><span class="vi">Trang chủ</span><span class="en">Home</span></a><a href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback &amp; support</span></a><a href="./privacy.html"><span class="vi">Quyền riêng tư</span><span class="en">Privacy</span></a><a href="./ung-ho.html"><span class="vi">Ủng hộ tác giả</span><span class="en">Support the author</span></a></p>
+  <p class="small vi">Góc Phố Việt là trò chơi hư cấu. Nhân vật, địa danh, cơ quan, ứng dụng và mức phạt trong game đều là tên tưởng tượng, đã giản lược. © Nguyễn Thanh Phong.</p>
+  <p class="small en">Góc Phố Việt is a work of fiction. Characters, places, agencies, apps and fines in the game are imaginary and simplified. © Nguyen Thanh Phong.</p>
 </div></footer>
 </body></html>
