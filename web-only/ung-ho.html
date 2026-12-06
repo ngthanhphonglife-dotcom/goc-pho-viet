@@ -56,23 +56,9 @@ if(u.hash&&u.origin===location.origin&&u.pathname.replace(/\/index\.html$/,"/")=
 <main class="wrap donate">
 
 
-<div class="vi"><p class="lead">Cảm ơn bạn đã chơi <b>Góc Phố Việt</b>. Bạn đã mua game rồi nên đây hoàn toàn không bắt buộc. Nếu bạn thích và muốn tiếp sức để mình làm thêm nội dung mới, bạn có thể quét mã dưới đây bằng app ngân hàng.</p></div><div class="en"><p class="lead">Thank you for playing <b>Góc Phố Việt</b>. Since you have already bought the game, this is entirely optional. If you enjoy it and want to help me make more content, you can transfer by banking app below or scan the Vietnamese VietQR code.</p></div>
-<div class="panel pay">
-<h3><span class="vi">Chuyển nhanh bằng app ngân hàng (trên điện thoại)</span><span class="en">Quick transfer with your banking app (on a phone)</span></h3>
-<p class="small vi">Chọn số tiền và app ngân hàng bạn đang dùng, rồi bấm nút chuyển. App sẽ mở sẵn màn hình chuyển khoản, bạn chỉ cần xác nhận. Nếu không mở được, hãy mở trang này bằng Safari hoặc Chrome (không phải trong Facebook hay Zalo), hoặc dùng mã QR bên dưới.</p><p class="small en">Choose an amount and your banking app, then press the button. The app opens with the transfer screen ready and you only need to confirm. If it does not open, open this page in Safari or Chrome (not inside Facebook or Zalo), or use the QR code below.</p>
-<div class="chips" id="amounts" role="group" aria-label="Số tiền">
-<button class="chip" type="button" data-am="20000" aria-pressed="false">20.000đ</button>
-<button class="chip" type="button" data-am="50000" aria-pressed="true">50.000đ</button>
-<button class="chip" type="button" data-am="100000" aria-pressed="false">100.000đ</button>
-<button class="chip" type="button" data-am="0" aria-pressed="false"><span class="vi">Số khác</span><span class="en">Other</span></button>
-</div>
-<input class="field" id="custom" type="text" inputmode="numeric" placeholder="Nhập số tiền (đồng) / Amount (VND)" aria-label="Amount / Số tiền" hidden>
-<label class="small" for="bank"><span class="vi">App ngân hàng của bạn</span><span class="en">Your banking app</span></label>
-<select class="field" id="bank"><option value="">Chọn app ngân hàng…</option></select>
-<button class="go" id="go" type="button" disabled><span class="vi">Chuyển tới app ngân hàng</span><span class="en">Go to my banking app</span></button>
-<p class="err" id="err" role="alert"></p>
-</div>
-<p class="small vi">Hoặc quét mã QR bằng app ngân hàng (trên máy tính, hoặc lưu ảnh mã rồi chọn quét từ ảnh trong app):</p><p class="small en">Or scan the QR code with your banking app (on a computer, or save the image and choose scan from photo in the app):</p>
+<div class="vi"><p class="lead">Cảm ơn bạn đã chơi <b>Góc Phố Việt</b>. Bạn đã mua game rồi nên đây hoàn toàn không bắt buộc. Nếu bạn thích và muốn tiếp sức để mình làm thêm nội dung mới, bạn có thể quét mã dưới đây bằng app ngân hàng.</p></div><div class="en"><p class="lead">Thank you for playing <b>Góc Phố Việt</b>. Since you have already bought the game, this is entirely optional. If you enjoy it and want to help me make more content, you can scan the Vietnamese VietQR code below with a banking app.</p></div>
+
+<p class="small vi">Quét mã QR bằng app ngân hàng (trên máy tính, hoặc lưu ảnh mã rồi chọn quét từ ảnh trong app):</p><p class="small en">Scan the QR code with your banking app (on a computer, or save the image and choose scan from photo in the app):</p>
 <img class="qr" src="ung-ho-qr.jpg" alt="Mã VietQR ủng hộ tác giả Nguyễn Thanh Phong, VietinBank" width="527" height="597">
 <p class="panel note vi">Ủng hộ hoàn toàn tự nguyện, bạn chọn số tiền tuỳ ý. Việc này không mở khoá gì trong game và không ảnh hưởng ván chơi của bạn. Tiền chuyển thẳng tới tài khoản của tác giả qua ngân hàng, game không thu hay lưu thông tin thanh toán của bạn.</p><p class="panel note en">Support is entirely voluntary and you choose any amount. It unlocks nothing in the game and does not affect your save. Money goes straight to the author's bank account; the game does not collect or store any payment information.</p>
 
@@ -86,68 +72,6 @@ if(u.hash&&u.origin===location.origin&&u.pathname.replace(/\/index\.html$/,"/")=
   <p class="small vi">Góc Phố Việt là trò chơi hư cấu. Nhân vật, địa danh, cơ quan, ứng dụng và mức phạt trong game đều là tên tưởng tượng, đã giản lược. © Nguyễn Thanh Phong.</p>
   <p class="small en">Góc Phố Việt is a work of fiction. Characters, places, agencies, apps and fines in the game are imaginary and simplified. © Nguyen Thanh Phong.</p>
 </div></footer>
-<script>
-(function () {
-  var ACC = "109879958615", BANK = "icb", NAME = "NGUYEN THANH PHONG", NOTE = "Ung ho Goc Pho Viet";
-  var MIN = 1000, MAX = 500000000;
-  var amount = 50000, custom = false;
-  var FALLBACK = [["icb", "VietinBank iPay"], ["bidv", "BIDV SmartBanking"], ["mb", "MB Bank"], ["acb", "ACB ONE"], ["ocb", "OCB OMNI"]];
-  var sel = document.getElementById("bank"), go = document.getElementById("go"), err = document.getElementById("err"), inp = document.getElementById("custom");
-  var chips = document.querySelectorAll("#amounts .chip");
-  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
-  function fill(list) {
-    var keep = sel.value || store("gpv.donate.bank") || "";
-    sel.textContent = "";
-    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Chọn app ngân hàng… / Choose your banking app…"; sel.appendChild(o0);
-    list.forEach(function (a) { var o = document.createElement("option"); o.value = a.id; o.textContent = a.name; sel.appendChild(o); });
-    if (keep && list.some(function (a) { return a.id === keep; })) sel.value = keep;
-    sync();
-  }
-  function value() {
-    if (!custom) return amount;
-    var n = parseInt(inp.value.replace(/[^0-9]/g, ""), 10);
-    return isNaN(n) ? 0 : n;
-  }
-  function sync() { go.disabled = !sel.value; }
-  Array.prototype.forEach.call(chips, function (c) {
-    c.addEventListener("click", function () {
-      custom = c.getAttribute("data-am") === "0";
-      if (!custom) amount = +c.getAttribute("data-am");
-      Array.prototype.forEach.call(chips, function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
-      inp.hidden = !custom; err.textContent = "";
-      if (custom) inp.focus();
-    });
-  });
-  inp.addEventListener("input", function () {
-    var d = inp.value.replace(/[^0-9]/g, "");
-    inp.value = d ? Number(d).toLocaleString("vi-VN") : "";
-  });
-  sel.addEventListener("change", sync);
-  go.addEventListener("click", function () {
-    var n = value();
-    if (n < MIN || n > MAX) { err.textContent = (document.documentElement.lang==="en"?"Enter an amount from 1,000đ to 500,000,000đ.":"Nhập số tiền từ 1.000đ đến 500.000.000đ."); return; }
-    err.textContent = "";
-    store("gpv.donate.bank", sel.value);
-    location.href = "https://dl.vietqr.io/pay?app=" + encodeURIComponent(sel.value) + "&ba=" + ACC + "@" + BANK +
-      "&am=" + n + "&tn=" + encodeURIComponent(NOTE) + "&bn=" + encodeURIComponent(NAME);
-  });
-  fill(FALLBACK.map(function (a) { return { id: a[0], name: a[1] }; }));
-  // Lấy danh sách đầy đủ các app ngân hàng từ VietQR; lỗi thì giữ danh sách rút gọn.
-  try {
-    var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    var ctl = new AbortController(); var t = setTimeout(function () { ctl.abort(); }, 6000);
-    fetch("https://api.vietqr.io/v2/" + (ios ? "ios" : "android") + "-app-deeplinks", { signal: ctl.signal })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function (j) {
-        clearTimeout(t);
-        var list = (j && (j.apps || j.data)) || [];
-        var out = list.filter(function (a) { return a && a.appId && (a.appName || a.bankName); })
-          .map(function (a) { return { id: a.appId, name: a.appName || a.bankName }; })
-          .sort(function (a, b) { return a.name.localeCompare(b.name, "vi"); });
-        if (out.length >= 5) fill(out);
-      }).catch(function () {});
-  } catch (e) {}
-})();
-</script>
+
 
 </body></html>
