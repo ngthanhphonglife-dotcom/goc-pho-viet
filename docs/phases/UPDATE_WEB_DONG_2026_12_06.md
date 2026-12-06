@@ -23,7 +23,7 @@ Chủ app quyết định tắt game trên web trước, vì game chưa có gi�
 - **Hướng dẫn chơi có ảnh minh họa (đợt 5):** mỗi mục (trừ "Hỏi đáp") có một dải ảnh chụp thật từ game (31 tệp `web-only/g-*.webp`, rộng 480px, chụp bằng Playwright ở khung iPhone 15; `g-main_map` và `g-brew_notes` có thêm số/vòng đánh dấu). Trên máy tính ảnh xếp hàng căn giữa, trên điện thoại là dải cuộn ngang; ảnh tải lười (`loading="lazy"`), bấm vào để xem ảnh lớn. Bốn thẻ khu vực màn hình chính và ba thẻ pha chế có số ① ② ③ khớp với số trên ảnh. Bản Anh ghi chú ảnh chụp từ bản tiếng Việt. Sửa lời "Xem lại hướng dẫn": nút chỉ có khi mở Cài đặt từ Menu chính.
 - **Nút mũi tên lên đầu trang** (góc dưới phải, mọi trang): hiện sau khi cuộn quá 600px, cuộn mượt (tôn trọng "giảm chuyển động"), nhãn song ngữ, nằm trên huy hiệu Netlify. Mã ở cuối `theme.js` và `site.css`. `?v=` đổi thành `20261206e`.
 - **Đổi tên mục menu:** "Ủng hộ" thành **"Ủng hộ tác giả"**, bản Anh "Support" thành **"Donate"** (tránh nhầm với "Feedback & support"). Nhãn dài hơn nên thanh menu một hàng chỉ dùng từ 1000px; dưới 1000px là dạng gọn cuộn ngang, cờ ngôn ngữ luôn trong màn hình (đã kiểm 320–1200px, vi/en). `?v=` đổi thành `20261206f`.
-- **Trang chủ bỏ biểu tượng app lớn** trong hero (trùng với logo trên menu và bảng hiệu "GÓC PHỐ VIỆT"). `?v=` đổi thành `20261206g`.
+- **Trang chủ bỏ biểu tượng app lớn** trong hero (trùng với logo trên menu và bảng hiệu "GÓC PHỐ VIỆT"). `?v=` đổi thành `20261206h`; hai điện thoại ở hero nâng lên để thấy gần trọn màn hình.
 - `web-only/sw.js` (mới): service worker tự gỡ và xoá bộ nhớ đệm, người từng cài lên màn hình chính không còn thấy game cũ.
 - `web-only/ung-ho.html`: link "Về trang chơi game" đổi thành "Về trang chủ". Trang ủng hộ vẫn còn.
 

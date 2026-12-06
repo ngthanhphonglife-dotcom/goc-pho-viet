@@ -251,10 +251,10 @@ section { padding: 1.8rem 0 .4rem; }
   .hero-home .tag { margin-left: 0; margin-right: 0; max-width: 38rem; text-align: left; text-wrap: balance; }
   .hero-home .btns, .hero-home .chips { justify-content: flex-start; }
   .hero-home .chips { margin: 1.1rem 0 0; }
-  .hero-art { display: block; position: relative; height: 430px; align-self: end; margin-bottom: -5.2rem; }
+  .hero-art { display: block; position: relative; height: 430px; align-self: end; margin-bottom: -1.2rem; }
   .hero-art .phone { position: absolute; width: 215px; margin: 0; }
-  .hero-art .p1 { left: 8%; top: 22px; transform: rotate(-6deg); z-index: 1; }
-  .hero-art .p2 { left: 42%; top: 60px; transform: rotate(5deg); z-index: 2; animation: bob2 5s ease-in-out infinite; }
+  .hero-art .p1 { left: 8%; top: 0; transform: rotate(-6deg); z-index: 1; }
+  .hero-art .p2 { left: 42%; top: 34px; transform: rotate(5deg); z-index: 2; animation: bob2 5s ease-in-out infinite; }
 }
 @keyframes bob2 { 0%,100% { transform: rotate(5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-8px); } }
 @media (min-width: 1500px) { .hero-home .hero-grid { grid-template-columns: 1.1fr .9fr; } .hero-art .phone { width: 235px; } .hero-art { height: 470px; } }
