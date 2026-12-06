@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cập nhật — Góc Phố Việt</title>
+<meta name="description" content="Góc Phố Việt: trò chơi mô phỏng nhẹ nhàng, mở xe cà phê nhỏ ở phố Hiên Nhà, pha từng ly, làm quen hàng xóm. Mua một lần trên App Store, không quảng cáo.">
+<meta property="og:title" content="Cập nhật — Góc Phố Việt">
+<meta property="og:description" content="Góc Phố Việt: trò chơi mô phỏng nhẹ nhàng, mở xe cà phê nhỏ ở phố Hiên Nhà, pha từng ly, làm quen hàng xóm. Mua một lần trên App Store, không quảng cáo.">
+<meta property="og:image" content="https://goc-pho-viet.netlify.app/shot-1.jpg">
+<meta name="theme-color" content="#6b4128">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./site.css">
+<script src="./theme.js" defer></script>
+<script>
+(function(){var T={vi:'Cập nhật — Góc Phố Việt',en:'Updates — Góc Phố Việt'};
+function set(l,save){document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;document.title=T[l];
+var f=document.querySelectorAll(".flag");for(var i=0;i<f.length;i++)f[i].setAttribute("aria-pressed",f[i].getAttribute("data-l")===l?"true":"false");
+if(save){try{localStorage.setItem("gpv.lang",l)}catch(e){}}}
+var l="vi";try{l=localStorage.getItem("gpv.lang")||((navigator.language||"vi").toLowerCase().indexOf("vi")===0?"vi":"en")}catch(e){}
+if(l!=="vi"&&l!=="en")l="vi";
+document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;
+document.addEventListener("DOMContentLoaded",function(){set(l,false)});
+function jump(id){var el=document.getElementById(id);if(!el||el.offsetParent===null)el=document.getElementById(id+"-en")||document.getElementById(id.replace(/-en$/,""))||el;if(el&&el.offsetParent!==null)el.scrollIntoView();}
+document.addEventListener("DOMContentLoaded",function(){if(location.hash)jump(decodeURIComponent(location.hash.slice(1)))});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".flag");if(b){set(b.getAttribute("data-l"),true);return}
+var a=e.target.closest&&e.target.closest("a[href*='#']");if(!a)return;var u;try{u=new URL(a.href,location.href)}catch(x){return}
+if(u.hash&&u.origin===location.origin&&u.pathname.replace(/\/index\.html$/,"/")===location.pathname.replace(/\/index\.html$/,"/")){e.preventDefault();jump(decodeURIComponent(u.hash.slice(1)));try{history.pushState(null,"",u.hash)}catch(x){}}});
+})();
+</script>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="./index.html"><img src="./icons/icon-192.png" alt="" width="34" height="34"><span>Góc Phố Việt</span></a>
+  <a class="l" href="./tinh-nang.html"><span class="vi">Tính năng</span><span class="en">Features</span></a><a class="l" href="./hinh-anh.html"><span class="vi">Hình ảnh</span><span class="en">Screenshots</span></a><a class="l" href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a class="l on" aria-current="page" href="./cap-nhat.html"><span class="vi">Cập nhật</span><span class="en">Updates</span></a><a class="l" href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback</span></a><a class="l" href="./ung-ho.html"><span class="vi">Ủng hộ</span><span class="en">Support</span></a>
+  <span class="langs"><button class="flag flag-vi" type="button" data-l="vi" aria-label="Tiếng Việt" title="Tiếng Việt"></button><button class="flag flag-en" type="button" data-l="en" aria-label="English" title="English"></button></span>
+</div></nav>
+<header class="hero" style="padding:2rem 0 3.6rem"><div class="bunting"></div><div class="wrap"><div><div class="signboard"><h1 style="font-size:clamp(1.6rem,6vw,2.4rem)"><span class="vi">Nhật ký cập nhật</span><span class="en">Update log</span></h1></div></div><p class="tag"><span class="vi">Những gì mới qua từng bản.</span><span class="en">What is new in each version.</span></p></div><div class="awning"></div></header>
+<main class="wrap">
+<div class="vi">
+<section id="cap-nhat">
+    
+    <div class="ver panel"><span class="v">Bản 1.13</span><p class="intro">Rang cà phê tại quán, dạy nghề, giao diện vừa mọi iPhone</p><p>Rang hạt tại quán từ uy tín Lv.3; kèm người phụ học nghề và mở lớp pha cà phê cho bà con; giao diện vừa khít iPhone từ SE đến 16 Pro Max, dọc lẫn ngang.</p></div><div class="ver panel"><span class="v">Bản 1.12</span><p class="intro">Chợ đầu mối sáng sớm</p><p>Dậy 5:00 đi chợ lấy hàng rẻ và ngon hơn, mặc cả hai lần mỗi chuyến; hàng tươi để quá hạn sẽ hỏng. Bảng gọn hơn trên điện thoại, dụng cụ pha vẽ lại dễ nhận ra.</p></div><div class="ver panel"><span class="v">Bản 1.11</span><p class="intro">Sửa theo góp ý người chơi</p><p>Dòng gợi ý khi pha to và rõ, báo “Tới vạch rồi, thả tay ra!”; nút “?” xem lại cách pha; ly chưa ngon có lời khuyên cụ thể; 10 ly đầu khách dễ tính hơn; hướng dẫn đầu game gọn hơn.</p></div><div class="ver panel"><span class="v">Bản 1.10</span><p class="intro">Sổ ảnh kỷ niệm, phố đổi thay, thực đơn theo buổi</p><p>Ảnh kỷ niệm tự dán vào sổ; hàng cây lớn dần, hàng xóm đổi thay; sáng có xôi, trưa có nước cam, tối có sữa chua đá và chè; chạy mượt hơn trên máy yếu.</p></div><div class="ver panel"><span class="v">Bản 1.9</span><p class="intro">Người phụ quán, xe thứ hai, bánh mì, đơn giao hàng</p><p>Bánh mì làm trên quầy, bốn người phụ để tuyển, khách quen “như mọi khi”, món riêng của quán, thời tiết lớn, hội chợ cuối tuần, phòng trọ và giấc mơ có mặt bằng.</p></div>
+  </section>
+</div>
+<div class="en">
+<section id="cap-nhat-en">
+    
+    <div class="ver panel"><span class="v">Version 1.13</span><p class="intro">Roasting at the café, teaching, a layout that fits every iPhone</p><p>Roast beans in your café from reputation level 3; coach your helpers and run coffee classes for the neighbours; a layout that fits iPhones from SE to 16 Pro Max in portrait and landscape.</p></div><div class="ver panel"><span class="v">Version 1.12</span><p class="intro">The early-morning wholesale market</p><p>Get up at 5:00 for cheaper, better goods and haggle twice per trip; fresh stock left too long spoils. Tidier panels on phones and redrawn brewing tools that are easier to recognise.</p></div><div class="ver panel"><span class="v">Version 1.11</span><p class="intro">Fixes from player feedback</p><p>A big, clear hint line while brewing (“At the mark, let go!”), a “?” button to review how to brew, specific advice on a failed cup, easier customers for your first 10 cups, a shorter intro.</p></div><div class="ver panel"><span class="v">Version 1.10</span><p class="intro">Photo album, a changing street, menu by time of day</p><p>Memorable moments paste themselves into the album; trees grow and neighbours move on; rice in the morning, orange juice at noon, iced yoghurt and sweet soup in the evening; smoother on older phones.</p></div><div class="ver panel"><span class="v">Version 1.9</span><p class="intro">Helpers, a second cart, bánh mì, delivery orders</p><p>Bánh mì at the counter, four helpers to hire, “the usual” regulars, your own signature drinks, big weather, the weekend market, a rented room and a dream storefront.</p></div>
+  </section>
+</div>
+</main>
+<footer><div class="wrap">
+  <p><a href="./index.html"><span class="vi">Trang chủ</span><span class="en">Home</span></a><a href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback &amp; support</span></a><a href="./privacy.html"><span class="vi">Quyền riêng tư</span><span class="en">Privacy</span></a><a href="./ung-ho.html"><span class="vi">Ủng hộ tác giả</span><span class="en">Support the author</span></a></p>
+  <p class="small vi">Góc Phố Việt là trò chơi hư cấu. Nhân vật, địa danh, cơ quan, ứng dụng và mức phạt trong game đều là tên tưởng tượng, đã giản lược. © Nguyễn Thanh Phong.</p>
+  <p class="small en">Góc Phố Việt is a work of fiction. Characters, places, agencies, apps and fines in the game are imaginary and simplified. © Nguyen Thanh Phong.</p>
+</div></footer>
+</body></html>
