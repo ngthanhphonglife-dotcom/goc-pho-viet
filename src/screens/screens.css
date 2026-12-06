@@ -1221,3 +1221,6 @@
 .ci-row { display: flex; align-items: center; justify-content: space-between; gap: calc(14 * var(--u)); }
 .ci-row .daily-prog { flex: 1; min-width: 0; }
 .modal .ci-row .btn { flex: none; min-height: calc(88 * var(--u)); padding: calc(8 * var(--u)) calc(26 * var(--u)); font-size: max(var(--fs-min), calc(30 * var(--u))); }
+
+/* Phase 66: bảng Nâng cấp quán */
+.cafe-kind { margin: calc(14 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(30 * var(--u)); color: var(--ink); }

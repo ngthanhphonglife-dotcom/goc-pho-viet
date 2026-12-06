@@ -21,6 +21,8 @@ export interface DreamHooks {
   ch2End(): void;
   /** Phase 65: vào trong quán bán (chỉ khi đã khai trương). */
   enter?(): void;
+  /** Phase 66: mở bảng Nâng cấp quán. */
+  cafe?(): void;
 }
 
 /** Mặt tiền mặt bằng vẽ bằng mã: cửa cuốn "CHO THUÊ", giàn giáo đang sửa, hoặc quán đã mở có bảng hiệu. */
@@ -99,6 +101,7 @@ export class DreamPanel extends Modal {
     el("p", "note", this.body, "Bấm \"Vào quán\" (ở đây hoặc nút đỏ dưới menu bên phải) để bán trong nhà: khách ngồi bàn gọi món, trời mưa vẫn đông.").dataset.dream = "inside";
     const row = el("div", "modal-actions", this.body);
     if (this.h.enter) button("primary", row, "Vào quán", () => { this.close(); this.h.enter!(); }).dataset.dream = "enter";
+    if (this.h.cafe) button("", row, "Nâng cấp quán", () => { this.close(); this.h.cafe!(); }).dataset.dream = "cafe";
     button("", row, "Xem lại màn kết", () => this.ending(false)).dataset.dream = "ending";
     if (c2?.path) button("", row, "Màn kết chương 2", () => this.h.ch2End()).dataset.dream = "ch2-end";
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";

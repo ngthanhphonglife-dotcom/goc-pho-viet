@@ -109,6 +109,8 @@ export interface GameStateData {
   health?: import("./Health").HealthState;
   /** Phase 50: giấc mơ có mặt bằng (đã ký thuê, khai trương, màn kết, tiền thuê). */
   dream?: import("./Dream").DreamState;
+  /** Phase 66: đồ đã mua cho quán trong nhà (bàn, tủ bánh, trang trí). */
+  cafe?: import("./Cafe").CafeState;
   /** Phase 56: quán đối diện (ki-ốt bên kia đường, chương trình khuyến mãi, khách bị kéo qua, đã bắt tay chưa). */
   rival?: import("./Rival").RivalState;
   /** Phase 57: chương 2 của câu chuyện (chuyện đã kể, con đường đã chọn, tiền gửi về hằng tuần). */
