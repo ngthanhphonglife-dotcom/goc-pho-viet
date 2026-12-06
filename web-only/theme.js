@@ -86,4 +86,10 @@
       el.classList.add("rv"); el.style.transitionDelay = (i % 3) * 60 + "ms"; io.observe(el);
     });
   });
+
+  // điện thoại: đưa mục đang xem vào giữa thanh menu cuộn ngang
+  ready(function () {
+    var w = document.querySelector(".nav .wrap"), a = w && w.querySelector("a.l.on");
+    if (w && a && w.scrollWidth > w.clientWidth + 1) w.scrollLeft = Math.max(0, a.offsetLeft - (w.clientWidth - a.offsetWidth) / 2);
+  });
 })();
