@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 const src = readFileSync("public/privacy.html", "utf8");
 const sup = readFileSync("web-only/support.html", "utf8");
-const nav = sup.match(/<nav class="nav">[\s\S]*?<\/nav>/)[0].replace('class="l on" href="./support.html"', 'class="l" href="./support.html"');
+const nav = sup.match(/<nav class="nav">[\s\S]*?<\/nav>/)[0].replace('class="l on" aria-current="page" href="./support.html"', 'class="l" href="./support.html"');
 const lang = sup.match(/<script>\n\(function\(\)\{var T=[\s\S]*?<\/script>/)[0].replace(/var T=\{vi:.*?,en:.*?\};/, 'var T={vi:"Chính sách quyền riêng tư - Góc Phố Việt",en:"Privacy Policy - Góc Phố Việt"};');
 const foot = sup.match(/<footer>[\s\S]*?<\/footer>/)[0];
 const body = src.slice(src.indexOf("<body>") + 6, src.indexOf("</body>"));
@@ -22,6 +22,7 @@ const out = `<!doctype html>
 <meta name="theme-color" content="#6b4128">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="stylesheet" href="./site.css">
+<script src="./theme.js" defer></script>
 ${lang}
 <style>.pp{max-width:46rem}.pp .panel{margin:1rem 0}.pp h3{margin-top:1rem}.pp h3:first-child{margin-top:0}.pp .when{text-align:center;font-weight:700;color:var(--sub)}.pp code{background:rgba(75,46,46,.1);padding:0 .3em;border-radius:6px}</style>
 </head>

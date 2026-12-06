@@ -114,3 +114,60 @@ html:not([data-lang="en"]) .en { display: none !important; }
 .nav .langs { position: sticky; right: 0; padding: .3rem 0 .3rem .9rem; margin-left: auto; background: linear-gradient(90deg, rgba(74,43,25,0), var(--wood-d) 22%); }
 .nav .brand { margin-right: 0; }
 @media (max-width: 560px) { .nav .brand { margin-right: .2rem; } }
+
+/* ---------- Giao diện theo mùa và ngày lễ (theme.js) ---------- */
+.hero { --sky1: #ffe7b8; --sky2: #ffd29a; --sky3: #f4b98c; --orb1: #fff6cf; --orb2: #ffe27a; --halo: rgba(255,236,150,.35); background: linear-gradient(var(--sky1) 0%, var(--sky2) 55%, var(--sky3) 100%); }
+.hero::before { background: radial-gradient(circle, var(--orb1) 0 40%, var(--orb2) 41% 100%); box-shadow: 0 0 0 14px var(--halo), 0 0 0 30px rgba(255,255,255,.12); }
+html[data-season="xuan"] .hero { --sky1: #fff1e6; --sky2: #ffdcdc; --sky3: #f8c0ca; }
+html[data-season="ha"] .hero { --sky1: #d3efff; --sky2: #ffe9b8; --sky3: #ffc98a; }
+html[data-season="thu"] .hero { --sky1: #ffe3b0; --sky2: #ffc77a; --sky3: #ee9d5a; }
+html[data-season="dong"] .hero { --sky1: #eaf1fb; --sky2: #d5e1f3; --sky3: #e9d2c9; --orb1: #ffffff; --orb2: #fff0c8; --halo: rgba(255,255,255,.5); }
+html[data-holiday="tet"] .hero { --sky1: #fff0b8; --sky2: #ffc65c; --sky3: #ef7d4d; --orb1: #fff3b0; --orb2: #ffc933; }
+html[data-holiday="noel"] .hero { --sky1: #e3f1ff; --sky2: #bcd9f5; --sky3: #f4d2d4; --orb1: #ffffff; --orb2: #eaf3ff; --halo: rgba(255,255,255,.6); }
+html[data-holiday="quockhanh"] .hero, html[data-holiday="30-4"] .hero { --sky1: #fff0c0; --sky2: #ffd27a; --sky3: #ff9f6b; }
+html[data-holiday="trungthu"] .hero, html[data-holiday="newyear"] .hero { --sky1: #2b2352; --sky2: #4c3a7e; --sky3: #8c5f9f; --orb1: #fffdf0; --orb2: #f3e9b8; --halo: rgba(255,247,200,.3); color: #fff4dc; }
+html[data-holiday="newyear"] .hero { --sky1: #1d2b53; --sky2: #5a3a8f; --sky3: #e0709f; }
+html[data-holiday="trungthu"] .hero .tag, html[data-holiday="newyear"] .hero .tag { color: #fff4dc; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+/* dải cờ theo dịp */
+html[data-holiday="tet"] .bunting { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='44'><path d='M0 4 Q60 22 120 4' fill='none' stroke='%234b2e2e' stroke-width='2'/><path d='M12 9 L34 12 L22 34Z' fill='%23d62828'/><path d='M46 14 L68 16 L57 38Z' fill='%23ffc933'/><path d='M82 14 L104 12 L93 34Z' fill='%23d62828'/></svg>"); }
+html[data-holiday="noel"] .bunting { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='44'><path d='M0 4 Q60 22 120 4' fill='none' stroke='%234b2e2e' stroke-width='2'/><path d='M12 9 L34 12 L22 34Z' fill='%23d62828'/><path d='M46 14 L68 16 L57 38Z' fill='%232f8f4e'/><path d='M82 14 L104 12 L93 34Z' fill='%23ffffff'/></svg>"); }
+html[data-holiday="quockhanh"] .bunting, html[data-holiday="30-4"] .bunting { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='44'><path d='M0 4 Q60 22 120 4' fill='none' stroke='%234b2e2e' stroke-width='2'/><path d='M12 9 L34 12 L22 34Z' fill='%23da251d'/><path d='M46 14 L68 16 L57 38Z' fill='%23ffe14d'/><path d='M82 14 L104 12 L93 34Z' fill='%23da251d'/></svg>"); }
+html[data-holiday="trungthu"] .bunting, html[data-holiday="newyear"] .bunting { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='44'><path d='M0 4 Q60 22 120 4' fill='none' stroke='%23f5d98a' stroke-width='2'/><path d='M12 9 L34 12 L22 34Z' fill='%23f5b942'/><path d='M46 14 L68 16 L57 38Z' fill='%23e57373'/><path d='M82 14 L104 12 L93 34Z' fill='%23f5b942'/></svg>"); }
+/* dải chúc mừng */
+.holiday-strip { text-align: center; font-weight: 800; padding: .45rem 1rem; color: #fff; background: var(--primary); border-bottom: 3px solid var(--gold); font-size: .95rem; letter-spacing: .01em; }
+html[data-holiday="noel"] .holiday-strip { background: #2f8f4e; border-bottom-color: #d62828; }
+html[data-holiday="trungthu"] .holiday-strip { background: #4c3a7e; border-bottom-color: #f5b942; }
+html[data-holiday="newyear"] .holiday-strip { background: #5a3a8f; border-bottom-color: #f5b942; }
+html[data-holiday="tet"] .holiday-strip { background: #c62828; border-bottom-color: #ffc933; }
+/* hạt rơi */
+.fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.pt { position: absolute; top: -24px; display: block; will-change: transform; animation: pt-fall var(--dur, 12s) linear infinite; transform: scale(var(--sz, 1)); }
+@keyframes pt-fall { 0% { transform: translate3d(0,-6vh,0) rotate(0deg) scale(var(--sz,1)); } 50% { transform: translate3d(var(--dx,40px),55vh,0) rotate(200deg) scale(var(--sz,1)); } 100% { transform: translate3d(0,112vh,0) rotate(400deg) scale(var(--sz,1)); } }
+.petal { width: 11px; height: 15px; border-radius: 80% 0 80% 0; background: #ff9db2; opacity: .85; }
+.petal.c1 { background: #ffc4d1; } .petal.c2 { background: #ff8fb0; } .petal.c3 { background: #ffd0dc; }
+html[data-season="ha"] .petal { background: #b57edc; } html[data-season="ha"] .petal.c1 { background: #d4aaf0; } html[data-season="ha"] .petal.c2 { background: #a066d1; } html[data-season="ha"] .petal.c3 { background: #e2c4f5; }
+html[data-holiday="tet"] .petal { background: #ffd23f; } html[data-holiday="tet"] .petal.c1 { background: #ffe680; } html[data-holiday="tet"] .petal.c2 { background: #ff8fb0; } html[data-holiday="tet"] .petal.c3 { background: #ffb3c6; }
+.leaf { width: 14px; height: 18px; border-radius: 0 90% 0 90%; background: #e6a23c; opacity: .9; }
+.leaf.c1 { background: #d9822b; } .leaf.c2 { background: #b85c1f; } .leaf.c3 { background: #f0c05a; }
+.snow { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .9; box-shadow: 0 0 4px rgba(150,180,220,.6); animation-duration: calc(var(--dur) * 1.2); }
+html[data-season="dong"]:not([data-holiday]) .snow { opacity: .65; }
+.conf { width: 8px; height: 12px; background: #da251d; opacity: .9; } .conf.c1 { background: #ffe14d; } .conf.c2 { background: #7bd389; } .conf.c3 { background: #6ec6ff; }
+html[data-holiday="quockhanh"] .conf.c2, html[data-holiday="30-4"] .conf.c2 { background: #da251d; } html[data-holiday="quockhanh"] .conf.c3, html[data-holiday="30-4"] .conf.c3 { background: #ffe14d; }
+.spark { width: 6px; height: 6px; border-radius: 50%; background: #ffe58a; box-shadow: 0 0 8px 2px rgba(255,229,138,.7); opacity: .9; }
+.rain { width: 1.5px; height: 22px; background: linear-gradient(transparent, rgba(110,150,200,.55)); top: -30px; animation-name: rain-fall; }
+@keyframes rain-fall { to { transform: translate3d(-18px, 112vh, 0); } }
+/* đèn lồng treo trong hero */
+.lantern { position: absolute; top: 40px; z-index: 1; width: 34px; height: 44px; transform-origin: 50% calc(-1 * var(--len, 36px)); animation: lt-sway 3.4s ease-in-out infinite alternate; }
+.lantern::before { content: ""; position: absolute; left: 50%; top: calc(-1 * var(--len, 36px)); width: 2px; height: var(--len, 36px); background: #6b4128; }
+.lantern i { position: absolute; inset: 0; border-radius: 48%; background: radial-gradient(circle at 35% 30%, #ff7a6b, #d62828 60%, #9f1b1b); border: 2px solid #ffc933; box-shadow: 0 6px 12px rgba(0,0,0,.25), inset 0 0 8px rgba(255,200,80,.5); }
+.lantern b { position: absolute; left: 50%; top: 100%; width: 3px; height: 16px; margin-left: -1.5px; background: #ffc933; border-radius: 2px; }
+.lt-gold i { background: radial-gradient(circle at 35% 30%, #fff1a8, #ffc933 60%, #e08a1e); border-color: #fff4c4; box-shadow: 0 0 18px 4px rgba(255,214,90,.55); }
+.lt-star i { border-radius: 0; border: 0; clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 98%, 50% 76%, 20% 98%, 30% 60%, 0 38%, 38% 36%); background: radial-gradient(circle at 50% 50%, #fff6c4, #ffb43b 65%, #e57373); box-shadow: none; filter: drop-shadow(0 0 8px rgba(255,214,90,.8)); }
+@keyframes lt-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@media (max-width: 560px) { .lantern { transform: scale(.8); } .lantern:nth-of-type(n+4) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lantern { animation: none; } .fx { display: none; } }
+/* thanh menu: không đè chữ, cờ luôn thấy */
+.nav .wrap { max-width: 80rem; }
+@media (min-width: 1000px) { .nav .langs { position: static; background: none; padding: .3rem 0; margin-left: .6rem; } }
+/* trang Hình ảnh: xếp lưới trên màn hình rộng */
+@media (min-width: 760px) { .shots-page .phones { flex-wrap: wrap; justify-content: center; overflow: visible; scroll-snap-type: none; gap: 1.6rem; } }
