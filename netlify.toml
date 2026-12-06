@@ -1,5 +1,5 @@
 # Tệp trong web-only/ chỉ đưa lên Netlify (không vào bản iOS vì workflow iOS tự build không chạy lệnh cp này).
-# Từ 06/12/2026 bản chơi trên web ĐÃ ĐÓNG: build xoá mã game, web-only/index.html là trang thông báo, web-only/sw.js gỡ service worker cũ.
+# Từ 06/12/2026 bản chơi trên web ĐÃ ĐÓNG: build xoá mã game, web-only/index.html là trang giới thiệu game (địa chỉ "Trang web nhà phát triển" / Marketing URL), web-only/sw.js gỡ service worker cũ.
 # Muốn mở lại web: đổi lệnh build về `npm run build && cp web-only/* dist/` và xoá web-only/index.html, web-only/sw.js.
 # Bản web chạy trên Netlify (https://goc-pho-viet.netlify.app/). Netlify tự dựng lại mỗi lần đẩy lên nhánh main.
 [build]
