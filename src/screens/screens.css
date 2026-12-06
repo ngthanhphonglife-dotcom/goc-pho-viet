@@ -1205,3 +1205,19 @@
 }
 /* 0.75.1 — hàng nguyên liệu trên cùng: nhãn dài ("Đậu xanh, hành phi") rộng hơn ô để tối đa 2 dòng, không làm hàng cao thêm */
 .bs-back .bd-tool .bd-name { width: calc(100% + 28 * var(--s)); margin: 0 calc(-14 * var(--s)); box-sizing: border-box; padding: 0 calc(2 * var(--s)); }
+
+/* Phase 63: điểm danh 7 ngày + nhiệm vụ sự kiện */
+.checkin { margin-bottom: calc(18 * var(--u)); padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(18 * var(--u)); background: #fff6df; border: calc(3 * var(--u)) solid #e0b64a; border-radius: calc(24 * var(--u)); }
+.checkin .q-section { margin-top: 0; }
+.ci-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(8 * var(--u)); margin: calc(10 * var(--u)) 0 calc(10 * var(--u)); }
+.ci-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(6 * var(--u)); padding: calc(10 * var(--u)) 0; min-width: 0; background: #fffaf1; border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); border-radius: calc(16 * var(--u)); text-align: center; }
+.ci-cell.today { border-color: var(--red, #ae1c3f); background: #fde9e4; box-shadow: 0 0 0 calc(3 * var(--u)) rgba(174, 28, 63, 0.25); }
+.ci-cell.got { background: #f2f8e9; border-color: var(--green); }
+.ci-cell.ci-big { border-color: #e0b64a; }
+.ci-day { font-weight: 700; font-size: max(var(--fs-min), calc(30 * var(--u))); color: var(--ink); white-space: nowrap; }
+.ci-mark { font-size: calc(40 * var(--u)); line-height: 1; }
+.ci-mark.ok { color: var(--green); font-weight: 700; }
+.ci-next { margin: 0 0 calc(10 * var(--u)); font-weight: 700; font-size: max(var(--fs-min), calc(28 * var(--u))); color: var(--ink); }
+.ci-row { display: flex; align-items: center; justify-content: space-between; gap: calc(14 * var(--u)); }
+.ci-row .daily-prog { flex: 1; min-width: 0; }
+.modal .ci-row .btn { flex: none; min-height: calc(88 * var(--u)); padding: calc(8 * var(--u)) calc(26 * var(--u)); font-size: max(var(--fs-min), calc(30 * var(--u))); }

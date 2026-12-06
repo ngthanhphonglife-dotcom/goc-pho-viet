@@ -64,6 +64,10 @@ export interface GameStateData {
   repLevel?: number;
   /** Nhiệm vụ hằng ngày của hôm nay. */
   daily?: DailyState;
+  /** Phase 63: điểm danh hằng ngày (ngày thật), chuỗi, tổng số ngày. */
+  checkin?: import("./CheckIn").CheckInState;
+  /** Phase 63: nhiệm vụ của sự kiện / mùa đang mở. */
+  eventq?: import("./EventQuests").EQState;
   /** Mức nâng cấp quầy (Phase 12): { canopy, machine, menu, seats } mỗi cái 0–3. */
   /** Đồ trang trí + kiểu quầy (Phase 13). */
   decor?: DecorState;

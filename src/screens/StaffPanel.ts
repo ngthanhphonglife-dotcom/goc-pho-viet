@@ -1,5 +1,5 @@
 import { formatMoney } from "../core/GameState";
-import { SHIFTS, SHIFT_ORDER, SKILL_MAX, SKILL_NAMES, SKILL_XP, STAFF, STAFF_MAX, type ShiftId, type Staff } from "../core/Staff";
+import { SHIFTS, SHIFT_ORDER, SKILL_MAX, SKILL_NAMES, SKILL_XP, STAFF, STAFF_MAX, STAFF_STOCK_LV, STAFF_USUAL_LV, type ShiftId, type Staff } from "../core/Staff";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
@@ -13,6 +13,7 @@ export class StaffPanel extends Modal {
   show(): void {
     this.body.replaceChildren();
     el("p", "note", this.body, `Người phụ đứng cạnh xe trong ca: tự pha món khách đang chờ và giao ly trên khay cho khách. Chỉ trả công hôm nào họ có làm. Xe nhỏ nên cùng lúc tối đa ${STAFF_MAX} người.`);
+    el("p", "note", this.body, `Tay nghề ${STAFF_STOCK_LV} trở lên: rảnh là tự pha sẵn món bán chạy lên khay. Tay nghề ${STAFF_USUAL_LV} trở lên: nhớ món "như mọi khi" của khách quen, chủ khỏi phải đoán. Cứ giao quầy cho họ rồi đi làm nhiệm vụ nhé.`);
     const list = el("div", "staff-list", this.body);
     const duty = new Set(this.staff.onDuty(this.minute()).map((d) => d.id));
     for (const d of STAFF) {

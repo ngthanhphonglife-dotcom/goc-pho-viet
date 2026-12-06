@@ -5,7 +5,7 @@ import { RolesPanel } from "../screens/RolesPanel";
 import { CARTS, MOTIVES, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
 import { Prologue } from "../screens/Prologue";
 import { PROJECT_REP, Plans } from "../core/Plans";
-import { SHIFTS, SKILL_NAMES, Staff, staffDef, type ShiftId } from "../core/Staff";
+import { SHIFTS, SKILL_NAMES, STAFF_STOCK_LV, STAFF_USUAL_LV, Staff, staffDef, type ShiftId } from "../core/Staff";
 import { StaffPanel } from "../screens/StaffPanel";
 import { Mentor, LESSON_MIN, CLASS_MIN } from "../core/Mentor";
 import { MentorPanel } from "../screens/MentorPanel";
@@ -91,6 +91,8 @@ import { World } from "../world/World";
 import type { ActionId } from "../core/actions";
 import { VERSION } from "../version";
 import { Daily } from "../core/Daily";
+import { CheckIn, checkInDue } from "../core/CheckIn";
+import { EventQuests } from "../core/EventQuests";
 import { currentLevel, customerTypes, levelOf, tipBonus } from "../core/Reputation";
 import { LevelUpPanel, ReputationPanel } from "../screens/ReputationPanels";
 import { STALL_NAMES, Upgrades, type UpgradeId } from "../core/Upgrades";
@@ -274,6 +276,9 @@ export class Boot {
   readonly inspections = new Inspections(this.state, this.papers);
   readonly areas = new Areas(this.state);
   readonly seasons = new Seasons(this.state);
+  /** Phase 63: điểm danh hằng ngày + nhiệm vụ sự kiện / mùa. */
+  readonly checkin = new CheckIn(this.state);
+  readonly eventq = new EventQuests(this.state, this.seasons, () => currentLevel(this.state.value));
   seasonPanel!: SeasonPanel;
   savesPanel!: SavesPanel;
   mapPanel!: MapPanel;
@@ -416,6 +421,12 @@ export class Boot {
     const { ui, screens } = this.hosts;
     this.ui = new MasterUI(ui, this.state);
     this.ui.needDaily = () => { void this.daily.items; };
+    // Phase 63: chỉ đọc trạng thái đã lưu (không tạo nhiệm vụ mới ngoài ý muốn như khi gọi daily.items)
+    this.ui.hasReward = () => {
+      const s = this.state.value, d = s.daily;
+      const ready = (q: { current: number; target: number; claimed: boolean }) => q.current >= q.target && !q.claimed;
+      return !!(d && d.day === s.day && d.items.some(ready)) || Object.values(s.eventq ?? {}).some((items) => items.some(ready));
+    };
     window.addEventListener("resize", () => fitTexts(this.ui.root));
     this.ui.onAction((id) => {
       if (id === "settings") {
@@ -675,7 +686,8 @@ export class Boot {
     this.questOffer = new QuestOfferPanel(this.hosts.app);
     this.questDone = new QuestDonePanel(this.hosts.app);
     this.questLog = new QuestLogPanel(this.hosts.app, this.quests, (id) => this.state.value.quests.find((q) => q.id === id)?.current ?? 0,
-      this.daily, () => this.state.value.day, (id) => this.claimDaily(id), () => this.journalPanel.show());
+      this.daily, () => this.state.value.day, (id) => this.claimDaily(id), () => this.journalPanel.show(),
+      { checkin: this.checkin, events: this.eventq, onCheckIn: () => this.claimCheckIn(), onClaimEvent: (id) => this.claimEventQuest(id) });
 
     // Phase 16: túi đồ + hồ sơ + thành tựu
     this.bagPanel = new BagPanel(this.hosts.app, this.biz, this.decor, this.achievements, () => { this.applyLook(); this.saveNow(); }, this.papers, () => this.goOffices());
@@ -1008,6 +1020,8 @@ export class Boot {
     }).then(() => {
       // save dừng ở 23:59 (thoát khi đang xem tổng kết) → hiện lại bảng tổng kết
       if (this.screen === "game" && this.state.value.minuteOfDay >= DAY_END - 1) this.time.endDay();
+      // Phase 63: nhắc nhẹ một lần khi vào game nếu hôm nay chưa điểm danh (chỉ là dòng chữ, không thông báo đẩy)
+      window.setTimeout(() => { if (this.screen === "game" && !this.tutorial.active && checkInDue(this.state.value)) this.ui.toast("Hôm nay bạn chưa điểm danh. Mở Nhiệm vụ để nhận quà nhé!", 3200); }, 3500);
     });
   }
 
@@ -1122,6 +1136,8 @@ export class Boot {
       }
       run.t += dt;
       const front = cs.front;
+      // Phase 63: người phụ lành nghề nhớ món "như mọi khi" của khách quen, khỏi nhờ chủ đoán
+      if (front && front.usual && !front.guessed && front.reg && this.staff.level(d.id) >= STAFF_USUAL_LV) { this.guessUsual(front.uid, regular(front.reg)!.fav, d.id); continue; }
       if (run.t >= this.staff.deliverEvery(d.id) && front && front.state === "waiting" && !(front.usual && !front.guessed) && this.biz.ready.some((c) => c.recipe === front.recipe)) {
         run.t = 0; run.serveT = 0.8;
         this.staffWorked(d.id, 0.5);
@@ -1134,7 +1150,7 @@ export class Boot {
         if (ask) { run.t = 0; run.serveT = 0.8; this.staffWorked(d.id, 0.5); this.serveTable(ask.uid, true); continue; }
         if (cs.dirty.size) { run.t = 0; run.serveT = 0.8; this.cleanTable([...cs.dirty][0], true); continue; }
       }
-      const want = this.staffNeed();
+      const want = this.staffNeed() ?? this.staffStock(d.id);   // Phase 63: không có đơn thì pha sẵn món bán chạy
       if (want) { run.brewing = want.id; run.left = this.staff.brewTime(d.id, this.upgrades.brewEase); }
     }
   }
@@ -1308,7 +1324,8 @@ export class Boot {
     const now = this.state.value.day * 1440 + this.state.value.minuteOfDay;
     const soon = this.delivery.open.filter((o) => (o.state === "accepted" && o.pickup - now <= 30) || o.state === "waiting").flatMap((o) => o.items.map((recipe) => ({ recipe })));
     const tables = this.world.customers.seated.filter((c) => c.more).map((c) => ({ recipe: c.more! }));   // Phase 51: khách ngồi bàn gọi thêm
-    for (const cu of [...soon, ...this.world.customers.queue.filter((c) => !(c.usual && !c.guessed)), ...tables]) {   // Phase 45: món "như mọi khi" người phụ không biết
+    const knows = this.staff.knowsUsual(this.state.value.minuteOfDay);   // Phase 63
+    for (const cu of [...soon, ...this.world.customers.queue.filter((c) => !(c.usual && !c.guessed) || knows), ...tables]) {   // Phase 45: món "như mọi khi" người phụ không biết
       const n = have.get(cu.recipe) ?? 0;
       if (n > 0) { have.set(cu.recipe, n - 1); continue; }
       const r = this.biz.recipe(cu.recipe);
@@ -1317,12 +1334,31 @@ export class Boot {
     return null;
   }
 
+  /**
+   * Phase 63: rảnh thì người phụ (tay nghề từ 2) tự pha sẵn món bán chạy hôm nay lên khay, để khách tới là có ly ngay.
+   * Chỉ pha khi còn dư nguyên liệu cho ít nhất 3 ly (chừa phần cho chủ), mỗi món không quá 2 ly trên khay.
+   */
+  private staffStock(id: string): Recipe | null {
+    const target = this.staff.stockTarget(id);
+    if (!target || this.biz.readyFull) return null;
+    let n = this.biz.ready.length;
+    for (const r of Object.values(this.staffRun)) if (r.brewing) n++;
+    if (this.brewingFor) n++;
+    if (n >= target) return null;
+    const by = this.state.value.today?.byRecipe ?? {};
+    const have = (rid: string) => this.biz.ready.filter((c) => c.recipe === rid).length + Object.values(this.staffRun).filter((r) => r.brewing === rid).length;
+    const best = this.biz.openRecipes
+      .filter((r) => (by[r.id] ?? 0) > 0 && this.slotOk(r) && this.biz.canMake(r) >= 3 && have(r.id) < 2)
+      .sort((a, b) => (by[b.id] ?? 0) - (by[a.id] ?? 0))[0];
+    return best ?? null;
+  }
+
   /** Người phụ vừa làm việc: ghi tiền công hôm nay (một lần), cộng kinh nghiệm, báo khi lên tay nghề. */
   private staffWorked(id: string, xp: number): void {
     const pay = this.staff.pay(id);
     this.state.update((s) => { const t = this.today(s); t.staffPay ??= {}; if (t.staffPay[id] === undefined) t.staffPay[id] = pay; if (id === "mai") t.helperUsed = true; });
     const up = this.staff.addXp(id, xp);
-    if (up) { sfx.play("quest"); this.ui.toast(`${staffDef(id)!.name} lên tay nghề: ${SKILL_NAMES[up]}! Pha nhanh và ngon hơn.`, 2800); }
+    if (up) { sfx.play("quest"); this.ui.toast(`${staffDef(id)!.name} lên tay nghề: ${SKILL_NAMES[up]}! Pha nhanh và ngon hơn.` + (up === STAFF_STOCK_LV ? ` Giờ rảnh là ${staffDef(id)!.name} tự pha sẵn món bán chạy.` : up === STAFF_USUAL_LV ? ` Giờ ${staffDef(id)!.name} nhớ cả món "như mọi khi" của khách quen.` : ""), 3600); }
   }
 
   // ---------------------------------------------------------------- hiệu năng (Phase 27)
@@ -1898,6 +1934,9 @@ export class Boot {
     if (sale.mood === "happy") this.quests.count("happy");
     const daily = [...this.daily.count("sell-any"), ...this.daily.count("sell:" + r.id), ...this.daily.count("revenue", sale.price), ...(sale.mood === "happy" ? this.daily.count("happy") : [])];
     for (const d of daily) this.ui.toast(`Xong việc hằng ngày: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
+    // Phase 63: nhiệm vụ sự kiện / mùa đếm cùng các khoá, thêm "bán buổi tối" (từ 17:00)
+    const ev = [...this.eventq.count("sell-any"), ...this.eventq.count("sell:" + r.id), ...this.eventq.count("revenue", sale.price), ...(sale.mood === "happy" ? this.eventq.count("happy") : []), ...(this.state.value.minuteOfDay >= 17 * 60 ? this.eventq.count("sell-evening") : [])];
+    for (const d of ev) this.ui.toast(`Xong nhiệm vụ sự kiện: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
     if (capped) this.ui.toast(`Hôm nay quán đã nhận đủ uy tín từ bán hàng (+${REP_SALES_DAILY}). Mai bán tiếp nhé!`);
     if (this.fair.active(this.state.value.day, this.state.value.minuteOfDay)) this.fair.sale(this.state.value.day, sale.mood === "happy");   // Phase 48
     if (regInfo) this.regularServed(regInfo.id, sale.mood, q, regInfo.right);   // Phase 45: báo sau cùng để không bị lời nhắc khác che
@@ -2303,6 +2342,27 @@ export class Boot {
     return fresh.map((a) => a.id);
   }
 
+  /** Phase 63: điểm danh hôm nay. */
+  claimCheckIn(): void {
+    const r = this.checkin.claim();
+    if (!r) return;
+    sfx.play("coin");
+    this.fx.confetti();
+    this.ui.toast(`Điểm danh ngày ${r.day}: ${r.reward.text}!` + (r.run > 1 ? ` Chuỗi ${r.run} ngày.` : "") + (r.reward.big ? " Hết một vòng 7 ngày, mai quà lại bắt đầu." : ""), 3200);
+    this.saveNow();
+    if (this.hasProgress) { this.questLog.close(); void this.progress(); }
+  }
+
+  /** Phase 63: nhận thưởng nhiệm vụ sự kiện / mùa. */
+  claimEventQuest(id: string): void {
+    const q = this.eventq.claim(id);
+    if (!q) return;
+    sfx.play("coin");
+    this.ui.toast(`+${formatMoney(q.money)} · +${q.reputation} uy tín`);
+    this.saveNow();
+    if (this.hasProgress) { this.questLog.close(); void this.progress(); }
+  }
+
   /** Nhận thưởng một nhiệm vụ hằng ngày. */
   claimDaily(id: string): void {
     const q = this.daily.claim(id);
@@ -2315,7 +2375,7 @@ export class Boot {
   }
 
   /** Phase 45: chọn món cho khách quen nói "như mọi khi". */
-  guessUsual(uid: number, recipe: string): void {
+  guessUsual(uid: number, recipe: string, by?: string): void {
     const cs = this.world.customers;
     const cu = cs.queue.find((c) => c.uid === uid);
     if (!cu || !cu.reg || !cu.usual || cu.guessed) return;
@@ -2324,7 +2384,8 @@ export class Boot {
     cu.guessed = true;
     cu.right = ok;
     cs.refresh(uid);
-    if (ok) { sfx.play("quest"); cu.c.react(1.2); this.ui.toast(`Đúng rồi! ${d.name} cười tít mắt: "Nhớ hay ghê!"`, 2600); }
+    if (ok && by) { sfx.play("quest"); cu.c.react(1.2); this.ui.toast(`${staffDef(by)!.name} nhớ ngay món quen của ${d.name}: "Nhớ hay ghê!"`, 2600); }
+    else if (ok) { sfx.play("quest"); cu.c.react(1.2); this.ui.toast(`Đúng rồi! ${d.name} cười tít mắt: "Nhớ hay ghê!"`, 2600); }
     else { sfx.play("error"); this.ui.toast(`${d.name}: "Không phải đâu, mình hay uống ${this.biz.recipe(d.fav).name.toLowerCase()} mà!"`, 3200); }
     voice.say(cu.look, ok ? "Nhớ hay ghê!" : "Không phải đâu!");
     this.saveNow();
