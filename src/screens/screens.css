@@ -726,7 +726,7 @@
 
 /* ---------- Chơi ngang: bảng, hội thoại, màn hình mở game ---------- */
 @media (min-aspect-ratio: 6/5) {
-  .overlay .card { max-height: 96dvh; display: flex; flex-direction: column; }
+  .overlay .card { max-height: min(96dvh, calc(100dvh - var(--safe-t) - var(--safe-b) - 10px)); display: flex; flex-direction: column; }
   .modal .card { width: calc(1180 * var(--u)); }
   .card .head { flex: none; }
   .modal-body { overflow-y: auto; min-height: 0; padding-bottom: calc(6 * var(--u)); }

@@ -1109,6 +1109,9 @@ export class BrewPanel extends Modal {
       "Xong thì kéo ly đưa cho khách.",
     ]) el("li", "", ul, t);
     box.addEventListener("pointerdown", () => box.remove());
+    // màn dọc: khung nằm dưới thẻ công thức để không che nút "?" và "Huỷ" (0.75.1)
+    const top = stage.querySelector<HTMLElement>(".bs-top");
+    if (top && window.matchMedia("(orientation: portrait)").matches) box.style.top = `${top.offsetTop + top.offsetHeight + 34}px`;
   }
 
   /** Bản 0.67: lỗi khi pha → lời khuyên cụ thể cho lần sau. */

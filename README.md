@@ -85,7 +85,7 @@ npm test           # Playwright: 5 màn hình (cần Chromium)
 npm run sim        # mô phỏng kinh tế 90 ngày → docs/balance/SIMULATION.md
 ```
 
-Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `phase44`, `phase45`, `phase46`, `phase47`, `phase48`, `phase49`, `phase50`, `phase51`, `brew047`, `full052` (bật hết tính năng cùng lúc), `phase56`, `phase57`, `phase58`, `phase59`, `phase60`, `phase61`, `phase62`, `fix067`, `phase53`, `phase54`, `phase55`, `devices0751`, `devices0751b`, `devices0751c`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
+Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `phase44`, `phase45`, `phase46`, `phase47`, `phase48`, `phase49`, `phase50`, `phase51`, `brew047`, `full052` (bật hết tính năng cùng lúc), `phase56`, `phase57`, `phase58`, `phase59`, `phase60`, `phase61`, `phase62`, `fix067`, `phase53`, `phase54`, `phase55`, `devices0751`, `devices0751b`, `devices0751c`, `devices0751d`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
 
 ## Cấu trúc thư mục
 
