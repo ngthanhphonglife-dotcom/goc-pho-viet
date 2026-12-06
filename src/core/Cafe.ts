@@ -21,10 +21,10 @@ export const CAFE_ITEMS: CafeItem[] = [
 /** Bánh ngọt bán ở tủ bánh (không pha, không tốn nguyên liệu trong kho). */
 export const PASTRY = { id: "banh", name: "Bánh ngọt", price: 18_000 };
 /** Khả năng một khách uống xong gọi thêm (bánh hoặc thêm ly). */
-export const CAFE_AGAIN = { base: 0.2, pastry: 0.25 };
+export const CAFE_AGAIN = { base: 0.2, pastry: 0.35 };
 
 /** Phase 67: phục vụ bàn riêng của quán, đêm nhạc, tiệc sinh nhật đặt trước, điểm đánh giá. */
-export const WAITER = { name: "Khang", look: "khang", wage: 120_000, every: 2.6 };
+export const WAITER = { name: "Khang", look: "khang", wage: 80_000, every: 2.6 };
 export const MUSIC = { cost: 300_000, from: 18 * 60, to: 21 * 60, rateMul: 1.4, tipMul: 1.2, look: "kh_dl2" };
 export const PARTY = { size: 4, bonus: 150_000, reputation: 3, chance: 0.35, minRating: 3, hours: [14, 15, 16, 19] };
 

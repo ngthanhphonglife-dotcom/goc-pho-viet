@@ -20,6 +20,8 @@ import { RENT } from "../core/Debt";
 import { HELPER, PROJECTS, PROJECT_RATE, PROJECT_REP } from "../core/Plans";
 import { APP } from "../core/Delivery";
 import { DREAM, DREAM_COST } from "../core/Dream";
+import { CAFE_AGAIN, CAFE_ITEMS, MUSIC, PARTY, PASTRY, WAITER } from "../core/Cafe";
+import { FLOOR } from "../core/ShopFloor";
 import { FAIR } from "../core/Fair";
 import { HEALTH } from "../core/Health";
 
@@ -40,14 +42,15 @@ export interface Tuning { rateMax: number; bonusMax: number; repDaily: number; s
   /** Phase 62: tính cả lộ trình 5 — quán đối diện kéo bớt khách vãng lai, chương 2 (con đường sau khai trương) */ r5?: boolean;
   /** Phase 62: thử phần khách bị kéo khác (nhân với bảng RIVAL.pull) */ pullMul?: number;
   /** Phase 62: con đường chương 2 (mặc định: đều tay chọn mở chuỗi, thong thả chọn sống chậm) */ ch2?: "chain" | "slow" | "home";
-  /** Phase 62: đủ uy tín thuê mặt bằng thì để dành tiền (không mua công trình, kiểu quầy, bảng hiệu lớn) */ save?: boolean }
+  /** Phase 62: đủ uy tín thuê mặt bằng thì để dành tiền (không mua công trình, kiểu quầy, bảng hiệu lớn) */ save?: boolean;
+  /** Phase 67: tính cả lộ trình 7 — bán trong quán một phần ngày, mua đồ cho quán, phục vụ bàn, đêm nhạc, tiệc sinh nhật */ r7?: boolean }
 export const TUNING: Tuning = { rateMax: RATE_MAX, bonusMax: BONUS_MAX, repDaily: REP_SALES_DAILY, startMoney: 1_000_000 };
 
 export interface SimDay { day: number; money: number; reputation: number; repLevel: number; stallLevel: number; cups: number; lost: number; revenue: number; tips: number; cost: number; rewards: number; spent: number; profit: number; charm: number }
 export interface SimResult {
   style: Style; days: SimDay[];
   /** Ngày đạt từng mốc (null = chưa đạt trong thời gian mô phỏng). */
-  milestones: { rep2: number | null; rep3: number | null; rep4: number | null; rep5: number | null; stall2: number | null; stall3: number | null; stall4: number | null; decorFull: number | null; allBought: number | null; projects: number | null; dream?: number | null; rival?: number | null; friends?: number | null; ch2?: number | null };
+  milestones: { rep2: number | null; rep3: number | null; rep4: number | null; rep5: number | null; stall2: number | null; stall3: number | null; stall4: number | null; decorFull: number | null; allBought: number | null; projects: number | null; dream?: number | null; rival?: number | null; friends?: number | null; ch2?: number | null; cafeFull?: number | null };
   totals: { revenue: number; tips: number; cost: number; rewards: number; spent: number; cups: number; lost: number; tax: number; upkeep: number; rent: number; rival?: number };
   final: { money: number; reputation: number };
   /** Thu nhập ròng trung bình mỗi ngày ở 7 ngày cuối. */
@@ -72,6 +75,8 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
   const gifts = new Set<string>();
   const chain = ["sell-20-coffee", "rep-30", "sell-bacxiu-10", "rep-80", "sell-tradao-10", "happy-50", "rep-160", "rep-280"];
   let chainAt = 0, chainCount = 0, projects = 0, dreamDay = 0;
+  const cafe = new Set<string>();   // Phase 67: đồ đã mua cho quán
+  let cafeMul = 1, cafeExtra = 0, cafeCap = 1;
   // Phase 62: quán đối diện (ngày khai trương, ngày bắt tay) và con đường của chương 2
   let rivalOpen = 0, rivalFriends = 0, rivalCard = false, ch2Path: "chain" | "slow" | "home" | null = null, ch2Day = 0, rivalLost = 0;
   const weekRevenue: number[] = [];
@@ -151,11 +156,28 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
       if (T.r4 && dreamDay && !ch2Path && day >= dreamDay + CH2.steps[CH2.steps.length - 1].after + 1) { ch2Path = T.ch2 ?? (P.smart ? "chain" : "slow"); ch2Day = day; }
       if (ch2Path && ch2Path !== "slow" && day > ch2Day && day % 7 === 1) gain(ch2Path === "chain" ? CH2.chain.weekly : CH2.home.weekly);
     }
+    // Phase 67: quán trong nhà — người chơi bán trong quán một phần ngày (đều tay 60%, thong thả 30%), đánh giá giả định 4★ / 3,4★
+    cafeMul = 1; cafeExtra = 0; cafeCap = 1;
+    if (T.r7 && dreamDay && day >= dreamDay) {
+      for (const it of [...CAFE_ITEMS].sort((a, b) => a.cost - b.cost)) if (!cafe.has(it.id) && (!it.needs || cafe.has(it.needs)) && money >= it.cost + 600_000 && (P.smart || it.cost <= 500_000)) { pay(it.cost); cafe.add(it.id); }
+      const frac = P.smart ? 0.6 : 0.3, stars = P.smart ? 4 : 3.4;
+      const music = P.smart && day % 7 === 5 && money >= MUSIC.cost + 300_000;
+      if (music) pay(MUSIC.cost);
+      const waiter = P.smart && cafe.has("table4");
+      if (waiter) pay(Math.min(WAITER.wage, Math.max(0, money)));
+      const inMul = FLOOR.rateMul * (0.85 + 0.06 * stars) * (cafe.has("denlong") ? 1.1 : 1) * (1 + 0.04 * ((cafe.has("table4") ? 1 : 0) + (cafe.has("table5") ? 1 : 0))) * (music ? 1 + (MUSIC.rateMul - 1) * 3 / 16 : 1);
+      cafeMul = 1 + frac * (inMul - 1);
+      // trong quán: phục vụ bàn lo mang ly và dọn bàn → chủ quán pha được nhiều hơn; thêm bàn thì ít khách bỏ đi vì hết chỗ
+      cafeCap = 1 + frac * ((waiter ? 0.2 : 0) + 0.05 * ((cafe.has("table4") ? 1 : 0) + (cafe.has("table5") ? 1 : 0)));
+      cafeExtra = frac * ((CAFE_AGAIN.base + (cafe.has("pastry") ? CAFE_AGAIN.pastry : 0)) * (cafe.has("pastry") ? 0.6 * PASTRY.price : 0));   // tiền bánh mỗi khách trong quán
+      if (P.smart && stars >= PARTY.minRating) { gain(Math.round(PARTY.chance * 0.7 * PARTY.bonus)); rep += PARTY.chance * 0.7 * PARTY.reputation; }
+      if (cafe.size === CAFE_ITEMS.length) ms.cafeFull ??= day;
+    }
     // khách vãng lai khoảng 3/4 lượng khách; khách quen không sang bên kia
     const rivalMul = 1 - pullNow * 0.75;
     const ch2Mul = ch2Path === "chain" ? CH2.chain.rate : 1;
     const r4Mul = T.r4 ? (dreamDay && day >= dreamDay ? DREAM.rate : 1) * (day >= FAIR.firstDay && day % 7 === 0 ? 1 + (FAIR.rateReg - 1) * 6 / 16 : 1) : 1;
-    const modernMul = (T.r4 ? r4Mul : 1) * ch2Mul * (T.modern ? brandMul() * arcMul * (P.smart ? 1 + QR_BONUS : 1) : 1);
+    const modernMul = (T.r4 ? r4Mul : 1) * ch2Mul * cafeMul * (T.modern ? brandMul() * arcMul * (P.smart ? 1 + QR_BONUS : 1) : 1);
     const fee = (id: string) => PAPERS.find((p) => p.id === id)!.fee;
     const wantDecor = Object.keys(owned).length > 0 || tier.seats > 0;
     if (wantDecor && paper.sidewalkUntil < day && money >= fee("sidewalk")) { pay(fee("sidewalk")); paper.sidewalkUntil = day + 6; }
@@ -239,7 +261,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
         const parts = [1 + tier.menu * 0.08, 1 + charm(day) / 100, trust, unlocked(3) ? PARK_RATE * (flyer ? FLYER_RATE : 1) : 1,
           unlocked(4) && m >= RIVER_HOURS[0] && m < RIVER_HOURS[1] ? RIVER_RATE : 1, z.stall!.rate(m), season.rate, event ? event.rate(m) : 1, 1 + PROJECT_RATE * projects, evMul, modernMul];
         const arrive = finalRate(base, parts, T.rateMax, T.bonusMax) * rivalMul * REAL_MIN * P.attend;   // khách sang quán đối diện sau khi đã tới phố
-        const cap = P.speed * (helper ? 1.25 : 1) * REAL_MIN * P.attend;
+        const cap = P.speed * (helper ? 1.25 : 1) * cafeCap * REAL_MIN * P.attend;
         const served = Math.min(arrive, cap);
         cups += served;
         const sl = bySlot[slotAt(m)]; rev += served * sl.price; cst += served * sl.cost;
@@ -251,7 +273,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     let best = dayOf(zones[0]);
     if (P.smart) for (const z of zones.slice(1)) { const r = dayOf(z); if (r.cups > best.cups) best = r; }
     const cups = Math.round(best.cups), lost = Math.round(best.lost);
-    const revenue = Math.round(best.rev / 1000) * 1000;
+    const revenue = Math.round((best.rev + best.cups * cafeExtra) / 1000) * 1000;
     rivalLost += best.gone;
     const tips = Math.round((cups * (q3 * tip3 + q2 * tip2 + (ch2Path === "slow" ? (q3 + q2) * CH2.slow.tip : 0))) / 1000) * 1000;
     const market = P.smart && unlocked(2) ? (1 + MARKET_MUL) / 2 : 1; // mua một nửa ở sạp sỉ

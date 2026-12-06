@@ -38,7 +38,7 @@ test("Phase 67: đánh giá sao, phục vụ bàn, đêm nhạc, tiệc sinh nh�
   await page.locator('[data-panel="enter"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.world.inside === true);
   await page.waitForFunction(() => (window as any).__gpv.state.value.cafe.waiterPaid === 1);
-  expect(await G(page, "[s.cafe.waiterPaid, s.money]")).toEqual([1, 10_000_000 - 300_000 - 120_000]);
+  expect(await G(page, "[s.cafe.waiterPaid, s.money]")).toEqual([1, 10_000_000 - 300_000 - 80_000]);
   // phục vụ bàn mang ly có sẵn ra và dọn bàn (không pha)
   await G(page, "(F.rate = () => 0, biz.addReady('den', 3), F.spawn({ recipe: 'den', look: 'kh_vp1', type: 'office' }), step(30), 0)");
   await G(page, "(() => { for (let i = 0; i < 300 && F.waiting.length; i++) w.step(0.1); })()");
