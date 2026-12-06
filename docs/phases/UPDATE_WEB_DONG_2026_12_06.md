@@ -8,6 +8,7 @@ Chủ app quyết định tắt game trên web trước, vì game chưa có gi�
 - `web-only/huong-dan.html` (mới): hướng dẫn chơi 10 mục (ngày đầu, màn hình chính, pha chế và bánh mì, tiền và vay mượn, uy tín và mở khoá, hàng xóm, mùa và thời tiết, mở rộng quán, máy yếu và lưu ván, hỏi đáp). Nội dung lấy từ `Tutorial.ts`, README và ghi chú phát hành; không hứa tuỳ chọn nào bị ẩn trong Cài đặt (Chế độ nhẹ, chất lượng hình và số khung hình đang ẩn từ 0.33.1).
 - `web-only/site.css` (mới): kiểu chung, dùng phông Be Vietnam Pro có sẵn trong `dist/fonts`, không gọi mạng ngoài. Mọi tệp để phẳng trong `web-only/` vì lệnh `cp` không đệ quy.
 - `web-only/shot-1..10.jpg`: 10 ảnh màn hình.
+- Sửa theo góp ý: game **trả phí** (mua một lần), trang giới thiệu không còn ghi "Miễn phí" (chip, mô tả, hỏi đáp, phần English). `web-only/ung-ho.html` làm lại cùng phong cách (dùng `site.css`, thanh trên, chân trang), giữ nguyên mã chuyển khoản VietQR và mã QR.
 - `web-only/sw.js` (mới): service worker tự gỡ và xoá bộ nhớ đệm, người từng cài lên màn hình chính không còn thấy game cũ.
 - `web-only/ung-ho.html`: link "Về trang chơi game" đổi thành "Về trang chủ". Trang ủng hộ vẫn còn.
 
