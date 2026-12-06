@@ -21,9 +21,9 @@ const WIN = { xs: [580, 770], w: 140, y: 64, h: 160 };
 const SIGN = { x: 500, y: 248, w: 320, h: 62 };
 /** Chỗ đứng sau quầy: chủ quán ở giữa, người phụ hai bên. */
 export const BAR_SPOTS = { me: { x: 280, y: 528 }, staff: [{ x: 120, y: 524 }, { x: 440, y: 524 }] };
-/** Bàn (tâm mặt bàn); mỗi bàn 2 ghế nhựa trái / phải. */
-export const TABLES = [{ x: 300, y: 900 }, { x: 730, y: 1090 }, { x: 330, y: 1390 }];
-export const seatPos = (i: number) => { const t = TABLES[Math.floor(i / 2)], side = i % 2 ? 1 : -1; return { x: t.x + side * 128, y: t.y + 40, dir: (side > 0 ? -1 : 1) as 1 | -1 }; };
+/** Bàn (tâm mặt bàn); mỗi bàn 2 ghế nhựa phía sau bàn: khách ngồi quay mặt ra phía người chơi, mặt bàn che phần chân (như các game quản lý quán). */
+export const TABLES = [{ x: 290, y: 960 }, { x: 720, y: 1150 }, { x: 330, y: 1440 }];
+export const seatPos = (i: number) => { const t = TABLES[Math.floor(i / 2)], side = i % 2 ? 1 : -1; return { x: t.x + side * 66, y: t.y - 14, dir: (side > 0 ? -1 : 1) as 1 | -1 }; };
 
 export interface InteriorView { guests: FloorGuest[]; dirty: number[]; staff: { look: string; anim: Anim }[]; me: { look: string; anim: Anim } | null; brand: string; minute: number; ready: string[]; names: Record<string, string> }
 
@@ -52,7 +52,7 @@ export class Interior {
     this.layer.sortableChildren = true;
     this.brandT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 40, fill: 0xfff3e0 } });
     this.brandT.anchor.set(0.5);
-    this.root.addChild(this.bg, this.sky, this.brandT, this.marks, this.layer, this.front, this.bubbles);
+    this.root.addChild(this.bg, this.sky, this.brandT, this.layer, this.front, this.marks, this.bubbles);
   }
 
   setTextures(tex: Map<string, CharTextures>, rs: number): void {
@@ -177,17 +177,17 @@ export class Interior {
     f.roundRect(R(470), R(C.top + 20), R(56), R(40), R(6)).fill(0x7a4b2e).stroke({ width: R(2), color: O });
     // ---- bàn gỗ nhìn từ trên (trước người ngồi): mặt bàn, cạnh trước, chân, lọ hoa, hũ đường
     for (const t of TABLES) {
-      f.ellipse(R(t.x), R(t.y + 66), R(96), R(18)).fill({ color: 0x2b1a12, alpha: 0.22 });
-      for (const dx of [-66, 66]) f.rect(R(t.x + dx - 6), R(t.y + 20), R(12), R(48)).fill(0x5a3a22);
-      f.roundRect(R(t.x - 86), R(t.y + 2), R(172), R(26), R(6)).fill(0x8a5a33).stroke({ width: R(3), color: O });
-      f.roundRect(R(t.x - 86), R(t.y - 62), R(172), R(76), R(10)).fill(0xd9a35f).stroke({ width: R(3), color: O });
-      for (let k = 0; k < 3; k++) f.rect(R(t.x - 74), R(t.y - 46 + k * 20), R(148), R(2)).fill({ color: 0x8a5a33, alpha: 0.4 });
-      f.roundRect(R(t.x - 30), R(t.y - 52), R(60), R(56), R(6)).fill({ color: 0xfffaf1, alpha: 0.9 });
+      f.ellipse(R(t.x), R(t.y + 70), R(124), R(18)).fill({ color: 0x2b1a12, alpha: 0.22 });
+      for (const dx of [-92, 92]) f.rect(R(t.x + dx - 6), R(t.y + 24), R(12), R(48)).fill(0x5a3a22);
+      f.roundRect(R(t.x - 116), R(t.y + 6), R(232), R(26), R(6)).fill(0x8a5a33).stroke({ width: R(3), color: O });
+      f.roundRect(R(t.x - 116), R(t.y - 60), R(232), R(78), R(10)).fill(0xd9a35f).stroke({ width: R(3), color: O });
+      for (let k = 0; k < 3; k++) f.rect(R(t.x - 102), R(t.y - 44 + k * 20), R(204), R(2)).fill({ color: 0x8a5a33, alpha: 0.4 });
+      f.roundRect(R(t.x - 30), R(t.y - 50), R(60), R(56), R(6)).fill({ color: 0xfffaf1, alpha: 0.9 });
       f.circle(R(t.x + 2), R(t.y - 30), R(10)).fill(0x8fc1d4).stroke({ width: R(2), color: O });
       f.circle(R(t.x - 4), R(t.y - 36), R(7)).fill(0xe58fb0).stroke({ width: R(1.5), color: O });
       f.circle(R(t.x + 8), R(t.y - 32), R(6)).fill(0xf2c26b).stroke({ width: R(1.5), color: O });
-      f.circle(R(t.x + 52), R(t.y - 36), R(9)).fill(0xfffaf1).stroke({ width: R(2), color: O });
-      f.circle(R(t.x + 52), R(t.y - 36), R(4)).fill(0xd9463b);
+      f.circle(R(t.x + 84), R(t.y - 20), R(9)).fill(0xfffaf1).stroke({ width: R(2), color: O });
+      f.circle(R(t.x + 84), R(t.y - 20), R(4)).fill(0xd9463b);
     }
     this.front.zIndex = 0;
     this.skyKey = "";
@@ -263,7 +263,7 @@ export class Interior {
     }
     // ly bẩn trên bàn
     const m = this.marks.clear();
-    for (const i of v.dirty) { const s = seatPos(i), t = TABLES[Math.floor(i / 2)]; const x = t.x + (s.dir > 0 ? -34 : 34); m.roundRect(R(x - 9), R(t.y - 32), R(18), R(24), R(4)).fill(0xfffaf1).stroke({ width: R(2), color: 0x4b2e2e }); m.rect(R(x - 6), R(t.y - 26), R(12), R(8)).fill(0x6b3f22); }
+    for (const i of v.dirty) { const s = seatPos(i), t = TABLES[Math.floor(i / 2)]; const x = t.x + (s.dir > 0 ? -58 : 58); m.roundRect(R(x - 9), R(t.y - 24), R(18), R(24), R(4)).fill(0xfffaf1).stroke({ width: R(2), color: 0x4b2e2e }); m.rect(R(x - 6), R(t.y - 18), R(12), R(8)).fill(0x6b3f22); }
     this.marks.zIndex = 1;
     // bong bóng món
     const want = new Set<number>();
