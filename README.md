@@ -2,7 +2,7 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.78.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.12, tương ứng web 0.72.1).
+**Phiên bản web hiện tại: 0.78.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.13, tương ứng web 0.75.1).
 
 - **Chơi trên web: ĐÃ ĐÓNG từ 06/12/2026** (https://goc-pho-viet.netlify.app/ là trang giới thiệu game cho nhà phát triển, phong cách game: ảnh, tính năng, trang Hướng dẫn chơi, nhật ký cập nhật, nút App Store, liên hệ; cùng trang hỗ trợ và chính sách riêng tư). Game chỉ có trên App Store. Mở lại: xem ghi chú đầu `netlify.toml`.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (trả phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
