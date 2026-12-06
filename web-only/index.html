@@ -6,83 +6,102 @@
 <title>Góc Phố Việt — Xe cà phê trên phố Việt</title>
 <meta name="description" content="Góc Phố Việt: trò chơi mô phỏng nhẹ nhàng, mở xe cà phê nhỏ ở phố Hiên Nhà, pha từng ly, làm quen hàng xóm. Miễn phí, không quảng cáo, có trên App Store.">
 <meta property="og:title" content="Góc Phố Việt — Xe cà phê trên phố Việt">
-<meta property="og:description" content="Mở xe cà phê nhỏ ở phố Hiên Nhà, pha từng ly, làm quen hàng xóm và biến góc phố thành nơi ai cũng muốn ghé.">
+<meta property="og:description" content="Góc Phố Việt: trò chơi mô phỏng nhẹ nhàng, mở xe cà phê nhỏ ở phố Hiên Nhà, pha từng ly, làm quen hàng xóm. Miễn phí, không quảng cáo, có trên App Store.">
 <meta property="og:image" content="https://goc-pho-viet.netlify.app/shot-1.jpg">
+<meta name="theme-color" content="#6b4128">
 <link rel="icon" href="./icons/icon-192.png">
-<style>
-  :root { --bg:#f8f1e5; --card:#fffaf1; --ink:#3b2a1c; --soft:#7a6552; --accent:#a4521c; --line:rgba(59,42,28,.14); color-scheme: light dark; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#241a12; --card:#2f2318; --ink:#f3e8d6; --soft:#bfa88f; --accent:#f0b46c; --line:rgba(243,232,214,.16); } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  a { color:var(--accent); }
-  .wrap { max-width:56rem; margin:0 auto; padding:0 1.25rem; }
-  header { padding:3rem 0 1.5rem; text-align:center; }
-  header img { width:96px; height:96px; border-radius:22px; box-shadow:0 6px 18px rgba(0,0,0,.18); }
-  h1 { font-size:clamp(1.9rem,6vw,2.6rem); margin:.9rem 0 .2rem; letter-spacing:-.01em; }
-  .sub { color:var(--soft); margin:0 0 1.25rem; }
-  .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:.75rem 1.4rem; border-radius:999px; }
-  @media (prefers-color-scheme: dark) { .btn { color:#2a1d10; } }
-  .note { font-size:.85rem; color:var(--soft); margin-top:.6rem; }
-  .shots { display:flex; gap:.9rem; overflow-x:auto; padding:1rem 1.25rem 1.5rem; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
-  .shots img { height:420px; width:auto; border-radius:18px; border:1px solid var(--line); scroll-snap-align:center; flex:0 0 auto; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem; margin:1rem 0 2rem; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1rem 1.1rem; }
-  .card h3 { margin:0 0 .35rem; font-size:1.02rem; }
-  .card p { margin:0; color:var(--soft); font-size:.95rem; }
-  h2 { font-size:1.3rem; margin:2rem 0 .5rem; }
-  .about { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.1rem 1.25rem; }
-  footer { border-top:1px solid var(--line); margin-top:2.5rem; padding:1.5rem 0 2.5rem; color:var(--soft); font-size:.9rem; text-align:center; }
-  footer a { margin:0 .5rem; }
-  .en { margin-top:2.5rem; }
-</style>
+<link rel="stylesheet" href="./site.css">
 </head>
 <body>
-<header class="wrap">
-  <img src="./icons/icon-192.png" alt="Biểu tượng Góc Phố Việt" width="96" height="96">
-  <h1>Góc Phố Việt</h1>
-  <p class="sub">Xe cà phê trên phố Việt — trò chơi mô phỏng nhẹ nhàng cho iPhone và iPad</p>
-  <a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">Tải trên App Store</a>
-  <p class="note">Miễn phí · Không quảng cáo · Không thu thập dữ liệu · Tiếng Việt và English</p>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="./index.html"><img src="./icons/icon-192.png" alt="" width="34" height="34"><span>Góc Phố Việt</span></a>
+  <a class="l" href="./index.html#tinh-nang">Tính năng</a><a class="l" href="./index.html#anh">Hình ảnh</a><a class="l" href="./huong-dan.html">Hướng dẫn chơi</a><a class="l" href="./index.html#cap-nhat">Cập nhật</a><a class="l" href="./index.html#lien-he">Liên hệ</a>
+</div></nav>
+
+<header class="hero">
+  <div class="bunting"></div>
+  <div class="wrap">
+    <img class="logo" src="./icons/icon-192.png" alt="Biểu tượng Góc Phố Việt" width="108" height="108">
+    <div><div class="signboard"><h1>Góc Phố Việt</h1></div></div>
+    <p class="tag">Mở một chiếc xe cà phê nhỏ bên vỉa hè phố Hiên Nhà, pha từng ly và biến góc phố thành nơi ai cũng muốn ghé.</p>
+    <div class="btns">
+      <a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">🍎 Tải trên App Store</a>
+      <a class="btn alt" href="./huong-dan.html">📖 Hướng dẫn chơi</a>
+    </div>
+  </div>
+  <div class="awning"></div>
 </header>
 
-<div class="shots" aria-label="Ảnh màn hình">
-  <img src="./shot-1.jpg" alt="Phố Hiên Nhà ban ngày" loading="lazy" height="420">
-  <img src="./shot-2.jpg" alt="Quầy pha chế" loading="lazy" height="420">
-  <img src="./shot-3.jpg" alt="Cư dân trên phố" loading="lazy" height="420">
-  <img src="./shot-4.jpg" alt="Thương hiệu quán" loading="lazy" height="420">
-  <img src="./shot-5.jpg" alt="Phố về đêm" loading="lazy" height="420">
-  <img src="./shot-6.jpg" alt="Cốt truyện mở đầu" loading="lazy" height="420">
-</div>
-
 <main class="wrap">
-  <p style="font-size:1.1rem">Bạn nghỉ việc văn phòng, mua một chiếc xe cà phê nhỏ và mở quầy bên vỉa hè phố Hiên Nhà, rồi từng ngày biến nó thành góc quen của cả khu phố.</p>
-  <div class="grid">
-    <div class="card"><h3>Pha từng ly</h3><p>Pha thủ công bằng phin hoặc máy: rót đúng vạch, bấm đúng lúc để ly nước thật ngon.</p></div>
-    <div class="card"><h3>Bắt đầu từ số 0</h3><p>Lo tiền trọ mỗi tuần, mượn mẹ, vay quỹ tín dụng hay mua chịu của Cô Ba. Luôn có đường làm lại.</p></div>
-    <div class="card"><h3>Khu phố có hồn</h3><p>Mỗi người có nhu cầu và suy nghĩ riêng; họ nhớ quán phục vụ ra sao và kể lại cho người khác.</p></div>
-    <div class="card"><h3>Bốn mùa, ngày và đêm</h3><p>Nắng, mưa, thu lá vàng, hạ bằng lăng tím; Trung Thu, Tết và hội chợ cuối tuần.</p></div>
-    <div class="card"><h3>Hàng xóm và chuyện đời</h3><p>Chú Tư, Cô Ba, Mai và những người bạn mới, mỗi người một câu chuyện nhiều chương.</p></div>
-    <div class="card"><h3>Rang xay, dạy nghề</h3><p>Tự rang hạt cà phê, kèm người phụ quán, mở lớp pha cà phê cho bà con trong phố.</p></div>
+  <div class="chips">
+    <span class="chip"><b>Miễn phí</b></span><span class="chip"><b>Không</b> quảng cáo</span><span class="chip">Chơi <b>ngoại tuyến</b></span><span class="chip">Tiếng Việt &amp; English</span><span class="chip">iOS 15.0+</span>
   </div>
 
-  <h2>Về nhà phát triển</h2>
-  <div class="about">
-    <p style="margin:0">Góc Phố Việt là dự án game độc lập do <strong>Nguyễn Thanh Phong</strong> làm một mình, với mong muốn có một trò chơi thư giãn mang không khí quen thuộc của phố Việt. Góp ý và báo lỗi xin gửi về <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a>.</p>
-  </div>
+  <section id="gioi-thieu">
+    <h2 class="rib">Câu chuyện của bạn</h2>
+    <p class="lead">Bạn nghỉ việc văn phòng, mua một chiếc xe cà phê cũ và mở quầy ở phố Hiên Nhà, nơi hàng bằng lăng tím rủ xuống hiên nhà. Chú Tư sửa xe, Cô Ba bán tạp hoá, bà Tám cho thuê trọ sẽ là những người đầu tiên bạn quen.</p>
+    <div class="grid">
+      <div class="panel"><h3>🏁 Ngày đầu</h3><p>Chú Tư dẫn bạn qua bốn bước: mua nguyên liệu, pha ly đầu tiên, bán ly đầu tiên, rồi khép lại ngày 1. Tối Chủ Nhật nhớ chuẩn bị tiền trọ.</p></div>
+      <div class="panel"><h3>📈 Lớn dần</h3><p>Bán tốt thì uy tín tăng (Lv.1–5), mở thêm món, khách và khu phố mới: chợ, công viên, bờ sông.</p></div>
+      <div class="panel"><h3>🏠 Giấc mơ có mặt bằng</h3><p>Dành dụm, đăng ký hộ kinh doanh, thuê mặt bằng giữa phố và khai trương quán thật sự của mình.</p></div>
+    </div>
+  </section>
 
-  <section class="en" lang="en">
-    <h2>Goc Pho Viet — a coffee cart on a Vietnamese street</h2>
-    <p>A gentle simulation game for iPhone and iPad: quit your office job, open a tiny coffee cart on Hien Nha street, brew every cup by hand, get to know the neighbours and turn your corner into everyone's favourite stop. Free, no ads, no data collected.</p>
-    <p><a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">Get it on the App Store</a></p>
-    <p style="color:var(--soft);font-size:.95rem">An independent game made by Nguyen Thanh Phong. Feedback: <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a></p>
+  <section id="tinh-nang">
+    <h2 class="rib">Game có gì</h2>
+    <div class="grid"><div class="panel"><span class="ico">☕</span><h3>Pha từng ly, không bấm cho có</h3><p>Quầy pha toàn màn hình như ngoài đời: kéo ly ra thảm, đặt phin, múc từng muỗng bột, giữ tay để rót và thả ra khi mực chạm vạch vàng. Có máy xay, máy pha espresso, ấm siêu tốc, máy đá bào, máy dập nắp ly.</p></div><div class="panel"><span class="ico">🥖</span><h3>Bánh mì làm ngay trên quầy</h3><p>Nướng bánh tới vàng giòn (sớm thì mềm, lâu thì cháy), xẻ bánh, quệt pa-tê, kẹp chả, đồ chua, rưới tương ớt, chiên trứng rồi gói giấy đưa khách.</p></div><div class="panel"><span class="ico">🧾</span><h3>Bắt đầu từ số 0</h3><p>Tiền trọ mỗi tuần, mượn mẹ không lãi, vay Quỹ tín dụng phường, mua chịu ở tạp hoá Cô Ba khi cạn vốn. Không bao giờ “chết ván”: luôn có đường làm lại.</p></div><div class="panel"><span class="ico">🏘️</span><h3>Khu phố có hồn</h3><p>Mỗi người trên phố có nhu cầu riêng (đói, thèm cà phê, mệt, muốn tán gẫu) và tự chọn việc. Họ nhớ quán phục vụ ra sao và kể lại cho người khác nghe.</p></div><div class="panel"><span class="ico">🧑‍🤝‍🧑</span><h3>Khách quen “như mọi khi”</h3><p>Tám khách quen, mỗi người một món ruột. Ghé đủ 3 lần thì thành khách quen, lần sau chỉ nói “Như mọi khi nha!” và bạn phải nhớ đúng món.</p></div><div class="panel"><span class="ico">📖</span><h3>Sáu tuyến truyện dài</h3><p>Tiệm sách cuối phố, Đêm văn nghệ, Phố Hiên Nhà trong sổ vẽ, Hộp đồ nghề của ba, Tạp hoá đầu ngõ, Trạm nghỉ của shipper. Mỗi chương một lựa chọn, mỗi tuyến ba kết khác nhau.</p></div><div class="panel"><span class="ico">🌦️</span><h3>Bốn mùa, ngày và đêm</h3><p>Nắng, mưa, bão, ngập, nắng gắt; thu lá vàng, hạ bằng lăng tím; Lễ hội Hiên Nhà, Trung Thu, Tết và hội chợ cuối tuần. Một năm trong game có 28 ngày.</p></div><div class="panel"><span class="ico">🧑‍🍳</span><h3>Người phụ, xe thứ hai, dạy nghề</h3><p>Tuyển bốn người phụ quán, xếp ca, dạy nghề cho họ, mua thêm xe cà phê đặt ở chợ, công viên hay bờ sông.</p></div><div class="panel"><span class="ico">🫘</span><h3>Chợ đầu mối và rang xay</h3><p>Dậy 5:00 đi chợ đầu mối lấy hàng rẻ hơn, mặc cả hai lần; tự rang hạt cà phê, canh kim chạy trên thang màu rồi “Ra lò” đúng lúc.</p></div><div class="panel"><span class="ico">🏛️</span><h3>Cơ quan, đơn vị phường</h3><p>Ngân hàng, Điện lực, Đội quản lý thị trường, công an phường… có giờ làm việc riêng, giấy tờ, thuế hằng tuần. Mô phỏng đơn giản, mức phạt là của trò chơi.</p></div><div class="panel"><span class="ico">🎨</span><h3>Trang trí và nâng cấp</h3><p>Nâng cấp quầy, bày bàn ghế, bảng phấn, biển hiệu, đèn trang trí sáng ban đêm. Sổ ảnh kỷ niệm tự dán những khoảnh khắc đáng nhớ.</p></div><div class="panel"><span class="ico">🎧</span><h3>Âm thanh tự tổng hợp</h3><p>Nhạc lo-fi đổi theo giờ, thời tiết, dịp lễ; tiếng phố, xe, gió, mưa, dế, chim. Game không vẽ những gì nằm ngoài màn hình nên chạy nhẹ.</p></div></div>
+    <p class="cta"><a class="btn alt" href="./huong-dan.html">Xem hướng dẫn chơi chi tiết →</a></p>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <a href="./support.html">Hỗ trợ / Support</a> · <a href="./privacy.html">Chính sách quyền riêng tư / Privacy Policy</a>
-    <p>© 2026 Nguyễn Thanh Phong</p>
-  </div>
-</footer>
-</body>
-</html>
+<section id="anh">
+  <h2 class="rib">Hình ảnh trong game</h2>
+  <div class="phones"><figure style="margin:0"><div class="phone"><img src="./shot-1.jpg" alt="Phố Hiên Nhà ban ngày" loading="lazy" width="420" height="912"></div><div class="cap">Phố Hiên Nhà buổi sáng</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-2.jpg" alt="Quầy pha chế" loading="lazy" width="420" height="912"></div><div class="cap">Quầy pha toàn màn hình</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-3.jpg" alt="Cư dân trên phố" loading="lazy" width="420" height="912"></div><div class="cap">Cư dân trên phố</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-4.jpg" alt="Bảng thương hiệu quán" loading="lazy" width="420" height="912"></div><div class="cap">Thương hiệu quán</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-5.jpg" alt="Phố về đêm" loading="lazy" width="420" height="912"></div><div class="cap">Phố về đêm</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-6.jpg" alt="Cốt truyện mở đầu" loading="lazy" width="420" height="912"></div><div class="cap">Màn mở đầu</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-7.jpg" alt="Hội thoại với anh Hoàng" loading="lazy" width="420" height="912"></div><div class="cap">Chuyện trò với khách</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-8.jpg" alt="Phố ngày mưa" loading="lazy" width="420" height="912"></div><div class="cap">Ngày mưa</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-9.jpg" alt="Hội thoại hàng xóm" loading="lazy" width="420" height="912"></div><div class="cap">Chuyện đời hàng xóm</div></figure><figure style="margin:0"><div class="phone"><img src="./shot-10.jpg" alt="Bảng cơ quan, đơn vị" loading="lazy" width="420" height="912"></div><div class="cap">Cơ quan, đơn vị phường</div></figure></div>
+</section>
+
+<main class="wrap">
+  <section id="cach-choi">
+    <h2 class="rib">Chơi thế nào?</h2>
+    <div class="steps">
+      <div class="step panel"><h3>Chọn nhân vật, đặt tên quán</h3><p>Chọn nhân vật nam hoặc nữ, xem màn mở đầu năm cảnh (bỏ qua được bất cứ lúc nào) rồi đặt tên cho xe cà phê, tên hiện ngay trên thân xe.</p></div>
+      <div class="step panel"><h3>Mua, pha và bán</h3><p>Mua nguyên liệu ở Cửa hàng, vào Quầy hàng chọn món rồi pha: kéo đồ thả vào ly, giữ tay để rót và thả ra khi mực chạm vạch vàng. Có khách thì bấm Bán hàng để giao ly.</p></div>
+      <div class="step panel"><h3>Lo tiền, lo nhà trọ</h3><p>Cuối tuần phải có tiền trọ. Thiếu thì mượn mẹ, vay quỹ hoặc mua chịu, miễn là bạn biết trả.</p></div>
+      <div class="step panel"><h3>Nâng cấp, trang trí, kết bạn</h3><p>Nâng quầy, bày bàn ghế, trò chuyện với hàng xóm, nhận nhiệm vụ và theo từng tuyến truyện.</p></div>
+    </div>
+    <div class="tip"><div class="who">💡</div><div class="say">Mẹo trong game: cứ làm theo món đang nhún ▼ là pha được hết. Chưa quen thì chạm nút ? để xem lại cách pha bất cứ lúc nào.</div></div>
+    <p class="cta"><a class="btn" href="./huong-dan.html">Đọc hướng dẫn đầy đủ</a></p>
+  </section>
+
+  <section id="hoi-dap">
+    <h2 class="rib">Hỏi nhanh đáp gọn</h2>
+    <details><summary>Game có miễn phí không? Có quảng cáo không?</summary><p>Miễn phí, không quảng cáo, không mua trong ứng dụng. Nếu thích, bạn có thể ủng hộ tác giả tuỳ tâm ở trang <a href="./ung-ho.html">Ủng hộ</a>, không bắt buộc.</p></details><details><summary>Chơi trên máy nào?</summary><p>iPhone, cần iOS 15.0 trở lên. Game hiện chỉ phát hành trên App Store, không chơi trực tuyến trên trình duyệt.</p></details><details><summary>Cần mạng không? Game có thu thập dữ liệu không?</summary><p>Chơi hoàn toàn ngoại tuyến. Tiến trình và ảnh kỷ niệm chỉ lưu trên máy của bạn; game không có tài khoản, không có quảng cáo. Chi tiết ở <a href="./privacy.html">Chính sách quyền riêng tư</a>.</p></details><details><summary>Chơi bao lâu thì hết?</summary><p>Không có màn kết thúc cố định. Có sáu tuyến truyện, các mốc uy tín Lv.1–5, mặt bằng giấc mơ, chuỗi quán… Bạn có thể chơi thong thả vài phút mỗi ngày.</p></details><details><summary>Ván đang chơi có mất khi cập nhật không?</summary><p>Không. Mỗi bản mới đều giữ nguyên ván đang chơi.</p></details><details><summary>Máy mình giật thì sao?</summary><p>Game tự đo và hạ chất lượng hình khi thấy máy giật, đồng thời không vẽ những thứ ngoài màn hình nên chạy khá nhẹ. Nếu vẫn thấy giật hoặc nóng máy, hãy gửi thư kèm mẫu iPhone để tác giả xem lại.</p></details><details><summary>Tôi gặp lỗi hoặc có góp ý?</summary><p>Gửi thư về <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a> kèm mẫu iPhone và phiên bản iOS. Nhiều thay đổi ở bản 1.11–1.13 đến từ góp ý của người chơi.</p></details>
+  </section>
+
+  <section id="cap-nhat">
+    <h2 class="rib">Nhật ký cập nhật</h2>
+    <div class="ver panel"><span class="v">Bản 1.13</span><p class="intro">Rang cà phê tại quán, dạy nghề, giao diện vừa mọi iPhone</p><p>Rang hạt tại quán từ uy tín Lv.3; kèm người phụ học nghề và mở lớp pha cà phê cho bà con; giao diện vừa khít iPhone từ SE đến 16 Pro Max, dọc lẫn ngang.</p></div><div class="ver panel"><span class="v">Bản 1.12</span><p class="intro">Chợ đầu mối sáng sớm</p><p>Dậy 5:00 đi chợ lấy hàng rẻ và ngon hơn, mặc cả hai lần mỗi chuyến; hàng tươi để quá hạn sẽ hỏng. Bảng gọn hơn trên điện thoại, dụng cụ pha vẽ lại dễ nhận ra.</p></div><div class="ver panel"><span class="v">Bản 1.11</span><p class="intro">Sửa theo góp ý người chơi</p><p>Dòng gợi ý khi pha to và rõ, báo “Tới vạch rồi, thả tay ra!”; nút “?” xem lại cách pha; ly chưa ngon có lời khuyên cụ thể; 10 ly đầu khách dễ tính hơn; hướng dẫn đầu game gọn hơn.</p></div><div class="ver panel"><span class="v">Bản 1.10</span><p class="intro">Sổ ảnh kỷ niệm, phố đổi thay, thực đơn theo buổi</p><p>Ảnh kỷ niệm tự dán vào sổ; hàng cây lớn dần, hàng xóm đổi thay; sáng có xôi, trưa có nước cam, tối có sữa chua đá và chè; chạy mượt hơn trên máy yếu.</p></div><div class="ver panel"><span class="v">Bản 1.9</span><p class="intro">Người phụ quán, xe thứ hai, bánh mì, đơn giao hàng</p><p>Bánh mì làm trên quầy, bốn người phụ để tuyển, khách quen “như mọi khi”, món riêng của quán, thời tiết lớn, hội chợ cuối tuần, phòng trọ và giấc mơ có mặt bằng.</p></div>
+  </section>
+
+  <section id="lien-he">
+    <h2 class="rib">Về tác giả</h2>
+    <div class="panel">
+      <p>Góc Phố Việt là dự án game độc lập do <strong>Nguyễn Thanh Phong</strong> làm một mình, với mong muốn có một trò chơi thư giãn mang không khí quen thuộc của phố Việt. Nhạc nền, âm thanh môi trường và hiệu ứng trong game đều được tự tổng hợp ngay trong ứng dụng.</p>
+      <p>Góp ý, báo lỗi: <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a> · <a href="./support.html">Trang hỗ trợ</a> · <a href="./ung-ho.html">Ủng hộ tác giả</a></p>
+    </div>
+  </section>
+
+  <section id="en">
+    <h2 class="rib">English</h2>
+    <div class="panel">
+      <h3>Góc Phố Việt (Vietnamese Street Corner)</h3>
+      <p>A cozy, hand-crafted simulation: run a tiny coffee cart on a Vietnamese street, brew every cup by hand, bake bánh mì, get to know the neighbours, and watch the street grow with you across four seasons. Free, no ads, no in-app purchases, plays offline. Requires iOS 15.0 or later. The game is in Vietnamese and English.</p>
+      <p>An independent game made by Nguyen Thanh Phong. Feedback: <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a></p>
+      <p class="cta" style="margin:.8rem 0 0"><a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">Get it on the App Store</a></p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">
+  <p><a href="./index.html">Trang chủ</a><a href="./huong-dan.html">Hướng dẫn chơi</a><a href="./support.html">Hỗ trợ / Support</a><a href="./privacy.html">Quyền riêng tư / Privacy</a><a href="./ung-ho.html">Ủng hộ tác giả</a></p>
+  <p class="small">Góc Phố Việt là trò chơi hư cấu. Nhân vật, địa danh, cơ quan, ứng dụng và mức phạt trong game đều là tên tưởng tượng, đã giản lược. © Nguyễn Thanh Phong.</p>
+</div></footer>
+</body></html>
