@@ -4,9 +4,7 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiê
 
 **Phiên bản web hiện tại: 0.75.1.** Bản app trên App Store đánh số riêng (đang phát hành: 1.12, tương ứng web 0.72.1).
 
-- **Chơi:** https://goc-pho-viet.netlify.app/
-- **Cài lên iPhone:** mở link bằng Safari → nút Chia sẻ → **Thêm vào Màn hình chính**.
-- **Cài lên Android:** mở bằng Chrome → menu ⋮ → **Cài đặt ứng dụng**.
+- **Chơi trên web: ĐÃ ĐÓNG từ 06/12/2026** (https://goc-pho-viet.netlify.app/ chỉ còn trang thông báo, trang hỗ trợ và chính sách riêng tư). Game chỉ có trên App Store. Mở lại: xem ghi chú đầu `netlify.toml`.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (trả phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
 ## Game có gì (đến bản web 0.75.1)
@@ -131,7 +129,7 @@ Hoạ sĩ có thể thay từng lớp SVG trong `public/art/world/` nếu giữ 
 
 ## Phát hành
 
-- **Web:** chạy trên Netlify (https://goc-pho-viet.netlify.app/), tự build lại mỗi lần đẩy lên `main` theo `netlify.toml`. Trang hỗ trợ: `/support.html`; chính sách riêng tư: `/privacy.html`. Trang ủng hộ tác giả (mã VietQR, chỉ có trên web, không link từ app iOS, Hỗ trợ hay Chính sách): `/ung-ho.html`; tệp nằm trong `web-only/` và `netlify.toml` chép vào `dist` nên không vào bản iOS.
+- **Web:** Netlify (https://goc-pho-viet.netlify.app/); từ 06/12/2026 chỉ còn trang thông báo "tạm đóng" (`web-only/index.html`), mã game bị xoá khỏi bản deploy và `web-only/sw.js` gỡ service worker cũ; tự build lại mỗi lần đẩy lên `main` theo `netlify.toml`. Trang hỗ trợ: `/support.html`; chính sách riêng tư: `/privacy.html`. Trang ủng hộ tác giả (mã VietQR, chỉ có trên web, không link từ app iOS, Hỗ trợ hay Chính sách): `/ung-ho.html`; tệp nằm trong `web-only/` và `netlify.toml` chép vào `dist` nên không vào bản iOS.
 - **Trước mỗi bản:** làm theo `docs/RELEASE_CHECKLIST.md` (đo hiệu năng trên iPhone thật, chơi thử, build và test) và tăng `VERSION` trong `src/version.ts` và `public/sw.js`.
 - **iOS:** bản app dùng Capacitor, nằm trên nhánh `app-capacitor` và build với `--mode app` (đường dẫn tương đối). Workflow `auto-ios-release.yml` tự gộp `main` vào `app-capacitor`, build, ký và đưa lên TestFlight mỗi khi có thay đổi mã. Chỉ bước **Gửi duyệt (Add for Review)** trong App Store Connect là làm tay. Workflow `ios-testflight.yml` chạy tay khi cần.
 - **Android / Google Play:** làm sau (cần tài khoản nhà phát triển và đợt thử kín 12 người trong 14 ngày).
