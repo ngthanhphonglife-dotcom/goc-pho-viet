@@ -20,6 +20,8 @@ export interface FloorGuest {
   got?: number;
   /** Phase 66: đã gọi thêm một lần (bánh hoặc thêm ly) — mỗi khách chỉ gọi thêm một lần. */
   again?: boolean;
+  /** Phase 67: khách trong nhóm tiệc sinh nhật đặt trước. */
+  party?: boolean;
 }
 
 export const FLOOR = {
@@ -44,7 +46,7 @@ export class ShopFloor {
   /** Khách mỗi phút thật (Boot cung cấp). */
   rate: () => number = () => 0;
   /** Chọn món cho khách mới (Boot cung cấp). */
-  pick: () => { recipe: string; look: string; type: string } | null = () => null;
+  pick: () => { recipe: string; look: string; type: string; party?: boolean } | null = () => null;
   patienceMul: () => number = () => 1;
   /** Phase 66: số bàn hiện có (Boot cung cấp từ Cafe). */
   tables: () => number = () => FLOOR.tables;
@@ -68,7 +70,7 @@ export class ShopFloor {
     const seat = this.freeSeat();
     if (seat < 0 || !p) return null;
     const max = FLOOR.patience * this.patienceMul();
-    const g: FloorGuest = { uid: ++this.uid, look: p.look, type: p.type, seat, recipe: p.recipe, state: "enter", t: 0, patience: max, max };
+    const g: FloorGuest = { uid: ++this.uid, look: p.look, type: p.type, seat, recipe: p.recipe, state: "enter", t: 0, patience: max, max, ...(p.party ? { party: true } : {}) };
     this.guests.push(g);
     return g;
   }
@@ -111,6 +113,9 @@ export class ShopFloor {
     g.got = quality; g.state = "eat"; g.t = 0;
     return g;
   }
+
+  /** Số ghế còn trống (không có khách, không bẩn). */
+  get free(): number { const taken = new Set(this.guests.map((g) => g.seat)); let n = 0; for (let i = 0; i < this.seats; i++) if (!taken.has(i) && !this.dirty.has(i)) n++; return n; }
 
   clean(seat: number): boolean { return this.dirty.delete(seat); }
 

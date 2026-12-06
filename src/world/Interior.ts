@@ -18,7 +18,7 @@ const DOOR = { x: 1130, y: 800 };
 /** Quầy pha nhìn từ trên: mặt quầy (trên) và mặt trước (dưới); người đứng sau quầy lộ nửa người trên. */
 const COUNTER = { x0: 20, x1: 540, top: 470, front: 560, bottom: 640 };
 const WIN = { xs: [580, 770], w: 140, y: 64, h: 160 };
-const SIGN = { x: 500, y: 248, w: 320, h: 62 };
+const SIGN = { x: 500, y: 226, w: 320, h: 92 };
 /** Chỗ đứng sau quầy: chủ quán ở giữa, người phụ hai bên. */
 export const BAR_SPOTS = { me: { x: 280, y: 528 }, staff: [{ x: 120, y: 524 }, { x: 440, y: 524 }] };
 /** Bàn (tâm mặt bàn); mỗi bàn 2 ghế nhựa phía sau bàn: khách ngồi quay mặt ra phía người chơi, mặt bàn che phần chân (như các game quản lý quán). */
@@ -28,7 +28,9 @@ export const seatPos = (i: number) => { const t = TABLES[Math.floor(i / 2)], sid
 
 export interface InteriorView { guests: FloorGuest[]; dirty: number[]; staff: { look: string; anim: Anim }[]; me: { look: string; anim: Anim } | null; brand: string; minute: number; ready: string[]; names: Record<string, string>;
   /** Phase 66: số bàn, đồ trang trí, tủ bánh — đổi thì vẽ lại phòng. */
-  layout?: { tables: number; decor: string[]; pastry: boolean } }
+  layout?: { tables: number; decor: string[]; pastry: boolean };
+  /** Phase 67: điểm đánh giá, đêm nhạc, phục vụ bàn, ghế của nhóm tiệc (vẽ bóng bay). */
+  stars?: number; music?: boolean; waiter?: { look: string; anim: Anim } | null; partySeats?: number[] }
 
 export class Interior {
   readonly root = new Container();
@@ -39,6 +41,9 @@ export class Interior {
   private layer = new Container();
   private bubbles = new Container();
   private brandT: Text;
+  /** Phase 67: điểm đánh giá dưới bảng tên. */
+  private starT: Text;
+  private fx = 0;
   private chars = new Map<string, Character>();
   private tex: Map<string, CharTextures> | null = null;
   private byId: Map<string, CharInfo>;
@@ -58,7 +63,9 @@ export class Interior {
     this.layer.sortableChildren = true;
     this.brandT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 40, fill: 0xfff3e0 } });
     this.brandT.anchor.set(0.5);
-    this.root.addChild(this.bg, this.sky, this.brandT, this.layer, this.front, this.marks, this.bubbles);
+    this.starT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 24, fill: 0xf2c26b } });
+    this.starT.anchor.set(0.5, 0);
+    this.root.addChild(this.bg, this.sky, this.brandT, this.starT, this.layer, this.front, this.marks, this.bubbles);
   }
 
   setTextures(tex: Map<string, CharTextures>, rs: number): void {
@@ -271,7 +278,7 @@ export class Interior {
     }
     this.drawSky(v.minute);
     if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, (SIGN.w - 40) / Math.max(1, this.brandT.width)) * this.rs); }
-    this.brandT.position.set(R(SIGN.x + SIGN.w / 2), R(SIGN.y + SIGN.h / 2));
+    this.brandT.position.set(R(SIGN.x + SIGN.w / 2), R(SIGN.y + 32));
     const seen = new Set<string>();
     const put = (key: string, look: string, x: number, y: number, dir: 1 | -1, anim: Anim, z = y) => {
       const c = this.char(key, look);
@@ -286,6 +293,17 @@ export class Interior {
     // sau quầy: zIndex thấp hơn mặt trước quầy (front nằm trên layer)
     if (v.me) put("me", v.me.look, BAR_SPOTS.me.x, BAR_SPOTS.me.y, 1, v.me.anim);
     v.staff.slice(0, 2).forEach((s, i) => put("staff#" + s.look, s.look, BAR_SPOTS.staff[i].x, BAR_SPOTS.staff[i].y, i ? -1 : 1, s.anim));
+    // Phase 67: phục vụ bàn đứng giữa quầy và tủ mát; đêm nhạc: người chơi đàn ở góc ghế băng
+    if (v.waiter) put("waiter", v.waiter.look, 565, 690, -1, v.waiter.anim);
+    if (v.music) put("musician", "kh_dl2", 150, 1560, 1, "sit");
+    this.fx += dt;
+    if (v.stars !== undefined) {
+      const st = `${"★".repeat(Math.round(v.stars))}${"☆".repeat(5 - Math.round(v.stars))} ${v.stars.toFixed(1).replace(".", ",")}`;
+      if (this.starT.text !== st) this.starT.text = st;
+      this.starT.scale.set(this.rs);
+      this.starT.position.set(R(SIGN.x + SIGN.w / 2), R(SIGN.y + 52));
+      this.starT.visible = true;
+    } else this.starT.visible = false;
     // khách
     for (const gu of v.guests) {
       const s = seatPos(gu.seat), key = "g#" + gu.uid;
@@ -301,6 +319,22 @@ export class Interior {
     }
     // ly bẩn trên bàn
     const m = this.marks.clear();
+    // Phase 67: bóng bay trên ghế nhóm tiệc, nốt nhạc bay quanh người chơi đàn
+    for (const ti of new Set((v.partySeats ?? []).map((i) => Math.floor(i / 2)))) {   // bóng bay buộc ở góc bàn tiệc
+      const t = TABLES[ti];
+      for (const side of [-1, 1]) {
+        const bx = t.x + side * 126, bob = Math.sin(this.fx * 2 + ti + side) * 5;
+        for (const [dx, dy, c] of [[-14, 0, 0xe58fb0], [12, -10, 0xf2c26b], [0, -30, 0x8fc1d4]] as const) {
+          m.moveTo(R(bx), R(t.y - 20)).lineTo(R(bx + dx), R(t.y - 110 + dy + bob)).stroke({ width: R(1.5), color: 0x4b2e2e });
+          m.ellipse(R(bx + dx), R(t.y - 126 + dy + bob), R(13), R(17)).fill(c).stroke({ width: R(2), color: 0x4b2e2e });
+        }
+      }
+    }
+    if (v.music) for (let k = 0; k < 3; k++) {
+      const ph = (this.fx * 0.6 + k / 3) % 1, nx = 200 + k * 34 + Math.sin((this.fx + k) * 2) * 12, ny = 1500 - ph * 220;
+      m.circle(R(nx), R(ny), R(9)).fill({ color: 0x4b2e2e, alpha: 1 - ph });
+      m.rect(R(nx + 6), R(ny - 34), R(4), R(34)).fill({ color: 0x4b2e2e, alpha: 1 - ph });
+    }
     for (const i of v.dirty) { const s = seatPos(i), t = TABLES[Math.floor(i / 2)]; const x = t.x + (s.dir > 0 ? -58 : 58); m.roundRect(R(x - 9), R(t.y - 24), R(18), R(24), R(4)).fill(0xfffaf1).stroke({ width: R(2), color: 0x4b2e2e }); m.rect(R(x - 6), R(t.y - 18), R(12), R(8)).fill(0x6b3f22); }
     this.marks.zIndex = 1;
     // bong bóng món

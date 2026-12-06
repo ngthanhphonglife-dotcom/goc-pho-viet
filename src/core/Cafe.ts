@@ -23,7 +23,23 @@ export const PASTRY = { id: "banh", name: "Bánh ngọt", price: 18_000 };
 /** Khả năng một khách uống xong gọi thêm (bánh hoặc thêm ly). */
 export const CAFE_AGAIN = { base: 0.2, pastry: 0.25 };
 
-export interface CafeState { owned: CafeItemId[] }
+/** Phase 67: phục vụ bàn riêng của quán, đêm nhạc, tiệc sinh nhật đặt trước, điểm đánh giá. */
+export const WAITER = { name: "Khang", look: "khang", wage: 120_000, every: 2.6 };
+export const MUSIC = { cost: 300_000, from: 18 * 60, to: 21 * 60, rateMul: 1.4, tipMul: 1.2, look: "kh_dl2" };
+export const PARTY = { size: 4, bonus: 150_000, reputation: 3, chance: 0.35, minRating: 3, hours: [14, 15, 16, 19] };
+
+export interface CafeParty { day: number; minute: number; accepted: boolean; started?: boolean; done?: "ok" | "fail" | "none"; uids?: number[] }
+export interface CafeState {
+  owned: CafeItemId[];
+  /** Phase 67: điểm đánh giá trung bình (1–5) và số ngày đã chấm (tối đa 6 ngày gần nhất có trọng số). */
+  rating?: number; ratingDays?: number;
+  /** Phase 67: có thuê phục vụ bàn; ngày đã trả công gần nhất. */
+  waiter?: boolean; waiterPaid?: number;
+  /** Phase 67: ngày đã đặt đêm nhạc. */
+  music?: number;
+  /** Phase 67: tiệc sinh nhật được đặt (lời mời của ngày hôm nay). */
+  party?: CafeParty;
+}
 
 export class Cafe {
   constructor(private state: GameState) {}
@@ -39,6 +55,65 @@ export class Cafe {
   get tipMul(): number { return this.has("caycanh") ? 1.1 : 1; }
   /** Khả năng khách gọi thêm sau khi uống xong. */
   get againChance(): number { return CAFE_AGAIN.base + (this.pastry ? CAFE_AGAIN.pastry : 0); }
+
+  // ---------------------------------------------------------------- Phase 67
+  /** Điểm đánh giá hiện tại (mặc định 3,0 khi chưa có ngày nào). */
+  get rating(): number { return this.state.value.cafe?.rating ?? 3; }
+  /** Đánh giá kéo khách: 1★ ×0,91 · 3★ ×1,03 · 5★ ×1,15. */
+  get ratingMul(): number { return 0.85 + 0.06 * this.rating; }
+  /** Chấm điểm một ngày bán trong quán: tỉ lệ khách vui, khách bỏ về, bàn bẩn cuối ngày, đồ trang trí. */
+  dayScore(d: { served: number; happy: number; lost: number; dirty: number }): number {
+    const n = d.served + d.lost;
+    if (!n) return this.rating;
+    const sc = 1.6 + 3.2 * (d.happy / n) - 1.5 * (d.lost / n) - (d.dirty > 2 ? 0.4 : 0) + 0.2 * this.decor.length;
+    return Math.max(1, Math.min(5, Math.round(sc * 10) / 10));
+  }
+  /** Cập nhật điểm trung bình sau một ngày (trung bình trượt, ngày mới nặng dần). Trả về điểm mới. */
+  rate(score: number): number {
+    let out = score;
+    this.state.update((s: GameStateData) => {
+      const c = (s.cafe ??= { owned: [] }), n = Math.min(6, c.ratingDays ?? 0);
+      out = Math.round((((c.rating ?? 3) * n + score) / (n + 1)) * 10) / 10;
+      c.rating = out; c.ratingDays = (c.ratingDays ?? 0) + 1;
+    });
+    return out;
+  }
+  get waiter(): boolean { return !!this.state.value.cafe?.waiter; }
+  setWaiter(on: boolean): void { this.state.update((s: GameStateData) => { (s.cafe ??= { owned: [] }).waiter = on; }); }
+  /** Trả công phục vụ bàn cho hôm nay (một lần mỗi ngày). Trả về số tiền đã trả, 0 nếu đã trả rồi, -1 nếu thiếu tiền. */
+  payWaiter(day: number): number {
+    const c = this.state.value.cafe;
+    if (!c?.waiter || c.waiterPaid === day) return 0;
+    if (this.state.value.money < WAITER.wage) return -1;
+    this.state.update((s: GameStateData) => { s.money -= WAITER.wage; s.cafe!.waiterPaid = day; });
+    return WAITER.wage;
+  }
+  waiterOn(day: number): boolean { return this.waiter && this.state.value.cafe?.waiterPaid === day; }
+  /** Đêm nhạc: đặt trong ngày, trước 18:00. */
+  musicBlocked(day: number, minute: number): string | null {
+    if (this.state.value.cafe?.music === day) return "Hôm nay đã đặt";
+    if (minute >= MUSIC.from) return "Chỉ đặt được trước 18:00";
+    if (this.state.value.money < MUSIC.cost) return "Chưa đủ tiền";
+    return null;
+  }
+  bookMusic(day: number, minute: number): boolean {
+    if (this.musicBlocked(day, minute)) return false;
+    this.state.update((s: GameStateData) => { s.money -= MUSIC.cost; (s.cafe ??= { owned: [] }).music = day; });
+    return true;
+  }
+  musicOn(day: number, minute: number): boolean { return this.state.value.cafe?.music === day && minute >= MUSIC.from && minute < MUSIC.to; }
+  get party(): CafeParty | undefined { return this.state.value.cafe?.party; }
+  /** Đầu ngày: có thể có một nhóm khách hỏi đặt tiệc sinh nhật (quán từ 3★, có ít nhất 4 bàn... đủ 2 bàn trống là được). */
+  offerParty(day: number, rng: () => number): CafeParty | null {
+    const cur = this.party;
+    if (cur?.day === day) return null;
+    if (this.rating < PARTY.minRating || rng() >= PARTY.chance) { this.state.update((s: GameStateData) => { (s.cafe ??= { owned: [] }).party = { day, minute: 0, accepted: false, done: "none" }; }); return null; }
+    const p: CafeParty = { day, minute: PARTY.hours[Math.floor(rng() * PARTY.hours.length) % PARTY.hours.length] * 60, accepted: false };
+    this.state.update((s: GameStateData) => { (s.cafe ??= { owned: [] }).party = p; });
+    return p;
+  }
+  acceptParty(): void { this.state.update((s: GameStateData) => { if (s.cafe?.party) s.cafe.party.accepted = true; }); }
+  patchParty(f: (p: CafeParty) => void): void { this.state.update((s: GameStateData) => { if (s.cafe?.party) f(s.cafe.party); }); }
 
   /** Lý do chưa mua được (null = mua được). */
   blocked(id: CafeItemId): string | null {
