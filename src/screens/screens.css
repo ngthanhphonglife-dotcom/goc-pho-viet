@@ -198,7 +198,7 @@
 .brew-full .card.brew-card { position: fixed; inset: 0; width: 100vw !important; max-width: none !important; height: 100dvh; max-height: none; border-radius: 0; border: 0; padding: 0; background: radial-gradient(ellipse at 50% 20%, #5a3d2c, #2b1d17 75%); box-shadow: none; }
 .brew-full .card.brew-card > .head { display: none; }
 .brew-full .card.brew-card > .modal-body { zoom: 1; padding: 0; overflow: hidden; height: 100%; display: flex; justify-content: center; }
-.brew-stage { --s: calc(min(100vw, 45dvh) / 1000); position: relative; width: calc(1000 * var(--s)); height: 100%; padding: calc(var(--safe-t) + 10 * var(--s)) 0 calc(var(--safe-b) + 6 * var(--s)); box-sizing: border-box; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--ink); }
+.brew-stage { --s: calc(min(100vw, 45dvh, (100dvh - var(--safe-t) - var(--safe-b) - 132px) / 1.825) / 1000); position: relative; width: calc(1000 * var(--s)); height: 100%; padding: calc(var(--safe-t) + 10 * var(--s)) 0 calc(var(--safe-b) + 6 * var(--s)); box-sizing: border-box; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--ink); }
 /* phía trước quầy: khách, lời gọi món, thẻ công thức */
 .bs-top { position: relative; z-index: 1; flex: none; display: grid; grid-template-columns: calc(250 * var(--s)) 1fr; grid-template-rows: auto auto; gap: calc(10 * var(--s)) calc(14 * var(--s)); padding: calc(16 * var(--s)) calc(20 * var(--s)) calc(14 * var(--s)); background: linear-gradient(#f4d9a8, #e8bf86); border-radius: calc(28 * var(--s)) calc(28 * var(--s)) 0 0; border: calc(5 * var(--s)) solid #4b2e2e; border-bottom: 0; }
 .bs-guest { grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; border-radius: calc(24 * var(--s)); transition: box-shadow 120ms, background 120ms; }
@@ -1192,3 +1192,16 @@
 @media (orientation: landscape) { .brew-stage { --fs-min: 0px; } .bs-cancel.btn, .bs-help.btn { right: auto; top: auto; bottom: 12px; left: 12px; } .bs-help.btn { left: 82px; } }
 .brew-stage { --fs-min: 9px; }
 @media (orientation: landscape) { .brew-stage { --fs-min: 0px; } }
+
+/* 0.75.1 — màn pha dọc: nút "?" và "Huỷ" nằm dưới thẻ công thức (không che dòng bước cuối), "?" không đè "Huỷ" */
+@media (orientation: portrait) {
+  .bs-top { padding-bottom: calc(14 * var(--s) + 26px); }
+  .bs-cancel.btn, .bs-help.btn { bottom: -14px; }
+  .bs-help.btn { right: calc(150 * var(--s) + 10px); }
+}
+/* máy thấp (iPhone SE): chữ nhỏ nhất vẫn 9px nên nội dung co chậm hơn → chừa thêm chỗ */
+@media (orientation: portrait) and (max-height: 720px) {
+  .brew-stage { --s: calc(min(100vw, 45dvh, (100dvh - var(--safe-t) - var(--safe-b) - 194px) / 1.825) / 1000); }
+}
+/* 0.75.1 — hàng nguyên liệu trên cùng: nhãn dài ("Đậu xanh, hành phi") rộng hơn ô để tối đa 2 dòng, không làm hàng cao thêm */
+.bs-back .bd-tool .bd-name { width: calc(100% + 28 * var(--s)); margin: 0 calc(-14 * var(--s)); box-sizing: border-box; padding: 0 calc(2 * var(--s)); }
