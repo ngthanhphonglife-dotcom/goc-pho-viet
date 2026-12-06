@@ -162,8 +162,8 @@ def overlay(t,look):
         BH=560; ov.alpha_composite(awning(W,90,12),(0,0)); ov.alpha_composite(band(W,BH,th),(0,H-BH)); d=ImageDraw.Draw(ov); d.rectangle([0,H-BH-10,W,H-BH],fill=th["acc"]+(255,))
         lines(ov,L,W//2,H-BH+70,64,fg,76,sh); draw_text(ov,(W//2,1535),"Góc Phố Việt · Tải về trên App Store",32,th["acc"],anchor="mm")
     elif lay=="tren":
-        BH=440; ov.alpha_composite(band(W,BH,th),(0,0)); ov.alpha_composite(awning(W,90,12),(0,0)); d=ImageDraw.Draw(ov); d.rectangle([0,BH,W,BH+10],fill=th["acc"]+(255,))
-        lines(ov,L,W//2,290,64,fg,76,sh); pill(ov,W//2,1490,760,96,"Tải về trên App Store",38,th)
+        BH=540; ov.alpha_composite(band(W,BH,th),(0,0)); ov.alpha_composite(awning(W,90,12),(0,0)); d=ImageDraw.Draw(ov); d.rectangle([0,BH,W,BH+10],fill=th["acc"]+(255,))
+        lines(ov,L,W//2,285,64,fg,76,sh); pill(ov,W//2,BH-85,760,96,"Tải về trên App Store",38,th)
     else:
         ov.alpha_composite(awning(W,90,12),(0,0)); n=len(L); ch=n*76+150; y0=1470-ch-110
         card(ov,(60,y0,W-60,y0+ch),th); lines(ov,L,W//2,y0+60,64,th["cardfg"],76); draw_text(ov,(W//2,y0+ch-50),"Xe cà phê của cả khu phố",32,CRIM,anchor="mm")
