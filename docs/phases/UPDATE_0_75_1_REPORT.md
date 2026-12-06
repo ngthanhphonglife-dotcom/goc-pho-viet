@@ -1,4 +1,4 @@
-# Bản 0.75.1: Màn pha chế vừa khít mọi iPhone (SE → 16 Pro Max)
+# Bản 0.75.1: Giao diện vừa khít mọi iPhone (SE → 16 Pro Max)
 
 Người chơi gửi ảnh chụp màn pha trên iPhone: hàng đồ nghề dưới cùng bị thanh "Tiếp theo:" che. Rà lại từ iPhone 11 đến mới nhất.
 
@@ -13,12 +13,15 @@ Người chơi gửi ảnh chụp màn pha trên iPhone: hàng đồ nghề dư�
 - `--s` trừ vùng an toàn và một khoảng cố định: 132px (máy thường), 194px (máy cao ≤ 720px như iPhone SE).
 - Màn dọc: nút "?" và "Huỷ" dời xuống dưới thẻ công thức (thêm đệm dưới), "?" lùi sang trái, không chạm "Huỷ".
 - Nhãn hàng nguyên liệu trên cùng rộng hơn ô, tối đa 2 dòng.
+- Rà tiếp HUD và 11 bảng (Quầy, Nguyên liệu, Nâng cấp, Trang trí, Nhiệm vụ, Nhật ký, Túi, Cơ quan, Danh tiếng, Cửa hàng, Cài đặt): chỉ bảng Cài đặt (nội dung dài) lấn tai thỏ 2–6px vì lớp nền bảng căn giữa theo cả màn hình. Giờ `.overlay` (`src/ui/style.css`) có đệm vùng an toàn trên và dưới nên mọi bảng căn giữa trong vùng an toàn.
 
 ## Kiểm thử
 
 - Đo cả 15 món trên 8 khung máy (SE, 11, 11 Pro/X, 12 mini, 13/14, 15/16, 16 Pro, 16 Pro Max): bàn pha không tràn, hàng cuối không lòi, thanh gợi ý nằm trong màn hình, nút không đè thẻ.
 - `tests/devices0751.spec.ts` (mới): 8 khung máy × 5 món (có món nhãn dài, thẻ dài); qua hết.
-- `tests/brew047.spec.ts`, `tests/ui-layout.spec.ts` qua ở iPhone 15 và 360x640.
+- `tests/devices0751b.spec.ts` (mới): HUD không tràn / không đè nhau / không lấn tai thỏ + 11 bảng nằm trong vùng an toàn, nút ✕ bấm được; 8 khung máy, qua hết.
+- `tests/brew047`, `ui-layout`, `phase23`, `ux0331` qua ở iPhone 15 và 15 Pro Max (tai thỏ).
+- `tests/ux0331.spec.ts` (bài âm thanh) trượt từ trước trên bản 0.75.0: tiếng bước chân chen vào cuối nhật ký âm thanh; sửa bài test tìm "tap" trong 8 tiếng cuối.
 
 ## Ghi chú
 

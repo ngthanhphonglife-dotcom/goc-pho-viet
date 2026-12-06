@@ -218,7 +218,7 @@ body {
 
 /* ---------------- Popup placeholder ---------------- */
 .overlay {
-  position: absolute; inset: 0;
+  position: absolute; inset: 0; box-sizing: border-box; padding: var(--safe-t, 0px) 0 var(--safe-b, 0px); /* 0.75.1: bảng căn giữa trong vùng an toàn, không lấn tai thỏ */
   background: rgba(0, 0, 0, 0.55);
   display: flex; align-items: center; justify-content: center;
   pointer-events: auto;
