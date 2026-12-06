@@ -3475,7 +3475,10 @@ export const PAIRS: [vi: string, en: string][] = [
   ["Bán {0} ly sau 17:00 (chiều mưa rào)", "Sell {0} cups after 17:00 (rainy evenings)"],
   ["{0} nhớ ngay món quen của {1}: \"Nhớ hay ghê!\"", "{0} remembers {1}'s usual right away: \"Good memory!\""],
   [" Giờ rảnh là {0} tự pha sẵn món bán chạy.", "From now on {0} pre-makes your best sellers when idle."],
-  [" Giờ {0} nhớ cả món \"như mọi khi\" của khách quen.", "Now {0} also remembers regulars' \"the usual\"."],
-  ["Tay nghề {0} trở lên: rảnh là tự pha sẵn món bán chạy lên khay. Tay nghề {1} trở lên: nhớ món \"như mọi khi\" của khách quen, chủ khỏi phải đoán. Cứ giao quầy cho họ rồi đi làm nhiệm vụ nhé.", "Skill {0} and up: pre-makes your best sellers onto the tray when idle. Skill {1} and up: remembers regulars' \"the usual\" so you don't have to guess. Hand the stall over and go do your quests."],
+  [" Giờ {0} tự nhận đơn giao hàng làm được.", "From now on {0} accepts delivery orders it can handle."],
+  [" Giờ {0} nhớ cả món \"như mọi khi\" của khách quen và chạy qua tạp hoá mua bù hàng sắp hết.", "Now {0} also remembers regulars' \"the usual\" and pops over to the grocery to restock what is running low."],
+  ["Tay nghề {0} trở lên: rảnh là tự pha sẵn món bán chạy lên khay. Tay nghề {1}: tự nhận đơn giao hàng làm được. Tay nghề {2} trở lên: nhớ món \"như mọi khi\" của khách quen và chạy qua tạp hoá mua bù hàng sắp hết (chừa lại ít nhất 100.000đ cho chủ). Cứ giao quầy cho họ rồi đi làm nhiệm vụ nhé.", "Skill {0} and up: pre-makes your best sellers onto the tray when idle. Skill {1}: accepts delivery orders it can handle. Skill {2} and up: remembers regulars' \"the usual\" and pops over to the grocery to restock what is running low (always leaves you at least 100,000đ). Hand the stall over and go do your quests."],
   ["Quà ngày {0}: {1}", "Day {0} gift: {1}"],
+  ["{0} nhận giúp đơn #{1}: {2}.", "{0} took order #{1} for you: {2}."],
+  ["{0} chạy qua tạp hoá Cô Ba mua {1} cho quán: −{2}.", "{0} popped over to Co Ba's grocery and bought {1} for the stall: −{2}."],
 ];

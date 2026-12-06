@@ -57,6 +57,12 @@ export const SKILL_MAX = SKILL_XP.length;
 /** Phase 63: tay nghề để người phụ tự pha sẵn món bán chạy lúc rảnh, và để nhớ món "như mọi khi" của khách quen. */
 export const STAFF_STOCK_LV = 2;
 export const STAFF_USUAL_LV = 4;
+/** Phase 64: tay nghề 3 tự nhận đơn giao hàng làm được; tay nghề 4 chạy qua tạp hoá mua bù nguyên liệu sắp hết. */
+export const STAFF_ORDER_LV = 3;
+export const STAFF_SHOP_LV = 4;
+/** Phase 64: người phụ đi chợ giùm chừa lại ít nhất bấy nhiêu tiền cho chủ, và tối đa bấy chuyến một ngày. */
+export const STAFF_SHOP_KEEP = 100_000;
+export const STAFF_SHOP_TRIPS = 3;
 export const SKILL_NAMES = ["", "Mới vào", "Quen tay", "Thạo việc", "Lành nghề", "Cao tay"];
 
 export interface StaffMember { shift: ShiftId; xp: number }
