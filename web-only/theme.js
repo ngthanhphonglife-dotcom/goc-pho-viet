@@ -92,4 +92,23 @@
     var w = document.querySelector(".nav .wrap"), a = w && w.querySelector("a.l.on");
     if (w && a && w.scrollWidth > w.clientWidth + 1) w.scrollLeft = Math.max(0, a.offsetLeft - (w.clientWidth - a.offsetWidth) / 2);
   });
+
+  // nút lên đầu trang (góc dưới phải), hiện khi đã cuộn xuống
+  ready(function () {
+    var vi = (document.documentElement.getAttribute("data-lang") || "vi") !== "en";
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "totop"; b.hidden = true;
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function label() { var en = document.documentElement.getAttribute("data-lang") === "en"; b.setAttribute("aria-label", en ? "Back to top" : "Lên đầu trang"); b.title = en ? "Back to top" : "Lên đầu trang"; }
+    label();
+    try { new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] }); } catch (e) {}
+    var shown = false, tick = false;
+    function upd() { tick = false; var on = (window.pageYOffset || document.documentElement.scrollTop) > 600; if (on !== shown) { shown = on; if (on) b.hidden = false; requestAnimationFrame(function () { b.classList.toggle("on", on); }); if (!on) setTimeout(function () { if (!shown) b.hidden = true; }, 250); } }
+    window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+    b.addEventListener("click", function () {
+      var reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
+    document.body.appendChild(b); upd();
+  });
 })();

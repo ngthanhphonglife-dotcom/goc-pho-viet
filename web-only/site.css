@@ -265,3 +265,29 @@ section { padding: 1.8rem 0 .4rem; }
   .tile .ico { width: 36px; height: 36px; font-size: 1.15rem; margin-bottom: .3rem; }
   .tile h3 { font-size: 1rem; } .tile p { font-size: .84rem; margin-bottom: .3rem; } .tile .go { font-size: .86rem; }
 }
+
+/* ---------- Hình minh hoạ trong Hướng dẫn chơi ---------- */
+.gal { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.1rem; margin: 1rem 0 1.4rem; }
+.gal figure { margin: 0; width: 176px; text-align: center; }
+.gal .phone { display: block; width: 100%; padding: 6px; border-radius: 22px; scroll-snap-align: none; transition: transform .18s ease; }
+.gal .phone:hover { transform: translateY(-3px); }
+.gal .phone img { border-radius: 16px; }
+.gal .cap { margin-top: .55rem; font-size: .88rem; line-height: 1.35; color: var(--sub); font-weight: 600; }
+.gal figure:first-child:last-child { width: 220px; }
+.gal-note { text-align: center; margin: -.6rem 0 1rem; }
+section[id="man-hinh"] .gal figure:first-child, section[id="man-hinh-en"] .gal figure:first-child { width: 240px; }
+@media (max-width: 700px) {
+  .gal { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; padding: .3rem .2rem 1rem; margin-left: -.2rem; margin-right: -.2rem; -webkit-overflow-scrolling: touch; }
+  .gal figure { flex: 0 0 auto; width: 150px; scroll-snap-align: center; }
+  section[id="man-hinh"] .gal figure:first-child, section[id="man-hinh-en"] .gal figure:first-child { width: 190px; }
+  .gal figure:first-child:last-child { margin: 0 auto; }
+}
+.nb { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; margin-right: .45rem; border-radius: 50%; background: var(--primary); color: #fff; font-size: .8em; font-weight: 800; border: 2px solid #fff; box-shadow: 0 0 0 2px var(--primary); vertical-align: .08em; }
+
+/* ---------- Nút lên đầu trang ---------- */
+.totop { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(4.6rem, calc(env(safe-area-inset-bottom) + 4.2rem)); z-index: 60; width: 3rem; height: 3rem; display: grid; place-items: center; border: 2px solid #fff; border-radius: 50%; background: var(--primary); color: #fff; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); opacity: 0; transform: translateY(12px) scale(.9); transition: opacity .22s ease, transform .22s ease, background .15s ease; -webkit-tap-highlight-color: transparent; }
+.totop[hidden] { display: none; }
+.totop.on { opacity: 1; transform: none; }
+.totop:hover { background: var(--primary-d); filter: brightness(1.08); }
+.totop:focus-visible { outline: 3px solid var(--accent, #f5b942); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .totop { transition: none; } }
