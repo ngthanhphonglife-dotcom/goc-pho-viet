@@ -1,0 +1,51 @@
+// Tạo web-only/privacy.html (cùng menu, phong cách với các trang web giới thiệu) từ public/privacy.html.
+// Chạy sau khi sửa public/privacy.html:  node tools/wrap-privacy.mjs   (rồi commit cả hai file).
+// Bản trong public/ vẫn là bản gốc: dùng cho kho dự phòng goc-pho-viet-site và bản iOS.
+import { readFileSync, writeFileSync } from "node:fs";
+const src = readFileSync("public/privacy.html", "utf8");
+const sup = readFileSync("web-only/support.html", "utf8");
+const nav = sup.match(/<nav class="nav">[\s\S]*?<\/nav>/)[0].replace('class="l on" href="./support.html"', 'class="l" href="./support.html"');
+const foot = sup.match(/<footer>[\s\S]*?<\/footer>/)[0];
+const body = src.slice(src.indexOf("<body>") + 6, src.indexOf("</body>"));
+const [vi, en] = body.split("<hr>");
+const strip = (h) => h.replace(/<h1>[\s\S]*?<\/h1>/, "").trim();
+const updated = (h) => (h.match(/<p>(Cập nhật lần cuối[^<]*|Last updated[^<]*)<\/p>/) || [, ""])[1];
+const wrap = (h) => strip(h).replace(/<p>(Cập nhật lần cuối[^<]*|Last updated[^<]*)<\/p>/, "").replace(/<h2>/g, "<h3>").replace(/<\/h2>/g, "</h3>");
+const out = `<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chính sách quyền riêng tư - Góc Phố Việt</title>
+<meta name="description" content="Góc Phố Việt không thu thập dữ liệu cá nhân. Chính sách quyền riêng tư / Privacy policy.">
+<meta name="theme-color" content="#6b4128">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./site.css">
+<style>.pp{max-width:46rem}.pp .panel{margin:1rem 0}.pp h3{margin-top:1rem}.pp h3:first-child{margin-top:0}.pp .when{text-align:center;font-weight:700;color:var(--sub)}.pp code{background:rgba(75,46,46,.1);padding:0 .3em;border-radius:6px}</style>
+</head>
+<body>
+${nav}
+<header class="hero" style="padding:2rem 0 3.6rem">
+  <div class="bunting"></div>
+  <div class="wrap">
+    <div class="signboard"><h1 style="font-size:clamp(1.3rem,5vw,2.1rem)">Chính sách quyền riêng tư</h1></div>
+    <p class="tag">Game không thu thập dữ liệu cá nhân của bạn.</p>
+  </div>
+  <div class="awning"></div>
+</header>
+<main class="wrap pp">
+<p class="when">${updated(vi)}</p>
+<div class="panel">
+${wrap(vi)}
+</div>
+<h2 class="rib" style="margin-top:2.4rem">Privacy Policy</h2>
+<p class="when">${updated(en)}</p>
+${strip(en).replace(/<p>(Last updated[^<]*)<\/p>/, "").replace('<div class="note">', '<div class="panel">')}
+<p class="cta"><a class="btn alt" href="./index.html">← Về trang chủ</a></p>
+</main>
+${foot}
+</body>
+</html>
+`;
+writeFileSync("web-only/privacy.html", out);
+console.log("Đã tạo web-only/privacy.html");
