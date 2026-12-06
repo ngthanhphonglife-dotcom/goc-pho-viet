@@ -19,8 +19,13 @@ const out = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chính sách quyền riêng tư - Góc Phố Việt</title>
 <meta name="description" content="Góc Phố Việt không thu thập dữ liệu cá nhân. Chính sách quyền riêng tư / Privacy policy.">
+<meta property="og:description" content="Chính sách quyền riêng tư của Góc Phố Việt: game không thu thập dữ liệu cá nhân.">
+<meta property="og:image" content="https://goc-pho-viet.netlify.app/shot-1.jpg">
+<link rel="canonical" href="https://goc-pho-viet.netlify.app/privacy.html">
 <meta name="theme-color" content="#6b4128">
 <link rel="icon" href="./icons/icon-192.png">
+<link rel="preload" href="./fonts/BeVietnamPro-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/BeVietnamPro-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./site.css">
 <script src="./theme.js" defer></script>
 ${lang}

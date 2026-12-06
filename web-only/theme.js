@@ -39,24 +39,27 @@
 
   function ready(fn) { if (document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
   ready(function () {
-    var nav = document.querySelector(".nav"), hero = document.querySelector(".hero");
+    var nav = document.querySelector(".nav"), heroes = document.querySelectorAll(".hero");
     if (holiday && nav && GREET[holiday]) {
       var s = document.createElement("div"); s.className = "holiday-strip";
       s.innerHTML = '<span class="vi">' + GREET[holiday][0] + '</span><span class="en">' + GREET[holiday][1] + "</span>";
       nav.parentNode.insertBefore(s, nav.nextSibling);
     }
-    if (hero && (holiday === "tet" || holiday === "trungthu")) {
-      [["8%", "36px", ".1s"], ["22%", "52px", ".6s"], ["78%", "48px", ".3s"], ["92%", "34px", ".9s"]].forEach(function (p, i) {
-        var l = document.createElement("div"); l.className = "lantern " + (holiday === "tet" ? "lt-red" : i % 2 ? "lt-star" : "lt-gold");
-        l.style.left = p[0]; l.style.setProperty("--len", p[1]); l.style.animationDelay = p[2]; l.setAttribute("aria-hidden", "true");
-        l.innerHTML = "<i></i><b></b>"; hero.appendChild(l);
+    if (heroes.length && (holiday === "tet" || holiday === "trungthu")) {
+      Array.prototype.forEach.call(heroes, function (hero) {
+        [["7%", "34px", ".1s"], ["19%", "54px", ".6s"], ["81%", "50px", ".3s"], ["93%", "32px", ".9s"]].forEach(function (p, i) {
+          var l = document.createElement("div"); l.className = "lantern " + (holiday === "tet" ? "lt-red" : i % 2 ? "lt-star" : "lt-gold");
+          l.style.left = p[0]; l.style.setProperty("--len", p[1]); l.style.animationDelay = p[2]; l.setAttribute("aria-hidden", "true");
+          l.innerHTML = "<i></i><b></b>"; hero.appendChild(l);
+        });
       });
     }
+    if (holiday === "trungthu" || holiday === "newyear") Array.prototype.forEach.call(heroes, function (hero) { var st = document.createElement("div"); st.className = "stars"; st.setAttribute("aria-hidden", "true"); hero.appendChild(st); });
     var reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
     if (reduce) return;
-    var cfg = HOL_PARTS[holiday] || SEASON_PARTS[season], fx = document.createElement("div");
+    var cfg = HOL_PARTS[holiday] || SEASON_PARTS[season], fx = document.createElement("div"), few = window.innerWidth < 600 ? 0.55 : 1;
     fx.className = "fx"; fx.setAttribute("aria-hidden", "true");
-    for (var i = 0; i < cfg[1]; i++) {
+    for (var i = 0; i < Math.round(cfg[1] * few); i++) {
       var e = document.createElement("span"), t = cfg[0];
       e.className = "pt " + t + " c" + (i % 4);
       e.style.left = Math.round(Math.random() * 100) + "%";
@@ -71,5 +74,16 @@
       w.style.setProperty("--dur", (1.1 + Math.random() * .9).toFixed(2) + "s"); w.style.animationDelay = "-" + (Math.random() * 2).toFixed(1) + "s"; fx.appendChild(w);
     }
     document.body.appendChild(fx);
+  });
+
+  // hiện dần các khối khi cuộn tới (bỏ qua khi người dùng chọn giảm chuyển động)
+  ready(function () {
+    var reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (reduce || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -6% 0px" });
+    Array.prototype.forEach.call(document.querySelectorAll("main .panel, main .ver, main details, main .tile, main .phone, main .cta"), function (el, i) {
+      var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) return;
+      el.classList.add("rv"); el.style.transitionDelay = (i % 3) * 60 + "ms"; io.observe(el);
+    });
   });
 })();
