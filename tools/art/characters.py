@@ -444,8 +444,43 @@ CHARS += [
 RIG = {"hipX": 13, "hipY": -88, "knee": 44, "torsoY": -86, "shoulderX": 35, "shoulderY": -172, "headY": -184, "hand": 64, "height": 314}
 
 
+def head_back(c):
+    """Phase 68: đầu nhìn từ sau lưng (khi đi ngược lên lối giữa trong quán): gáy da, tóc phủ, mũ / nón nếu có."""
+    h, sk, fn = c["hair"], c["skin"], c["head"]
+    hat = band = None
+    if fn is head_helmet: hat, band = c.get("helmet", "#F6F1E6"), c["band"]
+    elif fn is head_officer: hat, band = c["cap"], c["band"]
+    elif fn is head_player: hat, band = "#2E2B2B", "#4A4545"
+    elif fn is head_player_f: hat, band = "#A6192E", "#7D1322"
+    elif fn is head_chutu: hat, band, h = "#A08A72", "#8A745E", "#BDB8B0"
+    elif fn is head_minh: hat, band = c.get("gear", "#2FA35A"), c.get("gear_d", "#23804A")
+    elif fn is head_hat: hat, band = "#F2DDA6", "#C8362E"
+    out = [outlined([circle(-56, -58, 12, sk), circle(64, -58, 12, sk), ellipse(4, -62, 58, 57, sk)], 3)]
+    if fn in (head_woman, head_hat, head_player_f):   # tóc dài / đuôi ngựa thả sau lưng
+        out.append(outlined([path("M-46,-80 Q-58,-20 -36,10 Q4,24 44,10 Q66,-20 54,-80 Z", h)], 3))
+    if fn is head_bob:
+        out.append(outlined([path("M-58,-84 Q-66,-24 -48,-12 Q4,-2 56,-12 Q74,-24 66,-84 Z", h)], 3))
+    if fn is head_girl:
+        out.append(outlined([ellipse(4, -30, 18, 36, h)], 3))
+    out.append(outlined([path("M-54,-50 Q-62,-124 4,-124 Q70,-124 62,-50 Q48,-30 30,-38 Q4,-26 -22,-38 Q-42,-30 -54,-50 Z", h)], 3))
+    if fn is head_bun:
+        out.append(outlined([circle(4, -126, 24, h)], 3))
+    if fn is head_pigtails:
+        out.append(outlined([circle(-62, -86, 21, h), circle(70, -86, 21, h)], 3))
+    if fn is head_coba:
+        out.append(outlined([circle(4 + 44 * math.cos(math.radians(a)), -74 - 40 * math.sin(math.radians(a)), 22, h) for a in range(0, 181, 30)], 3))
+    if fn is head_spiky:
+        out.append(outlined([path("M-50,-90 L-40,-136 L-14,-112 L4,-144 L22,-112 L48,-136 L58,-90 Z", h)], 3))
+    if hat:
+        if fn is head_hat:
+            out.append(outlined([ellipse(4, -92, 96, 20, "#E9CF8F")], 3))
+        out.append(outlined([path("M-62,-70 Q-68,-138 4,-138 Q76,-138 70,-70 Z", hat)], 3))
+        out.append(stroke("M-60,-76 L68,-76", band, 6))
+    return j(*out)
+
+
 def parts_of(c):
-    p = {"head": c["head"](c), "torso": torso(c), "arm": arm(c), "thigh": thigh(c), "shin": shin(c)}
+    p = {"head": c["head"](c), "torso": torso(c), "arm": arm(c), "thigh": thigh(c), "shin": shin(c), "headback": head_back(c)}
     if c.get("glasses"):
         p["glasses"] = glasses()
     if c.get("back"):

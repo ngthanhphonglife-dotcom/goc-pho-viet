@@ -60,6 +60,11 @@ export class Character extends Container {
   private sprites: { s: Sprite; part: string }[] = [];
   /** Phase 68: đi thẳng ra / vào màn hình (quay mặt ra trước): hai chân dạng hai bên, bước nhấc chân, tay đánh nhẹ. */
   front = false;
+  /** Phase 68: đi ngược vào trong (quay lưng): hiện đầu nhìn từ sau, ẩn mặt và kính. */
+  back = false;
+  private headFront: Sprite | null = null;
+  private headBack: Sprite | null = null;
+  private glassesS: Sprite | null = null;
   private tex: CharTextures | null = null;
 
   constructor(info: CharInfo, private rig: Rig) {
@@ -88,9 +93,10 @@ export class Character extends Container {
     }
     mk("torso", this.upperFront).position.set(0, r.torsoY);
     this.upperFront.addChild(this.headC);
-    mk("head", this.headC);
+    this.headFront = mk("head", this.headC);
+    if (info.parts.headback) { this.headBack = mk("headback", this.headC); this.headBack.visible = false; }
     this.headC.addChild(this.face);
-    if (info.parts.glasses) mk("glasses", this.headC);
+    if (info.parts.glasses) this.glassesS = mk("glasses", this.headC);
     this.upperFront.addChild(this.armF);
     mk("arm", this.armF);
     if (info.parts.hand) mk("hand", this.armF).position.set(0, r.hand);
@@ -254,6 +260,8 @@ export class Character extends Container {
     }
 
     this.pose = { thighF, thighB, shinF, shinB, armF, armB, lean, bob, drop };
+    const bk = this.back && !!this.headBack && anim === "walk";
+    if (this.headBack) { this.headBack.visible = bk; if (this.headFront) this.headFront.visible = !bk; this.face.visible = !bk; if (this.glassesS) this.glassesS.visible = !bk; }
     this.body.scale.x = this.dir;
     this.body.y = drop + bob;
     const fw = anim === "walk" && this.front, step = fw ? Math.sin(t * 8.2) : 0;

@@ -27,5 +27,10 @@ test("Phase 68: khách đi lối giữa quay mặt ra, vào ghế đi nghiêng",
   await page.screenshot({ path: shot(info, "quan_di_lai") });
   await G(page, "step(40)");
   expect(await G(page, "F.guests.every((g) => g.state === 'order')")).toBe(true);
+  // ra về: đi ngược lên lối giữa thì quay lưng (đầu nhìn từ sau)
+  await G(page, "(() => { for (const gu of F.guests) { gu.state = 'leave'; gu.t = 0.35; } w.step(0.02); })()");
+  const backs = await G(page, "w.interior.root.children.flatMap((c) => c.children ?? []).filter((c) => c.label === 'interior-char').map((c) => c.back)");
+  expect(backs.some((f: boolean) => f)).toBe(true);
+  await page.screenshot({ path: shot(info, "quan_ra_ve") });
   expect(errors, errors.join("\n")).toEqual([]);
 });

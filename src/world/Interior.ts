@@ -282,12 +282,12 @@ export class Interior {
     if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, (SIGN.w - 40) / Math.max(1, this.brandT.width)) * this.rs); }
     this.brandT.position.set(R(SIGN.x + SIGN.w / 2), R(SIGN.y + 32));
     const seen = new Set<string>();
-    const put = (key: string, look: string, x: number, y: number, dir: 1 | -1, anim: Anim, z = y, front = false) => {
+    const put = (key: string, look: string, x: number, y: number, dir: 1 | -1, anim: Anim, z = y, front = false, back = false) => {
       const c = this.char(key, look);
       if (!c) return;
       seen.add(key);
       c.visible = true;
-      c.wx = x; c.wy = y; c.dir = dir; c.front = front;
+      c.wx = x; c.wy = y; c.dir = dir; c.front = front || back; c.back = back;
       if (c.anim !== anim) c.play(anim);
       c.update(dt);
       c.zIndex = z;
@@ -322,7 +322,7 @@ export class Interior {
         return { x: s.x, y: s.y, front: false, dir: s.dir };
       };
       if (gu.state === "enter") { const q = along(k); put(key, gu.look, q.x, q.y, k >= 1 ? s.dir : q.dir, k >= 1 ? "sit" : "walk", q.y, q.front && k < 1); }
-      else if (gu.state === "leave") { const q = along(1 - k); put(key, gu.look, q.x, q.y, (-q.dir) as 1 | -1, "walk", q.y, q.front); }
+      else if (gu.state === "leave") { const q = along(1 - k); put(key, gu.look, q.x, q.y, (-q.dir) as 1 | -1, "walk", q.y, false, q.front); }   // ra về: đi ngược lên lối giữa là quay lưng
       else put(key, gu.look, s.x, s.y, s.dir, "sit");
     }
     for (const [key, c] of this.chars) {
