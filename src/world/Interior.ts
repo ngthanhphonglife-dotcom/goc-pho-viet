@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
 import { HeroAI, type HeroMeta, type PoseMeta } from "./HeroAI";
+import { GuestAI, aiSet, type GuestMeta, type Mood } from "./GuestAI";
 import type { FloorGuest } from "../core/ShopFloor";
 
 /**
@@ -34,6 +35,7 @@ const HEAD_ROOM = 205;
 const ITEM_KEYS = ["table", "stoolR", "stoolB", "counter", "fridge", "shelf", "plant", "succulent", "lantern", "winR", "winL", "board", "door"];
 export const ISO_ITEMS = ITEM_KEYS;
 export const ISO_HERO = ["head", "head_blink", "head_talk", "torso", "armL", "armR", "legL", "legR", "back"];
+export type PropMeta = Record<string, { w: number; h: number; ax: number; ay: number }>;
 export interface IsoMeta { items: Record<string, { w: number; h: number }>; hero: HeroMeta }
 
 export interface InteriorView { guests: FloorGuest[]; dirty: number[]; staff: { look: string; anim: Anim }[]; me: { look: string; anim: Anim } | null; brand: string; minute: number; ready: string[]; names: Record<string, string>;
@@ -42,7 +44,7 @@ export interface InteriorView { guests: FloorGuest[]; dirty: number[]; staff: { 
   /** Phase 67: điểm đánh giá, đêm nhạc, phục vụ bàn, ghế của nhóm tiệc (vẽ bóng bay). */
   stars?: number; music?: boolean; waiter?: { look: string; anim: Anim } | null; partySeats?: number[] }
 
-interface Trip { go: Grid[]; back: Grid[]; i: number; phase: 0 | 1 | 2; act: Anim; hold: number; carry: boolean; dir: 1 | -1 }
+interface Trip { go: Grid[]; back: Grid[]; i: number; phase: 0 | 1 | 2; act: Anim; hold: number; hold0: number; carry: boolean; dir: 1 | -1; seat: number }
 
 export class Interior {
   readonly root = new Container();
@@ -57,7 +59,7 @@ export class Interior {
   private brandT: Text;
   private starT: Text;
   private fx = 0;
-  private chars = new Map<string, Character>();
+  private chars = new Map<string, Character | GuestAI>();
   private tex: Map<string, CharTextures> | null = null;
   private byId: Map<string, CharInfo>;
   private rs = 1;
@@ -76,8 +78,13 @@ export class Interior {
   private kitchenG = new Graphics();
   private counterBox = { x0: 0, x1: 0, y0: 0, y1: 0 };
   private hero: HeroAI | null = null;
+  private itex: Map<string, Texture> | null = null;
+  private guestMeta: Record<string, GuestMeta> | null = null;
+  private propMeta: PropMeta | null = null;
   private hp: Grid = { ...BAR_SPOTS.me };
   private trip: Trip | null = null;
+  private ring: { seat: number; p: number; clean: boolean } | null = null;
+  private tabNo: { g: Graphics; t: Text }[] = [];
 
   constructor(infos: CharInfo[], private rig: Rig) {
     this.byId = new Map(infos.map((c) => [c.id, c]));
@@ -95,8 +102,9 @@ export class Interior {
   }
 
   /** Sprite AI (đồ nội thất + các mảnh chủ quán) đã raster: dựng cảnh. */
-  setIso(meta: IsoMeta, tex: Map<string, Texture>, rs: number, poses?: PoseMeta): void {
+  setIso(meta: IsoMeta, tex: Map<string, Texture>, rs: number, poses?: PoseMeta, guests?: Record<string, GuestMeta>, props?: PropMeta): void {
     this.isoMeta = meta;
+    this.itex = tex; this.guestMeta = guests ?? null; this.propMeta = props ?? null;
     this.rs = rs;
     for (const c of this.chars.values()) c.destroy({ children: true });   // raster lại: dựng mới toàn bộ
     this.chars.clear();
@@ -111,7 +119,7 @@ export class Interior {
   setTextures(tex: Map<string, CharTextures>, rs: number): void {
     this.tex = tex;
     this.rs = rs;
-    for (const [id, c] of this.chars) { const t = tex.get(id.split("#")[0]); if (t) c.setTextures(t); }
+    for (const [id, c] of this.chars) { if (c instanceof GuestAI) continue; const t = tex.get(id.split("#")[0]); if (t) c.setTextures(t); }
     this.draw();
   }
 
@@ -156,7 +164,7 @@ export class Interior {
 
   private buildScene(tex: Map<string, Texture>): void {
     for (const c of [this.layer.children.slice(), this.wall.children.slice(), this.over.children.slice()].flat()) if (c !== this.marks && c !== this.brandT && c !== this.starT) c.destroy();
-    this.tabS = []; this.stoolS = []; this.lanternX = [];
+    this.tabS = []; this.stoolS = []; this.lanternX = []; this.tabNo = [];
     const add = (s: Sprite, depth: number, into: Container = this.layer) => { s.zIndex = depth; into.addChild(s); return s; };
     // trang trí tường (sprite AI)
     const wallAt = (k: string, gx: number, gy: number, z: number, flip = false) => add(this.spr(tex, k, gx, gy, 0.5, 0.5, z * F, flip), 0, this.wall);
@@ -172,37 +180,54 @@ export class Interior {
     add(this.spr(tex, "plant", 2.3, 6.9, 0.5, 0.98), 9.2);
     add(this.spr(tex, "succulent", 5.6, 6.8, 0.5, 0.95), 12.4);
     this.bonsai = add(this.spr(tex, "succulent", 6.7, 2.4, 0.5, 0.95), 9.1); this.bonsai.scale.set(this.bonsai.scale.x * 1.7, this.bonsai.scale.y * 1.7); this.bonsai.visible = false;
-    // ngoài trời: bàn ngoài sân hiên có ô, cây to ở vườn, đèn đường, chậu cây dọc vỉa hè
-    const big = (sp: Sprite, k: number) => { sp.scale.set(sp.scale.x * k, sp.scale.y * k); return sp; };
-    for (const [tx, ty] of [[8.0, 1.0], [9.6, 3.2], [8.2, 5.0]] as const) {
-      add(this.spr(tex, tx % 2 ? "stoolB" : "stoolR", tx - 0.48, ty + 0.27, 0.5, 0.97), tx + ty - 0.2);
-      add(this.spr(tex, "stoolR", tx + 0.27, ty - 0.48, 0.5, 0.97), tx + ty - 0.2);
-      add(this.spr(tex, "table", tx + 0.5, ty + 0.5, 0.5, 0.975), tx + ty + 1);
-      const u = new Graphics(), R = this.rs, c = iso(tx + 0.5, ty + 0.5), top = c.y - 300;
-      u.moveTo(c.x * R, (c.y - 20) * R).lineTo(c.x * R, top * R).stroke({ width: 7 * R, color: 0x7a4b2e, cap: "round" });
-      u.ellipse(c.x * R, (top + 6) * R, 100 * R, 38 * R).fill(0xd9463b).stroke({ width: 3 * R, color: 0x4b2e2e });
-      for (let k = -2; k <= 2; k++) u.poly([c.x * R, (top - 20) * R, (c.x + k * 46 - 20) * R, (top + 40) * R, (c.x + k * 46 + 20) * R, (top + 40) * R]).fill(k % 2 ? 0xfff3e0 : 0xd9463b);
-      u.ellipse(c.x * R, (top - 20) * R, 118 * R, 12 * R).fill({ color: 0x000000, alpha: 0 });
-      u.zIndex = tx + ty + 1.2; this.layer.addChild(u);
+    // ngoài trời (sprite AI): bàn ghế nhựa vỉa hè ở sân hiên, cây to ở vườn, hàng rào tre, đèn đường, xe bánh mì, xe máy
+    const P = this.propMeta;
+    const prop = (name: string, gx: number, gy: number, flip = false, k = 1) => {
+      const m = P?.[name], t = tex.get("oprop:" + name);
+      if (!m || !t) return null;
+      const AN: Record<string, [number, number]> = { raotre: [0.5, 0.97], banghe: [0.5, 0.85], xebm: [0.5, 0.97], xemay: [0.5, 0.95] };
+      const sp = new Sprite(t), R = this.rs, an = AN[name] ?? [m.ax / m.w, m.ay / m.h], p = iso(gx, gy);
+      sp.width = m.w * R * k; sp.height = m.h * R * k; sp.anchor.set(an[0], an[1]);
+      if (flip) sp.scale.x *= -1;
+      sp.position.set(p.x * R, p.y * R);
+      return add(sp, gx + gy);
+    };
+    for (const [tx, ty] of [[8.0, 1.0], [9.6, 3.2], [8.2, 5.0]] as const) prop("banghe", tx + 0.5, ty + 0.5);
+    prop("phuong", 1.6, 9.0); prop("bang", 9.6, 9.5, true, 0.9); prop("chuoi", 4.3, 9.6); prop("chuoi", 7.0, 9.0, true, 0.85); prop("bang", 0.6, 7.6, false, 0.7);
+    for (const gx of [9.0, 10.8]) prop("raotre", gx, 7.9, false, 0.8);
+    for (const [gx, gy] of [[11.45, 1.6], [11.45, 6.2]] as const) prop("den", gx, gy, false, 0.82);
+    prop("xebm", 11.6, 3.4); prop("xemay", 12.6, 2.3); prop("xemay", 12.7, 8.0, true);
+    for (const [gx, gy] of [[11.5, 7.2]] as const) add(this.spr(tex, "succulent", gx, gy, 0.5, 0.95), gx + gy);
+    // tường thấp có cột trụ bao khu ăn trong nhà (như Farm And Feast): mặt trước (phía vườn) và mặt phải (phía sân hiên), mỗi mặt chừa một lối có bậc đá
+    const WC = { t: 0xe9b983, l: 0xd0905a, r: 0xb8743f }, PC = { t: 0xf3c994, l: 0xdc9e66, r: 0xc2814a }, SC = { t: 0xe0dacd, l: 0xbab3a6, r: 0xa39c8f };
+    const piece = (x0: number, y0: number, x1: number, y1: number, h: number, c: { t: number; l: number; r: number }, z = 0) => { const gg = new Graphics(); this.box(gg, x0, y0, x1, y1, z, h, c); gg.zIndex = x1 + y1 - 0.08; this.layer.addChild(gg); };
+    const WL = 7.04, WT = 0.24;   // vị trí mặt tường (ngay ngoài mép sàn 7x7) và bề dày
+    for (let i = 0; i < N; i++) {
+      if (i !== 3 && i !== 4) piece(i, WL, i + 1, WL + WT, 40, WC);   // mặt trước: lối vào ở gx 3..5 (nối đường đất của vườn)
+      if (i !== 3) piece(WL, i, WL + WT, i + 1, 40, WC);              // mặt phải: lối vào ở gy 3..4 (nối sân hiên)
     }
-    for (const [gx, gy, k] of [[10.2, 9.2, 1.7], [0.9, 9.4, 1.5], [4.6, 9.7, 1.5], [10.6, 7.5, 1.3]] as const) add(big(this.spr(tex, "plant", gx, gy, 0.5, 0.98), k), gx + gy);
-    for (const [gx, gy] of [[11.45, 1.5], [11.45, 5.5], [11.45, 9.0]] as const) {
-      const l = new Graphics(), R = this.rs, c = iso(gx, gy);
-      l.ellipse(c.x * R, c.y * R, 22 * R, 8 * R).fill({ color: 0x2b1a12, alpha: 0.25 });
-      l.moveTo(c.x * R, c.y * R).lineTo(c.x * R, (c.y - 300) * R).stroke({ width: 9 * R, color: 0x3a3a3a, cap: "round" });
-      l.roundRect((c.x - 20) * R, (c.y - 340) * R, 40 * R, 44 * R, 8 * R).fill(0xfff1b8).stroke({ width: 4 * R, color: 0x3a3a3a });
-      l.poly([(c.x - 28) * R, (c.y - 340) * R, (c.x + 28) * R, (c.y - 340) * R, c.x * R, (c.y - 366) * R]).fill(0x3a3a3a);
-      l.zIndex = gx + gy; this.layer.addChild(l);
-    }
-    for (const [gx, gy] of [[11.5, 3.5], [11.5, 7.2]] as const) add(this.spr(tex, "succulent", gx, gy, 0.5, 0.95), gx + gy);
+    for (const gx of [0.08, 3, 5, 7.1]) piece(gx - 0.17, WL - 0.05, gx + 0.17, WL + WT + 0.05, 66, PC);
+    for (const gy of [0.08, 3, 4, 7.1]) if (gy !== 7.1) piece(WL - 0.05, gy - 0.17, WL + WT + 0.05, gy + 0.17, 66, PC);
+    piece(3.05, WL, 4.95, WL + 0.36, 11, SC); piece(3.05, WL + 0.36, 4.95, WL + 0.7, 5, SC);   // bậc đá lối trước
+    piece(WL, 3.05, WL + 0.36, 3.95, 11, SC); piece(WL + 0.36, 3.05, WL + 0.7, 3.95, 5, SC);   // bậc đá lối phải
     // bàn + ghế
-    const stoolKeys = ["stoolR", "stoolB", "stoolR", "stoolR", "stoolB", "stoolR", "stoolR", "stoolB", "stoolB", "stoolR"];
+    const stoolKeys = ["stoolR", "stoolR", "stoolR", "stoolR", "stoolR", "stoolR", "stoolR", "stoolR", "stoolR", "stoolR"];
     TABLES.forEach((t, i) => {
       for (let side = 0; side < 2; side++) {
         const g = seatGrid(i * 2 + side);
-        this.stoolS.push(add(this.spr(tex, stoolKeys[i * 2 + side], g.gx, g.gy, 0.5, 0.97), g.gx + g.gy));
+        const st = add(this.spr(tex, stoolKeys[i * 2 + side], g.gx, g.gy, 0.5, 0.97), g.gx + g.gy);
+        st.scale.set(st.scale.x * 0.68, st.scale.y * 0.68);   // ghế nhỏ lại cho vừa người ngồi (khớp ghế trong khung ngồi)
+        this.stoolS.push(st);
       }
       this.tabS.push(add(this.spr(tex, "table", t.x + 0.5, t.y + 0.5, 0.5, 0.975), t.x + t.y + 1));
+      // số bàn trên mặt bàn (như bàn đánh số trong Farm And Feast)
+      const R = this.rs, c = iso(t.x + 0.5, t.y + 0.5, 84), bg = new Graphics();
+      bg.circle(0, 0, 17 * R).fill(0xfff3e0).stroke({ width: 3 * R, color: 0x4b2e2e });
+      const tx = new Text({ text: String(i + 1), style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 24 * R, fill: 0x4b2e2e } });
+      tx.anchor.set(0.5);
+      bg.position.set(c.x * R, c.y * R); tx.position.set(c.x * R, c.y * R + 1);
+      bg.zIndex = t.x + t.y + 1.05; tx.zIndex = t.x + t.y + 1.06;
+      this.layer.addChild(bg, tx); this.tabNo.push({ g: bg, t: tx });
     });
     // đèn lồng treo
     for (const [gx, gy] of [[4.6, 2.2], [2.2, 1.0], [6.0, 4.2]] as const) { const l = add(this.spr(tex, "lantern", gx, gy, 0.5, 0, 215 * F), 99, this.over); this.lanternX.push(l); }
@@ -300,6 +325,7 @@ export class Interior {
     this.lanternX.forEach((l, i) => { l.visible = i === 0 || this.lay.decor.includes("denlong"); });
     if (this.bonsai) this.bonsai.visible = this.lay.decor.includes("caycanh");
     this.tabS.forEach((s, i) => { s.visible = i < this.lay.tables; this.stoolS[i * 2].visible = i < this.lay.tables; this.stoolS[i * 2 + 1].visible = i < this.lay.tables; });
+    this.tabNo.forEach((n, i) => { n.g.visible = n.t.visible = i < this.lay.tables; });
     this.pastryG.visible = this.lay.pastry;
     this.kitchenG.visible = this.lay.kitchen;
   }
@@ -314,19 +340,27 @@ export class Interior {
     g.rect(-3000 * R, -3000 * R, 7080 * R, 7000 * R).fill({ color: key === "night" ? 0x1c2b5a : 0xf2a05a, alpha: key === "night" ? 0.3 : 0.14 });
   }
 
-  private char(key: string, look: string): Character | null {
+  private char(key: string, look: string): Character | GuestAI | null {
     let c = this.chars.get(key);
     if (c) return c;
+    const set = (key.startsWith("g#") || key === "musician") ? aiSet(look) : null;
+    if (set && this.guestMeta?.[set] && this.itex) {   // khách vẽ bằng AI: khung hình thật
+      const ai = new GuestAI(this.guestMeta[set], this.itex, set, this.rs, Number(key.replace(/\D/g, "")) || 0);
+      this.layer.addChild(ai);
+      this.chars.set(key, ai);
+      return ai;
+    }
     const info = this.byId.get(look);
     if (!info) return null;
-    c = new Character(info, this.rig);
+    const vc = new Character(info, this.rig);
+    c = vc;
     c.label = "interior-char";
     c.tappable = false;
     const t = this.tex?.get(look);
-    if (t) c.setTextures(t);
-    this.layer.addChild(c);
-    this.chars.set(key, c);
-    return c;
+    if (t) vc.setTextures(t);
+    this.layer.addChild(vc);
+    this.chars.set(key, vc);
+    return vc;
   }
 
   // ------------------------------------------------------------------ chủ quán đi lại
@@ -338,7 +372,7 @@ export class Interior {
     const go: Grid[] = [{ gx: home.gx, gy: 1.2 }, { gx: 2.3, gy: 1.2 }];
     if (stand.gx > 5.5) go.push({ gx: AISLE - 0.3, gy: 1.2 }, { gx: AISLE - 0.3, gy: stand.gy });
     go.push(stand);
-    this.trip = { go, back: [...go.slice(0, -1).reverse(), { ...home }], i: 0, phase: 0, act, hold: act === "serve" ? 1.1 : 1.6, carry: act === "serve", dir: s.dir };
+    this.trip = { go, back: [...go.slice(0, -1).reverse(), { ...home }], i: 0, phase: 0, act, hold: act === "serve" ? 1.1 : 1.6, hold0: act === "serve" ? 1.1 : 1.6, carry: act === "serve", dir: s.dir, seat };
   }
   get busy(): boolean { return !!this.trip; }
 
@@ -347,11 +381,12 @@ export class Interior {
     h.visible = !!v.me;
     if (!v.me) return;
     const tr = this.trip;
+    this.ring = null;
     let anim: Anim = v.me.anim, dir: 1 | -1 = 1, back = false;
     h.carry = false;
     if (tr) {
-      if (tr.phase === 1) {   // tới nơi: đưa món / lau bàn
-        tr.hold -= dt; dir = tr.dir; anim = tr.act; h.carry = tr.carry;
+      if (tr.phase === 1) {   // tới nơi: đưa món / lau bàn (vòng tiến độ như Farm And Feast)
+        tr.hold -= dt; this.ring = { seat: tr.seat, p: Math.min(1, Math.max(0, 1 - tr.hold / tr.hold0)), clean: tr.act === "fix" }; dir = tr.dir; anim = tr.act; h.carry = tr.carry;
         if (tr.hold <= 0) { tr.phase = 2; tr.i = 0; }
       } else {
         const list = tr.phase === 0 ? tr.go : tr.back, tgt = list[tr.i];
@@ -382,7 +417,7 @@ export class Interior {
     if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, (2.7 * TW / 2 - 40) / Math.max(1, this.brandT.width / this.rs)) * this.rs); }
     const seen = new Set<string>();
     const sizeK = this.rs * HEAD_ROOM / this.rig.height;
-    const put = (key: string, look: string, g: Grid, dir: 1 | -1, anim: Anim, front = true, back = false, depthAdd = 0.02) => {
+    const put = (key: string, look: string, g: Grid, dir: 1 | -1, anim: Anim, front = true, back = false, depthAdd = 0.02, mood: Mood = "wait") => {
       const c = this.char(key, look);
       if (!c) return;
       seen.add(key);
@@ -390,8 +425,8 @@ export class Interior {
       c.visible = true;
       c.wx = p.x; c.wy = p.y; c.dir = dir; c.front = front || back; c.back = back;
       if (c.anim !== anim) c.play(anim);
-      c.update(dt);
-      c.scale.set(sizeK);
+      if (c instanceof GuestAI) { c.mood = mood; c.update(dt); }
+      else { c.update(dt); c.scale.set(sizeK); }
       c.zIndex = g.gx + g.gy + depthAdd;
     };
     this.updateHero(v, dt);
@@ -406,6 +441,7 @@ export class Interior {
       this.starT.visible = true;
     } else this.starT.visible = false;
     // khách: từ cửa, theo lối ven phải xuống hàng ghế, vào ghế; ra về đi ngược lại
+    const taken = new Set<number>();   // ghế đã có khách AI ngồi (khung ngồi có sẵn ghế): ẩn ghế trong cảnh
     for (const gu of v.guests) {
       const s = seatGrid(gu.seat), t = TABLES[gu.seat >> 1], key = "g#" + gu.uid;
       const pts: Grid[] = [DOORSTEP, { gx: AISLE, gy: 0.95 }];
@@ -425,10 +461,13 @@ export class Interior {
         return { g: { gx: s.gx, gy: s.gy }, dir: s.dir, back: false };
       };
       const k = Math.min(1, gu.t / 3.4);
-      if (gu.state === "enter") { const q = along(k); put(key, gu.look, q.g, k >= 1 ? s.dir : q.dir, k >= 1 ? "sit" : "walk", !q.back || k >= 1, q.back && k < 1); }
+      const ai = (key.startsWith("g#") && aiSet(gu.look) !== null && !!this.guestMeta);
+      const mood: Mood = gu.state === "eat" ? "drink" : gu.state === "order" ? (gu.patience / Math.max(1, gu.max) < 0.45 ? "wave" : "talk") : "wait";
+      if (gu.state === "enter") { const q = along(k); put(key, gu.look, q.g, k >= 1 ? s.dir : q.dir, k >= 1 ? "sit" : "walk", !q.back || k >= 1, q.back && k < 1, 0.02, mood); if (ai && k >= 1) taken.add(gu.seat); }
       else if (gu.state === "leave") { const q = along(1 - k); put(key, gu.look, q.g, (-q.dir) as 1 | -1, "walk", q.back, !q.back); }   // ra về đi ngược lại: hướng đảo
-      else put(key, gu.look, s, s.dir, "sit");
+      else { put(key, gu.look, s, s.dir, "sit", true, false, 0.02, mood); if (ai) taken.add(gu.seat); }
     }
+    this.stoolS.forEach((st, i) => { st.visible = (i >> 1) < this.lay.tables && !taken.has(i); });
     for (const [key, c] of this.chars) {
       if (seen.has(key)) continue;
       if (key.startsWith("g#")) { this.layer.removeChild(c); c.destroy({ children: true }); this.chars.delete(key); }
@@ -455,6 +494,19 @@ export class Interior {
     for (const i of v.dirty) {
       const c = tc(i >> 1), x = c.x + (i % 2 ? 26 : -26), y = c.y - 96;
       m.roundRect(R(x - 9), R(y - 22), R(18), R(24), R(4)).fill(0xfffaf1).stroke({ width: R(2), color: 0x4b2e2e }); m.rect(R(x - 6), R(y - 16), R(12), R(8)).fill(0x6b3f22);
+    }
+    // đĩa / ly trước khách đang dùng món
+    for (const gu of v.guests) {
+      if (gu.state !== "eat") continue;
+      const c = tc(gu.seat >> 1), x = c.x + (gu.seat % 2 ? 34 : -34), y = c.y - 74;
+      m.ellipse(R(x), R(y), R(27), R(10)).fill(0xfffaf1).stroke({ width: R(2.5), color: 0x4b2e2e });
+      m.ellipse(R(x), R(y - 3), R(16), R(5.5)).fill(gu.recipe.startsWith("banh") ? 0xe3a857 : 0x6b3f22);
+    }
+    // vòng tiến độ khi chủ quán đang lau bàn / đưa món
+    if (this.ring) {
+      const c = tc(this.ring.seat >> 1), x = c.x + (this.ring.seat % 2 ? 26 : -26), y = c.y - 150, r = 26;
+      m.circle(R(x), R(y), R(r)).fill({ color: 0xfffaf1, alpha: 0.92 }).stroke({ width: R(3), color: 0x4b2e2e });
+      m.moveTo(R(x), R(y)).arc(R(x), R(y), R(r - 5), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * this.ring.p).closePath().fill(this.ring.clean ? 0x5c9ac4 : 0x3f8a3a);
     }
     // bong bóng món
     const want = new Set<number>();

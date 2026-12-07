@@ -12,9 +12,16 @@
 - Mới: `src/world/HeroAI.ts`, `public/art/iso/*` (sprite, khung hình, `iso.json`, `poses.json`), `tools/art/iso_pack.py`, `tools/art/pose_pack.py`, `tools/art/pose_src/`, `tests/phase72.spec.ts`, `docs/art/pose_frames.png`.
 - Sửa: `src/world/Interior.ts` (viết lại), `src/world/World.ts` (tải và raster sprite, kéo hai chiều), `src/app/Boot.ts` (chuyến đi của chủ quán), `tests/phase66.spec.ts` (toạ độ chạm quầy), `src/version.ts`, `public/sw.js`.
 
+## Bổ sung 0.85.1 (cùng ngày, sau khi nhận hình AI của khách và đồ ngoài trời)
+- **Khách AI** (`src/world/GuestAI.ts`, `tools/art/guest_pack.py`, `public/art/iso/guest_*`, `guests.json`): 4 bộ nhân vật (văn phòng, nữ sinh, bà cụ, shipper), mỗi bộ 16 khung: đi từ trước 6, đi từ sau 6, ngồi 4 (ngồi yên, nhấp ly, nói, vẫy). Ánh xạ theo mã nhân vật cũ (`aiSet`); khách đặc biệt, người phụ, phục vụ vẫn dùng hình vector. Khung ngồi có sẵn ghế nhựa đỏ nên ghế trong cảnh bị ẩn khi có khách ngồi; ghế trong cảnh thu nhỏ 0,68 cho khớp. Tâm trạng: đang chờ món thì nói / vẫy (vẫy khi kiên nhẫn dưới 45%), đang dùng thì nhấp ly.
+- **Đồ ngoài trời AI** (`props.json`, `prop_*.png`): cây phượng, cây bàng, chuối, xe máy, đèn đường, hàng rào tre, bàn ghế nhựa vỉa hè, xe bánh mì; thay cây, đèn, bàn tạm.
+- **Phân chia trong / ngoài**: tường thấp màu đất nung có cột trụ bao khu ăn (mặt trước và mặt phải), hai lối vào có bậc đá (nối đường đất ở vườn và sân hiên).
+- **Học từ video Farm And Feast**: bàn đánh số, vòng tiến độ khi chủ quán lau bàn / đưa món, đĩa và ly trước khách đang dùng. Chưa làm: điều khiển nhân vật tự do bằng cần điều khiển, bảng phiếu món phía trên (để phase 73).
+- Test: `phase72` (chuyến đi của chủ quán chạy theo bước mô phỏng thay vì chờ đồng hồ, tránh lỗi trên máy ảo chậm), các test quán 65–71 giữ nguyên.
+
 ## Còn thiếu (làm tiếp)
-- Khách và người phụ vẫn là hình vector cũ (thu cho vừa cảnh); chờ hình AI.
-- Cây, xe máy, đèn đường, hàng rào, bàn ngoài trời đang tạm; chờ hình AI.
+- Người phụ, phục vụ và khách đặc biệt vẫn là hình vector cũ; chờ hình AI.
+- Điều khiển chủ quán tự do (cần điều khiển, tương tác theo khoảng cách) học từ Farm And Feast: phase 73.
 - Trò chill (Phase 71) vẫn là bảng bấm; làm lại thành chơi thật điều khiển nhân vật (phase 73).
 - Khung hình chủ quán còn một vài viền nhỏ ở khung lau bàn (đã bỏ cái bàn trong ảnh).
 
