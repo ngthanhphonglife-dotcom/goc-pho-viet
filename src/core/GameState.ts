@@ -117,6 +117,8 @@ export interface GameStateData {
   ch2?: import("./Chapter2").Ch2State;
   /** Phase 58: sổ ảnh kỷ niệm (khoảnh khắc tự dán, ảnh tự chụp, ghi chú). Ảnh tự chụp lưu riêng trên máy. */
   album?: import("./Album").Photo[];
+  /** Phase 70: khách đặc biệt kể chuyện trong quán (số chương đã kể, ngày kể gần nhất). */
+  vips?: Record<string, import("./SpecialGuests").SpecialState>;
   /** Phase 59: phố đổi thay theo năm tháng (đổi thay nào đã tới, ngày nào). */
   growth?: import("./Growth").GrowthState;
   /** Phase 53: chợ đầu mối (lô hàng ngon / tươi còn trong kho, số chuyến đã đi). */

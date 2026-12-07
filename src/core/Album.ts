@@ -7,7 +7,7 @@ import type { GameState } from "./GameState";
  * không gửi đi đâu) và ghi chú dưới mỗi tấm.
  */
 export type MomentKind = "ly-dau" | "ly-100" | "ly-1000" | "khach-quen" | "lv3" | "lv5" | "hoi-cho" | "bao" | "ngap" | "nong"
-  | "khai-truong" | "ban-hang-xom" | "me-tham" | "nga-re" | "cay-lon" | "chia-tay" | "chup";
+  | "khai-truong" | "ban-hang-xom" | "me-tham" | "nga-re" | "cay-lon" | "chia-tay" | "pho-xua" | "ganh-rau" | "hoang-hon" | "chup";
 export const MOMENTS: Record<MomentKind, { title: string; cap: (x: string) => string }> = {
   "ly-dau": { title: "Ly cà phê đầu tiên", cap: () => "Ly đầu tiên bán ra từ chiếc xe nhỏ ở phố Hiên Nhà. Tay còn run, mà vui ghê." },
   "ly-100": { title: "Ly thứ 100", cap: () => "Một trăm ly. Bắt đầu nhớ được ai thích ngọt, ai thích đắng." },
@@ -25,6 +25,9 @@ export const MOMENTS: Record<MomentKind, { title: string; cap: (x: string) => st
   "nga-re": { title: "Ngã rẽ", cap: (x) => `Chọn con đường: ${x}.` },
   "cay-lon": { title: "Hàng cây rợp bóng", cap: () => "Hàng cây trồng năm nào giờ đã che mát cả vỉa hè bên kia đường." },
   "chia-tay": { title: "Chia tay bé Vy", cap: () => "Bé Vy theo ba mẹ vào Đà Lạt. Ly trà tắc cuối có ghi lời chúc." },
+  "pho-xua": { title: "Tấm ảnh phố xưa", cap: () => "Ông Bảy để lại tấm ảnh phố Hiên Nhà năm ông ba mươi tuổi. Bà nhà ông cười ở góc trái." },
+  "ganh-rau": { title: "Gánh rau có người nối", cap: () => "Cô Sáu dắt con gái tới quán. Gánh rau của má cô giờ có người nối." },
+  "hoang-hon": { title: "Quán lúc phố lên đèn", cap: () => "Anh Phong tặng tấm ảnh quán lên đèn, treo ngay cửa phòng triển lãm." },
   "chup": { title: "Ảnh tự chụp", cap: () => "Góc phố lúc này." },
 };
 /** Số ảnh tự chụp tối đa (ảnh lưu trên máy). */

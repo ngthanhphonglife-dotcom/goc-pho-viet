@@ -395,6 +395,11 @@ export class Interior {
         .roundRect(R(bx - w / 2), R(by - hh / 2), R(w), R(hh), R(16)).fill(ready ? 0xe6f6dc : 0xfffaf1).stroke({ width: R(3), color: ready ? 0x3f8a3a : 0x4b2e2e })
         .moveTo(R(bx - 12), R(by + hh / 2)).lineTo(R(bx), R(by + hh / 2 + 16)).lineTo(R(bx + 12), R(by + hh / 2)).closePath().fill(ready ? 0xe6f6dc : 0xfffaf1)
         .roundRect(R(bx - w / 2 + 14), R(by + hh / 2 - 12), R((w - 28) * p), R(6), R(3)).fill(p > 0.5 ? 0x3f8a3a : p > 0.25 ? 0xe0a21b : 0xd9463b);
+      if (gu.special) {   // Phase 70: khách đặc biệt có ngôi sao vàng ở góc bong bóng
+        const cx = bx - w / 2 + 6, cy = by - hh / 2 + 4, pts: number[] = [];
+        for (let k = 0; k < 10; k++) { const ang = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? 12 : 26; pts.push(R(cx + rr * Math.cos(ang)), R(cy + rr * Math.sin(ang))); }
+        b.g.poly(pts).fill(0xe6b325).stroke({ width: R(2.5), color: 0x4b2e2e });
+      }
       if (b.t.text !== name) b.t.text = name;
       b.t.scale.set(1); b.t.scale.set(Math.min(1, (w - 24) / Math.max(1, b.t.width)) * this.rs);
       b.t.position.set(R(bx), R(by - 6));

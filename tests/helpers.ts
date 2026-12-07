@@ -70,6 +70,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!(opts as any).ch2) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noch2", "1"));
   // Phase 58: sổ ảnh tự dán khoảnh khắc (có báo) → test các phase cũ tắt đi
   if (!(opts as any).album) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noalbum", "1"));
+  // Phase 70: khách đặc biệt vào quán kể chuyện (mở hội thoại) → test các phase cũ tắt đi
+  if (!(opts as any).vips) await page.addInitScript(() => sessionStorage.setItem("gpv.test.novips", "1"));
   // Phase 59: phố đổi thay theo năm tháng (cây, sửa nhà, chuyện người quen) → test các phase cũ tắt đi
   if (!(opts as any).growth) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nogrowth", "1"));
   // Phase 60: thực đơn theo buổi (món mới, nguyên liệu mới, khách chuộng món theo buổi) → test các phase cũ tắt đi

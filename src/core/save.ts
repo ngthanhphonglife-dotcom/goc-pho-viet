@@ -1,4 +1,5 @@
 import { cleanAlbum } from "./Album";
+import { isSpecialId } from "./SpecialGuests";
 import { cleanRoles } from "./Roles";
 import { cleanDebt } from "./Debt";
 import { cleanEvents } from "./Events";
@@ -78,6 +79,14 @@ export function validate(raw: unknown): SaveFile | null {
   if (s.law !== undefined) s.law = cleanLaw(s.law);
   if (s.roles !== undefined) s.roles = cleanRoles(s.roles);
   if (s.album !== undefined) s.album = cleanAlbum(s.album);   // Phase 58
+  if (s.vips !== undefined) {   // Phase 70: khách đặc biệt (chỉ giữ id hợp lệ, số chương 0–3)
+    const out: NonNullable<typeof s.vips> = {};
+    if (s.vips && typeof s.vips === "object") for (const [k, v] of Object.entries(s.vips)) {
+      if (!isSpecialId(k) || !v || typeof v !== "object" || !isNum(v.ch)) continue;
+      out[k] = { ch: Math.max(0, Math.min(3, Math.floor(v.ch))), ...(isNum(v.day) ? { day: Math.max(1, Math.floor(v.day)) } : {}) };
+    }
+    s.vips = out;
+  }
   if (s.minds !== undefined) {
     const out: NonNullable<typeof s.minds> = {};
     if (s.minds && typeof s.minds === "object") for (const [k, v] of Object.entries(s.minds).slice(0, 40)) {

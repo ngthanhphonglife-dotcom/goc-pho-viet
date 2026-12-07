@@ -49,8 +49,8 @@ test("Phase 65: mở quán Lv.3 (5 triệu), vào quán, khách ngồi gọi mó
   expect(await G(page, `F.guests.find((g) => g.uid === ${uid}).state`)).toBe("eat");
   expect(await G(page, "s.money")).toBeGreaterThan(m0);
   expect(await G(page, "s.today.floor.served")).toBe(1);
-  // uống xong về: bàn để lại ly, dọn bàn
-  await G(page, "step(320)");
+  // uống xong về: bàn để lại ly, dọn bàn (tắt "gọi thêm" của Phase 66 cho chắc chắn: 20% khách ngồi lại gọi thêm)
+  await G(page, "(F.againChance = () => 0, step(320))");
   expect(await G(page, `F.guests.some((g) => g.uid === ${uid})`)).toBe(false);
   const seat = await G(page, "[...F.dirty][0]");
   expect(seat).toBe(0);

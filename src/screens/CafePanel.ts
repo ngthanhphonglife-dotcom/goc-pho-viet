@@ -1,5 +1,6 @@
 import { CAFE_ITEMS, MUSIC, PARTY, PASTRY, WAITER, type Cafe, type CafeItemId } from "../core/Cafe";
 import { formatMoney } from "../core/GameState";
+import { SPECIALS, type SpecialGuests } from "../core/SpecialGuests";
 import { button, el } from "./dom";
 import { Modal } from "./screens";
 
@@ -7,7 +8,7 @@ const KIND: Record<string, string> = { table: "Bàn ghế", kitchen: "Quầy bá
 
 /** Phase 66: bảng Nâng cấp quán — thêm bàn, tủ bánh, đồ trang trí (chỉ có tác dụng trong quán). */
 export class CafePanel extends Modal {
-  constructor(host: HTMLElement, private cafe: Cafe, private act: { buy: (id: CafeItemId) => void; enter?: () => void; inside: () => boolean; act: (a: "hire" | "fire" | "music" | "party") => void; day: () => number; minute: () => number }) { super(host, "Nâng cấp quán", "Cafe"); }
+  constructor(host: HTMLElement, private cafe: Cafe, private act: { buy: (id: CafeItemId) => void; enter?: () => void; inside: () => boolean; act: (a: "hire" | "fire" | "music" | "party") => void; day: () => number; minute: () => number; specials?: SpecialGuests }) { super(host, "Nâng cấp quán", "Cafe"); }
 
   show(): void {
     this.body.replaceChildren();
@@ -42,6 +43,20 @@ export class CafePanel extends Modal {
       el("strong", "plan-name", pc, `Tiệc sinh nhật ${PARTY.size} người lúc ${Math.floor(p.minute / 60)}:00`);
       el("span", "staff-stats", pc, p.done === "ok" ? "Đã xong, nhóm khách rất vui." : p.done === "fail" ? "Tiệc không trọn vẹn." : p.started ? "Nhóm khách đang ở trong quán: mang món cho cả nhóm." : `Nhóm bạn đặt trước: tới giờ vào quán, chừa ${PARTY.size} ghế trống; phục vụ đủ cả nhóm thì được thêm ${formatMoney(PARTY.bonus)} và ${PARTY.reputation} uy tín.`);
       if (!p.accepted) button("primary", el("div", "staff-shifts", pc), "Nhận đặt tiệc", () => this.act.act("party")).dataset.act = "party";
+    }
+    // Phase 70: khách đặc biệt kể chuyện
+    const SG = this.act.specials;
+    if (SG) {
+      el("h3", "cafe-kind", list, "Khách đặc biệt");
+      for (const sp of SPECIALS) {
+        const n = SG.ch(sp.id), done = n >= 3;
+        const c = el("div", "staff-card" + (done ? " on" : ""), list);
+        c.dataset.special = sp.id;
+        const top = el("div", "staff-head", c);
+        el("strong", "plan-name", top, `${sp.name}: ${sp.story}`);
+        el("span", "staff-duty", top, done ? "Đã kể hết" : `Chương ${n + 1}/3`);
+        el("span", "staff-stats", c, done ? "Kỷ niệm đã dán vào Sổ ảnh." : SG.next(sp.id)!.hint);
+      }
     }
     for (const kind of ["table", "kitchen", "decor"]) {
       el("h3", "cafe-kind", list, KIND[kind]);

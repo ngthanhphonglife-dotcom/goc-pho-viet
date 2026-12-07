@@ -22,6 +22,8 @@ export interface FloorGuest {
   again?: boolean;
   /** Phase 67: khách trong nhóm tiệc sinh nhật đặt trước. */
   party?: boolean;
+  /** Phase 70: khách đặc biệt (id) — chờ lâu hơn, ngồi lâu hơn, kể chuyện khi được mang món. */
+  special?: string;
 }
 
 export const FLOOR = {
@@ -35,6 +37,9 @@ export const FLOOR = {
   patience: 48,
   /** Trong nhà: khách gọi món đông hơn ngoài xe một chút. */
   rateMul: 1.15,
+  /** Phase 70: khách đặc biệt chờ lâu gấp đôi, ngồi lâu gấp 1,8 (còn kể chuyện). */
+  specialMul: 2,
+  specialEat: 1.8,
 };
 
 export class ShopFloor {
@@ -46,7 +51,7 @@ export class ShopFloor {
   /** Khách mỗi phút thật (Boot cung cấp). */
   rate: () => number = () => 0;
   /** Chọn món cho khách mới (Boot cung cấp). */
-  pick: () => { recipe: string; look: string; type: string; party?: boolean } | null = () => null;
+  pick: () => { recipe: string; look: string; type: string; party?: boolean; special?: string } | null = () => null;
   patienceMul: () => number = () => 1;
   /** Phase 66: số bàn hiện có (Boot cung cấp từ Cafe). */
   tables: () => number = () => FLOOR.tables;
@@ -69,8 +74,8 @@ export class ShopFloor {
   spawn(p = this.pick()): FloorGuest | null {
     const seat = this.freeSeat();
     if (seat < 0 || !p) return null;
-    const max = FLOOR.patience * this.patienceMul();
-    const g: FloorGuest = { uid: ++this.uid, look: p.look, type: p.type, seat, recipe: p.recipe, state: "enter", t: 0, patience: max, max, ...(p.party ? { party: true } : {}) };
+    const max = FLOOR.patience * this.patienceMul() * (p.special ? FLOOR.specialMul : 1);
+    const g: FloorGuest = { uid: ++this.uid, look: p.look, type: p.type, seat, recipe: p.recipe, state: "enter", t: 0, patience: max, max, ...(p.party ? { party: true } : {}), ...(p.special ? { special: p.special } : {}) };
     this.guests.push(g);
     return g;
   }
@@ -91,9 +96,9 @@ export class ShopFloor {
       else if (g.state === "order" && !paused) {
         g.patience -= dt;
         if (g.patience <= 0) { g.got = 0; this.onLost(g); this.leave(g); }
-      } else if (g.state === "eat" && g.t >= FLOOR.eat[0] + (g.uid % 5) * ((FLOOR.eat[1] - FLOOR.eat[0]) / 4)) {
+      } else if (g.state === "eat" && g.t >= (FLOOR.eat[0] + (g.uid % 5) * ((FLOOR.eat[1] - FLOOR.eat[0]) / 4)) * (g.special ? FLOOR.specialEat : 1)) {
         // Phase 66: ngồi lâu gọi thêm (một lần): bánh ở tủ bánh hoặc thêm ly
-        const more = !g.again && !paused && this.rng() < this.againChance() ? this.pickAgain(g) : null;
+        const more = !g.again && !g.special && !paused && this.rng() < this.againChance() ? this.pickAgain(g) : null;
         if (more) { g.again = true; g.recipe = more; g.state = "order"; g.t = 0; g.patience = g.max; }
         else this.leave(g);
       }

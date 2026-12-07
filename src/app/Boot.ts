@@ -24,6 +24,7 @@ import { RIVAL, Rival } from "../core/Rival";
 import { RivalPanel } from "../screens/RivalPanel";
 import { CH2, Chapter2, PATH_NAME, endingLines, type Path } from "../core/Chapter2";
 import { Chapter2Panel } from "../screens/Chapter2Panel";
+import { SpecialGuests, SPECIAL_BY_ID, SPECIAL_RULES, isSpecialId, type NeedCtx, type SpecialId } from "../core/SpecialGuests";
 import { Album, MOMENTS, SHOTS_MAX as SHOTS_MAX_UI, type MomentKind } from "../core/Album";
 import { AlbumPanel, renderAlbum } from "../screens/AlbumPanel";
 import { Growth } from "../core/Growth";
@@ -167,6 +168,10 @@ export class Boot {
   readonly floor = new ShopFloor();
   /** Phase 66: đồ đã mua cho quán (bàn, tủ bánh, trang trí). */
   readonly cafe = new Cafe(this.state);
+  /** Phase 70: khách đặc biệt kể chuyện trong quán. */
+  readonly vips = new SpecialGuests(this.state);
+  private specialT = 0;
+  private specialTelling = false;
   private cafePanel!: CafePanel;
   /** Phase 67: hẹn giờ của phục vụ bàn và lúc vừa làm việc (để vẽ động tác). */
   private waiterRun = { t: 0, serveT: 0 };
@@ -828,6 +833,7 @@ export class Boot {
     this.world.onTick(() => this.ch2Tick());
     // Phase 58: sổ ảnh kỷ niệm (trong Túi đồ)
     try { if (sessionStorage.getItem("gpv.test.noalbum") === "1") this.album.enabled = false; } catch { /* bỏ qua */ }
+    try { if (sessionStorage.getItem("gpv.test.novips") === "1") this.vips.enabled = false; } catch { /* bỏ qua */ }
     const albumHooks = {
       brand: () => this.achievements.profile.shop, gender: () => this.story.gender,
       url: (id: string) => this.saves.photos()[id],
@@ -2577,7 +2583,7 @@ export class Boot {
       if (this.world.inside && this.screen === "game") {
         const paused = this.world.isPaused() || this.summarizing || this.talking;
         this.floor.update(dt, paused);
-        if (!paused) { this.partyTick(); this.waiterTick(dt); }
+        if (!paused) { this.partyTick(); this.waiterTick(dt); this.specialTick(dt); }
       }
       if (this.screen === "game" && this.dream.open && !this.summarizing) this.partyOffer();
       this.syncInsideBtn();
@@ -2605,7 +2611,7 @@ export class Boot {
       else if (hit.kind === "dirty") this.floorClean(hit.seat, false);
       else this.cafePanel.show();
     };
-    this.cafePanel = new CafePanel(this.hosts.app, this.cafe, { buy: (id) => this.buyCafe(id), enter: () => void this.toggleInside(true), inside: () => this.world.inside, act: (a) => this.cafeAct(a), day: () => this.state.value.day, minute: () => this.state.value.minuteOfDay });
+    this.cafePanel = new CafePanel(this.hosts.app, this.cafe, { buy: (id) => this.buyCafe(id), enter: () => void this.toggleInside(true), inside: () => this.world.inside, act: (a) => this.cafeAct(a), day: () => this.state.value.day, minute: () => this.state.value.minuteOfDay, specials: this.vips });
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn inside-btn";
@@ -2662,7 +2668,7 @@ export class Boot {
     if (q !== null) { this.floorSale(g, q, false); return; }
     if (this.biz.canMake(r) < 1) { sfx.play("error"); this.ui.toast(`Hết nguyên liệu pha ${r.name}. Mở Nguyên liệu để mua thêm.`); return; }
     this.brewingFor = r.id;
-    const q1 = await this.brewPanel.show(r, { look: g.look, name: TYPES[g.type as CustomerType]?.name ?? "Khách", say: `Cho một ${unitOf(r)} ${r.name.toLowerCase()} nha!` });
+    const q1 = await this.brewPanel.show(r, { look: g.look, name: g.special && isSpecialId(g.special) ? SPECIAL_BY_ID[g.special].name : TYPES[g.type as CustomerType]?.name ?? "Khách", say: `Cho một ${unitOf(r)} ${r.name.toLowerCase()} nha!` });
     this.brewingFor = null;
     if (this.abortTalk || this.screen !== "game") return;
     const q2 = q1 === null ? null : this.biz.use(r, q1);
@@ -2706,6 +2712,7 @@ export class Boot {
     const ev = [...this.eventq.count("sell-any"), ...this.eventq.count("sell:" + r.id), ...this.eventq.count("revenue", sale.price), ...(sale.mood === "happy" ? this.eventq.count("happy") : []), ...(this.state.value.minuteOfDay >= 17 * 60 ? this.eventq.count("sell-evening") : [])];
     for (const d of ev) this.ui.toast(`Xong nhiệm vụ sự kiện: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
     if (g.party) this.partyCheck();
+    if (g.special && isSpecialId(g.special)) void this.specialStory(g.special);
     this.saveNow();
     if (this.hasProgress && !byStaff) void this.progress();
   }
@@ -2750,6 +2757,61 @@ export class Boot {
     this.cafe.patchParty((q) => { q.started = true; q.uids = uids; });
     sfx.play("quest");
     this.ui.toast("Nhóm tiệc sinh nhật đến rồi! Mang món cho cả nhóm thật nhanh nhé.", 3200);
+  }
+
+  /** Phase 70: điều kiện để khách đặc biệt ghé (việc nhờ đã xong chưa). */
+  specialCtx(): NeedCtx {
+    const s = this.state.value;
+    return { day: s.day, minute: s.minuteOfDay, owns: (id) => this.cafe.has(id), sold: (r) => s.today?.byRecipe?.[r] ?? 0, rating: this.cafe.rating, musicOn: this.cafe.musicOn(s.day, s.minuteOfDay) };
+  }
+
+  /** Phase 70: thỉnh thoảng một khách đặc biệt (đúng giờ quen, đã xong việc nhờ) vào quán gọi món ruột. */
+  private specialTick(dt: number): void {
+    this.specialT += dt;
+    if (this.specialT < SPECIAL_RULES.every) return;
+    this.specialT = 0;
+    const F = this.floor;
+    if (F.guests.some((g) => g.special) || F.free < 1 || this.specialTelling) return;
+    const due = this.vips.due(this.specialCtx());
+    if (!due.length || Math.random() >= SPECIAL_RULES.chance) return;
+    this.spawnSpecial(due[Math.floor(Math.random() * due.length) % due.length].id);
+  }
+  /** Đưa một khách đặc biệt vào quán (test gọi thẳng được). */
+  spawnSpecial(id: SpecialId): boolean {
+    const sp = SPECIAL_BY_ID[id];
+    const g = this.floor.spawn({ recipe: sp.recipe, look: sp.look, type: "office", special: id });
+    if (!g) return false;
+    sfx.play("quest");
+    this.ui.toast(`${sp.name} vào quán, gọi ${this.biz.recipe(sp.recipe).name.toLowerCase()}. Mang món ra để nghe chuyện.`, 3200);
+    return true;
+  }
+  /** Phase 70: khách đặc biệt nhận món rồi kể một chương; xong cả ba chương thì có kỷ niệm trong Sổ ảnh. */
+  async specialStory(id: SpecialId): Promise<void> {
+    if (this.specialTelling) return;
+    const chapter = this.vips.next(id);
+    if (!chapter) return;
+    this.specialTelling = true;
+    try {
+      await new Promise((r) => window.setTimeout(r, 900));
+      if (!(await this.whenFree())) return;
+      const sp = SPECIAL_BY_ID[id], c = this.vips.ch(id), last = c >= 2;
+      const nodes: Script["nodes"] = {};
+      chapter.lines.forEach((text, i) => { nodes["n" + i] = i < chapter.lines.length - 1 ? { who: "npc", text, goto: "n" + (i + 1) } : { who: "npc", text, choices: [{ text: last ? "Dạ, con cảm ơn nhiều." : "Dạ, để con lo." }] }; });
+      this.talking = true;
+      try { await this.dialogue.run({ id: sp.look, name: sp.name }, { start: "n0", nodes }); } finally { this.talking = false; }
+      if (this.screen !== "game") return;
+      const s = this.state.value, res = this.vips.advance(id, s.day);
+      if (!res) return;
+      sfx.play("quest");
+      this.ui.toast(`Chuyện của ${sp.name}: xong chương ${res.index + 1}/3 · +${formatMoney(res.chapter.reward.money)}, +${res.chapter.reward.reputation} uy tín`, 3200);
+      if (res.last) {
+        if (this.album.add(sp.moment, s.day, s.minuteOfDay, { look: sp.look })) this.ui.toast(`📷 Dán vào Sổ ảnh: ${MOMENTS[sp.moment].title}`, 3000);
+      } else {
+        const nx = this.vips.next(id);
+        if (nx) this.ui.toast(nx.hint, 4200);
+      }
+      this.saveNow();
+    } finally { this.specialTelling = false; }
   }
 
   /** Phase 67: kiểm tra nhóm tiệc đã được phục vụ đủ chưa. */
