@@ -2693,6 +2693,7 @@ export class Boot {
     const music = this.cafe.musicOn(this.state.value.day, this.state.value.minuteOfDay) ? MUSIC.tipMul : 1;
     if (sale.tip && staffTip * this.cafe.tipMul * music !== 1) sale.tip = Math.round((sale.tip * staffTip * this.cafe.tipMul * music) / 1000) * 1000;
     if (!this.floor.serve(g.uid, q)) { this.biz.addReady(r.id, q); return; }
+    if (!byStaff) this.world.interior?.tripTo(g.seat, "serve");   // Phase 72: chủ quán bưng ly ra bàn
     if (g.again) this.state.update((s) => { const fl = (this.today(s).floor ??= { served: 0, cleaned: 0 }); fl.again = (fl.again ?? 0) + 1; });
     this.brand.onSale(sale.mood);
     this.state.update((s) => {
@@ -2905,6 +2906,7 @@ export class Boot {
   /** Phase 65: dọn ly trên bàn trong quán. */
   floorClean(seat: number, byStaff: boolean): void {
     if (!this.floor.clean(seat)) return;
+    if (!byStaff) this.world.interior?.tripTo(seat, "fix");   // Phase 72: chủ quán ra lau bàn
     if (!byStaff && this.health.enabled && this.state.value.health) this.health.add(-0.3, this.state.value.day);
     this.state.update((s) => { const fl = (this.today(s).floor ??= { served: 0, cleaned: 0 }); fl.cleaned++; });
     sfx.play("tap");

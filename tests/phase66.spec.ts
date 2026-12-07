@@ -51,8 +51,9 @@ test("Phase 66: mua bàn, tủ bánh, trang trí; khách gọi thêm bánh; ch�
   // chỉ gọi thêm một lần: lần này uống xong thì về
   await G(page, `(() => { for (let i = 0; i < 400 && F.guests.some((g) => g.uid === ${u}); i++) w.step(0.1); })()`);
   expect(await G(page, `F.guests.some((g) => g.uid === ${u})`)).toBe(false);
-  // chạm quầy mở bảng Nâng cấp quán
-  await G(page, "(() => { const f = w.interior.fit; w.onInteriorTap(f.x + 250 * f.k, f.y + 480 * f.k); })()");
+  // chạm quầy mở bảng Nâng cấp quán (bỏ hết khách trước: bong bóng món che quầy)
+  await G(page, "(F.guests.splice(0), 0)");
+  await G(page, "(() => { const f = w.interior.fit; w.onInteriorTap(f.x + 389 * f.k, f.y + 716 * f.k); })()");
   await expect(page.locator('[data-cafe="pastry"]')).toBeVisible();
   expect(errors, errors.join("\n")).toEqual([]);
 });
