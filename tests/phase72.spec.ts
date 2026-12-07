@@ -24,6 +24,8 @@ test("Quán nhìn chéo: dựng cảnh, khách vào, chủ quán đi bưng món"
   await page.evaluate(`window.__gpv.world.interior.tripTo(0, 'serve')`);
   await page.waitForTimeout(2200);
   await page.screenshot({ path: "docs/screens/quan_cheo_di.png" });
-  await page.waitForFunction(`window.__gpv.world.interior.busy === false`, undefined, { timeout: 25_000 });
+  // máy chậm thì dt bị chặn 0.05 nên cảnh chạy chậm hơn đồng hồ: cho chạy từng bước mô phỏng thay vì chờ thời gian thật
+  const done = await page.evaluate(`(() => { const w = window.__gpv.world; for (let i = 0; i < 600 && w.interior.busy; i++) w.step(0.1); return !w.interior.busy; })()`);
+  expect(done).toBe(true);
   expect(errs).toEqual([]);
 });
