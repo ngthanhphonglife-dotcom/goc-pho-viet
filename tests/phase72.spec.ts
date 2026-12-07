@@ -16,6 +16,9 @@ test("Quán nhìn chéo: dựng cảnh, khách vào, chủ quán đi bưng món"
   const errs: string[] = [];
   page.on("pageerror", (e) => errs.push(String(e)));
   await enter(page);
+  // quán nạp lười: vào quán mới có ảnh quán, ra phố thì giải phóng
+  const inside = (): Promise<string> => page.evaluate(`(() => { const w = window.__gpv.world; return w.interiorOn + ':' + w.interiorKeys.length; })()`);
+  expect((await inside()).startsWith("yes:")).toBe(true);
   await page.evaluate(`(() => { const F = window.__gpv.boot.floor; F.rate = () => 0; for (const [r,l,t] of [['den','kh_vp1','office'],['sua','sv1','student'],['banhmichao','cn1','casual'],['den','kh_vp2','office'],['sua','kh_hs1','student']]) F.spawn({ recipe: r, look: l, type: t }); for (let i=0;i<40;i++) window.__gpv.world.step(0.1); })()`);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: "docs/screens/quan_cheo_vao.png" });
@@ -27,5 +30,8 @@ test("Quán nhìn chéo: dựng cảnh, khách vào, chủ quán đi bưng món"
   // máy chậm thì dt bị chặn 0.05 nên cảnh chạy chậm hơn đồng hồ: cho chạy từng bước mô phỏng thay vì chờ thời gian thật
   const done = await page.evaluate(`(() => { const w = window.__gpv.world; for (let i = 0; i < 600 && w.interior.busy; i++) w.step(0.1); return !w.interior.busy; })()`);
   expect(done).toBe(true);
+  expect((await inside()).startsWith("yes:")).toBe(true);
+  await page.evaluate(`window.__gpv.world.setInside(false)`);
+  expect(await inside()).toBe("no:0");
   expect(errs).toEqual([]);
 });
