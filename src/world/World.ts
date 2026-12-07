@@ -14,6 +14,8 @@ import { Patrol } from "./Patrol";
 import { StaffView, type StaffShown } from "./StaffView";
 import { Interior, ISO_ITEMS, ISO_HERO, type InteriorView, type IsoMeta } from "./Interior";
 import type { PoseMeta } from "./HeroAI";
+import type { GuestMeta } from "./GuestAI";
+import type { PropMeta } from "./Interior";
 import { StreetLaw } from "./StreetLaw";
 import { CROSSING, Crossing, JUNCTION, Signals } from "./Signals";
 import { Crossers } from "./Crossers";
@@ -243,6 +245,8 @@ export class World {
   private charMeta!: CharMeta;
   private isoMeta!: IsoMeta;
   private poseMeta!: PoseMeta;
+  private guestMeta!: Record<string, GuestMeta>;
+  private propMeta!: PropMeta;
   private charSubTextures: Texture[] = [];
   private charHandlers: ((c: Character) => void)[] = [];
   life!: StreetLife;
@@ -812,6 +816,8 @@ export class World {
     this.vehMeta = await (await fetch(VEH_BASE + "vehicles.json")).json();
     this.isoMeta = await (await fetch(ISO + "iso.json")).json();   // Phase 72: quán nhìn chéo + chủ quán vẽ bằng AI
     this.poseMeta = await (await fetch(ISO + "poses.json")).json();
+    this.guestMeta = await (await fetch(ISO + "guests.json")).json();   // Phase 72b: khách vẽ bằng AI + đồ ngoài trời
+    this.propMeta = await (await fetch(ISO + "props.json")).json();
     this.baseHotspots = this.meta.hotspots.map((h) => ({ ...h, rect: [...h.rect] as Hotspot["rect"], stand: [...h.stand] as Hotspot["stand"] }));
     for (const l of this.meta.lights) l.bx = l.x;
     // lớp chia khúc: lúc đầu chỉ tải phố Hiên Nhà + khu hành chính (luôn mở); các khu khác tải khi mở tới
@@ -823,6 +829,8 @@ export class World {
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + id + ".svg"]),
       ...ISO_ITEMS.map((n) => ["iso:" + n, ISO + n + ".png"]), ...ISO_HERO.map((n) => ["isoh:" + n, ISO + "hero_" + n + ".png"]),
       ...Object.keys(this.poseMeta).map((k) => ["pose:" + k, ISO + "pose_" + k + ".png"]),
+      ...Object.entries(this.guestMeta).flatMap(([id, fr]) => Object.keys(fr).map((k) => [`guest:${id}:${k}`, ISO + `guest_${id}_${k}.png`])),
+      ...Object.keys(this.propMeta).map((k) => ["oprop:" + k, ISO + "prop_" + k + ".png"]),
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
       name: "world/" + key,
@@ -1941,7 +1949,9 @@ export class World {
       for (const n of ISO_ITEMS) ras("iso:" + n, this.isoMeta.items[n].w, this.isoMeta.items[n].h, "iso:" + n);
       for (const n of ISO_HERO) { const p = this.isoMeta.hero.parts[n]; ras("isoh:" + n, p.w * this.isoMeta.hero.u, p.h * this.isoMeta.hero.u, n); }
       for (const [k, m] of Object.entries(this.poseMeta)) ras("pose:" + k, m.w, m.h, "pose:" + k);
-      this.interior.setIso(this.isoMeta, it, rs, this.poseMeta);
+      for (const [id, fr] of Object.entries(this.guestMeta)) for (const [k, m] of Object.entries(fr)) ras(`guest:${id}:${k}`, m.w, m.h, `guest:${id}:${k}`);
+      for (const [k, m] of Object.entries(this.propMeta)) ras("oprop:" + k, m.w, m.h, "oprop:" + k);
+      this.interior.setIso(this.isoMeta, it, rs, this.poseMeta, this.guestMeta, this.propMeta);
     }
     this.interior?.setTextures(tex, rs);
     this.cart2View.setTextures(tex);
