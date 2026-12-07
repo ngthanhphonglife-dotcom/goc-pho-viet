@@ -211,6 +211,8 @@ html[data-lang="en"] .ver:first-of-type .v::after { content: "New"; }
 .gal .phone { width: 100%; padding: 5px; border-radius: 22px; }
 .gal .phone img { border-radius: 17px; }
 .gal figure:first-child:last-child { width: 220px; }
+.gal-title { margin: 2.75rem 0 .4rem; font-size: var(--t-lg); font-weight: 800; letter-spacing: -.015em; }
+.gal-lead { max-width: var(--measure); margin: 0; color: var(--ink-2); }
 .gal-note { color: var(--muted); font-size: var(--t-sm); margin: -1rem 0 1.5rem; }
 section[id="man-hinh"] .gal figure:first-child, section[id="man-hinh-en"] .gal figure:first-child { width: 240px; }
 @media (max-width: 700px) {
