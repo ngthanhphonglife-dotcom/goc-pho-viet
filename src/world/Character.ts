@@ -58,6 +58,8 @@ export class Character extends Container {
   private cupG = new Graphics();
   private cupKind = 0;
   private sprites: { s: Sprite; part: string }[] = [];
+  /** Phase 68: đi thẳng ra / vào màn hình (quay mặt ra trước): hai chân dạng hai bên, bước nhấc chân, tay đánh nhẹ. */
+  front = false;
   private tex: CharTextures | null = null;
 
   constructor(info: CharInfo, private rig: Rig) {
@@ -204,7 +206,13 @@ export class Character extends Container {
     const br = Math.sin(t * 2.1);
     let thighF = 0, thighB = 0, shinF = 0, shinB = 0, armF = 0.1 + 0.03 * br, armB = -0.1 - 0.03 * br, lean = 0, bob = br * 1.2, drop = 0, head = 0.02 * Math.sin(t * 1.3);
 
-    if (anim === "walk") {
+    if (anim === "walk" && this.front) {
+      const p = t * 8.2;
+      shinF = 0; shinB = 0; thighF = 0.06; thighB = -0.06;
+      armF = 0.18 + 0.16 * Math.sin(p);
+      armB = -0.18 + 0.16 * Math.sin(p);
+      bob = -3.6 * Math.abs(Math.sin(p));
+    } else if (anim === "walk") {
       const p = t * 8.2;
       thighF = -0.5 * Math.sin(p);
       thighB = 0.5 * Math.sin(p);
@@ -248,8 +256,9 @@ export class Character extends Container {
     this.pose = { thighF, thighB, shinF, shinB, armF, armB, lean, bob, drop };
     this.body.scale.x = this.dir;
     this.body.y = drop + bob;
-    this.legF.position.set(r.hipX, r.hipY);
-    this.legB.position.set(-r.hipX, r.hipY);
+    const fw = anim === "walk" && this.front, step = fw ? Math.sin(t * 8.2) : 0;
+    this.legF.position.set(fw ? r.hipX + 16 : r.hipX, r.hipY - (fw ? 12 * Math.max(0, step) : 0));
+    this.legB.position.set(fw ? -r.hipX - 16 : -r.hipX, r.hipY - (fw ? 12 * Math.max(0, -step) : 0));
     this.legF.rotation = thighF;
     this.legB.rotation = thighB;
     this.shinF.rotation = shinF;

@@ -14,7 +14,9 @@ export const ROOM_H = 1800;
 /** Chân tường sau: từ đây xuống là sàn. */
 const WALL_Y = 380;
 /** Cửa ra vào (tường phải): khách xuất hiện ở đây. */
-const DOOR = { x: 1130, y: 800 };
+const DOOR = { x: 1130, y: 720 };
+/** Phase 68: lối đi giữa hai cột bàn. */
+const AISLE_X = 515;
 /** Quầy pha nhìn từ trên: mặt quầy (trên) và mặt trước (dưới); người đứng sau quầy lộ nửa người trên. */
 const COUNTER = { x0: 20, x1: 540, top: 470, front: 560, bottom: 640 };
 const WIN = { xs: [580, 770], w: 140, y: 64, h: 160 };
@@ -280,12 +282,12 @@ export class Interior {
     if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, (SIGN.w - 40) / Math.max(1, this.brandT.width)) * this.rs); }
     this.brandT.position.set(R(SIGN.x + SIGN.w / 2), R(SIGN.y + 32));
     const seen = new Set<string>();
-    const put = (key: string, look: string, x: number, y: number, dir: 1 | -1, anim: Anim, z = y) => {
+    const put = (key: string, look: string, x: number, y: number, dir: 1 | -1, anim: Anim, z = y, front = false) => {
       const c = this.char(key, look);
       if (!c) return;
       seen.add(key);
       c.visible = true;
-      c.wx = x; c.wy = y; c.dir = dir;
+      c.wx = x; c.wy = y; c.dir = dir; c.front = front;
       if (c.anim !== anim) c.play(anim);
       c.update(dt);
       c.zIndex = z;
@@ -307,9 +309,20 @@ export class Interior {
     // khách
     for (const gu of v.guests) {
       const s = seatPos(gu.seat), key = "g#" + gu.uid;
+      // Phase 68: đi theo lối: từ cửa ngang tới lối giữa (đi nghiêng), thẳng xuống lối giữa tới hàng ghế (quay mặt ra), rồi ngang vào ghế
       const k = Math.min(1, gu.t / 2.4);
-      if (gu.state === "enter") put(key, gu.look, DOOR.x + (s.x - DOOR.x) * k, DOOR.y + (s.y - DOOR.y) * k, s.x < DOOR.x ? -1 : 1, k >= 1 ? "sit" : "walk");
-      else if (gu.state === "leave") put(key, gu.look, s.x + (DOOR.x - s.x) * k, s.y + (DOOR.y - s.y) * k, 1, "walk");
+      const pts = [{ x: DOOR.x, y: DOOR.y }, { x: AISLE_X, y: DOOR.y }, { x: AISLE_X, y: s.y }, { x: s.x, y: s.y }];
+      const segs = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y)), tot = segs.reduce((a, b) => a + b, 0) || 1;
+      const along = (u: number) => {
+        let d = u * tot;
+        for (let i = 0; i < segs.length; i++) {
+          if (d <= segs[i] || i === segs.length - 1) { const f = segs[i] ? Math.min(1, d / segs[i]) : 1, a = pts[i], b = pts[i + 1]; return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, front: i === 1, dir: (b.x < a.x ? -1 : 1) as 1 | -1 }; }
+          d -= segs[i];
+        }
+        return { x: s.x, y: s.y, front: false, dir: s.dir };
+      };
+      if (gu.state === "enter") { const q = along(k); put(key, gu.look, q.x, q.y, k >= 1 ? s.dir : q.dir, k >= 1 ? "sit" : "walk", q.y, q.front && k < 1); }
+      else if (gu.state === "leave") { const q = along(1 - k); put(key, gu.look, q.x, q.y, (-q.dir) as 1 | -1, "walk", q.y, q.front); }
       else put(key, gu.look, s.x, s.y, s.dir, "sit");
     }
     for (const [key, c] of this.chars) {
