@@ -63,7 +63,7 @@ for (const n of [30, 90]) {
   const base = styles.map((s) => simulate(n, s, { events: true, modern: true, r4: true, r5: true }));
   const rs = styles.map((s) => simulate(n, s, { events: true, modern: true, r4: true, r5: true, r7: true }));
   const row = (label: string, f: (r: (typeof rs)[number], i: number) => string) => { md += `| ${label} | ${rs.map(f).join(" | ")} |\n`; };
-  row("Khai trương quán có mặt bằng", (r) => d(r.milestones.dream ?? null)); row("Mua đủ 6 món cho quán", (r) => d(r.milestones.cafeFull ?? null));
+  row("Khai trương quán có mặt bằng", (r) => d(r.milestones.dream ?? null)); row("Mua đủ 7 món cho quán", (r) => d(r.milestones.cafeFull ?? null));
   row("Số ly đã bán (có / không có quán trong nhà)", (r, i) => `${r.totals.cups} / ${base[i].totals.cups}`);
   row("Tiền cuối kỳ (có / không)", (r, i) => `${vnd(r.final.money)} / ${vnd(base[i].final.money)}`);
   row("Lãi mỗi ngày, 7 ngày cuối (có / không)", (r, i) => `${vnd(r.lateIncome)} / ${vnd(base[i].lateIncome)}`);

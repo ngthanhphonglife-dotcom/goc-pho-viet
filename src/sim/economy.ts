@@ -76,7 +76,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
   const chain = ["sell-20-coffee", "rep-30", "sell-bacxiu-10", "rep-80", "sell-tradao-10", "happy-50", "rep-160", "rep-280"];
   let chainAt = 0, chainCount = 0, projects = 0, dreamDay = 0;
   const cafe = new Set<string>();   // Phase 67: đồ đã mua cho quán
-  let cafeMul = 1, cafeExtra = 0, cafeCap = 1;
+  let cafeMul = 1, cafeExtra = 0, cafeCap = 1, cafeFrac = 0;
   // Phase 62: quán đối diện (ngày khai trương, ngày bắt tay) và con đường của chương 2
   let rivalOpen = 0, rivalFriends = 0, rivalCard = false, ch2Path: "chain" | "slow" | "home" | null = null, ch2Day = 0, rivalLost = 0;
   const weekRevenue: number[] = [];
@@ -157,10 +157,11 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
       if (ch2Path && ch2Path !== "slow" && day > ch2Day && day % 7 === 1) gain(ch2Path === "chain" ? CH2.chain.weekly : CH2.home.weekly);
     }
     // Phase 67: quán trong nhà — người chơi bán trong quán một phần ngày (đều tay 60%, thong thả 30%), đánh giá giả định 4★ / 3,4★
-    cafeMul = 1; cafeExtra = 0; cafeCap = 1;
+    cafeMul = 1; cafeExtra = 0; cafeCap = 1; cafeFrac = 0;
     if (T.r7 && dreamDay && day >= dreamDay) {
       for (const it of [...CAFE_ITEMS].sort((a, b) => a.cost - b.cost)) if (!cafe.has(it.id) && (!it.needs || cafe.has(it.needs)) && money >= it.cost + 600_000 && (P.smart || it.cost <= 500_000)) { pay(it.cost); cafe.add(it.id); }
       const frac = P.smart ? 0.6 : 0.3, stars = P.smart ? 4 : 3.4;
+      cafeFrac = frac;
       const music = P.smart && day % 7 === 5 && money >= MUSIC.cost + 300_000;
       if (music) pay(MUSIC.cost);
       const waiter = P.smart && cafe.has("table4");
@@ -222,7 +223,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     // ---- trong ngày: bán hàng ----
     const kinds = forecast(day);
     const season = seasonOf(day), event = eventOf(day);
-    const open = RECIPES.filter((r) => (r.level ?? 1) <= repLevel && (!r.season || r.season === season.id) && (!r.slot || slotsOn()));
+    const open = RECIPES.filter((r) => !r.cafe && (r.level ?? 1) <= repLevel && (!r.season || r.season === season.id) && (!r.slot || slotsOn()));
     const types = customerTypes(repLevel);
     const like = (r: (typeof open)[number]) => types.reduce((s, t) => s + (TYPES[t].likes[r.id] ?? 1), 0) * (r.season ? 2.5 : 1);
     // Phase 62: món theo buổi chỉ bán đúng buổi, mỗi buổi khách chuộng món khác (đúng như Boot.slotMul)
@@ -273,7 +274,10 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     let best = dayOf(zones[0]);
     if (P.smart) for (const z of zones.slice(1)) { const r = dayOf(z); if (r.cups > best.cups) best = r; }
     const cups = Math.round(best.cups), lost = Math.round(best.lost);
-    const revenue = Math.round((best.rev + best.cups * cafeExtra) / 1000) * 1000;
+    // Phase 69: bếp nhỏ — khoảng 20% khách trong quán gọi món của bếp thay cho đồ uống (lãi mỗi phần cao hơn)
+    const kitchenR = RECIPES.filter((r) => r.cafe);
+    const kitchenNet = T.r7 && cafe.has("kitchen") && kitchenR.length ? cafeFrac * 0.2 * ((kitchenR.reduce((a, r) => a + r.price - costOf(r), 0) / kitchenR.length) - (avgPrice - avgCost)) : 0;
+    const revenue = Math.round((best.rev + best.cups * (cafeExtra + kitchenNet)) / 1000) * 1000;
     rivalLost += best.gone;
     const tips = Math.round((cups * (q3 * tip3 + q2 * tip2 + (ch2Path === "slow" ? (q3 + q2) * CH2.slow.tip : 0))) / 1000) * 1000;
     const market = P.smart && unlocked(2) ? (1 + MARKET_MUL) / 2 : 1; // mua một nửa ở sạp sỉ

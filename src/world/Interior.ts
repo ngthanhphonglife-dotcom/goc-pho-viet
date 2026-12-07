@@ -78,12 +78,27 @@ export class Interior {
   }
 
   /** Đặt phòng vừa khung nhìn: dọc thì vừa chiều ngang, ngang thì vừa chiều cao; phần dư là tường / sàn kéo dài. */
+  /** Phase 69: màn hình ngang — phòng phóng to vừa bề ngang hơn, kéo lên xuống để xem (đơn vị phòng). */
+  private pan = 0;
+  private maxPan = 0;
+  private css = { w: 0, h: 0 };
   layout(cssW: number, cssH: number): void {
-    // dọc: vừa chiều ngang; phòng dồn xuống sát trên thanh dưới (nút Bán hàng), phần dư là tường / sàn kéo dài
-    const k = Math.min(cssW / ROOM_W, (cssH * 0.84) / ROOM_H);
-    this.fit = { k, x: (cssW - ROOM_W * k) / 2, y: Math.max(cssH * 0.02, cssH * 0.87 - ROOM_H * k) };
+    this.css = { w: cssW, h: cssH };
+    const wide = cssW > cssH * 1.1;
+    // dọc: vừa chiều ngang, dồn xuống sát trên thanh dưới; ngang: thấy khoảng 1000 đơn vị chiều cao, kéo để xem phần còn lại
+    const k = wide ? Math.min(cssW / ROOM_W, cssH / 1000) : Math.min(cssW / ROOM_W, (cssH * 0.84) / ROOM_H);
+    this.maxPan = wide ? Math.max(0, ROOM_H - (cssH * 0.86) / k) : 0;
+    this.pan = Math.max(0, Math.min(this.maxPan, this.pan));
+    this.fit = { k, x: (cssW - ROOM_W * k) / 2, y: wide ? cssH * 0.02 - this.pan * k : Math.max(cssH * 0.02, cssH * 0.87 - ROOM_H * k) };
     this.root.scale.set(k / this.rs);
     this.root.position.set(this.fit.x, this.fit.y);
+  }
+
+  /** Kéo xem quán (màn hình ngang). dyPx: số px CSS kéo (dương = xem xuống dưới). */
+  panBy(dyPx: number): void {
+    if (!this.maxPan) return;
+    this.pan = Math.max(0, Math.min(this.maxPan, this.pan + dyPx / this.fit.k));
+    this.layout(this.css.w, this.css.h);
   }
 
   /** Toạ độ màn hình (px CSS) → toạ độ phòng. */

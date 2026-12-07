@@ -178,10 +178,10 @@ RECIPES.push(
 
 /** Phase 69: bếp trong quán — món ăn ngồi tại bàn (chỉ khách trong quán gọi, cần mua Bếp nhỏ). Dùng chung đồ nghề bánh mì. */
 RECIPES.push(
-  { id: "banhmichao", name: "Bánh mì chảo", price: 38_000, icon: "food_banhmichao", kind: "food", cafe: true, needs: { bread: 1, egg: 2, pate: 20, cha: 40, dochua: 20 },
+  { id: "banhmichao", name: "Bánh mì chảo", price: 45_000, icon: "food_banhmichao", kind: "food", cafe: true, needs: { bread: 1, egg: 2, pate: 20, cha: 40, dochua: 20 },
     steps: [{ label: "Nướng bánh, ốp la trứng", acts: [A.breadIn, A.eggIn, A.breadOut] }, { label: "Xẻ bánh, quệt pa-tê", acts: [A.slice, A.pate(2)] },
       { label: "Cho trứng, chả ra chảo", acts: [A.eggOut, A.cha(2)] }, { label: "Rau, tương ớt, đưa khách", acts: [A.dochua(1), A.sauce, A.serveFood] }] },
-  { id: "banhmithapcam", name: "Bánh mì thập cẩm", price: 35_000, icon: "food_banhmithapcam", kind: "food", cafe: true, needs: { bread: 1, egg: 1, pate: 15, cha: 40, dochua: 25 },
+  { id: "banhmithapcam", name: "Bánh mì thập cẩm", price: 40_000, icon: "food_banhmithapcam", kind: "food", cafe: true, needs: { bread: 1, egg: 1, pate: 15, cha: 40, dochua: 25 },
     steps: [{ label: "Nướng bánh, ốp la trứng", acts: [A.breadIn, A.eggIn, A.breadOut] }, { label: "Xẻ bánh, quệt pa-tê", acts: [A.slice, A.pate(2)] },
       { label: "Kẹp chả, cho trứng", acts: [A.cha(3), A.eggOut] }, { label: "Đồ chua, tương ớt, gói giấy", acts: [A.dochua(1), A.sauce, A.wrap, A.serveFood] }] },
 );

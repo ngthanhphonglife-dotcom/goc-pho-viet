@@ -777,7 +777,7 @@ export class World {
   private viewW = 1080;
   private vel = 0;
   private target: number | null = null;
-  private drag: { id: number; startX: number; startY: number; lastX: number; lastT: number; t0: number; moved: boolean } | null = null;
+  private drag: { id: number; startX: number; startY: number; lastX: number; lastY?: number; lastT: number; t0: number; moved: boolean } | null = null;
   private ring: { x: number; y: number; t: number } | null = null;
   private hotspotHandlers: ((h: Hotspot) => void)[] = [];
   /** Chỉ cho kéo camera/chạm điểm tương tác khi đang trong game. */
@@ -1652,7 +1652,7 @@ export class World {
         d.lastX = p.x;
         return;
       }
-      if (d.moved && this.inside) { d.lastX = p.x; return; }
+      if (d.moved && this.inside) { this.interior?.panBy(-(p.y - (d.lastY ?? d.startY))); d.lastX = p.x; d.lastY = p.y; this.dirty = true; return; }   // Phase 69: màn hình ngang kéo lên xuống để xem cả quán
       if (d.moved) {
         this.follow = false; // kéo phố = xem tự do
         const now = performance.now();
