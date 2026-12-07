@@ -18,6 +18,7 @@ const RED = { t: "#d6334f", l: "#ae1c3f", r: "#8a1632" }, GREEN = { t: "#79a867"
 
 const img = {};
 const names = ["head", "head_blink", "head_talk", "torso", "armL", "armR", "legL", "legR", "back"];
+const sprites = ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C4", "C5", "C6", "C7", "C3door"];
 const meta = { head: [551, 160, 860, 775], armL: [427, 1115, 575, 1150], armR: [1085, 1115, 1140, 1150], legL: [505, 1790, 700, 1830], legR: [863, 1790, 1030, 1830], torso: [472, 746, 860, 1800] };
 
 // ---------------------------------------------------------------- phòng
@@ -35,37 +36,33 @@ function drawRoom() {
   poly(wallR, "#f6e3c2"); poly(wallL, "#efd8b0");
   // ốp gỗ chân tường
   poly([P(0, 0, 0), P(N, 0, 0), P(N, 0, 70), P(0, 0, 70)], "#a87545"); poly([P(0, 0, 0), P(0, N, 0), P(0, N, 70), P(0, 0, 70)], "#8f6038");
-  // cửa sổ tường phải
-  for (const g0 of [0.9, 3.3]) poly([P(g0, 0, 120), P(g0 + 1.5, 0, 120), P(g0 + 1.5, 0, 215), P(g0, 0, 215)], "#a9d4e8", "#7a4b2e", 5);
-  // bảng phấn + khung tranh tường trái
-  poly([P(0, 1, 120), P(0, 3, 120), P(0, 3, 215), P(0, 1, 215)], "#2e3b33", "#8a5a33", 6);
-  poly([P(0, 4.2, 125), P(0, 5.5, 125), P(0, 5.5, 205), P(0, 4.2, 205)], "#f2c26b", "#7a4b2e", 5);
-  // cửa ra vào (tường phải, bên phải)
-  poly([P(5.3, 0, 0), P(6.4, 0, 0), P(6.4, 0, 170), P(5.3, 0, 170)], "#8d5a31", "#4b2e2e", 5);
+  // đồ treo tường (sprite AI)
+  const at = (name, gx, gy, z, sc, flip) => { const [x, y] = P(gx, gy, z); spr(name, x, y, sc, .5, .5, flip); };
+  at("C6", 0, 1.4, 150, .29); at("B2", 0, 2.95, 170, .15); at("C5", 0, 5.2, 150, .3);
+  at("C4", 1.1, 0, 150, .3); at("C4", 2.8, 0, 150, .3); at("C3door", 5.6, 0, 80 + 0, .27, true);
   // bảng tên quán
-  poly([P(2.4, 0, 232), P(5.6, 0, 232), P(5.6, 0, 262), P(2.4, 0, 262)], null, null);
-  const [bx, by] = P(4, 0, 150); ctx.fillStyle = "#2e3b33"; ctx.strokeStyle = "#8a5a33"; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(bx - 110, by - 150, 220, 42, 8); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#fff3e0"; ctx.font = "800 22px 'Be Vietnam Pro',sans-serif"; ctx.textAlign = "center"; ctx.fillText("CÀ PHÊ GÓC PHỐ", bx, by - 120);
+  const [bx, by] = P(5.05, 0, 232); ctx.fillStyle = "#2e3b33"; ctx.strokeStyle = "#8a5a33"; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(bx - 95, by - 20, 190, 36, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fff3e0"; ctx.font = "800 19px 'Be Vietnam Pro',sans-serif"; ctx.textAlign = "center"; ctx.fillText("CÀ PHÊ GÓC PHỐ", bx, by + 6);
 }
+function spr(name, x, y, sc, ax = .5, ay = 1, flip = false) { const i = img[name]; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(i, -ax * i.width * sc, -ay * i.height * sc, i.width * sc, i.height * sc); ctx.restore(); }
 const items = [];
 const addItem = (d, fn) => items.push({ d, fn });
-// quầy (sát tường trái)
-addItem(4.2, () => { box(1, 1, 1.9, 5.6, 14, WOOD); box(1, 1, 1.9, 5.6, 70, CREAM, 14); const [x, y] = P(1.45, 3.2, 92); ctx.fillStyle = "#c9a36b"; ctx.beginPath(); ctx.ellipse(x, y, 20, 10, 0, 0, 7); ctx.fill(); });
-// bàn + ghế
-const tables = [[3.9, 2.1], [5.4, 4.1], [3.0, 4.6]];
-tables.forEach(([x, y]) => {
-  addItem(x + y + 0.9, () => {
-    box(x - .6, y - .6, x + .6, y + .6, 46, WOOD);
-    const [tx, ty] = P(x, y, 46); ctx.fillStyle = "#fff3e0"; ctx.beginPath(); ctx.ellipse(tx, ty, 16, 8, 0, 0, 7); ctx.fill();
-  });
-  for (const [dx, dy] of [[-.95, 0], [0, -.95]]) addItem(x + y + dx + dy + 0.3, () => box(x + dx - .2, y + dy - .2, x + dx + .2, y + dy + .2, 34, RED));
-  for (const [dx, dy] of [[.95, 0], [0, .95]]) addItem(x + y + dx + dy + 0.3, () => box(x + dx - .2, y + dy - .2, x + dx + .2, y + dy + .2, 34, RED));
+const put = (name, gx, gy, sc, ax = .5, ay = 1) => addItem(gx + gy, () => { const [x, y] = P(gx, gy); spr(name, x, y, sc, ax, ay); });
+// quầy sát tường trái (chủ quán đứng sau quầy) + tủ mát
+put("B3", 1.95, 4.2, .22, .27, .985);
+put("B1", 0.95, 6.3, .19, .5, .985);
+// 3 bàn, mỗi bàn 2 ghế nhựa phía sau (khách quay mặt ra phía người chơi)
+const tables = [[4.3, 2.6, "A2", "A3"], [5.2, 4.6, "A2", "A2"], [3.2, 5.1, "A3", "A2"]];
+tables.forEach(([x, y, s1, s2]) => {
+  put(s1, x - .75 + .27, y + .27, .095, .5, .97); put(s2, x + .27, y - .75 + .27, .095, .5, .97);
+  put("A1", x + .5, y + .5, .14, .5, .975);
 });
-// chậu cây
-for (const [x, y] of [[6.2, 1.0], [1.2, 6.3]]) addItem(x + y + .5, () => { box(x - .3, y - .3, x + .3, y + .3, 34, { t: "#c96a4a", l: "#b05a3c", r: "#954a30" }); const [px, py] = P(x, y, 70); ctx.fillStyle = "#5f8c50"; ctx.strokeStyle = "#3d5e33"; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(px, py, 34, 34, 0, 0, 7); ctx.fill(); ctx.stroke(); });
+// cây, đèn lồng
+put("C1", 6.4, 1.3, .26, .5, .98); put("C1", 2.3, 6.9, .26, .5, .98); put("C7", 3.9, 6.9, .2, .5, .95);
+addItem(99, () => { const [x, y] = P(4.6, 2.2, 215); spr("C2", x, y, .2, .5, 0); });
 
 // ---------------------------------------------------------------- nhân vật
-const me = { gx: 0.5, gy: 3.2, tx: 0.5, ty: 3.2, face: "down", fx: 1, t: 0, walking: false, talk: 0, q: [] };
+const me = { gx: 0.55, gy: 2.6, tx: 0.55, ty: 2.6, face: "down", fx: 1, t: 0, walking: false, talk: 0, q: [] };
 const SP = 5.2;  // ô / giây
 function charDraw(c) {
   const sc = 0.064, ax = P(c.gx, c.gy)[0], ay = P(c.gx, c.gy)[1];
@@ -108,5 +105,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 cv.addEventListener("pointerdown", (e) => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * 780 / r.width, y = (e.clientY - r.top) * 700 / r.height; const u = (x - CX) / (TW / 2), v = (y - TOP) / (TH / 2); walkTo((u + v) / 2, (v - u) / 2); });
-Promise.all(names.map((n) => new Promise((res) => { const i = new Image(); i.onload = () => { img[n] = i; res(); }; i.src = n + ".png"; }))).then(() => { window.ready = true; requestAnimationFrame(frame); });
+Promise.all(names.map((n) => [n, n + ".png"]).concat(sprites.map((n) => [n, "sp/" + n + ".png"])).map(([n, f]) => new Promise((res) => { const i = new Image(); i.onload = () => { img[n] = i; res(); }; i.src = f; }))).then(() => { window.ready = true; requestAnimationFrame(frame); });
 </script></html>
