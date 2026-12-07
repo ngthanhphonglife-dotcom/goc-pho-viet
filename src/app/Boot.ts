@@ -2649,6 +2649,10 @@ export class Boot {
     if (on && !this.dream.open) return;
     if (on && this.world.customers.queue.length) { sfx.play("error"); this.ui.toast("Còn khách đang chờ ở xe. Phục vụ xong rồi hãy vào quán."); return; }
     if (!on && this.floor.waiting.length) { sfx.play("error"); this.ui.toast("Còn khách trong quán đang chờ món. Mang món ra xong rồi hãy ra phố."); return; }
+    if (on) {   // ảnh quán chỉ nạp khi vào (giữ bộ nhớ phố)
+      try { await this.world.loadInterior(); }
+      catch (e) { console.warn("[Boot] Không nạp được quán", e); this.ui.toast("Chưa nạp được quán. Thử lại nhé.", 2500); return; }
+    }
     sfx.play("open");
     await this.fader.run(() => {
       this.endEdit();

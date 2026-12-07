@@ -116,6 +116,17 @@ export class Interior {
     this.draw();
   }
 
+  /** Rời quán: bỏ hết sprite quán (World giải phóng texture) để phố không phải gánh bộ nhớ của quán. */
+  release(): void {
+    for (const c of this.chars.values()) c.destroy({ children: true });
+    this.chars.clear();
+    this.hero?.destroy({ children: true });
+    this.hero = null;
+    for (const c of [this.layer.children.slice(), this.wall.children.slice(), this.over.children.slice()].flat()) if (c !== this.marks && c !== this.brandT && c !== this.starT) c.destroy({ children: true });
+    this.tabS = []; this.stoolS = []; this.lanternX = []; this.tabNo = [];
+    this.isoMeta = null; this.itex = null; this.guestMeta = null; this.propMeta = null;
+  }
+
   setTextures(tex: Map<string, CharTextures>, rs: number): void {
     this.tex = tex;
     this.rs = rs;

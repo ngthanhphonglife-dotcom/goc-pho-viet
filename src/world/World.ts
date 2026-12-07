@@ -814,10 +814,6 @@ export class World {
     this.charMeta = await (await fetch(CHARS + "characters.json")).json();
     this.decorMeta = await (await fetch(DECOR_BASE + "decor.json")).json();
     this.vehMeta = await (await fetch(VEH_BASE + "vehicles.json")).json();
-    this.isoMeta = await (await fetch(ISO + "iso.json")).json();   // Phase 72: quán nhìn chéo + chủ quán vẽ bằng AI
-    this.poseMeta = await (await fetch(ISO + "poses.json")).json();
-    this.guestMeta = await (await fetch(ISO + "guests.json")).json();   // Phase 72b: khách vẽ bằng AI + đồ ngoài trời
-    this.propMeta = await (await fetch(ISO + "props.json")).json();
     this.baseHotspots = this.meta.hotspots.map((h) => ({ ...h, rect: [...h.rect] as Hotspot["rect"], stand: [...h.stand] as Hotspot["stand"] }));
     for (const l of this.meta.lights) l.bx = l.x;
     // lớp chia khúc: lúc đầu chỉ tải phố Hiên Nhà + khu hành chính (luôn mở); các khu khác tải khi mở tới
@@ -827,10 +823,6 @@ export class World {
       ...SPECIAL_ICONS.map((ic) => ["item:" + ic, import.meta.env.BASE_URL + "art/items/" + ic + ".svg"]),   // Phase 46: món của riêng quán
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + id + ".svg"]),
-      ...ISO_ITEMS.map((n) => ["iso:" + n, ISO + n + ".png"]), ...ISO_HERO.map((n) => ["isoh:" + n, ISO + "hero_" + n + ".png"]),
-      ...Object.keys(this.poseMeta).map((k) => ["pose:" + k, ISO + "pose_" + k + ".png"]),
-      ...Object.entries(this.guestMeta).flatMap(([id, fr]) => Object.keys(fr).map((k) => [`guest:${id}:${k}`, ISO + `guest_${id}_${k}.png`])),
-      ...Object.keys(this.propMeta).map((k) => ["oprop:" + k, ISO + "prop_" + k + ".png"]),
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
       name: "world/" + key,
@@ -1202,6 +1194,7 @@ export class World {
   setInside(on: boolean): void {
     this.inside = on;
     this.stage.visible = !on;
+    if (!on) this.releaseInterior();
     if (this.interior) {
       this.interior.root.visible = on;
       const r = this.app.renderer.screen;
@@ -1944,15 +1937,7 @@ export class World {
     this.rivalKhang?.setTextures(tex);
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
-    if (this.interior) {   // Phase 72: raster sprite quán nhìn chéo + khung hình chủ quán
-      const it = new Map<string, Texture>(), ras = (key: string, w: number, h: number, out: string) => { const img = this.images.get(key); if (img) it.set(out, this.makeTexture(key, Math.ceil(w * rs), Math.ceil(h * rs), (ctx) => ctx.drawImage(img, 0, 0, w * rs, h * rs))); };
-      for (const n of ISO_ITEMS) ras("iso:" + n, this.isoMeta.items[n].w, this.isoMeta.items[n].h, "iso:" + n);
-      for (const n of ISO_HERO) { const p = this.isoMeta.hero.parts[n]; ras("isoh:" + n, p.w * this.isoMeta.hero.u, p.h * this.isoMeta.hero.u, n); }
-      for (const [k, m] of Object.entries(this.poseMeta)) ras("pose:" + k, m.w, m.h, "pose:" + k);
-      for (const [id, fr] of Object.entries(this.guestMeta)) for (const [k, m] of Object.entries(fr)) ras(`guest:${id}:${k}`, m.w, m.h, `guest:${id}:${k}`);
-      for (const [k, m] of Object.entries(this.propMeta)) ras("oprop:" + k, m.w, m.h, "oprop:" + k);
-      this.interior.setIso(this.isoMeta, it, rs, this.poseMeta, this.guestMeta, this.propMeta);
-    }
+    if (this.interior && this.interiorOn === "yes") this.buildInterior(rs);   // quán chỉ nạp khi đang ở trong quán
     this.interior?.setTextures(tex, rs);
     this.cart2View.setTextures(tex);
     this.pickupView.setTextures(tex);
@@ -1977,6 +1962,54 @@ export class World {
     this.customers.setTextures(tex, items, rs);
     this.atmo.rebuild(rs);
     this.dirty = true;
+  }
+
+  /** Phase 72: ảnh quán nhìn chéo (nội thất, chủ quán, khách AI, đồ ngoài trời) chỉ nạp khi vào quán, rời quán thì giải phóng: giữ bộ nhớ phố như trước (iPhone mất khung vẽ nếu nạp sẵn hết). */
+  private interiorOn: "no" | "yes" = "no";
+  private interiorLoad: Promise<void> | null = null;
+  private interiorKeys: string[] = [];
+  private itexRange: [number, number] = [0, 0];
+  loadInterior(): Promise<void> {
+    if (this.interiorOn === "yes") return Promise.resolve();
+    this.interiorLoad ??= (async () => {
+      const get = async (f: string) => (await fetch(ISO + f)).json();
+      [this.isoMeta, this.poseMeta, this.guestMeta, this.propMeta] = await Promise.all([get("iso.json"), get("poses.json"), get("guests.json"), get("props.json")]);
+      const files: [string, string][] = [
+        ...ISO_ITEMS.map((n): [string, string] => ["iso:" + n, ISO + n + ".png"]), ...ISO_HERO.map((n): [string, string] => ["isoh:" + n, ISO + "hero_" + n + ".png"]),
+        ...Object.keys(this.poseMeta).map((k): [string, string] => ["pose:" + k, ISO + "pose_" + k + ".png"]),
+        ...Object.entries(this.guestMeta).flatMap(([id, fr]) => Object.keys(fr).map((k): [string, string] => [`guest:${id}:${k}`, ISO + `guest_${id}_${k}.png`])),
+        ...Object.keys(this.propMeta).map((k): [string, string] => ["oprop:" + k, ISO + "prop_" + k + ".png"]),
+      ];
+      for (let i = 0; i < files.length; i += 16) await Promise.all(files.slice(i, i + 16).map(async ([k, u]) => { this.images.set(k, await loadImage(u)); this.interiorKeys.push(k); }));
+      this.interiorOn = "yes";
+      this.buildInterior(this.rasterScale);
+    })().finally(() => { this.interiorLoad = null; });
+    return this.interiorLoad;
+  }
+
+  /** Rời quán: bỏ sprite, texture và ảnh gốc của quán. */
+  releaseInterior(): void {
+    if (this.interiorOn !== "yes") return;
+    this.interior.release();
+    const [a, b] = this.itexRange;
+    for (const t of this.textures.splice(a, b - a)) t.destroy(true);
+    for (const k of this.interiorKeys) this.images.delete(k);
+    this.interiorKeys = [];
+    this.interiorOn = "no";
+  }
+
+  private buildInterior(rs: number): void {
+    const i0 = this.textures.length;
+    {   // raster sprite quán nhìn chéo + khung hình khách, chủ quán
+      const it = new Map<string, Texture>(), ras = (key: string, w: number, h: number, out: string) => { const img = this.images.get(key); if (img) it.set(out, this.makeTexture(key, Math.ceil(w * rs), Math.ceil(h * rs), (ctx) => ctx.drawImage(img, 0, 0, w * rs, h * rs))); };
+      for (const n of ISO_ITEMS) ras("iso:" + n, this.isoMeta.items[n].w, this.isoMeta.items[n].h, "iso:" + n);
+      for (const n of ISO_HERO) { const p = this.isoMeta.hero.parts[n]; ras("isoh:" + n, p.w * this.isoMeta.hero.u, p.h * this.isoMeta.hero.u, n); }
+      for (const [k, m] of Object.entries(this.poseMeta)) ras("pose:" + k, m.w, m.h, "pose:" + k);
+      for (const [id, fr] of Object.entries(this.guestMeta)) for (const [k, m] of Object.entries(fr)) ras(`guest:${id}:${k}`, m.w, m.h, `guest:${id}:${k}`);
+      for (const [k, m] of Object.entries(this.propMeta)) ras("oprop:" + k, m.w, m.h, "oprop:" + k);
+      this.interior.setIso(this.isoMeta, it, rs, this.poseMeta, this.guestMeta, this.propMeta);
+    }
+    this.itexRange = [i0, this.textures.length];
   }
 
   /** Màu điểm ảnh thật trên canvas tại (x, y) CSS px — cho test (kiểm tra không hở nền). */

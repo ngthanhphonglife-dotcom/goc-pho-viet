@@ -19,6 +19,12 @@
 - **Học từ video Farm And Feast**: bàn đánh số, vòng tiến độ khi chủ quán lau bàn / đưa món, đĩa và ly trước khách đang dùng. Chưa làm: điều khiển nhân vật tự do bằng cần điều khiển, bảng phiếu món phía trên (để phase 73).
 - Test: `phase72` (chuyến đi của chủ quán chạy theo bước mô phỏng thay vì chờ đồng hồ, tránh lỗi trên máy ảo chậm), các test quán 65–71 giữ nguyên.
 
+## Sửa lỗi 0.85.2 (màn phố trống sau khi cập nhật và bấm "Tiếp tục")
+- Hiện tượng (iPhone, bản TestFlight 0.85.1): vào "Tiếp tục" thì chỉ thấy nền xanh nhạt và HUD, không có phố, nhân vật. Chromium không tái hiện được.
+- Nghi ngờ nguyên nhân: 0.85.1 nạp sẵn toàn bộ ảnh quán (sprite chéo, chủ quán, 4 bộ khách, đồ ngoài trời, hơn 100 ảnh PNG, khoảng 9 MB nén, giải nén thành hàng trăm MB) ngay khi dựng phố, dù người chơi chưa vào quán. Trên iPhone dễ hết bộ nhớ / mất ngữ cảnh WebGL nên phố không vẽ được. Đây là giả thuyết, chưa xác nhận trên máy thật.
+- Sửa: ảnh quán chỉ nạp khi bấm vào quán (`World.loadInterior()`, có toast "Chưa nạp được quán. Thử lại nhé." nếu lỗi) và giải phóng khi ra phố (`World.releaseInterior()`, `Interior.release()`). Phố không còn phụ thuộc ảnh quán.
+- Test: `phase72` kiểm tra ảnh quán có khi ở trong quán và về 0 sau khi ra phố. `phase27` "mẹo lần đầu ở Lịch mùa" đang lỗi từ trước (test chờ câu cũ), không liên quan phase này.
+
 ## Còn thiếu (làm tiếp)
 - Người phụ, phục vụ và khách đặc biệt vẫn là hình vector cũ; chờ hình AI.
 - Điều khiển chủ quán tự do (cần điều khiển, tương tác theo khoảng cách) học từ Farm And Feast: phase 73.
