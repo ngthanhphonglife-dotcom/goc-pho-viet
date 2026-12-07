@@ -109,12 +109,18 @@ export interface GameStateData {
   health?: import("./Health").HealthState;
   /** Phase 50: giấc mơ có mặt bằng (đã ký thuê, khai trương, màn kết, tiền thuê). */
   dream?: import("./Dream").DreamState;
+  /** Phase 66: đồ đã mua cho quán trong nhà (bàn, tủ bánh, trang trí). */
+  cafe?: import("./Cafe").CafeState;
   /** Phase 56: quán đối diện (ki-ốt bên kia đường, chương trình khuyến mãi, khách bị kéo qua, đã bắt tay chưa). */
   rival?: import("./Rival").RivalState;
   /** Phase 57: chương 2 của câu chuyện (chuyện đã kể, con đường đã chọn, tiền gửi về hằng tuần). */
   ch2?: import("./Chapter2").Ch2State;
   /** Phase 58: sổ ảnh kỷ niệm (khoảnh khắc tự dán, ảnh tự chụp, ghi chú). Ảnh tự chụp lưu riêng trên máy. */
   album?: import("./Album").Photo[];
+  /** Phase 70: khách đặc biệt kể chuyện trong quán (số chương đã kể, ngày kể gần nhất). */
+  vips?: Record<string, import("./SpecialGuests").SpecialState>;
+  /** Phase 71: hoạt động chill ngoài giờ (trò đã chơi hôm nay, kỷ lục, quà đã nhận). */
+  chill?: import("./Chill").ChillState;
   /** Phase 59: phố đổi thay theo năm tháng (đổi thay nào đã tới, ngày nào). */
   growth?: import("./Growth").GrowthState;
   /** Phase 53: chợ đầu mối (lô hàng ngon / tươi còn trong kho, số chuyến đã đi). */

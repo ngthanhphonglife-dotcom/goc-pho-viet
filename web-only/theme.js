@@ -76,17 +76,6 @@
     document.body.appendChild(fx);
   });
 
-  // hiện dần các khối khi cuộn tới (bỏ qua khi người dùng chọn giảm chuyển động)
-  ready(function () {
-    var reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-    if (reduce || !("IntersectionObserver" in window)) return;
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -6% 0px" });
-    Array.prototype.forEach.call(document.querySelectorAll("main .panel, main .ver, main details, main .tile, main .phone, main .cta"), function (el, i) {
-      var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) return;
-      el.classList.add("rv"); el.style.transitionDelay = (i % 3) * 60 + "ms"; io.observe(el);
-    });
-  });
-
   // điện thoại: đưa mục đang xem vào giữa thanh menu cuộn ngang
   ready(function () {
     var w = document.querySelector(".nav .wrap"), a = w && w.querySelector("a.l.on");

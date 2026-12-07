@@ -20,26 +20,25 @@ const out = `<!doctype html>
 <title>Chính sách quyền riêng tư - Góc Phố Việt</title>
 <meta name="description" content="Góc Phố Việt không thu thập dữ liệu cá nhân. Chính sách quyền riêng tư / Privacy policy.">
 <meta property="og:description" content="Chính sách quyền riêng tư của Góc Phố Việt: game không thu thập dữ liệu cá nhân.">
-<meta property="og:image" content="https://goc-pho-viet.netlify.app/shot-1.jpg">
-<link rel="canonical" href="https://goc-pho-viet.netlify.app/privacy.html">
-<meta name="theme-color" content="#6b4128">
+<meta property="og:image" content="https://ngthanhphonglife-dotcom.github.io/goc-pho-viet-site/shot-1.jpg">
+<link rel="canonical" href="https://ngthanhphonglife-dotcom.github.io/goc-pho-viet-site/privacy.html">
+<meta name="theme-color" content="#4b2e2e">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="preload" href="./fonts/BeVietnamPro-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/BeVietnamPro-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./site.css?v=20261206h">
-<script src="./theme.js?v=20261206h" defer></script>
+<link rel="stylesheet" href="./site.css?v=20261207c">
+<script src="./theme.js?v=20261207c" defer></script>
 ${lang}
-<style>.pp{max-width:46rem}.pp .panel{margin:1rem 0}.pp h3{margin-top:1rem}.pp h3:first-child{margin-top:0}.pp .when{text-align:center;font-weight:700;color:var(--sub)}.pp code{background:rgba(75,46,46,.1);padding:0 .3em;border-radius:6px}</style>
 </head>
 <body>
 ${nav}
-<header class="hero" style="padding:2rem 0 3.6rem">
-  <div class="bunting"></div>
+<header class="hero">
+  
   <div class="wrap">
-    <div class="signboard"><h1 style="font-size:clamp(1.3rem,5vw,2.1rem)"><span class="vi">Chính sách quyền riêng tư</span><span class="en">Privacy Policy</span></h1></div>
+    <div class="signboard"><h1><span class="vi">Chính sách quyền riêng tư</span><span class="en">Privacy Policy</span></h1></div>
     <p class="tag"><span class="vi">Game không thu thập dữ liệu cá nhân của bạn.</span><span class="en">The game does not collect your personal data.</span></p>
   </div>
-  <div class="awning"></div>
+  
 </header>
 <main class="wrap pp">
 <div class="vi">

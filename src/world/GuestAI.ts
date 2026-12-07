@@ -1,0 +1,87 @@
+import { Container, Graphics, Sprite, type Texture } from "pixi.js";
+import type { Anim } from "./Character";
+
+/**
+ * Phase 72b — Khách và nhân viên vẽ bằng AI: mỗi người một bộ khung hình thật (đi từ trước 6, đi từ sau 6, ngồi 4).
+ * Đi: lặp 6 khung, nhún nhẹ; ngồi: khung ngồi yên, xen kẽ nhấp ly (đang dùng), nói chuyện / vẫy tay (đang chờ món).
+ * Khung ngồi có sẵn ghế nhựa đỏ; neo (ax, ay) ở đáy ghế nên khớp đúng chỗ ghế trong cảnh.
+ */
+export type GuestMeta = Record<string, { w: number; h: number; ax: number; ay: number }>;
+export type Mood = "wait" | "talk" | "wave" | "drink";
+
+/** Tên bộ khung theo mã nhân vật vector cũ (khách thường); khách đặc biệt / nhân viên không có thì dùng nhân vật vector. */
+export function aiSet(look: string): string | null {
+  if (look === "sv1" || look.startsWith("kh_hs")) return "student";
+  if (/^(kh_vp|sv|cn|doanhnhan)/.test(look)) return "office";
+  if (look.startsWith("kh_ship")) return "shipper";
+  if (look === "kh_dl1" || look === "kh_dl3") return "elder";
+  if (look === "kh_dl2") return "office";
+  return null;
+}
+
+const TINTS = [0xffffff, 0xf6ecff, 0xeaf4ff, 0xfff1de];
+
+export class GuestAI extends Container {
+  wx = 0; wy = 0;
+  dir: 1 | -1 = 1;
+  front = true; back = false;
+  anim: Anim = "idle";
+  tappable = false;
+  mood: Mood = "wait";
+  private t = Math.random() * 10;
+  private flip = new Container();
+  private body = new Container();
+  private shadow = new Graphics();
+  private frames: Record<string, Sprite> = {};
+  private key = "";
+  private seed: number;
+
+  constructor(meta: GuestMeta, tex: Map<string, Texture>, setId: string, private rs: number, seed = 0) {
+    super();
+    this.label = "interior-char";
+    this.seed = seed;
+    this.shadow.ellipse(0, 0, 40, 12).fill({ color: 0x2b1a12, alpha: 0.2 });
+    const tint = TINTS[seed % TINTS.length], k = 1 + ((seed * 7) % 9 - 4) / 100;
+    for (const [n, m] of Object.entries(meta)) {
+      const t = tex.get(`guest:${setId}:${n}`);
+      if (!t) continue;
+      const s = new Sprite(t);
+      s.width = m.w * k; s.height = m.h * k; s.position.set(-m.ax * k, -m.ay * k); s.visible = false; s.tint = tint;
+      this.frames[n] = s;
+      this.body.addChild(s);
+    }
+    this.flip.addChild(this.shadow, this.body);
+    this.addChild(this.flip);
+  }
+
+  play(a: Anim): void { this.anim = a; }
+  /** Khung hình AI không dùng bộ texture vector. */
+  setTextures(): void { /* không làm gì */ }
+
+  private pick(): string {
+    const t = this.t, a = this.anim;
+    if (a === "walk") return `${this.back ? "walkB" : "walkF"}${Math.floor(t * 9 + this.seed) % 6}`;
+    if (a === "sit") {
+      const ph = (t + this.seed * 1.3) % 6;
+      if (this.mood === "drink") return ph < 1.6 ? "sit1" : "sit0";
+      if (this.mood === "wave") return Math.floor(t * 2.2) % 2 ? "sit3" : "sit0";
+      if (this.mood === "talk") return ph < 2.2 ? "sit2" : "sit0";
+      return "sit0";
+    }
+    return this.back ? "walkB1" : "walkF1";
+  }
+
+  update(dt: number): void {
+    this.t += dt;
+    this.scale.set(this.rs);
+    this.position.set(this.wx * this.rs, this.wy * this.rs);
+    this.flip.scale.x = this.dir;
+    const k = this.pick();
+    if (k !== this.key) { if (this.frames[this.key]) this.frames[this.key].visible = false; this.key = k; }
+    const sp = this.frames[k] ?? this.frames.sit0 ?? this.frames.walkF1;
+    if (sp) sp.visible = true;
+    const walking = this.anim === "walk";
+    this.body.y = walking ? -Math.abs(Math.sin(this.t * 9 * Math.PI / 6 * 3)) * 4 : 0;
+    this.shadow.visible = walking;
+  }
+}

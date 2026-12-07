@@ -1,0 +1,14 @@
+# Lộ trình 8 (từ phase 68)
+
+Chủ dự án chọn ngày 07/12/2026 (sau Lộ trình 7 quán trong nhà): làm cả bốn hướng, kèm nhân vật quay mặt ra khi đi lại trong quán.
+Giữ nguyên nguyên tắc: không cờ bạc, không tiền thật; dữ liệu chỉ trên máy; hình vẽ bằng mã / vector gốc; xếp hạng 4+.
+
+| Phase | Nội dung | Trạng thái |
+|---|---|---|
+| 68 | **Nhân vật quay mặt ra:** dáng đi thẳng ra / vào màn hình (hai chân dạng hai bên, nhấc chân, tay đánh nhẹ); khách trong quán đi theo lối: ngang từ cửa, thẳng xuống lối giữa (quay mặt ra), rồi ngang vào ghế | Xong (0.81.0) |
+| 69 | **Bếp và món ăn trong quán:** bếp nhỏ sau quầy; bánh mì chảo, bánh mì thập cẩm (chỉ khách trong quán gọi, hay gọi vào giờ ăn), làm bằng mini-game bánh mì có sẵn | Xong (0.82.0) |
+| 70 | **Khách đặc biệt và chuyện trong quán:** vài khách quen ngồi lâu kể chuyện, mỗi người một chuỗi nhiệm vụ nhỏ, kỷ niệm lưu vào sổ ảnh | Xong (0.83.0) |
+| 71 | **Hoạt động chill ngoài giờ:** câu cá ở bờ sông, đi chợ đêm, trò chơi tuổi thơ (mini-game nhẹ, phần thưởng là đồ trang trí / nguyên liệu) | Xong (0.84.0: câu cá, ném vòng ở chợ đêm, đá cầu với tụi nhỏ) |
+| 72 | **Quán nhìn chéo vẽ bằng AI + khu đất rộng:** dựng lại cảnh trong quán theo góc chéo (sprite AI), thêm sân hiên, vườn, vỉa hè, đường, chủ quán đi bưng món / lau bàn bằng khung hình thật | Xong (0.85.0–0.85.1, TestFlight thử trước) |
+| 73 | **Chill chơi thật trong cảnh** (điều khiển nhân vật đi câu cá, ném vòng, đá cầu) và nhân vật khách / người phụ vẽ bằng AI | Chưa làm |
+| 74 | **Quán thứ hai ở khu khác:** mở chi nhánh (bờ sông hoặc công viên), thuê người trông, xem doanh thu chuỗi hằng ngày | Chưa làm |

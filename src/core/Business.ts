@@ -43,7 +43,9 @@ export class Business {
   /** Dòng chữ điều kiện mở món. */
   lockText(r: Recipe): string { return !this.inSeason(r) ? `Món theo mùa — chỉ bán vào ${season(r.season!).name.toLowerCase()}` : `Mở ở uy tín Lv.${r.level} — ${levelInfo(r.level ?? 1).name}`; }
   /** Thực đơn: món thường + món theo mùa (tắt mùa thì chỉ còn món thường). */
-  get menu(): Recipe[] { return [...RECIPES.filter((r) => (!r.season || seasonsOn()) && (!r.slot || slotsOn())), ...(this.specials?.onMenu ?? [])]; }
+  /** Phase 69: đã có Bếp nhỏ trong quán (Boot cung cấp) — mới bày món của bếp lên thực đơn. */
+  kitchen: () => boolean = () => false;
+  get menu(): Recipe[] { return [...RECIPES.filter((r) => (!r.season || seasonsOn()) && (!r.slot || slotsOn()) && (!r.cafe || this.kitchen())), ...(this.specials?.onMenu ?? [])]; }
   /** Các món đã mở. */
   get openRecipes(): Recipe[] { return this.menu.filter((r) => !this.isLocked(r)); }
 

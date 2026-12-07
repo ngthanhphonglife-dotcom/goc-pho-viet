@@ -58,6 +58,17 @@ export class Character extends Container {
   private cupG = new Graphics();
   private cupKind = 0;
   private sprites: { s: Sprite; part: string }[] = [];
+  /** Phase 68: đi thẳng ra / vào màn hình (quay mặt ra trước): hai chân dạng hai bên, bước nhấc chân, tay đánh nhẹ. */
+  front = false;
+  /** Phase 68: đi ngược vào trong (quay lưng): hiện đầu nhìn từ sau, ẩn mặt và kính. */
+  back = false;
+  private headFront: Sprite | null = null;
+  private headBack: Sprite | null = null;
+  private glassesS: Sprite | null = null;
+  private torsoFront: Sprite | null = null;
+  private torsoBack: Sprite | null = null;
+  private packBack: Sprite | null = null;
+  private packFront: Sprite | null = null;
   private tex: CharTextures | null = null;
 
   constructor(info: CharInfo, private rig: Rig) {
@@ -75,7 +86,7 @@ export class Character extends Container {
     this.addChild(this.shadow, this.body);
     // thứ tự vẽ: đồ đeo lưng, tay sau → chân sau, chân trước → thân, đầu, mặt, kính → tay trước (+ đồ cầm)
     this.body.addChild(this.upperBack, this.legB, this.legF, this.upperFront);
-    if (info.parts.back) mk("back", this.upperBack).position.set(0, r.torsoY);
+    if (info.parts.back) this.packBack = mk("back", this.upperBack), this.packBack.position.set(0, r.torsoY);
     this.upperBack.addChild(this.armB);
     mk("arm", this.armB);
     for (const [leg, shin] of [[this.legB, this.shinB], [this.legF, this.shinF]] as const) {
@@ -84,11 +95,16 @@ export class Character extends Container {
       shin.position.set(0, r.knee);
       mk("shin", shin);
     }
-    mk("torso", this.upperFront).position.set(0, r.torsoY);
+    this.torsoFront = mk("torso", this.upperFront);
+    this.torsoFront.position.set(0, r.torsoY);
+    if (info.parts.torsoback) { this.torsoBack = mk("torsoback", this.upperFront); this.torsoBack.position.set(0, r.torsoY); this.torsoBack.visible = false; }
+    // quay lưng: ba lô / đồ đeo lưng hiện phía trước thân
+    if (info.parts.back) { this.packFront = mk("back", this.upperFront); this.packFront.position.set(0, r.torsoY); this.packFront.visible = false; }
     this.upperFront.addChild(this.headC);
-    mk("head", this.headC);
+    this.headFront = mk("head", this.headC);
+    if (info.parts.headback) { this.headBack = mk("headback", this.headC); this.headBack.visible = false; }
     this.headC.addChild(this.face);
-    if (info.parts.glasses) mk("glasses", this.headC);
+    if (info.parts.glasses) this.glassesS = mk("glasses", this.headC);
     this.upperFront.addChild(this.armF);
     mk("arm", this.armF);
     if (info.parts.hand) mk("hand", this.armF).position.set(0, r.hand);
@@ -204,7 +220,13 @@ export class Character extends Container {
     const br = Math.sin(t * 2.1);
     let thighF = 0, thighB = 0, shinF = 0, shinB = 0, armF = 0.1 + 0.03 * br, armB = -0.1 - 0.03 * br, lean = 0, bob = br * 1.2, drop = 0, head = 0.02 * Math.sin(t * 1.3);
 
-    if (anim === "walk") {
+    if (anim === "walk" && this.front) {
+      const p = t * 8.2;
+      shinF = 0; shinB = 0; thighF = 0.06; thighB = -0.06;
+      armF = 0.18 + 0.16 * Math.sin(p);
+      armB = -0.18 + 0.16 * Math.sin(p);
+      bob = -3.6 * Math.abs(Math.sin(p));
+    } else if (anim === "walk") {
       const p = t * 8.2;
       thighF = -0.5 * Math.sin(p);
       thighB = 0.5 * Math.sin(p);
@@ -246,10 +268,15 @@ export class Character extends Container {
     }
 
     this.pose = { thighF, thighB, shinF, shinB, armF, armB, lean, bob, drop };
+    const bk = this.back && !!this.headBack && anim === "walk";
+    if (this.headBack) { this.headBack.visible = bk; if (this.headFront) this.headFront.visible = !bk; this.face.visible = !bk; if (this.glassesS) this.glassesS.visible = !bk; }
+    if (this.torsoBack) { this.torsoBack.visible = bk; if (this.torsoFront) this.torsoFront.visible = !bk; }
+    if (this.packFront) { this.packFront.visible = bk; if (this.packBack) this.packBack.visible = !bk; }
     this.body.scale.x = this.dir;
     this.body.y = drop + bob;
-    this.legF.position.set(r.hipX, r.hipY);
-    this.legB.position.set(-r.hipX, r.hipY);
+    const fw = anim === "walk" && this.front, step = fw ? Math.sin(t * 8.2) : 0;
+    this.legF.position.set(fw ? r.hipX + 16 : r.hipX, r.hipY - (fw ? 12 * Math.max(0, step) : 0));
+    this.legB.position.set(fw ? -r.hipX - 16 : -r.hipX, r.hipY - (fw ? 12 * Math.max(0, -step) : 0));
     this.legF.rotation = thighF;
     this.legB.rotation = thighB;
     this.shinF.rotation = shinF;

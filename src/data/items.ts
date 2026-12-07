@@ -95,6 +95,8 @@ export interface Recipe {
   kind?: "food";
   /** Phase 46: món của riêng quán (người chơi tự phối). */
   custom?: true;
+  /** Phase 69: món của bếp trong quán — chỉ khách ngồi trong quán gọi, cần mua Bếp nhỏ. */
+  cafe?: true;
   /** Phase 60: món theo buổi — khách chỉ gọi trong buổi này, bảng phấn ghi theo buổi. */
   slot?: Slot;
   /** Phase 60: đơn vị khi gọi (mặc định: ly; bánh mì: ổ). */
@@ -172,6 +174,16 @@ RECIPES.push(
   { id: "banhmitrung", name: "Bánh mì ốp la", price: 25_000, icon: "food_banhmitrung", kind: "food", needs: { bread: 1, egg: 1, pate: 10, dochua: 25 }, level: 2,
     steps: [{ label: "Nướng bánh, ốp la trứng", acts: [A.breadIn, A.eggIn, A.breadOut] }, { label: "Xẻ bánh, quệt pa-tê", acts: [A.slice, A.pate(1)] },
       { label: "Cho trứng vào bánh", acts: [A.eggOut] }, { label: "Đồ chua, tương ớt, gói giấy", acts: [A.dochua(1), A.sauce, A.wrap, A.serveFood] }] },
+);
+
+/** Phase 69: bếp trong quán — món ăn ngồi tại bàn (chỉ khách trong quán gọi, cần mua Bếp nhỏ). Dùng chung đồ nghề bánh mì. */
+RECIPES.push(
+  { id: "banhmichao", name: "Bánh mì chảo", price: 45_000, icon: "food_banhmichao", kind: "food", cafe: true, needs: { bread: 1, egg: 2, pate: 20, cha: 40, dochua: 20 },
+    steps: [{ label: "Nướng bánh, ốp la trứng", acts: [A.breadIn, A.eggIn, A.breadOut] }, { label: "Xẻ bánh, quệt pa-tê", acts: [A.slice, A.pate(2)] },
+      { label: "Cho trứng, chả ra chảo", acts: [A.eggOut, A.cha(2)] }, { label: "Rau, tương ớt, đưa khách", acts: [A.dochua(1), A.sauce, A.serveFood] }] },
+  { id: "banhmithapcam", name: "Bánh mì thập cẩm", price: 40_000, icon: "food_banhmithapcam", kind: "food", cafe: true, needs: { bread: 1, egg: 1, pate: 15, cha: 40, dochua: 25 },
+    steps: [{ label: "Nướng bánh, ốp la trứng", acts: [A.breadIn, A.eggIn, A.breadOut] }, { label: "Xẻ bánh, quệt pa-tê", acts: [A.slice, A.pate(2)] },
+      { label: "Kẹp chả, cho trứng", acts: [A.cha(3), A.eggOut] }, { label: "Đồ chua, tương ớt, gói giấy", acts: [A.dochua(1), A.sauce, A.wrap, A.serveFood] }] },
 );
 
 /** Món theo mùa: dùng nguyên liệu sẵn có, giá cao hơn món thường. */

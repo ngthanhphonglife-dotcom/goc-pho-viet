@@ -7,7 +7,7 @@ const THUMBS = import.meta.env.BASE_URL + "art/world/zones/";
 
 /** Bản đồ khu phố (Phase 19): các khu nối nhau dọc con đường; chạm "Đi tới" để tới nơi. */
 export class MapPanel extends Modal {
-  constructor(host: HTMLElement, private areas: Areas, private info: { here: () => ZoneId; quest: () => { title: string; zone: ZoneId } | null; cart2?: () => ZoneId | null; changes?: () => { day: number; note: string }[] }, private go: (id: ZoneId) => void, private moveStall: (id: ZoneId) => void = () => {}) {
+  constructor(host: HTMLElement, private areas: Areas, private info: { here: () => ZoneId; quest: () => { title: string; zone: ZoneId } | null; cart2?: () => ZoneId | null; chill?: () => void; changes?: () => { day: number; note: string }[] }, private go: (id: ZoneId) => void, private moveStall: (id: ZoneId) => void = () => {}) {
     super(host, "Bản đồ khu phố", "Map");
   }
 
@@ -38,6 +38,8 @@ export class MapPanel extends Modal {
       if (!open) el("span", "map-lock", seg, `Lv.${z.level}`);
     }
     el("div", "map-road", strip);
+    // Phase 71: chill ngoài giờ
+    if (this.info.chill) { const b = button("primary map-chill", el("div", "map-chill-row", this.body), "Chill ngoài giờ: câu cá, chợ đêm, đá cầu", () => { this.close(); this.info.chill!(); }); b.dataset.map = "chill"; }
 
     const list = el("div", "map-list", this.body);
     for (const z of ZONES) {

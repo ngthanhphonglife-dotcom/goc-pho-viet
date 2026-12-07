@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quán góc nhìn chéo (bản thử)</title>
+<style>html,body{margin:0;background:#2b1b1b}canvas{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<canvas id="c" width="780" height="700"></canvas>
+<script>
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const TW = 110, TH = 55, N = 7, CX = 390, TOP = 250, WH = 250;
+const P = (gx, gy, z = 0) => [CX + (gx - gy) * TW / 2, TOP + (gx + gy) * TH / 2 - z];
+const poly = (pts, fill, stroke = "#4b2e2e", lw = 3) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.stroke(); } };
+function box(x0, y0, x1, y1, h, c, z0 = 0) {
+  poly([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z0 + h), P(x0, y1, z0 + h)], c.l);          // mặt trái dưới
+  poly([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z0 + h), P(x1, y0, z0 + h)], c.r);          // mặt phải dưới
+  poly([P(x0, y0, z0 + h), P(x1, y0, z0 + h), P(x1, y1, z0 + h), P(x0, y1, z0 + h)], c.t);  // mặt trên
+}
+const WOOD = { t: "#d9a066", l: "#a8703f", r: "#8d5a31" }, CREAM = { t: "#fff3e0", l: "#e8d2b0", r: "#d3bb96" };
+const RED = { t: "#d6334f", l: "#ae1c3f", r: "#8a1632" }, GREEN = { t: "#79a867", l: "#5f8c50", r: "#4b7340" };
+
+const img = {};
+const names = ["head", "head_blink", "head_talk", "torso", "armL", "armR", "legL", "legR", "back"];
+const sprites = ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C4", "C5", "C6", "C7", "C3door"];
+const meta = { head: [551, 160, 860, 775], armL: [427, 1115, 575, 1150], armR: [1085, 1115, 1140, 1150], legL: [505, 1790, 700, 1830], legR: [863, 1790, 1030, 1830], torso: [472, 746, 860, 1800] };
+
+// ---------------------------------------------------------------- phòng
+function drawRoom() {
+  ctx.fillStyle = "#e9d6b4"; ctx.fillRect(0, 0, 780, 700);
+  // sàn gạch bông
+  for (let gx = 0; gx < N; gx++) for (let gy = 0; gy < N; gy++) {
+    poly([P(gx, gy), P(gx + 1, gy), P(gx + 1, gy + 1), P(gx, gy + 1)], (gx + gy) % 2 ? "#ede2cb" : "#f6ecd8", "rgba(75,46,46,.14)", 1.5);
+    const [x, y] = P(gx + .5, gy + .5);
+    ctx.fillStyle = "rgba(201,106,74,.5)"; ctx.beginPath(); ctx.ellipse(x, y, 7, 3.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(92,138,122,.4)"; for (const [dx, dy] of [[0, -9], [14, 0], [0, 9], [-14, 0]]) { ctx.beginPath(); ctx.ellipse(x + dx, y + dy, dx ? 7 : 4, dy ? 4 : 2.5, 0, 0, 7); ctx.fill(); }
+  }
+  // hai tường sau
+  const wallR = [P(0, 0, 0), P(N, 0, 0), P(N, 0, WH), P(0, 0, WH)], wallL = [P(0, 0, 0), P(0, N, 0), P(0, N, WH), P(0, 0, WH)];
+  poly(wallR, "#f6e3c2"); poly(wallL, "#efd8b0");
+  // ốp gỗ chân tường
+  poly([P(0, 0, 0), P(N, 0, 0), P(N, 0, 70), P(0, 0, 70)], "#a87545"); poly([P(0, 0, 0), P(0, N, 0), P(0, N, 70), P(0, 0, 70)], "#8f6038");
+  // đồ treo tường (sprite AI)
+  const at = (name, gx, gy, z, sc, flip) => { const [x, y] = P(gx, gy, z); spr(name, x, y, sc, .5, .5, flip); };
+  at("C6", 0, 1.4, 150, .29); at("B2", 0, 2.95, 170, .15); at("C5", 0, 5.2, 150, .3);
+  at("C4", 1.1, 0, 150, .3); at("C4", 2.8, 0, 150, .3); at("C3door", 5.6, 0, 80 + 0, .27, true);
+  // bảng tên quán
+  const [bx, by] = P(5.05, 0, 232); ctx.fillStyle = "#2e3b33"; ctx.strokeStyle = "#8a5a33"; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(bx - 95, by - 20, 190, 36, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fff3e0"; ctx.font = "800 19px 'Be Vietnam Pro',sans-serif"; ctx.textAlign = "center"; ctx.fillText("CÀ PHÊ GÓC PHỐ", bx, by + 6);
+}
+function spr(name, x, y, sc, ax = .5, ay = 1, flip = false) { const i = img[name]; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(i, -ax * i.width * sc, -ay * i.height * sc, i.width * sc, i.height * sc); ctx.restore(); }
+const items = [];
+const addItem = (d, fn) => items.push({ d, fn });
+const put = (name, gx, gy, sc, ax = .5, ay = 1) => addItem(gx + gy, () => { const [x, y] = P(gx, gy); spr(name, x, y, sc, ax, ay); });
+// quầy sát tường trái (chủ quán đứng sau quầy) + tủ mát
+put("B3", 1.95, 4.2, .22, .27, .985);
+put("B1", 0.95, 6.3, .19, .5, .985);
+// 3 bàn, mỗi bàn 2 ghế nhựa phía sau (khách quay mặt ra phía người chơi)
+const tables = [[4.3, 2.6, "A2", "A3"], [5.2, 4.6, "A2", "A2"], [3.2, 5.1, "A3", "A2"]];
+tables.forEach(([x, y, s1, s2]) => {
+  put(s1, x - .75 + .27, y + .27, .095, .5, .97); put(s2, x + .27, y - .75 + .27, .095, .5, .97);
+  put("A1", x + .5, y + .5, .14, .5, .975);
+});
+// cây, đèn lồng
+put("C1", 6.4, 1.3, .26, .5, .98); put("C1", 2.3, 6.9, .26, .5, .98); put("C7", 3.9, 6.9, .2, .5, .95);
+addItem(99, () => { const [x, y] = P(4.6, 2.2, 215); spr("C2", x, y, .2, .5, 0); });
+
+// ---------------------------------------------------------------- nhân vật
+const me = { gx: 0.55, gy: 2.6, tx: 0.55, ty: 2.6, face: "down", fx: 1, t: 0, walking: false, talk: 0, q: [] };
+const SP = 5.2;  // ô / giây
+function charDraw(c) {
+  const sc = 0.064, ax = P(c.gx, c.gy)[0], ay = P(c.gx, c.gy)[1];
+  const s = c.walking ? Math.sin(c.t * 9) : 0, bob = c.walking ? -Math.abs(s) * 6 : Math.sin(c.t * 2) * 1.5;
+  // bóng
+  ctx.fillStyle = "rgba(75,46,46,.22)"; ctx.beginPath(); ctx.ellipse(ax, ay, 32, 12, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(ax, ay + bob); ctx.scale(c.fx, 1);
+  const fy = 2410;
+  const draw = (k, ang, ox = 0, oy = 0) => { const m = meta[k], i = img[k]; ctx.save(); ctx.translate((m[2] - 860) * sc + ox, (m[3] - fy) * sc + oy); ctx.rotate(ang); ctx.drawImage(i, (m[0] - m[2]) * sc, (m[1] - m[3]) * sc, i.width * sc, i.height * sc); ctx.restore(); };
+  if (c.face === "up") {
+    const i = img.back; ctx.save(); ctx.rotate(c.walking ? s * .03 : 0); ctx.drawImage(i, (442 - 860) * sc, (162 - fy) * sc, i.width * sc, i.height * sc); ctx.restore();
+  } else {
+    draw("legL", c.walking ? s * .2 : 0, 0, c.walking ? -Math.max(0, s) * 5 : 0); draw("legR", c.walking ? -s * .2 : 0, 0, c.walking ? -Math.max(0, -s) * 5 : 0);
+    ctx.save(); ctx.translate(0, 0); ctx.rotate(c.walking ? s * .015 : 0);
+    draw("torso", 0); draw("armL", c.walking ? s * .22 : 0); draw("armR", c.walking ? -s * .22 : 0);
+    const hk = c.talk > 0 && Math.floor(c.t * 8) % 2 ? "head_talk" : (Math.floor(c.t * 0.7) % 4 === 3 && (c.t * 0.7) % 1 < .12 ? "head_blink" : "head");
+    ctx.save(); const m = meta.head; ctx.translate((m[2] - 860) * sc, (m[3] - fy) * sc); ctx.rotate(c.walking ? -s * .03 : 0); ctx.drawImage(img[hk], (m[0] - m[2]) * sc, (m[1] - m[3]) * sc, img[hk].width * sc, img[hk].height * sc); ctx.restore();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function walkTo(gx, gy) { me.q.push([Math.max(.3, Math.min(N - .3, gx)), Math.max(.3, Math.min(N - .3, gy))]); }
+window.walkTo = walkTo; window.me = me; window.talk = (v) => { me.talk = v ? 99 : 0; };
+function step(dt) {
+  me.t += dt;
+  if (!me.walking && me.q.length) { [me.tx, me.ty] = me.q.shift(); me.walking = true; }
+  if (me.walking) {
+    const dx = me.tx - me.gx, dy = me.ty - me.gy, d = Math.hypot(dx, dy), m = SP * dt;
+    const sx = dx - dy, sy = dx + dy;   // hướng trên màn hình
+    if (Math.abs(sx) > .02) me.fx = sx >= 0 ? 1 : -1;
+    me.face = sy > 0 ? "down" : "up";
+    if (d <= m) { me.gx = me.tx; me.gy = me.ty; me.walking = false; } else { me.gx += dx / d * m; me.gy += dy / d * m; }
+  }
+}
+function frame(now) {
+  const dt = Math.min(.05, (now - (frame.l || now)) / 1000); frame.l = now; step(dt);
+  drawRoom();
+  const all = items.concat([{ d: me.gx + me.gy + .02, fn: () => charDraw(me) }]).sort((a, b) => a.d - b.d);
+  all.forEach((i) => i.fn());
+  requestAnimationFrame(frame);
+}
+cv.addEventListener("pointerdown", (e) => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * 780 / r.width, y = (e.clientY - r.top) * 700 / r.height; const u = (x - CX) / (TW / 2), v = (y - TOP) / (TH / 2); walkTo((u + v) / 2, (v - u) / 2); });
+Promise.all(names.map((n) => [n, n + ".png"]).concat(sprites.map((n) => [n, "sp/" + n + ".png"])).map(([n, f]) => new Promise((res) => { const i = new Image(); i.onload = () => { img[n] = i; res(); }; i.src = f; }))).then(() => { window.ready = true; requestAnimationFrame(frame); });
+</script></html>

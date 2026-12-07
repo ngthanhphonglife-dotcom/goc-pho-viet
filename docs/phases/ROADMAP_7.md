@@ -6,5 +6,5 @@ Giữ nguyên các nguyên tắc: không cờ bạc, không đổi tiền thật
 | Phase | Nội dung | Trạng thái |
 |---|---|---|
 | 65 | **Cảnh trong quán:** mở mặt bằng từ Lv.3, cọc + sửa 5.000.000đ, thuê 400.000đ/tuần; nút "Vào quán" / "Ra phố"; phòng nhìn ngang (quầy pha, kệ, cửa sổ, đèn, 3 bàn 6 ghế, cửa); khách vào ngồi bàn gọi món, mang ra / pha ngay, dọn bàn, bỏ về khi chờ lâu; người phụ pha, chạy bàn, dọn bàn | Xong (0.78.0) |
-| 66 | **Nâng cấp quán:** thêm bàn (tối đa 5 bàn), quầy bánh / bếp nhỏ, trang trí trong quán (tranh, cây, đèn), thực đơn trong quán; khách ngồi lâu gọi thêm món | Chưa làm |
-| 67 | **Hoạt động trong quán:** sự kiện (sinh nhật, đêm nhạc, nhóm học), thuê thêm người riêng cho quán, đánh giá quán theo sao | Chưa làm |
+| 66 | **Nâng cấp quán:** thêm bàn (tối đa 5 bàn), tủ bánh ngọt, trang trí trong quán (tranh, đèn lồng, cây cảnh); khách ngồi lâu gọi thêm món (bánh hoặc thêm ly) | Xong (0.79.0) |
+| 67 | **Hoạt động trong quán:** đánh giá sao, phục vụ bàn riêng cho quán, đêm nhạc acoustic, tiệc sinh nhật đặt trước | Xong (0.80.0) |

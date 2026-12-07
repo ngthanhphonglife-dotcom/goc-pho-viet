@@ -18,10 +18,16 @@ export interface FloorGuest {
   max: number;
   /** Đã nhận ly (chất lượng), hoặc bỏ về (0). */
   got?: number;
+  /** Phase 66: đã gọi thêm một lần (bánh hoặc thêm ly) — mỗi khách chỉ gọi thêm một lần. */
+  again?: boolean;
+  /** Phase 67: khách trong nhóm tiệc sinh nhật đặt trước. */
+  party?: boolean;
+  /** Phase 70: khách đặc biệt (id) — chờ lâu hơn, ngồi lâu hơn, kể chuyện khi được mang món. */
+  special?: string;
 }
 
 export const FLOOR = {
-  /** Số bàn trong quán (mỗi bàn 2 ghế). */
+  /** Số bàn có sẵn trong quán (mỗi bàn 2 ghế); Phase 66 mua thêm tới 5 bàn. */
   tables: 3,
   /** Giây đi từ cửa tới ghế / từ ghế ra cửa. */
   walk: 2.4,
@@ -31,6 +37,9 @@ export const FLOOR = {
   patience: 48,
   /** Trong nhà: khách gọi món đông hơn ngoài xe một chút. */
   rateMul: 1.15,
+  /** Phase 70: khách đặc biệt chờ lâu gấp đôi, ngồi lâu gấp 1,8 (còn kể chuyện). */
+  specialMul: 2,
+  specialEat: 1.8,
 };
 
 export class ShopFloor {
@@ -42,13 +51,18 @@ export class ShopFloor {
   /** Khách mỗi phút thật (Boot cung cấp). */
   rate: () => number = () => 0;
   /** Chọn món cho khách mới (Boot cung cấp). */
-  pick: () => { recipe: string; look: string; type: string } | null = () => null;
+  pick: () => { recipe: string; look: string; type: string; party?: boolean; special?: string } | null = () => null;
   patienceMul: () => number = () => 1;
+  /** Phase 66: số bàn hiện có (Boot cung cấp từ Cafe). */
+  tables: () => number = () => FLOOR.tables;
+  /** Phase 66: khả năng gọi thêm sau khi uống xong, và món gọi thêm (null = không gọi). */
+  againChance: () => number = () => 0;
+  pickAgain: (g: FloorGuest) => string | null = () => null;
   /** Khách bỏ về vì chờ lâu. */
   onLost: (g: FloorGuest) => void = () => {};
   rng: () => number = Math.random;
 
-  get seats(): number { return FLOOR.tables * 2; }
+  get seats(): number { return this.tables() * 2; }
   get waiting(): FloorGuest[] { return this.guests.filter((g) => g.state === "order"); }
   private freeSeat(): number {
     const taken = new Set(this.guests.map((g) => g.seat));
@@ -60,8 +74,8 @@ export class ShopFloor {
   spawn(p = this.pick()): FloorGuest | null {
     const seat = this.freeSeat();
     if (seat < 0 || !p) return null;
-    const max = FLOOR.patience * this.patienceMul();
-    const g: FloorGuest = { uid: ++this.uid, look: p.look, type: p.type, seat, recipe: p.recipe, state: "enter", t: 0, patience: max, max };
+    const max = FLOOR.patience * this.patienceMul() * (p.special ? FLOOR.specialMul : 1);
+    const g: FloorGuest = { uid: ++this.uid, look: p.look, type: p.type, seat, recipe: p.recipe, state: "enter", t: 0, patience: max, max, ...(p.party ? { party: true } : {}), ...(p.special ? { special: p.special } : {}) };
     this.guests.push(g);
     return g;
   }
@@ -82,7 +96,12 @@ export class ShopFloor {
       else if (g.state === "order" && !paused) {
         g.patience -= dt;
         if (g.patience <= 0) { g.got = 0; this.onLost(g); this.leave(g); }
-      } else if (g.state === "eat" && g.t >= FLOOR.eat[0] + (g.uid % 5) * ((FLOOR.eat[1] - FLOOR.eat[0]) / 4)) this.leave(g);
+      } else if (g.state === "eat" && g.t >= (FLOOR.eat[0] + (g.uid % 5) * ((FLOOR.eat[1] - FLOOR.eat[0]) / 4)) * (g.special ? FLOOR.specialEat : 1)) {
+        // Phase 66: ngồi lâu gọi thêm (một lần): bánh ở tủ bánh hoặc thêm ly
+        const more = !g.again && !g.special && !paused && this.rng() < this.againChance() ? this.pickAgain(g) : null;
+        if (more) { g.again = true; g.recipe = more; g.state = "order"; g.t = 0; g.patience = g.max; }
+        else this.leave(g);
+      }
       else if (g.state === "leave" && g.t >= FLOOR.walk) this.guests.splice(i, 1);
     }
   }
@@ -99,6 +118,9 @@ export class ShopFloor {
     g.got = quality; g.state = "eat"; g.t = 0;
     return g;
   }
+
+  /** Số ghế còn trống (không có khách, không bẩn). */
+  get free(): number { const taken = new Set(this.guests.map((g) => g.seat)); let n = 0; for (let i = 0; i < this.seats; i++) if (!taken.has(i) && !this.dirty.has(i)) n++; return n; }
 
   clean(seat: number): boolean { return this.dirty.delete(seat); }
 
