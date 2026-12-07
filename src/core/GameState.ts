@@ -119,6 +119,8 @@ export interface GameStateData {
   album?: import("./Album").Photo[];
   /** Phase 70: khách đặc biệt kể chuyện trong quán (số chương đã kể, ngày kể gần nhất). */
   vips?: Record<string, import("./SpecialGuests").SpecialState>;
+  /** Phase 71: hoạt động chill ngoài giờ (trò đã chơi hôm nay, kỷ lục, quà đã nhận). */
+  chill?: import("./Chill").ChillState;
   /** Phase 59: phố đổi thay theo năm tháng (đổi thay nào đã tới, ngày nào). */
   growth?: import("./Growth").GrowthState;
   /** Phase 53: chợ đầu mối (lô hàng ngon / tươi còn trong kho, số chuyến đã đi). */

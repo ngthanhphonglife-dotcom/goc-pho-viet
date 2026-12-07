@@ -24,6 +24,8 @@ import { RIVAL, Rival } from "../core/Rival";
 import { RivalPanel } from "../screens/RivalPanel";
 import { CH2, Chapter2, PATH_NAME, endingLines, type Path } from "../core/Chapter2";
 import { Chapter2Panel } from "../screens/Chapter2Panel";
+import { Chill, CHILL_BY_ID, type ChillId } from "../core/Chill";
+import { ChillPanel } from "../screens/ChillPanel";
 import { SpecialGuests, SPECIAL_BY_ID, SPECIAL_RULES, isSpecialId, type NeedCtx, type SpecialId } from "../core/SpecialGuests";
 import { Album, MOMENTS, SHOTS_MAX as SHOTS_MAX_UI, type MomentKind } from "../core/Album";
 import { AlbumPanel, renderAlbum } from "../screens/AlbumPanel";
@@ -170,6 +172,9 @@ export class Boot {
   readonly cafe = new Cafe(this.state);
   /** Phase 70: khách đặc biệt kể chuyện trong quán. */
   readonly vips = new SpecialGuests(this.state);
+  /** Phase 71: hoạt động chill ngoài giờ. */
+  readonly chill = new Chill(this.state);
+  chillPanel!: ChillPanel;
   private specialT = 0;
   private specialTelling = false;
   private cafePanel!: CafePanel;
@@ -723,7 +728,9 @@ export class Boot {
       quest: () => this.questGuide(),
       cart2: () => this.cart2.zone?.id ?? null,
       changes: () => this.growth.log,
+      chill: () => this.chillPanel.show(),
     }, (id) => void this.travel(id), (id) => void this.moveStall(id));
+    this.chillPanel = new ChillPanel(this.hosts.app, this.chill, { why: (id) => this.chillWhy(id), play: (id) => void this.playChill(id), best: (id) => this.chill.best(id) });
     this.world.onEdge = () => { const n = this.areas.next; if (n && this.screen === "game") this.ui.toast(`Phía trước là ${n.name} — mở khi uy tín đạt Lv.${n.level}`, 2600); };
 
     // Phase 17: giấy tờ, cơ quan, thuế
@@ -2757,6 +2764,34 @@ export class Boot {
     this.cafe.patchParty((q) => { q.started = true; q.uids = uids; });
     sfx.play("quest");
     this.ui.toast("Nhóm tiệc sinh nhật đến rồi! Mang món cho cả nhóm thật nhanh nhé.", 3200);
+  }
+
+  /** Phase 71: lý do chưa đi chơi được (null = được). */
+  chillWhy(id: ChillId): string | null {
+    const s = this.state.value;
+    return this.chill.blocked(id, { day: s.day, minute: s.minuteOfDay, zoneOpen: (z) => this.areas.unlocked(z as ZoneId), inside: this.world.inside });
+  }
+  /** Phase 71: chơi một trò ngoài giờ: mini-game → quà (tiền, nguyên liệu, đồ trang trí, uy tín), hồi sức, đồng hồ chạy thêm. */
+  async playChill(id: ChillId): Promise<void> {
+    const why = this.chillWhy(id);
+    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    const score = await this.chillPanel.play(id);
+    if (!score || this.screen !== "game") return;
+    const c = CHILL_BY_ID[id], day = this.state.value.day;
+    const res = this.chill.reward(id, score);
+    const n = id === "fish" ? (score.fish?.length ?? 0) : id === "ring" ? (score.hits ?? 0) : (score.kicks ?? 0);
+    this.chill.finish(id, day, res, n);
+    for (const d of res.decor) this.decor.grant(d);
+    this.health.add(c.energy, day);
+    this.healthTier = this.health.tier;
+    this.world.customers.clear();   // xe tạm đóng trong lúc đi chơi
+    this.time.advance(c.minutes);
+    const m = this.state.value.minuteOfDay, hm = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    const gain = [res.money ? `+${formatMoney(res.money)}` : "", res.reputation ? `+${res.reputation} uy tín` : "", `+${c.energy} sức khoẻ`].filter(Boolean).join(", ");
+    sfx.play(res.decor.length ? "quest" : "done");
+    this.ui.toast(`${res.lines.join(" ")} Về tới quán lúc ${hm} (${gain}).`, 4200);
+    if (res.decor.length) this.ui.toast("Quà trang trí đã vào kho: mở Trang trí để đặt ra phố.", 3200);
+    this.saveNow();
   }
 
   /** Phase 70: điều kiện để khách đặc biệt ghé (việc nhờ đã xong chưa). */

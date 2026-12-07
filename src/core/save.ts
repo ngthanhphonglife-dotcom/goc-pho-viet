@@ -1,5 +1,6 @@
 import { cleanAlbum } from "./Album";
 import { isSpecialId } from "./SpecialGuests";
+import { isChillId } from "./Chill";
 import { cleanRoles } from "./Roles";
 import { cleanDebt } from "./Debt";
 import { cleanEvents } from "./Events";
@@ -86,6 +87,16 @@ export function validate(raw: unknown): SaveFile | null {
       out[k] = { ch: Math.max(0, Math.min(3, Math.floor(v.ch))), ...(isNum(v.day) ? { day: Math.max(1, Math.floor(v.day)) } : {}) };
     }
     s.vips = out;
+  }
+  if (s.chill !== undefined) {   // Phase 71: chill ngoài giờ
+    const c = s.chill as unknown as Record<string, unknown> | null;
+    if (!c || typeof c !== "object" || !isNum(c.day)) delete s.chill;
+    else {
+      const best: Record<string, number> = {};
+      if (c.best && typeof c.best === "object") for (const [k, v] of Object.entries(c.best)) if (isChillId(k) && isNum(v)) best[k] = Math.max(0, Math.min(99, Math.floor(v)));
+      s.chill = { day: Math.max(1, Math.floor(c.day as number)), done: Array.isArray(c.done) ? c.done.filter(isChillId) : [], best,
+        gifts: Array.isArray(c.gifts) ? c.gifts.filter((g): g is string => typeof g === "string" && g.length < 30).slice(0, 10) : [] };
+    }
   }
   if (s.minds !== undefined) {
     const out: NonNullable<typeof s.minds> = {};
