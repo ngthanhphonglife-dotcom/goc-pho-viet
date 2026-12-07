@@ -10,11 +10,11 @@ import json
 import math
 import os
 
-from svgkit import O, circle, ellipse, group, line, outlined, path, poly, rect, stroke
+from svgkit import O, cel, circle, ellipse, group, line, outlined, path, poly, rect, stroke
 
 from svgkit import shade as shade_hex
 import svgkit
-svgkit.SIDE = True   # 0.37.3: thân, tay, chân, đầu tròn khối hơn
+svgkit.SIDE = False  # 2026-12 (v2): thay dải sáng – tối mờ bằng bóng mảng cứng (cel) ở từng bộ phận
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "public", "art", "chars")
@@ -68,8 +68,18 @@ FACES = {
 
 # ---------------------------------------------------------------- đầu
 
+FACE = (4, -62, 58, 57)
+
+
 def head_base(skin):
-    return j(outlined([circle(-52, -54, 13, skin), ellipse(4, -62, 58, 57, skin)], 3), stroke("M-55,-58 q5,4 1,10", "#D99A72", 3))
+    """Đầu: mặt tròn + tai. v2: bóng mảng lưỡi liềm phía phải-dưới (nắng chiếu từ trái-trên)."""
+    face = ellipse(*FACE, skin)
+    cx, cy, rx, ry = FACE
+    # lưỡi liềm = khung mặt trừ đi một hình elip dịch sang trái-lên (evenodd)
+    sx, sy = cx - 12, cy - 9
+    d = "M-70,-140 H80 V10 H-70 Z M%.1f,%.1f a%.1f,%.1f 0 1,0 %.1f,0 a%.1f,%.1f 0 1,0 %.1f,0 Z" % (sx - rx, sy, rx, ry, 2 * rx, rx, ry, -2 * rx)
+    return j(outlined([circle(-52, -54, 13, skin), face], 3), cel([face], d, shade_hex(skin, -0.09), "evenodd"),
+             stroke("M-55,-58 q5,4 1,10", "#D99A72", 3))
 
 
 def dome(col, back=-58, front=-86, top=-126, fringe=0):
@@ -79,10 +89,20 @@ def dome(col, back=-58, front=-86, top=-126, fringe=0):
     return path(d, col)
 
 
+def dome_o(col, back=-58, front=-86, top=-126, fringe=0):
+    return j(outlined([dome(col, back, front, top, fringe)], 3), shine(col, top))
+
+
+def shine(col, top=-126):
+    """v2: vệt bóng tóc / mũ (hai nét cong sáng trên đỉnh)."""
+    hi = shade_hex(col, 0.42)
+    return j(stroke("M-30,%d Q-12,%d 8,%d" % (top + 16, top + 6, top + 7), hi, 5, 'opacity="0.75"'), stroke("M16,%d Q26,%d 34,%d" % (top + 8, top + 8, top + 14), hi, 4, 'opacity="0.6"'))
+
+
 def cap(col, band, brim_col=None):
     return j(outlined([path("M-57,-72 Q-60,-130 4,-130 Q64,-130 63,-80 L63,-74 Z", col),
                        path("M36,-90 L98,-80 Q108,-72 98,-68 L40,-72 Z", brim_col or col)], 3),
-             stroke("M-55,-76 L62,-80", band, 5), circle(4, -128, 5, band))
+             stroke("M-55,-76 L62,-80", band, 5), circle(4, -128, 5, band), shine(col, -132))
 
 
 def head_player(c):
@@ -132,14 +152,14 @@ def head_boy(c):
 def head_girl(c):
     h = c["hair"]
     tail = outlined([ellipse(-74, -44, 17, 36, h, 'transform="rotate(18 -74 -44)"')], 3)
-    return j(tail, outlined([path("M-56,-70 Q-62,-30 -46,-16 L-36,-60 Z", h)], 3), head_base(c["skin"]), outlined([dome(h, -54, -82, -126, 4)], 3),
+    return j(tail, outlined([path("M-56,-70 Q-62,-30 -46,-16 L-36,-60 Z", h)], 3), head_base(c["skin"]), dome_o(h, -54, -82, -126, 4),
              outlined([circle(-58, -76, 9, "#D9463B")], 2))
 
 
 def head_woman(c):
     h = c["hair"]
     back = outlined([path("M-58,-80 Q-78,-30 -58,6 Q-40,16 -30,2 L-30,-60 Z", h), path("M40,-80 Q72,-50 58,-2 Q50,8 42,0 Z", h)], 3)
-    return j(back, head_base(c["skin"]), outlined([dome(h, -50, -80, -128, 8)], 3), stroke("M-40,-110 Q-10,-122 20,-112", "#9A6B4A", 3))
+    return j(back, head_base(c["skin"]), dome_o(h, -50, -80, -128, 8), stroke("M-40,-110 Q-10,-122 20,-112", "#9A6B4A", 3))
 
 
 def head_man(c):
@@ -158,7 +178,7 @@ def head_bob(c):
     """Nữ tóc bob ngang cằm."""
     h = c["hair"]
     back = outlined([path("M-60,-84 Q-70,-30 -52,-14 L-28,-14 L-30,-62 Z", h), path("M44,-84 Q70,-50 58,-16 L44,-18 Z", h)], 3)
-    return j(back, head_base(c["skin"]), outlined([dome(h, -46, -84, -128, 10)], 3), outlined([rect(20, -116, 26, 9, "#F2C14E", 4)], 2))
+    return j(back, head_base(c["skin"]), dome_o(h, -46, -84, -128, 10), outlined([rect(20, -116, 26, 9, "#F2C14E", 4)], 2))
 
 
 def head_spiky(c):
@@ -170,7 +190,7 @@ def head_spiky(c):
 def head_pigtails(c):
     h = c["hair"]
     tails = outlined([circle(-66, -84, 22, h), circle(66, -92, 19, h)], 3)
-    return j(tails, head_base(c["skin"]), outlined([dome(h, -54, -84, -126, 6)], 3), outlined([circle(-50, -96, 8, "#F2C14E"), circle(52, -100, 7, "#F2C14E")], 2))
+    return j(tails, head_base(c["skin"]), dome_o(h, -54, -84, -126, 6), outlined([circle(-50, -96, 8, "#F2C14E"), circle(52, -100, 7, "#F2C14E")], 2))
 
 
 def head_hat(c):
@@ -190,8 +210,34 @@ def head_grey(c):
 def head_bun(c):
     """Cô lớn tuổi búi tóc."""
     h = c["hair"]
-    return j(outlined([circle(-30, -128, 24, h)], 3), outlined([path("M-56,-70 Q-60,-36 -44,-24 L-38,-62 Z", h)], 3), head_base(c["skin"]), outlined([dome(h, -52, -88, -124, 0)], 3),
+    return j(outlined([circle(-30, -128, 24, h)], 3), outlined([path("M-56,-70 Q-60,-36 -44,-24 L-38,-62 Z", h)], 3), head_base(c["skin"]), dome_o(h, -52, -88, -124, 0),
              circle(-52, -40, 5, "#F2C14E", 'stroke="%s" stroke-width="2"' % O))
+
+
+def head_nonla(c):
+    """v2: nón lá — chóp nhọn, nan tre, quai đeo dưới cằm."""
+    h = c["hair"]
+    back = outlined([path("M-56,-70 Q-62,-36 -44,-24 L-38,-62 Z", h)], 3)
+    cone = path("M-82,-82 L4,-168 L92,-82 Q4,-66 -82,-82 Z", "#EBD49A")
+    ribs = j([stroke("M4,-166 L%d,%d" % (x, -80 + abs(x - 4) * -0.02), "#C9AE6E", 2) for x in (-60, -34, -10, 18, 44, 70)])
+    rings = j(stroke("M-54,-110 Q4,-100 62,-110", "#C9AE6E", 2), stroke("M-26,-138 Q4,-132 34,-138", "#C9AE6E", 2))
+    strap = stroke("M-40,-80 Q-30,-6 14,-8 Q50,-8 52,-80", "#B5473F", 2.5)
+    return j(back, head_base(c["skin"]), strap, outlined([cone], 3), cel([cone], "M4,-170 L100,-84 L100,-60 L4,-70 Z", "#D6BB78"), ribs, rings,
+             stroke("M-76,-84 Q4,-70 86,-84", "#B98F4A", 3))
+
+
+def t_baba(c):
+    """v2: áo bà ba — cổ tròn khoét, hàng nút giữa, hai túi dưới vạt."""
+    d = shade_hex(c["top"], -0.3)
+    return j(stroke("M-16,-98 Q0,-86 16,-98", d, 3), line(0, -88, 0, 0, d, 2),
+             [circle(0, y, 2.6, "#FFFDF4", 'stroke="%s" stroke-width="1.5"' % d) for y in (-76, -56, -36, -16)],
+             rect(-30, -26, 20, 18, "none", 3, 'stroke="%s" stroke-width="2.5"' % d), rect(10, -26, 20, 18, "none", 3, 'stroke="%s" stroke-width="2.5"' % d))
+
+
+def quatmo(c):
+    """v2: quạt mo cau cầm tay (Ông Bảy hóng mát)."""
+    return j(outlined([rect(-4, -4, 8, 22, "#8A5A32", 3)], 2), outlined([path("M-30,14 Q-34,60 0,66 Q34,60 30,14 Q0,4 -30,14 Z", "#D8B47A")], 3),
+             stroke("M-18,22 Q-20,50 -4,60 M0,18 L0,62 M18,22 Q20,50 4,60", "#B98F4A", 2))
 
 
 def t_blazer(c):
@@ -231,11 +277,18 @@ TORSO = "M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z"
 
 
 def torso(c):
-    s = [outlined([rect(-11, -110, 22, 22, c["skin"], 6)], 3)]
+    neck = rect(-11, -110, 22, 22, c["skin"], 6)
+    s = [outlined([neck], 3), cel([neck], "M-12,-112 H12 V-100 Q0,-94 -12,-100 Z", shade_hex(c["skin"], -0.16))]   # v2: cằm đổ bóng xuống cổ
     body = [path(TORSO, c["top"])]
     if c.get("skirt"):
         body.append(path("M-36,-16 L36,-16 L48,36 L-48,36 Z", c["skirt"]))
     s.append(outlined(body, 3))
+    # v2: bóng mảng bên phải thân áo (và váy)
+    s.append(cel(body[:1], "M14,-100 Q28,-50 20,4 L60,4 L60,-100 Z", shade_hex(c["top"], -0.14)))
+    if c.get("skirt"):
+        s.append(cel(body[1:], "M16,-18 Q26,8 24,40 L60,40 L60,-18 Z", shade_hex(c["skirt"], -0.14)))
+    if c.get("pattern") == "flower":   # đồ bộ hoa
+        s.append(cel(body[:1], " ".join("M%d,%d m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" % (x, y) for x in range(-30, 34, 15) for y in range(-90, 0, 16) if (x + y) % 3 == 0), shade_hex(c["top"], 0.45)))
     s.append(c["torso"](c) if c.get("torso") else "")
     # 0.36: nếp gấp vải ở nách và eo — áo có khối, không phẳng
     s.append(j(stroke("M-30,-74 q8,6 6,16", shade_hex(c["top"], -0.25), 2.5), stroke("M31,-74 q-8,6 -6,16", shade_hex(c["top"], -0.25), 2.5),
@@ -293,17 +346,17 @@ def t_woman(c):
 def arm(c):
     sl = c["sleeve"]
     shapes = [rect(-12, -8, 24, 70, c["skin"], 12), circle(0, 64, 13, c["skin"])]
-    s = [outlined(shapes, 3)]
-    if sl == "long":
-        s.append(outlined([rect(-13, -9, 26, 62, c["top"], 12)], 3))
-    else:
-        s.append(outlined([rect(-14, -10, 28, 34, c["top"], 12)], 3))
+    s = [outlined(shapes, 3), cel(shapes, "M3,-10 H20 V80 H3 Z", shade_hex(c["skin"], -0.12))]
+    sleeve = rect(-13, -9, 26, 62, c["top"], 12) if sl == "long" else rect(-14, -10, 28, 34, c["top"], 12)
+    s.append(outlined([sleeve], 3))
+    s.append(cel([sleeve], "M3,-12 H20 V60 H3 Z", shade_hex(c["top"], -0.14)))
     return j(s)
 
 
 def thigh(c):
     col = c["skin"] if c.get("skirt") else c["pants"]
-    return outlined([rect(-15, -8, 30, 56, col, 14)], 3)
+    sh = rect(-15, -8, 30, 56, col, 14)
+    return j(outlined([sh], 3), cel([sh], "M4,-10 H20 V52 H4 Z", shade_hex(col, -0.14)))
 
 
 def shin(c):
@@ -312,9 +365,21 @@ def shin(c):
         s.append(outlined([rect(-12, -6, 24, 44, c["skin"], 11)], 3))
         s.append(outlined([rect(-12, 14, 24, 24, "#FFFFFF", 6)], 2.5))
     else:
-        s.append(outlined([rect(-14, -6, 28, 46, c["pants"], 12)], 3))
-    s.append(outlined([path("M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z", c["shoes"])], 3))
+        leg = rect(-14, -6, 28, 46, c["pants"], 12)
+        s.append(outlined([leg], 3))
+        s.append(cel([leg], "M3,-8 H20 V42 H3 Z", shade_hex(c["pants"], -0.14)))
+        if c.get("pattern") == "flower":
+            s.append(cel([leg], "M-6,6 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M6,22 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0", shade_hex(c["pants"], 0.45)))
+    if c.get("dep"):   # v2: dép tông — thấy ngón chân, quai chữ V
+        s.append(outlined([path("M-12,32 L12,32 Q26,34 26,42 L-12,42 Z", c["skin"])], 3))
+        s.append(outlined([path("M-15,42 L28,42 Q32,44 30,48 L-15,48 Z", c["shoes"])], 2.5))
+        s.append(stroke("M-8,42 L6,34 L16,42", shade_hex(c["shoes"], -0.3), 3.5))
+        return j(s)
+    shoe = path("M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z", c["shoes"])
+    s.append(outlined([shoe], 3))
+    s.append(cel([shoe], "M-20,40 H40 V52 H-20 Z", shade_hex(c["shoes"], -0.2)))
     s.append(stroke("M-13,45 L27,45", "#FFFFFF", 2.5, 'opacity="0.7"'))
+    s.append(stroke("M2,35 Q12,34 20,38", shade_hex(c["shoes"], 0.4), 2.5, 'opacity="0.8"'))   # vệt sáng mũi giày
     return j(s)
 
 
@@ -432,9 +497,9 @@ CHARS += [
 
 # ----- người ở các khu mới (Phase 19) -----
 CHARS += [
-    dict(id="cosau", name="Cô Sáu", role="Bán rau ở chợ", skin="#EBB98F", hair="#3B2A28", top="#58A77A", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=head_bun, torso=t_woman, hand=basket),
+    dict(id="cosau", name="Cô Sáu", role="Bán rau ở chợ", skin="#EBB98F", hair="#3B2A28", top="#58A77A", sleeve="long", pants="#3B3A40", shoes="#8A5A32", dep=True, head=head_nonla, torso=t_baba, hand=basket),
     dict(id="chunam", name="Chú Năm", role="Bán trái cây ở chợ", skin="#EBB98F", hair="#4A3328", top="#E6A94B", sleeve="short", pants="#6B5A4A", shoes="#3B2A28", head=head_hat, torso=t_polo),
-    dict(id="ongbay", name="Ông Bảy", role="Hóng mát ở công viên", skin="#EBB98F", hair="#D9D5CE", top="#F4F1EA", sleeve="short", pants="#7A8894", shoes="#7A4B2E", head=head_grey, torso=t_polo, glasses=True),
+    dict(id="ongbay", name="Ông Bảy", role="Hóng mát ở công viên", skin="#EBB98F", hair="#D9D5CE", top="#F4F1EA", sleeve="long", pants="#7A6A58", shoes="#5A3B2A", dep=True, head=head_grey, torso=t_baba, glasses=True, hand=quatmo),
     dict(id="bena", name="Bé Na", role="Chơi ở công viên", skin=SKIN, hair="#3B2A28", top="#F2C14E", sleeve="short", pants="#E57B8A", skirt="#E57B8A", shoes="#F6F1E6", head=head_pigtails, torso=t_girl, scale=0.82),
     dict(id="anhphong", name="Anh Phong", role="Chụp ảnh bờ sông", skin=SKIN, hair="#2E2B2B", top="#3F7DB5", sleeve="short", pants="#C9B48A", shoes="#F6F1E6", head=head_part, torso=t_tourist, hand=camera),
 ]
@@ -556,16 +621,16 @@ CHARS += [
     dict(id="cn2", name="Công nhân", role="Đi ca", skin=SKIN, hair="#3B2A28", top="#3E6E9E", sleeve="long", pants="#2E3440", shoes="#3B2A28", head=head_bun, torso=t_polo, hand=tote),
     dict(id="xeom", name="Chú Bảy xe ôm", role="Chạy xe ôm", skin="#E0A878", hair="#55504E", top="#5E6B3A", sleeve="long", pants="#3B3A40", shoes="#3B2A28",
          helmet="#2F7F5A", band="#F6F1E6", head=head_helmet, torso=t_coat),
-    dict(id="dongnat", name="Cô Út đồng nát", role="Mua ve chai", skin="#E0A878", hair="#3B2A28", top="#8A9A5B", sleeve="long", pants="#55504E", shoes="#3B2A28", head=head_hat, torso=t_polo, hand=basket),
+    dict(id="dongnat", name="Cô Út đồng nát", role="Mua ve chai", skin="#E0A878", hair="#3B2A28", top="#8A9A5B", sleeve="long", pants="#55504E", shoes="#3B2A28", dep=True, head=head_nonla, torso=t_baba, hand=basket),
     dict(id="sv1", name="Sinh viên", role="Đi học", skin=SKIN, hair="#2E2B2B", top="#E9C46A", sleeve="short", pants="#3B4A63", shoes="#F6F1E6", head=head_part, torso=t_polo, back=backpack("#2F65A7", "#22497A")),
     dict(id="sv2", name="Sinh viên", role="Đi học", skin=SKIN, hair="#4A3328", top="#F4A6B6", sleeve="short", pants="#55607A", skirt="#55607A", shoes="#F6F1E6", head=head_bob, torso=t_woman, back=backpack("#7A5AA6", "#5A3F80")),
     dict(id="doanhnhan", name="Doanh nhân", role="Đi gặp đối tác", skin=SKIN, hair="#2E2B2B", top="#2E3440", sleeve="long", pants="#2E3440", shoes="#2E2B2B", head=head_part, torso=t_tie("#A6192E"), hand=briefcase, glasses=True),
-    dict(id="banxoi", name="Bà Tư bán xôi", role="Bán xôi rong", skin="#EBB98F", hair="#8E8A82", top="#C9643B", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=head_hat, torso=t_woman, hand=basket),
+    dict(id="banxoi", name="Bà Tư bán xôi", role="Bán xôi rong", skin="#EBB98F", hair="#8E8A82", top="#C9643B", sleeve="short", pants="#C9643B", shoes="#8A5A32", dep=True, pattern="flower", head=head_nonla, torso=t_woman, hand=basket),
 ]
 
 # Dì Chín bán trái cây: người đẩy và đứng bán chiếc xe trái cây trên phố Hiên Nhà
 CHARS += [
-    dict(id="dichin", name="Dì Chín", role="Bán trái cây", skin="#EBB98F", hair="#3B2A28", top="#D9703E", sleeve="short", pants="#3B3A40", shoes="#7A4B2E", head=head_bun, torso=t_woman),
+    dict(id="dichin", name="Dì Chín", role="Bán trái cây", skin="#EBB98F", hair="#3B2A28", top="#3E7FB3", sleeve="short", pants="#3E7FB3", shoes="#8A5A32", dep=True, pattern="flower", head=head_bun, torso=t_woman),
 ]
 
 # Phase 56: anh Khang — chủ ki-ốt "Phố Mới Coffee" bên kia đường (áo thun xanh ngọc, tạp dề đen)

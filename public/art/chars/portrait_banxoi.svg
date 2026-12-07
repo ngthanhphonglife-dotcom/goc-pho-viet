@@ -10,61 +10,70 @@
 <rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="#EBB98F"/>
 <circle cx="0.0" cy="64.0" r="13.0" fill="#EBB98F"/>
 <rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="url(#gpvSide)" pointer-events="none"/>
 <circle cx="0.0" cy="64.0" r="13.0" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="0.0" cy="64.0" r="13.0" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel301"><rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="#000"/><circle cx="0.0" cy="64.0" r="13.0" fill="#000"/></clipPath><path d="M3,-10 H20 V80 H3 Z" fill="#CEA27D" fill-rule="nonzero" clip-path="url(#cel301)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-14.0" y="-10.0" width="28.0" height="34.0" rx="12.0" fill="#4B2E2E"/>
 </g>
 <rect x="-14.0" y="-10.0" width="28.0" height="34.0" rx="12.0" fill="#C9643B"/>
 <rect x="-14.0" y="-10.0" width="28.0" height="34.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="-14.0" y="-10.0" width="28.0" height="34.0" rx="12.0" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel302"><rect x="-14.0" y="-10.0" width="28.0" height="34.0" rx="12.0" fill="#000"/></clipPath><path d="M3,-12 H20 V60 H3 Z" fill="#AC5632" fill-rule="nonzero" clip-path="url(#cel302)" pointer-events="none"/>
 </g>
 <g transform="translate(-13,-88) rotate(0)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#4B2E2E"/>
 </g>
-<rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#3B3A40"/>
+<rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#C9643B"/>
 <rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel303"><rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#000"/></clipPath><path d="M4,-10 H20 V52 H4 Z" fill="#AC5632" fill-rule="nonzero" clip-path="url(#cel303)" pointer-events="none"/>
 </g>
 <g transform="translate(-13,-44) rotate(0)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#4B2E2E"/>
 </g>
-<rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#3B3A40"/>
+<rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#C9643B"/>
 <rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel304"><rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#000"/></clipPath><path d="M3,-8 H20 V42 H3 Z" fill="#AC5632" fill-rule="nonzero" clip-path="url(#cel304)" pointer-events="none"/>
+<clipPath id="cel305"><rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#000"/></clipPath><path d="M-6,6 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M6,22 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" fill="#E1A993" fill-rule="nonzero" clip-path="url(#cel305)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="#4B2E2E"/>
+<path d="M-12,32 L12,32 Q26,34 26,42 L-12,42 Z" fill="#4B2E2E"/>
 </g>
-<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="#7A4B2E"/>
-<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="url(#gpvVol)" pointer-events="none"/>
-<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="url(#gpvSide)" pointer-events="none"/>
-<path d="M-13,45 L27,45" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M-12,32 L12,32 Q26,34 26,42 L-12,42 Z" fill="#EBB98F"/>
+<path d="M-12,32 L12,32 Q26,34 26,42 L-12,42 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-15,42 L28,42 Q32,44 30,48 L-15,48 Z" fill="#4B2E2E"/>
+</g>
+<path d="M-15,42 L28,42 Q32,44 30,48 L-15,48 Z" fill="#8A5A32"/>
+<path d="M-15,42 L28,42 Q32,44 30,48 L-15,48 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M-8,42 L6,34 L16,42" fill="none" stroke="#603E23" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g transform="translate(13,-88) rotate(0)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#4B2E2E"/>
 </g>
-<rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#3B3A40"/>
+<rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#C9643B"/>
 <rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel303"><rect x="-15.0" y="-8.0" width="30.0" height="56.0" rx="14.0" fill="#000"/></clipPath><path d="M4,-10 H20 V52 H4 Z" fill="#AC5632" fill-rule="nonzero" clip-path="url(#cel303)" pointer-events="none"/>
 </g>
 <g transform="translate(13,-44) rotate(0)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#4B2E2E"/>
 </g>
-<rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#3B3A40"/>
+<rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#C9643B"/>
 <rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel304"><rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#000"/></clipPath><path d="M3,-8 H20 V42 H3 Z" fill="#AC5632" fill-rule="nonzero" clip-path="url(#cel304)" pointer-events="none"/>
+<clipPath id="cel305"><rect x="-14.0" y="-6.0" width="28.0" height="46.0" rx="12.0" fill="#000"/></clipPath><path d="M-6,6 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 M6,22 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" fill="#E1A993" fill-rule="nonzero" clip-path="url(#cel305)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="#4B2E2E"/>
+<path d="M-12,32 L12,32 Q26,34 26,42 L-12,42 Z" fill="#4B2E2E"/>
 </g>
-<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="#7A4B2E"/>
-<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="url(#gpvVol)" pointer-events="none"/>
-<path d="M-15,32 L14,32 Q30,34 30,44 Q30,48 24,48 L-15,48 Z" fill="url(#gpvSide)" pointer-events="none"/>
-<path d="M-13,45 L27,45" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+<path d="M-12,32 L12,32 Q26,34 26,42 L-12,42 Z" fill="#EBB98F"/>
+<path d="M-12,32 L12,32 Q26,34 26,42 L-12,42 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-15,42 L28,42 Q32,44 30,48 L-15,48 Z" fill="#4B2E2E"/>
+</g>
+<path d="M-15,42 L28,42 Q32,44 30,48 L-15,48 Z" fill="#8A5A32"/>
+<path d="M-15,42 L28,42 Q32,44 30,48 L-15,48 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M-8,42 L6,34 L16,42" fill="none" stroke="#603E23" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g transform="translate(0,-86) rotate(0)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
@@ -72,13 +81,14 @@
 </g>
 <rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="#EBB98F"/>
 <rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel298"><rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="#000"/></clipPath><path d="M-12,-112 H12 V-100 Q0,-94 -12,-100 Z" fill="#C59B78" fill-rule="nonzero" clip-path="url(#cel298)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#4B2E2E"/>
 </g>
 <path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#C9643B"/>
 <path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="url(#gpvVol)" pointer-events="none"/>
-<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel299"><path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#000"/></clipPath><path d="M14,-100 Q28,-50 20,4 L60,4 L60,-100 Z" fill="#AC5632" fill-rule="nonzero" clip-path="url(#cel299)" pointer-events="none"/>
+<clipPath id="cel300"><path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#000"/></clipPath><path d="M-30,-90 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M-30,-42 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M-15,-90 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M-15,-42 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M0,-90 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M0,-42 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M15,-90 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M15,-42 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M30,-90 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M30,-42 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" fill="#E1A993" fill-rule="nonzero" clip-path="url(#cel300)" pointer-events="none"/>
 <path d="M-14,-98 Q0,-82 14,-98" fill="none" stroke="#C9777F" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="0.0" cy="-70.0" r="3.0" fill="#FFFFFF"/>
 <circle cx="0.0" cy="-52.0" r="3.0" fill="#FFFFFF"/>
@@ -89,11 +99,10 @@
 </g>
 <g transform="translate(0,-184) rotate(0)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-58,-76 Q-74,-24 -50,0 Q-36,6 -30,-8 L-30,-60 Z" fill="#4B2E2E"/>
+<path d="M-56,-70 Q-62,-36 -44,-24 L-38,-62 Z" fill="#4B2E2E"/>
 </g>
-<path d="M-58,-76 Q-74,-24 -50,0 Q-36,6 -30,-8 L-30,-60 Z" fill="#8E8A82"/>
-<path d="M-58,-76 Q-74,-24 -50,0 Q-36,6 -30,-8 L-30,-60 Z" fill="url(#gpvVol)" pointer-events="none"/>
-<path d="M-58,-76 Q-74,-24 -50,0 Q-36,6 -30,-8 L-30,-60 Z" fill="url(#gpvSide)" pointer-events="none"/>
+<path d="M-56,-70 Q-62,-36 -44,-24 L-38,-62 Z" fill="#8E8A82"/>
+<path d="M-56,-70 Q-62,-36 -44,-24 L-38,-62 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <circle cx="-52.0" cy="-54.0" r="13.0" fill="#4B2E2E"/>
 <ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="#4B2E2E"/>
@@ -101,21 +110,25 @@
 <circle cx="-52.0" cy="-54.0" r="13.0" fill="#EBB98F"/>
 <ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="#EBB98F"/>
 <circle cx="-52.0" cy="-54.0" r="13.0" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="-52.0" cy="-54.0" r="13.0" fill="url(#gpvSide)" pointer-events="none"/>
 <ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="url(#gpvVol)" pointer-events="none"/>
-<ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel296"><ellipse cx="4.0" cy="-62.0" rx="58.0" ry="57.0" fill="#000"/></clipPath><path d="M-70,-140 H80 V10 H-70 Z M-66.0,-71.0 a58.0,57.0 0 1,0 116.0,0 a58.0,57.0 0 1,0 -116.0,0 Z" fill="#D5A882" fill-rule="evenodd" clip-path="url(#cel296)" pointer-events="none"/>
 <path d="M-55,-58 q5,4 1,10" fill="none" stroke="#D99A72" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-40,-80 Q-30,-6 14,-8 Q50,-8 52,-80" fill="none" stroke="#B5473F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
-<ellipse cx="4.0" cy="-92.0" rx="96.0" ry="20.0" fill="#4B2E2E"/>
-<path d="M-44,-94 Q-46,-140 4,-140 Q54,-140 52,-94 Z" fill="#4B2E2E"/>
+<path d="M-82,-82 L4,-168 L92,-82 Q4,-66 -82,-82 Z" fill="#4B2E2E"/>
 </g>
-<ellipse cx="4.0" cy="-92.0" rx="96.0" ry="20.0" fill="#E9CF8F"/>
-<path d="M-44,-94 Q-46,-140 4,-140 Q54,-140 52,-94 Z" fill="#F2DDA6"/>
-<ellipse cx="4.0" cy="-92.0" rx="96.0" ry="20.0" fill="url(#gpvVol)" pointer-events="none"/>
-<ellipse cx="4.0" cy="-92.0" rx="96.0" ry="20.0" fill="url(#gpvSide)" pointer-events="none"/>
-<path d="M-44,-94 Q-46,-140 4,-140 Q54,-140 52,-94 Z" fill="url(#gpvVol)" pointer-events="none"/>
-<path d="M-44,-94 Q-46,-140 4,-140 Q54,-140 52,-94 Z" fill="url(#gpvSide)" pointer-events="none"/>
-<path d="M-44,-100 Q4,-90 52,-100" fill="none" stroke="#C8362E" stroke-width="7.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-82,-82 L4,-168 L92,-82 Q4,-66 -82,-82 Z" fill="#EBD49A"/>
+<path d="M-82,-82 L4,-168 L92,-82 Q4,-66 -82,-82 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<clipPath id="cel297"><path d="M-82,-82 L4,-168 L92,-82 Q4,-66 -82,-82 Z" fill="#000"/></clipPath><path d="M4,-170 L100,-84 L100,-60 L4,-70 Z" fill="#D6BB78" fill-rule="nonzero" clip-path="url(#cel297)" pointer-events="none"/>
+<path d="M4,-166 L-60,-81" fill="none" stroke="#C9AE6E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4,-166 L-34,-80" fill="none" stroke="#C9AE6E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4,-166 L-10,-80" fill="none" stroke="#C9AE6E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4,-166 L18,-80" fill="none" stroke="#C9AE6E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4,-166 L44,-80" fill="none" stroke="#C9AE6E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4,-166 L70,-81" fill="none" stroke="#C9AE6E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-54,-110 Q4,-100 62,-110" fill="none" stroke="#C9AE6E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-26,-138 Q4,-132 34,-138" fill="none" stroke="#C9AE6E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-76,-84 Q4,-70 86,-84" fill="none" stroke="#B98F4A" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g transform="translate(0,-184)">
 <ellipse cx="-22.0" cy="-38.0" rx="10.0" ry="6.0" fill="#F29A8C" opacity="0.55"/>
@@ -144,15 +157,14 @@
 <rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="#EBB98F"/>
 <circle cx="0.0" cy="64.0" r="13.0" fill="#EBB98F"/>
 <rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="url(#gpvSide)" pointer-events="none"/>
 <circle cx="0.0" cy="64.0" r="13.0" fill="url(#gpvVol)" pointer-events="none"/>
-<circle cx="0.0" cy="64.0" r="13.0" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel301"><rect x="-12.0" y="-8.0" width="24.0" height="70.0" rx="12.0" fill="#000"/><circle cx="0.0" cy="64.0" r="13.0" fill="#000"/></clipPath><path d="M3,-10 H20 V80 H3 Z" fill="#CEA27D" fill-rule="nonzero" clip-path="url(#cel301)" pointer-events="none"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-14.0" y="-10.0" width="28.0" height="34.0" rx="12.0" fill="#4B2E2E"/>
 </g>
 <rect x="-14.0" y="-10.0" width="28.0" height="34.0" rx="12.0" fill="#C9643B"/>
 <rect x="-14.0" y="-10.0" width="28.0" height="34.0" rx="12.0" fill="url(#gpvVol)" pointer-events="none"/>
-<rect x="-14.0" y="-10.0" width="28.0" height="34.0" rx="12.0" fill="url(#gpvSide)" pointer-events="none"/>
+<clipPath id="cel302"><rect x="-14.0" y="-10.0" width="28.0" height="34.0" rx="12.0" fill="#000"/></clipPath><path d="M3,-12 H20 V60 H3 Z" fill="#AC5632" fill-rule="nonzero" clip-path="url(#cel302)" pointer-events="none"/>
 <g transform="translate(0,64)">
 <path d="M-18,14 Q0,-14 18,14" fill="none" stroke="#9A6234" stroke-width="5.0" stroke-linecap="round" stroke-linejoin="round"/>
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
@@ -160,7 +172,6 @@
 </g>
 <path d="M-26,12 L26,12 L20,50 L-20,50 Z" fill="#D9A860"/>
 <path d="M-26,12 L26,12 L20,50 L-20,50 Z" fill="url(#gpvVol)" pointer-events="none"/>
-<path d="M-26,12 L26,12 L20,50 L-20,50 Z" fill="url(#gpvSide)" pointer-events="none"/>
 <path d="M-24,26 L24,26 M-22,38 L22,38" fill="none" stroke="#9A6234" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="-8.0" cy="10.0" r="8.0" fill="#6FA35A"/>
 <circle cx="8.0" cy="8.0" r="8.0" fill="#E25B45"/>

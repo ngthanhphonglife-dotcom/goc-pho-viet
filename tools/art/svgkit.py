@@ -146,6 +146,17 @@ def outlined(shapes, width=6, color=O, depth=True):
     return "\n".join(out)
 
 
+_CEL = [0]
+
+
+def cel(shapes, d, color, rule="nonzero"):
+    """2026-12 (v2): đổ bóng mảng cứng kiểu tranh hoạt hình — vùng d tô màu tối, cắt gọn trong các hình `shapes`."""
+    _CEL[0] += 1
+    cid = "cel%d" % _CEL[0]
+    clip = "".join(re.sub(r'fill="[^"]*"', 'fill="#000"', sh, count=1) for sh in shapes)
+    return '<clipPath id="%s">%s</clipPath><path d="%s" fill="%s" fill-rule="%s" clip-path="url(#%s)" pointer-events="none"/>' % (cid, clip, d, color, rule, cid)
+
+
 def ground_shadow(cx, cy, rx, ry=None, alpha=0.28):
     """Bóng mềm dưới chân đồ vật."""
     if not DEPTH:
