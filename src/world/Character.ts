@@ -65,6 +65,10 @@ export class Character extends Container {
   private headFront: Sprite | null = null;
   private headBack: Sprite | null = null;
   private glassesS: Sprite | null = null;
+  private torsoFront: Sprite | null = null;
+  private torsoBack: Sprite | null = null;
+  private packBack: Sprite | null = null;
+  private packFront: Sprite | null = null;
   private tex: CharTextures | null = null;
 
   constructor(info: CharInfo, private rig: Rig) {
@@ -82,7 +86,7 @@ export class Character extends Container {
     this.addChild(this.shadow, this.body);
     // thứ tự vẽ: đồ đeo lưng, tay sau → chân sau, chân trước → thân, đầu, mặt, kính → tay trước (+ đồ cầm)
     this.body.addChild(this.upperBack, this.legB, this.legF, this.upperFront);
-    if (info.parts.back) mk("back", this.upperBack).position.set(0, r.torsoY);
+    if (info.parts.back) this.packBack = mk("back", this.upperBack), this.packBack.position.set(0, r.torsoY);
     this.upperBack.addChild(this.armB);
     mk("arm", this.armB);
     for (const [leg, shin] of [[this.legB, this.shinB], [this.legF, this.shinF]] as const) {
@@ -91,7 +95,11 @@ export class Character extends Container {
       shin.position.set(0, r.knee);
       mk("shin", shin);
     }
-    mk("torso", this.upperFront).position.set(0, r.torsoY);
+    this.torsoFront = mk("torso", this.upperFront);
+    this.torsoFront.position.set(0, r.torsoY);
+    if (info.parts.torsoback) { this.torsoBack = mk("torsoback", this.upperFront); this.torsoBack.position.set(0, r.torsoY); this.torsoBack.visible = false; }
+    // quay lưng: ba lô / đồ đeo lưng hiện phía trước thân
+    if (info.parts.back) { this.packFront = mk("back", this.upperFront); this.packFront.position.set(0, r.torsoY); this.packFront.visible = false; }
     this.upperFront.addChild(this.headC);
     this.headFront = mk("head", this.headC);
     if (info.parts.headback) { this.headBack = mk("headback", this.headC); this.headBack.visible = false; }
@@ -262,6 +270,8 @@ export class Character extends Container {
     this.pose = { thighF, thighB, shinF, shinB, armF, armB, lean, bob, drop };
     const bk = this.back && !!this.headBack && anim === "walk";
     if (this.headBack) { this.headBack.visible = bk; if (this.headFront) this.headFront.visible = !bk; this.face.visible = !bk; if (this.glassesS) this.glassesS.visible = !bk; }
+    if (this.torsoBack) { this.torsoBack.visible = bk; if (this.torsoFront) this.torsoFront.visible = !bk; }
+    if (this.packFront) { this.packFront.visible = bk; if (this.packBack) this.packBack.visible = !bk; }
     this.body.scale.x = this.dir;
     this.body.y = drop + bob;
     const fw = anim === "walk" && this.front, step = fw ? Math.sin(t * 8.2) : 0;

@@ -133,4 +133,22 @@
 <path d="M-62,-70 Q-68,-138 4,-138 Q76,-138 70,-70 Z" fill="url(#gpvSide)" pointer-events="none"/>
 <path d="M-60,-76 L68,-76" fill="none" stroke="#C8362E" stroke-width="6.0" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
+<g transform="translate(261,283)">
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="#4B2E2E"/>
+</g>
+<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="#EBB98F"/>
+<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="url(#gpvSide)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#4B2E2E"/>
+</g>
+<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#E6A94B"/>
+<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="url(#gpvSide)" pointer-events="none"/>
+<path d="M-22,-98 Q0,-92 22,-98" fill="none" stroke="#A17634" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0,-92 L0,-4" fill="none" stroke="#BC8A3D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-30,-74 q8,6 6,16" fill="none" stroke="#AC7E38" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31,-74 q-8,6 -6,16" fill="none" stroke="#AC7E38" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
 </svg>

@@ -104,7 +104,25 @@
 <path d="M-54,-50 Q-62,-124 4,-124 Q70,-124 62,-50 Q48,-30 30,-38 Q4,-26 -22,-38 Q-42,-30 -54,-50 Z" fill="url(#gpvVol)" pointer-events="none"/>
 <path d="M-54,-50 Q-62,-124 4,-124 Q70,-124 62,-50 Q48,-30 30,-38 Q4,-26 -22,-38 Q-42,-30 -54,-50 Z" fill="url(#gpvSide)" pointer-events="none"/>
 </g>
-<g transform="translate(245,250)">
+<g transform="translate(213,264)">
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="#4B2E2E"/>
+</g>
+<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="#F6C9A0"/>
+<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="url(#gpvVol)" pointer-events="none"/>
+<rect x="-11.0" y="-110.0" width="22.0" height="22.0" rx="6.0" fill="url(#gpvSide)" pointer-events="none"/>
+<g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#4B2E2E"/>
+</g>
+<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="#E9C46A"/>
+<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="url(#gpvVol)" pointer-events="none"/>
+<path d="M-34,2 L-38,-80 Q-38,-98 -20,-98 L20,-98 Q38,-98 38,-80 L34,2 Z" fill="url(#gpvSide)" pointer-events="none"/>
+<path d="M-22,-98 Q0,-92 22,-98" fill="none" stroke="#A3894A" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0,-92 L0,-4" fill="none" stroke="#BFA056" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-30,-74 q8,6 6,16" fill="none" stroke="#AE934F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M31,-74 q-8,6 -6,16" fill="none" stroke="#AE934F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(339,250)">
 <g fill="#4B2E2E" stroke="#4B2E2E" stroke-width="6.0" stroke-linejoin="round" stroke-linecap="round">
 <rect x="-70.0" y="-96.0" width="44.0" height="80.0" rx="14.0" fill="#4B2E2E"/>
 </g>

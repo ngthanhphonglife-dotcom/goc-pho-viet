@@ -479,8 +479,24 @@ def head_back(c):
     return j(*out)
 
 
+def torso_back(c):
+    """Phase 68: lưng áo (khi quay lưng): cùng dáng và màu áo, không cổ áo / cà vạt / cúc / túi trước; có đường may giữa lưng."""
+    s = [outlined([rect(-11, -110, 22, 22, c["skin"], 6)], 3)]
+    body = [path(TORSO, c["top"])]
+    if c.get("skirt"):
+        body.append(path("M-36,-16 L36,-16 L48,36 L-48,36 Z", c["skirt"]))
+    s.append(outlined(body, 3))
+    s.append(stroke("M-22,-98 Q0,-92 22,-98", shade_hex(c["top"], -0.3), 3))                       # cổ áo sau
+    s.append(stroke("M0,-92 L0,-4", shade_hex(c["top"], -0.18), 2.5))                                # đường may giữa lưng
+    if c.get("torso") is t_player:   # dây tạp dề bắt chéo sau lưng
+        s.append(stroke("M-22,-96 L22,-40 M22,-96 L-22,-40", "#2E2B2B", 6))
+        s.append(outlined([rect(-30, -40, 60, 10, "#2E2B2B", 3)], 2))
+    s.append(j(stroke("M-30,-74 q8,6 6,16", shade_hex(c["top"], -0.25), 2.5), stroke("M31,-74 q-8,6 -6,16", shade_hex(c["top"], -0.25), 2.5)))
+    return j(s)
+
+
 def parts_of(c):
-    p = {"head": c["head"](c), "torso": torso(c), "arm": arm(c), "thigh": thigh(c), "shin": shin(c), "headback": head_back(c)}
+    p = {"head": c["head"](c), "torso": torso(c), "arm": arm(c), "thigh": thigh(c), "shin": shin(c), "headback": head_back(c), "torsoback": torso_back(c)}
     if c.get("glasses"):
         p["glasses"] = glasses()
     if c.get("back"):
