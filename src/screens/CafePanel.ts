@@ -3,7 +3,7 @@ import { formatMoney } from "../core/GameState";
 import { button, el } from "./dom";
 import { Modal } from "./screens";
 
-const KIND: Record<string, string> = { table: "Bàn ghế", kitchen: "Quầy bánh", decor: "Trang trí" };
+const KIND: Record<string, string> = { table: "Bàn ghế", kitchen: "Quầy bánh và bếp", decor: "Trang trí" };
 
 /** Phase 66: bảng Nâng cấp quán — thêm bàn, tủ bánh, đồ trang trí (chỉ có tác dụng trong quán). */
 export class CafePanel extends Modal {

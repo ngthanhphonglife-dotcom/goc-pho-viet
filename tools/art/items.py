@@ -460,6 +460,22 @@ ICONS.update({"ing_xoi": i_xoi, "ing_topping": i_topping, "ing_orange": i_orange
               "drink_che": lambda: glass([("#8E2F2A", 0.4), ("#E9F4F8", 0.25), ("#FBF7EE", 0.18)], j(*[ellipse(x, y, 9, 6, "#B5473F") for (x, y) in [(96, 206), (118, 212), (142, 206), (160, 212), (108, 196), (150, 196)]]))})
 
 
+# ---------------------------------------------------------------- Phase 69: bếp trong quán — bánh mì chảo, bánh mì thập cẩm
+def banhmi_chao():
+    """Chảo gang hình bầu dục trên đế gỗ: hai trứng ốp la, pa-tê, chả, một khúc bánh mì bên cạnh."""
+    board = outlined([path("M18,196 Q18,170 60,168 L196,168 Q238,170 238,196 Q238,222 196,224 L60,224 Q18,222 18,196 Z", "#B57B45")], W)
+    pan = outlined([ellipse(118, 150, 96, 56, "#3D3A38"), rect(206, 136, 44, 18, DARK, 9)], W)
+    inner = ellipse(118, 148, 82, 44, "#5A5652")
+    return j(board, pan, inner, fried_egg(88, 140, 0.52), fried_egg(140, 128, 0.48),
+             outlined([ellipse(150, 172, 26, 12, "#8A5632")], 3), outlined([rect(70, 162, 46, 18, "#F2E3D0", 8)], 3),
+             j(*[rect(x, 120 + (x % 3) * 4, 6, 18, c, 3, 'transform="rotate(-30 %d 128)"' % x) for x, c in [(56, "#6FA35A"), (176, "#F28C28"), (186, "#6FA35A")]]),
+             baguette(60, 92, 110, 40, -18))
+
+
+ICONS.update({"food_banhmichao": banhmi_chao,
+              "food_banhmithapcam": lambda: j(banhmi(False), fried_egg(150, 108, 0.42))})
+
+
 def main():
     import cairosvg
     from PIL import Image

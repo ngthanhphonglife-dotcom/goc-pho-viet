@@ -6,13 +6,14 @@ import type { GameState, GameStateData } from "./GameState";
  * bán ngay không cần pha), và đồ trang trí (tranh, đèn lồng, cây cảnh) — mỗi món một hiệu ứng nhỏ chỉ trong quán.
  * Chỉ lưu trên máy (s.cafe.owned).
  */
-export type CafeItemId = "table4" | "table5" | "pastry" | "tranh" | "denlong" | "caycanh";
+export type CafeItemId = "table4" | "table5" | "pastry" | "kitchen" | "tranh" | "denlong" | "caycanh";
 export interface CafeItem { id: CafeItemId; name: string; cost: number; desc: string; kind: "table" | "kitchen" | "decor"; needs?: CafeItemId }
 
 export const CAFE_ITEMS: CafeItem[] = [
   { id: "table4", name: "Bàn thứ tư", cost: 800_000, kind: "table", desc: "Kê thêm một bàn hai ghế cạnh tủ mát: thêm chỗ cho khách ngồi." },
   { id: "table5", name: "Bàn thứ năm", cost: 1_200_000, kind: "table", needs: "table4", desc: "Thêm một bàn nữa ở góc dưới: quán đông vẫn có chỗ." },
   { id: "pastry", name: "Tủ bánh ngọt", cost: 1_500_000, kind: "kitchen", desc: "Tủ kính bánh trên quầy. Khách uống xong hay gọi thêm bánh, bán ngay không cần pha." },
+  { id: "kitchen", name: "Bếp nhỏ", cost: 2_000_000, kind: "kitchen", desc: "Bếp gas và chảo gang sau quầy: khách trong quán gọi được bánh mì chảo, bánh mì thập cẩm (làm trên thớt, lò, chảo như bánh mì)." },
   { id: "tranh", name: "Tranh phố cũ", cost: 300_000, kind: "decor", desc: "Treo tranh phố trên tường: khách trong quán chờ món lâu hơn (+15% kiên nhẫn)." },
   { id: "denlong", name: "Dây đèn lồng", cost: 500_000, kind: "decor", desc: "Dây đèn lồng đỏ dọc tường: quán ấm cúng, khách ghé đông hơn (+10%)." },
   { id: "caycanh", name: "Chậu cây cảnh", cost: 400_000, kind: "decor", desc: "Chậu cây cảnh cạnh cửa: khách vui, tip nhiều hơn (+10%)." },
@@ -49,6 +50,8 @@ export class Cafe {
   /** Số bàn trong quán: 3 bàn có sẵn + bàn mua thêm. */
   get tables(): number { return 3 + (this.has("table4") ? 1 : 0) + (this.has("table5") ? 1 : 0); }
   get pastry(): boolean { return this.has("pastry"); }
+  /** Phase 69: có bếp nhỏ — bán món ăn ngồi tại bàn. */
+  get kitchen(): boolean { return this.has("kitchen"); }
   get decor(): CafeItemId[] { return this.owned.filter((id) => CAFE_ITEMS.find((i) => i.id === id)?.kind === "decor"); }
   get patienceMul(): number { return this.has("tranh") ? 1.15 : 1; }
   get rateMul(): number { return this.has("denlong") ? 1.1 : 1; }

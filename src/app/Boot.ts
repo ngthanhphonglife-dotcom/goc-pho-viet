@@ -1928,14 +1928,17 @@ export class Boot {
     const kind = this.time.kind;
     const hot = kind === "sunny" && this.state.value.weather.temperatureC >= 31;
     const rain = kind === "lightRain" || kind === "heavyRain";
-    const open = this.biz.openRecipes.filter((r) => this.slotOk(r));   // Phase 60: món theo buổi chỉ gọi đúng buổi
+    const open = this.biz.openRecipes.filter((r) => this.slotOk(r) && (!r.cafe || this.world.inside));   // Phase 60: món theo buổi chỉ gọi đúng buổi; Phase 69: món của bếp chỉ khách trong quán gọi
     // món của mùa (Phase 20) được chuộng hơn hẳn
     const morning = this.state.value.minuteOfDay < 10 * 60;   // Phase 43: bánh mì bán chạy buổi sáng
-    const w = open.map((r) => r.custom ? 1.5 * this.specials.demand(r.id) : (TYPES[type].likes[r.id] ?? 1) * (r.season ? 2.5 : 1) * (rain && r.id !== "tratac" ? 1.5 : 1) * (hot && r.id === "tratac" ? 1.6 : 1) * (r.kind === "food" ? (morning ? 1.6 : 0.6) : 1) * this.slotMul(r) * this.big.pickMul(this.state.value.day, this.state.value.minuteOfDay, (r.needs.ice ?? 0) > 0, r.kind === "food"));
+    const w = open.map((r) => r.custom ? 1.5 * this.specials.demand(r.id) : (TYPES[type].likes[r.id] ?? 1) * (r.season ? 2.5 : 1) * (rain && r.id !== "tratac" ? 1.5 : 1) * (hot && r.id === "tratac" ? 1.6 : 1) * (r.cafe ? (this.isMealTime() ? 2.2 : 1.1) : r.kind === "food" ? (morning ? 1.6 : 0.6) : 1) * this.slotMul(r) * this.big.pickMul(this.state.value.day, this.state.value.minuteOfDay, (r.needs.ice ?? 0) > 0, r.kind === "food"));
     let x = Math.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < open.length; i++) { x -= w[i]; if (x <= 0) return open[i].id; }
     return open[0].id;
   }
+
+  /** Phase 69: giờ ăn sáng / trưa / tối — khách trong quán hay gọi món của bếp. */
+  private isMealTime(): boolean { const m = this.state.value.minuteOfDay; return (m >= 6 * 60 && m < 9 * 60) || (m >= 11 * 60 && m < 13 * 60) || (m >= 17 * 60 + 30 && m < 19 * 60 + 30); }
 
   /** Phase 60: món theo buổi bán đúng buổi của nó. */
   slotOk(r: ItemRecipe): boolean { return !r.slot || (slotsOn() && r.slot === slotAt(this.state.value.minuteOfDay)); }
@@ -2551,6 +2554,7 @@ export class Boot {
       return Math.min(RATE_MAX, finalRate(customerRate(s.minuteOfDay, "sunny", s.reputation, 1), this.rateParts()) * this.dream.rateMul(s.day) * this.ch2.rateMul() * FLOOR.rateMul * this.cafe.rateMul * this.cafe.ratingMul * (this.cafe.musicOn(s.day, s.minuteOfDay) ? MUSIC.rateMul : 1));
     };
     F.tables = () => this.cafe.tables;
+    this.biz.kitchen = () => this.cafe.kitchen;
     F.againChance = () => this.cafe.againChance;
     // gọi thêm: có tủ bánh thì phần nhiều gọi bánh, còn lại gọi thêm một ly
     F.pickAgain = (g) => (this.cafe.pastry && F.rng() < 0.6 ? PASTRY.id : this.pickRecipe(g.type as CustomerType));
@@ -2587,7 +2591,7 @@ export class Boot {
         me: { look: this.world.player.c.info.id, anim: this.brewingFor ? "brew" : "idle" },
         brand: brandLabel(this.achievements.profile.shop), minute, ready: [...this.biz.ready.map((c) => c.recipe), ...(this.cafe.pastry ? [PASTRY.id] : [])],
         names: { ...Object.fromEntries(this.biz.menu.map((r) => [r.id, tr(r.name)])), [PASTRY.id]: tr(PASTRY.name) },
-        layout: { tables: this.cafe.tables, decor: this.cafe.decor, pastry: this.cafe.pastry },
+        layout: { tables: this.cafe.tables, decor: this.cafe.decor, pastry: this.cafe.pastry, kitchen: this.cafe.kitchen },
         stars: this.cafe.rating,
         music: this.cafe.musicOn(this.state.value.day, minute),
         waiter: this.cafe.waiterOn(this.state.value.day) ? { look: WAITER.look, anim: this.waiterRun.serveT > 0 ? "serve" as const : "idle" as const } : null,

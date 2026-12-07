@@ -30,7 +30,7 @@ export const seatPos = (i: number) => { const t = TABLES[Math.floor(i / 2)], sid
 
 export interface InteriorView { guests: FloorGuest[]; dirty: number[]; staff: { look: string; anim: Anim }[]; me: { look: string; anim: Anim } | null; brand: string; minute: number; ready: string[]; names: Record<string, string>;
   /** Phase 66: số bàn, đồ trang trí, tủ bánh — đổi thì vẽ lại phòng. */
-  layout?: { tables: number; decor: string[]; pastry: boolean };
+  layout?: { tables: number; decor: string[]; pastry: boolean; kitchen?: boolean };
   /** Phase 67: điểm đánh giá, đêm nhạc, phục vụ bàn, ghế của nhóm tiệc (vẽ bóng bay). */
   stars?: number; music?: boolean; waiter?: { look: string; anim: Anim } | null; partySeats?: number[] }
 
@@ -52,7 +52,7 @@ export class Interior {
   private rs = 1;
   private skyKey = "";
   /** Phase 66: bày trí hiện tại (số bàn, trang trí, tủ bánh). */
-  private lay = { tables: 3, decor: [] as string[], pastry: false };
+  private lay = { tables: 3, decor: [] as string[], pastry: false, kitchen: false };
   private layKey = "3||0";
   private bubbleTexts = new Map<number, { g: Graphics; t: Text }>();
   /** Khung nhìn: tỉ lệ và độ lệch (px) — để đổi toạ độ khi chạm. */
@@ -153,8 +153,19 @@ export class Interior {
     g.rect(R(76), R(WALL_Y - 80), R(9), R(22)).fill(0x5d6770); g.rect(R(112), R(WALL_Y - 80), R(9), R(22)).fill(0x5d6770);
     g.roundRect(R(200), R(WALL_Y - 106), R(50), R(72), R(8)).fill(0x5d6770).stroke({ width: R(3), color: O });
     g.moveTo(R(205), R(WALL_Y - 106)).lineTo(R(214), R(WALL_Y - 142)).lineTo(R(236), R(WALL_Y - 142)).lineTo(R(245), R(WALL_Y - 106)).closePath().fill({ color: 0xdff1f7, alpha: 0.85 }).stroke({ width: R(3), color: O });
-    g.roundRect(R(380), R(WALL_Y - 92), R(110), R(58), R(8)).fill(0x5d6770).stroke({ width: R(3), color: O });
-    g.rect(R(394), R(WALL_Y - 82), R(82), R(20)).fill(0x9fe0b0);
+    if (!this.lay.kitchen) {   // máy tính tiền (có bếp thì bếp chiếm chỗ này)
+      g.roundRect(R(380), R(WALL_Y - 92), R(110), R(58), R(8)).fill(0x5d6770).stroke({ width: R(3), color: O });
+      g.rect(R(394), R(WALL_Y - 82), R(82), R(20)).fill(0x9fe0b0);
+    }
+    if (this.lay.kitchen) {   // Phase 69: bếp nhỏ trên quầy sau lưng — bếp gas, chảo gang, nồi, hơi bốc
+      g.roundRect(R(392), R(WALL_Y - 60), R(104), R(30), R(6)).fill(0x3d3a38).stroke({ width: R(3), color: O });
+      g.ellipse(R(422), R(WALL_Y - 62), R(22), R(5)).fill({ color: 0x6ec6ff, alpha: 0.8 });
+      g.ellipse(R(422), R(WALL_Y - 72), R(30), R(11)).fill(0x4a4744).stroke({ width: R(3), color: O });
+      g.rect(R(448), R(WALL_Y - 78), R(26), R(7)).fill(0x2e2b2b);
+      g.circle(R(415), R(WALL_Y - 74), R(7)).fill(0xfffdf7); g.circle(R(416), R(WALL_Y - 74), R(3)).fill(0xf7b733);
+      g.roundRect(R(460), R(WALL_Y - 104), R(32), R(44), R(4)).fill(0xc9ced3).stroke({ width: R(3), color: O });
+      for (const x of [414, 476]) g.moveTo(R(x), R(WALL_Y - 110)).quadraticCurveTo(R(x - 10), R(WALL_Y - 126), R(x), R(WALL_Y - 142)).stroke({ width: R(4), color: 0xb9b2a8, alpha: 0.8, cap: "round" });
+    }
     // ---- cửa ra vào tường phải: thảm chùi chân và vệt nắng
     g.rect(R(1010), R(DOOR.y - 110), R(90), R(220)).fill({ color: 0xfff3c4, alpha: 0.45 });
     g.roundRect(R(930), R(DOOR.y - 80), R(90), R(160), R(10)).fill(0x8a5a33).stroke({ width: R(3), color: O });
@@ -275,8 +286,8 @@ export class Interior {
     if (!this.root.visible || !this.tex) return;
     const R = (n: number) => n * this.rs;
     if (v.layout) {
-      const key = `${v.layout.tables}|${v.layout.decor.join(",")}|${v.layout.pastry ? 1 : 0}`;
-      if (key !== this.layKey) { this.layKey = key; this.lay = { tables: v.layout.tables, decor: [...v.layout.decor], pastry: v.layout.pastry }; this.draw(); }
+      const key = `${v.layout.tables}|${v.layout.decor.join(",")}|${v.layout.pastry ? 1 : 0}|${v.layout.kitchen ? 1 : 0}`;
+      if (key !== this.layKey) { this.layKey = key; this.lay = { tables: v.layout.tables, decor: [...v.layout.decor], pastry: v.layout.pastry, kitchen: !!v.layout.kitchen }; this.draw(); }
     }
     this.drawSky(v.minute);
     if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, (SIGN.w - 40) / Math.max(1, this.brandT.width)) * this.rs); }
