@@ -1,6 +1,6 @@
-# [PHASE 73] Điều khiển chủ quán tự do — Báo cáo tạm (08/12/2026, bản web 0.85.4, thử trên TestFlight)
+# [PHASE 73] Điều khiển chủ quán tự do — Báo cáo tạm (08/12/2026, bản web 0.85.5, thử trên TestFlight)
 
-Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B một phần (0.85.4).
+Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B (0.85.4–0.85.5).
 
 ## Bước A (0.85.3): chủ quán đi tự do trong quán
 - Cần điều khiển (joystick) ngoài phố nay dùng được trong quán: kéo là chủ quán rời quầy đi tự do khắp quán, sân hiên, vườn, vỉa hè (nút tương tác ngoài phố ẩn khi ở trong quán).
@@ -15,8 +15,10 @@ Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B một p
 - Chạm thẳng vào khách / ly trên màn hình vẫn dùng được như trước.
 - Test: `phase73` thêm ca đứng gần khách, nút hiện đúng chữ, bấm nút mở pha món.
 
+- **Bảng phiếu món (0.85.5):** dải phiếu phía trên cảnh quán (dưới ô lịch), mỗi khách chờ món một phiếu "Bàn N + tên món + thanh kiên nhẫn" (xanh, vàng, đỏ theo mức chờ), bàn có ly bẩn có phiếu "Dọn ly". Chạm phiếu = chạm khách / ly (cùng luồng `floorTap` / `floorClean`). Cuộn ngang khi nhiều phiếu (`Boot.syncTickets`, `.tickets` trong `style.css`). Ảnh: `docs/screens/quan_phieu_mon.png`.
+- Test: `phase73` có ca bảng phiếu (đúng số phiếu, nằm trong màn hình, chạm phiếu mở pha món); chạy trên iPhone 15, Pro Max, 360x640.
+
 ## Còn làm
-- Bảng phiếu món phía trên (khách chờ món xếp thành phiếu), gợi hướng tới bàn cần phục vụ.
 - Bước C: trò chill (câu cá, ném vòng, đá cầu) chơi thật trong cảnh.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (bản thử TestFlight, chưa phát hành)

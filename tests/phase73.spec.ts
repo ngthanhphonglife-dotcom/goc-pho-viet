@@ -72,3 +72,22 @@ test("Đứng gần khách chờ món thì hiện nút Phục vụ; bấm thì t
   expect(errs).toEqual([]);
 });
 
+test("Bảng phiếu món: mỗi khách chờ món một phiếu, chạm phiếu thì đi phục vụ bàn đó", async ({ page }) => {
+  test.setTimeout(200_000);
+  const errs: string[] = [];
+  page.on("pageerror", (e) => errs.push(String(e)));
+  await enter(page);
+  await page.evaluate(`(() => { const F = window.__gpv.boot.floor; F.rate = () => 0; F.spawn({ recipe: 'den', look: 'kh_vp1', type: 'office' }); F.spawn({ recipe: 'sua', look: 'sv1', type: 'student' }); for (let i=0;i<60;i++) window.__gpv.world.step(0.1); })()`);
+  await page.waitForTimeout(500);
+  const tickets = page.locator('[data-name="Tickets"] .ticket');
+  await expect(tickets).toHaveCount(2);
+  await expect(tickets.first()).toContainText("Bàn");
+  const box = (await page.locator('[data-name="Tickets"]').boundingBox())!;
+  const vp = page.viewportSize()!;
+  expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
+  await page.screenshot({ path: "docs/screens/quan_phieu_mon.png" });
+  await tickets.first().tap();
+  await page.waitForFunction(() => !!(window as any).__gpv.boot.brewingFor, null, { timeout: 15000 });
+  expect(errs).toEqual([]);
+});
+
