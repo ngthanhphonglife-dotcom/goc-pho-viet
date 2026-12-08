@@ -35,6 +35,10 @@ Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B (0.85.4
 - `ChillPanel`: ba mini-game giữ nguyên luật và nút (test Phase 71 không đổi) nhưng chủ quán nay hoạt hình theo từng bước: câu cá (kéo cần, quăng, chờ, cá cắn, giật, giơ cá), ném vòng (vung tay, vòng bay, reo mừng / tiếc), đá cầu (đá chân trái / phải theo nhịp, hụt thì ôm đầu, giỏi thì reo). Bến gỗ, lau sậy, bàn ném vòng, cầu hiện bằng hình thật; cá bắt được hiện đúng loại.
 - **Chưa làm:** chơi các trò này ngay trong cảnh (đi tới bến sông / bàn ném vòng bằng cần điều khiển). Ba nơi chơi nằm ở khu bản đồ ngoài quán, chưa có cảnh chéo; sẽ làm cùng Phase 75 (viết lại khu phố nhìn chéo).
 
+## Hạ chi phí mở quán (0.85.9)
+- Mở quán vẫn cần uy tín Lv.3 và giấy hộ kinh doanh, nhưng tiền cọc + sửa sang giảm từ 5.000.000đ xuống 2.000.000đ (cọc 1.300.000đ + sửa 700.000đ). Tiền thuê hằng tuần giữ 400.000đ. Sửa ở `DREAM` (`src/core/Dream.ts`); bảng giấc mơ, thanh dành dụm và mô phỏng kinh tế tự theo.
+- Test `phase50` (thanh dành dụm "/ 2.000.000đ", còn 10 triệu sau khi ký) và `phase65` cập nhật.
+
 ## Còn làm
 - Bước C còn lại: chơi trò chill ngay trong cảnh (cùng Phase 75, khu phố nhìn chéo).
 
