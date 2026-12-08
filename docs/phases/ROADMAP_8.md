@@ -10,5 +10,7 @@ Giữ nguyên nguyên tắc: không cờ bạc, không tiền thật; dữ liệ
 | 70 | **Khách đặc biệt và chuyện trong quán:** vài khách quen ngồi lâu kể chuyện, mỗi người một chuỗi nhiệm vụ nhỏ, kỷ niệm lưu vào sổ ảnh | Xong (0.83.0) |
 | 71 | **Hoạt động chill ngoài giờ:** câu cá ở bờ sông, đi chợ đêm, trò chơi tuổi thơ (mini-game nhẹ, phần thưởng là đồ trang trí / nguyên liệu) | Xong (0.84.0: câu cá, ném vòng ở chợ đêm, đá cầu với tụi nhỏ) |
 | 72 | **Quán nhìn chéo vẽ bằng AI + khu đất rộng:** dựng lại cảnh trong quán theo góc chéo (sprite AI), thêm sân hiên, vườn, vỉa hè, đường, chủ quán đi bưng món / lau bàn bằng khung hình thật | Xong (0.85.0–0.85.1, TestFlight thử trước) |
-| 73 | **Chill chơi thật trong cảnh** (điều khiển nhân vật đi câu cá, ném vòng, đá cầu) và nhân vật khách / người phụ vẽ bằng AI | Chưa làm |
+| 73 | **Điều khiển chủ quán tự do:** cần điều khiển (joystick), đi tới gần bàn / quầy / ghế thì tự tương tác, vòng tiến độ, bảng phiếu món; trò chill (câu cá, ném vòng, đá cầu) chơi thật trong cảnh | Chưa làm |
 | 74 | **Quán thứ hai ở khu khác:** mở chi nhánh (bờ sông hoặc công viên), thuê người trông, xem doanh thu chuỗi hằng ngày | Chưa làm |
+| 73b | **Nhân vật AI còn lại:** nhân viên (Mai, Tú, Ngân, Chị Hạnh, Khang), khách đặc biệt (Ông Bảy, Cô Sáu, Anh Phong), công nhân, nam sinh, lực lượng ngoài phố; chờ bảng tư thế cùng mẫu | Chờ hình |
+| 75 | **Phố ngoài nhìn chéo vẽ bằng AI (chủ dự án chọn cách 2 ngày 08/12/2026):** viết lại phố theo góc chéo, liền một mạch với quán và khu đất rộng; nhà mặt phố, vỉa hè, mặt đường, xe cộ, người đi đường bằng hình AI; làm sau Phase 74 khi đủ hình | Chờ hình |
