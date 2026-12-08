@@ -301,6 +301,8 @@ export class Interior {
     // đèn lồng treo
     for (const [gx, gy] of [[4.6, 2.2], [2.2, 1.0], [6.0, 4.2]] as const) { const l = add(this.spr(tex, "lantern", gx, gy, 0.5, 0, 215 * F), 99, this.over); this.lanternX.push(l); }
     // bày trí thêm trên quầy
+    // bản cũ bị huỷ cùng lớp quán (release / dựng lại) → tạo mới, nếu không lần nạp thứ hai (Về Menu rồi chơi ván mới) lỗi và màn hình trống
+    this.pastryG = new Graphics(); this.kitchenG = new Graphics();
     this.pastryG.zIndex = 1.95 + 4.2 + 0.01; this.kitchenG.zIndex = 1.95 + 4.2 + 0.01;
     this.layer.addChild(this.pastryG, this.kitchenG);
     this.drawCounterExtras();

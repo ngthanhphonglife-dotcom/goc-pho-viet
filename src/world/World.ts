@@ -2008,6 +2008,7 @@ export class World {
     this.interior.release();
     const [a, b] = this.itexRange;
     for (const t of this.textures.splice(a, b - a)) t.destroy(true);
+    this.itexRange = [0, 0];   // không cắt lại lần hai (lần trước cắt nhầm texture phố 2D → màn hình trống)
     for (const k of this.interiorKeys) this.images.delete(k);
     this.interiorKeys = [];
     this.interiorOn = "no";
@@ -2015,7 +2016,8 @@ export class World {
 
   private buildInterior(rs: number): void {
     const i0 = this.textures.length;
-    {   // raster sprite quán nhìn chéo + khung hình khách, chủ quán
+    this.itexRange = [i0, i0];
+    try {   // raster sprite quán nhìn chéo + khung hình khách, chủ quán
       const it = new Map<string, Texture>(), ras = (key: string, w: number, h: number, out: string) => { const img = this.images.get(key); if (img) it.set(out, this.makeTexture(key, Math.ceil(w * rs), Math.ceil(h * rs), (ctx) => ctx.drawImage(img, 0, 0, w * rs, h * rs))); };
       for (const n of ISO_ITEMS) ras("iso:" + n, this.isoMeta.items[n].w, this.isoMeta.items[n].h, "iso:" + n);
       for (const n of ISO_HERO) { const p = this.isoMeta.hero.parts[n]; ras("isoh:" + n, p.w * this.isoMeta.hero.u, p.h * this.isoMeta.hero.u, n); }
@@ -2025,8 +2027,7 @@ export class World {
       const rsS = Math.min(rs, 0.8);   // phố: raster nhỏ hơn để giữ bộ nhớ (iPhone mất khung vẽ nếu nạp quá nhiều)
       for (const k of streetAssets(this.streetMeta)) { const m = this.streetMeta[k], img = this.images.get("st:" + k); if (m && img) it.set("st:" + k, this.makeTexture("st:" + k, Math.ceil(m.w * rsS), Math.ceil(m.h * rsS), (ctx) => ctx.drawImage(img, 0, 0, m.w * rsS, m.h * rsS))); }
       this.interior.setIso(this.isoMeta, it, rs, this.poseMeta, this.guestMeta, this.propMeta, this.streetMeta);
-    }
-    this.itexRange = [i0, this.textures.length];
+    } finally { this.itexRange = [i0, this.textures.length]; }   // lỗi giữa chừng vẫn nhớ đúng dải texture để giải phóng
   }
 
   /** Màu điểm ảnh thật trên canvas tại (x, y) CSS px — cho test (kiểm tra không hở nền). */

@@ -23,4 +23,11 @@ Mỗi người đứng yên ở điểm dừng (khung đứng chờ có vẫy ta
 - Nhân vật chưa tránh chủ quán / chưa có hội thoại riêng (chạm vào vẫn đi qua điểm tương tác của tiệm như 0.86.1).
 - Chưa đo bộ nhớ / độ mượt trên iPhone thật.
 
+## Sửa lỗi 0.91.1: Về Menu rồi chơi ván mới thì màn hình trống
+Anh quay video: đang chơi, vào Cài đặt → Về Menu → ván mới; sau phần mở đầu chỉ còn nền xanh nhạt, không có phố.
+- **Nguyên nhân 1:** khi rời phố nhìn chéo, quán huỷ mọi vật trong lớp cảnh, kể cả hai nét vẽ tủ bánh và bếp gas trên quầy (`pastryG`, `kitchenG`) vốn được tạo một lần. Lần nạp phố thứ hai vẽ lại vào vật đã huỷ → lỗi giữa chừng → game rút về phố 2D.
+- **Nguyên nhân 2:** khi lỗi giữa chừng, dải texture của quán vẫn là dải cũ, nên lúc dọn đã huỷ nhầm texture của phố 2D → phố 2D cũng trống, chỉ còn nền.
+- Sửa: tạo lại hai nét vẽ mỗi lần dựng quán (`Interior.buildScene`); luôn ghi đúng dải texture kể cả khi lỗi, và xoá dải sau khi dọn (`World.buildInterior`, `releaseInterior`).
+- Test mới trong `tests/phase79.spec.ts`: ván mới → Về Menu → ván mới, ba vòng, lần nào cũng ra phố nhìn chéo đủ 6 nhân vật, không có cảnh báo "Không nạp được phố".
+
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chưa phát hành bản App Store mới)

@@ -32,3 +32,23 @@ test("Phase 79: 6 nhân vật có tên hiện trong phố, đi lại quanh nơi 
   // vào quán: nhân vật phố ẩn cùng cảnh phố
   expect(errors).toEqual([]);
 });
+
+test("Sửa lỗi 0.91.1: chơi → Về Menu → ván mới vẫn ra phố nhìn chéo (trước đây lần nạp thứ hai lỗi, màn hình trống)", async ({ page }, info) => {
+  test.setTimeout(240_000);
+  const errors = await boot(page, info.project.metadata?.safe as Safe, { life: true, ...({ dream: true, preiso: true } as object) });
+  const warns: string[] = [];
+  page.on("console", (m) => { if (m.text().includes("Không nạp được")) warns.push(m.text()); });
+  for (let round = 0; round < 3; round++) {
+    await page.locator('[data-menu="new"]').tap();
+    await page.locator('[data-panel="start"]').tap();
+    await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+    await page.waitForFunction(() => (window as any).__gpv.world.outIso === true, undefined, { timeout: 40_000 });
+    await page.waitForFunction(() => !(window as any).__gpv.world.isPaused());
+    await G(page, "(step(5), 0)");
+    expect(await G(page, "[w.isoView, it.npcState.length, it.shop]")).toEqual([true, 6, "rent"]);
+    await G(page, "b.backToMenu()");
+    await page.waitForFunction(() => (window as any).__gpv.screen === "menu");
+  }
+  expect(warns).toEqual([]);
+  expect(errors).toEqual([]);
+});
