@@ -1,4 +1,4 @@
-# Phase 75: Phố nhìn chéo liền với quán (0.86.0–0.86.2)
+# Phase 75: Phố nhìn chéo liền với quán (0.86.0–0.86.3)
 
 Chủ dự án chọn "làm đầy đủ" và yêu cầu mọi thứ đều chuyển động. 13 bảng hình AI (nhà phố, công trình, cửa hàng, ô nền, đồ đường phố, xe, 6 người đi đường, công viên) nằm ở `tools/art/street_src/`, cắt bằng `tools/art/street_pack.py` thành 152 ảnh trong `public/art/street/` (kèm `street.json`, bảng xem thử `docs/art/street_frames.png`).
 
@@ -25,11 +25,16 @@ Sàn trong nhà vẫn vẽ bằng đồ hoạ; phần ngoài sàn là ô nền s
 ## Test
 `tests/phase75.spec.ts` (đi từ quán tới bờ sông và camera đi theo, nhà chặn đường; xe, người, thuyền chuyển động và xe nhường chủ quán; đèn đêm; điểm tương tác mở đúng bảng, chill tại chỗ), `tests/phase73.spec.ts` cập nhật biên khu đi lại.
 
+## 0.86.3: mèo vẫy đuôi
+
+- Bảng `tools/art/street_src/cat.png` (6 con mèo ngồi) → `k_cat0..3` (con 2, 3 và con 4, 5 lật ngược, căn theo đầu, cùng một khung). Mèo ngồi yên 3 giây rồi vẫy đuôi 3 giây, lặp lại. Dời mèo ra trước nhà phố (gx 8.8, gy 11.4) vì chỗ cũ bị biển báo che.
+- `street_pack.py` giữ nguyên mục `k_ringtable`, `k_shuttle` trong street.json khi chạy lại.
+
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chưa phát hành bản App Store mới)
 
 ## 0.86.2: mũi tên nhiệm vụ trong phố mới
 
 - Nhiệm vụ đang theo dõi có bước "ghé thăm" chưa làm: biểu tượng điểm tương ứng ngoài phố có viền vàng nhấp nháy và hiện từ xa (không chỉ khi lại gần 6 ô). `Boot.questVisitId()` → `Interior.setGoal()` → `IsoStreet.setGoal()`.
-- Còn làm: bánh xe quay, đuôi mèo vẫy (cần thêm khung hình từ người dùng).
+- Còn làm: bánh xe quay (ảnh xe liền khối; sẽ cho xe rung nhẹ bằng code).
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi
