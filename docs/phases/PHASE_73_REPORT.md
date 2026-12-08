@@ -39,6 +39,9 @@ Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B (0.85.4
 - Mở quán vẫn cần uy tín Lv.3 và giấy hộ kinh doanh, nhưng tiền cọc + sửa sang giảm từ 5.000.000đ xuống 2.000.000đ (cọc 1.300.000đ + sửa 700.000đ). Tiền thuê hằng tuần giữ 400.000đ. Sửa ở `DREAM` (`src/core/Dream.ts`); bảng giấc mơ, thanh dành dụm và mô phỏng kinh tế tự theo.
 - Test `phase50` (thanh dành dụm "/ 2.000.000đ", còn 10 triệu sau khi ký) và `phase65` cập nhật.
 
+## Bong bóng món gọn hơn (0.85.10)
+- Người chơi thử trên máy thật: bong bóng gọi món to, chồng lên nhau và che quầy / người phụ, lại trùng với dải phiếu món. Nay bong bóng nhỏ hơn (148x50, chữ 25), hai khách cùng bàn lệch sang hai bên và so le độ cao, đuôi chỉ về phía khách; vùng chạm giữ nguyên. Ảnh: `docs/screens/quan_phieu_mon.png`.
+
 ## Còn làm
 - Bước C còn lại: chơi trò chill ngay trong cảnh (cùng Phase 75, khu phố nhìn chéo).
 
