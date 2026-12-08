@@ -23,6 +23,13 @@ Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B (0.85.4
 - `StaffAI` (trong `GuestAI.ts`): rót phin xen khuấy khi pha, bưng khay khi đưa món, đứng chờ thỉnh thoảng vẫy / nói / cúi chào; `staffSet` ánh xạ mã vector cũ (`mai`, `sv1`, `sv2`, `kh_vp2`, `khang`). Nạp lười cùng ảnh quán.
 - Đã nhận thêm hình cho bước C (chưa ghép): `tools/art/chill_src/hero_chill.png` (chủ quán câu cá, ném vòng, đá cầu, 3x6 khung) và `props_chill.png` (cần câu, bến gỗ, cá, ủng, giỏ, bàn ném vòng, vòng, cầu, giỏ quà, bảng thưởng, lau sậy).
 
+## Chuyển động mượt (0.85.7)
+- **Hết trượt chân:** khung đi tính theo quãng đường đã đi (`gait += quãng/190`), không theo đồng hồ; đi chậm thì chân bước chậm, đứng thì dừng khung. Nhịp nhún theo khung bước (`GAIT_CYCLE` chung cho khách, chủ quán, người phụ).
+- **Người phụ / phục vụ nay đi thật:** `Interior.errand(key, bàn, "serve"|"fix")` — khi Boot tính xong một lần đưa món / dọn bàn của Mai, Tú... hay phục vụ, họ đi từ chỗ đứng tới bàn (tìm đường né quầy, bàn), bưng khay đưa 1 giây (dọn 1,4 giây) rồi đi về chỗ. Chỉ là hình ảnh; tiền và việc vẫn tính như cũ. Dùng chung `stepTrip` với chủ quán.
+- **Chuyển cảnh:** quay hướng thì thân ép nhẹ 0,14 giây; chủ quán tăng / giảm tốc êm khi chạm / thả cần (không giật từ 0 lên tốc độ đi); thở nhẹ khi đứng.
+- **Đứng rảnh có sinh khí:** chủ quán đứng ở ngoài quầy thì cứ ~16 giây vẫy tay, nói chuyện, quay nhìn sang phía kia.
+- Test: `phase73` thêm ca người phụ đi ra bàn rồi về, chủ quán tăng tốc êm (bước đầu ngắn hơn bước sau).
+
 ## Còn làm
 - Bước C: trò chill (câu cá, ném vòng, đá cầu) chơi thật trong cảnh.
 

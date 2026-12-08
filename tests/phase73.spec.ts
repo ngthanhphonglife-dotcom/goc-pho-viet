@@ -91,3 +91,24 @@ test("Bảng phiếu món: mỗi khách chờ món một phiếu, chạm phiếu
   expect(errs).toEqual([]);
 });
 
+
+test("Người phụ / phục vụ đi ra bàn rồi về chỗ; chủ quán tăng tốc êm", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errs: string[] = [];
+  page.on("pageerror", (e) => errs.push(String(e)));
+  await enter(page);
+  await page.evaluate(`window.__gpv.state.update((d) => { d.cafe.waiter = true; d.cafe.waiterPaid = d.day; })`);
+  await page.waitForTimeout(600);
+  const r = await page.evaluate(`(() => { const w = window.__gpv.world, it = w.interior; w.step(0.1);
+    it.errand("waiter", 0, "serve");
+    const started = it.npc.size; let maxD = 0, steps = 0;
+    for (; steps < 300 && it.npc.size; steps++) { w.step(0.1); const n = it.npc.get("waiter"); if (n) maxD = Math.max(maxD, Math.hypot(n.pos.gx - 2.2, n.pos.gy - 0.5)); }
+    // tăng tốc êm: bước đầu tiên ngắn hơn bước thứ 10
+    it.roam = { x: 1, y: 0 }; const a = it.heroAt; w.step(0.05); const b = it.heroAt; for (let i = 0; i < 8; i++) w.step(0.05); const c = it.heroAt; w.step(0.05); const d = it.heroAt;
+    return { started, ended: it.npc.size, maxD, step1: Math.hypot(b.gx - a.gx, b.gy - a.gy), step10: Math.hypot(d.gx - c.gx, d.gy - c.gy) }; })()`) as { started: number; ended: number; maxD: number; step1: number; step10: number };
+  expect(r.started).toBe(1);
+  expect(r.ended).toBe(0);
+  expect(r.maxD).toBeGreaterThan(1.5);
+  expect(r.step1).toBeLessThan(r.step10);
+  expect(errs).toEqual([]);
+});

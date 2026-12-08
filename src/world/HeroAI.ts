@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import type { Anim } from "./Character";
+import { GAIT_CYCLE, TURN_TIME } from "./GuestAI";
 
 /**
  * Phase 72 — Chủ quán vẽ bằng AI, ghép khớp: đầu (mở mắt / chớp / nói), thân, hai tay, hai chân; mặt sau là một mảnh.
@@ -21,6 +22,9 @@ export class HeroAI extends Container {
   /** Đang bưng ly (đi hay đứng): hai tay đưa ra trước, ly trước ngực. */
   carry = false;
   private t = Math.random() * 10;
+  private gait = Math.random();
+  private px = 0; private py = 0;
+  private lastDir: 1 | -1 = 1; private turnT = 0;
   private blinkIn = 2;
   private blinking = 0;
   private flip = new Container();
@@ -104,7 +108,7 @@ export class HeroAI extends Container {
   /** Chọn khung theo động tác. */
   private pickPose(): string {
     const t = this.t, a = this.anim;
-    if (a === "walk") return this.back ? `walkB${Math.floor(t * 10) % 6}` : this.carry ? "work4" : `walkF${Math.floor(t * 10) % 6}`;
+    if (a === "walk") return this.back ? `walkB${Math.floor(this.gait * 6) % 6}` : this.carry ? "work4" : `walkF${Math.floor(this.gait * 6) % 6}`;
     if (this.back) return "walkB1";
     if (a === "brew") return Math.floor(t / 1.2) % 3 === 2 ? "work2" : "work1";
     if (a === "serve") return "work3";
@@ -121,16 +125,21 @@ export class HeroAI extends Container {
     const t = this.t, P = this.parts;
     this.scale.set(this.rs);
     this.position.set(this.wx * this.rs, this.wy * this.rs);
-    this.flip.scale.x = this.dir;
+    const mv = Math.hypot(this.wx - this.px, (this.wy - this.py) * 2);
+    this.px = this.wx; this.py = this.wy;
+    if (this.anim === "walk" && mv < 400) this.gait += mv / GAIT_CYCLE;   // nhịp chân theo quãng đường đi: chân không trượt
+    if (this.dir !== this.lastDir) { this.lastDir = this.dir; this.turnT = TURN_TIME; }   // quay đầu: bóp dẹt ngắn
+    if (this.turnT > 0) this.turnT = Math.max(0, this.turnT - dt);
+    this.flip.scale.x = this.dir * (this.turnT > 0 ? 1 - 0.3 * Math.sin(Math.PI * (1 - this.turnT / TURN_TIME)) : 1);
     if (Object.keys(this.poseS).length) {
       const k = this.pickPose();
       if (k !== this.poseKey) { if (this.poseS[this.poseKey]) this.poseS[this.poseKey].visible = false; this.poseKey = k; }
       const sp = this.poseS[k] ?? this.poseS.work0;
       if (sp) sp.visible = true;
       const walking = this.anim === "walk", a = this.anim;
-      this.body.y = walking ? -Math.abs(Math.sin(t * 9.5)) * 5 : a === "brew" ? Math.sin(t * 6) * 1.2 : 0;
+      this.body.y = walking ? -Math.abs(Math.sin(this.gait * 2 * Math.PI)) * 5 : a === "brew" ? Math.sin(t * 6) * 1.2 : Math.sin(t * 1.7) * 0.8;
       this.body.rotation = a === "fix" ? Math.sin(t * 9) * 0.02 : 0;
-      this.poseG.scale.y = 1 + (walking ? 0 : Math.sin(t * 2.2) * 0.008);
+      this.poseG.scale.y = 1 + (walking ? 0 : Math.sin(t * 2.2) * 0.014);   // thở
       this.shadow.visible = true;
       return;
     }
