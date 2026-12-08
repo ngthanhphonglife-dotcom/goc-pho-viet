@@ -2,7 +2,7 @@ import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
 import { HeroAI, type HeroMeta, type PoseMeta } from "./HeroAI";
 import { findPath, slide, stickToGrid } from "./Roam";
-import { GuestAI, aiSet, type GuestMeta, type Mood } from "./GuestAI";
+import { GuestAI, StaffAI, aiSet, staffSet, type GuestMeta, type Mood } from "./GuestAI";
 import type { FloorGuest } from "../core/ShopFloor";
 
 /**
@@ -364,6 +364,13 @@ export class Interior {
     const set = (key.startsWith("g#") || key === "musician") ? aiSet(look) : null;
     if (set && this.guestMeta?.[set] && this.itex) {   // khách vẽ bằng AI: khung hình thật
       const ai = new GuestAI(this.guestMeta[set], this.itex, set, this.rs, Number(key.replace(/\D/g, "")) || 0);
+      this.layer.addChild(ai);
+      this.chars.set(key, ai);
+      return ai;
+    }
+    const sset = key.startsWith("staff#") || key === "waiter" ? staffSet(look) : null;
+    if (sset && this.guestMeta?.[sset] && this.itex) {   // nhân viên / phục vụ vẽ bằng AI
+      const ai = new StaffAI(this.guestMeta[sset], this.itex, sset, this.rs, 0);
       this.layer.addChild(ai);
       this.chars.set(key, ai);
       return ai;

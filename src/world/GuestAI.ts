@@ -28,13 +28,13 @@ export class GuestAI extends Container {
   anim: Anim = "idle";
   tappable = false;
   mood: Mood = "wait";
-  private t = Math.random() * 10;
+  protected t = Math.random() * 10;
   private flip = new Container();
   private body = new Container();
   private shadow = new Graphics();
-  private frames: Record<string, Sprite> = {};
+  protected frames: Record<string, Sprite> = {};
   private key = "";
-  private seed: number;
+  protected seed: number;
 
   constructor(meta: GuestMeta, tex: Map<string, Texture>, setId: string, private rs: number, seed = 0) {
     super();
@@ -58,7 +58,7 @@ export class GuestAI extends Container {
   /** Khung hình AI không dùng bộ texture vector. */
   setTextures(): void { /* không làm gì */ }
 
-  private pick(): string {
+  protected pick(): string {
     const t = this.t, a = this.anim;
     if (a === "walk") return `${this.back ? "walkB" : "walkF"}${Math.floor(t * 9 + this.seed) % 6}`;
     if (a === "sit") {
@@ -83,5 +83,26 @@ export class GuestAI extends Container {
     const walking = this.anim === "walk";
     this.body.y = walking ? -Math.abs(Math.sin(this.t * 9 * Math.PI / 6 * 3)) * 4 : 0;
     this.shadow.visible = walking;
+  }
+}
+
+/** Tên bộ khung nhân viên theo mã nhân vật vector cũ; không có thì dùng nhân vật vector. */
+export function staffSet(look: string): string | null {
+  return ({ mai: "staff_mai", sv1: "staff_tu", sv2: "staff_ngan", kh_vp2: "staff_hanh", khang: "staff_khang" } as Record<string, string>)[look] ?? null;
+}
+
+/** Nhân viên / phục vụ vẽ bằng AI: khung rót phin, khuấy, bưng khay, đứng (kèm vẫy, nói chuyện, cúi chào thỉnh thoảng), đi. */
+export class StaffAI extends GuestAI {
+  protected pick(): string {
+    const t = this.t, a = this.anim, has = (n: string) => !!this.frames[n];
+    if (a === "walk") return `${this.back ? "walkB" : "walkF"}${Math.floor(t * 9) % 6}`;
+    if (a === "brew") return (t % 5) < 3.2 || !has("stir") ? "brew" : "stir";
+    if (a === "serve") return "serve";
+    const ph = (t + this.seed * 2.3) % 11;   // đứng chờ: thỉnh thoảng vẫy tay / nói / cúi chào
+    const rest = has("idle") ? "idle" : "walkF1";
+    if (ph > 1.6 && ph < 3.2) return has("wave") ? "wave" : has("talk") ? "talk" : rest;
+    if (ph > 6.4 && ph < 7.8) return has("talk") ? "talk" : rest;
+    if (ph > 9.4 && ph < 10.6) return has("bow") ? "bow" : rest;
+    return rest;
   }
 }

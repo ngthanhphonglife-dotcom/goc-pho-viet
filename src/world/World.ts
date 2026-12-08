@@ -1973,11 +1973,13 @@ export class World {
     if (this.interiorOn === "yes") return Promise.resolve();
     this.interiorLoad ??= (async () => {
       const get = async (f: string) => (await fetch(ISO + f)).json();
-      [this.isoMeta, this.poseMeta, this.guestMeta, this.propMeta] = await Promise.all([get("iso.json"), get("poses.json"), get("guests.json"), get("props.json")]);
+      let staff: Record<string, GuestMeta>;
+      [this.isoMeta, this.poseMeta, this.guestMeta, this.propMeta, staff] = await Promise.all([get("iso.json"), get("poses.json"), get("guests.json"), get("props.json"), get("staff.json")]);
+      for (const [id, fr] of Object.entries(staff)) this.guestMeta["staff_" + id] = fr;   // nhân viên dùng chung bộ nạp khung hình với khách
       const files: [string, string][] = [
         ...ISO_ITEMS.map((n): [string, string] => ["iso:" + n, ISO + n + ".png"]), ...ISO_HERO.map((n): [string, string] => ["isoh:" + n, ISO + "hero_" + n + ".png"]),
         ...Object.keys(this.poseMeta).map((k): [string, string] => ["pose:" + k, ISO + "pose_" + k + ".png"]),
-        ...Object.entries(this.guestMeta).flatMap(([id, fr]) => Object.keys(fr).map((k): [string, string] => [`guest:${id}:${k}`, ISO + `guest_${id}_${k}.png`])),
+        ...Object.entries(this.guestMeta).flatMap(([id, fr]) => Object.keys(fr).map((k): [string, string] => [`guest:${id}:${k}`, ISO + (id.startsWith("staff_") ? `${id}_${k}.png` : `guest_${id}_${k}.png`)])),
         ...Object.keys(this.propMeta).map((k): [string, string] => ["oprop:" + k, ISO + "prop_" + k + ".png"]),
       ];
       for (let i = 0; i < files.length; i += 16) await Promise.all(files.slice(i, i + 16).map(async ([k, u]) => { this.images.set(k, await loadImage(u)); this.interiorKeys.push(k); }));

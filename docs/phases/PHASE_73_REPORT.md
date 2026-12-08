@@ -1,6 +1,6 @@
-# [PHASE 73] Điều khiển chủ quán tự do — Báo cáo tạm (08/12/2026, bản web 0.85.5, thử trên TestFlight)
+# [PHASE 73] Điều khiển chủ quán tự do — Báo cáo tạm (08/12/2026, bản web 0.85.6, thử trên TestFlight)
 
-Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B (0.85.4–0.85.5).
+Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B (0.85.4–0.85.5), nhân viên AI (0.85.6).
 
 ## Bước A (0.85.3): chủ quán đi tự do trong quán
 - Cần điều khiển (joystick) ngoài phố nay dùng được trong quán: kéo là chủ quán rời quầy đi tự do khắp quán, sân hiên, vườn, vỉa hè (nút tương tác ngoài phố ẩn khi ở trong quán).
@@ -17,6 +17,11 @@ Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B (0.85.4
 
 - **Bảng phiếu món (0.85.5):** dải phiếu phía trên cảnh quán (dưới ô lịch), mỗi khách chờ món một phiếu "Bàn N + tên món + thanh kiên nhẫn" (xanh, vàng, đỏ theo mức chờ), bàn có ly bẩn có phiếu "Dọn ly". Chạm phiếu = chạm khách / ly (cùng luồng `floorTap` / `floorClean`). Cuộn ngang khi nhiều phiếu (`Boot.syncTickets`, `.tickets` trong `style.css`). Ảnh: `docs/screens/quan_phieu_mon.png`.
 - Test: `phase73` có ca bảng phiếu (đúng số phiếu, nằm trong màn hình, chạm phiếu mở pha món); chạy trên iPhone 15, Pro Max, 360x640.
+
+## Nhân viên AI (0.85.6)
+- 5 bảng nhận từ người chơi (Mai, Tú, Ngân, Chị Hạnh, Khang): mỗi bảng đi từ trước 6, đi từ sau 6, làm việc 4–7 khung (rót phin, khuấy, bưng khay, cúi chào; Ngân và Chị Hạnh có thêm đứng, vẫy, nói). Nguồn `tools/art/staff_src/`, cắt bằng `tools/art/staff_pack.py` (có bước gỡ vệt mặt quầy dính trong khung pha chế), ra `public/art/iso/staff_*.png` + `staff.json`, xem thử `docs/art/staff_frames.png`.
+- `StaffAI` (trong `GuestAI.ts`): rót phin xen khuấy khi pha, bưng khay khi đưa món, đứng chờ thỉnh thoảng vẫy / nói / cúi chào; `staffSet` ánh xạ mã vector cũ (`mai`, `sv1`, `sv2`, `kh_vp2`, `khang`). Nạp lười cùng ảnh quán.
+- Đã nhận thêm hình cho bước C (chưa ghép): `tools/art/chill_src/hero_chill.png` (chủ quán câu cá, ném vòng, đá cầu, 3x6 khung) và `props_chill.png` (cần câu, bến gỗ, cá, ủng, giỏ, bàn ném vòng, vòng, cầu, giỏ quà, bảng thưởng, lau sậy).
 
 ## Còn làm
 - Bước C: trò chill (câu cá, ném vòng, đá cầu) chơi thật trong cảnh.
