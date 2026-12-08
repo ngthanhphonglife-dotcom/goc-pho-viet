@@ -166,6 +166,9 @@ export class MainMenu {
   constructor(host: HTMLElement, actions: MenuActions, version: string) {
     this.el = el("section", "screen menu", host);
     this.el.dataset.screen = "menu";
+    // Phase 82: nền màn chính là ảnh phố nhìn chéo (cùng phong cách trong game), không còn hiện phố 2D cũ phía sau
+    this.el.style.backgroundImage = `linear-gradient(180deg, rgba(245, 237, 224, 0.9) 0%, rgba(245, 237, 224, 0.45) 26%, rgba(245, 237, 224, 0) 50%, rgba(42, 28, 26, 0.6) 100%), url("${import.meta.env.BASE_URL}art/menu_iso.jpg")`;
+    this.el.style.backgroundSize = "cover"; this.el.style.backgroundPosition = "center 40%"; this.el.style.backgroundColor = "#96a252";
     img(UI_ART + "logo.svg", "logo", this.el, "Góc Phố Việt");
     el("p", "tagline", this.el, TAGLINE);
     const col = el("div", "menu-buttons", this.el);

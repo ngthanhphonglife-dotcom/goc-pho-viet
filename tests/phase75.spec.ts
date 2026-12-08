@@ -18,7 +18,7 @@ test("Đi bộ ngoài phố: mặt tiền quán đặc, sang đường, tới b�
   const errs: string[] = [];
   page.on("pageerror", (e) => errs.push(String(e)));
   await enter(page);
-  await page.evaluate(`(() => { const it = window.__gpv.world.interior; it.hp = { gx: 8.6, gy: 3.5 }; it.free = true; })()`);
+  await page.evaluate(`(() => { const it = window.__gpv.world.interior; it.hp = { gx: 8.6, gy: 1.6 }; it.free = true; })()`);   // Phase 81: đẩy thẳng vào cửa (gy 3..4) là vào quán, nên thử tường cạnh cửa
   const cam0 = await page.evaluate(`({ ...window.__gpv.world.interior.cam })`) as { x: number; y: number };
   const pw = await walk(page, -0.894, -0.447, 1.5);      // đi vào mặt tiền quán: bị chặn, không xuyên vào phòng quán
   expect(pw.gx).toBeGreaterThan(7.1);

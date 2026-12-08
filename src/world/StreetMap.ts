@@ -110,7 +110,9 @@ add("sen", 20.8, 2.4, { sway: 1.2 }); add("sen", 20.6, 16.6, { sway: 1.2 }); add
 add("bacthem", 19.9, 13.1, {});
 add("cauta", 21.9, 7.0, {});
 // ---- bờ bên kia sông
-for (let gy = -21; gy < 33; gy += 2.8) add(TREES[(ti++ + 2) % TREES.length], 25.6 + ((ti * 13) % 7) / 7 * 1.4, gy, { sway: 0.7 + (ti % 3) * 0.3 });
+for (let gy = -31; gy < 43; gy += 2.8) add(TREES[(ti++ + 2) % TREES.length], 25.6 + ((ti * 13) % 7) / 7 * 1.4, gy, { sway: 0.7 + (ti % 3) * 0.3 });
+// ---- Phase 82: hàng cây sau lưng dãy nhà (kéo camera ra mép thấy vườn cây, không thấy nền trống)
+for (let gy = -31; gy < 43; gy += 3.4) add(TREES[(ti++ + 4) % TREES.length], -1.9 + ((ti * 17) % 9) / 9 * 1.3, gy, { sway: 0.6 + (ti % 3) * 0.3 });
 export const PROPS: Prop[] = P;
 export const PROP_BOXES: Box[] = P.filter((p) => p.solid).map((p): Box => [p.gx - p.solid![0], p.gy - p.solid![1], p.gx + p.solid![0], p.gy + p.solid![1]]);
 
