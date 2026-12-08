@@ -19,3 +19,5 @@ Giữ nguyên nguyên tắc: không cờ bạc, không tiền thật; dữ liệ
 | 78 | **Phố nhìn chéo cả lúc chưa có quán (Phase 76 bước 2):** mặt bằng cho thuê / sắp khai trương / quán trên phố nhìn chéo | Xong (0.90.0), xem `PHASE_78_REPORT.md` |
 | 79 | **Nhân vật có tên trên phố nhìn chéo (Phase 76 bước 3, một phần):** Chú Tư, Cô Ba, bác sĩ, công an phường, QLTT, CSGT | Xong (0.91.0), xem `PHASE_79_REPORT.md` |
 | 80 | **Mặt tiền quán và xe lực lượng vẽ bằng AI (Phase 76 bước 3, tiếp):** mặt tiền ảnh (bảng I), xe ôm có khách, xe công an, xe CSGT, xe cứu thương (bảng H) | Xong (0.92.0), xem `PHASE_80_REPORT.md` |
+| 81 | **Phố cũ hiện hình trong phố nhìn chéo:** lịch tuần tra (CSGT, công an, trật tự đô thị, y tế), ki-ốt quán đối diện có anh Khang, xe trái cây Dì Chín, xe ôm chở khách, đèn nháy xe lực lượng / cứu thương, đi thẳng vào cửa là vào quán | Xong (0.93.0), xem `PHASE_81_REPORT.md` |
+| 82 | **Phố sống động hơn:** khung động tác nhân vật (đứng thở, nói, làm việc) theo bảng anh vẽ (`docs/art/PHASE_82_PROMPTS.md`); chuyển động cảnh bằng code (lá rơi, mái hiên, khói, chim, đèn cửa sổ) | Chờ hình (phần code làm trước được) |

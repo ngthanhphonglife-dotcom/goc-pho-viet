@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { StaffAI, type GuestMeta } from "./GuestAI";
-import { BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, GATE_Y, NPC_ROUTES, PED_SETS, POIS, PROPS, RIVER, ROAD, STREET, VEHICLES, propKey, type Prop } from "./StreetMap";
+import type { NpcStop, Poi } from "./StreetMap";
+import { BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, FRUIT_K, GATE_Y, NPC_ROUTES, PED_SETS, POIS, RIVAL_K, PROPS, RIVER, ROAD, STREET, VEHICLES, propKey, type Prop } from "./StreetMap";
 
 /**
  * Phase 75 — Phố nhìn chéo nối liền với quán, mọi thứ đều chuyển động:
@@ -13,9 +14,11 @@ const iso = (gx: number, gy: number, z = 0) => ({ x: OX + (gx - gy) * TW / 2, y:
 export type StreetMeta = Record<string, { w: number; h: number; ax: number; ay: number }>;
 const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
 
-interface Veh { s: Sprite; kind: string; dir: 1 | -1; gx: number; gy: number; v: number; vmax: number; len: number; served: boolean; dwell: number; ph: number }
+interface Veh { s: Sprite; kind: string; dir: 1 | -1; gx: number; gy: number; v: number; vmax: number; len: number; served: boolean; dwell: number; ph: number; fl?: Graphics }
 interface Ped { ai: StaffAI; gx: number; gy: number; vy: 1 | -1; sp: number; side: 0 | 1; state: "walk" | "pause" | "cross"; t: number; toX: number; crossed: number; set: string }
-interface Npc { ai: StaffAI; gx: number; gy: number; r: (typeof NPC_ROUTES)[number]; i: number; wait: number; face: 1 | -1; back: boolean }
+interface Npc { ai: StaffAI; gx: number; gy: number; r: (typeof NPC_ROUTES)[number]; i: number; wait: number; face: 1 | -1; back: boolean; stops: NpcStop[]; speed: number; duty: boolean; look: [number, number] | null }
+/** Phase 81: trạng thái phố cũ chiếu sang phố nhìn chéo (lịch tuần tra, quán đối diện, xe trái cây). */
+export interface StreetState { officers: Record<string, string>; rival: "none" | "coming" | "open" | "friends"; rivalBusy: boolean; fruit: boolean }
 interface Sway { s: Sprite; amp: number; ph: number; rate: number }
 interface Boat { s: Sprite; gx: number; gy: number; sp: number; ph: number; key: string }
 
@@ -36,13 +39,17 @@ export class IsoStreet {
   private vehs: Veh[] = [];
   private peds: Ped[] = [];
   private npcs: Npc[] = [];
+  private st: StreetState = { officers: {}, rival: "none", rivalBusy: false, fruit: false };
+  private rivalC: { g: Graphics; f: Graphics; t: Text; khang: StaffAI | null; key: string } | null = null;
+  private fruitC: { s: Sprite | null; g: Graphics; vendor: StaffAI | null; on: boolean } | null = null;
+  private guestMeta: Record<string, GuestMeta> | null = null;
   private boats: Boat[] = [];
   private nextSpawn = [1, 2.5];
   private crossT = 6;
   private cat: Sprite | null = null;
   private nightS: Sprite[] = [];
   private shuttles: { s: Sprite; y: number; ph: number }[] = [];
-  private marks: { c: Container; ring: Graphics; hot?: string; gx: number; gy: number; r: number; night: boolean; base: number }[] = [];
+  private marks: { c: Container; ring: Graphics; hot?: string; gx: number; gy: number; r: number; night: boolean; base: number; need?: "rival" | "fruit" }[] = [];
   private goal: string | null = null;
   private catBase = 1;
   private fountain: { x: number; y: number; h: number; g: Graphics } | null = null;
@@ -82,9 +89,9 @@ export class IsoStreet {
     return s;
   }
 
-  build(meta: StreetMeta, tex: Map<string, Texture>, rs: number, layer: Container): void {
+  build(meta: StreetMeta, tex: Map<string, Texture>, rs: number, layer: Container, guests?: Record<string, GuestMeta> | null): void {
     this.destroyContent();
-    this.meta = meta; this.tex = tex; this.rs = rs; this.layer = layer;
+    this.meta = meta; this.tex = tex; this.rs = rs; this.layer = layer; this.guestMeta = guests ?? null;
     this.seed = 12345;
     this.buildGround();
     for (const b of BUILDINGS) {
@@ -114,7 +121,7 @@ export class IsoStreet {
       c.addChild(g, t); c.visible = false;
       const q = iso(o.gx, o.gy, 215); c.position.set(q.x * rs, q.y * rs); c.scale.set(rs);
       const ring = new Graphics(); ring.circle(0, 0, 36).stroke({ width: 6, color: 0xf2b21b }); ring.visible = false; c.addChildAt(ring, 0);
-      this.glow.addChild(c); this.marks.push({ c, ring, hot: o.hot, gx: o.gx, gy: o.gy, r: o.r, night: !!o.night, base: q.y * rs });
+      this.glow.addChild(c); this.marks.push({ c, ring, hot: o.hot, gx: o.gx, gy: o.gy, r: o.r, night: !!o.night, base: q.y * rs, need: o.need });
     }
     // người đi bộ
     const metas: Record<string, GuestMeta> = {};
@@ -138,8 +145,10 @@ export class IsoStreet {
       if (!metas[r.id] || !pedTex.has(`guest:c_${r.id}:walkF0`)) continue;
       const ai = new StaffAI(metas[r.id], pedTex, "c_" + r.id, rs, k + 40);
       this.put(ai);
-      this.npcs.push({ ai, gx: r.stops[0][0], gy: r.stops[0][1], r, i: 0, wait: r.stops[0][2] * (0.3 + this.rnd()), face: 1, back: false });
+      this.npcs.push({ ai, gx: r.home[0][0], gy: r.home[0][1], r, i: 0, wait: r.home[0][2] * (0.3 + this.rnd()), face: 1, back: false, stops: r.home, speed: r.speed, duty: false, look: null });
     }
+    this.buildRival(pedTex, metas);
+    this.applyState(true);
     // xe cộ có sẵn trên đường để cảnh không trống lúc vừa vào
     for (let i = 0; i < 9; i++) this.spawn(i % 2, STREET.y0 + this.rnd() * (STREET.y1 - STREET.y0));
   }
@@ -210,11 +219,22 @@ export class IsoStreet {
   }
 
   // ------------------------------------------------------------------ xe cộ
-  private spawn(side: number, atY?: number): void {
+  /** Phase 81: xe ôm phố cũ vừa chở khách → một xe ôm có khách chạy ra từ gần quán. */
+  spawnKind(kind: string): void {
+    const first = this.rnd() < 0.5 ? 0 : 1;
+    for (const y of [5, 8, 2, 11, -1, 14, -4, 17, -7, 20]) for (const side of [first, 1 - first]) {   // chỗ trống gần quán nhất ở làn nào cũng được
+      if (this.vehs.some((v) => v.dir === (side ? -1 : 1) && Math.abs(v.gy - y) < v.len + 2.9)) continue;
+      this.spawn(side, y, kind);
+      return;
+    }
+  }
+
+  private spawn(side: number, atY?: number, force?: string): void {
     if (!this.layer) return;
     const dir: 1 | -1 = side ? -1 : 1, r = this.rnd();
     // Phase 80: thêm xe ôm chở khách, xe công an, xe CSGT, xe cứu thương (hiếm); thiếu ảnh thì lùi về xe máy
     let kind = r < 0.4 ? "moto" : r < 0.54 ? "ship" : r < 0.63 ? "xeom" : r < 0.71 ? "xedap" : r < 0.84 ? "taxi" : r < 0.93 ? "buyt" : r < 0.955 ? "congan" : r < 0.98 ? "csgt" : "cuuthuong";
+    if (force) kind = force;
     if (!this.meta[`v_${kind}_dl`]) kind = "moto";
     const key = `v_${kind}_${dir > 0 ? "dl" : "ur"}`, s = this.sprite(key, 0, 0);
     if (!s) return;
@@ -223,7 +243,9 @@ export class IsoStreet {
     const gy = atY ?? (dir > 0 ? STREET.y0 - 3 : STREET.y1 + 3);
     if (atY !== undefined && this.vehs.some((v) => v.dir === dir && Math.abs(v.gy - gy) < v.len + len + 1.5)) { s.destroy(); return; }
     this.put(s);
-    this.vehs.push({ s, kind, dir, gx: dir > 0 ? ROAD.laneDown : ROAD.laneUp, gy, v: vmax, vmax, len, served: kind !== "buyt" || dir < 0, dwell: 0, ph: this.rnd() * 6 });
+    let fl: Graphics | undefined;
+    if (kind === "congan" || kind === "csgt" || kind === "cuuthuong") { fl = new Graphics(); this.put(fl); }   // đèn nháy xanh / đỏ
+    this.vehs.push({ s, kind, dir, gx: dir > 0 ? ROAD.laneDown : ROAD.laneUp, gy, v: force ? vmax * 0.5 : vmax, vmax, len, served: kind !== "buyt" || dir < 0, dwell: 0, ph: this.rnd() * 6, fl });
   }
 
   setGoal(hot: string | null): void { this.goal = hot; }
@@ -262,10 +284,21 @@ export class IsoStreet {
       const p = iso(v.gx, v.gy), R = this.rs, bob = v.v > 0.1 ? Math.sin(this.time * (9 + v.v * 2) + v.ph) * (0.35 + 0.65 * Math.min(1, v.v / v.vmax)) : 0;   // rung theo tốc độ (không có khung bánh xe quay)
       v.s.position.set(p.x * R, (p.y + bob) * R);
       v.s.zIndex = v.gx + v.gy;
+      if (v.fl) {   // đèn nháy: xe máy lực lượng đèn ở đuôi xe, xe cứu thương đèn trên nóc
+        const g = v.fl.clear(), amb = v.kind === "cuuthuong", m = this.meta[`v_${v.kind}_${v.dir > 0 ? "dl" : "ur"}`];
+        const blink = Math.floor((this.time + v.ph) * 4) % 2, h = m ? m.h * (amb ? 0.86 : 0.72) : 150, off = amb ? 0 : (v.dir > 0 ? 34 : -34);
+        const cx = p.x + off, cy = p.y + bob - h;
+        for (const [k, col] of [[0, blink ? 0x3a7bff : 0xff3b3b], [1, blink ? 0xff3b3b : 0x3a7bff]] as const) {
+          if (!amb && k === 1) continue;
+          const x = cx + (amb ? (k ? 16 : -16) : 0);
+          g.circle(x * R, cy * R, 26 * R).fill({ color: col, alpha: 0.22 }); g.circle(x * R, cy * R, 9 * R).fill({ color: col, alpha: 0.75 });
+        }
+        g.zIndex = v.gx + v.gy + 0.01;
+      }
     }
     for (let i = this.vehs.length - 1; i >= 0; i--) {
       const v = this.vehs[i];
-      if ((v.dir > 0 && v.gy > STREET.y1 + 4) || (v.dir < 0 && v.gy < STREET.y0 - 4)) { v.s.destroy(); this.vehs.splice(i, 1); }
+      if ((v.dir > 0 && v.gy > STREET.y1 + 4) || (v.dir < 0 && v.gy < STREET.y0 - 4)) { v.s.destroy(); v.fl?.destroy(); this.vehs.splice(i, 1); }
     }
   }
 
@@ -300,22 +333,158 @@ export class IsoStreet {
   private updateNpcs(dt: number): void {
     for (const n of this.npcs) {
       let walking = false;
-      if (n.wait > 0) n.wait -= dt;
-      else {
-        const [tx, ty] = n.r.stops[n.i], dx = tx - n.gx, dy = ty - n.gy, d = Math.hypot(dx, dy);
-        if (d < 0.08) { n.wait = n.r.stops[n.i][2]; n.i = (n.i + 1) % n.r.stops.length; }
+      if (n.wait > 0) {
+        n.wait -= dt;
+        if (n.look) { const dx = n.look[0] - n.gx, dy = n.look[1] - n.gy; n.face = dx - dy >= 0 ? 1 : -1; n.back = dx + dy < 0; }
+      } else {
+        const stop = n.stops[n.i], dx = stop[0] - n.gx, dy = stop[1] - n.gy, d = Math.hypot(dx, dy);
+        if (d < 0.08) { n.wait = stop[2]; n.look = stop[3] !== undefined ? [stop[3], stop[4] ?? n.gy] : null; n.i = (n.i + 1) % n.stops.length; }
         else {
-          const st = Math.min(d, n.r.speed * dt); n.gx += dx / d * st; n.gy += dy / d * st; walking = true;
+          const step = Math.min(d, n.speed * dt); n.gx += dx / d * step; n.gy += dy / d * step; walking = true; n.look = null;
           const sx = dx - dy, sy = dx + dy;   // hướng trên màn hình (iso 2:1)
           n.face = sx >= 0 ? 1 : -1; n.back = sy < 0;
         }
       }
       const q = iso(n.gx, n.gy), a = n.ai;
       a.wx = q.x; a.wy = q.y; a.dir = n.face; a.back = n.back; a.front = !n.back;
-      const anim = walking ? "walk" : "idle";
+      const anim = walking ? "walk" : n.duty && n.wait > 0 && n.look ? "talk" : "idle";
       if (a.anim !== anim) a.play(anim);
       a.update(dt);
       a.zIndex = n.gx + n.gy + 0.02;
+    }
+  }
+
+  /** Phase 81: nhận trạng thái phố cũ mỗi khung (rẻ: chỉ đổi khi khác). */
+  setState(st: StreetState): void {
+    const o = this.st;
+    const same = o.rival === st.rival && o.rivalBusy === st.rivalBusy && o.fruit === st.fruit && Object.keys(st.officers).every((k) => o.officers[k] === st.officers[k]) && Object.keys(o.officers).length === Object.keys(st.officers).length;
+    if (same) return;
+    this.st = { officers: { ...st.officers }, rival: st.rival, rivalBusy: st.rivalBusy, fruit: st.fruit };
+    this.applyState(false);
+  }
+  get state(): StreetState { return this.st; }
+  /** Điểm tương tác có đang dùng được không (ki-ốt quán đối diện, xe trái cây chỉ khi có). */
+  poiOn(p: Poi): boolean { return !p.need || (p.need === "rival" ? this.st.rival !== "none" : this.st.fruit); }
+  /** Vật cản động cho chủ quán (ki-ốt, xe trái cây đang có mặt). */
+  get extraBoxes(): [number, number, number, number][] {
+    const b: [number, number, number, number][] = [];
+    if (this.st.rival !== "none") b.push([RIVAL_K.gx - 0.1, RIVAL_K.gy - 0.1, RIVAL_K.gx + RIVAL_K.w + 0.1, RIVAL_K.gy + RIVAL_K.d + 0.1]);
+    if (this.st.fruit) b.push([FRUIT_K.gx - 0.45, FRUIT_K.gy - 0.45, FRUIT_K.gx + 0.45, FRUIT_K.gy + 0.45]);
+    return b;
+  }
+
+  private applyState(first: boolean): void {
+    for (const n of this.npcs) {
+      const r = n.r, mode = r.officer ? this.st.officers[r.officer] ?? "away" : "away", duty = !!r.duty && !!r.on?.includes(mode);
+      if (duty === n.duty && !first) continue;
+      n.duty = duty; n.stops = duty ? r.duty! : r.home; n.speed = duty ? r.dutySpeed ?? r.speed : r.speed; n.i = 0;
+      if (!first) { n.wait = 0; n.look = null; }
+    }
+    this.drawRival();
+    this.placeFruit();
+  }
+
+  // ------------------------------------------------------------------ Phase 81: quán đối diện, xe trái cây
+  private box(g: Graphics, x0: number, y0: number, x1: number, y1: number, z0: number, h: number, c: { t: number; l: number; r: number }): void {
+    const R = this.rs, q = (...pts: { x: number; y: number }[]) => pts.flatMap((p) => [p.x * R, p.y * R]), line = { width: 3 * R, color: 0x4b2e2e, join: "round" as const };
+    g.poly(q(iso(x0, y1, z0), iso(x1, y1, z0), iso(x1, y1, z0 + h), iso(x0, y1, z0 + h))).fill(c.l).stroke(line);
+    g.poly(q(iso(x1, y0, z0), iso(x1, y1, z0), iso(x1, y1, z0 + h), iso(x1, y0, z0 + h))).fill(c.r).stroke(line);
+    g.poly(q(iso(x0, y0, z0 + h), iso(x1, y0, z0 + h), iso(x1, y1, z0 + h), iso(x0, y1, z0 + h))).fill(c.t).stroke(line);
+  }
+  private buildRival(pedTex: Map<string, Texture>, metas: Record<string, GuestMeta>): void {
+    // thân sau (vách trái, vách sau tối, nóc) | anh Khang | mặt trước có ô cửa trống, quầy, mái hiên, bảng hiệu
+    const K = RIVAL_K, kz = K.gx + K.w - 0.45 + K.gy + K.d / 2;
+    const g = new Graphics(), f = new Graphics(), t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 30, fill: 0xfffaf1 } });
+    t.anchor.set(0.5); t.skew.set(0, -Math.atan(TH / TW));
+    g.zIndex = kz - 0.05; f.zIndex = kz + 0.05; t.zIndex = kz + 0.06;
+    this.put(g); this.put(f); this.put(t);
+    let khang: StaffAI | null = null;
+    const km = this.guestMeta?.staff_khang;
+    if (km && this.tex) { khang = new StaffAI(km, this.tex, "staff_khang", this.rs, 7); this.put(khang); khang.visible = false; }
+    this.rivalC = { g, f, t, khang, key: "" };
+    // xe trái cây: xe hàng + đống trái cây + người bán (bộ khung người bán rong)
+    const s = this.sprite(propKey(this.meta, "xehang"), FRUIT_K.gx, FRUIT_K.gy), fg = new Graphics();
+    if (s) { s.zIndex = FRUIT_K.gx + FRUIT_K.gy; this.put(s); }
+    fg.zIndex = FRUIT_K.gx + FRUIT_K.gy + 0.01; this.put(fg);
+    let vendor: StaffAI | null = null;
+    if (metas.vendor && pedTex.has("guest:c_vendor:walkF0")) { vendor = new StaffAI(metas.vendor, pedTex, "c_vendor", this.rs, 9); this.put(vendor); }
+    this.fruitC = { s, g: fg, vendor, on: false };
+  }
+  private drawRival(): void {
+    const c = this.rivalC;
+    if (!c) return;
+    const stage = this.st.rival;
+    if (c.key === stage) return;
+    c.key = stage;
+    const g = c.g.clear(), f = c.f.clear(), K = RIVAL_K, x0 = K.gx, y0 = K.gy, x1 = K.gx + K.w, y1 = K.gy + K.d, R = this.rs, H = 262, O = 0x4b2e2e;
+    c.t.visible = g.visible = f.visible = stage !== "none";
+    if (c.khang) c.khang.visible = stage === "open" || stage === "friends";
+    if (stage === "none") return;
+    const q = (...pts: { x: number; y: number }[]) => pts.flatMap((p) => [p.x * R, p.y * R]), line = { width: 3 * R, color: O, join: "round" as const };
+    const ctr = iso((x0 + x1) / 2, (y0 + y1) / 2);
+    g.ellipse(ctr.x * R, ctr.y * R, 150 * R, 58 * R).fill({ color: 0x2b1a12, alpha: 0.16 });
+    if (stage === "coming") {   // khung đang dựng, phủ bạt, bảng sắp khai trương
+      this.box(g, x0, y0, x1, y1, 0, H, { t: 0xb9ccc9, l: 0x9fb7b3, r: 0x8aa5a0 });
+      const pt = (p: { x: number; y: number }) => [p.x * R, p.y * R] as [number, number];
+      for (let a = y0 + 0.2; a < y1; a += 0.3) f.moveTo(...pt(iso(x1, a, 0))).lineTo(...pt(iso(x1, a, H))).stroke({ width: 2 * R, color: 0x7e9692 });
+      f.poly(q(iso(x1 + 0.02, y0 + 0.25, 120), iso(x1 + 0.02, y1 - 0.25, 120), iso(x1 + 0.02, y1 - 0.25, 175), iso(x1 + 0.02, y0 + 0.25, 175))).fill(0xfffaf1).stroke(line);
+      c.t.text = "SẮP KHAI TRƯƠNG"; c.t.style.fill = 0x2a9d8f;
+      const sp = iso(x1 + 0.02, (y0 + y1) / 2, 147);
+      c.t.scale.set(1); c.t.scale.set(Math.min(1, ((y1 - y0 - 0.6) * 84 * 1.05) / Math.max(1, c.t.width)) * R); c.t.position.set(sp.x * R, sp.y * R);
+      return;
+    }
+    const teal = 0x2a9d8f, accent = stage === "friends" ? 0xe57b8a : 0xb8283a;
+        { const B = (a: number, z: number) => iso(x1 - 0.01, a, z);   // ô cửa nhìn vào trong: nền tối, kệ ly, máy pha (sau lưng anh Khang)
+      g.poly(q(B(y0 + 0.18, 70), B(y1 - 0.18, 70), B(y1 - 0.18, 232), B(y0 + 0.18, 232))).fill(0x3a2c28);
+      g.poly(q(B(y0 + 0.25, 196), B(y1 - 0.25, 196), B(y1 - 0.25, 202), B(y0 + 0.25, 202))).fill(0xc9b48a);
+      for (let i = 0; i < 6; i++) { const p = B(y0 + 0.35 + i * 0.14, 202); g.roundRect((p.x - 5) * R, (p.y - 20) * R, 10 * R, 20 * R, 3 * R).fill(0xfffaf1); }
+      const m = B(y1 - 0.42, 130); g.roundRect((m.x - 22) * R, (m.y - 40) * R, 44 * R, 46 * R, 6 * R).fill(0xb8bdc2).stroke({ width: 2 * R, color: O }); g.circle(m.x * R, (m.y - 18) * R, 7 * R).fill(0x2e2b2b); }
+    // mặt trước (mặt gx = x1): khung quanh ô cửa trống, quầy, mái hiên, bảng hiệu
+    f.poly(q(iso(x0, y1, 0), iso(x1, y1, 0), iso(x1, y1, H), iso(x0, y1, H))).fill(0x1f7a6f).stroke(line);   // vách trái (mặt gy = y1) che phần trong
+    const P = (a: number, z: number) => iso(x1, a, z), wa = y0 + 0.18, wb = y1 - 0.18, wz0 = 70, wz1 = 232;
+    for (const [a0, a1, z0, z1] of [[y0, y1, 0, wz0], [y0, y1, wz1, H], [y0, wa, wz0, wz1], [wb, y1, wz0, wz1]] as const) f.poly(q(P(a0, z0), P(a1, z0), P(a1, z1), P(a0, z1))).fill(teal);
+    f.poly(q(P(y0, 0), P(y1, 0), P(y1, H), P(y0, H))).stroke(line);
+    f.poly(q(P(wa, wz0), P(wb, wz0), P(wb, wz1), P(wa, wz1))).stroke(line);
+    f.poly(q(iso(x0, y0, H), iso(x1, y0, H), iso(x1, y1, H), iso(x0, y1, H))).fill(0x5fbfb3).stroke(line);
+    this.box(f, x1, y0 + 0.05, x1 + 0.26, y1 - 0.05, wz0 - 10, 12, { t: 0xe8d3b0, l: 0xc9b48a, r: 0xd8c3a0 });   // mặt quầy
+    const n = 8, w = (y1 - y0 + 0.2) / n;
+    for (let i = 0; i < n; i++) { const a0 = y0 - 0.1 + i * w, a1 = a0 + w; f.poly(q(iso(x1, a0, H - 2), iso(x1, a1, H - 2), iso(x1 + 0.5, a1, H - 26), iso(x1 + 0.5, a0, H - 26))).fill(i % 2 ? 0xfffaf1 : accent).stroke({ width: 1.5 * R, color: O, alpha: 0.6 }); }
+    f.poly(q(P(y0 + 0.08, H + 4), P(y1 - 0.08, H + 4), P(y1 - 0.08, H + 66), P(y0 + 0.08, H + 66))).fill(0x1f3d39).stroke(line);   // bảng hiệu trên nóc
+    c.t.text = stage === "friends" ? "PHỐ MỚI ♥ GÓC PHỐ" : "PHỐ MỚI COFFEE"; c.t.style.fill = 0xfffaf1;
+    const sp = iso(x1, (y0 + y1) / 2, H + 35);
+    c.t.scale.set(1); c.t.scale.set(Math.min(1, ((y1 - y0 - 0.3) * 84 * 1.05) / Math.max(1, c.t.width)) * R);
+    c.t.position.set(sp.x * R, sp.y * R);
+  }
+  private placeFruit(): void {
+    const f = this.fruitC;
+    if (!f) return;
+    const on = this.st.fruit;
+    if (f.s) f.s.visible = on;
+    f.g.visible = on;
+    if (f.vendor) f.vendor.visible = on;
+    if (on === f.on) return;
+    f.on = on;
+    const g = f.g.clear(), R = this.rs, top = iso(FRUIT_K.gx, FRUIT_K.gy, 96);
+    // đống trái cây trên mặt xe: dưa hấu, xoài, cam, thanh long, chuối
+    const fruit: [number, number, number, number][] = [[-30, 0, 15, 0x2f7d32], [-6, -4, 12, 0xf2b21b], [14, 2, 11, 0xf08a24], [34, -2, 12, 0xd93a6e], [-18, -16, 11, 0xf08a24], [6, -18, 12, 0xf2b21b], [26, -16, 10, 0x2f7d32]];
+    for (const [dx, dy, r, c] of fruit) g.circle((top.x + dx) * R, (top.y + dy) * R, r * R).fill(c).stroke({ width: 2 * R, color: 0x4b2e2e });
+    g.moveTo((top.x - 44) * R, (top.y - 4) * R).quadraticCurveTo((top.x - 36) * R, (top.y - 28) * R, (top.x - 22) * R, (top.y - 30) * R).stroke({ width: 7 * R, color: 0xf7d34a, cap: "round" });   // nải chuối
+  }
+  private updateExtras(dt: number): void {
+    const c = this.rivalC;
+    if (c?.khang?.visible) {
+      const p = iso(RIVAL_K.gx + RIVAL_K.w - 0.45, RIVAL_K.gy + RIVAL_K.d / 2), k = c.khang;
+      k.wx = p.x; k.wy = p.y; k.dir = 1; k.back = false; k.front = true;
+      const a = this.st.rivalBusy ? "brew" : "idle";
+      if (k.anim !== a) k.play(a);
+      k.update(dt); k.zIndex = RIVAL_K.gx + RIVAL_K.w - 0.45 + RIVAL_K.gy + RIVAL_K.d / 2;
+    }
+    const f = this.fruitC;
+    if (f?.vendor?.visible) {
+      const p = iso(FRUIT_K.gx + 0.15, FRUIT_K.gy + 0.75), v = f.vendor;
+      v.wx = p.x; v.wy = p.y; v.dir = 1; v.back = false; v.front = true;
+      if (v.anim !== "idle") v.play("idle");
+      v.update(dt); v.zIndex = FRUIT_K.gx + FRUIT_K.gy + 0.92;
     }
   }
 
@@ -331,6 +500,7 @@ export class IsoStreet {
     this.updateTraffic(dt, obst);
     this.updatePeds(dt);
     this.updateNpcs(dt);
+    this.updateExtras(dt);
     for (const w of this.sway) w.s.skew.x = Math.sin(t * w.rate + w.ph) * w.amp + Math.sin(t * w.rate * 2.3 + w.ph * 2) * w.amp * 0.3;
     if (Math.floor(t * 20) !== Math.floor((t - dt) * 20)) this.drawRiver(t);   // sóng gợn: đường lượn chạy dọc sông, trôi chậm
     for (const b of this.boats) {
@@ -373,7 +543,7 @@ export class IsoStreet {
     const night = h >= 18.5 || h < 5.5;
     for (const n of this.nightS) n.visible = night;
     for (const m of this.marks) {
-      const d = hero ? Math.hypot(hero.gx - m.gx, hero.gy - m.gy) : 99, goal = !!this.goal && m.hot === this.goal, on = (d < 6 || goal) && (!m.night || night);
+      const d = hero ? Math.hypot(hero.gx - m.gx, hero.gy - m.gy) : 99, goal = !!this.goal && m.hot === this.goal, on = (d < 6 || goal) && (!m.night || night) && (!m.need || this.poiOn(m as unknown as Poi));
       m.ring.visible = goal; if (goal) m.ring.alpha = 0.55 + Math.sin(t * 5) * 0.45;
       m.c.visible = on;
       if (on) { m.c.alpha = goal ? 1 : Math.max(0.35, Math.min(1, (6 - d) / 2)); m.c.y = m.base + Math.sin(t * 3 + m.gx) * 5 * R; m.c.scale.set(R * (d < m.r ? 1.18 : 1)); }
@@ -389,9 +559,11 @@ export class IsoStreet {
   }
 
   private destroyContent(): void {
-    for (const v of this.vehs) if (!v.s.destroyed) v.s.destroy();
+    for (const v of this.vehs) { if (!v.s.destroyed) v.s.destroy(); if (v.fl && !v.fl.destroyed) v.fl.destroy(); }
     for (const p of this.peds) if (!p.ai.destroyed) p.ai.destroy({ children: true });
     for (const n of this.npcs) if (!n.ai.destroyed) n.ai.destroy({ children: true });
+    for (const o of [this.rivalC?.g, this.rivalC?.f, this.rivalC?.t, this.rivalC?.khang, this.fruitC?.s, this.fruitC?.g, this.fruitC?.vendor]) if (o && !o.destroyed) o.destroy({ children: true });
+    this.rivalC = null; this.fruitC = null;
     for (const b of this.bld) if (!b.s.destroyed) b.s.destroy();
     for (const w of this.sway) if (!w.s.destroyed) w.s.destroy();
     for (const b of this.boats) if (!b.s.destroyed) b.s.destroy();
