@@ -69,3 +69,20 @@ test("Ban đêm đèn đường sáng, ban ngày tắt", async ({ page }) => {
   const night = await page.evaluate(`(() => { const w = window.__gpv.world; for (let i = 0; i < 5; i++) w.step(0.1); return w.interior.street.lamps.filter((l) => l.g.visible && l.g.alpha > 0.5).length; })()`) as number;
   expect(night).toBeGreaterThan(6);
 });
+
+test("Điểm tương tác ngoài phố: đứng gần tiệm / bảng tin thì mở bảng cũ, gần bờ sông thì chơi chill tại chỗ", async ({ page }) => {
+  test.setTimeout(200_000);
+  const errs: string[] = [];
+  page.on("pageerror", (e) => errs.push(String(e)));
+  await enter(page, 20 * 60);
+  const at = (gx: number, gy: number) => page.evaluate(`(() => { const g = window.__gpv, w = g.world, it = w.interior; window.__v = null; window.__c = null; g.boot.visit = (h) => { window.__v = h.id; }; g.boot.playChill = (id, st) => { window.__c = [id, st]; }; it.hp = { gx: ${gx}, gy: ${gy} }; it.free = true; for (let i = 0; i < 3; i++) w.step(0.1); const n = it.nearby([], [], 20 * 60); if (n) g.boot.insideNear = n; g.boot.interiorInteract(); return { n, v: window.__v, c: window.__c }; })()`) as Promise<{ n: { kind: string; id: string; hot?: string; chill?: string } | null; v: string | null; c: [string, boolean] | null }>;
+  const coba = await at(9.4, 18.5);   // tạp hoá Cô Ba (nhà thứ ba phía vườn)
+  expect(coba.n?.kind).toBe("poi");
+  expect(coba.v).toBe(coba.n?.hot);
+  const fish = await at(19.0, 7.0);
+  expect(fish.n?.chill).toBe("fish");
+  expect(fish.c).toEqual(["fish", true]);
+  const none = await at(12.5, 0);
+  expect(none.n).toBeNull();
+  expect(errs).toEqual([]);
+});

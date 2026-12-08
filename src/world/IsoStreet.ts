@@ -1,6 +1,6 @@
-import { Container, Graphics, Sprite, type Texture } from "pixi.js";
+import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { StaffAI, type GuestMeta } from "./GuestAI";
-import { BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, GATE_Y, PED_SETS, PROPS, RIVER, ROAD, STREET, VEHICLES, propKey, type Prop } from "./StreetMap";
+import { BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, GATE_Y, PED_SETS, POIS, PROPS, RIVER, ROAD, STREET, VEHICLES, propKey, type Prop } from "./StreetMap";
 
 /**
  * Phase 75 — Phố nhìn chéo nối liền với quán, mọi thứ đều chuyển động:
@@ -35,6 +35,9 @@ export class IsoStreet {
   private nextSpawn = [1, 2.5];
   private crossT = 6;
   private cat: Sprite | null = null;
+  private nightS: Sprite[] = [];
+  private shuttles: { s: Sprite; y: number; ph: number }[] = [];
+  private marks: { c: Container; gx: number; gy: number; r: number; night: boolean; base: number }[] = [];
   private catBase = 1;
   private fountain: { x: number; y: number; h: number; g: Graphics } | null = null;
   private cart: { x: number; y: number; g: Graphics } | null = null;
@@ -83,6 +86,15 @@ export class IsoStreet {
     for (const [k, gx, gy, sp] of [["k_thuyen", 22.3, 10, 0.34], ["k_thuyenmai", 23.6, -6, 0.26], ["k_thuyen", 23.1, 25, 0.3]] as const) {
       const s = this.sprite(k, gx, gy); if (!s) continue;
       layer.addChild(s); this.boats.push({ s, gx, gy, sp, ph: this.rnd() * 6, key: k });
+    }
+    // biểu tượng nổi trên các điểm tương tác (hiện khi chủ quán đến gần)
+    for (const o of POIS) {
+      const c = new Container(), g = new Graphics(), t = new Text({ text: o.icon, style: { fontSize: 34 } });
+      g.circle(0, 0, 30).fill(0xfffaf1).stroke({ width: 4, color: 0x4b2e2e }).poly([-9, 26, 9, 26, 0, 40]).fill(0xfffaf1);
+      t.anchor.set(0.5); t.y = -1;
+      c.addChild(g, t); c.visible = false;
+      const q = iso(o.gx, o.gy, 215); c.position.set(q.x * rs, q.y * rs); c.scale.set(rs);
+      this.glow.addChild(c); this.marks.push({ c, gx: o.gx, gy: o.gy, r: o.r, night: !!o.night, base: q.y * rs });
     }
     // người đi bộ
     const metas: Record<string, GuestMeta> = {};
@@ -158,6 +170,8 @@ export class IsoStreet {
     if (p.k === "lancan") s.zIndex = p.gx + p.gy + 0.4;
     this.layer.addChild(s);
     if (p.sway) this.sway.push({ s, amp: 0.018 * p.sway, ph: hash(p.gx, p.gy) * 6.28, rate: 0.9 + hash(p.gy, p.gx) * 0.6 });
+    if (p.night) { this.nightS.push(s); s.visible = false; }
+    if (p.shuttle) this.shuttles.push({ s, y: s.y, ph: hash(p.gx, p.gy) * 6 });
     if (p.k === "meo") { this.cat = s; this.catBase = s.scale.y; }
     if (p.lamp) {
       const m = this.meta[key!], g = new Graphics(), q = iso(p.gx, p.gy), hx = p.k === "den" ? 0.18 * m.w : 0, hy = -0.9 * m.h;
@@ -293,6 +307,15 @@ export class IsoStreet {
       const a = Math.max(0, Math.sin(t * s.sp * 1.3 + s.ph)), p = iso(s.x, s.y);
       if (a > 0.05) gg.ellipse(p.x * R, (p.y + 1) * R, 13 * R, 3 * R).fill({ color: 0xffffff, alpha: 0.5 * a });
     }
+    // cầu lông bay lên xuống, bàn ném vòng chỉ có ban đêm (chợ đêm), biểu tượng điểm tương tác
+    for (const sh of this.shuttles) { sh.s.y = sh.y - (28 + Math.abs(Math.sin(t * 2.2 + sh.ph)) * 46) * R; sh.s.rotation = Math.sin(t * 4.4 + sh.ph) * 0.35; }
+    const night = h >= 18.5 || h < 5.5;
+    for (const n of this.nightS) n.visible = night;
+    for (const m of this.marks) {
+      const d = hero ? Math.hypot(hero.gx - m.gx, hero.gy - m.gy) : 99, on = d < 6 && (!m.night || night);
+      m.c.visible = on;
+      if (on) { m.c.alpha = Math.max(0.35, Math.min(1, (6 - d) / 2)); m.c.y = m.base + Math.sin(t * 3 + m.gx) * 5 * R; m.c.scale.set(R * (d < m.r ? 1.18 : 1)); }
+    }
     // nhà tự mờ khi che chủ quán
     if (hero) {
       const hp = iso(hero.gx, hero.gy), hz = hero.gx + hero.gy;
@@ -312,6 +335,7 @@ export class IsoStreet {
     if (this.fountain && !this.fountain.g.destroyed) this.fountain.g.destroy(); if (this.cart && !this.cart.g.destroyed) this.cart.g.destroy(); this.cat = null;
     for (const c of this.ground.removeChildren()) c.destroy();
     for (const c of this.glow.removeChildren()) c.destroy();
+    this.nightS = []; this.shuttles = []; this.marks = [];
     this.vehs = []; this.peds = []; this.bld = []; this.sway = []; this.boats = []; this.lamps = []; this.glints = [];
     this.fountain = null; this.cart = null;
     this.glintG = new Graphics(); this.riverG = new Graphics();

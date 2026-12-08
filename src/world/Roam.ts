@@ -8,7 +8,7 @@ export type G = { gx: number; gy: number };
 type Box = [number, number, number, number];
 
 /** Ranh giới khu đi lại (Phase 75: quán + sân + vườn + cả phố, vỉa hè, công viên tới bờ sông). */
-export const LAND = { x0: 0.3, y0: -15.6, x1: 19.3, y1: 32.6 };
+export const LAND = { x0: 0.3, y0: -21.6, x1: 19.3, y1: 32.6 };
 const R = 0.2;   // bán kính chủ quán
 
 /** Cố định: tường, quầy, tủ lạnh. Lối vào quán: mặt trước gx 3..5, mặt phải gy 3..4. */
