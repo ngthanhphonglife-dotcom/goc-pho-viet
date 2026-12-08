@@ -600,6 +600,7 @@ export class Interior {
   nearCart(): boolean { return this.outdoor && Math.hypot(this.hp.gx - CART.gx, this.hp.gy - CART.gy) < 2.3; }
   /** Điểm nhiệm vụ cần ghé (mã điểm nóng của phố cũ): biểu tượng viền vàng, hiện từ xa. */
   setGoal(hot: string | null): void { this.street.setGoal(hot); }
+  get npcState() { return this.street.npcState; }
 
   /** Đi một bước theo chuyến (đi tới bàn, đứng làm việc, đi về): dùng cho chủ quán và cho người phụ / phục vụ. */
   private stepTrip(tr: Trip, pos: Grid, dt: number): { pos: Grid; dir: 1 | -1; back: boolean; carry: boolean; hold: boolean; walking: boolean; done: boolean } {

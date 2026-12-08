@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { StaffAI, type GuestMeta } from "./GuestAI";
-import { BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, GATE_Y, PED_SETS, POIS, PROPS, RIVER, ROAD, STREET, VEHICLES, propKey, type Prop } from "./StreetMap";
+import { BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, GATE_Y, NPC_ROUTES, PED_SETS, POIS, PROPS, RIVER, ROAD, STREET, VEHICLES, propKey, type Prop } from "./StreetMap";
 
 /**
  * Phase 75 — Phố nhìn chéo nối liền với quán, mọi thứ đều chuyển động:
@@ -15,6 +15,7 @@ const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.
 
 interface Veh { s: Sprite; kind: string; dir: 1 | -1; gx: number; gy: number; v: number; vmax: number; len: number; served: boolean; dwell: number; ph: number }
 interface Ped { ai: StaffAI; gx: number; gy: number; vy: 1 | -1; sp: number; side: 0 | 1; state: "walk" | "pause" | "cross"; t: number; toX: number; crossed: number; set: string }
+interface Npc { ai: StaffAI; gx: number; gy: number; r: (typeof NPC_ROUTES)[number]; i: number; wait: number; face: 1 | -1; back: boolean }
 interface Sway { s: Sprite; amp: number; ph: number; rate: number }
 interface Boat { s: Sprite; gx: number; gy: number; sp: number; ph: number; key: string }
 
@@ -34,6 +35,7 @@ export class IsoStreet {
   private lamps: { g: Graphics; ph: number }[] = [];
   private vehs: Veh[] = [];
   private peds: Ped[] = [];
+  private npcs: Npc[] = [];
   private boats: Boat[] = [];
   private nextSpawn = [1, 2.5];
   private crossT = 6;
@@ -116,13 +118,13 @@ export class IsoStreet {
     }
     // người đi bộ
     const metas: Record<string, GuestMeta> = {};
-    for (const id of PED_SETS) {
+    for (const id of [...PED_SETS, ...NPC_ROUTES.map((r) => r.id)]) {
       const gm: GuestMeta = {};
       for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) { const m = meta[`c_${id}_${d}${i}`]; if (m) gm[d + i] = { w: m.w, h: m.h, ax: m.ax * m.w, ay: m.ay * m.h }; }
       metas[id] = gm;
     }
     const pedTex = new Map<string, Texture>();
-    for (const id of PED_SETS) for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) { const t = tex.get(`st:c_${id}_${d}${i}`); if (t) pedTex.set(`guest:c_${id}:${d}${i}`, t); }
+    for (const id of [...PED_SETS, ...NPC_ROUTES.map((r) => r.id)]) for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) { const t = tex.get(`st:c_${id}_${d}${i}`); if (t) pedTex.set(`guest:c_${id}:${d}${i}`, t); }
     for (let i = 0; i < 14; i++) {
       const set = PED_SETS[i % PED_SETS.length];
       if (!metas[set] || !pedTex.has(`guest:c_${set}:walkF0`)) continue;
@@ -130,6 +132,13 @@ export class IsoStreet {
       this.put(ai);
       const side = (i % 2) as 0 | 1;
       this.peds.push({ ai, gx: this.laneX(side), gy: STREET.y0 + 1 + this.rnd() * (STREET.y1 - STREET.y0 - 2), vy: this.rnd() < 0.5 ? 1 : -1, sp: 0.8 + this.rnd() * 0.5, side, state: "walk", t: 0, toX: 0, crossed: 0, set });
+    }
+    // nhân vật có tên: đứng / đi lại quanh cửa tiệm của mình
+    for (const [k, r] of NPC_ROUTES.entries()) {
+      if (!metas[r.id] || !pedTex.has(`guest:c_${r.id}:walkF0`)) continue;
+      const ai = new StaffAI(metas[r.id], pedTex, "c_" + r.id, rs, k + 40);
+      this.put(ai);
+      this.npcs.push({ ai, gx: r.stops[0][0], gy: r.stops[0][1], r, i: 0, wait: r.stops[0][2] * (0.3 + this.rnd()), face: 1, back: false });
     }
     // xe cộ có sẵn trên đường để cảnh không trống lúc vừa vào
     for (let i = 0; i < 9; i++) this.spawn(i % 2, STREET.y0 + this.rnd() * (STREET.y1 - STREET.y0));
@@ -285,6 +294,28 @@ export class IsoStreet {
     }
   }
 
+  private updateNpcs(dt: number): void {
+    for (const n of this.npcs) {
+      let walking = false;
+      if (n.wait > 0) n.wait -= dt;
+      else {
+        const [tx, ty] = n.r.stops[n.i], dx = tx - n.gx, dy = ty - n.gy, d = Math.hypot(dx, dy);
+        if (d < 0.08) { n.wait = n.r.stops[n.i][2]; n.i = (n.i + 1) % n.r.stops.length; }
+        else {
+          const st = Math.min(d, n.r.speed * dt); n.gx += dx / d * st; n.gy += dy / d * st; walking = true;
+          const sx = dx - dy, sy = dx + dy;   // hướng trên màn hình (iso 2:1)
+          n.face = sx >= 0 ? 1 : -1; n.back = sy < 0;
+        }
+      }
+      const q = iso(n.gx, n.gy), a = n.ai;
+      a.wx = q.x; a.wy = q.y; a.dir = n.face; a.back = n.back; a.front = !n.back;
+      const anim = walking ? "walk" : "idle";
+      if (a.anim !== anim) a.play(anim);
+      a.update(dt);
+      a.zIndex = n.gx + n.gy + 0.02;
+    }
+  }
+
   // ------------------------------------------------------------------ mỗi khung hình
   /** `hero`: chỗ chủ quán đứng (để xe nhường và để nhà tự mờ khi che người). `minute`: giờ trong ngày. */
   update(dt: number, minute: number, hero: { gx: number; gy: number } | null): void {
@@ -296,6 +327,7 @@ export class IsoStreet {
     if (hero && hero.gx > ROAD.x0 - 0.3 && hero.gx < ROAD.x1 + 0.3) obst.push({ x: hero.gx, y: hero.gy });
     this.updateTraffic(dt, obst);
     this.updatePeds(dt);
+    this.updateNpcs(dt);
     for (const w of this.sway) w.s.skew.x = Math.sin(t * w.rate + w.ph) * w.amp + Math.sin(t * w.rate * 2.3 + w.ph * 2) * w.amp * 0.3;
     if (Math.floor(t * 20) !== Math.floor((t - dt) * 20)) this.drawRiver(t);   // sóng gợn: đường lượn chạy dọc sông, trôi chậm
     for (const b of this.boats) {
@@ -356,6 +388,7 @@ export class IsoStreet {
   private destroyContent(): void {
     for (const v of this.vehs) if (!v.s.destroyed) v.s.destroy();
     for (const p of this.peds) if (!p.ai.destroyed) p.ai.destroy({ children: true });
+    for (const n of this.npcs) if (!n.ai.destroyed) n.ai.destroy({ children: true });
     for (const b of this.bld) if (!b.s.destroyed) b.s.destroy();
     for (const w of this.sway) if (!w.s.destroyed) w.s.destroy();
     for (const b of this.boats) if (!b.s.destroyed) b.s.destroy();
@@ -363,13 +396,15 @@ export class IsoStreet {
     for (const c of this.ground.removeChildren()) c.destroy();
     for (const c of this.glow.removeChildren()) c.destroy();
     this.nightS = []; this.shuttles = []; this.marks = []; this.items = [];
-    this.vehs = []; this.peds = []; this.bld = []; this.sway = []; this.boats = []; this.lamps = []; this.glints = [];
+    this.vehs = []; this.peds = []; this.npcs = []; this.bld = []; this.sway = []; this.boats = []; this.lamps = []; this.glints = [];
     this.fountain = null;
     this.glintG = new Graphics(); this.riverG = new Graphics();
   }
 
   /** Rời quán: bỏ hết sprite phố (các sprite đồ vật nằm chung lớp quán, do Interior xoá cùng lúc). */
   release(): void { this.destroyContent(); this.layer = null; this.tex = null; }
+  /** Cho test: vị trí các nhân vật có tên. */
+  get npcState() { return this.npcs.map((n) => ({ id: n.r.id, gx: n.gx, gy: n.gy, walking: n.ai.anim === "walk", shown: n.ai.renderable })); }
   get bldDim() { return BLD_DIM; }
   static readonly vehicles = VEHICLES;
 }

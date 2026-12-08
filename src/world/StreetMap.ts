@@ -119,6 +119,18 @@ export function propKey(meta: Record<string, unknown>, k: string): string | null
 }
 export const VEHICLES = ["moto", "ship", "xedap", "taxi", "buyt"];
 export const PED_SETS = ["granny", "boy", "office", "vendor", "worker", "mother"];
+/** Phase 79: nhân vật có tên của phố (vẽ riêng, không lẫn vào người đi đường): mỗi người một lộ trình điểm dừng [gx, gy, giây đứng]; ở mỗi điểm đứng yên rồi đi tiếp, hết vòng thì quay lại. */
+export interface NpcRoute { id: string; speed: number; stops: [number, number, number][] }
+const nmid = (n: string) => mid(n);
+export const NPC_ROUTES: NpcRoute[] = [
+  { id: "chutu", speed: 0.5, stops: [[9.3, nmid("suaxe") - 0.5, 6], [9.9, nmid("suaxe") + 0.7, 5], [9.3, nmid("suaxe") + 0.2, 4]] },
+  { id: "coba", speed: 0.45, stops: [[9.3, nmid("taphoa") + 0.4, 7], [9.8, nmid("taphoa") - 0.6, 5]] },
+  { id: "bacsi", speed: 0.55, stops: [[9.4, nmid("yte") + 0.3, 8], [10.4, nmid("yte") - 0.8, 4], [9.4, nmid("yte") - 0.3, 5]] },
+  { id: "congan", speed: 0.7, stops: [[11.5, nmid("congan"), 5], [11.5, 4, 3], [11.5, 13.5, 4], [11.5, nmid("congan") + 4, 3]] },
+  { id: "qltt", speed: 0.65, stops: [[11.4, nmid("nha1"), 6], [11.4, 21, 5], [11.4, 16.5, 4]] },
+  { id: "csgt", speed: 0.5, stops: [[12.15, CROSS_Y - 0.9, 9], [12.15, CROSS_Y + 0.9, 6]] },
+];
+export const NPC_SETS = NPC_ROUTES.map((r) => r.id);
 export const TILE_NAMES = ["gach", "gachvang", "lat", "bovia", "nhua", "nhua2", "nhuavach", "vachsang", "nap", "co", "co2", "cohoa", "gachbong", "bosong", "nuoc", "nuocsen"];
 /** Ảnh cần nạp cho phố (bỏ các nhà chưa dùng, xe chỉ nạp hai hướng chạy dọc phố). */
 export function streetAssets(meta: Record<string, unknown>): string[] {
@@ -129,6 +141,6 @@ export function streetAssets(meta: Record<string, unknown>): string[] {
   for (const t of TILE_NAMES) names.add("t_" + t);
   for (const k of ["thuyen", "thuyenmai"]) names.add("k_" + k);
   for (let i = 0; i < 4; i++) names.add("k_cat" + i);
-  for (const id of PED_SETS) for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) names.add(`c_${id}_${d}${i}`);
+  for (const id of [...PED_SETS, ...NPC_SETS]) for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) names.add(`c_${id}_${d}${i}`);
   return [...names].filter((n) => meta[n]);
 }
