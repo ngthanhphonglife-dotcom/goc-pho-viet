@@ -938,7 +938,7 @@ export class Boot {
     // Phase 4: joystick + nút tương tác
     this.controls = new Controls(this.hosts.controls);
     this.controls.onVector((x, y) => { if (this.world.inside) { this.world.interior.roam = { x, y }; this.world.player.stick = { x: 0, y: 0 }; } else this.world.player.stick = { x, y }; });
-    this.controls.onInteract(() => this.world.interactNearby());
+    this.controls.onInteract(() => { if (this.world.inside) this.interiorInteract(); else this.world.interactNearby(); });
     this.world.onNearby((n) => this.controls.setInteract(n ? n.name : null));
 
     // Phase 3: chạm nhân vật → chào
@@ -2629,13 +2629,25 @@ export class Boot {
     this.insideBtn = b;
   }
 
+  private insideNear: { kind: "guest"; uid: number } | { kind: "dirty"; seat: number } | null = null;
+  /** Phase 73: bấm nút tương tác trong quán: làm việc ở bàn đang đứng gần. */
+  private interiorInteract(): void {
+    const n = this.insideNear;
+    if (!n || this.world.isPaused()) return;
+    if (n.kind === "guest") void this.floorTap(n.uid); else this.floorClean(n.seat, false);
+  }
+
   private syncInsideBtn(): void {
     const b = this.insideBtn;
     if (!b) return;
     const show = this.screen === "game" && this.dream.open && !this.summarizing;
     if (b.hidden === show) b.hidden = !show;
-    // Phase 73: trong quán cần điều khiển dùng để đi lại của chủ quán (nút tương tác ngoài phố ẩn)
-    if (this.world.inside) this.controls.setInteract(null);
+    // Phase 73: trong quán cần điều khiển dùng để đi lại của chủ quán; nút tương tác hiện khi đứng gần khách chờ món / bàn cần dọn
+    if (this.world.inside) {
+      const n = this.screen === "game" && !this.summarizing && !this.talking ? this.world.interior.nearby(this.floor.guests, [...this.floor.dirty]) : null;
+      this.insideNear = n;
+      this.controls.setInteract(n ? n.label : null);
+    } else this.insideNear = null;
     // trong quán: ẩn bảng nhiệm vụ chính góc trên trái cho rộng chỗ nhìn quầy (nút Nhiệm vụ vẫn mở được)
     const qp = this.ui.root.querySelector<HTMLElement>('[data-name="QuestPanel"]');
     if (qp) { const v = this.world.inside ? "hidden" : ""; if (qp.style.visibility !== v) qp.style.visibility = v; }

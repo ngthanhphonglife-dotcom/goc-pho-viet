@@ -1,6 +1,6 @@
-# [PHASE 73] Điều khiển chủ quán tự do — Báo cáo tạm (08/12/2026, bản web 0.85.3, thử trên TestFlight)
+# [PHASE 73] Điều khiển chủ quán tự do — Báo cáo tạm (08/12/2026, bản web 0.85.4, thử trên TestFlight)
 
-Phase đang làm, chưa xong. Đã làm bước A.
+Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B một phần (0.85.4).
 
 ## Bước A (0.85.3): chủ quán đi tự do trong quán
 - Cần điều khiển (joystick) ngoài phố nay dùng được trong quán: kéo là chủ quán rời quầy đi tự do khắp quán, sân hiên, vườn, vỉa hè (nút tương tác ngoài phố ẩn khi ở trong quán).
@@ -9,8 +9,14 @@ Phase đang làm, chưa xong. Đã làm bước A.
 - `Boot`: cần điều khiển trong quán gửi vào `interior.roam`, không làm nhân vật ngoài phố đi.
 - Test: `tests/phase73.spec.ts` (đi tự do, không xuyên quầy, không ra khỏi khu đất, `tripTo` từ chỗ xa rồi tự về quầy); các test quán 65–72 giữ nguyên.
 
+## Bước B (0.85.4): tương tác theo khoảng cách
+- Đứng gần khách đang chờ món (trong 1,6 ô) thì hiện nút "Phục vụ bàn N"; gần bàn có ly bẩn thì hiện "Dọn bàn N" (nút tương tác dưới phải, `Interior.nearby`, `Boot.interiorInteract`). Bấm nút chạy đúng luồng cũ như chạm khách / chạm ly: có món pha sẵn thì đưa ngay, chưa có thì mở pha món.
+- Chủ quán đang đi tự do thì đưa món / lau bàn xong đứng nguyên chỗ (không tự về quầy); vòng tiến độ vẫn hiện. Lúc pha món chủ quán tự về quầy.
+- Chạm thẳng vào khách / ly trên màn hình vẫn dùng được như trước.
+- Test: `phase73` thêm ca đứng gần khách, nút hiện đúng chữ, bấm nút mở pha món.
+
 ## Còn làm
-- Bước B: tương tác theo khoảng cách (tới gần quầy / bàn / ghế thì hiện nút làm việc), vòng tiến độ khi tự đưa món, lau bàn, bảng phiếu món.
+- Bảng phiếu món phía trên (khách chờ món xếp thành phiếu), gợi hướng tới bàn cần phục vụ.
 - Bước C: trò chill (câu cá, ném vòng, đá cầu) chơi thật trong cảnh.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (bản thử TestFlight, chưa phát hành)
