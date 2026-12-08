@@ -23,7 +23,12 @@ Anh gửi ảnh chụp TestFlight 0.92.0, còn nhiều chỗ xấu. Đã sửa:
 - `src/screens/screens.ts`: nền màn chính.
 - `tests/phase82.spec.ts`: màn chính dùng ảnh mới; bốn góc camera không có nền tối; chạy phố 50 giây không có hai xe cùng làn chồng nhau. Phase 65, 73, 75 đến 81 vẫn đạt.
 
-## Phần 2 (chờ hình)
-Khung động tác nhân vật (đứng thở, nói, làm việc) theo `docs/art/PHASE_82_PROMPTS.md`; chuyển động cảnh bằng code.
+## Phần 2 (0.95.0): nhân vật và cảnh chuyển động
+- **Bảng động tác** (`tools/art/street_src/act_<id>.png`, 3 hàng x 4 khung: đứng thở, nói chuyện, làm việc): `street_pack.py` cắt thành `c_<id>_idle0..3`, `talk0..3`, `work0..3`, cùng chiều cao người với bảng đi, neo giữa hai bàn chân (tay vung không làm người xê dịch). Nhân vật có bảng thì: đứng = thở lặp, chớp mắt mỗi khoảng 4,6 giây; nói = 4 khung nói; làm việc = 4 khung. Không có bảng thì như cũ.
+- **Chú Tư** (bảng đầu tiên): ngồi xổm vặn ốc trước tiệm sửa xe 10 giây, đi vài bước, đứng thở, quay ra nói chuyện. Điểm dừng nhân vật có thêm động tác (`NpcStop[5]`: "work" / "talk").
+- **Mọi nhân vật AI** (khách, nhân viên, người đi đường, nhân vật phố): đứng thì thở (thân co giãn rất ít từ bàn chân), mỗi 9–13 giây ngoảnh sang bên kia khoảng 1,4 giây; đi thì nhún, lắc thân nhẹ, bóng đổ co giãn theo bước.
+- **Cảnh**: hoa phượng đỏ và hoa sữa rơi từ tán cây, xoay xoay theo gió; đàn chim bay ngang trời (ban ngày); bướm lượn trong công viên (ban ngày).
+- Xe trái cây Dì Chín dời xuống gy 19,4 để Chú Tư làm việc trước tiệm không bị che.
+- Còn chờ bảng động tác: CSGT, Cô Ba, công an, bác sĩ, QLTT, anh Khang, Dì Chín (prompt `docs/art/PHASE_82_PROMPTS.md`).
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chưa phát hành bản App Store mới)

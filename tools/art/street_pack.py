@@ -122,6 +122,21 @@ for pid in PED:
     for i, f in enumerate(r1): save(f"c_{pid}_walkF{i}", f, width=f.width * unit, anchor="centroid")
     for i, f in enumerate(r2): save(f"c_{pid}_walkB{i}", f, width=f.width * unit, anchor="centroid")
 
+# ---- Phase 82: bảng động tác (act_<id>.png: 3 hàng x 4 khung: đứng thở, nói chuyện, làm việc), cùng chiều cao người với bảng đi bộ
+ACT_ROWS = ["idle", "talk", "work"]
+for fn in sorted(os.listdir(S)):
+    if not (fn.startswith("act_") and fn.endswith(".png")): continue
+    pid = fn[4:-4]
+    frs = cut(S + fn, dil=4, big=250, join=120)
+    assert len(frs) == 12, (pid, len(frs))
+    frs.sort(key=lambda f: f[1] + f[2].height / 2)
+    rows = [[f[2] for f in sorted(frs[r * 4:(r + 1) * 4], key=lambda f: f[0])] for r in range(3)]
+    unit = 205.0 / float(np.median([f.height for f in rows[0]]))   # người đứng cao bằng khung đi
+    for name, row in zip(ACT_ROWS, rows):
+        for i, f in enumerate(row):   # neo ở giữa hai bàn chân (dải 10% dưới cùng): tay vung ra không làm người xê dịch giữa các khung
+            al = np.asarray(f)[:, :, 3] > 60; ys, xs = np.nonzero(al); band = ys >= ys.max() - max(6, int(0.1 * f.height))
+            save(f"c_{pid}_{name}{i}", f, width=f.width * unit, anchor="custom", ax=float(np.median(xs[band])) / f.width, ay=0.99)
+
 # ---- mèo vẫy đuôi (cat.png: 6 con ngồi; dùng con 2, 3 và con 4, 5 lật ngược), căn theo đầu, cùng một khung
 cf = sorted(cut(S + "cat.png", dil=6, big=300, join=200), key=lambda f: f[0])
 assert len(cf) == 6

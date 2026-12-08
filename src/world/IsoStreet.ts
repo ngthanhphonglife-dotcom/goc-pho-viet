@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { StaffAI, type GuestMeta } from "./GuestAI";
 import type { NpcStop, Poi } from "./StreetMap";
-import { BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, FRUIT_K, GATE_Y, NPC_ROUTES, PED_SETS, POIS, RIVAL_K, PROPS, RIVER, ROAD, STREET, VEHICLES, propKey, type Prop } from "./StreetMap";
+import { BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, FRUIT_K, GATE_Y, NPC_ROUTES, PED_FRAMES, PED_SETS, POIS, RIVAL_K, PROPS, RIVER, ROAD, STREET, VEHICLES, propKey, type Prop } from "./StreetMap";
 
 /**
  * Phase 75 — Phố nhìn chéo nối liền với quán, mọi thứ đều chuyển động:
@@ -18,7 +18,7 @@ const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.
 
 interface Veh { s: Sprite; kind: string; dir: 1 | -1; gx: number; gy: number; v: number; vmax: number; len: number; served: boolean; dwell: number; ph: number; fl?: Graphics }
 interface Ped { ai: StaffAI; gx: number; gy: number; vy: 1 | -1; sp: number; side: 0 | 1; state: "walk" | "pause" | "cross"; t: number; toX: number; crossed: number; set: string }
-interface Npc { ai: StaffAI; gx: number; gy: number; r: (typeof NPC_ROUTES)[number]; i: number; wait: number; face: 1 | -1; back: boolean; stops: NpcStop[]; speed: number; duty: boolean; look: [number, number] | null }
+interface Npc { ai: StaffAI; gx: number; gy: number; r: (typeof NPC_ROUTES)[number]; i: number; wait: number; face: 1 | -1; back: boolean; stops: NpcStop[]; speed: number; duty: boolean; look: [number, number] | null; act: "work" | "talk" | null }
 /** Phase 81: trạng thái phố cũ chiếu sang phố nhìn chéo (lịch tuần tra, quán đối diện, xe trái cây). */
 export interface StreetState { officers: Record<string, string>; rival: "none" | "coming" | "open" | "friends"; rivalBusy: boolean; fruit: boolean }
 interface Sway { s: Sprite; amp: number; ph: number; rate: number }
@@ -58,6 +58,12 @@ export class IsoStreet {
   private carts: { x: number; y: number; g: Graphics }[] = [];
   private glints: { x: number; y: number; ph: number; sp: number; g: Graphics }[] = [];
   private glintG = new Graphics();
+  /** Phase 82: chuyển động cảnh bằng code: hoa phượng / hoa sữa rơi, chim bay ngang trời, bướm trong công viên. */
+  private ambG = new Graphics();
+  private petals: { x: number; y: number; z: number; vx: number; ph: number; c: number; tree: number }[] = [];
+  private birds: { x: number; y: number; vx: number; ph: number; n: number }[] = [];
+  private flies: { gx: number; gy: number; ph: number; c: number; hx: number; hy: number }[] = [];
+  private trees: { gx: number; gy: number; c: number }[] = [];
   private riverG = new Graphics();
   private seed = 1;
   private rnd = () => { this.seed = (this.seed * 16807) % 2147483647; return (this.seed - 1) / 2147483646; };
@@ -105,6 +111,11 @@ export class IsoStreet {
       this.bld.push({ s, z: s.zIndex, x0: p.x - m.ax * m.w, x1: p.x + (1 - m.ax) * m.w, y0: p.y - m.ay * m.h, y1: p.y });
     }
     for (const p of PROPS) this.buildProp(p);
+    this.trees = PROPS.filter((p) => p.k === "cay_phuong" || p.k === "cay_sua").map((p) => ({ gx: p.gx, gy: p.gy, c: p.k === "cay_phuong" ? 0xe8452c : 0xfff6dc }));
+    this.ambG = new Graphics(); this.glow.addChild(this.ambG);
+    this.petals = []; for (let i = 0; i < 46; i++) this.petals.push(this.newPetal(true));
+    this.birds = [{ x: 0, y: 0, vx: 0, ph: 0, n: 5 }, { x: 0, y: 0, vx: 0, ph: 0, n: 3 }].map((b) => this.newBirds(b.n, true));
+    this.flies = []; for (let i = 0; i < 7; i++) { const gx = 16.4 + this.rnd() * 2.6, gy = -6 + this.rnd() * 30; this.flies.push({ gx, gy, hx: gx, hy: gy, ph: this.rnd() * 6, c: [0xfff07a, 0xffffff, 0xf7a8c4, 0x9fd3ff][i % 4] }); }
     // đài phun nước, hơi bốc từ xe bán hàng, vệt sáng trên sông
     const fm = meta.k_phunnuoc;
     if (fm) { const p = iso(18.0, GATE_Y), g = new Graphics(); g.zIndex = 18.0 + GATE_Y + 0.02; this.put(g); this.fountain = { x: p.x, y: p.y, h: fm.h, g }; }
@@ -129,11 +140,11 @@ export class IsoStreet {
     const metas: Record<string, GuestMeta> = {};
     for (const id of [...PED_SETS, ...NPC_ROUTES.map((r) => r.id)]) {
       const gm: GuestMeta = {};
-      for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) { const m = meta[`c_${id}_${d}${i}`]; if (m) gm[d + i] = { w: m.w, h: m.h, ax: m.ax * m.w, ay: m.ay * m.h }; }
+      for (const f of PED_FRAMES) { const m = meta[`c_${id}_${f}`]; if (m) gm[f] = { w: m.w, h: m.h, ax: m.ax * m.w, ay: m.ay * m.h }; }
       metas[id] = gm;
     }
     const pedTex = new Map<string, Texture>();
-    for (const id of [...PED_SETS, ...NPC_ROUTES.map((r) => r.id)]) for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) { const t = tex.get(`st:c_${id}_${d}${i}`); if (t) pedTex.set(`guest:c_${id}:${d}${i}`, t); }
+    for (const id of [...PED_SETS, ...NPC_ROUTES.map((r) => r.id)]) for (const f of PED_FRAMES) { const t = tex.get(`st:c_${id}_${f}`); if (t) pedTex.set(`guest:c_${id}:${f}`, t); }
     for (let i = 0; i < 14; i++) {
       const set = PED_SETS[i % PED_SETS.length];
       if (!metas[set] || !pedTex.has(`guest:c_${set}:walkF0`)) continue;
@@ -147,7 +158,7 @@ export class IsoStreet {
       if (!metas[r.id] || !pedTex.has(`guest:c_${r.id}:walkF0`)) continue;
       const ai = new StaffAI(metas[r.id], pedTex, "c_" + r.id, rs, k + 40);
       this.put(ai);
-      this.npcs.push({ ai, gx: r.home[0][0], gy: r.home[0][1], r, i: 0, wait: r.home[0][2] * (0.3 + this.rnd()), face: 1, back: false, stops: r.home, speed: r.speed, duty: false, look: null });
+      this.npcs.push({ ai, gx: r.home[0][0], gy: r.home[0][1], r, i: 0, wait: r.home[0][2] * (0.3 + this.rnd()), face: 1, back: false, stops: r.home, speed: r.speed, duty: false, look: null, act: null });
     }
     this.buildRival(pedTex, metas);
     this.applyState(true);
@@ -339,6 +350,41 @@ export class IsoStreet {
     }
   }
 
+  private newPetal(any = false): { x: number; y: number; z: number; vx: number; ph: number; c: number; tree: number } {
+    const k = this.trees.length ? Math.floor(this.rnd() * this.trees.length) : -1, t = k >= 0 ? this.trees[k] : { gx: 10, gy: 0, c: 0xe8452c };
+    const p = iso(t.gx + (this.rnd() - 0.5) * 1.6, t.gy + (this.rnd() - 0.5) * 1.6);
+    return { x: p.x, y: p.y, z: 170 + this.rnd() * 150 - (any ? this.rnd() * 160 : 0), vx: (this.rnd() - 0.3) * 18, ph: this.rnd() * 6, c: t.c, tree: k };
+  }
+  private newBirds(n: number, any = false): { x: number; y: number; vx: number; ph: number; n: number } {
+    const dir = this.rnd() < 0.5 ? 1 : -1, a = iso(11, STREET.y0 + this.rnd() * (STREET.y1 - STREET.y0));
+    return { x: a.x - dir * (any ? this.rnd() * 1400 : 1600), y: a.y - 700 - this.rnd() * 500, vx: dir * (70 + this.rnd() * 40), ph: this.rnd() * 6, n };
+  }
+  private updateAmbient(dt: number, night: boolean): void {
+    const g = this.ambG.clear(), R = this.rs, t = this.time;
+    for (let i = 0; i < this.petals.length; i++) {   // hoa rơi xoay xoay, trôi theo gió
+      const p = this.petals[i];
+      p.z -= dt * (26 + Math.sin(t * 1.3 + p.ph) * 8); p.x += (p.vx + Math.sin(t * 1.7 + p.ph) * 22) * dt;
+      if (p.z <= 0) { this.petals[i] = this.newPetal(); continue; }
+      const w = 4.2 * Math.abs(Math.cos(t * 3 + p.ph)) + 1.2, a = Math.min(1, p.z / 30);
+      g.ellipse(p.x * R, (p.y - p.z) * R, w * R, 2.6 * R).fill({ color: p.c, alpha: 0.9 * a });
+    }
+    if (!night) for (let i = 0; i < this.birds.length; i++) {   // chim bay thành đàn, vỗ cánh
+      const b = this.birds[i];
+      b.x += b.vx * dt; b.y += Math.sin(t * 0.7 + b.ph) * 6 * dt;
+      if (Math.abs(b.x - iso(11, 5).x) > 2400) { this.birds[i] = this.newBirds(b.n); continue; }
+      for (let k = 0; k < b.n; k++) {
+        const bx = b.x - Math.sign(b.vx) * k * 26, by = b.y + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 18 + Math.sin(t * 2 + k) * 3, f = Math.sin(t * 9 + k * 1.3 + b.ph) * 7;
+        g.moveTo((bx - 11) * R, (by - f) * R).quadraticCurveTo((bx - 5) * R, (by - 4) * R, bx * R, by * R).quadraticCurveTo((bx + 5) * R, (by - 4) * R, (bx + 11) * R, (by - f) * R).stroke({ width: 2.4 * R, color: 0x3d2b26, alpha: 0.75, cap: "round" });
+      }
+    }
+    if (!night) for (const f of this.flies) {   // bướm lượn quanh một chỗ trong công viên
+      f.ph += dt;
+      const gx = f.hx + Math.sin(f.ph * 0.7) * 0.8, gy = f.hy + Math.sin(f.ph * 0.53 + 1) * 1.1, p = iso(gx, gy, 60 + Math.sin(f.ph * 2.1) * 22), wing = Math.abs(Math.sin(f.ph * 14)) * 6 + 1.5;
+      g.ellipse((p.x - wing * 0.7) * R, p.y * R, wing * R, 4.5 * R).fill({ color: f.c, alpha: 0.95 }).ellipse((p.x + wing * 0.7) * R, p.y * R, wing * R, 4.5 * R).fill({ color: f.c, alpha: 0.95 });
+      g.circle(p.x * R, p.y * R, 1.6 * R).fill(0x3d2b26);
+    }
+  }
+
   private updateNpcs(dt: number): void {
     for (const n of this.npcs) {
       let walking = false;
@@ -347,16 +393,16 @@ export class IsoStreet {
         if (n.look) { const dx = n.look[0] - n.gx, dy = n.look[1] - n.gy; n.face = dx - dy >= 0 ? 1 : -1; n.back = dx + dy < 0; }
       } else {
         const stop = n.stops[n.i], dx = stop[0] - n.gx, dy = stop[1] - n.gy, d = Math.hypot(dx, dy);
-        if (d < 0.08) { n.wait = stop[2]; n.look = stop[3] !== undefined ? [stop[3], stop[4] ?? n.gy] : null; n.i = (n.i + 1) % n.stops.length; }
+        if (d < 0.08) { n.wait = stop[2]; n.look = stop[3] !== undefined ? [stop[3], stop[4] ?? n.gy] : null; n.act = stop[5] ?? null; n.i = (n.i + 1) % n.stops.length; }
         else {
-          const step = Math.min(d, n.speed * dt); n.gx += dx / d * step; n.gy += dy / d * step; walking = true; n.look = null;
+          const step = Math.min(d, n.speed * dt); n.gx += dx / d * step; n.gy += dy / d * step; walking = true; n.look = null; n.act = null;
           const sx = dx - dy, sy = dx + dy;   // hướng trên màn hình (iso 2:1)
           n.face = sx >= 0 ? 1 : -1; n.back = sy < 0;
         }
       }
       const q = iso(n.gx, n.gy), a = n.ai;
       a.wx = q.x; a.wy = q.y; a.dir = n.face; a.back = n.back; a.front = !n.back;
-      const anim = walking ? "walk" : n.duty && n.wait > 0 && n.look ? "talk" : "idle";
+      const anim = walking ? "walk" : n.act === "work" ? "fix" : n.act === "talk" || (n.duty && n.wait > 0 && n.look) ? "talk" : "idle";
       if (a.anim !== anim) a.play(anim);
       a.update(dt);
       a.zIndex = n.gx + n.gy + 0.02;
@@ -550,6 +596,7 @@ export class IsoStreet {
     // cầu lông bay lên xuống, bàn ném vòng chỉ có ban đêm (chợ đêm), biểu tượng điểm tương tác
     for (const sh of this.shuttles) { sh.s.y = sh.y - (28 + Math.abs(Math.sin(t * 2.2 + sh.ph)) * 46) * R; sh.s.rotation = Math.sin(t * 4.4 + sh.ph) * 0.35; }
     const night = h >= 18.5 || h < 5.5;
+    this.updateAmbient(dt, night);
     for (const n of this.nightS) n.visible = night;
     for (const m of this.marks) {
       const d = hero ? Math.hypot(hero.gx - m.gx, hero.gy - m.gy) : 99, goal = !!this.goal && m.hot === this.goal, on = (d < 6 || goal) && (!m.night || night) && (!m.need || this.poiOn(m as unknown as Poi));

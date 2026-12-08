@@ -44,7 +44,7 @@ test("Phase 81: tuần tra, quán đối diện, xe trái cây, xe ôm hiện tr
   expect(await G(page, "it.street.extraBoxes.length")).toBeGreaterThan(0);
   // xe trái cây Dì Chín
   if (await G(page, "it.streetState.fruit")) {
-    await G(page, "(it.hp = { gx: 11.2, gy: 17.3 }, step(3), 0)");
+    await G(page, "(it.hp = { gx: 11.2, gy: 19.8 }, step(3), 0)");
     expect(await G(page, "b.insideNear && b.insideNear.id")).toBe("fruit");
   }
   // xe ôm chở khách: phố nhìn chéo có thêm một xe ôm

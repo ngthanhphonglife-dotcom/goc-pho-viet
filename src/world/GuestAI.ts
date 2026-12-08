@@ -92,9 +92,21 @@ export class GuestAI extends Container {
     if (k !== this.key) { if (this.frames[this.key]) this.frames[this.key].visible = false; this.key = k; }
     const sp = this.frames[k] ?? this.frames.sit0 ?? this.frames.walkF1;
     if (sp) sp.visible = true;
-    const walking = this.anim === "walk";
-    this.body.y = walking ? -Math.abs(Math.sin(this.gait * 2 * Math.PI)) * 4 : 0;
-    this.shadow.visible = walking;
+    // Phase 82: sống động hơn mà không cần thêm khung hình:
+    //  đi: nhún theo bước, lắc nhẹ thân, bóng đổ co giãn theo nhịp chân;
+    //  đứng: thở (thân co giãn rất ít từ bàn chân lên), thỉnh thoảng nhìn sang bên kia rồi quay lại; ngồi: thở nhẹ.
+    const walking = this.anim === "walk", ph = this.gait * 2 * Math.PI, sit = this.anim === "sit";
+    const breath = walking ? 0 : Math.sin(this.t * (sit ? 1.9 : 2.3) + this.seed) * (sit ? 0.008 : 0.013);
+    this.body.y = walking ? -Math.abs(Math.sin(ph)) * 4 : 0;
+    this.body.rotation = walking ? Math.sin(ph) * 0.022 : 0;
+    this.body.scale.set(1 - breath * 0.4, 1 + breath);
+    this.shadow.visible = walking || this.anim === "idle";
+    this.shadow.alpha = walking ? 1 : 0.7;
+    this.shadow.scale.set(walking ? 1 - Math.abs(Math.sin(ph)) * 0.12 : 1, 1);
+    if (this.anim === "idle" && this.turnT <= 0) {   // nhìn quanh: mỗi 9–13 giây ngoảnh sang bên kia khoảng 1,4 giây
+      const per = 9 + (this.seed % 5), q = (this.t + this.seed * 1.7) % per;
+      if (q > per - 1.4) this.flip.scale.x = -this.dir;
+    }
   }
 }
 
@@ -108,6 +120,13 @@ export class StaffAI extends GuestAI {
   protected pick(): string {
     const t = this.t, a = this.anim, has = (n: string) => !!this.frames[n];
     if (a === "walk") return `${this.back ? "walkB" : "walkF"}${Math.floor(this.gait * 6) % 6}`;
+    // Phase 82: bảng động tác 4 khung (đứng thở có chớp mắt, nói chuyện, làm việc) nếu nhân vật có
+    if (a === "fix" && has("work0")) return `work${Math.floor(t * 4.5) % 4}`;
+    if (a === "talk" && has("talk0")) return `talk${Math.floor(t * 5) % 4}`;
+    if ((a === "idle" || a === "talk") && has("idle0")) {
+      if ((t + this.seed * 1.3) % 4.6 < 0.16) return "idle2";   // chớp mắt
+      return `idle${[0, 1, 3, 1][Math.floor(t * 1.8) % 4]}`;
+    }
     if (a === "fix") return has("bow") ? "bow" : "serve";
     if (a === "brew") return (t % 5) < 3.2 || !has("stir") ? "brew" : "stir";
     if (a === "serve") return "serve";
