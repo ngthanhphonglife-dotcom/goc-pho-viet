@@ -86,6 +86,9 @@ export class Interior {
   /** Phase 73: vector cần điều khiển (phải, xuống), chủ quán đã rời quầy chưa, hướng đang quay mặt. */
   roam = { x: 0, y: 0 };
   private free = false;
+  private hv = 0; private idleT = 0; private hdir: Grid = { gx: 0, gy: 0 };
+  private npc = new Map<string, { pos: Grid; tr: Trip }>();
+  private npcHome = new Map<string, Grid>();
   private face: { dir: 1 | -1; back: boolean } = { dir: 1, back: false };
   get heroAt(): Grid { return { ...this.hp }; }
   private trip: Trip | null = null;
@@ -124,7 +127,7 @@ export class Interior {
 
   /** Rời quán: bỏ hết sprite quán (World giải phóng texture) để phố không phải gánh bộ nhớ của quán. */
   release(): void {
-    this.trip = null; this.free = false; this.hp = { ...BAR_SPOTS.me }; this.roam = { x: 0, y: 0 };
+    this.trip = null; this.free = false; this.hp = { ...BAR_SPOTS.me }; this.roam = { x: 0, y: 0 }; this.npc.clear(); this.npcHome.clear(); this.hv = 0; this.idleT = 0;
     for (const c of this.chars.values()) c.destroy({ children: true });
     this.chars.clear();
     this.hero?.destroy({ children: true });
@@ -423,6 +426,34 @@ export class Interior {
   }
   get busy(): boolean { return !!this.trip; }
 
+  /** Đi một bước theo chuyến (đi tới bàn, đứng làm việc, đi về): dùng cho chủ quán và cho người phụ / phục vụ. */
+  private stepTrip(tr: Trip, pos: Grid, dt: number): { pos: Grid; dir: 1 | -1; back: boolean; carry: boolean; hold: boolean; walking: boolean; done: boolean } {
+    let dir: 1 | -1 = tr.dir, back = false, carry = false, hold = false, walking = false, done = false;
+    if (tr.phase === 1) {   // tới nơi: đưa món / lau bàn
+      tr.hold -= dt; hold = true; carry = tr.carry;
+      if (tr.hold <= 0) { tr.phase = 2; tr.i = 0; }
+    } else {
+      const list = tr.phase === 0 ? tr.go : tr.back, tgt = list[tr.i];
+      if (!tgt) { if (tr.phase === 0) tr.phase = 1; else done = true; }
+      else {
+        const dx = tgt.gx - pos.gx, dy = tgt.gy - pos.gy, d = Math.hypot(dx, dy), m = 3.3 * dt;
+        if (d <= m) { pos = { gx: tgt.gx, gy: tgt.gy }; tr.i++; } else pos = { gx: pos.gx + dx / d * m, gy: pos.gy + dy / d * m };
+        dir = dx - dy >= 0 ? 1 : -1; back = dx + dy < -0.02; walking = true; carry = tr.phase === 0 && tr.carry;
+      }
+    }
+    return { pos, dir, back, carry, hold, walking, done };
+  }
+
+  /** Người phụ / phục vụ đi ra bàn đưa món hoặc dọn rồi về chỗ (chỉ hình ảnh: việc đã tính xong ở Boot). `key`: "waiter" hoặc "staff#<mã>". */
+  errand(key: string, seat: number, act: "serve" | "fix"): void {
+    const home = this.npcHome.get(key);
+    if (!home || this.npc.has(key) || !this.root.visible) return;
+    const s = seatGrid(seat), t = TABLES[seat >> 1];
+    const stand: Grid = s.dir > 0 ? { gx: t.x + 0.3, gy: t.y + 1.55 } : { gx: t.x + 1.55, gy: t.y + 0.3 };
+    const hold = act === "serve" ? 1.0 : 1.4;
+    this.npc.set(key, { pos: { ...home }, tr: { go: findPath(home, stand, this.lay.tables), back: findPath(stand, home, this.lay.tables), i: 0, phase: 0, act, hold, hold0: hold, carry: act === "serve", dir: s.dir, seat } });
+  }
+
   private updateHero(v: InteriorView, dt: number): void {
     const h = this.hero!;
     h.visible = !!v.me;
@@ -432,32 +463,36 @@ export class Interior {
     let anim: Anim = v.me.anim, dir: 1 | -1 = 1, back = false;
     h.carry = false;
     if (tr) {
-      if (tr.phase === 1) {   // tới nơi: đưa món / lau bàn (vòng tiến độ như Farm And Feast)
-        tr.hold -= dt; this.ring = { seat: tr.seat, p: Math.min(1, Math.max(0, 1 - tr.hold / tr.hold0)), clean: tr.act === "fix" }; dir = tr.dir; anim = tr.act; h.carry = tr.carry;
-        if (tr.hold <= 0) { tr.phase = 2; tr.i = 0; }
-      } else {
-        const list = tr.phase === 0 ? tr.go : tr.back, tgt = list[tr.i];
-        if (!tgt) { if (tr.phase === 0) { tr.phase = 1; } else if (tr.stay) { this.trip = null; this.free = true; this.face = { dir: tr.dir, back: false }; } else { this.trip = null; this.hp = { ...BAR_SPOTS.me }; this.free = false; } }
-        else {
-          const dx = tgt.gx - this.hp.gx, dy = tgt.gy - this.hp.gy, d = Math.hypot(dx, dy), m = 3.3 * dt;
-          if (d <= m) { this.hp = { gx: tgt.gx, gy: tgt.gy }; tr.i++; } else this.hp = { gx: this.hp.gx + dx / d * m, gy: this.hp.gy + dy / d * m };
-          dir = dx - dy >= 0 ? 1 : -1; back = dx + dy < -0.02; anim = "walk"; h.carry = tr.phase === 0 && tr.carry;
-        }
+      const r = this.stepTrip(tr, this.hp, dt);
+      this.hp = r.pos; dir = r.dir; back = r.back; h.carry = r.carry; this.hv = 0; this.idleT = 0;
+      if (r.hold) { this.ring = { seat: tr.seat, p: Math.min(1, Math.max(0, 1 - tr.hold / tr.hold0)), clean: tr.act === "fix" }; anim = tr.act; }   // vòng tiến độ như Farm And Feast
+      else if (r.walking) anim = "walk";
+      if (r.done) {
+        if (tr.stay) { this.trip = null; this.free = true; this.face = { dir: tr.dir, back: false }; }
+        else { this.trip = null; this.hp = { ...BAR_SPOTS.me }; this.free = false; }
       }
     } else {
       const mag = Math.hypot(this.roam.x, this.roam.y);
-      if (mag > 0.12) {   // cần điều khiển: đi tự do, va chạm tường / quầy / bàn, trượt dọc vật cản
-        const g = stickToGrid(this.roam.x, this.roam.y), m = 3.1 * dt;
+      if (mag > 0.12) this.hdir = stickToGrid(this.roam.x, this.roam.y);
+      this.hv += ((mag > 0.12 ? 1 : 0) - this.hv) * Math.min(1, dt * 12);   // tăng / giảm tốc êm, không giật
+      if (this.hv > 0.05) {   // cần điều khiển: đi tự do, va chạm tường / quầy / bàn, trượt dọc vật cản
+        const g = this.hdir, m = 3.1 * dt * this.hv;
         this.hp = slide(this.hp, g.gx * m, g.gy * m, this.lay.tables);
-        this.free = true;
+        this.free = true; this.idleT = 0;
         const sx = g.gx - g.gy, sy = g.gx + g.gy;
         this.face = { dir: sx >= 0 ? 1 : -1, back: sy < -0.2 };
         anim = "walk";
       } else if (this.free) {
         if (v.me.anim === "brew") this.goHome();   // pha chế phải đứng ở quầy
-        else anim = "idle";
+        else {   // đứng rảnh: thỉnh thoảng vẫy tay, nói chuyện, nhìn sang bên kia
+          this.idleT += dt;
+          const ph = this.idleT % 16;
+          anim = ph > 4 && ph < 5.6 ? "wave" : ph > 9 && ph < 10.8 ? "talk" : "idle";
+          if (ph > 12.8 && ph < 14.2) this.face = { dir: this.face.dir, back: false }, dir = (this.face.dir * -1) as 1 | -1;
+        }
       } else this.hp = { ...BAR_SPOTS.me };
-      dir = this.face.dir; back = this.face.back;
+      if (!(this.free && this.hv <= 0.05 && this.idleT % 16 > 12.8 && this.idleT % 16 < 14.2)) dir = this.face.dir;
+      back = this.face.back;
     }
     const p = iso(this.hp.gx, this.hp.gy);
     h.wx = p.x; h.wy = p.y; h.dir = dir; h.back = back; h.front = !back;
@@ -491,8 +526,17 @@ export class Interior {
       c.zIndex = g.gx + g.gy + depthAdd;
     };
     this.updateHero(v, dt);
-    v.staff.slice(0, 2).forEach((s, i) => put("staff#" + s.look, s.look, BAR_SPOTS.staff[i], i ? -1 : 1, s.anim));
-    if (v.waiter) put("waiter", v.waiter.look, BAR_SPOTS.waiter, -1, v.waiter.anim);
+    const putNpc = (key: string, look: string, home: Grid, dir0: 1 | -1, anim: Anim) => {
+      this.npcHome.set(key, home);
+      const n = this.npc.get(key);
+      if (!n) { put(key, look, home, dir0, anim); return; }
+      const r = this.stepTrip(n.tr, n.pos, dt);
+      n.pos = r.pos;
+      if (r.done) { this.npc.delete(key); put(key, look, home, dir0, anim); return; }
+      put(key, look, n.pos, r.dir, r.hold ? (n.tr.act === "fix" ? "fix" : "serve") : r.walking ? "walk" : "idle", true, r.back);
+    };
+    v.staff.slice(0, 2).forEach((s, i) => putNpc("staff#" + s.look, s.look, BAR_SPOTS.staff[i], i ? -1 : 1, s.anim));
+    if (v.waiter) putNpc("waiter", v.waiter.look, BAR_SPOTS.waiter, -1, v.waiter.anim);
     if (v.music) put("musician", "kh_dl2", BAR_SPOTS.musician, -1, "sit");
     this.fx += dt;
     if (v.stars !== undefined) {

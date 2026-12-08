@@ -19,6 +19,10 @@ export function aiSet(look: string): string | null {
   return null;
 }
 
+/** Quãng đường (đơn vị phòng, đo bằng hypot(dx, 2dy) của toạ độ màn hình) ứng với một chu kỳ đi 6 khung: khớp nhịp chân với tốc độ, chân không trượt. */
+export const GAIT_CYCLE = 190;
+/** Bóp dẹt ngắn khi quay đầu (giây). */
+export const TURN_TIME = 0.14;
 const TINTS = [0xffffff, 0xf6ecff, 0xeaf4ff, 0xfff1de];
 
 export class GuestAI extends Container {
@@ -29,6 +33,9 @@ export class GuestAI extends Container {
   tappable = false;
   mood: Mood = "wait";
   protected t = Math.random() * 10;
+  protected gait = Math.random();
+  private px = 0; private py = 0;
+  private lastDir: 1 | -1 = 1; private turnT = 0;
   private flip = new Container();
   private body = new Container();
   private shadow = new Graphics();
@@ -60,7 +67,7 @@ export class GuestAI extends Container {
 
   protected pick(): string {
     const t = this.t, a = this.anim;
-    if (a === "walk") return `${this.back ? "walkB" : "walkF"}${Math.floor(t * 9 + this.seed) % 6}`;
+    if (a === "walk") return `${this.back ? "walkB" : "walkF"}${Math.floor(this.gait * 6) % 6}`;
     if (a === "sit") {
       const ph = (t + this.seed * 1.3) % 6;
       if (this.mood === "drink") return ph < 1.6 ? "sit1" : "sit0";
@@ -75,13 +82,18 @@ export class GuestAI extends Container {
     this.t += dt;
     this.scale.set(this.rs);
     this.position.set(this.wx * this.rs, this.wy * this.rs);
-    this.flip.scale.x = this.dir;
+    const mv = Math.hypot(this.wx - this.px, (this.wy - this.py) * 2);
+    this.px = this.wx; this.py = this.wy;
+    if (this.anim === "walk" && mv < 400) this.gait += mv / GAIT_CYCLE;
+    if (this.dir !== this.lastDir) { this.lastDir = this.dir; this.turnT = TURN_TIME; }
+    if (this.turnT > 0) this.turnT = Math.max(0, this.turnT - dt);
+    this.flip.scale.x = this.dir * (this.turnT > 0 ? 1 - 0.3 * Math.sin(Math.PI * (1 - this.turnT / TURN_TIME)) : 1);
     const k = this.pick();
     if (k !== this.key) { if (this.frames[this.key]) this.frames[this.key].visible = false; this.key = k; }
     const sp = this.frames[k] ?? this.frames.sit0 ?? this.frames.walkF1;
     if (sp) sp.visible = true;
     const walking = this.anim === "walk";
-    this.body.y = walking ? -Math.abs(Math.sin(this.t * 9 * Math.PI / 6 * 3)) * 4 : 0;
+    this.body.y = walking ? -Math.abs(Math.sin(this.gait * 2 * Math.PI)) * 4 : 0;
     this.shadow.visible = walking;
   }
 }
@@ -95,7 +107,8 @@ export function staffSet(look: string): string | null {
 export class StaffAI extends GuestAI {
   protected pick(): string {
     const t = this.t, a = this.anim, has = (n: string) => !!this.frames[n];
-    if (a === "walk") return `${this.back ? "walkB" : "walkF"}${Math.floor(t * 9) % 6}`;
+    if (a === "walk") return `${this.back ? "walkB" : "walkF"}${Math.floor(this.gait * 6) % 6}`;
+    if (a === "fix") return has("bow") ? "bow" : "serve";
     if (a === "brew") return (t % 5) < 3.2 || !has("stir") ? "brew" : "stir";
     if (a === "serve") return "serve";
     const ph = (t + this.seed * 2.3) % 11;   // đứng chờ: thỉnh thoảng vẫy tay / nói / cúi chào
