@@ -230,7 +230,7 @@ export class IsoStreet {
       const acc = target < v.v ? 7 : 2.4;
       v.v += Math.max(-acc * dt, Math.min(acc * dt, target - v.v));
       v.gy += v.dir * v.v * dt;
-      const p = iso(v.gx, v.gy), R = this.rs, bob = v.v > 0.1 ? Math.sin(this.time * 14 + v.ph) * 0.9 : 0;
+      const p = iso(v.gx, v.gy), R = this.rs, bob = v.v > 0.1 ? Math.sin(this.time * (9 + v.v * 2) + v.ph) * (0.35 + 0.65 * Math.min(1, v.v / v.vmax)) : 0;   // rung theo tốc độ (không có khung bánh xe quay)
       v.s.position.set(p.x * R, (p.y + bob) * R);
       v.s.zIndex = v.gx + v.gy;
     }
