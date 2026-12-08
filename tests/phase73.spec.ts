@@ -112,3 +112,23 @@ test("Người phụ / phục vụ đi ra bàn rồi về chỗ; chủ quán tă
   expect(r.step1).toBeLessThan(r.step10);
   expect(errs).toEqual([]);
 });
+
+test("Luồng thật: có ly pha sẵn và khách chờ thì phục vụ đi ra bàn (thấy di chuyển), người phụ pha xong thì mang ra", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errs: string[] = [];
+  page.on("pageerror", (e) => errs.push(String(e)));
+  await enter(page);
+  await page.evaluate(`window.__gpv.state.update((d) => { d.money = 10_000_000; d.cafe.waiter = true; d.cafe.waiterPaid = d.day; })`);
+  await page.waitForFunction(() => !(window as any).__gpv.world.isPaused());   // hết hiệu ứng chuyển cảnh thì đồng hồ quán mới chạy
+  const r = await page.evaluate(`(() => { const g = window.__gpv, w = g.world, b = g.boot, F = b.floor, it = w.interior;
+    F.spawn({ recipe: 'den', look: 'sv1', type: 'student' });
+    for (let i = 0; i < 80; i++) w.step(0.1);              // khách vào, ngồi, gọi món
+    b.biz.addReady('den', 3);
+    let seen = 0, maxD = 0, served = 0;
+    for (let i = 0; i < 300; i++) { w.step(0.1); const n = it.npc.get('waiter'); if (n) { seen++; maxD = Math.max(maxD, Math.hypot(n.pos.gx - 2.2, n.pos.gy - 0.5)); } }
+    return { seen, maxD, served: window.__gpv.state.value.today?.floor?.served ?? 0, errands: it.npc.size }; })()`) as { seen: number; maxD: number; served: number; errands: number };
+  expect(r.seen, JSON.stringify(r)).toBeGreaterThan(5);
+  expect(r.maxD).toBeGreaterThan(1.5);
+  expect(r.served, JSON.stringify(r)).toBeGreaterThanOrEqual(1);
+  expect(errs).toEqual([]);
+});
