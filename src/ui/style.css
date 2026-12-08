@@ -362,3 +362,14 @@ body {
 /* Phase 65: nút Vào quán / Ra phố (chỉ hiện khi đã khai trương mặt bằng), dưới menu phải */
 .inside-btn { position: absolute; right: calc(20 * var(--u)); top: calc(970 * var(--u)); width: calc(150 * var(--u)); min-height: calc(96 * var(--u)); padding: calc(8 * var(--u)); background: var(--primary); color: #fff; font-weight: 800; font-size: calc(28 * var(--u)); line-height: 1.15; border: calc(4 * var(--u)) solid var(--cream); border-radius: calc(24 * var(--u)); box-shadow: 0 0 0 calc(3 * var(--u)) var(--ink), var(--shadow); }
 .inside-btn[hidden] { display: none; }
+
+/* Phase 73: bảng phiếu món trong quán (mỗi khách chờ món một phiếu; chạm phiếu = đi phục vụ bàn đó) */
+.tickets { position: absolute; pointer-events: auto; touch-action: pan-x; left: calc(20 * var(--u)); top: calc(268 * var(--u)); width: calc(870 * var(--u)); display: flex; gap: calc(12 * var(--u)); overflow-x: auto; padding: calc(6 * var(--u)); scrollbar-width: none; }
+.tickets[hidden] { display: none; }
+.tickets::-webkit-scrollbar { display: none; }
+.ticket { flex: 0 0 auto; width: calc(196 * var(--u)); padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(14 * var(--u)); text-align: left; background: var(--cream); color: var(--ink); border: calc(3 * var(--u)) solid var(--ink); border-radius: calc(16 * var(--u)); box-shadow: var(--shadow); position: relative; display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
+.ticket b { font-weight: 800; font-size: calc(26 * var(--u)); line-height: 1.1; }
+.ticket span { font-weight: 700; font-size: calc(23 * var(--u)); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket .bar { display: block; height: calc(10 * var(--u)); margin-top: calc(6 * var(--u)); background: rgba(75, 46, 46, .18); border-radius: calc(6 * var(--u)); overflow: hidden; }
+.ticket .bar u { display: block; height: 100%; width: 100%; border-radius: calc(6 * var(--u)); }
+.ticket.dirty { background: #e9e2d6; width: calc(150 * var(--u)); }

@@ -182,6 +182,9 @@ export class Boot {
   private waiterRun = { t: 0, serveT: 0 };
   /** Phase 65: nút Vào quán / Ra phố. */
   private insideBtn: HTMLButtonElement | null = null;
+  /** Phase 73: bảng phiếu món phía trên cảnh quán (mỗi khách chờ món / bàn cần dọn là một phiếu). */
+  private ticketBar: HTMLElement | null = null;
+  private ticketKey = "";
   /** Phase 56: quán đối diện */
   readonly rival = new Rival(this.state);
   rivalPanel!: RivalPanel;
@@ -2627,6 +2630,56 @@ export class Boot {
     b.addEventListener("click", () => void this.toggleInside());
     this.ui.root.appendChild(b);
     this.insideBtn = b;
+    const tb = document.createElement("div");
+    tb.className = "tickets";
+    tb.dataset.name = "Tickets";
+    tb.hidden = true;
+    tb.addEventListener("click", (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>("[data-uid],[data-seat]");
+      if (!t || this.world.isPaused()) return;
+      if (t.dataset.uid) void this.floorTap(Number(t.dataset.uid)); else this.floorClean(Number(t.dataset.seat), false);
+    });
+    this.ui.root.appendChild(tb);
+    this.ticketBar = tb;
+  }
+
+  /** Phase 73: vẽ lại bảng phiếu món khi danh sách đổi; chỉ cập nhật thanh kiên nhẫn ở các khung hình khác. */
+  private syncTickets(): void {
+    const tb = this.ticketBar;
+    if (!tb) return;
+    const show = this.world.inside && this.screen === "game" && !this.summarizing;
+    if (tb.hidden === show) tb.hidden = !show;
+    if (!show) return;
+    const gs = this.floor.guests.filter((g) => g.state === "order"), dirty = [...this.floor.dirty];
+    const key = gs.map((g) => `${g.uid}:${g.recipe}`).join(",") + "|" + dirty.join(",");
+    if (key !== this.ticketKey) {
+      this.ticketKey = key;
+      tb.replaceChildren();
+      for (const g of gs) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "ticket"; b.dataset.uid = String(g.uid);
+        const no = document.createElement("b"); no.textContent = `Bàn ${(g.seat >> 1) + 1}`;
+        const nm = document.createElement("span"); nm.textContent = g.recipe === PASTRY.id ? tr(PASTRY.name) : tr(this.biz.recipe(g.recipe).name);
+        const bar = document.createElement("i"); bar.className = "bar"; bar.appendChild(document.createElement("u"));
+        b.append(no, nm, bar);
+        tb.appendChild(b);
+      }
+      for (const sd of dirty) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "ticket dirty"; b.dataset.seat = String(sd);
+        const no = document.createElement("b"); no.textContent = `Bàn ${(sd >> 1) + 1}`;
+        const nm = document.createElement("span"); nm.textContent = "Dọn ly";
+        b.append(no, nm);
+        tb.appendChild(b);
+      }
+    }
+    for (const g of gs) {
+      const u = tb.querySelector<HTMLElement>(`[data-uid="${g.uid}"] u`);
+      if (!u) continue;
+      const f = Math.max(0, Math.min(1, g.patience / g.max));
+      u.style.width = `${Math.round(f * 100)}%`;
+      u.style.background = f > 0.5 ? "#6fae5a" : f > 0.25 ? "#e6a93a" : "#d9503f";
+    }
   }
 
   private insideNear: { kind: "guest"; uid: number } | { kind: "dirty"; seat: number } | null = null;
@@ -2651,6 +2704,7 @@ export class Boot {
     // trong quán: ẩn bảng nhiệm vụ chính góc trên trái cho rộng chỗ nhìn quầy (nút Nhiệm vụ vẫn mở được)
     const qp = this.ui.root.querySelector<HTMLElement>('[data-name="QuestPanel"]');
     if (qp) { const v = this.world.inside ? "hidden" : ""; if (qp.style.visibility !== v) qp.style.visibility = v; }
+    this.syncTickets();
     const label = this.world.inside ? "Ra phố" : "Vào quán";
     if (b.textContent !== label) b.textContent = label;
   }
