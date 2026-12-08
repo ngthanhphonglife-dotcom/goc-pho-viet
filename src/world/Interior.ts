@@ -148,6 +148,7 @@ export class Interior {
     for (const c of this.chars.values()) c.destroy({ children: true });   // raster lại: dựng mới toàn bộ
     this.chars.clear();
     this.hero?.destroy({ children: true });
+    this.streetMeta = street ?? null;
     this.buildScene(tex);
     if (street) this.street.build(street, tex, rs, this.layer);
     this.hero = new HeroAI(meta.hero, tex, rs);
@@ -314,11 +315,40 @@ export class Interior {
    * Phase 77: mặt tiền quán nhìn từ ngoài phố (đặc, thay phòng quán): khối 7x7 cao 360, cửa ở gy 3..4 (điểm "Vào quán"), cửa sổ, mái hiên sọc, bảng tên.
    * Mặt phải (gx = 7, hướng ra phố) và mặt trái (gy = 7, hướng ra vườn) chia thành dải 1 ô để xếp lớp đúng với chủ quán, khách đứng sát tường.
    */
+  private streetMeta: StreetMeta | null = null;
+  /** Bề ngang tối đa (px thế giới) của chữ trên bảng tên mặt tiền. */
+  private signW = 168;
+  /**
+   * Phase 80: mặt tiền quán vẽ bằng AI (q_open đang mở / q_rent cho thuê, sắp khai trương): một ảnh neo ở góc chân tường trước (ô 7,7).
+   * Chữ trên bảng tên vẫn do game viết (tên quán, CHO THUÊ, SẮP KHAI TRƯƠNG). Không có ảnh thì vẽ bằng mã như Phase 77.
+   */
+  private facadeArt(closed: boolean): boolean {
+    const key = closed ? "q_rent" : "q_open", m = this.streetMeta?.[key], tx = this.itex?.get("st:" + key);
+    if (!m || !tx) return false;
+    const R = this.rs, s = new Sprite(tx), p = iso(N, N);
+    s.anchor.set(m.ax, m.ay); s.width = m.w * R; s.height = m.h * R; s.position.set(p.x * R, p.y * R);
+    s.zIndex = N;
+    this.layer.addChild(s); this.outObjs.push(s); this.facadeObjs.push(s);
+    // bảng tên trên ảnh: giữa mặt cửa (gy 3,4), cao 470 px thế giới; dài khoảng 3,8 ô
+    const t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 44, fill: closed ? 0xb8283a : 0xfff3e0 } });
+    t.anchor.set(0.5);
+    const c = iso(N, 3.4, 472);
+    t.position.set(c.x * R, c.y * R);
+    t.skew.set(0, -Math.atan(TH / TW));
+    t.zIndex = N + 0.05;
+    this.layer.addChild(t); this.outObjs.push(t); this.facadeObjs.push(t);
+    this.signT = t; this.signW = 285;
+    for (const o of this.facadeObjs) o.renderable = this.outdoor;
+    return true;
+  }
+
   private buildFacade(): void {
     for (const o of this.facadeObjs) { if (!o.destroyed) o.destroy(); }
     this.outObjs = this.outObjs.filter((o) => !o.destroyed);
     this.facadeObjs = [];
     const closed = this.shop !== "open";   // chưa khai trương: cửa cuốn kéo xuống, không mái hiên, bảng sáng chữ đỏ
+    if (this.facadeArt(closed)) return;
+    this.signW = 168;
     const R = this.rs, O = 0x4b2e2e, S = N, H = 360, lw = 3 * R;
     const q = (...pts: { x: number; y: number }[]) => pts.flatMap((p) => [p.x * R, p.y * R]);
     type Pl = "r" | "l";
@@ -691,7 +721,7 @@ export class Interior {
     const shop = v.shop ?? "open";
     if (shop !== this.shop) { this.shop = shop; this.buildFacade(); }
     const signText = shop === "open" ? v.brand : (v.shopSign ?? "");
-    if (this.signT && this.signT.text !== signText) { this.signT.text = signText; this.signT.scale.set(1); this.signT.scale.set(Math.min(1, 168 / Math.max(1, this.signT.width / this.rs)) * this.rs); }
+    if (this.signT && this.signT.text !== signText) { this.signT.text = signText; this.signT.scale.set(1); this.signT.scale.set(Math.min(1, this.signW / Math.max(1, this.signT.width / this.rs)) * this.rs); }
     if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, (2.7 * TW / 2 - 40) / Math.max(1, this.brandT.width / this.rs)) * this.rs); }
     const seen = new Set<string>();
     const sizeK = this.rs * HEAD_ROOM / this.rig.height;

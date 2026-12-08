@@ -18,5 +18,8 @@ Một công trình hai tầng thấp, mặt tiền hướng xuống phải, bề
 [STYLE] Two versions of the same corner cafe building, side by side, same size and viewpoint: (1) OPEN: warm lit glass door in the middle of the facade, two large windows with potted plants, a red and white striped awning over the door and windows, a blank dark-green signboard above the door, flat roof with a low parapet; (2) CLOSED FOR RENT: same building but a grey roll-down metal shutter over the door and windows, no awning, a blank cream signboard, slightly dusty. The building footprint is about 7 x 7 isometric tiles; visible faces are the facade (lower-right) and the plain side wall (lower-left) with two windows.
 ```
 
+## Trạng thái
+G đã dùng (0.91.0, Phase 79). H và I đã dùng (0.92.0, Phase 80): `tools/art/street_src/vehicles2.png`, `facade.png`.
+
 ## Sau khi có hình
 Gửi bảng nào xong thì tôi cắt và ghép: G (nhân vật cố định, thay Chú Tư / Cô Ba / công an / bác sĩ trên phố 2D), rồi H (xe lực lượng), I (mặt tiền).
