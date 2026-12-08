@@ -15,12 +15,12 @@ async function newGame(page: Page) {
   await page.waitForTimeout(500);
 }
 
-test("Phase 65: mở quán Lv.3 (5 triệu), vào quán, khách ngồi gọi món, mang ra, dọn bàn, người phụ phục vụ, ra phố", async ({ page }, info) => {
+test("Phase 65: mở quán Lv.3 (2 triệu), vào quán, khách ngồi gọi món, mang ra, dọn bàn, người phụ phục vụ, ra phố", async ({ page }, info) => {
   test.setTimeout(600_000);
   const errors = await boot(page, info.project.metadata?.safe as Safe, { life: true, ...({ dream: true } as object) });
   await newGame(page);
   await G(page, "(w.customers.autoSpawn = false, w.customers.clear(), t.set(1, H(9)), 0)");
-  // điều kiện mới: Lv.3, cọc + sửa 5.000.000đ, thuê 400.000đ / tuần
+  // điều kiện mới: Lv.3, cọc + sửa 2.000.000đ, thuê 400.000đ / tuần
   await G(page, "(st.update((d) => { d.reputation = 90; d.repLevel = 3; d.money = 6_000_000; d.papers = { docs: { biz: { issued: 1, readyDay: 1 } } }; }), 0)");
   expect(await G(page, "[D.signBlocked, D.reqs().map((r) => r.ok)]")).toEqual([null, [true, true, true]]);
   expect(await G(page, "(D.sign(1), [s.money, D.stage])")).toEqual([6_000_000, "signed"]);   // Boot.signDream mới trừ tiền

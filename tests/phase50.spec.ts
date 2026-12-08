@@ -25,7 +25,7 @@ test("Phase 50: giấc mơ có mặt bằng — ký thuê, sửa sang, khai trư
   await expect(panel.locator('[data-req="paper"]')).toHaveAttribute("data-ok", "false");
   await expect(panel.locator('[data-req="money"]')).toHaveAttribute("data-ok", "false");
   await expect(panel.locator('[data-dream="sign"]')).toBeDisabled();
-  await expect(panel.locator('[data-dream="save"]')).toContainText("/ 5.000.000đ");
+  await expect(panel.locator('[data-dream="save"]')).toContainText("/ 2.000.000đ");
 
   // --- đủ uy tín Lv.4, đã đăng ký hộ kinh doanh, dành dụm đủ 10 triệu → ký hợp đồng ---
   await G(page, "(st.update((d) => { d.reputation = 170; d.repLevel = 4; d.money = 12_000_000; d.papers = { docs: { biz: { issued: 1, readyDay: 1 } } }; }), b.dreamPanel.render(), 0)");
@@ -33,7 +33,7 @@ test("Phase 50: giấc mơ có mặt bằng — ký thuê, sửa sang, khai trư
   await page.screenshot({ path: shot(info, "mat_bang_cho_thue") });
   await panel.locator('[data-dream="sign"]').tap();
   await expect(page.locator(".toast")).toContainText("Đã ký hợp đồng thuê mặt bằng");
-  expect(await G(page, "[s.money, D.stage, D.signedDay, D.daysLeft(1)]")).toEqual([7_000_000, "signed", 1, 2]);
+  expect(await G(page, "[s.money, D.stage, D.signedDay, D.daysLeft(1)]")).toEqual([10_000_000, "signed", 1, 2]);
   await expect(panel.locator('[data-dream="build"]')).toContainText("Còn 2 ngày nữa là xong");
   await expect(panel.locator('[data-dream="open"]')).toBeDisabled();
   await G(page, "step(3)");
