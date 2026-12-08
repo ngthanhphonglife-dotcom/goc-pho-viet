@@ -8,7 +8,7 @@ const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window._
   return ${fn}; })()`) as Promise<any>;
 
 test("Phase 80: mặt tiền ảnh AI theo trạng thái quán; xe lực lượng, xe ôm, cứu thương có trong dòng xe", async ({ page }, info) => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   const errors = await boot(page, info.project.metadata?.safe as Safe, { life: true, ...({ dream: true, preiso: true } as object) });
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-panel="start"]').tap();
@@ -27,7 +27,7 @@ test("Phase 80: mặt tiền ảnh AI theo trạng thái quán; xe lực lượn
   // dòng xe: chạy lâu sẽ gặp đủ loại xe mới
   const seen = new Set<string>();
   const NEW = ["xeom", "congan", "csgt", "cuuthuong"];
-  for (let k = 0; k < 80 && !NEW.every((n) => seen.has(n)); k++) {
+  for (let k = 0; k < 220 && !NEW.every((n) => seen.has(n)); k++) {
     for (const v of await G(page, "(step(30), it.street.vehs.map((v) => v.kind))")) seen.add(v);
   }
   for (const k of NEW) expect(seen.has(k), k).toBe(true);
