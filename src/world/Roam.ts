@@ -2,12 +2,13 @@
  * Phase 73 — Đi lại tự do của chủ quán: bản đồ va chạm (tường, quầy, bàn, cây, xe...) và tìm đường.
  * Toạ độ là lưới quán (gx, gy). Chủ quán coi như một điểm; các ô cấm đã nới thêm bán kính người.
  */
+import { PROP_BOXES, STREET_BOXES } from "./StreetMap";
 export type G = { gx: number; gy: number };
 /** Hộp cấm: [gx0, gy0, gx1, gy1]. */
 type Box = [number, number, number, number];
 
-/** Ranh giới khu đất (quán + sân + vườn + vỉa hè). */
-export const LAND = { x0: 0.3, y0: 0.3, x1: 14.6, y1: 9.7 };
+/** Ranh giới khu đi lại (Phase 75: quán + sân + vườn + cả phố, vỉa hè, công viên tới bờ sông). */
+export const LAND = { x0: 0.3, y0: -15.6, x1: 19.3, y1: 32.6 };
 const R = 0.2;   // bán kính chủ quán
 
 /** Cố định: tường, quầy, tủ lạnh. Lối vào quán: mặt trước gx 3..5, mặt phải gy 3..4. */
@@ -21,14 +22,14 @@ const FIXED: Box[] = [
 /** Cây, đèn, xe, bàn ngoài trời: [tâm gx, tâm gy, nửa rộng gx, nửa rộng gy]. */
 const PROPS: [number, number, number, number][] = [
   [1.6, 9.0, 0.55, 0.55], [9.6, 9.5, 0.5, 0.5], [4.3, 9.6, 0.4, 0.4], [7.0, 9.0, 0.4, 0.4], [0.6, 7.6, 0.4, 0.4],
-  [11.45, 1.6, 0.25, 0.25], [11.45, 6.2, 0.25, 0.25], [11.6, 3.4, 0.6, 0.9], [12.6, 2.3, 0.5, 0.5], [12.7, 8.0, 0.5, 0.5],
+  [11.45, 1.6, 0.25, 0.25], [11.45, 6.2, 0.25, 0.25], [11.6, 3.4, 0.6, 0.9], [10.5, 0.7, 0.5, 0.4], [10.9, 9.2, 0.5, 0.4],
   [8.5, 1.5, 0.8, 0.8], [10.1, 3.7, 0.8, 0.8], [8.7, 5.5, 0.8, 0.8],
 ];
 /** Bàn i (chỉ khi quán đã có bàn đó): chỉ mặt bàn chặn; ghế nhựa nhỏ, chủ quán đi sát được. */
 const TABLES: { x: number; y: number }[] = [{ x: 5.0, y: 3.3 }, { x: 3.0, y: 4.3 }, { x: 5.0, y: 5.3 }, { x: 3.4, y: 1.0 }, { x: 3.0, y: 6.0 }];
 
 const boxes = (tables: number): Box[] => {
-  const out: Box[] = [...FIXED];
+  const out: Box[] = [...FIXED, ...STREET_BOXES, ...PROP_BOXES];
   for (const [cx, cy, hx, hy] of PROPS) out.push([cx - hx, cy - hy, cx + hx, cy + hy]);
   for (let i = 0; i < Math.min(tables, TABLES.length); i++) {
     const t = TABLES[i];
@@ -63,9 +64,9 @@ export function stickToGrid(sx: number, sy: number): G {
   return { gx: vx / l * m, gy: vy / l * m };
 }
 
-const STEP = 0.25, CW = Math.ceil((LAND.x1 + 0.5) / STEP), CH = Math.ceil((LAND.y1 + 0.5) / STEP);
-const cell = (g: G): [number, number] => [Math.round(g.gx / STEP), Math.round(g.gy / STEP)];
-const pos = (c: number, r: number): G => ({ gx: c * STEP, gy: r * STEP });
+const STEP = 0.25, CW = Math.ceil((LAND.x1 + 0.5) / STEP), CH = Math.ceil((LAND.y1 - LAND.y0 + 1) / STEP), ROW0 = Math.floor(LAND.y0 / STEP);
+const cell = (g: G): [number, number] => [Math.round(g.gx / STEP), Math.round(g.gy / STEP) - ROW0];
+const pos = (c: number, r: number): G => ({ gx: c * STEP, gy: (r + ROW0) * STEP });
 
 function clear(a: G, b: G, tables: number): boolean {
   const n = Math.max(2, Math.ceil(Math.hypot(b.gx - a.gx, b.gy - a.gy) / 0.08));
@@ -116,7 +117,7 @@ export function findPath(from: G, to: G, tables: number): G[] {
       if (c < 0 || r < 0 || c >= CW || r >= CH) continue;
       const p = pos(c, r);
       if (blocked(p.gx, p.gy, tables)) continue;
-      if (dc && dr && (blocked(cur.c * STEP + dc * STEP, cur.r * STEP, tables) || blocked(cur.c * STEP, cur.r * STEP + dr * STEP, tables))) continue;   // không cắt góc
+      if (dc && dr && (blocked(cur.c * STEP + dc * STEP, (cur.r + ROW0) * STEP, tables) || blocked(cur.c * STEP, (cur.r + ROW0 + dr) * STEP, tables))) continue;   // không cắt góc
       const ni = id(c, r), ng = (gScore.get(ci) ?? 0) + (dc && dr ? 1.4142 : 1);
       if (ng < (gScore.get(ni) ?? 1e9)) { gScore.set(ni, ng); came.set(ni, ci); open.push({ c, r, f: ng + h(c, r) }); }
     }

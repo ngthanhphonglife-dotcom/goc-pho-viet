@@ -30,7 +30,7 @@ test("Chủ quán đi tự do: cần điều khiển, không xuyên quầy / bà
   expect(p3.gx).toBeGreaterThan(0.25);
   // 3) khi bị chặn không lọt ra ngoài khu đất
   const p4 = await walk(0, 1, 12);
-  expect(p4.gx).toBeLessThan(14.7); expect(p4.gy).toBeLessThan(9.8);
+  expect(p4.gx).toBeLessThan(19.5); expect(p4.gy).toBeLessThan(32.7);   // Phase 75: khu đi lại mở ra cả phố, tới bờ sông
   // 4) tripTo từ chỗ đang đứng: đi đến bàn rồi đứng nguyên chỗ
   await page.evaluate(`window.__gpv.world.interior.tripTo(0, 'serve')`);
   const done = await page.evaluate(`(() => { const w = window.__gpv.world; for (let i = 0; i < 900 && w.interior.busy; i++) w.step(0.1); return !w.interior.busy; })()`);
