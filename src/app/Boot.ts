@@ -1,4 +1,4 @@
-import type { Near } from "../world/Interior";
+import type { CartGuest, Near } from "../world/Interior";
 import { Roles } from "../core/Roles";
 import { Brand } from "../core/Brand";
 import { BrandPanel } from "../screens/BrandPanel";
@@ -942,8 +942,8 @@ export class Boot {
 
     // Phase 4: joystick + nút tương tác
     this.controls = new Controls(this.hosts.controls);
-    this.controls.onVector((x, y) => { if (this.world.inside) { this.world.interior.roam = { x, y }; this.world.player.stick = { x: 0, y: 0 }; } else this.world.player.stick = { x, y }; });
-    this.controls.onInteract(() => { if (this.world.inside) this.interiorInteract(); else this.world.interactNearby(); });
+    this.controls.onVector((x, y) => { if (this.world.isoView) { this.world.interior.roam = { x, y }; this.world.player.stick = { x: 0, y: 0 }; } else this.world.player.stick = { x, y }; });
+    this.controls.onInteract(() => { if (this.world.isoView) this.interiorInteract(); else this.world.interactNearby(); });
     this.world.onNearby((n) => this.controls.setInteract(n ? n.name : null));
 
     // Phase 3: chạm nhân vật → chào
@@ -1023,9 +1023,10 @@ export class Boot {
   // ---------------------------------------------------------------- game
 
   private enterGame(data: GameStateData): Promise<void> {
-    return this.fader.run(() => {
+    return this.fader.run(async () => {
       this.state.replace(data);
-      if (this.world.inside) this.world.setInside(false);   // Phase 65: ván mới / tải ván luôn bắt đầu ngoài phố
+      if (this.world.inside || this.world.outIso) this.world.setInside(false);   // Phase 65: ván mới / tải ván luôn bắt đầu ngoài phố
+      await this.streetMode();   // Phase 76: ngoài phố là phố nhìn chéo nếu đã khai trương quán
       this.floor.clear();
       this.menu.el.hidden = true;
       this.hosts.ui.classList.remove("hidden");
@@ -1711,7 +1712,7 @@ export class Boot {
         this.ui.toast(`Khách chấm quán hôm nay ${sc.toFixed(1).replace(".", ",")}★ · trung bình ${r.toFixed(1).replace(".", ",")}★`, 3500);
       }
     }
-    if (this.world.inside) { this.floor.clear(); this.world.setInside(false); }   // Phase 65: hết ngày thì đóng cửa quán, mai ra phố
+    if (this.world.inside) { this.floor.clear(); this.world.setInside(false, this.wantIso()); }   // Phase 65: hết ngày thì đóng cửa quán, mai ra phố
     this.controls.reset();
     for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.roastPanel, this.mentorPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
     this.endEdit();
@@ -2629,9 +2630,15 @@ export class Boot {
         music: this.cafe.musicOn(this.state.value.day, minute),
         waiter: this.cafe.waiterOn(this.state.value.day) ? { look: WAITER.look, anim: this.waiterRun.serveT > 0 ? "serve" as const : "idle" as const } : null,
         partySeats: F.guests.filter((g) => g.party && g.state !== "leave").map((g) => g.seat),
+        cart: this.world.outIso ? { guests: this.cartGuests() } : undefined,
       };
     };
     this.world.onInteriorTap = (px, py) => {
+      if (this.world.outIso) {   // Phase 76: Ra phố bằng phố nhìn chéo — chạm khách ở xe
+        const uid = this.world.interior.hitCart(px, py, this.cartGuests());
+        if (uid !== null) this.world.tapCustomer(uid);
+        return;
+      }
       const hit = this.world.interior.hit(px, py, F.guests, [...F.dirty]);
       if (!hit) return;
       if (hit.kind === "guest") void this.floorTap(hit.uid);
@@ -2706,6 +2713,7 @@ export class Boot {
     if (!n || this.world.isPaused()) return;
     if (n.kind === "guest") void this.floorTap(n.uid);
     else if (n.kind === "dirty") this.floorClean(n.seat, false);
+    else if (n.kind === "cart") this.openOrders();
     else void this.poiAct(n);
   }
 
@@ -2725,8 +2733,13 @@ export class Boot {
     if (!b) return;
     const show = this.screen === "game" && this.dream.open && !this.summarizing;
     if (b.hidden === show) b.hidden = !show;
+    // Phase 76: quán vừa khai trương / đổi cài đặt "Dùng phố 2D cũ" → đổi kiểu màn Ra phố (mờ dần rồi đổi)
+    if (this.screen === "game" && !this.fader.busy && !this.summarizing && !this.talking && !this.streetSwitching && !this.world.inside && this.wantIso() !== this.world.outIso) {
+      this.streetSwitching = true;
+      void this.fader.run(() => this.streetMode()).finally(() => { this.streetSwitching = false; });
+    }
     // Phase 73: trong quán cần điều khiển dùng để đi lại của chủ quán; nút tương tác hiện khi đứng gần khách chờ món / bàn cần dọn
-    if (this.world.inside) {
+    if (this.world.isoView) {
       const n = this.screen === "game" && !this.summarizing && !this.talking ? this.world.interior.nearby(this.floor.guests, [...this.floor.dirty], this.state.value.minuteOfDay) : null;
       this.insideNear = n;
       this.world.interior.setGoal(this.questVisitId());   // Phase 75: điểm nhiệm vụ cần ghé sáng viền vàng, thấy từ xa
@@ -2740,8 +2753,28 @@ export class Boot {
     if (b.textContent !== label) b.textContent = label;
   }
 
+  /** Phase 76: Ra phố bằng phố nhìn chéo (đã khai trương quán và không bật "Dùng phố 2D cũ"). */
+  private wantIso(): boolean { return this.dream.open && !this.settings.value.oldStreet && !this.isoFailed; }
+  private isoFailed = false;
+  private streetSwitching = false;
+  /** Đưa màn ngoài phố về đúng kiểu (phố nhìn chéo hay phố 2D). Gọi khi màn hình đang mờ. */
+  private async streetMode(): Promise<void> {
+    if (this.world.inside) return;
+    if (this.wantIso()) {
+      if (this.world.outIso) return;
+      try { await this.world.loadInterior(); this.world.setInside(false, true); }
+      catch (e) { console.warn("[Boot] Không nạp được phố nhìn chéo", e); this.isoFailed = true; this.world.setInside(false); }
+    } else if (this.world.outIso) this.world.setInside(false);
+  }
+  /** Phase 76: khách ở xe cà phê (Customers) cho cảnh phố nhìn chéo. */
+  private cartGuests(): CartGuest[] {
+    const cs = this.world.customers, seated = cs.seated;
+    return cs.list.map((c) => ({ uid: c.uid, look: c.look, state: c.state, slot: c.slot, patience: c.patience, max: c.max, recipe: c.recipe, mood: c.mood, sit: Math.max(0, seated.indexOf(c)) }));
+  }
+
   /** Phase 65: vào quán / ra phố (màn hình mờ đi rồi hiện cảnh mới). */
   async toggleInside(on = !this.world.inside): Promise<void> {
+    while (this.streetSwitching) await new Promise((r) => setTimeout(r, 40));   // Phase 76: đang tự đổi kiểu màn Ra phố thì đợi xong
     if (this.screen !== "game" || this.fader.busy || on === this.world.inside) return;
     if (on && !this.dream.open) return;
     if (on && this.world.customers.queue.length) { sfx.play("error"); this.ui.toast("Còn khách đang chờ ở xe. Phục vụ xong rồi hãy vào quán."); return; }
@@ -2756,7 +2789,7 @@ export class Boot {
       this.controls.reset();
       this.floor.clear();
       if (on) this.world.customers.clear();
-      this.world.setInside(on);
+      this.world.setInside(on, !on && this.wantIso());
     });
     if (on) this.ui.toast("Vào quán! Khách ngồi bàn gọi món: chạm vào khách để mang ra (khay có sẵn) hoặc pha ngay. Ly để lại trên bàn thì chạm để dọn.", 4200);
     if (on) {

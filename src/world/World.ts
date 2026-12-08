@@ -117,6 +117,9 @@ export class World {
   interior!: Interior;
   /** Phase 65: đang ở trong quán. */
   inside = false;
+  /** Phase 76: Ra phố bằng phố nhìn chéo (cảnh quán + phố), chủ quán đứng ở xe cà phê. */
+  outIso = false;
+  get isoView(): boolean { return this.inside || this.outIso; }
   /** Phase 65: dữ liệu vẽ cảnh trong quán (Boot cung cấp). */
   interiorSource: () => InteriorView | null = () => null;
   /** Phase 65: chạm trong quán (toạ độ px CSS). */
@@ -1195,12 +1198,15 @@ export class World {
 
   /** Dời cả quầy (xe, mái, máy, bảng menu, bàn ghế, đèn, chỗ khách xếp hàng, chỗ chủ quầy đứng) sang lệch dx. */
   /** Phase 65: vào / ra quán — ẩn phố, hiện cảnh trong quán. */
-  setInside(on: boolean): void {
+  setInside(on: boolean, iso = false): void {
     this.inside = on;
-    this.stage.visible = !on;
-    if (!on) this.releaseInterior();
+    this.outIso = !on && iso && this.interiorOn === "yes";
+    const show = on || this.outIso;
+    this.stage.visible = !show;
+    if (!show) this.releaseInterior();
     if (this.interior) {
-      this.interior.root.visible = on;
+      this.interior.root.visible = show;
+      if (show) this.interior.setOutdoor(this.outIso);
       const r = this.app.renderer.screen;
       this.interior.layout(r.width, r.height);
     }
@@ -1324,7 +1330,7 @@ export class World {
         .stroke({ width: 8 * this.rasterScale * (1 - k) + 1, color: 0xffffff, alpha: 0.9 * (1 - k) });
       moved = true;
     }
-    if (this.inside && this.interior && !document.hidden) {
+    if (this.isoView && this.interior && !document.hidden) {
       const v = this.interiorSource();
       if (v) { this.interior.update(v, dt); moved = true; }
     }
@@ -1430,6 +1436,8 @@ export class World {
     this.dirty = true;
   }
 
+  /** Phase 76: chạm khách ở xe trong phố nhìn chéo. */
+  tapCustomer(uid: number): void { const c = this.customers.list.find((x) => x.uid === uid); if (c) for (const fn of this.customerHandlers) fn(c); }
   onCustomer(fn: (c: Customer) => void): void {
     this.customerHandlers.push(fn);
   }
@@ -1665,7 +1673,7 @@ export class World {
         d.lastX = p.x;
         return;
       }
-      if (d.moved && this.inside) { this.interior?.panBy(p.x - (d.lastX ?? d.startX), p.y - (d.lastY ?? d.startY)); d.lastX = p.x; d.lastY = p.y; this.dirty = true; return; }   // Phase 69: màn hình ngang kéo lên xuống để xem cả quán
+      if (d.moved && this.isoView) { this.interior?.panBy(p.x - (d.lastX ?? d.startX), p.y - (d.lastY ?? d.startY)); d.lastX = p.x; d.lastY = p.y; this.dirty = true; return; }   // Phase 69: màn hình ngang kéo lên xuống để xem cả quán
       if (d.moved) {
         this.follow = false; // kéo phố = xem tự do
         const now = performance.now();
@@ -1702,7 +1710,7 @@ export class World {
       this.vel = Math.max(-6000, Math.min(6000, this.vel));
       if (cancelled || d.moved || !this.interactive || now - d.t0 > 450) return;
       this.vel = 0;
-      if (this.inside) { const q = local(e); this.onInteriorTap(q.x, q.y); return; }
+      if (this.isoView) { const q = local(e); this.onInteriorTap(q.x, q.y); return; }
       const p = local(e);
       const w = this.toWorld(p.x, p.y);
       const cu = this.customers.at(w.x, w.y);

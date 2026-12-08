@@ -2557,6 +2557,8 @@ export const PAIRS: [vi: string, en: string][] = [
   ["Quán nhỏ ở Công viên hoặc Bờ sông: khách ghé đông hơn, người trông pha gấp đôi. Thuê chỗ {0} mỗi ngày có bán.", "A small café in the Park or on the Riverside: more customers, and the helper can make twice as many drinks. Rent is {0} for each day it sells."],
   ["Mở chi nhánh", "Open the branch"],
   ["Người trông chi nhánh", "Who runs the branch"],
+  ["Dùng phố 2D cũ", "Use the old 2D street"],
+  ["Màn Ra phố dùng phố 2D cũ thay vì phố nhìn chéo mới. Bật nếu máy giật hoặc nóng.", "The Street screen uses the old 2D street instead of the new isometric one. Turn on if your device lags or gets hot."],
   ["Cần có xe thứ hai trước", "You need the second cart first"],
   ["Đã là chi nhánh", "Already a branch"],
   ["Cần khai trương quán có mặt bằng trước", "Open your café with a real shop space first"],

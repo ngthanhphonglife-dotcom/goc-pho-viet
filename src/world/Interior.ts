@@ -3,7 +3,7 @@ import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from
 import { HeroAI, type HeroMeta, type PoseMeta } from "./HeroAI";
 import { findPath, slide, stickToGrid } from "./Roam";
 import { IsoStreet, type StreetMeta } from "./IsoStreet";
-import { POIS } from "./StreetMap";
+import { CART, CART_HERO, CART_QUEUE, CART_SPAWN, CART_STAFF, CART_STOOLS, POIS } from "./StreetMap";
 import { GuestAI, StaffAI, aiSet, staffSet, type GuestMeta, type Mood } from "./GuestAI";
 import type { FloorGuest } from "../core/ShopFloor";
 
@@ -24,7 +24,7 @@ const WORLD = { l: iso0(0, 33).x - 250, r: iso0(28, -22).x + 250, t: iso0(0, -22
 function iso0(gx: number, gy: number, z = 0) { return { x: OX + (gx - gy) * TW / 2, y: OY + (gx + gy) * TH / 2 - z }; }
 export type Grid = { gx: number; gy: number };
 /** Việc ở gần chủ quán: khách chờ món, bàn bẩn, hoặc điểm tương tác ngoài phố. */
-export type Near = { kind: "guest"; uid: number; label: string } | { kind: "dirty"; seat: number; label: string } | { kind: "poi"; id: string; hot?: string; chill?: "fish" | "ring" | "kick"; label: string };
+export type Near = { kind: "guest"; uid: number; label: string } | { kind: "dirty"; seat: number; label: string } | { kind: "cart"; label: string } | { kind: "poi"; id: string; hot?: string; chill?: "fish" | "ring" | "kick"; label: string };
 /** Lưới → toạ độ phòng. */
 export const iso = (gx: number, gy: number, z = 0) => ({ x: OX + (gx - gy) * TW / 2, y: OY + (gx + gy) * TH / 2 - z });
 /** Chỗ đứng sau quầy: chủ quán ở giữa, người phụ hai bên; phục vụ bàn ở đầu quầy. */
@@ -47,7 +47,13 @@ export interface InteriorView { guests: FloorGuest[]; dirty: number[]; staff: { 
   /** Phase 66: số bàn, đồ trang trí, tủ bánh — đổi thì vẽ lại phòng. */
   layout?: { tables: number; decor: string[]; pastry: boolean; kitchen?: boolean };
   /** Phase 67: điểm đánh giá, đêm nhạc, phục vụ bàn, ghế của nhóm tiệc (vẽ bóng bay). */
-  stars?: number; music?: boolean; waiter?: { look: string; anim: Anim } | null; partySeats?: number[] }
+  stars?: number; music?: boolean; waiter?: { look: string; anim: Anim } | null; partySeats?: number[];
+  /** Phase 76: Ra phố bằng phố chéo — khách xếp hàng ở xe cà phê. */
+  cart?: CartView }
+
+/** Phase 76: khách ở xe cà phê ngoài sân hiên (Ra phố). */
+export interface CartGuest { uid: number; look: string; state: "arriving" | "waiting" | "leaving" | "toSeat" | "seated"; slot: number; patience: number; max: number; recipe: string; mood: "happy" | "ok" | "meh" | "angry" | null; sit: number }
+export interface CartView { guests: CartGuest[] }
 
 interface Trip { go: Grid[]; back: Grid[]; i: number; phase: 0 | 1 | 2; act: Anim; hold: number; hold0: number; carry: boolean; dir: 1 | -1; seat: number; stay?: boolean }
 
@@ -90,6 +96,11 @@ export class Interior {
   private guestMeta: Record<string, GuestMeta> | null = null;
   private propMeta: PropMeta | null = null;
   private hp: Grid = { ...BAR_SPOTS.me };
+  /** Phase 76: đang là màn Ra phố (chủ quán đứng ở xe cà phê ngoài sân hiên), không phải trong quán. */
+  outdoor = false;
+  private cartPos = new Map<number, { g: Grid; dir: 1 | -1; back: boolean; walk: boolean }>();
+  private cartBub = new Map<number, { g: Graphics; t: Text }>();
+  private get home(): Grid { return this.outdoor ? CART_HERO : BAR_SPOTS.me; }
   /** Phase 73: vector cần điều khiển (phải, xuống), chủ quán đã rời quầy chưa, hướng đang quay mặt. */
   roam = { x: 0, y: 0 };
   private free = false;
@@ -136,6 +147,7 @@ export class Interior {
   /** Rời quán: bỏ hết sprite quán (World giải phóng texture) để phố không phải gánh bộ nhớ của quán. */
   release(): void {
     this.street.release();
+    this.outdoor = false; this.cartPos.clear(); for (const b of this.cartBub.values()) { b.g.destroy(); b.t.destroy(); } this.cartBub.clear();
     this.trip = null; this.free = false; this.hp = { ...BAR_SPOTS.me }; this.roam = { x: 0, y: 0 }; this.npc.clear(); this.npcHome.clear(); this.hv = 0; this.idleT = 0;
     for (const c of this.chars.values()) c.destroy({ children: true });
     this.chars.clear();
@@ -367,7 +379,7 @@ export class Interior {
   private char(key: string, look: string): Character | GuestAI | null {
     let c = this.chars.get(key);
     if (c) return c;
-    const set = (key.startsWith("g#") || key === "musician") ? aiSet(look) : null;
+    const set = (key.startsWith("g#") || key.startsWith("c#") || key === "musician") ? aiSet(look) : null;
     if (set && this.guestMeta?.[set] && this.itex) {   // khách vẽ bằng AI: khung hình thật
       const ai = new GuestAI(this.guestMeta[set], this.itex, set, this.rs, Number(key.replace(/\D/g, "")) || 0);
       this.layer.addChild(ai);
@@ -398,7 +410,7 @@ export class Interior {
   /** Chủ quán rời quầy đi tới ghế (bưng món / lau bàn), làm xong thì về lại quầy. */
   tripTo(seat: number, act: "serve" | "fix"): void {
     if (!this.hero || this.trip) return;
-    const s = seatGrid(seat), t = TABLES[seat >> 1], home = { ...BAR_SPOTS.me };
+    const s = seatGrid(seat), t = TABLES[seat >> 1], home = { ...this.home };
     const stand: Grid = s.dir > 0 ? { gx: t.x + 0.1, gy: t.y + 1.55 } : { gx: t.x + 1.55, gy: t.y + 0.1 };
     const stay = this.free;   // đang đi tự do ngoài quầy: làm xong đứng nguyên chỗ, không tự về quầy
     const go = findPath(this.hp, stand, this.lay.tables), back = stay ? [] : findPath(stand, home, this.lay.tables);
@@ -407,7 +419,7 @@ export class Interior {
   /** Về quầy (đi vòng qua bàn, quầy). */
   private goHome(): void {
     if (this.trip) return;
-    this.trip = { go: [], back: findPath(this.hp, { ...BAR_SPOTS.me }, this.lay.tables), i: 0, phase: 2, act: "serve", hold: 0, hold0: 1, carry: false, dir: 1, seat: -1 };
+    this.trip = { go: [], back: findPath(this.hp, { ...this.home }, this.lay.tables), i: 0, phase: 2, act: "serve", hold: 0, hold0: 1, carry: false, dir: 1, seat: -1 };
   }
   /** Phase 73: việc ở gần chủ quán (khách chờ món, bàn có ly bẩn) để hiện nút tương tác; không có thì null. */
   nearby(guests: FloorGuest[], dirty: number[], minute = 720): Near | null {
@@ -425,6 +437,7 @@ export class Interior {
       const d = near(sd);
       if (d < 1.6 && (!best || d < best.d)) best = { d, r: { kind: "dirty", seat: sd, label: `Dọn bàn ${(sd >> 1) + 1}` } };
     }
+    if (!best && this.nearCart()) best = { d: 0, r: { kind: "cart", label: "Bán hàng" } };   // Phase 76: đứng gần xe cà phê thì nút tương tác mở bảng Bán hàng
     if (!best) {   // Phase 75b/c: điểm tương tác ngoài phố (cơ quan, tiệm, bảng tin, bản đồ, chill)
       const h = minute / 60;
       for (const o of POIS) {
@@ -436,6 +449,34 @@ export class Interior {
     return best ? best.r : null;
   }
   get busy(): boolean { return !!this.trip; }
+
+  /** Phase 76: bật / tắt màn Ra phố; chủ quán về chỗ đứng (xe cà phê hoặc quầy), camera nhìn vào chỗ đó. */
+  setOutdoor(on: boolean): void {
+    this.outdoor = on;
+    this.trip = null; this.free = false; this.roam = { x: 0, y: 0 }; this.hv = 0; this.idleT = 0;
+    this.hp = { ...this.home };
+    for (const [k, c] of [...this.chars]) if (k.startsWith("g#") || k.startsWith("c#")) { this.layer.removeChild(c); c.destroy({ children: true }); this.chars.delete(k); }
+    this.cartPos.clear();
+    const p = on ? iso(CART.gx, CART.gy, 120) : { x: 700, y: 980 };
+    this.cam = { x: p.x, y: p.y };
+    if (this.css.w) this.layout(this.css.w, this.css.h);
+  }
+
+  /** Phase 76: chạm khách ở xe cà phê (màn Ra phố). */
+  hitCart(px: number, py: number, guests: CartGuest[]): number | null {
+    const p = this.toRoom(px, py);
+    let best: { d: number; uid: number } | null = null;
+    for (const gu of guests) {
+      if (gu.state === "leaving") continue;
+      const pos = this.cartPos.get(gu.uid); if (!pos) continue;
+      const c = iso(pos.g.gx, pos.g.gy);
+      const dx = Math.abs(p.x - c.x), dy = p.y - c.y;
+      if (dx < 85 && dy > -230 && dy < 30 && (!best || dx < best.d)) best = { d: dx, uid: gu.uid };
+    }
+    return best ? best.uid : null;
+  }
+  /** Chủ quán đứng gần xe cà phê hoặc hàng khách. */
+  nearCart(): boolean { return this.outdoor && Math.hypot(this.hp.gx - CART.gx, this.hp.gy - CART.gy) < 2.3; }
   /** Điểm nhiệm vụ cần ghé (mã điểm nóng của phố cũ): biểu tượng viền vàng, hiện từ xa. */
   setGoal(hot: string | null): void { this.street.setGoal(hot); }
 
@@ -482,7 +523,7 @@ export class Interior {
       else if (r.walking) anim = "walk";
       if (r.done) {
         if (tr.stay) { this.trip = null; this.free = true; this.face = { dir: tr.dir, back: false }; }
-        else { this.trip = null; this.hp = { ...BAR_SPOTS.me }; this.free = false; }
+        else { this.trip = null; this.hp = { ...this.home }; this.free = false; }
       }
     } else {
       const mag = Math.hypot(this.roam.x, this.roam.y);
@@ -503,7 +544,7 @@ export class Interior {
           anim = ph > 4 && ph < 5.6 ? "wave" : ph > 9 && ph < 10.8 ? "talk" : "idle";
           if (ph > 12.8 && ph < 14.2) this.face = { dir: this.face.dir, back: false }, dir = (this.face.dir * -1) as 1 | -1;
         }
-      } else this.hp = { ...BAR_SPOTS.me };
+      } else this.hp = { ...this.home };
       if (!(this.free && this.hv <= 0.05 && this.idleT % 16 > 12.8 && this.idleT % 16 < 14.2)) dir = this.face.dir;
       back = this.face.back;
     }
@@ -550,9 +591,9 @@ export class Interior {
       if (r.done) { this.npc.delete(key); put(key, look, home, dir0, anim); return; }
       put(key, look, n.pos, r.dir, r.hold ? (n.tr.act === "fix" ? "fix" : "serve") : r.walking ? "walk" : "idle", true, r.back);
     };
-    v.staff.slice(0, 2).forEach((s, i) => putNpc("staff#" + s.look, s.look, BAR_SPOTS.staff[i], i ? -1 : 1, s.anim));
-    if (v.waiter) putNpc("waiter", v.waiter.look, BAR_SPOTS.waiter, -1, v.waiter.anim);
-    if (v.music) put("musician", "kh_dl2", BAR_SPOTS.musician, -1, "sit");
+    v.staff.slice(0, 2).forEach((s, i) => putNpc("staff#" + s.look, s.look, this.outdoor ? CART_STAFF[i] : BAR_SPOTS.staff[i], i ? -1 : 1, s.anim));
+    if (v.waiter && !this.outdoor) putNpc("waiter", v.waiter.look, BAR_SPOTS.waiter, -1, v.waiter.anim);
+    if (v.music && !this.outdoor) put("musician", "kh_dl2", BAR_SPOTS.musician, -1, "sit");
     this.fx += dt;
     if (v.stars !== undefined) {
       const st = `${"★".repeat(Math.round(v.stars))}${"☆".repeat(5 - Math.round(v.stars))} ${v.stars.toFixed(1).replace(".", ",")}`;
@@ -587,10 +628,12 @@ export class Interior {
       else if (gu.state === "leave") { const q = along(1 - k); put(key, gu.look, q.g, (-q.dir) as 1 | -1, "walk", q.back, !q.back); }   // ra về đi ngược lại: hướng đảo
       else { put(key, gu.look, s, s.dir, "sit", true, false, 0.02, mood); if (ai) taken.add(gu.seat); }
     }
+    this.cartNames = v.names;
+    if (v.cart && this.outdoor) this.updateCart(v.cart, dt, put, seen); else this.cartPos.clear();
     this.stoolS.forEach((st, i) => { st.visible = (i >> 1) < this.lay.tables && !taken.has(i); });
     for (const [key, c] of this.chars) {
       if (seen.has(key)) continue;
-      if (key.startsWith("g#")) { this.layer.removeChild(c); c.destroy({ children: true }); this.chars.delete(key); }
+      if (key.startsWith("g#") || key.startsWith("c#")) { this.layer.removeChild(c); c.destroy({ children: true }); this.chars.delete(key); }
       else c.visible = false;
     }
     // ly bẩn trên bàn, bóng bay nhóm tiệc, nốt nhạc
@@ -658,6 +701,63 @@ export class Interior {
     }
     for (const [uid, b] of this.bubbleTexts) if (!want.has(uid)) { b.g.destroy(); b.t.destroy(); this.bubbleTexts.delete(uid); }
   }
+
+  /**
+   * Phase 76: khách ở xe cà phê. Logic khách (đến, xếp hàng, kiên nhẫn, ngồi ghế, về) vẫn của Customers; ở đây chỉ vẽ lại:
+   * đi dọc vỉa hè từ đầu phố tới đúng chỗ trong hàng, đứng quay mặt về xe, ngồi ghế nhựa, rồi quay đi khi về.
+   */
+  private updateCart(c: CartView, dt: number, put: (key: string, look: string, g: Grid, dir: 1 | -1, anim: Anim, front?: boolean, back?: boolean, depthAdd?: number, mood?: Mood) => void, seen: Set<string>): void {
+    const live = new Set<number>();
+    for (const gu of c.guests) {
+      live.add(gu.uid);
+      const stool = CART_STOOLS[Math.min(gu.sit, CART_STOOLS.length - 1)];
+      const from = CART_SPAWN[gu.uid % 2];
+      let pos = this.cartPos.get(gu.uid);
+      if (!pos) { pos = { g: { ...from }, dir: 1, back: false, walk: true }; this.cartPos.set(gu.uid, pos); }
+      const seated = gu.state === "seated" || gu.state === "toSeat";
+      const tgt: Grid = gu.state === "leaving" ? { ...from } : seated ? { gx: stool.gx, gy: stool.gy } : CART_QUEUE(Math.max(0, gu.slot));
+      const dx = tgt.gx - pos.g.gx, dy = tgt.gy - pos.g.gy, d = Math.hypot(dx, dy), step = 1.9 * dt;
+      if (d > 0.04) {
+        const f = Math.min(1, step / d);
+        pos.g = { gx: pos.g.gx + dx * f, gy: pos.g.gy + dy * f };
+        const sx = dx - dy, sy = dx + dy;
+        pos.dir = sx >= 0 ? 1 : -1; pos.back = sy < -0.02; pos.walk = d > step;
+      } else pos.walk = false;
+      let anim: Anim = pos.walk ? "walk" : "idle", dir = pos.dir, back = pos.back;
+      if (!pos.walk) {
+        if (seated && gu.state === "seated") { anim = "sit"; dir = stool.dir as 1 | -1; back = false; }
+        else if (gu.state !== "leaving") { dir = -1; back = false; }   // đứng quay mặt về xe (hướng −gx = sang trái màn hình)
+      }
+      const mood: Mood = gu.state === "waiting" && gu.patience / Math.max(1, gu.max) < 0.4 ? "wave" : "wait";
+      put("c#" + gu.uid, gu.look, pos.g, dir, anim, !back, back, 0.02, mood);
+    }
+    for (const uid of [...this.cartPos.keys()]) if (!live.has(uid)) this.cartPos.delete(uid);
+    // bong bóng món + thanh kiên nhẫn trên đầu khách đầu hàng và khách ngồi
+    const want = new Set<number>();
+    const R = (n: number) => n * this.rs;
+    for (const gu of c.guests) {
+      const pos = this.cartPos.get(gu.uid);
+      if (!pos || gu.state === "leaving" || gu.state === "arriving" || (gu.state === "waiting" && gu.slot > 0)) continue;
+      want.add(gu.uid);
+      let b = this.cartBub.get(gu.uid);
+      if (!b) {
+        const t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 25, fill: 0x4b2e2e } });
+        t.anchor.set(0.5);
+        b = { g: new Graphics(), t }; this.bubbles.addChild(b.g, b.t); this.cartBub.set(gu.uid, b);
+      }
+      const q = iso(pos.g.gx, pos.g.gy), bx = q.x, by = q.y - 250, w = 148, hh = 50, p = Math.max(0, gu.patience / Math.max(1, gu.max));
+      b.g.clear().roundRect(R(bx - w / 2), R(by - hh / 2), R(w), R(hh), R(16)).fill(0xfffaf1).stroke({ width: R(3), color: 0x4b2e2e })
+        .moveTo(R(bx - 9), R(by + hh / 2)).lineTo(R(bx), R(by + hh / 2 + 20)).lineTo(R(bx + 9), R(by + hh / 2)).closePath().fill(0xfffaf1)
+        .roundRect(R(bx - w / 2 + 14), R(by + hh / 2 - 9), R((w - 28) * p), R(5), R(2.5)).fill(p > 0.5 ? 0x3f8a3a : p > 0.25 ? 0xe0a21b : 0xd9463b);
+      const name = this.cartNames[gu.recipe] ?? gu.recipe;
+      if (b.t.text !== name) b.t.text = name;
+      b.t.scale.set(1); b.t.scale.set(Math.min(1, (w - 24) / Math.max(1, b.t.width)) * this.rs);
+      b.t.position.set(R(bx), R(by - 4));
+    }
+    for (const [uid, b] of this.cartBub) if (!want.has(uid)) { b.g.destroy(); b.t.destroy(); this.cartBub.delete(uid); }
+    void seen;
+  }
+  private cartNames: Record<string, string> = {};
 
   /** Chạm vào phòng: khách đang gọi món (bong bóng hoặc người), hoặc ghế bẩn để dọn, hoặc quầy. */
   hit(px: number, py: number, guests: FloorGuest[], dirty: number[]): { kind: "guest"; uid: number } | { kind: "dirty"; seat: number } | { kind: "counter" } | null {
