@@ -165,7 +165,7 @@ export class IsoStreet {
   }
 
   private buildProp(p: Prop): void {
-    const key = propKey(this.meta, p.k), s = this.sprite(key, p.gx, p.gy);
+    const key = p.k === "meo" && this.meta["k_cat0"] ? "k_cat0" : propKey(this.meta, p.k), s = this.sprite(key, p.gx, p.gy);
     if (!s || !this.layer) return;
     if (p.flip) s.scale.x *= -1;
     s.zIndex = p.gx + p.gy + (p.z ?? 0) * 0.01;
@@ -286,7 +286,12 @@ export class IsoStreet {
       const p = iso(b.gx, b.gy);
       b.s.position.set(p.x * R, (p.y + Math.sin(t * 1.3 + b.ph) * 2.2) * R); b.s.rotation = Math.sin(t * 0.9 + b.ph) * 0.018; b.s.zIndex = b.gx + b.gy;
     }
-    if (this.cat) this.cat.scale.y = this.catBase * (1 + Math.sin(t * 2.1) * 0.02);
+    if (this.cat) {
+      this.cat.scale.y = this.catBase * (1 + Math.sin(t * 2.1) * 0.02);
+      // 6 giây một vòng: 3 giây ngồi yên (đuôi buông), 3 giây vẫy đuôi
+      const ph = t % 6, f = ph < 3 ? 0 : [0, 1, 2, 3, 2, 1][Math.floor((ph - 3) * 4) % 6], tx = this.tex?.get("st:k_cat" + f);
+      if (tx && this.cat.texture !== tx) this.cat.texture = tx;
+    }
     // đèn đường: sáng dần từ 17:30, tắt lúc 5:30
     const h = minute / 60, dark = h < 5.5 || h >= 18.5 ? 1 : h >= 17.5 ? h - 17.5 : h < 6.5 ? 6.5 - h : 0;
     for (const l of this.lamps) { l.g.visible = dark > 0.02; l.g.alpha = dark * (0.92 + Math.sin(t * 7 + l.ph) * 0.05); }

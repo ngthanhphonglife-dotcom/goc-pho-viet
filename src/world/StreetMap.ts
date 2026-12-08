@@ -74,7 +74,7 @@ add("hopthu", 11.8, -2.0, { solid: [0.2, 0.2] });
 add("xemay", 9.2, -8.8, { flip: true, solid: [0.35, 0.5] }); add("xemay", 9.6, 21.6, { solid: [0.35, 0.5] }); add("xedap", 10.0, -4.2, { solid: [0.3, 0.45] });
 add("xehang", 10.4, 26.4, { solid: [0.7, 0.8] }); add("banxanh", 9.5, 27.6, { solid: [0.4, 0.4] }); add("ghenhua", 9.0, 27.2); add("ghenhua", 10.1, 28.2);
 add("chau1", 8.4, 27.4); add("chau2", 8.3, 31.8); add("chau1", 8.3, -1.4);
-add("meo", 10.4, 8.6, { z: 1 });
+add("meo", 8.8, 11.4, { z: 1 });
 add("bien", 11.9, 10.4, { solid: [0.15, 0.15] }); add("bien", 15.9, 14.6, { solid: [0.15, 0.15] });
 add("ringtable", 9.6, bld("cho").gy0 + 2.2, { night: true }); add("shuttle", 17.6, 12.6, { shuttle: true });
 // ---- phía công viên
@@ -116,6 +116,7 @@ export function streetAssets(meta: Record<string, unknown>): string[] {
   for (const k of VEHICLES) for (const d of ["dl", "ur"]) names.add(`v_${k}_${d}`);
   for (const t of TILE_NAMES) names.add("t_" + t);
   for (const k of ["thuyen", "thuyenmai"]) names.add("k_" + k);
+  for (let i = 0; i < 4; i++) names.add("k_cat" + i);
   for (const id of PED_SETS) for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) names.add(`c_${id}_${d}${i}`);
   return [...names].filter((n) => meta[n]);
 }

@@ -110,6 +110,26 @@ for pid in PED:
     for i, f in enumerate(r1): save(f"c_{pid}_walkF{i}", f, width=f.width * unit, anchor="centroid")
     for i, f in enumerate(r2): save(f"c_{pid}_walkB{i}", f, width=f.width * unit, anchor="centroid")
 
+# ---- mèo vẫy đuôi (cat.png: 6 con ngồi; dùng con 2, 3 và con 4, 5 lật ngược), căn theo đầu, cùng một khung
+cf = sorted(cut(S + "cat.png", dil=6, big=300, join=200), key=lambda f: f[0])
+assert len(cf) == 6
+pick = [(cf[1][2], False), (cf[2][2], False), (cf[3][2], True), (cf[4][2], True)]
+pick = [im.transpose(Image.FLIP_LEFT_RIGHT) if fl else im for im, fl in pick]
+def headx(im):
+    ys, xs = np.nonzero(np.asarray(im)[:40, :, 3] > 60); return float(np.median(xs))
+hxs = [headx(im) for im in pick]
+L = max(hxs); Rr = max(im.width - h for im, h in zip(pick, hxs)); Hc = max(im.height for im in pick)
+paws = pick[1].height                       # con đuôi dựng thẳng: đáy ảnh là chân
+sc = 58 / paws
+for i, (im, h) in enumerate(zip(pick, hxs)):
+    cv = Image.new("RGBA", (round(L + Rr), Hc), (0, 0, 0, 0)); cv.alpha_composite(im, (round(L - h), 0))
+    save(f"k_cat{i}", cv, width=cv.width * sc, anchor="custom", ax=L / cv.width, ay=paws / Hc)
+
+# k_ringtable, k_shuttle chép tay từ ảnh chill: giữ nguyên mục cũ trong street.json (nếu có)
+if os.path.exists(OUT + "street.json"):
+    _old = json.load(open(OUT + "street.json"))
+    for _k in ("k_ringtable", "k_shuttle"):
+        if _k in _old: meta.setdefault(_k, _old[_k])
 json.dump(meta, open(OUT + "street.json", "w"), indent=0)
 tot = sum(os.path.getsize(OUT + p) for p in os.listdir(OUT) if p.endswith(".png"))
 print(len(meta), "ảnh,", tot // 1024, "KB")
