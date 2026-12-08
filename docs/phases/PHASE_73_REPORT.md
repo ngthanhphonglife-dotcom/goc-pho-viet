@@ -30,7 +30,12 @@ Phase đang làm, chưa xong. Đã làm bước A (0.85.3) và bước B (0.85.4
 - **Đứng rảnh có sinh khí:** chủ quán đứng ở ngoài quầy thì cứ ~16 giây vẫy tay, nói chuyện, quay nhìn sang phía kia.
 - Test: `phase73` thêm ca người phụ đi ra bàn rồi về, chủ quán tăng tốc êm (bước đầu ngắn hơn bước sau).
 
+## Trò chill dùng hình mới (0.85.8)
+- Hình người chơi vẽ (`tools/art/chill_src/`) cắt bằng `tools/art/chill_pack.py` ra `public/art/chill/`: 18 khung chủ quán (câu cá, ném vòng, đá cầu, mỗi trò 6 khung) và 12 đồ vật (cần câu, bến gỗ, cá chép vàng, cá bạc, ủng, giỏ, bàn ném vòng, vòng, cầu, giỏ quà, bảng thưởng, lau sậy); lòng vòng và lòng cần câu được làm trong suốt. Xem thử: `docs/art/chill_frames.png`.
+- `ChillPanel`: ba mini-game giữ nguyên luật và nút (test Phase 71 không đổi) nhưng chủ quán nay hoạt hình theo từng bước: câu cá (kéo cần, quăng, chờ, cá cắn, giật, giơ cá), ném vòng (vung tay, vòng bay, reo mừng / tiếc), đá cầu (đá chân trái / phải theo nhịp, hụt thì ôm đầu, giỏi thì reo). Bến gỗ, lau sậy, bàn ném vòng, cầu hiện bằng hình thật; cá bắt được hiện đúng loại.
+- **Chưa làm:** chơi các trò này ngay trong cảnh (đi tới bến sông / bàn ném vòng bằng cần điều khiển). Ba nơi chơi nằm ở khu bản đồ ngoài quán, chưa có cảnh chéo; sẽ làm cùng Phase 75 (viết lại khu phố nhìn chéo).
+
 ## Còn làm
-- Bước C: trò chill (câu cá, ném vòng, đá cầu) chơi thật trong cảnh.
+- Bước C còn lại: chơi trò chill ngay trong cảnh (cùng Phase 75, khu phố nhìn chéo).
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (bản thử TestFlight, chưa phát hành)
