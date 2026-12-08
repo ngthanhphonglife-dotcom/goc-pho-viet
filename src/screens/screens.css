@@ -60,6 +60,8 @@
 /* Chuyển cảnh */
 .fader { position: absolute; inset: 0; background: var(--cream); opacity: 0; pointer-events: none; transition: opacity 350ms ease; z-index: 50; }
 .fader.on { opacity: 1; pointer-events: auto; }
+.fader-msg { position: absolute; left: 0; right: 0; top: 50%; margin: 0; text-align: center; font-size: 15px; color: var(--ink, #5b3a29); opacity: 0; transition: opacity 250ms ease 400ms; }
+.fader.msg .fader-msg { opacity: .85; }
 
 /* Panel modal (Chơi mới, Cài đặt) dùng lại .overlay/.card của Master UI */
 .modal { z-index: 30; }

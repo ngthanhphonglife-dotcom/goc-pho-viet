@@ -7,17 +7,26 @@ export type G = { gx: number; gy: number };
 /** Hộp cấm: [gx0, gy0, gx1, gy1]. */
 type Box = [number, number, number, number];
 
-/** Ranh giới khu đi lại (Phase 75: quán + sân + vườn + cả phố, vỉa hè, công viên tới bờ sông). */
+/** Ranh giới khu đi lại ngoài phố (Phase 75: sân + vườn + cả phố, vỉa hè, công viên tới bờ sông). */
 export const LAND = { x0: 0.3, y0: -21.6, x1: 19.3, y1: 32.6 };
+/** Phase 77: trong quán chỉ đi được trong phòng (kể cả bậc cửa), không ra phố. */
+export const LAND_IN = { x0: 0.3, y0: 0.3, x1: 7.75, y1: 7.75 };
+let outScene = false;
+/** Phase 77: phố và quán là hai cảnh riêng: đổi bản đồ va chạm theo cảnh đang chơi. */
+export function setRoamScene(out: boolean): void { outScene = out; }
 const R = 0.2;   // bán kính chủ quán
 
-/** Cố định: tường, quầy, tủ lạnh. Lối vào quán: mặt trước gx 3..5, mặt phải gy 3..4. */
-const FIXED: Box[] = [
+/** Trong quán: tường, quầy, tủ lạnh. Lối ra: mặt trước gx 3..5, mặt phải gy 3..4. */
+const FIXED_IN: Box[] = [
   [0, 6.95, 3.0, 7.32], [5.0, 6.95, 7.32, 7.32],   // tường trước (chừa lối gx 3..5)
   [6.95, 0, 7.32, 3.0], [6.95, 4.0, 7.32, 6.95],   // tường phải (chừa lối gy 3..4)
   [1.0, 1.5, 2.05, 4.35],                           // quầy
   [0, 5.6, 1.4, 7.0],                               // tủ mát
-  [8.4, 7.75, 11.6, 8.05],                          // hàng rào tre
+];
+/** Ngoài phố: cả khối quán (mặt tiền đặc, cửa ở gy 3..4 là điểm "Vào quán"), hàng rào tre. */
+const FIXED_OUT: Box[] = [
+  [0, 0, 7.0, 7.0],
+  [8.4, 7.75, 11.6, 8.05],
 ];
 /** Cây, đèn, xe, bàn ngoài trời: [tâm gx, tâm gy, nửa rộng gx, nửa rộng gy]. */
 const PROPS: [number, number, number, number][] = [
@@ -28,22 +37,24 @@ const PROPS: [number, number, number, number][] = [
 /** Bàn i (chỉ khi quán đã có bàn đó): chỉ mặt bàn chặn; ghế nhựa nhỏ, chủ quán đi sát được. */
 const TABLES: { x: number; y: number }[] = [{ x: 5.0, y: 3.3 }, { x: 3.0, y: 4.3 }, { x: 5.0, y: 5.3 }, { x: 3.4, y: 1.0 }, { x: 3.0, y: 6.0 }];
 
-const boxes = (tables: number): Box[] => {
-  const out: Box[] = [...FIXED, ...STREET_BOXES, ...PROP_BOXES];
-  for (const [cx, cy, hx, hy] of PROPS) out.push([cx - hx, cy - hy, cx + hx, cy + hy]);
-  for (let i = 0; i < Math.min(tables, TABLES.length); i++) {
-    const t = TABLES[i];
-    out.push([t.x - 0.1, t.y - 0.1, t.x + 1.1, t.y + 1.1]);
+const boxes = (tables: number, out_: boolean): Box[] => {
+  if (!out_) {
+    const inn: Box[] = [...FIXED_IN];
+    for (let i = 0; i < Math.min(tables, TABLES.length); i++) { const t = TABLES[i]; inn.push([t.x - 0.1, t.y - 0.1, t.x + 1.1, t.y + 1.1]); }
+    return inn;
   }
+  const out: Box[] = [...FIXED_OUT, ...STREET_BOXES, ...PROP_BOXES];
+  for (const [cx, cy, hx, hy] of PROPS) out.push([cx - hx, cy - hy, cx + hx, cy + hy]);
   return out;
 };
 
 const cache = new Map<number, Box[]>();
-const bx = (tables: number): Box[] => { let b = cache.get(tables); if (!b) { b = boxes(tables); cache.set(tables, b); } return b; };
+const bx = (tables: number): Box[] => { const k = outScene ? -1 : tables; let b = cache.get(k); if (!b) { b = boxes(tables, outScene); cache.set(k, b); } return b; };
 
 /** Điểm (gx, gy) có bị chặn không (ngoài khu đất hoặc vào ô cấm đã nới bán kính). */
 export function blocked(gx: number, gy: number, tables: number): boolean {
-  if (gx < LAND.x0 || gx > LAND.x1 || gy < LAND.y0 || gy > LAND.y1) return true;
+  const L = outScene ? LAND : LAND_IN;
+  if (gx < L.x0 || gx > L.x1 || gy < L.y0 || gy > L.y1) return true;
   for (const [x0, y0, x1, y1] of bx(tables)) if (gx > x0 - R && gx < x1 + R && gy > y0 - R && gy < y1 + R) return true;
   return false;
 }

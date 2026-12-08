@@ -25,6 +25,9 @@ export class IsoStreet {
   private meta: StreetMeta = {};
   private tex: Map<string, Texture> | null = null;
   private layer: Container | null = null;
+  /** Phase 77: phố và quán là hai cảnh riêng — mọi vật của phố nằm chung lớp quán nên phải nhớ để tắt / bật cả loạt (renderable, không đụng visible). */
+  private items: Container[] = [];
+  private shown = true;
   private time = 0;
   private bld: { s: Sprite; z: number; x0: number; x1: number; y0: number; y1: number }[] = [];
   private sway: Sway[] = [];
@@ -53,6 +56,20 @@ export class IsoStreet {
     groundHost.addChild(this.ground);
   }
 
+  private put(o: Container): void {
+    if (!this.layer) return;
+    this.layer.addChild(o);
+    o.renderable = this.shown;
+    if (this.items.length > 400) this.items = this.items.filter((x) => !x.destroyed);
+    this.items.push(o);
+  }
+  /** Cảnh ngoài phố: hiện / ẩn toàn bộ phố (ô nền, nhà, xe, người, đèn, biểu tượng). */
+  setShown(on: boolean): void {
+    this.shown = on;
+    this.ground.renderable = on; this.glow.renderable = on;
+    for (const o of this.items) if (!o.destroyed) o.renderable = on;
+  }
+
   private sprite(key: string | null, gx: number, gy: number, z = 0): Sprite | null {
     if (!key) return null;
     const m = this.meta[key], t = this.tex?.get("st:" + key);
@@ -73,19 +90,19 @@ export class IsoStreet {
       if (!s) continue;
       const m = meta[b.name], p = iso(FACADE, b.gy1);
       s.zIndex = FACADE + b.gy0 + 0.5;
-      layer.addChild(s);
+      this.put(s);
       this.bld.push({ s, z: s.zIndex, x0: p.x - m.ax * m.w, x1: p.x + (1 - m.ax) * m.w, y0: p.y - m.ay * m.h, y1: p.y });
     }
     for (const p of PROPS) this.buildProp(p);
     // đài phun nước, hơi bốc từ xe bán hàng, vệt sáng trên sông
     const fm = meta.k_phunnuoc;
-    if (fm) { const p = iso(18.0, GATE_Y), g = new Graphics(); g.zIndex = 18.0 + GATE_Y + 0.02; layer.addChild(g); this.fountain = { x: p.x, y: p.y, h: fm.h, g }; }
+    if (fm) { const p = iso(18.0, GATE_Y), g = new Graphics(); g.zIndex = 18.0 + GATE_Y + 0.02; this.put(g); this.fountain = { x: p.x, y: p.y, h: fm.h, g }; }
     this.glintG.zIndex = 0; this.ground.addChild(this.glintG);
     for (let i = 0; i < 70; i++) { const gx = RIVER.x0 + 0.2 + this.rnd() * (RIVER.x1 - RIVER.x0 - 0.4), gy = STREET.y0 + this.rnd() * (STREET.y1 - STREET.y0); this.glints.push({ x: gx, y: gy, ph: this.rnd() * 6.28, sp: 0.5 + this.rnd(), g: this.glintG }); }
     // thuyền trôi
     for (const [k, gx, gy, sp] of [["k_thuyen", 22.3, 10, 0.34], ["k_thuyenmai", 23.6, -6, 0.26], ["k_thuyen", 23.1, 25, 0.3]] as const) {
       const s = this.sprite(k, gx, gy); if (!s) continue;
-      layer.addChild(s); this.boats.push({ s, gx, gy, sp, ph: this.rnd() * 6, key: k });
+      this.put(s); this.boats.push({ s, gx, gy, sp, ph: this.rnd() * 6, key: k });
     }
     // biểu tượng nổi trên các điểm tương tác (hiện khi chủ quán đến gần)
     for (const o of POIS) {
@@ -110,7 +127,7 @@ export class IsoStreet {
       const set = PED_SETS[i % PED_SETS.length];
       if (!metas[set] || !pedTex.has(`guest:c_${set}:walkF0`)) continue;
       const ai = new StaffAI(metas[set], pedTex, "c_" + set, rs, i + 3);
-      layer.addChild(ai);
+      this.put(ai);
       const side = (i % 2) as 0 | 1;
       this.peds.push({ ai, gx: this.laneX(side), gy: STREET.y0 + 1 + this.rnd() * (STREET.y1 - STREET.y0 - 2), vy: this.rnd() < 0.5 ? 1 : -1, sp: 0.8 + this.rnd() * 0.5, side, state: "walk", t: 0, toX: 0, crossed: 0, set });
     }
@@ -169,12 +186,12 @@ export class IsoStreet {
     if (p.flip) s.scale.x *= -1;
     s.zIndex = p.gx + p.gy + (p.z ?? 0) * 0.01;
     if (p.k === "lancan") s.zIndex = p.gx + p.gy + 0.4;
-    this.layer.addChild(s);
+    this.put(s);
     if (p.sway) this.sway.push({ s, amp: 0.018 * p.sway, ph: hash(p.gx, p.gy) * 6.28, rate: 0.9 + hash(p.gy, p.gx) * 0.6 });
     if (p.night) { this.nightS.push(s); s.visible = false; }
     if (p.shuttle) this.shuttles.push({ s, y: s.y, ph: hash(p.gx, p.gy) * 6 });
     if (p.k === "meo") { this.cat = s; this.catBase = s.scale.y; }
-    if (p.cart) { const cp = iso(p.gx, p.gy), cg = new Graphics(); cg.zIndex = p.gx + p.gy + 0.5; this.layer.addChild(cg); this.carts.push({ x: cp.x, y: cp.y, g: cg }); }
+    if (p.cart) { const cp = iso(p.gx, p.gy), cg = new Graphics(); cg.zIndex = p.gx + p.gy + 0.5; this.put(cg); this.carts.push({ x: cp.x, y: cp.y, g: cg }); }
     if (p.lamp) {
       const m = this.meta[key!], g = new Graphics(), q = iso(p.gx, p.gy), hx = p.k === "den" ? 0.18 * m.w : 0, hy = -0.9 * m.h;
       for (const [r, a] of [[90, 0.08], [60, 0.12], [34, 0.2], [14, 0.5]] as const) g.ellipse(0, 0, r * 1.5, r * 0.75).fill({ color: 0xffd877, alpha: a });
@@ -193,7 +210,7 @@ export class IsoStreet {
     const len = { moto: 1.2, ship: 1.2, xedap: 1.1, taxi: 2.1, buyt: 3.8 }[kind] ?? 1.5, vmax = ({ moto: 3.0, ship: 3.4, xedap: 1.3, taxi: 2.8, buyt: 2.3 }[kind] ?? 2.5) * (0.9 + this.rnd() * 0.25);
     const gy = atY ?? (dir > 0 ? STREET.y0 - 3 : STREET.y1 + 3);
     if (atY !== undefined && this.vehs.some((v) => v.dir === dir && Math.abs(v.gy - gy) < v.len + len + 1.5)) { s.destroy(); return; }
-    this.layer.addChild(s);
+    this.put(s);
     this.vehs.push({ s, kind, dir, gx: dir > 0 ? ROAD.laneDown : ROAD.laneUp, gy, v: vmax, vmax, len, served: kind !== "buyt" || dir < 0, dwell: 0, ph: this.rnd() * 6 });
   }
 
@@ -345,7 +362,7 @@ export class IsoStreet {
     if (this.fountain && !this.fountain.g.destroyed) this.fountain.g.destroy(); for (const c of this.carts) if (!c.g.destroyed) c.g.destroy(); this.carts = []; this.cat = null;
     for (const c of this.ground.removeChildren()) c.destroy();
     for (const c of this.glow.removeChildren()) c.destroy();
-    this.nightS = []; this.shuttles = []; this.marks = [];
+    this.nightS = []; this.shuttles = []; this.marks = []; this.items = [];
     this.vehs = []; this.peds = []; this.bld = []; this.sway = []; this.boats = []; this.lamps = []; this.glints = [];
     this.fountain = null;
     this.glintG = new Graphics(); this.riverG = new Graphics();
