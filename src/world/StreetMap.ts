@@ -34,7 +34,7 @@ const bld = (n: string) => BUILDINGS.find((b) => b.name === n)!;
 const mid = (n: string) => (bld(n).gy0 + bld(n).gy1) / 2;
 
 /** Điểm tương tác trong phố: đứng gần thì hiện nút; `hot` = mã điểm nóng của phố cũ (mở đúng bảng cũ), `chill` = trò chill ngoài giờ. */
-export interface Poi { id: string; gx: number; gy: number; r: number; label: string; icon: string; hot?: string; chill?: "fish" | "ring" | "kick"; night?: boolean }
+export interface Poi { id: string; gx: number; gy: number; r: number; label: string; icon: string; hot?: string; chill?: "fish" | "ring" | "kick"; night?: boolean; need?: "rival" | "fruit" }
 export const POIS: Poi[] = [
   { id: "ubnd", gx: 9.4, gy: mid("ubnd"), r: 1.7, label: "UBND phường", icon: "🏛️", hot: "ubnd" },
   { id: "nganhang", gx: 9.4, gy: mid("nganhang"), r: 1.7, label: "Ngân hàng", icon: "🏦", hot: "nganhang" },
@@ -51,6 +51,8 @@ export const POIS: Poi[] = [
   { id: "fish", gx: 19.0, gy: 7.0, r: 1.3, label: "Câu cá", icon: "🎣", chill: "fish" },
   { id: "ring", gx: 9.6, gy: bld("cho").gy0 + 1.4, r: 1.3, label: "Ném vòng chợ đêm", icon: "🎯", chill: "ring", night: true },
   { id: "kick", gx: 17.6, gy: 12.6, r: 1.3, label: "Đá cầu", icon: "🏸", chill: "kick" },
+  { id: "rival", gx: 15.7, gy: 11.65, r: 1.3, label: "Phố Mới Coffee (quán đối diện)", icon: "🏪", hot: "rival", need: "rival" },
+  { id: "fruit", gx: 11.2, gy: 17.3, r: 1.3, label: "Xe trái cây Dì Chín", icon: "🍉", hot: "fruit", need: "fruit" },
 ];
 
 export type Box = [number, number, number, number];
@@ -119,17 +121,32 @@ export function propKey(meta: Record<string, unknown>, k: string): string | null
 }
 export const VEHICLES = ["moto", "ship", "xedap", "taxi", "buyt", "xeom", "congan", "csgt", "cuuthuong"];
 export const PED_SETS = ["granny", "boy", "office", "vendor", "worker", "mother"];
-/** Phase 79: nhân vật có tên của phố (vẽ riêng, không lẫn vào người đi đường): mỗi người một lộ trình điểm dừng [gx, gy, giây đứng]; ở mỗi điểm đứng yên rồi đi tiếp, hết vòng thì quay lại. */
-export interface NpcRoute { id: string; speed: number; stops: [number, number, number][] }
+/**
+ * Phase 79–81: nhân vật có tên của phố (vẽ riêng, không lẫn vào người đi đường). Mỗi điểm dừng [gx, gy, giây đứng, nhìn về gx, nhìn về gy].
+ * `home`: lúc rảnh (loanh quanh trước cửa nơi làm việc). `duty`: lúc làm nhiệm vụ theo lịch tuần tra của phố cũ (Patrol): `officer` là mã người trong Patrol,
+ * `on` là các chế độ Patrol coi là đang làm nhiệm vụ (CSGT đứng chốt giờ cao điểm, công an đi tuần 9:00 / 20:00, trật tự đô thị / y tế ghé kiểm tra xe cà phê).
+ */
+export type NpcStop = [number, number, number, number?, number?];
+export interface NpcRoute { id: string; speed: number; home: NpcStop[]; officer?: string; on?: string[]; duty?: NpcStop[]; dutySpeed?: number }
 const nmid = (n: string) => mid(n);
+/** Chỗ người kiểm tra đứng trước xe cà phê (nhìn về chủ quán). */
+export const CART_INSPECT: NpcStop = [11.5, 4.5, 9999, 10.5, 5.4];
 export const NPC_ROUTES: NpcRoute[] = [
-  { id: "chutu", speed: 0.5, stops: [[9.3, nmid("suaxe") - 0.5, 6], [9.9, nmid("suaxe") + 0.7, 5], [9.3, nmid("suaxe") + 0.2, 4]] },
-  { id: "coba", speed: 0.45, stops: [[9.3, nmid("taphoa") + 0.4, 7], [9.8, nmid("taphoa") - 0.6, 5]] },
-  { id: "bacsi", speed: 0.55, stops: [[9.4, nmid("yte") + 0.3, 8], [10.4, nmid("yte") - 0.8, 4], [9.4, nmid("yte") - 0.3, 5]] },
-  { id: "congan", speed: 0.7, stops: [[11.5, nmid("congan"), 5], [11.5, 4, 3], [11.5, 13.5, 4], [11.5, nmid("congan") + 4, 3]] },
-  { id: "qltt", speed: 0.65, stops: [[11.4, nmid("nha1"), 6], [11.4, 21, 5], [11.4, 16.5, 4]] },
-  { id: "csgt", speed: 0.5, stops: [[12.15, CROSS_Y - 0.9, 9], [12.15, CROSS_Y + 0.9, 6]] },
+  { id: "chutu", speed: 0.5, home: [[9.3, nmid("suaxe") - 0.5, 6], [9.9, nmid("suaxe") + 0.7, 5], [9.3, nmid("suaxe") + 0.2, 4]] },
+  { id: "coba", speed: 0.45, home: [[9.3, nmid("taphoa") + 0.4, 7], [9.8, nmid("taphoa") - 0.6, 5]] },
+  { id: "bacsi", speed: 0.55, home: [[9.4, nmid("yte") + 0.3, 8], [10.4, nmid("yte") - 0.8, 4], [9.4, nmid("yte") - 0.3, 5]],
+    officer: "yte", on: ["toStall", "inspect"], duty: [[11.5, nmid("yte"), 0], CART_INSPECT], dutySpeed: 1.3 },
+  { id: "congan", speed: 0.6, home: [[9.4, nmid("congan") + 0.5, 8], [10.3, nmid("congan") - 0.5, 5]],
+    officer: "congan", on: ["pass", "pause"], duty: [[11.5, nmid("congan"), 0], [11.5, 3.4, 4, 10.5, 5.4], [11.5, 13.5, 3], [11.5, nmid("congan") + 2, 2]], dutySpeed: 1.0 },
+  { id: "qltt", speed: 0.6, home: [[9.4, nmid("nha1") + 0.3, 8], [10.3, nmid("nha1") - 0.5, 5]],
+    officer: "tratu", on: ["toStall", "inspect"], duty: [[11.5, nmid("nha1"), 0], CART_INSPECT], dutySpeed: 1.2 },
+  { id: "csgt", speed: 0.5, home: [[10.1, nmid("congan") + 1.4, 10], [10.6, nmid("congan") + 0.6, 6]],
+    officer: "csgt", on: ["toPost", "post"], duty: [[12.15, CROSS_Y - 0.9, 9, 14, CROSS_Y], [12.15, CROSS_Y + 0.9, 6, 14, CROSS_Y]], dutySpeed: 1.1 },
 ];
+/** Phase 81: ki-ốt "Phố Mới Coffee" của anh Khang (quán đối diện) trên vỉa hè công viên, gần vạch qua đường. */
+export const RIVAL_K = { gx: 16.3, gy: 10.6, w: 1.15, d: 2.1 };
+/** Phase 81: xe trái cây của Dì Chín trên sân trước tiệm, cạnh trạm xe buýt. */
+export const FRUIT_K = { gx: 10.3, gy: 16.9 };
 export const NPC_SETS = NPC_ROUTES.map((r) => r.id);
 export const TILE_NAMES = ["gach", "gachvang", "lat", "bovia", "nhua", "nhua2", "nhuavach", "vachsang", "nap", "co", "co2", "cohoa", "gachbong", "bosong", "nuoc", "nuocsen"];
 /** Ảnh cần nạp cho phố (bỏ các nhà chưa dùng, xe chỉ nạp hai hướng chạy dọc phố). */

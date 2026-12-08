@@ -155,5 +155,7 @@ export class Patrol {
     }
   }
 
+  /** Phase 81: chế độ hiện tại của từng người (phố nhìn chéo hiện theo). */
+  get modes(): Record<string, string> { const o: Record<string, string> = {}; for (const x of this.officers) o[x.id] = this.enabled ? x.mode : "away"; return o; }
   snapshot() { return this.officers.map((o) => ({ id: o.id, mode: o.mode, x: o.c.wx, y: o.c.wy, visible: o.c.visible, anim: o.c.anim, umbrella: o.c.umbrellaShown })); }
 }

@@ -14,6 +14,12 @@ export const LAND_IN = { x0: 0.3, y0: 0.3, x1: 7.75, y1: 7.75 };
 let outScene = false;
 /** Phase 77: phố và quán là hai cảnh riêng: đổi bản đồ va chạm theo cảnh đang chơi. */
 export function setRoamScene(out: boolean): void { outScene = out; }
+let extra: Box[] = [];
+/** Phase 81: vật cản lúc có lúc không ngoài phố (ki-ốt quán đối diện, xe trái cây). */
+export function setRoamExtra(b: Box[]): void {
+  if (b.length === extra.length && b.every((x, i) => x.every((v, j) => v === extra[i][j]))) return;
+  extra = b; cache.delete(-1);
+}
 const R = 0.2;   // bán kính chủ quán
 
 /** Trong quán: tường, quầy, tủ lạnh. Lối ra: mặt trước gx 3..5, mặt phải gy 3..4. */
@@ -43,7 +49,7 @@ const boxes = (tables: number, out_: boolean): Box[] => {
     for (let i = 0; i < Math.min(tables, TABLES.length); i++) { const t = TABLES[i]; inn.push([t.x - 0.1, t.y - 0.1, t.x + 1.1, t.y + 1.1]); }
     return inn;
   }
-  const out: Box[] = [...FIXED_OUT, ...STREET_BOXES, ...PROP_BOXES];
+  const out: Box[] = [...FIXED_OUT, ...STREET_BOXES, ...PROP_BOXES, ...extra];
   for (const [cx, cy, hx, hy] of PROPS) out.push([cx - hx, cy - hy, cx + hx, cy + hy]);
   return out;
 };

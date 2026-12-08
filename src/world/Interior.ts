@@ -1,8 +1,8 @@
 import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
 import { HeroAI, type HeroMeta, type PoseMeta } from "./HeroAI";
-import { findPath, setRoamScene, slide, stickToGrid } from "./Roam";
-import { IsoStreet, type StreetMeta } from "./IsoStreet";
+import { findPath, setRoamExtra, setRoamScene, slide, stickToGrid } from "./Roam";
+import { IsoStreet, type StreetMeta, type StreetState } from "./IsoStreet";
 import { CART, CART_HERO, CART_QUEUE, CART_SPAWN, CART_STAFF, CART_STOOLS, POIS } from "./StreetMap";
 import { GuestAI, StaffAI, aiSet, staffSet, type GuestMeta, type Mood } from "./GuestAI";
 import type { FloorGuest } from "../core/ShopFloor";
@@ -54,7 +54,9 @@ export interface InteriorView { guests: FloorGuest[]; dirty: number[]; staff: { 
   /** Phase 76: Ra phố bằng phố chéo — khách xếp hàng ở xe cà phê. */
   cart?: CartView;
   /** Phase 78: mặt bằng ngoài phố — "open" quán đã khai trương, "rent" còn cho thuê, "soon" đã ký đang sửa; `shopSign` là chữ trên bảng khi chưa khai trương. */
-  shop?: "open" | "rent" | "soon"; shopSign?: string }
+  shop?: "open" | "rent" | "soon"; shopSign?: string;
+  /** Phase 81: trạng thái phố cũ (lịch tuần tra, quán đối diện, xe trái cây) để phố nhìn chéo hiện theo. */
+  street?: StreetState }
 
 /** Phase 76: khách ở xe cà phê ngoài sân hiên (Ra phố). */
 export interface CartGuest { uid: number; look: string; state: "arriving" | "waiting" | "leaving" | "toSeat" | "seated"; slot: number; patience: number; max: number; recipe: string; mood: "happy" | "ok" | "meh" | "angry" | null; sit: number }
@@ -150,7 +152,7 @@ export class Interior {
     this.hero?.destroy({ children: true });
     this.streetMeta = street ?? null;
     this.buildScene(tex);
-    if (street) this.street.build(street, tex, rs, this.layer);
+    if (street) this.street.build(street, tex, rs, this.layer, guests);
     this.hero = new HeroAI(meta.hero, tex, rs);
     if (poses) this.hero.setPoses(poses, tex);
     this.layer.addChild(this.hero);
@@ -593,6 +595,7 @@ export class Interior {
       const h = minute / 60;
       for (const o of POIS) {
         if (o.night && !(h >= 18.5 || h < 5.5)) continue;
+        if (!this.street.poiOn(o)) continue;   // Phase 81: ki-ốt quán đối diện / xe trái cây chỉ khi có mặt
         const d = Math.hypot(me.gx - o.gx, me.gy - o.gy);
         if (d < o.r && (!best || d < best.d)) best = { d, r: { kind: "poi", id: o.id, hot: o.hot, chill: o.chill, label: o.label } };
       }
@@ -632,6 +635,11 @@ export class Interior {
   nearCart(): boolean { return this.outdoor && Math.hypot(this.hp.gx - CART.gx, this.hp.gy - CART.gy) < 2.3; }
   /** Điểm nhiệm vụ cần ghé (mã điểm nóng của phố cũ): biểu tượng viền vàng, hiện từ xa. */
   setGoal(hot: string | null): void { this.street.setGoal(hot); }
+  /** Phase 81: xe ôm phố cũ vừa chở khách → xe ôm có khách chạy trên phố nhìn chéo. */
+  xeomRide(): void { if (this.outdoor) this.street.spawnKind("xeom"); }
+  /** Phase 81: chủ quán đẩy cần điều khiển vào cửa bao lâu (giây): Boot đổi cảnh khi đủ lâu, khỏi phải bấm nút. */
+  doorPush = 0;
+  get streetState() { return this.street.state; }
   get npcState() { return this.street.npcState; }
 
   /** Đi một bước theo chuyến (đi tới bàn, đứng làm việc, đi về): dùng cho chủ quán và cho người phụ / phục vụ. */
@@ -683,10 +691,15 @@ export class Interior {
       const mag = Math.hypot(this.roam.x, this.roam.y);
       if (mag > 0.12) this.hdir = stickToGrid(this.roam.x, this.roam.y);
       this.hv += ((mag > 0.12 ? 1 : 0) - this.hv) * Math.min(1, dt * 12);   // tăng / giảm tốc êm, không giật
+      if (this.hv <= 0.05) this.doorPush = 0;
       if (this.hv > 0.05) {   // cần điều khiển: đi tự do, va chạm tường / quầy / bàn, trượt dọc vật cản
         const g = this.hdir, m = 3.1 * dt * this.hv;
         this.hp = slide(this.hp, g.gx * m, g.gy * m, this.lay.tables);
         this.free = true; this.idleT = 0;
+        // Phase 81: đi thẳng vào cửa là đổi cảnh (ngoài phố: đẩy về phía mặt tiền ở cửa; trong quán: đẩy ra lối ra)
+        const me = this.hp, into = this.outdoor ? Math.hypot(me.gx - DOOR_OUT.gx, me.gy - DOOR_OUT.gy) < 0.75 && g.gx < -0.55
+          : (Math.hypot(me.gx - 7.45, me.gy - 3.5) < 0.7 && g.gx > 0.55) || (Math.hypot(me.gx - 4.0, me.gy - 7.45) < 0.7 && g.gy > 0.55);
+        this.doorPush = into ? this.doorPush + dt : 0;
         const sx = g.gx - g.gy, sy = g.gx + g.gy;
         this.face = { dir: sx >= 0 ? 1 : -1, back: sy < -0.2 };
         anim = "walk";
@@ -738,7 +751,10 @@ export class Interior {
       c.zIndex = g.gx + g.gy + depthAdd;
     };
     this.updateHero(v, dt);
-    if (this.outdoor) this.street.update(dt, v.minute, v.me ? this.hp : null);
+    if (this.outdoor) {
+      if (v.street) { this.street.setState(v.street); setRoamExtra(this.street.extraBoxes); }
+      this.street.update(dt, v.minute, v.me ? this.hp : null);
+    }
     this.followHero(dt);
     const putNpc = (key: string, look: string, home: Grid, dir0: 1 | -1, anim: Anim) => {
       this.npcHome.set(key, home);

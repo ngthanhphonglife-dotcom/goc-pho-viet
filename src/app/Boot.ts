@@ -2745,6 +2745,12 @@ export class Boot {
     if (this.world.isoView) {
       const n = this.screen === "game" && !this.summarizing && !this.talking ? this.world.interior.nearby(this.floor.guests, [...this.floor.dirty], this.state.value.minuteOfDay) : null;
       this.insideNear = n;
+      // Phase 81: đi thẳng vào cửa quán (hoặc lối ra) là vào / ra, không cần bấm nút; bị chặn (còn khách chờ) thì nghỉ 1,5 giây mới báo lại
+      const it = this.world.interior;
+      if (it.doorPush > 0.3 && !this.fader.busy && !this.talking && this.screen === "game") {
+        it.doorPush = -1.5;
+        if (this.world.inside) void this.toggleInside(false); else if (this.dream.open) void this.toggleInside(true);
+      }
       this.world.interior.setGoal(this.questVisitId());   // Phase 75: điểm nhiệm vụ cần ghé sáng viền vàng, thấy từ xa
       this.controls.setInteract(n ? n.label : null);
     } else this.insideNear = null;

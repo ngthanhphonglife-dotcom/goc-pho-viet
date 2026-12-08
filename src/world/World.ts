@@ -1332,7 +1332,10 @@ export class World {
     }
     if (this.isoView && this.interior && !document.hidden) {
       const v = this.interiorSource();
-      if (v) { this.interior.update(v, dt); moved = true; }
+      if (v) {
+        if (this.outIso) v.street = { officers: this.patrol.modes, rival: this.rivalStage, rivalBusy: this.rivalBusy > 0, fruit: this.lifeEnabled && this.fruitCart.visible && !this.fruitCart.pushed };   // Phase 81
+        this.interior.update(v, dt); moved = true;
+      }
     }
     if (this.lifeEnabled && !document.hidden) {
       if (this.interactive && !this.editMode && !this.inside) {
@@ -1607,6 +1610,7 @@ export class World {
     const v = this.traffic.spawn("moto_xeom", 0, true);
     if (v) { v.x = a.c.wx + 110; v.speed = 60; }
     this.xeom.riding = 70; this.xeom.rides++; this.xeom.next = 80 + Math.random() * 120;
+    if (this.outIso) this.interior.xeomRide();   // Phase 81: phố nhìn chéo cũng thấy xe ôm chở khách đi
     a.c.visible = false; a.c.tappable = false;
     return true;
   }
