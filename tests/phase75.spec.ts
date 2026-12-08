@@ -7,22 +7,22 @@ async function enter(page: import("@playwright/test").Page, minute = 12 * 60) {
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await page.evaluate(`(() => { const g = window.__gpv, w = g.world; w.customers.autoSpawn = false; w.customers.clear(); g.time.set(1, ${minute}); g.state.update((d) => { d.reputation = 90; d.repLevel = 3; d.dream = { stage: 'open', signed: 1, opened: 1, paidWeek: 1 }; d.cafe = { owned: [] }; }); })()`);
-  await page.waitForTimeout(500);
-  await page.locator('[data-action="inside"]').tap();
-  await page.waitForFunction(() => (window as any).__gpv.world.inside === true);
+  // Phase 77: phố và quán là hai cảnh riêng — Ra phố (quán đã khai trương) là cảnh phố nhìn chéo
+  await page.waitForFunction(() => (window as any).__gpv.world.outIso === true, undefined, { timeout: 40_000 });
   await page.waitForFunction(() => !(window as any).__gpv.world.isPaused());
 }
 const walk = (page: import("@playwright/test").Page, x: number, y: number, secs: number) => page.evaluate(`(() => { const w = window.__gpv.world, it = w.interior; it.roam = { x: ${x}, y: ${y} }; for (let i = 0; i < ${secs * 10}; i++) w.step(0.1); it.roam = { x: 0, y: 0 }; w.step(0.1); return it.heroAt; })()`) as Promise<{ gx: number; gy: number }>;
 
-test("Đi bộ từ quán ra phố, sang đường, tới bờ sông; camera đi theo; không xuyên nhà", async ({ page }) => {
+test("Đi bộ ngoài phố: mặt tiền quán đặc, sang đường, tới bờ sông; camera đi theo; không xuyên nhà", async ({ page }) => {
   test.setTimeout(200_000);
   const errs: string[] = [];
   page.on("pageerror", (e) => errs.push(String(e)));
   await enter(page);
-  await page.evaluate(`(() => { const it = window.__gpv.world.interior; it.hp = { gx: 6.5, gy: 3.5 }; it.free = true; })()`);
+  await page.evaluate(`(() => { const it = window.__gpv.world.interior; it.hp = { gx: 8.6, gy: 3.5 }; it.free = true; })()`);
   const cam0 = await page.evaluate(`({ ...window.__gpv.world.interior.cam })`) as { x: number; y: number };
-  const p0 = await walk(page, 0.894, 0.447, 0.5);        // thẳng theo +gx qua lối ra ở tường phải (gy 3..4)
-  expect(p0.gx).toBeGreaterThan(7.6);
+  const pw = await walk(page, -0.894, -0.447, 1.5);      // đi vào mặt tiền quán: bị chặn, không xuyên vào phòng quán
+  expect(pw.gx).toBeGreaterThan(7.1);
+  expect(await page.evaluate(`window.__gpv.world.interior.root.visible && window.__gpv.world.outIso`)).toBe(true);
   await page.evaluate(`(() => { const it = window.__gpv.world.interior; it.hp = { gx: 12.3, gy: 7 }; })()`);
   const p2 = await walk(page, 0.894, 0.447, 4);          // qua đường, công viên, dừng ở lan can bờ sông
   expect(p2.gx).toBeGreaterThan(18.8); expect(p2.gx).toBeLessThan(19.5);

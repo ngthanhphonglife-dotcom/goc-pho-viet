@@ -23,16 +23,22 @@ export class Fader {
   busy = false;
   /** Giảm chuyển động (Phase 23): chuyển cảnh ngay, không mờ dần. */
   instant = false;
+  private msg: HTMLElement;
   constructor(host: HTMLElement) {
     this.el = el("div", "fader", host);
+    this.msg = el("p", "fader-msg", this.el);
   }
-  async run(between: () => void | Promise<void>, ms = 350): Promise<void> {
+  /** `label`: dòng chữ hiện giữa màn hình khi bước giữa mất thời gian (nạp ảnh phố), để người chơi không tưởng game đứng. */
+  async run(between: () => void | Promise<void>, ms = 350, label = ""): Promise<void> {
     if (this.busy) return;
     if (this.instant) ms = 20;
     this.busy = true;
     this.el.classList.add("on");
     await wait(ms);
+    this.msg.textContent = label;
+    this.el.classList.toggle("msg", !!label);
     await between();
+    this.el.classList.remove("msg");
     await nextFrame();
     this.el.classList.remove("on");
     await wait(ms);

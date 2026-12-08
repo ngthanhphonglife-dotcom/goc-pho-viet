@@ -1055,7 +1055,7 @@ export class Boot {
       window.clearInterval(this.autosaveTimer);
       this.autosaveTimer = window.setInterval(() => this.saveNow(), AUTOSAVE_MS);
       return this.world.loadChunks();   // khu đã mở mà chưa có hình thì tải xong mới hiện
-    }).then(() => {
+    }, 350, tr("Đang tải phố…")).then(() => {
       // save dừng ở 23:59 (thoát khi đang xem tổng kết) → hiện lại bảng tổng kết
       if (this.screen === "game" && this.state.value.minuteOfDay >= DAY_END - 1) this.time.endDay();
       // Phase 63: nhắc nhẹ một lần khi vào game nếu hôm nay chưa điểm danh (chỉ là dòng chữ, không thông báo đẩy)
@@ -2714,6 +2714,7 @@ export class Boot {
     if (n.kind === "guest") void this.floorTap(n.uid);
     else if (n.kind === "dirty") this.floorClean(n.seat, false);
     else if (n.kind === "cart") this.openOrders();
+    else if (n.kind === "door") void this.toggleInside();
     else void this.poiAct(n);
   }
 

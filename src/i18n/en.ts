@@ -3513,6 +3513,7 @@ export const PAIRS: [vi: string, en: string][] = [
   ["chạm vào khách để mang ra (khay có sẵn) hoặc pha ngay.", "tap a customer to serve from the tray or brew on the spot."],
   ["Ly để lại trên bàn thì chạm để dọn.", "Tap tables with used cups to clear them."],
   ["Ra phố bán ở xe cà phê.", "Back to selling at the coffee cart."],
+  ["Đang tải phố…", "Loading the street…"],
   ["Hết nguyên liệu pha {0}. Mở Nguyên liệu để mua thêm.", "Out of ingredients for {0}. Open Ingredients to buy more."],
   ["Hết nguyên liệu pha {0}", "Out of ingredients for {0}"],
   ["Mở Nguyên liệu để mua thêm.", "Open Ingredients to buy more."],
