@@ -37,7 +37,8 @@ export class IsoStreet {
   private cat: Sprite | null = null;
   private nightS: Sprite[] = [];
   private shuttles: { s: Sprite; y: number; ph: number }[] = [];
-  private marks: { c: Container; gx: number; gy: number; r: number; night: boolean; base: number }[] = [];
+  private marks: { c: Container; ring: Graphics; hot?: string; gx: number; gy: number; r: number; night: boolean; base: number }[] = [];
+  private goal: string | null = null;
   private catBase = 1;
   private fountain: { x: number; y: number; h: number; g: Graphics } | null = null;
   private cart: { x: number; y: number; g: Graphics } | null = null;
@@ -94,7 +95,8 @@ export class IsoStreet {
       t.anchor.set(0.5); t.y = -1;
       c.addChild(g, t); c.visible = false;
       const q = iso(o.gx, o.gy, 215); c.position.set(q.x * rs, q.y * rs); c.scale.set(rs);
-      this.glow.addChild(c); this.marks.push({ c, gx: o.gx, gy: o.gy, r: o.r, night: !!o.night, base: q.y * rs });
+      const ring = new Graphics(); ring.circle(0, 0, 36).stroke({ width: 6, color: 0xf2b21b }); ring.visible = false; c.addChildAt(ring, 0);
+      this.glow.addChild(c); this.marks.push({ c, ring, hot: o.hot, gx: o.gx, gy: o.gy, r: o.r, night: !!o.night, base: q.y * rs });
     }
     // người đi bộ
     const metas: Record<string, GuestMeta> = {};
@@ -194,6 +196,8 @@ export class IsoStreet {
     this.layer.addChild(s);
     this.vehs.push({ s, kind, dir, gx: dir > 0 ? ROAD.laneDown : ROAD.laneUp, gy, v: vmax, vmax, len, served: kind !== "buyt" || dir < 0, dwell: 0, ph: this.rnd() * 6 });
   }
+
+  setGoal(hot: string | null): void { this.goal = hot; }
 
   private updateTraffic(dt: number, obstacles: { x: number; y: number }[]): void {
     for (let side = 0; side < 2; side++) {
@@ -312,9 +316,10 @@ export class IsoStreet {
     const night = h >= 18.5 || h < 5.5;
     for (const n of this.nightS) n.visible = night;
     for (const m of this.marks) {
-      const d = hero ? Math.hypot(hero.gx - m.gx, hero.gy - m.gy) : 99, on = d < 6 && (!m.night || night);
+      const d = hero ? Math.hypot(hero.gx - m.gx, hero.gy - m.gy) : 99, goal = !!this.goal && m.hot === this.goal, on = (d < 6 || goal) && (!m.night || night);
+      m.ring.visible = goal; if (goal) m.ring.alpha = 0.55 + Math.sin(t * 5) * 0.45;
       m.c.visible = on;
-      if (on) { m.c.alpha = Math.max(0.35, Math.min(1, (6 - d) / 2)); m.c.y = m.base + Math.sin(t * 3 + m.gx) * 5 * R; m.c.scale.set(R * (d < m.r ? 1.18 : 1)); }
+      if (on) { m.c.alpha = goal ? 1 : Math.max(0.35, Math.min(1, (6 - d) / 2)); m.c.y = m.base + Math.sin(t * 3 + m.gx) * 5 * R; m.c.scale.set(R * (d < m.r ? 1.18 : 1)); }
     }
     // nhà tự mờ khi che chủ quán
     if (hero) {
