@@ -100,7 +100,7 @@ for (n, v, k), f in zip(PARK, grid(cut(S + "park.png", dil=3, big=100, join=60),
     save("k_" + n, f, **({"width": v} if k == "w" else {"height": v}))
 
 # ---- người đi đường: mỗi người 12 khung (đi từ trước 6, đi từ sau 6); cùng chiều cao 205
-PED = ["granny", "boy", "office", "vendor", "worker", "mother"]
+PED = ["granny", "boy", "office", "vendor", "worker", "mother", "chutu", "coba", "congan", "csgt", "bacsi", "qltt"]
 for pid in PED:
     frs = cut(S + f"ped_{pid}.png", dil=4, big=250, join=120)
     assert len(frs) == 12, (pid, len(frs))
