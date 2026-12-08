@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { StaffAI, type GuestMeta } from "./GuestAI";
 import type { NpcStop, Poi } from "./StreetMap";
-import { BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, FRUIT_K, GATE_Y, NPC_ROUTES, PED_FRAMES, PED_SETS, POIS, RIVAL_K, PROPS, RIVER, ROAD, STREET, VEHICLES, propKey, type Prop } from "./StreetMap";
+import { EAST, BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, FRUIT_K, GATE_Y, NPC_ROUTES, PED_FRAMES, PED_SETS, POIS, RIVAL_K, PROPS, RIVER, ROAD, STREET, VEHICLES, propKey, type Prop } from "./StreetMap";
 
 /**
  * Phase 75 — Phố nhìn chéo nối liền với quán, mọi thứ đều chuyển động:
@@ -16,7 +16,21 @@ export type StreetMeta = Record<string, { w: number; h: number; ax: number; ay: 
 const EXT = 10, GX0 = -5;
 const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
 
-interface Veh { s: Sprite; kind: string; dir: 1 | -1; gx: number; gy: number; v: number; vmax: number; len: number; served: boolean; dwell: number; ph: number; fl?: Graphics }
+interface Veh { s: Sprite; kind: string; dir: 1 | -1; gx: number; gy: number; v: number; vmax: number; len: number; served: boolean; dwell: number; ph: number; fl?: Graphics; fd?: Graphics; fs?: Graphics; drv?: Graphics; dpos?: { x: number; y: number }; parts?: FxPart[]; emitD?: number; emitS?: number }
+/** Phase 83: hạt bụi / khói sau xe (toạ độ màn hình, đứng yên trong thế giới khi xe đã chạy qua). */
+interface FxPart { smoke: boolean; x: number; y: number; vx: number; vy: number; r: number; gr: number; life: number; max: number; c: number; a: number }
+/** Phase 83: tài xế ngồi trong xe bốn bánh (ảnh xe không có người): [x, y] đầu người trong ảnh (px của ảnh), cỡ, nón (0 không, 1 nón trắng, 2 nón xanh), áo, nhìn từ sau. */
+const DRIVERS: Record<string, [number, number, number, 0 | 1 | 2, number, boolean]> = {
+  taxi_dl: [150, 78, 1.0, 0, 0xf0f0f0, false], taxi_ur: [62, 104, 0.9, 0, 0xf0f0f0, true],
+  cuuthuong_dl: [120, 108, 1.0, 1, 0xfafafa, false], cuuthuong_ur: [62, 118, 0.9, 1, 0xfafafa, true],
+  buyt_dl: [150, 262, 1.4, 2, 0x3c6ebe, false], buyt_ur: [508, 132, 0.75, 2, 0x3c6ebe, true],
+};
+/** Khói xả: độ cao ống xả (px), nhịp/giây, cỡ, màu, độ đậm; xe đạp không có khói. */
+const EXHAUST: Record<string, { h: number; rate: number; r: number; c: number; a: number }> = {
+  moto: { h: 30, rate: 6, r: 6, c: 0xc9c9c9, a: 0.4 }, ship: { h: 30, rate: 6, r: 6, c: 0xc9c9c9, a: 0.4 }, xeom: { h: 30, rate: 6, r: 6, c: 0xc9c9c9, a: 0.4 },
+  congan: { h: 30, rate: 6, r: 6, c: 0xc9c9c9, a: 0.4 }, csgt: { h: 30, rate: 6, r: 6, c: 0xc9c9c9, a: 0.4 },
+  taxi: { h: 34, rate: 4, r: 8, c: 0xd2d2d2, a: 0.32 }, cuuthuong: { h: 36, rate: 4, r: 9, c: 0xcfcfcf, a: 0.34 }, buyt: { h: 44, rate: 5, r: 14, c: 0x8a8a8a, a: 0.5 },
+};
 interface Ped { ai: StaffAI; gx: number; gy: number; vy: 1 | -1; sp: number; side: 0 | 1; state: "walk" | "pause" | "cross"; t: number; toX: number; crossed: number; set: string }
 interface Npc { ai: StaffAI; gx: number; gy: number; r: (typeof NPC_ROUTES)[number]; i: number; wait: number; face: 1 | -1; back: boolean; stops: NpcStop[]; speed: number; duty: boolean; look: [number, number] | null; act: "work" | "talk" | null }
 /** Phase 81: trạng thái phố cũ chiếu sang phố nhìn chéo (lịch tuần tra, quán đối diện, xe trái cây). */
@@ -115,14 +129,14 @@ export class IsoStreet {
     this.ambG = new Graphics(); this.glow.addChild(this.ambG);
     this.petals = []; for (let i = 0; i < 46; i++) this.petals.push(this.newPetal(true));
     this.birds = [{ x: 0, y: 0, vx: 0, ph: 0, n: 5 }, { x: 0, y: 0, vx: 0, ph: 0, n: 3 }].map((b) => this.newBirds(b.n, true));
-    this.flies = []; for (let i = 0; i < 7; i++) { const gx = 16.4 + this.rnd() * 2.6, gy = -6 + this.rnd() * 30; this.flies.push({ gx, gy, hx: gx, hy: gy, ph: this.rnd() * 6, c: [0xfff07a, 0xffffff, 0xf7a8c4, 0x9fd3ff][i % 4] }); }
+    this.flies = []; for (let i = 0; i < 7; i++) { const gx = 16.4 + EAST + this.rnd() * 2.6, gy = -6 + this.rnd() * 30; this.flies.push({ gx, gy, hx: gx, hy: gy, ph: this.rnd() * 6, c: [0xfff07a, 0xffffff, 0xf7a8c4, 0x9fd3ff][i % 4] }); }
     // đài phun nước, hơi bốc từ xe bán hàng, vệt sáng trên sông
     const fm = meta.k_phunnuoc;
-    if (fm) { const p = iso(18.0, GATE_Y), g = new Graphics(); g.zIndex = 18.0 + GATE_Y + 0.02; this.put(g); this.fountain = { x: p.x, y: p.y, h: fm.h, g }; }
+    if (fm) { const p = iso(18.0 + EAST, GATE_Y), g = new Graphics(); g.zIndex = 18.0 + EAST + GATE_Y + 0.02; this.put(g); this.fountain = { x: p.x, y: p.y, h: fm.h, g }; }
     this.glintG.zIndex = 0; this.ground.addChild(this.glintG);
     for (let i = 0; i < 70; i++) { const gx = RIVER.x0 + 0.2 + this.rnd() * (RIVER.x1 - RIVER.x0 - 0.4), gy = STREET.y0 + this.rnd() * (STREET.y1 - STREET.y0); this.glints.push({ x: gx, y: gy, ph: this.rnd() * 6.28, sp: 0.5 + this.rnd(), g: this.glintG }); }
     // thuyền trôi
-    for (const [k, gx, gy, sp] of [["k_thuyen", 22.3, 10, 0.34], ["k_thuyenmai", 23.6, -6, 0.26], ["k_thuyen", 23.1, 25, 0.3]] as const) {
+    for (const [k, gx, gy, sp] of [["k_thuyen", 22.3 + EAST, 10, 0.34], ["k_thuyenmai", 23.6 + EAST, -6, 0.26], ["k_thuyen", 23.1 + EAST, 25, 0.3]] as const) {
       const s = this.sprite(k, gx, gy); if (!s) continue;
       this.put(s); this.boats.push({ s, gx, gy, sp, ph: this.rnd() * 6, key: k });
     }
@@ -166,7 +180,7 @@ export class IsoStreet {
     for (let i = 0; i < 9; i++) this.spawn(i % 2, STREET.y0 + this.rnd() * (STREET.y1 - STREET.y0));
   }
 
-  private laneX(side: number): number { return side ? 15.75 + this.rnd() * 0.15 : 11.75 + this.rnd() * 0.15; }
+  private laneX(side: number): number { return side ? ROAD.x1 + 0.75 + this.rnd() * 0.15 : 11.75 + this.rnd() * 0.15; }
 
   private buildGround(): void {
     const tiles: { gx: number; gy: number; k: string; z: number }[] = [];
@@ -177,14 +191,14 @@ export class IsoStreet {
     this.ground.addChild(under);
     for (let gy = Math.floor(STREET.y0) - EXT; gy < Math.ceil(STREET.y1) + EXT; gy++) {
       const cafeRow = gy >= 0 && gy < 7, garden = gy >= 7 && gy < 10;   // Phase 80: cỏ cả dưới khối quán (mặt tiền ảnh AI hẹp hơn 7 ô ở mặt bên)
-      for (let gx = GX0; gx < 31; gx++) {
+      for (let gx = GX0; gx < 31 + EAST; gx++) {
         let k: string; const h = hash(gx, gy);
         if (gx >= RIVER.x0 && gx < RIVER.x1) continue;   // sông: một mảng nước liền (riverG), không lát ô
         else if (gx === RIVER.bank) k = "bosong";
         else if (gx >= RIVER.x1) k = h > 0.85 ? "co2" : h > 0.7 ? "cohoa" : "co";
-        else if (gx >= 16) k = gx >= 17 && gx <= 18 && gy >= 8 && gy <= 10 ? "gachbong" : gy === 9 && gx === 16 ? "lat" : h > 0.86 ? "co2" : h > 0.78 ? "cohoa" : "co";
-        else if (gx === 15) k = "lat";
-        else if (gx >= ROAD.x0) k = gy === 12 ? "vachsang" : (gx === 13 ? "nhuavach" : (gx === 12 && gy === -6) || (gx === 14 && gy === 22) ? "nap" : h > 0.7 ? "nhua2" : "nhua");
+        else if (gx >= ROAD.x1 + 1) k = gx >= 17 + EAST && gx <= 18 + EAST && gy >= 8 && gy <= 10 ? "gachbong" : gy === 9 && gx === 16 + EAST ? "lat" : h > 0.86 ? "co2" : h > 0.78 ? "cohoa" : "co";
+        else if (gx === ROAD.x1) k = "lat";
+        else if (gx >= ROAD.x0) k = gy === 12 ? "vachsang" : (gx === 14 ? "nhuavach" : (gx === 12 && gy === -6) || (gx === 16 && gy === 22) ? "nap" : h > 0.7 ? "nhua2" : "nhua");
         else if (gx === 11) k = "bovia";
         else if (garden) k = gx >= 3 && gx < 5 ? "lat" : h > 0.85 ? "cohoa" : h > 0.6 ? "co2" : "co";
         else if (gx >= 8) k = gx === 10 ? "gachvang" : "lat";
@@ -265,7 +279,20 @@ export class IsoStreet {
     this.put(s);
     let fl: Graphics | undefined;
     if (kind === "congan" || kind === "csgt" || kind === "cuuthuong") { fl = new Graphics(); this.put(fl); }   // đèn nháy xanh / đỏ
-    this.vehs.push({ s, kind, dir, gx: dir > 0 ? ROAD.laneDown : ROAD.laneUp, gy, v: force ? vmax * 0.5 : vmax, vmax, len, served: kind !== "buyt" || dir < 0, dwell: 0, ph: this.rnd() * 6, fl });
+    const fd = new Graphics(), fs = new Graphics(); this.put(fd); this.put(fs);   // bụi dưới xe, khói trên xe
+    let drv: Graphics | undefined, dpos: { x: number; y: number } | undefined;
+    const dd = DRIVERS[`${kind}_${dir > 0 ? "dl" : "ur"}`], dm = this.meta[key];
+    if (dd && dm) {
+      const [hx, hy, k, hat, shirt, back] = dd, O = 0x4b2e2e, line = { width: 1.6 * this.rs, color: O }, r = 9 * k, R = this.rs;
+      drv = new Graphics();
+      drv.ellipse(0, (r * 0.9 + 8 * k) * R, 15 * k * R, 8 * k * R).fill(shirt).stroke(line);   // vai
+      drv.circle(0, 0, r * R).fill(back ? 0x281e1c : 0xdeaa82).stroke(line);                    // đầu (nhìn từ sau thì toàn tóc)
+      if (!back) drv.arc(0, 0, r * R, Math.PI, 0).lineTo(0, 0).fill(0x281e1c);
+      if (hat) drv.arc(0, -r * 0.1 * R, r * 1.12 * R, Math.PI, 0).lineTo(0, -r * 0.1 * R).fill(hat === 2 ? 0x28468c : 0xf2f2f2).stroke(line);
+      this.put(drv);
+      dpos = { x: hx - dm.ax * dm.w, y: hy - dm.ay * dm.h };
+    }
+    this.vehs.push({ s, kind, dir, gx: dir > 0 ? ROAD.laneDown : ROAD.laneUp, gy, v: force ? vmax * 0.5 : vmax, vmax, len, served: kind !== "buyt" || dir < 0, dwell: 0, ph: this.rnd() * 6, fl, fd, fs, drv, dpos, parts: [], emitD: 0, emitS: 0 });
   }
 
   setGoal(hot: string | null): void { this.goal = hot; }
@@ -299,11 +326,14 @@ export class IsoStreet {
         if (d < 0.25 && v.v < 0.25) { v.dwell += dt; if (v.dwell > 4) v.served = true; }
       }
       const acc = target < v.v ? 7 : 2.4;
-      v.v += Math.max(-acc * dt, Math.min(acc * dt, target - v.v));
+      const dv = Math.max(-acc * dt, Math.min(acc * dt, target - v.v));
+      v.v += dv;
       v.gy += v.dir * v.v * dt;
       const p = iso(v.gx, v.gy), R = this.rs, bob = v.v > 0.1 ? Math.sin(this.time * (9 + v.v * 2) + v.ph) * (0.35 + 0.65 * Math.min(1, v.v / v.vmax)) : 0;   // rung theo tốc độ (không có khung bánh xe quay)
       v.s.position.set(p.x * R, (p.y + bob) * R);
       v.s.zIndex = v.gx + v.gy;
+      this.updateFx(v, p, dt, dv > 0.002);
+      if (v.drv && v.dpos) { v.drv.position.set((p.x + v.dpos.x) * R, (p.y + bob + v.dpos.y) * R); v.drv.zIndex = v.gx + v.gy + 0.02; }
       if (v.fl) {   // đèn nháy: xe máy lực lượng đèn ở đuôi xe, xe cứu thương đèn trên nóc
         const g = v.fl.clear(), amb = v.kind === "cuuthuong", m = this.meta[`v_${v.kind}_${v.dir > 0 ? "dl" : "ur"}`];
         const blink = Math.floor((this.time + v.ph) * 4) % 2, h = m ? m.h * (amb ? 0.86 : 0.72) : 150, off = amb ? 0 : (v.dir > 0 ? 34 : -34);
@@ -318,8 +348,31 @@ export class IsoStreet {
     }
     for (let i = this.vehs.length - 1; i >= 0; i--) {
       const v = this.vehs[i];
-      if ((v.dir > 0 && v.gy > STREET.y1 + EXT) || (v.dir < 0 && v.gy < STREET.y0 - EXT)) { v.s.destroy(); v.fl?.destroy(); this.vehs.splice(i, 1); }
+      if ((v.dir > 0 && v.gy > STREET.y1 + EXT) || (v.dir < 0 && v.gy < STREET.y0 - EXT)) { v.s.destroy(); v.fl?.destroy(); v.fd?.destroy(); v.fs?.destroy(); v.drv?.destroy(); this.vehs.splice(i, 1); }
     }
+  }
+
+  /** Phase 83: xe chạy có bụi tung sau bánh và khói xả (tăng ga thì khói nhiều hơn, phanh gấp thì bụi tung). Chỉ vẽ bằng nét, không thêm ảnh. */
+  private updateFx(v: Veh, p: { x: number; y: number }, dt: number, accel: boolean): void {
+    const parts = v.parts!, R = this.rs, fd = v.fd!.clear(), fs = v.fs!.clear(), sp = Math.min(1, v.v / v.vmax);
+    const rx = v.dir * Math.min(v.len, 2.6) * 0.4 * 84, ry = -v.dir * Math.min(v.len, 2.6) * 0.4 * 42;   // đuôi xe trên màn hình
+    const ex = EXHAUST[v.kind];
+    if (v.v > 0.15 && parts.length < 44) {
+      v.emitD! += dt * (3 + 9 * sp) * (v.kind === "xedap" ? 0.4 : 1);
+      while (v.emitD! >= 1) { v.emitD!--; parts.push({ smoke: false, x: p.x + rx + (Math.random() - 0.5) * 30, y: p.y + ry + 4 + Math.random() * 6, vx: v.dir * 14 + (Math.random() - 0.5) * 20, vy: -6 - Math.random() * 8, r: 4, gr: 14 + Math.random() * 8, life: 0, max: 0.7 + Math.random() * 0.5, c: 0xcdb98f, a: 0.3 + 0.2 * sp }); }
+      if (ex) {
+        v.emitS! += dt * ex.rate * (accel ? 2.6 : 0.5 + 0.7 * sp);
+        while (v.emitS! >= 1) { v.emitS!--; parts.push({ smoke: true, x: p.x + rx * 1.15 + (Math.random() - 0.5) * 8, y: p.y + ry * 1.15 - ex.h, vx: v.dir * 10 + (Math.random() - 0.5) * 14, vy: -(14 + Math.random() * 10), r: ex.r * 0.5, gr: ex.r * (1.6 + Math.random() * 0.8), life: 0, max: 0.9 + Math.random() * 0.7, c: ex.c, a: ex.a * (accel ? 1.35 : 1) }); }
+      }
+    }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const q = parts[i]; q.life += dt;
+      if (q.life >= q.max) { parts.splice(i, 1); continue; }
+      const u = q.life / q.max;
+      q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - dt * 0.8;
+      (q.smoke ? fs : fd).circle(q.x * R, q.y * R, (q.r + (q.gr - q.r) * u) * R).fill({ color: q.c, alpha: q.a * (1 - u) * (u < 0.15 ? u / 0.15 : 1) });
+    }
+    fd.zIndex = v.gx + v.gy - 0.05; fs.zIndex = v.gx + v.gy + 0.03;
   }
 
   // ------------------------------------------------------------------ người đi bộ
@@ -334,7 +387,7 @@ export class IsoStreet {
         if (p.gy > STREET.y1 - 1 || p.gy < STREET.y0 + 1) p.vy = (p.vy * -1) as 1 | -1;
         else if (this.rnd() < dt * 0.05) { p.state = "pause"; p.t = 1.2 + this.rnd() * 3; }
         else if (this.crossT <= 0 && Math.abs(p.gy - CROSS_Y) < 0.25 && this.peds.every((o) => o.state !== "cross")) {   // tới vạch kẻ: sang đường
-          p.state = "cross"; p.toX = p.side ? 11.8 : 15.8; this.crossT = 9 + this.rnd() * 8; p.gy = CROSS_Y;
+          p.state = "cross"; p.toX = p.side ? 11.8 : ROAD.x1 + 0.8; this.crossT = 9 + this.rnd() * 8; p.gy = CROSS_Y;
         }
       } else {
         const dir = Math.sign(p.toX - p.gx) || 1; dx = dir * 1.15 * dt; p.gx += dx;
@@ -551,6 +604,7 @@ export class IsoStreet {
     this.time += dt;
     const t = this.time, R = this.rs;
     const obst: { x: number; y: number }[] = this.peds.filter((p) => p.state === "cross").map((p) => ({ x: p.gx, y: p.gy }));
+    for (const n of this.npcs) if (n.gx > ROAD.x0 - 0.2 && n.gx < ROAD.x1 + 0.2) obst.push({ x: n.gx, y: n.gy });   // nhân vật có tên đứng sát lòng đường cũng được xe nhường
     if (hero && hero.gx > ROAD.x0 - 0.3 && hero.gx < ROAD.x1 + 0.3) obst.push({ x: hero.gx, y: hero.gy });
     this.updateTraffic(dt, obst);
     this.updatePeds(dt);

@@ -8,7 +8,7 @@ export type G = { gx: number; gy: number };
 type Box = [number, number, number, number];
 
 /** Ranh giới khu đi lại ngoài phố (Phase 75: sân + vườn + cả phố, vỉa hè, công viên tới bờ sông). */
-export const LAND = { x0: 0.3, y0: -21.6, x1: 19.3, y1: 32.6 };
+export const LAND = { x0: 0.3, y0: -21.6, x1: 21.3, y1: 32.6 };
 /** Phase 77: trong quán chỉ đi được trong phòng (kể cả bậc cửa), không ra phố. */
 export const LAND_IN = { x0: 0.3, y0: 0.3, x1: 7.75, y1: 7.75 };
 let outScene = false;

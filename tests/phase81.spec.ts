@@ -39,7 +39,7 @@ test("Phase 81: tuần tra, quán đối diện, xe trái cây, xe ôm hiện tr
   // quán đối diện: ki-ốt hiện, có nút tương tác, chủ quán không đi xuyên qua
   await G(page, "(w.setRival('open', ''), w.setRival = () => {}, step(3), 0)");   // giữ nguyên giai đoạn (bình thường cốt truyện quyết định)
   expect(await G(page, "it.streetState.rival")).toBe("open");
-  await G(page, "(it.hp = { gx: 15.7, gy: 11.65 }, it.free = true, step(3), 0)");
+  await G(page, "(it.hp = { gx: 17.7, gy: 11.65 }, it.free = true, step(3), 0)");
   expect(await G(page, "b.insideNear && b.insideNear.id")).toBe("rival");
   expect(await G(page, "it.street.extraBoxes.length")).toBeGreaterThan(0);
   // xe trái cây Dì Chín

@@ -2,13 +2,15 @@
  * Phase 75 — Bản đồ phố nhìn chéo nối liền với quán (dữ liệu thuần, không phụ thuộc ảnh).
  * Quán nằm ở gx 0..7, gy 0..7. Phố chạy dọc trục gy:
  *   gx  8..11  sân trước nhà (nhà phố dựng mặt tiền ở gx = FACADE), vỉa hè gx 11..12
- *   gx 12..15  lòng đường hai làn (làn 12,75 đi xuống trái +gy; làn 14,25 đi lên phải -gy)
- *   gx 15..16  vỉa hè bên kia; gx 16..19 công viên; gx 19..20 bờ kè; gx 20..25 sông; gx 25+ bờ xa.
+ *   gx 12..17  lòng đường hai làn (làn 13,25 đi xuống +gy; làn 15,75 đi lên -gy; vạch giữa gx 14)
+ *   gx 17..18  vỉa hè bên kia; gx 18..21 công viên; gx 21..22 bờ kè; gx 22..27 sông; gx 27+ bờ xa. (Mọi toạ độ phía đông cộng EAST.)
  */
 export const STREET = { y0: -22, y1: 33 };
 export const FACADE = 8;
-export const ROAD = { x0: 12, x1: 15, laneDown: 12.75, laneUp: 14.25 };
-export const RIVER = { bank: 19, x0: 20, x1: 25 };
+/** Phase 83: lòng đường rộng 5 ô (trước 3 ô); mọi thứ phía công viên / sông dời sang phải EAST = 2 ô. */
+export const EAST = 2;
+export const ROAD = { x0: 12, x1: 15 + EAST, laneDown: 13.25, laneUp: 15.75 };
+export const RIVER = { bank: 19 + EAST, x0: 20 + EAST, x1: 25 + EAST };
 export const GATE_Y = 9.5;
 export const CROSS_Y = 12.5;
 export const BUS_STOP_Y = 15.2;
@@ -45,13 +47,13 @@ export const POIS: Poi[] = [
   { id: "chutu", gx: 9.4, gy: mid("suaxe"), r: 1.6, label: "Tiệm Chú Tư", icon: "🔧", hot: "chutu" },
   { id: "coba", gx: 9.4, gy: mid("taphoa"), r: 1.6, label: "Tạp hoá Cô Ba", icon: "🛍️", hot: "coba" },
   { id: "board", gx: 11.4, gy: 10.0, r: 1.4, label: "Bảng tin khu phố", icon: "📋", hot: "board" },
-  { id: "map", gx: 15.5, gy: 14.2, r: 1.4, label: "Xem bản đồ", icon: "🗺️", hot: "river" },
-  { id: "flyer", gx: 16.9, gy: 5.2, r: 1.4, label: "Dán tờ rơi", icon: "📌", hot: "flyer" },
-  { id: "sunset", gx: 19.0, gy: 9.8, r: 1.3, label: "Ngắm hoàng hôn", icon: "🌇", hot: "sunset" },
-  { id: "fish", gx: 19.0, gy: 7.0, r: 1.3, label: "Câu cá", icon: "🎣", chill: "fish" },
+  { id: "map", gx: 15.5 + EAST, gy: 14.2, r: 1.4, label: "Xem bản đồ", icon: "🗺️", hot: "river" },
+  { id: "flyer", gx: 16.9 + EAST, gy: 5.2, r: 1.4, label: "Dán tờ rơi", icon: "📌", hot: "flyer" },
+  { id: "sunset", gx: 19.0 + EAST, gy: 9.8, r: 1.3, label: "Ngắm hoàng hôn", icon: "🌇", hot: "sunset" },
+  { id: "fish", gx: 19.0 + EAST, gy: 7.0, r: 1.3, label: "Câu cá", icon: "🎣", chill: "fish" },
   { id: "ring", gx: 9.6, gy: bld("cho").gy0 + 1.4, r: 1.3, label: "Ném vòng chợ đêm", icon: "🎯", chill: "ring", night: true },
-  { id: "kick", gx: 17.6, gy: 12.6, r: 1.3, label: "Đá cầu", icon: "🏸", chill: "kick" },
-  { id: "rival", gx: 15.7, gy: 11.65, r: 1.3, label: "Phố Mới Coffee (quán đối diện)", icon: "🏪", hot: "rival", need: "rival" },
+  { id: "kick", gx: 17.6 + EAST, gy: 12.6, r: 1.3, label: "Đá cầu", icon: "🏸", chill: "kick" },
+  { id: "rival", gx: 15.7 + EAST, gy: 11.65, r: 1.3, label: "Phố Mới Coffee (quán đối diện)", icon: "🏪", hot: "rival", need: "rival" },
   { id: "fruit", gx: 11.2, gy: 19.8, r: 1.3, label: "Xe trái cây Dì Chín", icon: "🍉", hot: "fruit", need: "fruit" },
 ];
 
@@ -89,28 +91,28 @@ add("xehang", 10.4, 26.4, { solid: [0.7, 0.8], cart: true });
 add("xehang", CART.gx, CART.gy, { solid: [0.5, 0.5], cart: true }); add("banxanh", 9.5, 27.6, { solid: [0.4, 0.4] }); add("ghenhua", 9.0, 27.2); add("ghenhua", 10.1, 28.2);
 add("chau1", 8.4, 27.4); add("chau2", 8.3, 31.8); add("chau1", 8.3, -1.4);
 add("meo", 8.8, 11.4, { z: 1 });
-add("bien", 11.9, 10.4, { solid: [0.15, 0.15] }); add("bien", 15.9, 14.6, { solid: [0.15, 0.15] });
-add("ringtable", 9.6, bld("cho").gy0 + 2.2, { night: true }); add("shuttle", 17.6, 12.6, { shuttle: true });
+add("bien", 11.9, 10.4, { solid: [0.15, 0.15] }); add("bien", 15.9 + EAST, 14.6, { solid: [0.15, 0.15] });
+add("ringtable", 9.6, bld("cho").gy0 + 2.2, { night: true }); add("shuttle", 17.6 + EAST, 12.6, { shuttle: true });
 // ---- phía công viên
-for (const gy of [-20, -12, -4, 4, 12, 20, 28]) add("den2", 15.5, gy, { lamp: true, solid: [0.2, 0.2] });
-add("cong", 16.1, GATE_Y, {});
-add("phunnuoc", 18.0, GATE_Y, { solid: [0.9, 0.9] });
-add("bangtin", 16.6, 5.2, { solid: [0.3, 0.45] });
-for (const [gx, gy, f] of [[16.9, 3.2, 0], [16.9, 15.8, 0], [17.4, -9.5, 1], [17.4, 23.5, 1], [17.4, 30.4, 0]] as const) add("ghe", gx, gy, { flip: !!f, solid: [0.3, 0.6] });
+for (const gy of [-20, -12, -4, 4, 12, 20, 28]) add("den2", 15.5 + EAST, gy, { lamp: true, solid: [0.2, 0.2] });
+add("cong", 16.1 + EAST, GATE_Y, {});
+add("phunnuoc", 18.0 + EAST, GATE_Y, { solid: [0.9, 0.9] });
+add("bangtin", 16.6 + EAST, 5.2, { solid: [0.3, 0.45] });
+for (const [gx, gy, f] of [[16.9, 3.2, 0], [16.9, 15.8, 0], [17.4, -9.5, 1], [17.4, 23.5, 1], [17.4, 30.4, 0]] as const) add("ghe", gx + EAST, gy, { flip: !!f, solid: [0.3, 0.6] });
 const TREES = ["cay_phuong", "cay_sua", "cay_da", "chuoi", "cay_sua", "cay_phuong", "chuoi"];
 let ti = 0;
 for (let gy = -20.5; gy < 33; gy += 3.1) {
   if (gy > 2.5 && gy < 17) { if (gy > 5.8 && gy < 14.6) continue; }
-  const k = TREES[ti++ % TREES.length], gx = 16.7 + ((ti * 37) % 10) / 10 * 1.6;
+  const k = TREES[ti++ % TREES.length], gx = 16.7 + EAST + ((ti * 37) % 10) / 10 * 1.6;
   add(k, gx, gy, { sway: 0.8 + (ti % 3) * 0.3, solid: [k === "cay_da" ? 0.5 : 0.35, k === "cay_da" ? 0.5 : 0.35] });
 }
-for (const gy of [-20, -14, -9, -2, 3, 17, 22, 31]) add("chau2", 15.7, gy + 0.2);
+for (const gy of [-20, -14, -9, -2, 3, 17, 22, 31]) add("chau2", 15.7 + EAST, gy + 0.2);
 for (const gy of [-20.5, -16.5, -12.5, -8.5, -4.5, -0.5, 1.5, 5.5, 11.5, 15.5, 19.5, 25.5, 30.5]) add("lancan", RIVER.bank + 0.45, gy, {});
-add("sen", 20.8, 2.4, { sway: 1.2 }); add("sen", 20.6, 16.6, { sway: 1.2 }); add("sen", 21.1, 24.4, { sway: 1.2 }); add("sen", 20.7, -8.2, { sway: 1.2 }); add("sen", 20.9, -16.4, { sway: 1.2 }); add("sen", 20.6, -20.8, { sway: 1.2 }); add("sen", 21.0, 30.2, { sway: 1.2 });
-add("bacthem", 19.9, 13.1, {});
-add("cauta", 21.9, 7.0, {});
+add("sen", 20.8 + EAST, 2.4, { sway: 1.2 }); add("sen", 20.6 + EAST, 16.6, { sway: 1.2 }); add("sen", 21.1 + EAST, 24.4, { sway: 1.2 }); add("sen", 20.7 + EAST, -8.2, { sway: 1.2 }); add("sen", 20.9 + EAST, -16.4, { sway: 1.2 }); add("sen", 20.6 + EAST, -20.8, { sway: 1.2 }); add("sen", 21.0 + EAST, 30.2, { sway: 1.2 });
+add("bacthem", 19.9 + EAST, 13.1, {});
+add("cauta", 21.9 + EAST, 7.0, {});
 // ---- bờ bên kia sông
-for (let gy = -31; gy < 43; gy += 2.8) add(TREES[(ti++ + 2) % TREES.length], 25.6 + ((ti * 13) % 7) / 7 * 1.4, gy, { sway: 0.7 + (ti % 3) * 0.3 });
+for (let gy = -31; gy < 43; gy += 2.8) add(TREES[(ti++ + 2) % TREES.length], 25.6 + EAST + ((ti * 13) % 7) / 7 * 1.4, gy, { sway: 0.7 + (ti % 3) * 0.3 });
 // ---- Phase 82: hàng cây sau lưng dãy nhà (kéo camera ra mép thấy vườn cây, không thấy nền trống)
 for (let gy = -31; gy < 43; gy += 3.4) add(TREES[(ti++ + 4) % TREES.length], -1.9 + ((ti * 17) % 9) / 9 * 1.3, gy, { sway: 0.6 + (ti % 3) * 0.3 });
 export const PROPS: Prop[] = P;
@@ -147,7 +149,7 @@ export const NPC_ROUTES: NpcRoute[] = [
     officer: "csgt", on: ["toPost", "post"], duty: [[12.15, CROSS_Y - 0.9, 9, 14, CROSS_Y], [12.15, CROSS_Y + 0.9, 6, 14, CROSS_Y]], dutySpeed: 1.1 },
 ];
 /** Phase 81: ki-ốt "Phố Mới Coffee" của anh Khang (quán đối diện) trên vỉa hè công viên, gần vạch qua đường. */
-export const RIVAL_K = { gx: 16.3, gy: 10.6, w: 1.15, d: 2.1 };
+export const RIVAL_K = { gx: 16.3 + EAST, gy: 10.6, w: 1.15, d: 2.1 };
 /** Phase 81: xe trái cây của Dì Chín trên sân trước tiệm, cạnh trạm xe buýt. */
 export const FRUIT_K = { gx: 10.4, gy: 19.4 };
 export const NPC_SETS = NPC_ROUTES.map((r) => r.id);

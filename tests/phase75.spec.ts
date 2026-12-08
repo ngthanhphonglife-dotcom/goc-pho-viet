@@ -24,8 +24,8 @@ test("Đi bộ ngoài phố: mặt tiền quán đặc, sang đường, tới b�
   expect(pw.gx).toBeGreaterThan(7.1);
   expect(await page.evaluate(`window.__gpv.world.interior.root.visible && window.__gpv.world.outIso`)).toBe(true);
   await page.evaluate(`(() => { const it = window.__gpv.world.interior; it.hp = { gx: 12.3, gy: 7 }; })()`);
-  const p2 = await walk(page, 0.894, 0.447, 4);          // qua đường, công viên, dừng ở lan can bờ sông
-  expect(p2.gx).toBeGreaterThan(18.8); expect(p2.gx).toBeLessThan(19.5);
+  const p2 = await walk(page, 0.894, 0.447, 5);          // qua đường, công viên, dừng ở lan can bờ sông
+  expect(p2.gx).toBeGreaterThan(20.8); expect(p2.gx).toBeLessThan(21.5);
   const cam1 = await page.evaluate(`({ ...window.__gpv.world.interior.cam })`) as { x: number; y: number };
   expect(Math.hypot(cam1.x - cam0.x, cam1.y - cam0.y)).toBeGreaterThan(150);   // camera đã đi theo chủ quán
   // dọc phố theo +gy trên lòng đường, đi xa dần về phía cuối phố
@@ -79,7 +79,7 @@ test("Điểm tương tác ngoài phố: đứng gần tiệm / bảng tin thì 
   const coba = await at(9.4, 18.5);   // tạp hoá Cô Ba (nhà thứ ba phía vườn)
   expect(coba.n?.kind).toBe("poi");
   expect(coba.v).toBe(coba.n?.hot);
-  const fish = await at(19.0, 7.0);
+  const fish = await at(21.0, 7.0);
   expect(fish.n?.chill).toBe("fish");
   expect(fish.c).toEqual(["fish", true]);
   const none = await at(12.5, 0);
