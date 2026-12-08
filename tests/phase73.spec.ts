@@ -12,7 +12,7 @@ async function enter(page: import("@playwright/test").Page) {
   await page.waitForFunction(() => (window as any).__gpv.world.inside === true);
 }
 
-test("Chủ quán đi tự do: cần điều khiển, không xuyên quầy / bàn, ra được cổng, tự về quầy", async ({ page }) => {
+test("Chủ quán đi tự do: cần điều khiển, không xuyên quầy / bàn, tìm đường tới bàn", async ({ page }) => {
   test.setTimeout(200_000);
   const errs: string[] = [];
   page.on("pageerror", (e) => errs.push(String(e)));
@@ -31,11 +31,44 @@ test("Chủ quán đi tự do: cần điều khiển, không xuyên quầy / bà
   // 3) khi bị chặn không lọt ra ngoài khu đất
   const p4 = await walk(0, 1, 12);
   expect(p4.gx).toBeLessThan(14.7); expect(p4.gy).toBeLessThan(9.8);
-  // 4) tripTo từ chỗ đang đứng: đi đến bàn rồi tự về quầy
+  // 4) tripTo từ chỗ đang đứng: đi đến bàn rồi đứng nguyên chỗ
   await page.evaluate(`window.__gpv.world.interior.tripTo(0, 'serve')`);
   const done = await page.evaluate(`(() => { const w = window.__gpv.world; for (let i = 0; i < 900 && w.interior.busy; i++) w.step(0.1); return !w.interior.busy; })()`);
   expect(done).toBe(true);
+  // đang đi tự do nên đưa món xong đứng nguyên ở bàn (bàn 1: chỗ đứng (5.1, 4.85)), không tự về quầy
   const back = await page.evaluate(`window.__gpv.world.interior.heroAt`) as { gx: number; gy: number };
-  expect(Math.hypot(back.gx - home.gx, back.gy - home.gy)).toBeLessThan(0.05);
+  expect(Math.hypot(back.gx - 5.1, back.gy - 4.85)).toBeLessThan(0.1);
+  expect(Math.hypot(back.gx - home.gx, back.gy - home.gy)).toBeGreaterThan(2);
   expect(errs).toEqual([]);
 });
+
+test("Đứng gần khách chờ món thì hiện nút Phục vụ; bấm thì tự đưa món và đứng nguyên chỗ", async ({ page }) => {
+  test.setTimeout(200_000);
+  const errs: string[] = [];
+  page.on("pageerror", (e) => errs.push(String(e)));
+  await enter(page);
+  await page.evaluate(`(() => { const F = window.__gpv.boot.floor; F.rate = () => 0; F.spawn({ recipe: 'den', look: 'kh_vp1', type: 'office' }); for (let i=0;i<60;i++) window.__gpv.world.step(0.1); })()`);
+  const info = await page.evaluate(`(() => { const F = window.__gpv.boot.floor, g = F.guests[0]; return { state: g.state, seat: g.seat, n: window.__gpv.world.interior.nearby(F.guests, []) }; })()`) as { state: string; seat: number; n: unknown };
+  expect(info.state).toBe("order");
+  expect(info.n).toBeNull();   // đang đứng ở quầy, xa bàn
+  // đi tới gần bàn của khách: dùng tripTo(stay) giả lập bằng cách cho đi tự do rồi dịch tới ghế
+  await page.evaluate(`(() => { const it = window.__gpv.world.interior; it.roam = { x: 0, y: -1 }; for (let i = 0; i < 20; i++) window.__gpv.world.step(0.1); it.roam = { x: 1, y: 0 }; for (let i = 0; i < 60; i++) window.__gpv.world.step(0.1); it.roam = { x: 0, y: 0 }; window.__gpv.world.step(0.1); })()`);
+  for (let k = 0; k < 8; k++) {
+    const n = await page.evaluate(`(() => { const F = window.__gpv.boot.floor; return window.__gpv.world.interior.nearby(F.guests, [...F.dirty]); })()`) as { label?: string } | null;
+    if (n) break;
+    await page.evaluate(`(() => { const it = window.__gpv.world.interior; it.roam = { x: 0.3, y: 1 }; for (let i = 0; i < 8; i++) window.__gpv.world.step(0.1); it.roam = { x: 0, y: 0 }; window.__gpv.world.step(0.1); })()`);
+  }
+  const near = await page.evaluate(`(() => { const F = window.__gpv.boot.floor; return window.__gpv.world.interior.nearby(F.guests, [...F.dirty]); })()`) as { kind: string; label: string } | null;
+  test.info().annotations.push({ type: "near", description: JSON.stringify(near) });
+  expect(near?.kind).toBe("guest");
+  expect(near?.label).toMatch(/^Phục vụ bàn \d$/);
+  // nút tương tác trên màn hình hiện đúng chữ; bấm thì mở pha món (chưa có món pha sẵn)
+  await page.waitForTimeout(300);
+  const btn = page.locator('[data-name="InteractButton"]');
+  await expect(btn).toBeVisible();
+  await expect(btn).toContainText("Phục vụ bàn");
+  await btn.tap();
+  await page.waitForFunction(() => !!(window as any).__gpv.boot.brewingFor, null, { timeout: 15000 });
+  expect(errs).toEqual([]);
+});
+

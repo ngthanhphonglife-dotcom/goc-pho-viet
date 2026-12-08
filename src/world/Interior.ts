@@ -45,7 +45,7 @@ export interface InteriorView { guests: FloorGuest[]; dirty: number[]; staff: { 
   /** Phase 67: điểm đánh giá, đêm nhạc, phục vụ bàn, ghế của nhóm tiệc (vẽ bóng bay). */
   stars?: number; music?: boolean; waiter?: { look: string; anim: Anim } | null; partySeats?: number[] }
 
-interface Trip { go: Grid[]; back: Grid[]; i: number; phase: 0 | 1 | 2; act: Anim; hold: number; hold0: number; carry: boolean; dir: 1 | -1; seat: number }
+interface Trip { go: Grid[]; back: Grid[]; i: number; phase: 0 | 1 | 2; act: Anim; hold: number; hold0: number; carry: boolean; dir: 1 | -1; seat: number; stay?: boolean }
 
 export class Interior {
   readonly root = new Container();
@@ -387,13 +387,32 @@ export class Interior {
     if (!this.hero || this.trip) return;
     const s = seatGrid(seat), t = TABLES[seat >> 1], home = { ...BAR_SPOTS.me };
     const stand: Grid = s.dir > 0 ? { gx: t.x + 0.1, gy: t.y + 1.55 } : { gx: t.x + 1.55, gy: t.y + 0.1 };
-    const go = findPath(this.hp, stand, this.lay.tables), back = findPath(stand, home, this.lay.tables);
-    this.trip = { go, back, i: 0, phase: 0, act, hold: act === "serve" ? 1.1 : 1.6, hold0: act === "serve" ? 1.1 : 1.6, carry: act === "serve", dir: s.dir, seat };
+    const stay = this.free;   // đang đi tự do ngoài quầy: làm xong đứng nguyên chỗ, không tự về quầy
+    const go = findPath(this.hp, stand, this.lay.tables), back = stay ? [] : findPath(stand, home, this.lay.tables);
+    this.trip = { go, back, i: 0, phase: 0, act, hold: act === "serve" ? 1.1 : 1.6, hold0: act === "serve" ? 1.1 : 1.6, carry: act === "serve", dir: s.dir, seat, stay };
   }
   /** Về quầy (đi vòng qua bàn, quầy). */
   private goHome(): void {
     if (this.trip) return;
     this.trip = { go: [], back: findPath(this.hp, { ...BAR_SPOTS.me }, this.lay.tables), i: 0, phase: 2, act: "serve", hold: 0, hold0: 1, carry: false, dir: 1, seat: -1 };
+  }
+  /** Phase 73: việc ở gần chủ quán (khách chờ món, bàn có ly bẩn) để hiện nút tương tác; không có thì null. */
+  nearby(guests: FloorGuest[], dirty: number[]): { kind: "guest"; uid: number; label: string } | { kind: "dirty"; seat: number; label: string } | null {
+    if (!this.hero || this.trip || !this.root.visible) return null;
+    const me = this.hp;
+    let best: { d: number; r: { kind: "guest"; uid: number; label: string } | { kind: "dirty"; seat: number; label: string } } | null = null;
+    const dist = (a: Grid, b: Grid) => Math.hypot(a.gx - b.gx, a.gy - b.gy);
+    const near = (seat: number) => { const t = TABLES[seat >> 1]; return Math.min(dist(me, seatGrid(seat)), dist(me, { gx: t.x + 0.5, gy: t.y + 0.5 })); };
+    for (const gu of guests) {
+      if (gu.state !== "order") continue;
+      const d = near(gu.seat);
+      if (d < 1.6 && (!best || d < best.d)) best = { d, r: { kind: "guest", uid: gu.uid, label: `Phục vụ bàn ${(gu.seat >> 1) + 1}` } };
+    }
+    for (const sd of dirty) {
+      const d = near(sd);
+      if (d < 1.6 && (!best || d < best.d)) best = { d, r: { kind: "dirty", seat: sd, label: `Dọn bàn ${(sd >> 1) + 1}` } };
+    }
+    return best ? best.r : null;
   }
   get busy(): boolean { return !!this.trip; }
 
@@ -411,7 +430,7 @@ export class Interior {
         if (tr.hold <= 0) { tr.phase = 2; tr.i = 0; }
       } else {
         const list = tr.phase === 0 ? tr.go : tr.back, tgt = list[tr.i];
-        if (!tgt) { if (tr.phase === 0) { tr.phase = 1; } else { this.trip = null; this.hp = { ...BAR_SPOTS.me }; this.free = false; } }
+        if (!tgt) { if (tr.phase === 0) { tr.phase = 1; } else if (tr.stay) { this.trip = null; this.free = true; this.face = { dir: tr.dir, back: false }; } else { this.trip = null; this.hp = { ...BAR_SPOTS.me }; this.free = false; } }
         else {
           const dx = tgt.gx - this.hp.gx, dy = tgt.gy - this.hp.gy, d = Math.hypot(dx, dy), m = 3.3 * dt;
           if (d <= m) { this.hp = { gx: tgt.gx, gy: tgt.gy }; tr.i++; } else this.hp = { gx: this.hp.gx + dx / d * m, gy: this.hp.gy + dy / d * m };
