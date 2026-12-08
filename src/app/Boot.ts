@@ -2631,6 +2631,8 @@ export class Boot {
         waiter: this.cafe.waiterOn(this.state.value.day) ? { look: WAITER.look, anim: this.waiterRun.serveT > 0 ? "serve" as const : "idle" as const } : null,
         partySeats: F.guests.filter((g) => g.party && g.state !== "leave").map((g) => g.seat),
         cart: this.world.outIso ? { guests: this.cartGuests() } : undefined,
+        shop: this.dream.open ? "open" as const : this.dream.stage === "signed" ? "soon" as const : "rent" as const,
+        shopSign: this.dream.stage === "signed" ? tr("SẮP KHAI TRƯƠNG") : tr("CHO THUÊ"),
       };
     };
     this.world.onInteriorTap = (px, py) => {
@@ -2714,7 +2716,7 @@ export class Boot {
     if (n.kind === "guest") void this.floorTap(n.uid);
     else if (n.kind === "dirty") this.floorClean(n.seat, false);
     else if (n.kind === "cart") this.openOrders();
-    else if (n.kind === "door") void this.toggleInside();
+    else if (n.kind === "door") { if (this.world.inside || this.dream.open) void this.toggleInside(); else this.dreamPanel.show(); }
     else void this.poiAct(n);
   }
 
@@ -2755,7 +2757,9 @@ export class Boot {
   }
 
   /** Phase 76: Ra phố bằng phố nhìn chéo (đã khai trương quán và không bật "Dùng phố 2D cũ"). */
-  private wantIso(): boolean { return this.dream.open && !this.settings.value.oldStreet && !this.isoFailed; }
+  private wantIso(): boolean { return this.dream.enabled && (this.dream.open || this.preIso) && !this.settings.value.oldStreet && !this.isoFailed; }
+  /** Phase 78: phố nhìn chéo cả lúc chưa có quán (mặt bằng cho thuê). Test các phase cũ tắt đi (đang chơi phố 2D). */
+  private preIso = (() => { try { return sessionStorage.getItem("gpv.test.nopreiso") !== "1"; } catch { return true; } })();
   private isoFailed = false;
   private streetSwitching = false;
   /** Đưa màn ngoài phố về đúng kiểu (phố nhìn chéo hay phố 2D). Gọi khi màn hình đang mờ. */

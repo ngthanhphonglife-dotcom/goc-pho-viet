@@ -52,7 +52,9 @@ export interface InteriorView { guests: FloorGuest[]; dirty: number[]; staff: { 
   /** Phase 67: điểm đánh giá, đêm nhạc, phục vụ bàn, ghế của nhóm tiệc (vẽ bóng bay). */
   stars?: number; music?: boolean; waiter?: { look: string; anim: Anim } | null; partySeats?: number[];
   /** Phase 76: Ra phố bằng phố chéo — khách xếp hàng ở xe cà phê. */
-  cart?: CartView }
+  cart?: CartView;
+  /** Phase 78: mặt bằng ngoài phố — "open" quán đã khai trương, "rent" còn cho thuê, "soon" đã ký đang sửa; `shopSign` là chữ trên bảng khi chưa khai trương. */
+  shop?: "open" | "rent" | "soon"; shopSign?: string }
 
 /** Phase 76: khách ở xe cà phê ngoài sân hiên (Ra phố). */
 export interface CartGuest { uid: number; look: string; state: "arriving" | "waiting" | "leaving" | "toSeat" | "seated"; slot: number; patience: number; max: number; recipe: string; mood: "happy" | "ok" | "meh" | "angry" | null; sit: number }
@@ -120,6 +122,8 @@ export class Interior {
   private outObjs: Container[] = [];
   private roomObjs: Container[] = [];
   private signT: Text | null = null;
+  private facadeObjs: Container[] = [];
+  private shop: "open" | "rent" | "soon" = "open";
 
   constructor(infos: CharInfo[], private rig: Rig) {
     this.byId = new Map(infos.map((c) => [c.id, c]));
@@ -309,6 +313,10 @@ export class Interior {
    * Mặt phải (gx = 7, hướng ra phố) và mặt trái (gy = 7, hướng ra vườn) chia thành dải 1 ô để xếp lớp đúng với chủ quán, khách đứng sát tường.
    */
   private buildFacade(): void {
+    for (const o of this.facadeObjs) { if (!o.destroyed) o.destroy(); }
+    this.outObjs = this.outObjs.filter((o) => !o.destroyed);
+    this.facadeObjs = [];
+    const closed = this.shop !== "open";   // chưa khai trương: cửa cuốn kéo xuống, không mái hiên, bảng sáng chữ đỏ
     const R = this.rs, O = 0x4b2e2e, S = N, H = 360, lw = 3 * R;
     const q = (...pts: { x: number; y: number }[]) => pts.flatMap((p) => [p.x * R, p.y * R]);
     type Pl = "r" | "l";
@@ -322,7 +330,14 @@ export class Interior {
       if (line) g.poly(q(f(x0, zA, dA), f(x1, zA, dA), f(x1, zB, dB), f(x0, zB, dB))).stroke({ width: lw * 0.6, color: O, join: "round" });
     };
     const WALL: Record<Pl, number> = { r: 0xf0d3a5, l: 0xdcb98a }, WOOD: Record<Pl, number> = { r: 0xa87545, l: 0x8f6038 }, TRIM: Record<Pl, number> = { r: 0xb8743f, l: 0x9c6034 };
+    const shutter = (g: Graphics, pl: Pl, a0: number, a1: number, z0: number, z1: number, lo: number, hi: number) => {
+      quad(g, pl, a0, a1, z0, z1, 0x8a5a33, lo, hi, 0, 0, true);
+      const e = 0.06 * (a1 - a0);
+      quad(g, pl, a0 + e, a1 - e, z0 + 8, z1 - 8, 0xb5b0a6, lo, hi);
+      for (let z = z0 + 18; z < z1 - 10; z += 14) quad(g, pl, a0 + e, a1 - e, z, z + 2.5, 0x8f8a80, lo, hi);
+    };
     const win = (g: Graphics, pl: Pl, a0: number, a1: number, lo: number, hi: number) => {
+      if (closed) { shutter(g, pl, a0, a1, 78, 192, lo, hi); return; }
       quad(g, pl, a0, a1, 78, 192, 0x8a5a33, lo, hi, 0, 0, true);
       const e = 0.07 * (a1 - a0);
       quad(g, pl, a0 + e, a1 - e, 88, 182, 0xbfe3f2, lo, hi);
@@ -337,14 +352,19 @@ export class Interior {
       quad(g, pl, 0, S, H - 26, H, TRIM[pl], lo, hi);
       if (pl === "r") {
         win(g, pl, 0.6, 2.3, lo, hi); win(g, pl, 4.7, 6.4, lo, hi);
-        quad(g, pl, 3.0, 4.0, 0, 172, 0x8a5a33, lo, hi, 0, 0, true);   // cửa ra vào
-        quad(g, pl, 3.07, 3.93, 6, 164, 0xdff1f7, lo, hi);
-        quad(g, pl, 3.07, 3.93, 6, 70, 0xbfe3f2, lo, hi);
-        quad(g, pl, 3.78, 3.84, 78, 108, 0x4b2e2e, lo, hi);   // tay nắm
+        if (closed) shutter(g, pl, 3.0, 4.0, 0, 172, lo, hi);   // cửa cuốn
+        else {
+          quad(g, pl, 3.0, 4.0, 0, 172, 0x8a5a33, lo, hi, 0, 0, true);   // cửa ra vào
+          quad(g, pl, 3.07, 3.93, 6, 164, 0xdff1f7, lo, hi);
+          quad(g, pl, 3.07, 3.93, 6, 70, 0xbfe3f2, lo, hi);
+          quad(g, pl, 3.78, 3.84, 78, 108, 0x4b2e2e, lo, hi);   // tay nắm
+        }
         quad(g, pl, 2.2, 4.8, 262, 326, 0x8a5a33, lo, hi, 0, 0, true);   // bảng tên (chữ là signT)
-        quad(g, pl, 2.3, 4.7, 270, 318, 0x2e3b33, lo, hi);
-        for (let a = 0.3, k = 0; a < 6.7; a += 0.55, k++) quad(g, pl, a, Math.min(a + 0.55, 6.7), 254, 214, k % 2 ? 0xfff3e0 : 0xb8283a, lo, hi, 0, 0.55, false);   // mái hiên sọc đỏ trắng
-        quad(g, pl, 0.3, 6.7, 258, 254, 0x7a1d29, lo, hi, 0, 0);
+        quad(g, pl, 2.3, 4.7, 270, 318, closed ? 0xfff3e0 : 0x2e3b33, lo, hi);
+        if (!closed) {
+          for (let a = 0.3, k = 0; a < 6.7; a += 0.55, k++) quad(g, pl, a, Math.min(a + 0.55, 6.7), 254, 214, k % 2 ? 0xfff3e0 : 0xb8283a, lo, hi, 0, 0.55, false);   // mái hiên sọc đỏ trắng
+          quad(g, pl, 0.3, 6.7, 258, 254, 0x7a1d29, lo, hi, 0, 0);
+        }
       } else {
         win(g, pl, 1.0, 2.6, lo, hi); win(g, pl, 4.4, 6.0, lo, hi);
       }
@@ -356,24 +376,25 @@ export class Interior {
       if (j === 0) g.moveTo(...pt(0, 0)).lineTo(...pt(0, H)).stroke({ width: lw, color: O });
       if (j === S - 1) g.moveTo(...pt(S, 0)).lineTo(...pt(S, H)).stroke({ width: lw, color: O });
       g.zIndex = S + j + 0.1;
-      this.layer.addChild(g); this.outObjs.push(g);
+      this.layer.addChild(g); this.outObjs.push(g); this.facadeObjs.push(g);
     };
     const roof = new Graphics();
     roof.poly(q(iso(0, 0, H), iso(S, 0, H), iso(S, S, H), iso(0, S, H))).fill(0xd8c3a0).stroke({ width: lw, color: O, join: "round" });
     const m = 0.45;
     roof.poly(q(iso(m, m, H), iso(S - m, m, H), iso(S - m, S - m, H), iso(m, S - m, H))).fill(0xc9b189).stroke({ width: lw * 0.5, color: O, alpha: 0.5, join: "round" });
     roof.zIndex = S;
-    this.layer.addChild(roof); this.outObjs.push(roof);
+    this.layer.addChild(roof); this.outObjs.push(roof); this.facadeObjs.push(roof);
     for (let j = 0; j < S; j++) { strip("l", j); strip("r", j); }
     // chữ tên quán trên bảng (mặt phải: chữ chạy lên bên phải theo mặt tường)
-    const t = new Text({ text: this.signT?.text ?? "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 29, fill: 0xfff3e0 } });
+    const t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 29, fill: closed ? 0xb8283a : 0xfff3e0 } });
     t.anchor.set(0.5);
     const c = P("r", 3.5, 294);
     t.position.set(c.x * R, c.y * R);
     t.skew.set(0, -Math.atan(TH / TW));
     t.zIndex = S + 5.2;
-    this.layer.addChild(t); this.outObjs.push(t);
+    this.layer.addChild(t); this.outObjs.push(t); this.facadeObjs.push(t);
     this.signT = t;
+    for (const o of this.facadeObjs) o.renderable = this.outdoor;
   }
 
   /** Phase 77: bật cảnh ngoài phố (phố + mặt tiền quán + sân hiên) hoặc cảnh trong quán (phòng quán). */
@@ -534,7 +555,7 @@ export class Interior {
     }
     if (!best && this.nearCart()) best = { d: 0, r: { kind: "cart", label: "Bán hàng" } };   // Phase 76: đứng gần xe cà phê thì nút tương tác mở bảng Bán hàng
     if (!best) {   // Phase 77: cửa quán (ngoài phố: "Vào quán"; trong quán: lối ra ở mặt phải / mặt trước: "Ra phố")
-      if (this.outdoor ? Math.hypot(me.gx - DOOR_OUT.gx, me.gy - DOOR_OUT.gy) < 1.0 : Math.hypot(me.gx - 7.45, me.gy - 3.5) < 0.9 || Math.hypot(me.gx - 4.0, me.gy - 7.45) < 0.9) best = { d: 0, r: { kind: "door", label: this.outdoor ? "Vào quán" : "Ra phố" } };
+      if (this.outdoor ? Math.hypot(me.gx - DOOR_OUT.gx, me.gy - DOOR_OUT.gy) < 1.0 : Math.hypot(me.gx - 7.45, me.gy - 3.5) < 0.9 || Math.hypot(me.gx - 4.0, me.gy - 7.45) < 0.9) best = { d: 0, r: { kind: "door", label: this.outdoor ? (this.shop === "rent" ? "Mặt bằng cho thuê" : this.shop === "soon" ? "Mặt bằng đang sửa" : "Vào quán") : "Ra phố" } };
     }
     if (!best) {   // Phase 75b/c: điểm tương tác ngoài phố (cơ quan, tiệm, bảng tin, bản đồ, chill)
       const h = minute / 60;
@@ -664,7 +685,10 @@ export class Interior {
       if (key !== this.layKey) { this.layKey = key; this.lay = { tables: v.layout.tables, decor: [...v.layout.decor], pastry: v.layout.pastry, kitchen: !!v.layout.kitchen }; this.drawDecor(); }
     }
     this.drawSky(v.minute);
-    if (this.signT && this.signT.text !== v.brand) { this.signT.text = v.brand; this.signT.scale.set(1); this.signT.scale.set(Math.min(1, 168 / Math.max(1, this.signT.width / this.rs)) * this.rs); }
+    const shop = v.shop ?? "open";
+    if (shop !== this.shop) { this.shop = shop; this.buildFacade(); }
+    const signText = shop === "open" ? v.brand : (v.shopSign ?? "");
+    if (this.signT && this.signT.text !== signText) { this.signT.text = signText; this.signT.scale.set(1); this.signT.scale.set(Math.min(1, 168 / Math.max(1, this.signT.width / this.rs)) * this.rs); }
     if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, (2.7 * TW / 2 - 40) / Math.max(1, this.brandT.width / this.rs)) * this.rs); }
     const seen = new Set<string>();
     const sizeK = this.rs * HEAD_ROOM / this.rig.height;
