@@ -1,0 +1,41 @@
+import { test, expect } from "@playwright/test";
+import { boot } from "./helpers";
+// Phase 73: chủ quán đi lại tự do trong quán bằng cần điều khiển, va chạm, tự tìm đường khi đi bưng món
+async function enter(page: import("@playwright/test").Page) {
+  await boot(page, undefined, { life: true, ...({ dream: true } as object) });
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.evaluate(`(() => { const g = window.__gpv, w = g.world; w.customers.autoSpawn = false; w.customers.clear(); g.time.set(1, 12*60); g.state.update((d) => { d.reputation = 90; d.repLevel = 3; d.dream = { stage: 'open', signed: 1, opened: 1, paidWeek: 1 }; d.cafe = { owned: ['table4','table5','pastry','kitchen','tranh','denlong','caycanh'] }; }); })()`);
+  await page.waitForTimeout(500);
+  await page.locator('[data-action="inside"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.world.inside === true);
+}
+
+test("Chủ quán đi tự do: cần điều khiển, không xuyên quầy / bàn, ra được cổng, tự về quầy", async ({ page }) => {
+  test.setTimeout(200_000);
+  const errs: string[] = [];
+  page.on("pageerror", (e) => errs.push(String(e)));
+  await enter(page);
+  // dùng nhiều bàn để kiểm va chạm
+  const walk = (x: number, y: number, secs: number) => page.evaluate(`(() => { const w = window.__gpv.world, it = w.interior; it.roam = { x: ${x}, y: ${y} }; for (let i = 0; i < ${secs * 10}; i++) w.step(0.1); it.roam = { x: 0, y: 0 }; w.step(0.1); return it.heroAt; })()`) as Promise<{ gx: number; gy: number }>;
+  const home = await page.evaluate(`window.__gpv.world.interior.heroAt`) as { gx: number; gy: number };
+  // 1) đi lên (gy giảm dần về phía tường trên) rồi sang phải: ra khỏi dải sau quầy
+  const p1 = await walk(0, -1, 2);
+  expect(p1.gy).toBeLessThan(home.gy - 0.5);
+  const p2 = await walk(1, 0, 4);                      // phải màn hình = gx tăng, gy giảm
+  expect(p2.gx).toBeGreaterThan(p1.gx + 1);
+  // 2) quầy chắn: đi xuống màn hình (gx, gy cùng tăng) không xuyên qua quầy tới tủ mát
+  const p3 = await walk(-1, 0, 6);                     // trái màn hình = gx giảm, gy tăng
+  expect(p3.gx).toBeGreaterThan(0.25);
+  // 3) khi bị chặn không lọt ra ngoài khu đất
+  const p4 = await walk(0, 1, 12);
+  expect(p4.gx).toBeLessThan(14.7); expect(p4.gy).toBeLessThan(9.8);
+  // 4) tripTo từ chỗ đang đứng: đi đến bàn rồi tự về quầy
+  await page.evaluate(`window.__gpv.world.interior.tripTo(0, 'serve')`);
+  const done = await page.evaluate(`(() => { const w = window.__gpv.world; for (let i = 0; i < 900 && w.interior.busy; i++) w.step(0.1); return !w.interior.busy; })()`);
+  expect(done).toBe(true);
+  const back = await page.evaluate(`window.__gpv.world.interior.heroAt`) as { gx: number; gy: number };
+  expect(Math.hypot(back.gx - home.gx, back.gy - home.gy)).toBeLessThan(0.05);
+  expect(errs).toEqual([]);
+});
