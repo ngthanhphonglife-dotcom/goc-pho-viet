@@ -5,7 +5,7 @@
  *   gx 12..15  lòng đường hai làn (làn 12,75 đi xuống trái +gy; làn 14,25 đi lên phải -gy)
  *   gx 15..16  vỉa hè bên kia; gx 16..19 công viên; gx 19..20 bờ kè; gx 20..25 sông; gx 25+ bờ xa.
  */
-export const STREET = { y0: -16, y1: 33 };
+export const STREET = { y0: -22, y1: 33 };
 export const FACADE = 8;
 export const ROAD = { x0: 12, x1: 15, laneDown: 12.75, laneUp: 14.25 };
 export const RIVER = { bank: 19, x0: 20, x1: 25 };
@@ -29,7 +29,29 @@ const chain = (names: string[], from: number, dir: 1 | -1): Bld[] => {
   return out;
 };
 /** Phía sau quán (gy < 0) và phía trước (gy > 10, sau khoảnh vườn của quán). */
-export const BUILDINGS: Bld[] = [...chain(["chothue", "nha4", "congan", "nha5", "nha6"], 0, -1), ...chain(["nha1", "suaxe", "nha2", "ubnd", "taphoa", "nha3"], 10, 1)];
+export const BUILDINGS: Bld[] = [...chain(["chothue", "congan", "yte", "cho"], 0, -1), ...chain(["nha1", "suaxe", "taphoa", "ubnd", "nganhang"], 10, 1)];
+const bld = (n: string) => BUILDINGS.find((b) => b.name === n)!;
+const mid = (n: string) => (bld(n).gy0 + bld(n).gy1) / 2;
+
+/** Điểm tương tác trong phố: đứng gần thì hiện nút; `hot` = mã điểm nóng của phố cũ (mở đúng bảng cũ), `chill` = trò chill ngoài giờ. */
+export interface Poi { id: string; gx: number; gy: number; r: number; label: string; icon: string; hot?: string; chill?: "fish" | "ring" | "kick"; night?: boolean }
+export const POIS: Poi[] = [
+  { id: "ubnd", gx: 9.4, gy: mid("ubnd"), r: 1.7, label: "UBND phường", icon: "🏛️", hot: "ubnd" },
+  { id: "nganhang", gx: 9.4, gy: mid("nganhang"), r: 1.7, label: "Ngân hàng", icon: "🏦", hot: "nganhang" },
+  { id: "yte", gx: 9.4, gy: mid("yte"), r: 1.7, label: "Trạm y tế", icon: "🩺", hot: "yte" },
+  { id: "congan", gx: 9.4, gy: mid("congan"), r: 1.7, label: "Công an phường", icon: "🚓", hot: "congan" },
+  { id: "qltt", gx: 9.4, gy: mid("nha1"), r: 1.5, label: "Quản lý thị trường", icon: "⚖️", hot: "qltt" },
+  { id: "sapcho", gx: 9.4, gy: bld("cho").gy1 - 1.4, r: 1.5, label: "Sạp chợ sỉ", icon: "🛒", hot: "sapcho" },
+  { id: "chutu", gx: 9.4, gy: mid("suaxe"), r: 1.6, label: "Tiệm Chú Tư", icon: "🔧", hot: "chutu" },
+  { id: "coba", gx: 9.4, gy: mid("taphoa"), r: 1.6, label: "Tạp hoá Cô Ba", icon: "🛍️", hot: "coba" },
+  { id: "board", gx: 11.4, gy: 10.0, r: 1.4, label: "Bảng tin khu phố", icon: "📋", hot: "board" },
+  { id: "map", gx: 15.5, gy: 14.2, r: 1.4, label: "Xem bản đồ", icon: "🗺️", hot: "river" },
+  { id: "flyer", gx: 16.9, gy: 5.2, r: 1.4, label: "Dán tờ rơi", icon: "📌", hot: "flyer" },
+  { id: "sunset", gx: 19.0, gy: 9.8, r: 1.3, label: "Ngắm hoàng hôn", icon: "🌇", hot: "sunset" },
+  { id: "fish", gx: 19.0, gy: 7.0, r: 1.3, label: "Câu cá", icon: "🎣", chill: "fish" },
+  { id: "ring", gx: 9.6, gy: bld("cho").gy0 + 1.4, r: 1.3, label: "Ném vòng chợ đêm", icon: "🎯", chill: "ring", night: true },
+  { id: "kick", gx: 17.6, gy: 12.6, r: 1.3, label: "Đá cầu", icon: "🏸", chill: "kick" },
+];
 
 export type Box = [number, number, number, number];
 /** Hộp cấm cho chủ quán: nhà phố, thân cây, cột đèn, đài phun nước, sông (chừa bờ kè). */
@@ -38,12 +60,12 @@ export const STREET_BOXES: Box[] = [
   [RIVER.bank + 0.55, STREET.y0 - 2, 30, STREET.y1 + 2],
 ];
 
-export interface Prop { k: string; gx: number; gy: number; h?: number; w?: number; flip?: boolean; sway?: number; solid?: [number, number]; lamp?: boolean; z?: number }
+export interface Prop { k: string; gx: number; gy: number; h?: number; w?: number; flip?: boolean; sway?: number; solid?: [number, number]; lamp?: boolean; z?: number; night?: boolean; shuttle?: boolean }
 const P: Prop[] = [];
 const add = (k: string, gx: number, gy: number, o: Partial<Prop> = {}) => P.push({ k, gx, gy, ...o });
 // ---- sân trước nhà và vỉa hè phía quán
-for (const gy of [-12.4, -7.8, -3.2, 10.8, 15.4, 20, 24.6, 29.2]) add("den", 11.5, gy, { lamp: true, solid: [0.2, 0.2] });
-for (const gy of [-9.5, 13.5, 27.5]) add("coted", 11.75, gy, { solid: [0.2, 0.2] });
+for (const gy of [-21.6, -17, -12.4, -7.8, -3.2, 10.8, 15.4, 20, 24.6, 29.2]) add("den", 11.5, gy, { lamp: true, solid: [0.2, 0.2] });
+for (const gy of [-19, -9.5, 13.5, 27.5]) add("coted", 11.75, gy, { solid: [0.2, 0.2] });
 add("cay_sua", 9.4, -5.6, { sway: 1, solid: [0.35, 0.35] }); add("cay_phuong", 9.5, -11.8, { sway: 1, solid: [0.4, 0.4] }); add("cay_sua", 9.3, 14.6, { sway: 1, solid: [0.35, 0.35] });
 add("chuoi", 9.0, 18.2, { sway: 1.4, solid: [0.3, 0.3] }); add("cay_da", 9.8, 24.0, { sway: 0.7, solid: [0.5, 0.5] }); add("cay_phuong", 9.5, 30.6, { sway: 1, solid: [0.4, 0.4] });
 add("tramxe", 11.55, BUS_STOP_Y, { solid: [0.2, 0.2] });
@@ -53,26 +75,28 @@ add("xemay", 9.2, -8.8, { flip: true, solid: [0.35, 0.5] }); add("xemay", 9.6, 2
 add("xehang", 10.4, 26.4, { solid: [0.7, 0.8] }); add("banxanh", 9.5, 27.6, { solid: [0.4, 0.4] }); add("ghenhua", 9.0, 27.2); add("ghenhua", 10.1, 28.2);
 add("chau1", 8.4, 27.4); add("chau2", 8.3, 31.8); add("chau1", 8.3, -1.4);
 add("meo", 10.4, 8.6, { z: 1 });
+add("bien", 11.9, 10.4, { solid: [0.15, 0.15] }); add("bien", 15.9, 14.6, { solid: [0.15, 0.15] });
+add("ringtable", 9.6, bld("cho").gy0 + 2.2, { night: true }); add("shuttle", 17.6, 12.6, { shuttle: true });
 // ---- phía công viên
-for (const gy of [-12, -4, 4, 12, 20, 28]) add("den2", 15.5, gy, { lamp: true, solid: [0.2, 0.2] });
+for (const gy of [-20, -12, -4, 4, 12, 20, 28]) add("den2", 15.5, gy, { lamp: true, solid: [0.2, 0.2] });
 add("cong", 16.1, GATE_Y, {});
 add("phunnuoc", 18.0, GATE_Y, { solid: [0.9, 0.9] });
 add("bangtin", 16.6, 5.2, { solid: [0.3, 0.45] });
 for (const [gx, gy, f] of [[16.9, 3.2, 0], [16.9, 15.8, 0], [17.4, -9.5, 1], [17.4, 23.5, 1], [17.4, 30.4, 0]] as const) add("ghe", gx, gy, { flip: !!f, solid: [0.3, 0.6] });
 const TREES = ["cay_phuong", "cay_sua", "cay_da", "chuoi", "cay_sua", "cay_phuong", "chuoi"];
 let ti = 0;
-for (let gy = -14.5; gy < 33; gy += 3.1) {
+for (let gy = -20.5; gy < 33; gy += 3.1) {
   if (gy > 2.5 && gy < 17) { if (gy > 5.8 && gy < 14.6) continue; }
   const k = TREES[ti++ % TREES.length], gx = 16.7 + ((ti * 37) % 10) / 10 * 1.6;
   add(k, gx, gy, { sway: 0.8 + (ti % 3) * 0.3, solid: [k === "cay_da" ? 0.5 : 0.35, k === "cay_da" ? 0.5 : 0.35] });
 }
-for (const gy of [-14, -9, -2, 3, 17, 22, 31]) add("chau2", 15.7, gy + 0.2);
-for (const gy of [1.5, 5.5, 11.5, 15.5, 19.5, 25.5, 30.5]) add("lancan", RIVER.bank + 0.45, gy, {});
-add("sen", 20.8, 2.4, { sway: 1.2 }); add("sen", 20.6, 16.6, { sway: 1.2 }); add("sen", 21.1, 24.4, { sway: 1.2 }); add("sen", 20.7, -8.2, { sway: 1.2 }); add("sen", 21.0, 30.2, { sway: 1.2 });
+for (const gy of [-20, -14, -9, -2, 3, 17, 22, 31]) add("chau2", 15.7, gy + 0.2);
+for (const gy of [-20.5, -16.5, -12.5, -8.5, -4.5, -0.5, 1.5, 5.5, 11.5, 15.5, 19.5, 25.5, 30.5]) add("lancan", RIVER.bank + 0.45, gy, {});
+add("sen", 20.8, 2.4, { sway: 1.2 }); add("sen", 20.6, 16.6, { sway: 1.2 }); add("sen", 21.1, 24.4, { sway: 1.2 }); add("sen", 20.7, -8.2, { sway: 1.2 }); add("sen", 20.9, -16.4, { sway: 1.2 }); add("sen", 20.6, -20.8, { sway: 1.2 }); add("sen", 21.0, 30.2, { sway: 1.2 });
 add("bacthem", 19.9, 13.1, {});
 add("cauta", 21.9, 7.0, {});
 // ---- bờ bên kia sông
-for (let gy = -15; gy < 33; gy += 2.8) add(TREES[(ti++ + 2) % TREES.length], 25.6 + ((ti * 13) % 7) / 7 * 1.4, gy, { sway: 0.7 + (ti % 3) * 0.3 });
+for (let gy = -21; gy < 33; gy += 2.8) add(TREES[(ti++ + 2) % TREES.length], 25.6 + ((ti * 13) % 7) / 7 * 1.4, gy, { sway: 0.7 + (ti % 3) * 0.3 });
 export const PROPS: Prop[] = P;
 export const PROP_BOXES: Box[] = P.filter((p) => p.solid).map((p): Box => [p.gx - p.solid![0], p.gy - p.solid![1], p.gx + p.solid![0], p.gy + p.solid![1]]);
 

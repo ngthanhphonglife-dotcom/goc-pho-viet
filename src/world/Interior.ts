@@ -3,6 +3,7 @@ import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from
 import { HeroAI, type HeroMeta, type PoseMeta } from "./HeroAI";
 import { findPath, slide, stickToGrid } from "./Roam";
 import { IsoStreet, type StreetMeta } from "./IsoStreet";
+import { POIS } from "./StreetMap";
 import { GuestAI, StaffAI, aiSet, staffSet, type GuestMeta, type Mood } from "./GuestAI";
 import type { FloorGuest } from "../core/ShopFloor";
 
@@ -19,9 +20,11 @@ export const ROOM_H = 1800;
 const TW = 168, TH = 84, N = 7, OX = 540, OY = 640, WH = 382, F = 168 / 110;
 /** Khu đất rộng quanh quán: sân hiên bên phải (gx 7..11), vườn phía trước (gy 7..10), vỉa hè (gx 11..12), đường (gx 12..15). */
 /** Phase 75: khung nhìn bao cả con phố dài (gy -16..33) và công viên, sông (gx tới 28). */
-const WORLD = { l: iso0(0, 33).x - 250, r: iso0(28, -16).x + 250, t: iso0(0, -16, WH).y - 140, b: iso0(28, 33).y + 150 };
+const WORLD = { l: iso0(0, 33).x - 250, r: iso0(28, -22).x + 250, t: iso0(0, -22, WH).y - 140, b: iso0(28, 33).y + 150 };
 function iso0(gx: number, gy: number, z = 0) { return { x: OX + (gx - gy) * TW / 2, y: OY + (gx + gy) * TH / 2 - z }; }
 export type Grid = { gx: number; gy: number };
+/** Việc ở gần chủ quán: khách chờ món, bàn bẩn, hoặc điểm tương tác ngoài phố. */
+export type Near = { kind: "guest"; uid: number; label: string } | { kind: "dirty"; seat: number; label: string } | { kind: "poi"; id: string; hot?: string; chill?: "fish" | "ring" | "kick"; label: string };
 /** Lưới → toạ độ phòng. */
 export const iso = (gx: number, gy: number, z = 0) => ({ x: OX + (gx - gy) * TW / 2, y: OY + (gx + gy) * TH / 2 - z });
 /** Chỗ đứng sau quầy: chủ quán ở giữa, người phụ hai bên; phục vụ bàn ở đầu quầy. */
@@ -407,10 +410,10 @@ export class Interior {
     this.trip = { go: [], back: findPath(this.hp, { ...BAR_SPOTS.me }, this.lay.tables), i: 0, phase: 2, act: "serve", hold: 0, hold0: 1, carry: false, dir: 1, seat: -1 };
   }
   /** Phase 73: việc ở gần chủ quán (khách chờ món, bàn có ly bẩn) để hiện nút tương tác; không có thì null. */
-  nearby(guests: FloorGuest[], dirty: number[]): { kind: "guest"; uid: number; label: string } | { kind: "dirty"; seat: number; label: string } | null {
+  nearby(guests: FloorGuest[], dirty: number[], minute = 720): Near | null {
     if (!this.hero || this.trip || !this.root.visible) return null;
     const me = this.hp;
-    let best: { d: number; r: { kind: "guest"; uid: number; label: string } | { kind: "dirty"; seat: number; label: string } } | null = null;
+    let best: { d: number; r: Near } | null = null;
     const dist = (a: Grid, b: Grid) => Math.hypot(a.gx - b.gx, a.gy - b.gy);
     const near = (seat: number) => { const t = TABLES[seat >> 1]; return Math.min(dist(me, seatGrid(seat)), dist(me, { gx: t.x + 0.5, gy: t.y + 0.5 })); };
     for (const gu of guests) {
@@ -421,6 +424,14 @@ export class Interior {
     for (const sd of dirty) {
       const d = near(sd);
       if (d < 1.6 && (!best || d < best.d)) best = { d, r: { kind: "dirty", seat: sd, label: `Dọn bàn ${(sd >> 1) + 1}` } };
+    }
+    if (!best) {   // Phase 75b/c: điểm tương tác ngoài phố (cơ quan, tiệm, bảng tin, bản đồ, chill)
+      const h = minute / 60;
+      for (const o of POIS) {
+        if (o.night && !(h >= 18.5 || h < 5.5)) continue;
+        const d = Math.hypot(me.gx - o.gx, me.gy - o.gy);
+        if (d < o.r && (!best || d < best.d)) best = { d, r: { kind: "poi", id: o.id, hot: o.hot, chill: o.chill, label: o.label } };
+      }
     }
     return best ? best.r : null;
   }

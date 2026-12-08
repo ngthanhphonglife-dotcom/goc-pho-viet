@@ -1,4 +1,4 @@
-# Phase 75a: Phố nhìn chéo liền với quán (0.86.0)
+# Phase 75: Phố nhìn chéo liền với quán (0.86.0–0.86.1)
 
 Chủ dự án chọn "làm đầy đủ" và yêu cầu mọi thứ đều chuyển động. 13 bảng hình AI (nhà phố, công trình, cửa hàng, ô nền, đồ đường phố, xe, 6 người đi đường, công viên) nằm ở `tools/art/street_src/`, cắt bằng `tools/art/street_pack.py` thành 152 ảnh trong `public/art/street/` (kèm `street.json`, bảng xem thử `docs/art/street_frames.png`).
 
@@ -13,13 +13,16 @@ Chủ dự án chọn "làm đầy đủ" và yêu cầu mọi thứ đều chuy
 ## Đổi trong quán
 Sàn trong nhà vẫn vẽ bằng đồ hoạ; phần ngoài sàn là ô nền sprite (`IsoStreet`). Bỏ hàng rào cây và mép đất dày cũ. Hai xe máy đỗ trên đường dời vào sân. Phố cũ (2D, có Chú Tư, Cô Ba, nhiệm vụ, cửa hàng, bản đồ) vẫn dùng như trước qua nút "Ra phố".
 
+## 0.86.1: tương tác và chill trong phố mới
+- **Điểm tương tác** (`POIS` trong `StreetMap.ts`): đứng gần thì nút tương tác hiện tên điểm (như nút "Phục vụ bàn"), biểu tượng nhỏ nổi lên đung đưa trên điểm khi chủ quán lại gần. Mỗi điểm dùng lại mã điểm nóng của phố cũ nên mở đúng bảng cũ và vẫn tính nhiệm vụ "ghé": UBND, trạm y tế, công an, ngân hàng, quản lý thị trường (nhà đầu dãy), sạp chợ sỉ, tiệm Chú Tư, tạp hoá Cô Ba (mở cửa hàng), bảng tin (nhiệm vụ), bản đồ, bảng thông báo công viên (dán tờ rơi), lan can bờ sông (ngắm hoàng hôn).
+- **Chill tại chỗ:** câu cá ở lan can cạnh cầu tàu, ném vòng ở bàn chợ đêm trước chợ (chỉ hiện từ 18:30), đá cầu ở sân công viên (quả cầu bay lên xuống). Dùng đúng luật cũ: giờ chơi, khu đã mở, mỗi ngày một lần; mở ChillPanel; xong thì đồng hồ chạy thêm, quán đóng cửa trong lúc đi chơi (không cho đi khi còn khách chờ món).
+- Phố đổi bố cục: phía sau quán là nhà cho thuê, công an, trạm y tế, chợ; phía vườn là nhà phố, tiệm sửa xe, tạp hoá, UBND, ngân hàng. Phố dài gy -22..33.
+
 ## Còn làm
-- **75b:** chuyển tương tác của phố cũ (NPC, nhiệm vụ, cửa hàng, vùng bản đồ) sang phố mới.
-- **75c:** chill chơi thật trong cảnh (câu cá ở cầu tàu, ném vòng chợ đêm, đá cầu ở công viên).
-- Phase 74 (quán thứ hai) dùng phố này.
-- Chưa có: bánh xe quay, mèo vẫy đuôi (cần khung hình).
+- Phase 74 (quán thứ hai) dùng phố này; 73b (nhân vật AI còn lại).
+- Chưa có: bánh xe quay, mèo vẫy đuôi (cần khung hình); hướng dẫn mũi tên của nhiệm vụ ở phố mới (phố cũ vẫn có).
 
 ## Test
-`tests/phase75.spec.ts` (đi từ quán tới bờ sông và camera đi theo, nhà chặn đường; xe, người, thuyền chuyển động và xe nhường chủ quán; đèn đêm), `tests/phase73.spec.ts` cập nhật biên khu đi lại.
+`tests/phase75.spec.ts` (đi từ quán tới bờ sông và camera đi theo, nhà chặn đường; xe, người, thuyền chuyển động và xe nhường chủ quán; đèn đêm; điểm tương tác mở đúng bảng, chill tại chỗ), `tests/phase73.spec.ts` cập nhật biên khu đi lại.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chưa phát hành bản App Store mới)

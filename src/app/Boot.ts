@@ -1,3 +1,4 @@
+import type { Near } from "../world/Interior";
 import { Roles } from "../core/Roles";
 import { Brand } from "../core/Brand";
 import { BrandPanel } from "../screens/BrandPanel";
@@ -2682,12 +2683,25 @@ export class Boot {
     }
   }
 
-  private insideNear: { kind: "guest"; uid: number } | { kind: "dirty"; seat: number } | null = null;
+  private insideNear: Near | null = null;
   /** Phase 73: bấm nút tương tác trong quán: làm việc ở bàn đang đứng gần. */
   private interiorInteract(): void {
     const n = this.insideNear;
     if (!n || this.world.isPaused()) return;
-    if (n.kind === "guest") void this.floorTap(n.uid); else this.floorClean(n.seat, false);
+    if (n.kind === "guest") void this.floorTap(n.uid);
+    else if (n.kind === "dirty") this.floorClean(n.seat, false);
+    else void this.poiAct(n);
+  }
+
+  /** Phase 75b/c: điểm tương tác ngoài phố nhìn chéo: mở đúng bảng của phố cũ (cơ quan, tiệm, bảng tin, bản đồ) hoặc chơi chill tại chỗ. */
+  private async poiAct(n: Extract<Near, { kind: "poi" }>): Promise<void> {
+    if (n.chill) {
+      if (this.floor.waiting.length) { sfx.play("error"); this.ui.toast("Còn khách trong quán đang chờ món. Phục vụ xong rồi hãy đi chơi nhé."); return; }
+      await this.playChill(n.chill, true);
+      return;
+    }
+    const h = this.world.hotspots.find((x) => x.id === n.hot);
+    if (h) await this.visit(h); else this.ui.toast(n.label);
   }
 
   private syncInsideBtn(): void {
@@ -2697,7 +2711,7 @@ export class Boot {
     if (b.hidden === show) b.hidden = !show;
     // Phase 73: trong quán cần điều khiển dùng để đi lại của chủ quán; nút tương tác hiện khi đứng gần khách chờ món / bàn cần dọn
     if (this.world.inside) {
-      const n = this.screen === "game" && !this.summarizing && !this.talking ? this.world.interior.nearby(this.floor.guests, [...this.floor.dirty]) : null;
+      const n = this.screen === "game" && !this.summarizing && !this.talking ? this.world.interior.nearby(this.floor.guests, [...this.floor.dirty], this.state.value.minuteOfDay) : null;
       this.insideNear = n;
       this.controls.setInteract(n ? n.label : null);
     } else this.insideNear = null;
@@ -2841,13 +2855,13 @@ export class Boot {
   }
 
   /** Phase 71: lý do chưa đi chơi được (null = được). */
-  chillWhy(id: ChillId): string | null {
+  chillWhy(id: ChillId, street = false): string | null {
     const s = this.state.value;
-    return this.chill.blocked(id, { day: s.day, minute: s.minuteOfDay, zoneOpen: (z) => this.areas.unlocked(z as ZoneId), inside: this.world.inside });
+    return this.chill.blocked(id, { day: s.day, minute: s.minuteOfDay, zoneOpen: (z) => this.areas.unlocked(z as ZoneId), inside: this.world.inside && !street });
   }
   /** Phase 71: chơi một trò ngoài giờ: mini-game → quà (tiền, nguyên liệu, đồ trang trí, uy tín), hồi sức, đồng hồ chạy thêm. */
-  async playChill(id: ChillId): Promise<void> {
-    const why = this.chillWhy(id);
+  async playChill(id: ChillId, street = false): Promise<void> {
+    const why = this.chillWhy(id, street);
     if (why) { sfx.play("error"); this.ui.toast(why); return; }
     const score = await this.chillPanel.play(id);
     if (!score || this.screen !== "game") return;
@@ -2859,6 +2873,7 @@ export class Boot {
     this.health.add(c.energy, day);
     this.healthTier = this.health.tier;
     this.world.customers.clear();   // xe tạm đóng trong lúc đi chơi
+    if (street) this.floor.clear();   // Phase 75c: chơi ngay ngoài phố nhìn chéo: quán đóng cửa trong lúc đi chơi
     this.time.advance(c.minutes);
     const m = this.state.value.minuteOfDay, hm = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
     const gain = [res.money ? `+${formatMoney(res.money)}` : "", res.reputation ? `+${res.reputation} uy tín` : "", `+${c.energy} sức khoẻ`].filter(Boolean).join(", ");
