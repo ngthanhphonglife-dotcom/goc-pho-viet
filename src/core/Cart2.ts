@@ -17,7 +17,21 @@ export const CART2 = {
   rate: 0.7,
 };
 
-export interface Cart2State { zone: ZoneId; helper?: string | null }
+/**
+ * Phase 74 — Chi nhánh: nâng xe thứ hai thành quán nhỏ ở công viên hoặc bờ sông (cần đã mở quán có mặt bằng).
+ * Khách ghé nhiều hơn xe, người trông pha được gấp đôi, đổi lại tiền thuê chỗ mỗi ngày có bán cao hơn. Sổ chuỗi: quán chính + chi nhánh.
+ */
+export const BRANCH = {
+  price: 6_000_000,
+  needRep: 4,
+  upkeep: 160_000,
+  rate: 1.3,
+  /** người trông pha được gấp mấy lần khi có quầy phụ, bàn ghế */
+  cap: 2,
+  zones: ["congvien", "bosong"] as ZoneId[],
+};
+
+export interface Cart2State { zone: ZoneId; helper?: string | null; branch?: boolean }
 /** Số liệu xe hai trong ngày. */
 export interface Cart2Day { cups: number; revenue: number; tips: number; out?: number }
 
@@ -25,12 +39,33 @@ export class Cart2 {
   /** Khu quầy chính đang đứng, khu đã mở (Boot cung cấp). */
   mainZone: () => ZoneId = () => "hoasua";
   unlocked: (id: ZoneId) => boolean = () => true;
+  /** Quán có mặt bằng đã khai trương (Boot cung cấp). */
+  cafeOpen: () => boolean = () => false;
   constructor(private state: GameState) {}
 
   get d(): Cart2State | null { return this.state.value.cart2 ?? null; }
   get owned(): boolean { return !!this.d; }
   get zone(): ZoneDef | null { return this.d ? zone(this.d.zone) : null; }
   get helper(): string | null { return this.d?.helper ?? null; }
+  get branch(): boolean { return !!this.d?.branch; }
+  /** Chi phí giữ chỗ mỗi ngày có bán. */
+  get upkeep(): number { return this.branch ? BRANCH.upkeep : CART2.upkeep; }
+  /** Vì sao chưa nâng lên chi nhánh được, hoặc null. */
+  get branchBlocked(): string | null {
+    if (!this.d) return "Cần có xe thứ hai trước";
+    if (this.d.branch) return "Đã là chi nhánh";
+    if (!this.cafeOpen()) return "Cần khai trương quán có mặt bằng trước";
+    if (currentLevel(this.state.value) < BRANCH.needRep) return `Cần uy tín Lv.${BRANCH.needRep} — ${levelInfo(BRANCH.needRep).name}`;
+    if (!BRANCH.zones.includes(this.d.zone)) return "Chi nhánh chỉ mở ở Công viên hoặc Bờ sông: dời xe sang đó trước";
+    if (this.state.value.money < BRANCH.price) return "Chưa đủ tiền";
+    return null;
+  }
+  upgradeBranch(): string | null {
+    const why = this.branchBlocked;
+    if (why) return why;
+    this.state.update((s) => { s.money -= BRANCH.price; s.cart2 = { ...s.cart2!, branch: true }; });
+    return null;
+  }
   /** Các khu đặt xe hai được (có chỗ bán, đã mở, khác chỗ quầy chính). */
   get spots(): ZoneDef[] { return ZONES.filter((z) => z.stall && this.unlocked(z.id) && z.id !== this.mainZone()); }
 
@@ -53,6 +88,7 @@ export class Cart2 {
     if (!def.stall) return "Không được bán hàng ở khu này";
     if (!this.unlocked(z)) return `Cần uy tín Lv.${def.level} để mở khu này`;
     if (z === this.mainZone()) return "Quầy chính đang ở khu này";
+    if (this.d?.branch && !BRANCH.zones.includes(z)) return "Chi nhánh chỉ đặt ở Công viên hoặc Bờ sông";
     return null;
   }
   setZone(z: ZoneId): string | null {
@@ -68,5 +104,5 @@ export class Cart2 {
     this.state.update((s) => { s.cart2 = { ...s.cart2!, helper: id }; });
   }
   /** Tỉ lệ khách của khu xe hai vào phút `m`. */
-  zoneRate(m: number): number { return (this.zone?.stall?.rate(m) ?? 1) * CART2.rate; }
+  zoneRate(m: number): number { return (this.zone?.stall?.rate(m) ?? 1) * (this.branch ? BRANCH.rate : CART2.rate); }
 }

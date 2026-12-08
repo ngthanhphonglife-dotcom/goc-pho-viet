@@ -1,5 +1,5 @@
 import { HELPER } from "./Plans";
-import { CART2 } from "./Cart2";
+import { BRANCH, CART2 } from "./Cart2";
 import type { GameStateData } from "./GameState";
 import { upkeepOf } from "../data/economy";
 
@@ -61,7 +61,7 @@ export function summarize(s: Readonly<GameStateData>): Summary {
   for (const [id, n] of Object.entries(t.byRecipe ?? {})) if (n > 0 && (!best || n > (t.byRecipe![best] ?? 0))) best = id;
   const byHour = Array.from({ length: HOURS }, (_, i) => t.byHour?.[i] ?? 0);
   // Phase 42: xe thứ hai — doanh thu, tip đã vào ví lúc bán; chi phí giữ xe trừ cuối ngày nếu hôm nay có bán
-  const c2 = t.cart2 && t.cart2.cups ? { cups: t.cart2.cups, revenue: t.cart2.revenue, tips: t.cart2.tips, upkeep: CART2.upkeep } : undefined;
+  const c2 = t.cart2 && t.cart2.cups ? { cups: t.cart2.cups, revenue: t.cart2.revenue, tips: t.cart2.tips, upkeep: s.cart2?.branch ? BRANCH.upkeep : CART2.upkeep } : undefined;
   const c2net = c2 ? c2.revenue + c2.tips - c2.upkeep : 0;
   // Phase 44: đơn giao hàng — tiền (đã trừ phí ứng dụng) vào ví lúc shipper lấy đơn
   const dl = t.delivery && (t.delivery.orders || t.delivery.failed) ? { ...t.delivery } : undefined;

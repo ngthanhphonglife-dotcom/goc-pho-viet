@@ -10,7 +10,7 @@ import { SHIFTS, SKILL_NAMES, STAFF_ORDER_LV, STAFF_SHOP_KEEP, STAFF_SHOP_LV, ST
 import { StaffPanel } from "../screens/StaffPanel";
 import { Mentor, LESSON_MIN, CLASS_MIN } from "../core/Mentor";
 import { MentorPanel } from "../screens/MentorPanel";
-import { Cart2 } from "../core/Cart2";
+import { BRANCH, Cart2 } from "../core/Cart2";
 import { APP, Delivery } from "../core/Delivery";
 import { REGULARS, Regulars, TIER_NAME, regular } from "../core/Regulars";
 import { RegularsPanel } from "../screens/RegularsPanel";
@@ -637,6 +637,7 @@ export class Boot {
     this.staff.cart2Helper = () => (this.cart2.owned ? this.cart2.helper : null);
     this.cart2.mainZone = () => this.areas.stall.id;
     this.cart2.unlocked = (id) => this.areas.unlocked(id);
+    this.cart2.cafeOpen = () => this.dream.open;
     try { if (sessionStorage.getItem("gpv.test.norent") === "1") this.debt.enabled = false; } catch { /* bỏ qua */ }
     this.debtPanel = new DebtPanel(this.hosts.app, this.debt, () => this.state.value.money, () => this.canBrewAny(), {
       borrow: (kind, amount) => this.borrowMoney(kind, amount), repay: (kind, all) => this.repayDebt(kind, all), help: () => this.askHelp(), shop: () => this.openShop(), roles: () => this.openRoles(),
@@ -707,7 +708,7 @@ export class Boot {
     try { if (sessionStorage.getItem("gpv.test.nomentor") === "1") this.mentor.enabled = false; } catch { /* bỏ qua */ }
     this.mentorPanel = new MentorPanel(this.hosts.app, this.mentor, this.staff, { teach: (id) => this.teachStaff(id), holdClass: () => this.holdMentorClass() });
     this.staffPanel = new StaffPanel(this.hosts.app, this.staff, () => this.state.value.minuteOfDay, { shift: (id, sh) => this.setStaffShift(id, sh), mentor: () => this.mentor.available(), openMentor: () => { this.staffPanel.close(); this.mentorPanel.show(); } });
-    this.cart2Panel = new Cart2Panel(this.hosts.app, this.cart2, this.staff, () => this.state.value, { buy: (z) => this.buyCart2(z), zone: (z) => this.setCart2Zone(z), helper: (id) => this.setCart2Helper(id), staff: () => { this.cart2Panel.close(); this.staffPanel.show(); } });
+    this.cart2Panel = new Cart2Panel(this.hosts.app, this.cart2, this.staff, () => this.state.value, { buy: (z) => this.buyCart2(z), zone: (z) => this.setCart2Zone(z), helper: (id) => this.setCart2Helper(id), branch: () => this.upgradeBranch(), staff: () => { this.cart2Panel.close(); this.staffPanel.show(); } });
 
     // Phase 6: hội thoại + nhiệm vụ
     this.dialogue = new Dialogue(this.hosts.app, import.meta.env.BASE_URL + "art/chars/");
@@ -1282,7 +1283,7 @@ export class Boot {
     if (!this.cart2.owned || !id || !this.staff.working(id, m)) return;
     const per = SECONDS_PER_MINUTE / 60;
     const demand = customerRate(m, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.cart2.zoneRate(m) * per;
-    const cap = SECONDS_PER_MINUTE / this.staff.brewTime(id, this.upgrades.brewEase);
+    const cap = (SECONDS_PER_MINUTE / this.staff.brewTime(id, this.upgrades.brewEase)) * (this.cart2.branch ? BRANCH.cap : 1);
     this.cart2Acc += Math.min(demand, cap);
     while (this.cart2Acc >= 1) { this.cart2Acc -= 1; this.cart2Sell(id); }
   }
@@ -1310,6 +1311,13 @@ export class Boot {
     const why = this.cart2.buy(z);
     if (why) { sfx.play("error"); this.ui.toast(why); }
     else { sfx.play("quest"); this.settings.haptic(30); this.fx.confetti(); this.ui.toast(`Đã mua xe cà phê thứ hai, đặt ở ${zone(z).name}! Giao cho một người phụ trông nhé.`, 3200); this.saveNow(); }
+    this.cart2Panel.show();
+  }
+  /** Phase 74: nâng xe hai thành chi nhánh. */
+  upgradeBranch(): void {
+    const why = this.cart2.upgradeBranch();
+    if (why) { sfx.play("error"); this.ui.toast(why); }
+    else { sfx.play("quest"); this.settings.haptic(30); this.fx.confetti(); this.ui.toast(`Chi nhánh đã khai trương ở ${this.cart2.zone!.name}! Người trông pha được gấp đôi, khách ghé đông hơn.`, 3400); this.saveNow(); }
     this.cart2Panel.show();
   }
   setCart2Zone(z: ZoneId): void {
