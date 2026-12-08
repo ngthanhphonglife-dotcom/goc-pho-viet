@@ -937,7 +937,7 @@ export class Boot {
 
     // Phase 4: joystick + nút tương tác
     this.controls = new Controls(this.hosts.controls);
-    this.controls.onVector((x, y) => { this.world.player.stick = { x, y }; });
+    this.controls.onVector((x, y) => { if (this.world.inside) { this.world.interior.roam = { x, y }; this.world.player.stick = { x: 0, y: 0 }; } else this.world.player.stick = { x, y }; });
     this.controls.onInteract(() => this.world.interactNearby());
     this.world.onNearby((n) => this.controls.setInteract(n ? n.name : null));
 
@@ -2634,8 +2634,8 @@ export class Boot {
     if (!b) return;
     const show = this.screen === "game" && this.dream.open && !this.summarizing;
     if (b.hidden === show) b.hidden = !show;
-    const ctl = document.getElementById("controls");   // trong quán không cần cần điều khiển đi lại
-    if (ctl) { const v = this.world.inside ? "hidden" : ""; if (ctl.style.visibility !== v) ctl.style.visibility = v; }
+    // Phase 73: trong quán cần điều khiển dùng để đi lại của chủ quán (nút tương tác ngoài phố ẩn)
+    if (this.world.inside) this.controls.setInteract(null);
     // trong quán: ẩn bảng nhiệm vụ chính góc trên trái cho rộng chỗ nhìn quầy (nút Nhiệm vụ vẫn mở được)
     const qp = this.ui.root.querySelector<HTMLElement>('[data-name="QuestPanel"]');
     if (qp) { const v = this.world.inside ? "hidden" : ""; if (qp.style.visibility !== v) qp.style.visibility = v; }
@@ -2656,6 +2656,7 @@ export class Boot {
     sfx.play("open");
     await this.fader.run(() => {
       this.endEdit();
+      this.controls.reset();
       this.floor.clear();
       if (on) this.world.customers.clear();
       this.world.setInside(on);

@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
 import { HeroAI, type HeroMeta, type PoseMeta } from "./HeroAI";
+import { findPath, slide, stickToGrid } from "./Roam";
 import { GuestAI, aiSet, type GuestMeta, type Mood } from "./GuestAI";
 import type { FloorGuest } from "../core/ShopFloor";
 
@@ -82,6 +83,11 @@ export class Interior {
   private guestMeta: Record<string, GuestMeta> | null = null;
   private propMeta: PropMeta | null = null;
   private hp: Grid = { ...BAR_SPOTS.me };
+  /** Phase 73: vector cần điều khiển (phải, xuống), chủ quán đã rời quầy chưa, hướng đang quay mặt. */
+  roam = { x: 0, y: 0 };
+  private free = false;
+  private face: { dir: 1 | -1; back: boolean } = { dir: 1, back: false };
+  get heroAt(): Grid { return { ...this.hp }; }
   private trip: Trip | null = null;
   private ring: { seat: number; p: number; clean: boolean } | null = null;
   private tabNo: { g: Graphics; t: Text }[] = [];
@@ -118,6 +124,7 @@ export class Interior {
 
   /** Rời quán: bỏ hết sprite quán (World giải phóng texture) để phố không phải gánh bộ nhớ của quán. */
   release(): void {
+    this.trip = null; this.free = false; this.hp = { ...BAR_SPOTS.me }; this.roam = { x: 0, y: 0 };
     for (const c of this.chars.values()) c.destroy({ children: true });
     this.chars.clear();
     this.hero?.destroy({ children: true });
@@ -378,12 +385,15 @@ export class Interior {
   /** Chủ quán rời quầy đi tới ghế (bưng món / lau bàn), làm xong thì về lại quầy. */
   tripTo(seat: number, act: "serve" | "fix"): void {
     if (!this.hero || this.trip) return;
-    const s = seatGrid(seat), t = TABLES[seat >> 1], home = BAR_SPOTS.me;
+    const s = seatGrid(seat), t = TABLES[seat >> 1], home = { ...BAR_SPOTS.me };
     const stand: Grid = s.dir > 0 ? { gx: t.x + 0.1, gy: t.y + 1.55 } : { gx: t.x + 1.55, gy: t.y + 0.1 };
-    const go: Grid[] = [{ gx: home.gx, gy: 1.2 }, { gx: 2.3, gy: 1.2 }];
-    if (stand.gx > 5.5) go.push({ gx: AISLE - 0.3, gy: 1.2 }, { gx: AISLE - 0.3, gy: stand.gy });
-    go.push(stand);
-    this.trip = { go, back: [...go.slice(0, -1).reverse(), { ...home }], i: 0, phase: 0, act, hold: act === "serve" ? 1.1 : 1.6, hold0: act === "serve" ? 1.1 : 1.6, carry: act === "serve", dir: s.dir, seat };
+    const go = findPath(this.hp, stand, this.lay.tables), back = findPath(stand, home, this.lay.tables);
+    this.trip = { go, back, i: 0, phase: 0, act, hold: act === "serve" ? 1.1 : 1.6, hold0: act === "serve" ? 1.1 : 1.6, carry: act === "serve", dir: s.dir, seat };
+  }
+  /** Về quầy (đi vòng qua bàn, quầy). */
+  private goHome(): void {
+    if (this.trip) return;
+    this.trip = { go: [], back: findPath(this.hp, { ...BAR_SPOTS.me }, this.lay.tables), i: 0, phase: 2, act: "serve", hold: 0, hold0: 1, carry: false, dir: 1, seat: -1 };
   }
   get busy(): boolean { return !!this.trip; }
 
@@ -401,14 +411,28 @@ export class Interior {
         if (tr.hold <= 0) { tr.phase = 2; tr.i = 0; }
       } else {
         const list = tr.phase === 0 ? tr.go : tr.back, tgt = list[tr.i];
-        if (!tgt) { if (tr.phase === 0) { tr.phase = 1; } else { this.trip = null; this.hp = { ...BAR_SPOTS.me }; } }
+        if (!tgt) { if (tr.phase === 0) { tr.phase = 1; } else { this.trip = null; this.hp = { ...BAR_SPOTS.me }; this.free = false; } }
         else {
           const dx = tgt.gx - this.hp.gx, dy = tgt.gy - this.hp.gy, d = Math.hypot(dx, dy), m = 3.3 * dt;
           if (d <= m) { this.hp = { gx: tgt.gx, gy: tgt.gy }; tr.i++; } else this.hp = { gx: this.hp.gx + dx / d * m, gy: this.hp.gy + dy / d * m };
           dir = dx - dy >= 0 ? 1 : -1; back = dx + dy < -0.02; anim = "walk"; h.carry = tr.phase === 0 && tr.carry;
         }
       }
-    } else this.hp = { ...BAR_SPOTS.me };
+    } else {
+      const mag = Math.hypot(this.roam.x, this.roam.y);
+      if (mag > 0.12) {   // cần điều khiển: đi tự do, va chạm tường / quầy / bàn, trượt dọc vật cản
+        const g = stickToGrid(this.roam.x, this.roam.y), m = 3.1 * dt;
+        this.hp = slide(this.hp, g.gx * m, g.gy * m, this.lay.tables);
+        this.free = true;
+        const sx = g.gx - g.gy, sy = g.gx + g.gy;
+        this.face = { dir: sx >= 0 ? 1 : -1, back: sy < -0.2 };
+        anim = "walk";
+      } else if (this.free) {
+        if (v.me.anim === "brew") this.goHome();   // pha chế phải đứng ở quầy
+        else anim = "idle";
+      } else this.hp = { ...BAR_SPOTS.me };
+      dir = this.face.dir; back = this.face.back;
+    }
     const p = iso(this.hp.gx, this.hp.gy);
     h.wx = p.x; h.wy = p.y; h.dir = dir; h.back = back; h.front = !back;
     if (h.anim !== anim) h.play(anim);
