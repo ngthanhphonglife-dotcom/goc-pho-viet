@@ -2243,6 +2243,14 @@ export class Boot {
 
   // ---------------------------------------------------------------- bản đồ & các khu (Phase 19)
 
+  /** Mã điểm "ghé thăm" chưa làm của nhiệm vụ đang theo dõi (null nếu không có). */
+  questVisitId(): string | null {
+    const d = this.quests.active[0];
+    if (!d) return null;
+    const done = this.quests.flags(d.id);
+    return d.steps.find((st) => st.kind === "visit" && !done.includes("visit:" + st.id))?.id ?? null;
+  }
+
   /** Nhiệm vụ đang theo dõi nằm ở khu nào (việc "ghé thăm" chưa làm → khu có điểm đó; còn lại là ở quầy). */
   questGuide(): { title: string; zone: ZoneId } | null {
     const d = this.quests.active[0];
@@ -2713,6 +2721,7 @@ export class Boot {
     if (this.world.inside) {
       const n = this.screen === "game" && !this.summarizing && !this.talking ? this.world.interior.nearby(this.floor.guests, [...this.floor.dirty], this.state.value.minuteOfDay) : null;
       this.insideNear = n;
+      this.world.interior.setGoal(this.questVisitId());   // Phase 75: điểm nhiệm vụ cần ghé sáng viền vàng, thấy từ xa
       this.controls.setInteract(n ? n.label : null);
     } else this.insideNear = null;
     // trong quán: ẩn bảng nhiệm vụ chính góc trên trái cho rộng chỗ nhìn quầy (nút Nhiệm vụ vẫn mở được)

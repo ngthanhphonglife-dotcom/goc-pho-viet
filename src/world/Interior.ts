@@ -436,6 +436,8 @@ export class Interior {
     return best ? best.r : null;
   }
   get busy(): boolean { return !!this.trip; }
+  /** Điểm nhiệm vụ cần ghé (mã điểm nóng của phố cũ): biểu tượng viền vàng, hiện từ xa. */
+  setGoal(hot: string | null): void { this.street.setGoal(hot); }
 
   /** Đi một bước theo chuyến (đi tới bàn, đứng làm việc, đi về): dùng cho chủ quán và cho người phụ / phục vụ. */
   private stepTrip(tr: Trip, pos: Grid, dt: number): { pos: Grid; dir: 1 | -1; back: boolean; carry: boolean; hold: boolean; walking: boolean; done: boolean } {
