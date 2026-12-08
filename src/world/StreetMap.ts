@@ -60,7 +60,18 @@ export const STREET_BOXES: Box[] = [
   [RIVER.bank + 0.55, STREET.y0 - 2, 30, STREET.y1 + 2],
 ];
 
-export interface Prop { k: string; gx: number; gy: number; h?: number; w?: number; flip?: boolean; sway?: number; solid?: [number, number]; lamp?: boolean; z?: number; night?: boolean; shuttle?: boolean }
+/**
+ * Phase 76: xe cà phê chính của chủ quán đặt ở sân hiên trước quán (màn "Ra phố"): chủ quán đứng phía bắc xe, khách xếp hàng dọc vỉa hè,
+ * khách ngồi ghế nhựa ở sân, người phụ đứng hai bên xe. Khách đến / về đi dọc vỉa hè từ hai đầu phố.
+ */
+export const CART = { gx: 10.5, gy: 6.4 };
+export const CART_HERO = { gx: 10.5, gy: 5.4 };
+export const CART_QUEUE = (k: number) => ({ gx: 11.75, gy: 6.5 + 0.8 * k });
+export const CART_STOOLS = [{ gx: 10.0, gy: 7.2, dir: 1 }, { gx: 11.0, gy: 7.2, dir: -1 }, { gx: 9.3, gy: 6.6, dir: 1 }, { gx: 9.3, gy: 7.3, dir: 1 }] as const;
+export const CART_STAFF = [{ gx: 11.15, gy: 5.5 }, { gx: 9.9, gy: 6.4 }];
+export const CART_SPAWN = [{ gx: 11.95, gy: -3 }, { gx: 11.95, gy: 22 }];
+
+export interface Prop { k: string; gx: number; gy: number; h?: number; w?: number; flip?: boolean; sway?: number; solid?: [number, number]; lamp?: boolean; z?: number; night?: boolean; shuttle?: boolean; cart?: boolean }
 const P: Prop[] = [];
 const add = (k: string, gx: number, gy: number, o: Partial<Prop> = {}) => P.push({ k, gx, gy, ...o });
 // ---- sân trước nhà và vỉa hè phía quán
@@ -72,7 +83,8 @@ add("tramxe", 11.55, BUS_STOP_Y, { solid: [0.2, 0.2] });
 add("thungrac", 11.75, 8.7, { solid: [0.2, 0.2] }); add("thungrac", 11.75, 20.6, { solid: [0.2, 0.2] }); add("ghe", 11.7, 18.0, { solid: [0.3, 0.7] });
 add("hopthu", 11.8, -2.0, { solid: [0.2, 0.2] });
 add("xemay", 9.2, -8.8, { flip: true, solid: [0.35, 0.5] }); add("xemay", 9.6, 21.6, { solid: [0.35, 0.5] }); add("xedap", 10.0, -4.2, { solid: [0.3, 0.45] });
-add("xehang", 10.4, 26.4, { solid: [0.7, 0.8] }); add("banxanh", 9.5, 27.6, { solid: [0.4, 0.4] }); add("ghenhua", 9.0, 27.2); add("ghenhua", 10.1, 28.2);
+add("xehang", 10.4, 26.4, { solid: [0.7, 0.8], cart: true });
+add("xehang", CART.gx, CART.gy, { solid: [0.5, 0.5], cart: true }); add("banxanh", 9.5, 27.6, { solid: [0.4, 0.4] }); add("ghenhua", 9.0, 27.2); add("ghenhua", 10.1, 28.2);
 add("chau1", 8.4, 27.4); add("chau2", 8.3, 31.8); add("chau1", 8.3, -1.4);
 add("meo", 8.8, 11.4, { z: 1 });
 add("bien", 11.9, 10.4, { solid: [0.15, 0.15] }); add("bien", 15.9, 14.6, { solid: [0.15, 0.15] });

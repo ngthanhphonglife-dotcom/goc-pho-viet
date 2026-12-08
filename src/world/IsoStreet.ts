@@ -41,7 +41,7 @@ export class IsoStreet {
   private goal: string | null = null;
   private catBase = 1;
   private fountain: { x: number; y: number; h: number; g: Graphics } | null = null;
-  private cart: { x: number; y: number; g: Graphics } | null = null;
+  private carts: { x: number; y: number; g: Graphics }[] = [];
   private glints: { x: number; y: number; ph: number; sp: number; g: Graphics }[] = [];
   private glintG = new Graphics();
   private riverG = new Graphics();
@@ -80,7 +80,6 @@ export class IsoStreet {
     // đài phun nước, hơi bốc từ xe bán hàng, vệt sáng trên sông
     const fm = meta.k_phunnuoc;
     if (fm) { const p = iso(18.0, GATE_Y), g = new Graphics(); g.zIndex = 18.0 + GATE_Y + 0.02; layer.addChild(g); this.fountain = { x: p.x, y: p.y, h: fm.h, g }; }
-    const cp = iso(10.4, 26.4), cg = new Graphics(); cg.zIndex = 10.4 + 26.4 + 0.5; layer.addChild(cg); this.cart = { x: cp.x, y: cp.y, g: cg };
     this.glintG.zIndex = 0; this.ground.addChild(this.glintG);
     for (let i = 0; i < 70; i++) { const gx = RIVER.x0 + 0.2 + this.rnd() * (RIVER.x1 - RIVER.x0 - 0.4), gy = STREET.y0 + this.rnd() * (STREET.y1 - STREET.y0); this.glints.push({ x: gx, y: gy, ph: this.rnd() * 6.28, sp: 0.5 + this.rnd(), g: this.glintG }); }
     // thuyền trôi
@@ -175,6 +174,7 @@ export class IsoStreet {
     if (p.night) { this.nightS.push(s); s.visible = false; }
     if (p.shuttle) this.shuttles.push({ s, y: s.y, ph: hash(p.gx, p.gy) * 6 });
     if (p.k === "meo") { this.cat = s; this.catBase = s.scale.y; }
+    if (p.cart) { const cp = iso(p.gx, p.gy), cg = new Graphics(); cg.zIndex = p.gx + p.gy + 0.5; this.layer.addChild(cg); this.carts.push({ x: cp.x, y: cp.y, g: cg }); }
     if (p.lamp) {
       const m = this.meta[key!], g = new Graphics(), q = iso(p.gx, p.gy), hx = p.k === "den" ? 0.18 * m.w : 0, hy = -0.9 * m.h;
       for (const [r, a] of [[90, 0.08], [60, 0.12], [34, 0.2], [14, 0.5]] as const) g.ellipse(0, 0, r * 1.5, r * 0.75).fill({ color: 0xffd877, alpha: a });
@@ -305,8 +305,8 @@ export class IsoStreet {
       for (let i = 0; i < 2; i++) { const u = (t * 0.45 + i * 0.5) % 1; g.ellipse(top.x, (f.y - f.h * 0.22) * R, (30 + u * 70) * R, (11 + u * 26) * R).stroke({ width: 2 * R, color: 0xffffff, alpha: 0.5 * (1 - u) }); }
     }
     // hơi bốc từ xe bán hàng
-    if (this.cart) {
-      const c = this.cart, g = c.g.clear();
+    for (const c of this.carts) {
+      const g = c.g.clear();
       for (let i = 0; i < 4; i++) { const u = (t * 0.35 + i / 4) % 1; g.circle((c.x - 18 + Math.sin(t * 1.5 + i * 2) * 8 + u * 10) * R, (c.y - 130 - u * 90) * R, (7 + u * 11) * R).fill({ color: 0xffffff, alpha: 0.42 * (1 - u) }); }
     }
     // vệt sáng lấp lánh trên mặt sông
@@ -342,12 +342,12 @@ export class IsoStreet {
     for (const b of this.bld) if (!b.s.destroyed) b.s.destroy();
     for (const w of this.sway) if (!w.s.destroyed) w.s.destroy();
     for (const b of this.boats) if (!b.s.destroyed) b.s.destroy();
-    if (this.fountain && !this.fountain.g.destroyed) this.fountain.g.destroy(); if (this.cart && !this.cart.g.destroyed) this.cart.g.destroy(); this.cat = null;
+    if (this.fountain && !this.fountain.g.destroyed) this.fountain.g.destroy(); for (const c of this.carts) if (!c.g.destroyed) c.g.destroy(); this.carts = []; this.cat = null;
     for (const c of this.ground.removeChildren()) c.destroy();
     for (const c of this.glow.removeChildren()) c.destroy();
     this.nightS = []; this.shuttles = []; this.marks = [];
     this.vehs = []; this.peds = []; this.bld = []; this.sway = []; this.boats = []; this.lamps = []; this.glints = [];
-    this.fountain = null; this.cart = null;
+    this.fountain = null;
     this.glintG = new Graphics(); this.riverG = new Graphics();
   }
 
