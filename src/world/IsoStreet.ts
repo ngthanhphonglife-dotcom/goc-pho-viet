@@ -12,6 +12,8 @@ import { BLD_DIM, BUILDINGS, BUS_STOP_Y, CROSS_Y, FACADE, FRUIT_K, GATE_Y, NPC_R
 const TW = 168, TH = 84, OX = 540, OY = 640;
 const iso = (gx: number, gy: number, z = 0) => ({ x: OX + (gx - gy) * TW / 2, y: OY + (gx + gy) * TH / 2 - z });
 export type StreetMeta = Record<string, { w: number; h: number; ax: number; ay: number }>;
+/** Phase 82: lát nền / sông / đường kéo dài thêm ngoài hai đầu phố (xe chạy ra vào không lơ lửng giữa nền tối); ngoài nữa là một mảng cỏ liền. */
+const EXT = 10, GX0 = -5;
 const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 interface Veh { s: Sprite; kind: string; dir: 1 | -1; gx: number; gy: number; v: number; vmax: number; len: number; served: boolean; dwell: number; ph: number; fl?: Graphics }
@@ -158,9 +160,13 @@ export class IsoStreet {
   private buildGround(): void {
     const tiles: { gx: number; gy: number; k: string; z: number }[] = [];
     const R = this.rs;
-    for (let gy = Math.floor(STREET.y0); gy < Math.ceil(STREET.y1); gy++) {
-      const cafeRow = gy >= 0 && gy < 7, garden = gy >= 7 && gy < 10, x0 = cafeRow || garden ? 0 : 2;   // Phase 80: cỏ cả dưới khối quán (mặt tiền ảnh AI hẹp hơn 7 ô ở mặt bên)
-      for (let gx = x0; gx < 28; gx++) {
+    // nền cỏ liền phủ kín mọi chỗ ngoài phố (không còn khoảng tối khi kéo camera ra mép)
+    const under = new Graphics(), U = (gx: number, gy: number) => { const p = iso(gx, gy); return [p.x * R, p.y * R]; };
+    under.poly([...U(-60, -90), ...U(70, -90), ...U(70, 100), ...U(-60, 100)]).fill(0x96a252);
+    this.ground.addChild(under);
+    for (let gy = Math.floor(STREET.y0) - EXT; gy < Math.ceil(STREET.y1) + EXT; gy++) {
+      const cafeRow = gy >= 0 && gy < 7, garden = gy >= 7 && gy < 10;   // Phase 80: cỏ cả dưới khối quán (mặt tiền ảnh AI hẹp hơn 7 ô ở mặt bên)
+      for (let gx = GX0; gx < 31; gx++) {
         let k: string; const h = hash(gx, gy);
         if (gx >= RIVER.x0 && gx < RIVER.x1) continue;   // sông: một mảng nước liền (riverG), không lát ô
         else if (gx === RIVER.bank) k = "bosong";
@@ -190,10 +196,11 @@ export class IsoStreet {
 
   private drawRiver(t: number): void {
     const R = this.rs, rg = this.riverG.clear(), P = (gx: number, gy: number) => { const p = iso(gx, gy); return [p.x * R, p.y * R]; };
-    rg.poly([...P(RIVER.x0, STREET.y0), ...P(RIVER.x1, STREET.y0), ...P(RIVER.x1, STREET.y1), ...P(RIVER.x0, STREET.y1)]).fill(0x5aa9c8);
+    const ry0 = STREET.y0 - EXT, ry1 = STREET.y1 + EXT;
+    rg.poly([...P(RIVER.x0, ry0), ...P(RIVER.x1, ry0), ...P(RIVER.x1, ry1), ...P(RIVER.x0, ry1)]).fill(0x5aa9c8);
     for (let i = 0; i < 18; i++) {
       const gx0 = RIVER.x0 + 0.25 + (i / 18) * (RIVER.x1 - RIVER.x0 - 0.5), pts: number[] = [];
-      for (let gy = STREET.y0; gy <= STREET.y1; gy += 1.5) pts.push(...P(gx0 + Math.sin(gy * 0.9 + t * 0.9 + i * 1.7) * 0.22, gy));
+      for (let gy = ry0; gy <= ry1; gy += 1.5) pts.push(...P(gx0 + Math.sin(gy * 0.9 + t * 0.9 + i * 1.7) * 0.22, gy));
       rg.poly(pts, false).stroke({ width: (2.2 + (i % 2)) * R, color: i % 2 ? 0xffffff : 0x2f7fa6, alpha: 0.12 + (i % 3) * 0.05, cap: "round", join: "round" });
     }
   }
@@ -238,9 +245,11 @@ export class IsoStreet {
     if (!this.meta[`v_${kind}_dl`]) kind = "moto";
     const key = `v_${kind}_${dir > 0 ? "dl" : "ur"}`, s = this.sprite(key, 0, 0);
     if (!s) return;
-    const len = ({ moto: 1.2, ship: 1.2, xedap: 1.1, taxi: 2.1, buyt: 3.8, xeom: 1.3, congan: 1.3, csgt: 1.3, cuuthuong: 2.2 } as Record<string, number>)[kind] ?? 1.5,
+    // Phase 82: chiều dài xe (ô) lấy theo bề ngang ảnh: ảnh xe chạy dọc phố rộng = (dài + ngang) x 84 px → xe sau không chồng lên xe trước
+    const two = kind === "moto" || kind === "ship" || kind === "xedap" || kind === "xeom" || kind === "congan" || kind === "csgt", km = this.meta[key];
+    const len = km ? Math.max(1.2, km.w / 84 - (two ? 0.55 : 1.15)) : 1.5,
       vmax = (({ moto: 3.0, ship: 3.4, xedap: 1.3, taxi: 2.8, buyt: 2.3, xeom: 2.7, congan: 2.4, csgt: 2.4, cuuthuong: 3.6 } as Record<string, number>)[kind] ?? 2.5) * (0.9 + this.rnd() * 0.25);
-    const gy = atY ?? (dir > 0 ? STREET.y0 - 3 : STREET.y1 + 3);
+    const gy = atY ?? (dir > 0 ? STREET.y0 - EXT + 1 : STREET.y1 + EXT - 1);
     if (atY !== undefined && this.vehs.some((v) => v.dir === dir && Math.abs(v.gy - gy) < v.len + len + 1.5)) { s.destroy(); return; }
     this.put(s);
     let fl: Graphics | undefined;
@@ -254,7 +263,7 @@ export class IsoStreet {
     for (let side = 0; side < 2; side++) {
       this.nextSpawn[side] -= dt;
       if (this.nextSpawn[side] <= 0) {
-        const dir = side ? -1 : 1, edge = dir > 0 ? STREET.y0 - 3 : STREET.y1 + 3;
+        const dir = side ? -1 : 1, edge = dir > 0 ? STREET.y0 - EXT + 1 : STREET.y1 + EXT - 1;
         if (!this.vehs.some((v) => v.dir === dir && Math.abs(v.gy - edge) < v.len + 3)) { this.spawn(side); this.nextSpawn[side] = 1.1 + this.rnd() * 2.6; } else this.nextSpawn[side] = 0.4;
       }
     }
@@ -298,7 +307,7 @@ export class IsoStreet {
     }
     for (let i = this.vehs.length - 1; i >= 0; i--) {
       const v = this.vehs[i];
-      if ((v.dir > 0 && v.gy > STREET.y1 + 4) || (v.dir < 0 && v.gy < STREET.y0 - 4)) { v.s.destroy(); v.fl?.destroy(); this.vehs.splice(i, 1); }
+      if ((v.dir > 0 && v.gy > STREET.y1 + EXT) || (v.dir < 0 && v.gy < STREET.y0 - EXT)) { v.s.destroy(); v.fl?.destroy(); this.vehs.splice(i, 1); }
     }
   }
 
@@ -504,7 +513,7 @@ export class IsoStreet {
     for (const w of this.sway) w.s.skew.x = Math.sin(t * w.rate + w.ph) * w.amp + Math.sin(t * w.rate * 2.3 + w.ph * 2) * w.amp * 0.3;
     if (Math.floor(t * 20) !== Math.floor((t - dt) * 20)) this.drawRiver(t);   // sóng gợn: đường lượn chạy dọc sông, trôi chậm
     for (const b of this.boats) {
-      b.gy -= b.sp * dt; if (b.gy < STREET.y0 - 5) b.gy = STREET.y1 + 5;
+      b.gy -= b.sp * dt; if (b.gy < STREET.y0 - EXT) b.gy = STREET.y1 + EXT;
       const p = iso(b.gx, b.gy);
       b.s.position.set(p.x * R, (p.y + Math.sin(t * 1.3 + b.ph) * 2.2) * R); b.s.rotation = Math.sin(t * 0.9 + b.ph) * 0.018; b.s.zIndex = b.gx + b.gy;
     }
