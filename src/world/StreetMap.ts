@@ -52,7 +52,7 @@ export const POIS: Poi[] = [
   { id: "ring", gx: 9.6, gy: bld("cho").gy0 + 1.4, r: 1.3, label: "Ném vòng chợ đêm", icon: "🎯", chill: "ring", night: true },
   { id: "kick", gx: 17.6, gy: 12.6, r: 1.3, label: "Đá cầu", icon: "🏸", chill: "kick" },
   { id: "rival", gx: 15.7, gy: 11.65, r: 1.3, label: "Phố Mới Coffee (quán đối diện)", icon: "🏪", hot: "rival", need: "rival" },
-  { id: "fruit", gx: 11.2, gy: 17.3, r: 1.3, label: "Xe trái cây Dì Chín", icon: "🍉", hot: "fruit", need: "fruit" },
+  { id: "fruit", gx: 11.2, gy: 19.8, r: 1.3, label: "Xe trái cây Dì Chín", icon: "🍉", hot: "fruit", need: "fruit" },
 ];
 
 export type Box = [number, number, number, number];
@@ -128,13 +128,14 @@ export const PED_SETS = ["granny", "boy", "office", "vendor", "worker", "mother"
  * `home`: lúc rảnh (loanh quanh trước cửa nơi làm việc). `duty`: lúc làm nhiệm vụ theo lịch tuần tra của phố cũ (Patrol): `officer` là mã người trong Patrol,
  * `on` là các chế độ Patrol coi là đang làm nhiệm vụ (CSGT đứng chốt giờ cao điểm, công an đi tuần 9:00 / 20:00, trật tự đô thị / y tế ghé kiểm tra xe cà phê).
  */
-export type NpcStop = [number, number, number, number?, number?];
+/** [gx, gy, giây đứng, nhìn về gx, nhìn về gy, động tác lúc đứng ("work" làm việc / "talk" nói chuyện; cần bảng động tác, không có thì đứng thở)]. */
+export type NpcStop = [number, number, number, number?, number?, ("work" | "talk")?];
 export interface NpcRoute { id: string; speed: number; home: NpcStop[]; officer?: string; on?: string[]; duty?: NpcStop[]; dutySpeed?: number }
 const nmid = (n: string) => mid(n);
 /** Chỗ người kiểm tra đứng trước xe cà phê (nhìn về chủ quán). */
 export const CART_INSPECT: NpcStop = [11.5, 4.5, 9999, 10.5, 5.4];
 export const NPC_ROUTES: NpcRoute[] = [
-  { id: "chutu", speed: 0.5, home: [[9.3, nmid("suaxe") - 0.5, 6], [9.9, nmid("suaxe") + 0.7, 5], [9.3, nmid("suaxe") + 0.2, 4]] },
+  { id: "chutu", speed: 0.5, home: [[9.2, nmid("suaxe") + 1.3, 10, 10.2, nmid("suaxe") + 1.6, "work"], [9.9, nmid("suaxe") + 0.7, 5, 11.5, nmid("suaxe") + 0.7], [9.3, nmid("suaxe") + 0.2, 4, 12, nmid("suaxe"), "talk"]] },
   { id: "coba", speed: 0.45, home: [[9.3, nmid("taphoa") + 0.4, 7], [9.8, nmid("taphoa") - 0.6, 5]] },
   { id: "bacsi", speed: 0.55, home: [[9.4, nmid("yte") + 0.3, 8], [10.4, nmid("yte") - 0.8, 4], [9.4, nmid("yte") - 0.3, 5]],
     officer: "yte", on: ["toStall", "inspect"], duty: [[11.5, nmid("yte"), 0], CART_INSPECT], dutySpeed: 1.3 },
@@ -148,8 +149,10 @@ export const NPC_ROUTES: NpcRoute[] = [
 /** Phase 81: ki-ốt "Phố Mới Coffee" của anh Khang (quán đối diện) trên vỉa hè công viên, gần vạch qua đường. */
 export const RIVAL_K = { gx: 16.3, gy: 10.6, w: 1.15, d: 2.1 };
 /** Phase 81: xe trái cây của Dì Chín trên sân trước tiệm, cạnh trạm xe buýt. */
-export const FRUIT_K = { gx: 10.3, gy: 16.9 };
+export const FRUIT_K = { gx: 10.4, gy: 19.4 };
 export const NPC_SETS = NPC_ROUTES.map((r) => r.id);
+/** Phase 82: tên khung của một bộ người (đi 12 khung + bảng động tác nếu có: đứng thở, nói, làm việc, mỗi thứ 4 khung). */
+export const PED_FRAMES = [...["walkF", "walkB"].flatMap((d) => [0, 1, 2, 3, 4, 5].map((i) => d + i)), ...["idle", "talk", "work"].flatMap((d) => [0, 1, 2, 3].map((i) => d + i))];
 export const TILE_NAMES = ["gach", "gachvang", "lat", "bovia", "nhua", "nhua2", "nhuavach", "vachsang", "nap", "co", "co2", "cohoa", "gachbong", "bosong", "nuoc", "nuocsen"];
 /** Ảnh cần nạp cho phố (bỏ các nhà chưa dùng, xe chỉ nạp hai hướng chạy dọc phố). */
 export function streetAssets(meta: Record<string, unknown>): string[] {
@@ -161,6 +164,6 @@ export function streetAssets(meta: Record<string, unknown>): string[] {
   names.add("q_open"); names.add("q_rent");   // Phase 80: mặt tiền quán vẽ bằng AI
   for (const k of ["thuyen", "thuyenmai"]) names.add("k_" + k);
   for (let i = 0; i < 4; i++) names.add("k_cat" + i);
-  for (const id of [...PED_SETS, ...NPC_SETS]) for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) names.add(`c_${id}_${d}${i}`);
+  for (const id of [...PED_SETS, ...NPC_SETS]) for (const f of PED_FRAMES) names.add(`c_${id}_${f}`);
   return [...names].filter((n) => meta[n]);
 }
