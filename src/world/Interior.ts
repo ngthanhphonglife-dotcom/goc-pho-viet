@@ -21,7 +21,7 @@ const TW = 168, TH = 84, N = 7, OX = 540, OY = 640, WH = 382, F = 168 / 110;
 /** Khu đất rộng quanh quán: sân hiên bên phải (gx 7..11), vườn phía trước (gy 7..10), vỉa hè (gx 11..12), đường (gx 12..15). */
 /** Phase 75: khung nhìn bao cả con phố dài (gy -16..33) và công viên, sông (gx tới 28). */
 const WORLD_IN = { l: -40, r: 1120, t: 178, b: 1348 };   // Phase 77: trong quán chỉ thấy phòng quán
-const WORLD = { l: iso0(0, 33).x - 250, r: iso0(28, -22).x + 250, t: iso0(0, -22, WH).y - 140, b: iso0(28, 33).y + 150 };
+const WORLD = { l: iso0(0, 33).x - 250, r: iso0(28 + 2, -22).x + 250, t: iso0(0, -22, WH).y - 140, b: iso0(28 + 2, 33).y + 150 };
 function iso0(gx: number, gy: number, z = 0) { return { x: OX + (gx - gy) * TW / 2, y: OY + (gx + gy) * TH / 2 - z }; }
 export type Grid = { gx: number; gy: number };
 /** Việc ở gần chủ quán: khách chờ món, bàn bẩn, hoặc điểm tương tác ngoài phố. */
