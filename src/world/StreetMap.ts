@@ -117,7 +117,7 @@ export function propKey(meta: Record<string, unknown>, k: string): string | null
   for (const c of ["p_" + k, "k_" + k, k]) if (meta[c]) return c;
   return null;
 }
-export const VEHICLES = ["moto", "ship", "xedap", "taxi", "buyt"];
+export const VEHICLES = ["moto", "ship", "xedap", "taxi", "buyt", "xeom", "congan", "csgt", "cuuthuong"];
 export const PED_SETS = ["granny", "boy", "office", "vendor", "worker", "mother"];
 /** Phase 79: nhân vật có tên của phố (vẽ riêng, không lẫn vào người đi đường): mỗi người một lộ trình điểm dừng [gx, gy, giây đứng]; ở mỗi điểm đứng yên rồi đi tiếp, hết vòng thì quay lại. */
 export interface NpcRoute { id: string; speed: number; stops: [number, number, number][] }
@@ -139,6 +139,7 @@ export function streetAssets(meta: Record<string, unknown>): string[] {
   for (const p of PROPS) { const k = propKey(meta, p.k); if (k) names.add(k); }
   for (const k of VEHICLES) for (const d of ["dl", "ur"]) names.add(`v_${k}_${d}`);
   for (const t of TILE_NAMES) names.add("t_" + t);
+  names.add("q_open"); names.add("q_rent");   // Phase 80: mặt tiền quán vẽ bằng AI
   for (const k of ["thuyen", "thuyenmai"]) names.add("k_" + k);
   for (let i = 0; i < 4; i++) names.add("k_cat" + i);
   for (const id of [...PED_SETS, ...NPC_SETS]) for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) names.add(`c_${id}_${d}${i}`);

@@ -150,7 +150,7 @@ export class IsoStreet {
     const tiles: { gx: number; gy: number; k: string; z: number }[] = [];
     const R = this.rs;
     for (let gy = Math.floor(STREET.y0); gy < Math.ceil(STREET.y1); gy++) {
-      const cafeRow = gy >= 0 && gy < 7, garden = gy >= 7 && gy < 10, x0 = cafeRow ? 7 : garden ? 0 : 2;
+      const cafeRow = gy >= 0 && gy < 7, garden = gy >= 7 && gy < 10, x0 = cafeRow || garden ? 0 : 2;   // Phase 80: cỏ cả dưới khối quán (mặt tiền ảnh AI hẹp hơn 7 ô ở mặt bên)
       for (let gx = x0; gx < 28; gx++) {
         let k: string; const h = hash(gx, gy);
         if (gx >= RIVER.x0 && gx < RIVER.x1) continue;   // sông: một mảng nước liền (riverG), không lát ô
@@ -213,10 +213,13 @@ export class IsoStreet {
   private spawn(side: number, atY?: number): void {
     if (!this.layer) return;
     const dir: 1 | -1 = side ? -1 : 1, r = this.rnd();
-    const kind = r < 0.46 ? "moto" : r < 0.62 ? "ship" : r < 0.72 ? "xedap" : r < 0.88 ? "taxi" : "buyt";
+    // Phase 80: thêm xe ôm chở khách, xe công an, xe CSGT, xe cứu thương (hiếm); thiếu ảnh thì lùi về xe máy
+    let kind = r < 0.4 ? "moto" : r < 0.54 ? "ship" : r < 0.63 ? "xeom" : r < 0.71 ? "xedap" : r < 0.84 ? "taxi" : r < 0.93 ? "buyt" : r < 0.955 ? "congan" : r < 0.98 ? "csgt" : "cuuthuong";
+    if (!this.meta[`v_${kind}_dl`]) kind = "moto";
     const key = `v_${kind}_${dir > 0 ? "dl" : "ur"}`, s = this.sprite(key, 0, 0);
     if (!s) return;
-    const len = { moto: 1.2, ship: 1.2, xedap: 1.1, taxi: 2.1, buyt: 3.8 }[kind] ?? 1.5, vmax = ({ moto: 3.0, ship: 3.4, xedap: 1.3, taxi: 2.8, buyt: 2.3 }[kind] ?? 2.5) * (0.9 + this.rnd() * 0.25);
+    const len = ({ moto: 1.2, ship: 1.2, xedap: 1.1, taxi: 2.1, buyt: 3.8, xeom: 1.3, congan: 1.3, csgt: 1.3, cuuthuong: 2.2 } as Record<string, number>)[kind] ?? 1.5,
+      vmax = (({ moto: 3.0, ship: 3.4, xedap: 1.3, taxi: 2.8, buyt: 2.3, xeom: 2.7, congan: 2.4, csgt: 2.4, cuuthuong: 3.6 } as Record<string, number>)[kind] ?? 2.5) * (0.9 + this.rnd() * 0.25);
     const gy = atY ?? (dir > 0 ? STREET.y0 - 3 : STREET.y1 + 3);
     if (atY !== undefined && this.vehs.some((v) => v.dir === dir && Math.abs(v.gy - gy) < v.len + len + 1.5)) { s.destroy(); return; }
     this.put(s);

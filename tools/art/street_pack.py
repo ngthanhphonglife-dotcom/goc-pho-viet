@@ -93,6 +93,18 @@ frs = grid(cut(S + "vehicles.png", dil=4, big=100, join=40), 5, 4)
 for r, (n, w) in enumerate(VEH):
     for d, f in zip(["dr", "ul", "dl", "ur"], frs[r * 4:(r + 1) * 4]): save(f"v_{n}_{d}", f, width=w, anchor="center")
 
+# ---- Phase 80: xe lực lượng, xe ôm có khách, xe cứu thương 4x4 (cùng thứ tự hướng như bảng xe)
+VEH2 = [("congan", 215), ("csgt", 215), ("xeom", 205), ("cuuthuong", 380)]
+frs = grid(cut(S + "vehicles2.png", dil=4, big=100, join=40), 4, 4)
+for r, (n, w) in enumerate(VEH2):
+    for d, f in zip(["dr", "ul", "dl", "ur"], frs[r * 4:(r + 1) * 4]): save(f"v_{n}_{d}", f, width=w, anchor="center")
+
+# ---- Phase 80: mặt tiền quán (facade.png: trái = đang mở, phải = cho thuê). Neo ở góc chân tường trước (ô 7,7);
+# mặt cửa (hướng xuống phải) dài 560 px ảnh = 7 ô = 588 px thế giới. Mặt bên trong ảnh ngắn hơn (khoảng 5,5 ô).
+FS = 588 / 560
+for n, (x0, y0, f) in zip(["q_open", "q_rent"], sorted(cut(S + "facade.png", dil=4, big=300, join=160), key=lambda f: f[0])):
+    save(n, f, width=f.width * FS, anchor="custom", ax=601 / f.width, ay=1063 / f.height)
+
 # ---- công viên, bờ sông 2x5
 PARK = [("cong", 270, "w"), ("phunnuoc", 300, "w"), ("lancan", 190, "w"), ("cauta", 430, "w"), ("thuyen", 330, "w"),
         ("thuyenmai", 430, "w"), ("sen", 220, "w"), ("bangtin", 150, "w"), ("den2", 390, "h"), ("bacthem", 260, "w")]
