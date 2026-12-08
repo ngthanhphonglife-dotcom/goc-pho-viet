@@ -12,6 +12,15 @@ export interface ChillHooks {
 }
 
 const now = () => performance.now();
+/** Phase 73: hình chủ quán (hàng câu cá / ném vòng / đá cầu, mỗi hàng 6 khung) và đồ vật, chia từ hình người chơi vẽ (tools/art/chill_pack.py). */
+const ART = (import.meta.env.BASE_URL || "/") + "art/chill/";
+const heroUrl = (g: ChillId, k: number) => `${ART}hero_${g}_${k}.png`;
+const propUrl = (n: string) => `${ART}prop_${n}.png`;
+const img = (parent: HTMLElement, cls: string, src: string): HTMLImageElement => {
+  const i = el("img", cls, parent) as HTMLImageElement;
+  i.src = src; i.alt = ""; i.draggable = false; i.decoding = "async";
+  return i;
+};
 
 /**
  * Phase 71: bảng Chill ngoài giờ (danh sách ba trò) và ba mini-game nhẹ vẽ bằng thẻ HTML:
@@ -63,6 +72,7 @@ export class ChillPanel extends Modal {
     el("p", "note", this.body, c.desc);
     const stage = el("div", "cg cg-" + id, this.body);
     stage.dataset.game = id;
+    for (let k = 0; k < 6; k++) new Image().src = heroUrl(id, k);
     const status = el("p", "cg-status", this.body, "");
     status.setAttribute("aria-live", "polite");
     const act = el("div", "modal-actions", this.body);
@@ -99,13 +109,17 @@ export class ChillPanel extends Modal {
   private fish(stage: HTMLElement, status: HTMLElement, act: HTMLElement): void {
     el("div", "cg-sky", stage);
     const water = el("div", "cg-water", stage);
+    img(stage, "cg-prop cg-reeds", propUrl("reeds"));
+    img(stage, "cg-prop cg-dock", propUrl("dock"));
+    const hero = img(stage, "cg-hero", heroUrl("fish", 0));
+    const pose = (k: number) => { hero.src = heroUrl("fish", k); };
     const bob = el("div", "cg-bob", water);
     const mark = el("span", "cg-bite", water, "!");
     mark.hidden = true;
     const counts = el("div", "cg-count", stage);
     let cast = 0, biteAt = 0, phase: "wait" | "bite" | "idle" = "idle";
     const pull = button("primary", act, "Giật cần", () => {
-      if (phase === "wait") { phase = "idle"; bob.classList.remove("wait"); status.textContent = "Giật sớm quá, cá chạy mất!"; sfx.play("error"); next(); return; }
+      if (phase === "wait") { phase = "idle"; bob.classList.remove("wait"); status.textContent = "Giật sớm quá, cá chạy mất!"; pose(0); sfx.play("error"); next(); return; }
       if (phase !== "bite") return;
       const dt = now() - biteAt;
       phase = "idle"; mark.hidden = true; bob.classList.remove("bite");
@@ -113,20 +127,22 @@ export class ChillPanel extends Modal {
       this.score.fish!.push(kind);
       status.textContent = kind === "vang" ? "Trời ơi, cá chép vàng!" : kind === "loc" ? "Được một con cá lóc!" : "Được một con cá rô!";
       sfx.play(kind === "vang" ? "quest" : "coin");
-      el("span", "cg-catch " + kind, counts, "🐟");
+      img(el("span", "cg-catch " + kind, counts), "cg-fishimg", propUrl(kind === "vang" ? "carp" : "fish"));
+      pose(5);
       next();
     });
     pull.dataset.pull = "1";
     const start = () => {
       cast++;
       phase = "wait";
+      pose(1); this.later(260, () => { if (phase === "wait") pose(2); }); this.later(620, () => { if (phase === "wait") pose(3); });   // kéo cần ra sau, quăng, rồi đứng chờ
       bob.classList.add("wait");
       status.textContent = `Lần quăng ${cast}/3: chờ phao chìm…`;
       this.later(1200 + this.rng() * 2300, () => {
         if (phase !== "wait") return;
-        phase = "bite"; biteAt = now(); mark.hidden = false; bob.classList.add("bite");
+        phase = "bite"; biteAt = now(); mark.hidden = false; bob.classList.add("bite"); pose(4);
         sfx.play("blip");
-        this.later(900, () => { if (phase !== "bite") return; phase = "idle"; mark.hidden = true; bob.classList.remove("bite", "wait"); status.textContent = "Chậm tay rồi, cá ăn mồi chạy mất."; next(); });
+        this.later(900, () => { if (phase !== "bite") return; phase = "idle"; mark.hidden = true; bob.classList.remove("bite", "wait"); pose(0); status.textContent = "Chậm tay rồi, cá ăn mồi chạy mất."; next(); });
       });
     };
     const next = () => { bob.classList.remove("wait"); if (cast >= 3) { status.textContent += ` Xong ba lần quăng: ${this.score.fish!.length} con cá.`; this.doneButton(act); } else this.later(1100, start); };
@@ -135,6 +151,9 @@ export class ChillPanel extends Modal {
 
   // ---------------------------------------------------------------- ném vòng
   private ring(stage: HTMLElement, status: HTMLElement, act: HTMLElement): void {
+    img(stage, "cg-prop cg-ringtable", propUrl("ringtable"));
+    const hero = img(stage, "cg-hero", heroUrl("ring", 1));
+    const pose = (k: number) => { hero.src = heroUrl("ring", k); };
     const bar = el("div", "cg-bar", stage);
     const zone = el("div", "cg-zone", bar);
     const needle = el("div", "cg-needle", bar);
@@ -152,11 +171,12 @@ export class ChillPanel extends Modal {
       throws++;
       const p = pos(), hit = p >= zoneAt && p <= zoneAt + W;
       if (hit) this.score.hits = (this.score.hits ?? 0) + 1;
+      pose(3); this.later(240, () => pose(4)); this.later(700, () => pose(hit ? 5 : 0));   // vung tay, vòng bay đi, rồi reo mừng / tiếc
       el("span", "cg-dot " + (hit ? "hit" : "miss"), dots, hit ? "◎" : "○");
       sfx.play(hit ? "coin" : "error");
       if (throws >= 3) { cancelAnimationFrame(this.raf); status.textContent = `Trúng ${this.score.hits} trên 3 vòng.`; this.doneButton(act); return; }
       status.textContent = `${hit ? "Trúng rồi!" : "Trượt mất."} Vòng ${throws + 1}/3.`;
-      speed += 0.35; t0 = now(); placeZone();
+      speed += 0.35; t0 = now(); placeZone(); this.later(1100, () => pose(2));
     });
     toss.dataset.toss = "1";
   }
@@ -165,13 +185,17 @@ export class ChillPanel extends Modal {
   private kick(stage: HTMLElement, status: HTMLElement, act: HTMLElement): void {
     const court = el("div", "cg-court", stage);
     el("div", "cg-line", court);
+    const hero = img(stage, "cg-hero", heroUrl("kick", 0));
+    const pose = (k: number) => { hero.src = heroUrl("kick", k); };
     const sh = el("div", "cg-shuttle", court);
+    img(sh, "cg-shuttleimg", propUrl("shuttle"));
     const count = el("div", "cg-big", stage, "0");
     let p = 0, v = 0.45, last = now(), over = false;
     const LINE: [number, number] = [0.74, 0.96];
     const finish = (why: string) => {
       over = true; cancelAnimationFrame(this.raf);
       status.textContent = `${why} Giữ cầu được ${this.score.kicks} lần.`;
+      pose(this.score.kicks! >= KICK.max ? 5 : 4);
       sfx.play(this.score.kicks! >= KICK.gift ? "quest" : "lost");
       this.doneButton(act);
     };
@@ -188,6 +212,7 @@ export class ChillPanel extends Modal {
       if (p >= LINE[0] && p <= LINE[1]) {
         this.score.kicks = (this.score.kicks ?? 0) + 1;
         count.textContent = String(this.score.kicks);
+        pose(this.score.kicks! % 2 ? 1 : 2);
         sfx.play("blip");
         if (this.score.kicks >= KICK.max) { finish("Giỏi quá, tụi nhỏ phục sát đất!"); return; }
         p = 0; v *= 1.12;
