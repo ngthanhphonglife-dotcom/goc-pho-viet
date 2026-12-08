@@ -16,6 +16,8 @@ import { Interior, ISO_ITEMS, ISO_HERO, type InteriorView, type IsoMeta } from "
 import type { PoseMeta } from "./HeroAI";
 import type { GuestMeta } from "./GuestAI";
 import type { PropMeta } from "./Interior";
+import type { StreetMeta } from "./IsoStreet";
+import { streetAssets } from "./StreetMap";
 import { StreetLaw } from "./StreetLaw";
 import { CROSSING, Crossing, JUNCTION, Signals } from "./Signals";
 import { Crossers } from "./Crossers";
@@ -51,6 +53,7 @@ interface CharMeta { rig: Rig; faces: { file: string; w: number; h: number; part
 const BASE = import.meta.env.BASE_URL + "art/world/";
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 const ISO = import.meta.env.BASE_URL + "art/iso/";
+const STREET_ART = import.meta.env.BASE_URL + "art/street/";
 const MAX_TEX = 4096;
 /** Trần tổng số điểm ảnh của lớp phố chính (thế giới dài 8820 đơn vị — giữ bộ nhớ ngang bản một phố). */
 const MAX_MAIN_PX = 18e6;
@@ -247,6 +250,7 @@ export class World {
   private poseMeta!: PoseMeta;
   private guestMeta!: Record<string, GuestMeta>;
   private propMeta!: PropMeta;
+  private streetMeta: StreetMeta = {};
   private charSubTextures: Texture[] = [];
   private charHandlers: ((c: Character) => void)[] = [];
   life!: StreetLife;
@@ -1974,13 +1978,14 @@ export class World {
     this.interiorLoad ??= (async () => {
       const get = async (f: string) => (await fetch(ISO + f)).json();
       let staff: Record<string, GuestMeta>;
-      [this.isoMeta, this.poseMeta, this.guestMeta, this.propMeta, staff] = await Promise.all([get("iso.json"), get("poses.json"), get("guests.json"), get("props.json"), get("staff.json")]);
+      [this.isoMeta, this.poseMeta, this.guestMeta, this.propMeta, staff, this.streetMeta] = await Promise.all([get("iso.json"), get("poses.json"), get("guests.json"), get("props.json"), get("staff.json"), (async () => (await fetch(STREET_ART + "street.json")).json())()]);
       for (const [id, fr] of Object.entries(staff)) this.guestMeta["staff_" + id] = fr;   // nhân viên dùng chung bộ nạp khung hình với khách
       const files: [string, string][] = [
         ...ISO_ITEMS.map((n): [string, string] => ["iso:" + n, ISO + n + ".png"]), ...ISO_HERO.map((n): [string, string] => ["isoh:" + n, ISO + "hero_" + n + ".png"]),
         ...Object.keys(this.poseMeta).map((k): [string, string] => ["pose:" + k, ISO + "pose_" + k + ".png"]),
         ...Object.entries(this.guestMeta).flatMap(([id, fr]) => Object.keys(fr).map((k): [string, string] => [`guest:${id}:${k}`, ISO + (id.startsWith("staff_") ? `${id}_${k}.png` : `guest_${id}_${k}.png`)])),
         ...Object.keys(this.propMeta).map((k): [string, string] => ["oprop:" + k, ISO + "prop_" + k + ".png"]),
+        ...streetAssets(this.streetMeta).map((k): [string, string] => ["st:" + k, STREET_ART + k + ".png"]),
       ];
       for (let i = 0; i < files.length; i += 16) await Promise.all(files.slice(i, i + 16).map(async ([k, u]) => { this.images.set(k, await loadImage(u)); this.interiorKeys.push(k); }));
       this.interiorOn = "yes";
@@ -2009,7 +2014,9 @@ export class World {
       for (const [k, m] of Object.entries(this.poseMeta)) ras("pose:" + k, m.w, m.h, "pose:" + k);
       for (const [id, fr] of Object.entries(this.guestMeta)) for (const [k, m] of Object.entries(fr)) ras(`guest:${id}:${k}`, m.w, m.h, `guest:${id}:${k}`);
       for (const [k, m] of Object.entries(this.propMeta)) ras("oprop:" + k, m.w, m.h, "oprop:" + k);
-      this.interior.setIso(this.isoMeta, it, rs, this.poseMeta, this.guestMeta, this.propMeta);
+      const rsS = Math.min(rs, 0.8);   // phố: raster nhỏ hơn để giữ bộ nhớ (iPhone mất khung vẽ nếu nạp quá nhiều)
+      for (const k of streetAssets(this.streetMeta)) { const m = this.streetMeta[k], img = this.images.get("st:" + k); if (m && img) it.set("st:" + k, this.makeTexture("st:" + k, Math.ceil(m.w * rsS), Math.ceil(m.h * rsS), (ctx) => ctx.drawImage(img, 0, 0, m.w * rsS, m.h * rsS))); }
+      this.interior.setIso(this.isoMeta, it, rs, this.poseMeta, this.guestMeta, this.propMeta, this.streetMeta);
     }
     this.itexRange = [i0, this.textures.length];
   }

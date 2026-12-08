@@ -60,6 +60,8 @@ def save(name, fr, width=None, height=None, anchor="bottom", ax=None, ay=None):
     fr.resize((max(1, round(w * K)), max(1, round(h * K))), Image.LANCZOS).save(OUT + name + ".png", optimize=True)
     if anchor == "bottom": axf, ayf = bottom_x(fr) / fr.width, 1.0
     elif anchor == "center": axf, ayf = 0.5, 0.9
+    elif anchor == "centroid":
+        al = np.asarray(fr)[:, :, 3].astype(float); axf = float((al.sum(0) * np.arange(fr.width)).sum() / al.sum()) / fr.width; ayf = 0.99
     elif anchor == "tile": axf, ayf = 0.5, (fr.width / 4) / fr.height
     else: axf, ayf = ax, ay
     meta[name] = {"w": round(w, 1), "h": round(h, 1), "ax": round(axf, 3), "ay": round(ayf, 3)}
@@ -105,8 +107,8 @@ for pid in PED:
     frs.sort(key=lambda f: f[1] + f[2].height / 2)
     r1 = [f[2] for f in sorted(frs[:6], key=lambda f: f[0])]; r2 = [f[2] for f in sorted(frs[6:], key=lambda f: f[0])]
     hs = [f.height for f in r1 + r2]; unit = 205.0 / float(np.median(hs))
-    for i, f in enumerate(r1): save(f"c_{pid}_walkF{i}", f, width=f.width * unit, anchor="x", ax=0.5, ay=1.0)
-    for i, f in enumerate(r2): save(f"c_{pid}_walkB{i}", f, width=f.width * unit, anchor="x", ax=0.5, ay=1.0)
+    for i, f in enumerate(r1): save(f"c_{pid}_walkF{i}", f, width=f.width * unit, anchor="centroid")
+    for i, f in enumerate(r2): save(f"c_{pid}_walkB{i}", f, width=f.width * unit, anchor="centroid")
 
 json.dump(meta, open(OUT + "street.json", "w"), indent=0)
 tot = sum(os.path.getsize(OUT + p) for p in os.listdir(OUT) if p.endswith(".png"))

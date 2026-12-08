@@ -1,0 +1,97 @@
+/**
+ * Phase 75 — Bản đồ phố nhìn chéo nối liền với quán (dữ liệu thuần, không phụ thuộc ảnh).
+ * Quán nằm ở gx 0..7, gy 0..7. Phố chạy dọc trục gy:
+ *   gx  8..11  sân trước nhà (nhà phố dựng mặt tiền ở gx = FACADE), vỉa hè gx 11..12
+ *   gx 12..15  lòng đường hai làn (làn 12,75 đi xuống trái +gy; làn 14,25 đi lên phải -gy)
+ *   gx 15..16  vỉa hè bên kia; gx 16..19 công viên; gx 19..20 bờ kè; gx 20..25 sông; gx 25+ bờ xa.
+ */
+export const STREET = { y0: -16, y1: 33 };
+export const FACADE = 8;
+export const ROAD = { x0: 12, x1: 15, laneDown: 12.75, laneUp: 14.25 };
+export const RIVER = { bank: 19, x0: 20, x1: 25 };
+export const GATE_Y = 9.5;
+export const CROSS_Y = 12.5;
+export const BUS_STOP_Y = 15.2;
+
+/** Nhà phố: tên ảnh, bề ngang mặt tiền `a` (theo gy) và bề sâu `b` (theo gx), đo từ ảnh. */
+export const BLD_DIM: Record<string, [number, number]> = {
+  nha1: [2.85, 3.34], nha2: [2.84, 3.36], nha3: [2.64, 3.55], nha4: [2.67, 3.52], nha5: [2.55, 3.64], nha6: [2.74, 3.45],
+  ubnd: [6.88, 3.36], yte: [5.42, 3.86], congan: [4.23, 3.86], nganhang: [5.72, 3.33], suaxe: [4.01, 2.18], taphoa: [3.3, 3.37], chothue: [3.71, 2.48], cho: [7.71, 4.19],
+};
+export interface Bld { name: string; gy0: number; gy1: number; b: number }
+const chain = (names: string[], from: number, dir: 1 | -1): Bld[] => {
+  const out: Bld[] = [];
+  let y = from;
+  for (const n of names) {
+    const [a, b] = BLD_DIM[n];
+    if (dir > 0) { out.push({ name: n, gy0: y, gy1: y + a, b }); y += a; } else { out.push({ name: n, gy0: y - a, gy1: y, b }); y -= a; }
+  }
+  return out;
+};
+/** Phía sau quán (gy < 0) và phía trước (gy > 10, sau khoảnh vườn của quán). */
+export const BUILDINGS: Bld[] = [...chain(["chothue", "nha4", "congan", "nha5", "nha6"], 0, -1), ...chain(["nha1", "suaxe", "nha2", "ubnd", "taphoa", "nha3"], 10, 1)];
+
+export type Box = [number, number, number, number];
+/** Hộp cấm cho chủ quán: nhà phố, thân cây, cột đèn, đài phun nước, sông (chừa bờ kè). */
+export const STREET_BOXES: Box[] = [
+  ...BUILDINGS.map((b): Box => [0, b.gy0, FACADE, b.gy1]),   // cả khối nhà tới tận phía sau (chủ quán không lách ra sau dãy nhà)
+  [RIVER.bank + 0.55, STREET.y0 - 2, 30, STREET.y1 + 2],
+];
+
+export interface Prop { k: string; gx: number; gy: number; h?: number; w?: number; flip?: boolean; sway?: number; solid?: [number, number]; lamp?: boolean; z?: number }
+const P: Prop[] = [];
+const add = (k: string, gx: number, gy: number, o: Partial<Prop> = {}) => P.push({ k, gx, gy, ...o });
+// ---- sân trước nhà và vỉa hè phía quán
+for (const gy of [-12.4, -7.8, -3.2, 10.8, 15.4, 20, 24.6, 29.2]) add("den", 11.5, gy, { lamp: true, solid: [0.2, 0.2] });
+for (const gy of [-9.5, 13.5, 27.5]) add("coted", 11.75, gy, { solid: [0.2, 0.2] });
+add("cay_sua", 9.4, -5.6, { sway: 1, solid: [0.35, 0.35] }); add("cay_phuong", 9.5, -11.8, { sway: 1, solid: [0.4, 0.4] }); add("cay_sua", 9.3, 14.6, { sway: 1, solid: [0.35, 0.35] });
+add("chuoi", 9.0, 18.2, { sway: 1.4, solid: [0.3, 0.3] }); add("cay_da", 9.8, 24.0, { sway: 0.7, solid: [0.5, 0.5] }); add("cay_phuong", 9.5, 30.6, { sway: 1, solid: [0.4, 0.4] });
+add("tramxe", 11.55, BUS_STOP_Y, { solid: [0.2, 0.2] });
+add("thungrac", 11.75, 8.7, { solid: [0.2, 0.2] }); add("thungrac", 11.75, 20.6, { solid: [0.2, 0.2] }); add("ghe", 11.7, 18.0, { solid: [0.3, 0.7] });
+add("hopthu", 11.8, -2.0, { solid: [0.2, 0.2] });
+add("xemay", 9.2, -8.8, { flip: true, solid: [0.35, 0.5] }); add("xemay", 9.6, 21.6, { solid: [0.35, 0.5] }); add("xedap", 10.0, -4.2, { solid: [0.3, 0.45] });
+add("xehang", 10.4, 26.4, { solid: [0.7, 0.8] }); add("banxanh", 9.5, 27.6, { solid: [0.4, 0.4] }); add("ghenhua", 9.0, 27.2); add("ghenhua", 10.1, 28.2);
+add("chau1", 8.4, 27.4); add("chau2", 8.3, 31.8); add("chau1", 8.3, -1.4);
+add("meo", 10.4, 8.6, { z: 1 });
+// ---- phía công viên
+for (const gy of [-12, -4, 4, 12, 20, 28]) add("den2", 15.5, gy, { lamp: true, solid: [0.2, 0.2] });
+add("cong", 16.1, GATE_Y, {});
+add("phunnuoc", 18.0, GATE_Y, { solid: [0.9, 0.9] });
+add("bangtin", 16.6, 5.2, { solid: [0.3, 0.45] });
+for (const [gx, gy, f] of [[16.9, 3.2, 0], [16.9, 15.8, 0], [17.4, -9.5, 1], [17.4, 23.5, 1], [17.4, 30.4, 0]] as const) add("ghe", gx, gy, { flip: !!f, solid: [0.3, 0.6] });
+const TREES = ["cay_phuong", "cay_sua", "cay_da", "chuoi", "cay_sua", "cay_phuong", "chuoi"];
+let ti = 0;
+for (let gy = -14.5; gy < 33; gy += 3.1) {
+  if (gy > 2.5 && gy < 17) { if (gy > 5.8 && gy < 14.6) continue; }
+  const k = TREES[ti++ % TREES.length], gx = 16.7 + ((ti * 37) % 10) / 10 * 1.6;
+  add(k, gx, gy, { sway: 0.8 + (ti % 3) * 0.3, solid: [k === "cay_da" ? 0.5 : 0.35, k === "cay_da" ? 0.5 : 0.35] });
+}
+for (const gy of [-14, -9, -2, 3, 17, 22, 31]) add("chau2", 15.7, gy + 0.2);
+for (const gy of [1.5, 5.5, 11.5, 15.5, 19.5, 25.5, 30.5]) add("lancan", RIVER.bank + 0.45, gy, {});
+add("sen", 20.8, 2.4, { sway: 1.2 }); add("sen", 20.6, 16.6, { sway: 1.2 }); add("sen", 21.1, 24.4, { sway: 1.2 }); add("sen", 20.7, -8.2, { sway: 1.2 }); add("sen", 21.0, 30.2, { sway: 1.2 });
+add("bacthem", 19.9, 13.1, {});
+add("cauta", 21.9, 7.0, {});
+// ---- bờ bên kia sông
+for (let gy = -15; gy < 33; gy += 2.8) add(TREES[(ti++ + 2) % TREES.length], 25.6 + ((ti * 13) % 7) / 7 * 1.4, gy, { sway: 0.7 + (ti % 3) * 0.3 });
+export const PROPS: Prop[] = P;
+export const PROP_BOXES: Box[] = P.filter((p) => p.solid).map((p): Box => [p.gx - p.solid![0], p.gy - p.solid![1], p.gx + p.solid![0], p.gy + p.solid![1]]);
+
+/** Tên trong street.json của một đồ vật (đồ đường phố p_, công viên k_, hoặc tên nguyên). */
+export function propKey(meta: Record<string, unknown>, k: string): string | null {
+  for (const c of ["p_" + k, "k_" + k, k]) if (meta[c]) return c;
+  return null;
+}
+export const VEHICLES = ["moto", "ship", "xedap", "taxi", "buyt"];
+export const PED_SETS = ["granny", "boy", "office", "vendor", "worker", "mother"];
+export const TILE_NAMES = ["gach", "gachvang", "lat", "bovia", "nhua", "nhua2", "nhuavach", "vachsang", "nap", "co", "co2", "cohoa", "gachbong", "bosong", "nuoc", "nuocsen"];
+/** Ảnh cần nạp cho phố (bỏ các nhà chưa dùng, xe chỉ nạp hai hướng chạy dọc phố). */
+export function streetAssets(meta: Record<string, unknown>): string[] {
+  const names = new Set<string>();
+  for (const b of BUILDINGS) names.add(b.name);
+  for (const p of PROPS) { const k = propKey(meta, p.k); if (k) names.add(k); }
+  for (const k of VEHICLES) for (const d of ["dl", "ur"]) names.add(`v_${k}_${d}`);
+  for (const t of TILE_NAMES) names.add("t_" + t);
+  for (const k of ["thuyen", "thuyenmai"]) names.add("k_" + k);
+  for (const id of PED_SETS) for (const d of ["walkF", "walkB"]) for (let i = 0; i < 6; i++) names.add(`c_${id}_${d}${i}`);
+  return [...names].filter((n) => meta[n]);
+}
