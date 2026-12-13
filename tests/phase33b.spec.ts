@@ -5,7 +5,8 @@ import { boot, type Safe } from "./helpers";
 
 const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, w = g.world, W = g.world.law, T = g.world.traffic, SG = g.world.signals, CR = g.world.crossing, PX = g.world.crossers, LF = g.world.life, L = g.law, E = g.events, t = g.time, st = g.state, s = g.state.value, J = g.JUNCTION, C = g.CROSSING; const H = (h, m = 0) => h * 60 + m;
   const until = (stage, max = 900) => { for (let i = 0; i < max; i++) { const x = W.state; if ((stage === null && !x) || (x && x.stage === stage)) return true; w.step(0.2); } return false; };
-  const put = (id, lane, x) => { const v = T.spawn(id, lane, true); v.x = x; return v.uid; };
+  // 0.101: làn 0 của test cũ (chạy sang phải) nay là làn 1 (xe đi bên phải đường)
+  const put = (id, lane, x) => { const v = T.spawn(id, 1 - lane, true); v.x = x; return v.uid; };
   const of = (uid) => T.snapshot().find((v) => v.uid === uid);
   return ${fn}; })()`) as Promise<any>;
 const shot = (info: any, n: string) => `docs/screens/${n}_${info.project.name.replace(/[^\w]+/g, "_")}.png`;
@@ -28,9 +29,9 @@ test("0.33.1: đèn cho người đi bộ ở vạch qua đường, người ch�
   expect(await G(page, "(() => { CR.set('green'); const seq = []; for (let i = 0; i < 320; i++) { w.step(0.1); const k = CR.main + '/' + CR.walk; if (seq[seq.length - 1] !== k) seq.push(k); } return seq.slice(0, 4); })()")).toEqual(["green/false", "yellow/false", "red/true", "green/false"]);
 
   // --- xe đỏ: hai làn dừng trước vạch, không đè lên vạch người đi bộ; người chờ ở mép vỉa hè bước xuống ---
-  const red = await G(page, "(() => { SG.hold = 'green'; CR.hold = 'green'; T.clear(); const p1 = PX.spawn(true), p2 = PX.spawn(true); w.step(1); const waiting = PX.snapshot().map((x) => [x.mode, x.anim, Math.round(x.y)]); CR.hold = 'red'; const a = put('moto_red', 0, 1330), c = put('car_white', 1, 2480); for (let i = 0; i < 15; i++) w.step(0.2); return [of(a), of(c), waiting, PX.snapshot().map((x) => [x.mode, x.y > C.top.y + 200]), !!p1 && !!p2]; })()");
+  const red = await G(page, "(() => { SG.hold = 'green'; CR.hold = 'green'; T.clear(); const p1 = PX.spawn(true), p2 = PX.spawn(true); w.step(1); const waiting = PX.snapshot().map((x) => [x.mode, x.anim, Math.round(x.y)]); CR.hold = 'red'; const a = put('moto_red', 0, 1200), c = put('car_white', 1, 2480); for (let i = 0; i < 15; i++) w.step(0.2); return [of(a), of(c), waiting, PX.snapshot().map((x) => [x.mode, x.y > C.top.y + 200]), !!p1 && !!p2]; })()");
   expect([red[0].speed, red[1].speed]).toEqual([0, 0]);
-  expect(red[0].x + red[0].len / 2, "xe làn gần dừng trước vạch").toBeLessThanOrEqual(1596);
+  expect(red[0].x + red[0].len / 2, "xe làn gần dừng trước vạch").toBeLessThanOrEqual(1600);
   expect(red[1].x - red[1].len / 2, "xe làn xa dừng bên kia vạch").toBeGreaterThanOrEqual(2116);
   expect(red[2]).toEqual([["wait", "idle", 1796], ["wait", "idle", 1796]]);
   expect(red[3]).toEqual([["down", true], ["down", true]]);

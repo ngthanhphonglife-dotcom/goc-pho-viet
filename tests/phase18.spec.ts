@@ -125,7 +125,7 @@ test("Phase 18: xe cộ trên đường, xe buýt theo giờ, cảnh sát giao t
   // --- giờ cao điểm: có xe trên cả hai làn, đúng chiều, không chồng lên nhau ---
   const lanes = await G(page, `(t.forced = "sunny", t.set(1, H(7, 30)), (() => { let worst = Infinity, both = [false, false], wrong = 0, n = 0;
     for (let i = 0; i < 160; i++) { w.step(0.25); const v = T.snapshot(); n = Math.max(n, v.length);
-      for (const a of v) { if (a.y === 2000) both[0] = true; else if (a.y === 2140) both[1] = true; else wrong++; if ((a.y === 2000) !== (a.dir === 1)) wrong++;
+      for (const a of v) { if (a.y === 2000) both[0] = true; else if (a.y === 2140) both[1] = true; else wrong++; if ((a.y === 2000) !== (a.dir === -1)) wrong++;
         for (const c of v) if (c !== a && c.y === a.y && c.x > a.x) worst = Math.min(worst, c.x - a.x - (a.len + c.len) / 2); } }
     return { worst, both, wrong, n }; })())`);
   expect(lanes.both).toEqual([true, true]);

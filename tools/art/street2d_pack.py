@@ -21,7 +21,8 @@ OUT = os.path.join(HERE, "..", "..", "public", "art", "street2d")
 FONT = os.path.join(HERE, "..", "..", "tools", "art", "street2d_src", "font.ttf")
 
 BASE_Y = 1290          # mặt đất của dãy nhà (khớp hotspot cũ)
-S = 1.2                # tỉ lệ ảnh nhà → phố (cửa nhà ~ gần bằng người)
+S2 = 1.15               # nhà bảng A2 vẽ lớn hơn bảng A nên thu nhỏ cho cùng bề ngang
+S = 1.45                # tỉ lệ ảnh nhà → phố (cửa nhà ~ gần bằng người)
 
 # (id, hàng, x0, x1, y_đáy_trong_ảnh)  — khung cắt trong ảnh A (đáy = đường kẻ chân nhà)
 BUILD = {
@@ -38,6 +39,15 @@ BUILD = {
     "congan": (1256, 1685, 1200, 1620, 1662),
     "cho": (1256, 1685, 1690, 2275, 1662),
 }
+
+# bảng A2: id → (cột, hàng) trong lưới 3×2
+BUILD2 = {"h9": (0, 0), "h10": (1, 0), "h11": (2, 0), "h12": (0, 1), "h13": (1, 1), "h14": (2, 1)}
+
+# bảng A3: tạp hoá (thay h8 Cô Ba) và ngân hàng có ATM (thay h2); còn lại để dành
+BUILD3 = {"site": (0, 0), "villa": (1, 0), "conv": (2, 0), "h8": (0, 1), "church": (1, 1), "h2": (2, 1)}
+
+# bảng A4: trạm y tế (hiệu thuốc chữ thập xanh) và UBND (nhà kiểu Pháp có đồng hồ, cổng sắt); 4 nhà còn lại để dành
+BUILD4 = {"yte": (2, 0), "ubnd": (2, 1)}
 
 # biển hiệu: (id, x0, y0, x1, y1 trong ảnh A, chữ, màu chữ)
 SIGNS = [
@@ -147,6 +157,42 @@ def main():
         im.save(os.path.join(OUT, bid + ".png"), optimize=True)
         meta["build"][bid] = {"w": w, "h": h, "base": off}
         print(bid, w, h, off)
+    # bảng A2 (6 nhà ống thêm) và A3 (công trình, biệt thự, cửa hàng tiện lợi, tạp hoá, nhà thờ, ngân hàng có ATM): lưới 3×2, tự dò khung
+    def cut_sheet(fname, ids, signs=()):
+        S2img = Image.open(os.path.join(SRC, fname)).convert("RGB")
+        dd = ImageDraw.Draw(S2img)
+        for (box, text, col, bgc) in signs:
+            if bgc:
+                dd.rounded_rectangle(box, 8, fill=bgc, outline="#4B2E2E", width=3)
+            fit_text(dd, box, text, col)
+        sw_, sh_ = S2img.size
+        for bid, (col, row) in ids.items():
+            cx0, cy0, cx1, cy1 = col * sw_ // 3, row * sh_ // 2, (col + 1) * sw_ // 3, (row + 1) * sh_ // 2
+            cell = np.array(S2img.crop((cx0, cy0, cx1, cy1)))
+            near = cell.astype(int).min(axis=2) >= 236
+            lab, nn = ndimage.label(near)
+            edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+            fgm = ndimage.binary_opening(~np.isin(lab, list(edge)), iterations=2)
+            ys, xs = np.where(fgm)
+            bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+            crop = S2img.crop((cx0 + bx0 - 8, cy0 + by0 - 8, cx0 + bx1 + 8, cy0 + by1 + 8))
+            im = trim_sides(remove_bg(crop))
+            bb = im.split()[3].getbbox()
+            im = im.crop(bb)
+            off = (crop.height - 8) - bb[1]            # đường kẻ mặt đất = đáy khung dò được
+            im.save(os.path.join(OUT, bid + ".png"), optimize=True)
+            meta["build"][bid] = {"w": im.width, "h": im.height, "base": off}
+            print(bid, im.width, im.height, off)
+
+    cut_sheet("A2_buildings.png", BUILD2)
+    cut_sheet("A4_buildings.png", BUILD4, [
+        ((1782, 482, 2034, 538), "TRẠM Y TẾ", "#1F7A5A", None),
+        ((1764, 1342, 2058, 1400), "UBND PHƯỜNG HIÊN NHÀ", "#FFF3D6", None),
+    ])
+    cut_sheet("A3_buildings.png", BUILD3, [
+        ((299, 1308, 531, 1376), "TẠP HOÁ CÔ BA", "#FFF3D6", None),
+        ((1832, 1322, 2170, 1388), "NGÂN HÀNG HIÊN NHÀ", "#FFFFFF", None),
+    ])
     # bảng tin
     bb = bulletin_board()
     bb.save(os.path.join(OUT, "board.png"), optimize=True)
@@ -249,27 +295,29 @@ def layout(meta):
         k += 1
     out.append({"file": "zebra.png", "x": 1690, "y": 1850, "w": 330, "h": 430})
 
-    def put(bid, x0=None, cx=None, flip=False, scale=S):
+    def put(bid, x0=None, cx=None, flip=False, scale=S, width=None):
         m = meta["build"][bid]
+        if width:
+            scale = width / m["w"]
         w, h = round(m["w"] * scale), round(m["h"] * scale)
         left = x0 if x0 is not None else round(cx - w / 2)
         out.append({"file": bid + ".png", "x": left, "y": round(BASE_Y - m["base"] * scale), "w": w, "h": h, "flip": flip, "id": bid})
         return left + w
 
-    # trái → phải
-    e = put("h1", x0=-10)
-    e = put("h3", x0=e - 20)
-    e = put("h4", x0=e - 20, flip=True)
-    e = put("h3", x0=e - 20, flip=True)
-    e = put("h7", cx=1685)
-    e = put("h8", cx=2110)
-    e = put("h2", cx=2570)
-    e = put("h6", cx=2990)
-    e = put("ubnd", cx=3565)
-    e = put("yte", x0=e - 6)
-    e = put("congan", x0=e - 6)
-    e = put("cho", x0=e - 10)
-    e = put("h5", x0=e - 20)
+    # trái → phải (nhà chồng nhẹ lên nhau như phố thật; ngã ba đường nhánh x≈3175–3262 phải để trống)
+    e = put("h1", x0=-120, scale=1.35)
+    e = put("h9", x0=e - 70, scale=S2)
+    e = put("h13", x0=e - 70, scale=S2)
+    e = put("h7", cx=1680, width=580)
+    e = put("h8", cx=2110, width=520)
+    e = put("h2", cx=2545, width=500)
+    e = put("h6", x0=3175 - 470, width=470)
+    e = put("ubnd", x0=3262, width=700)
+    e = put("yte", x0=e - 70, width=540)
+    e = put("congan", x0=e - 70, scale=1.35)
+    e = put("cho", x0=e - 70, width=680)
+    e = put("h5", x0=e - 70, scale=1.25)
+    print("row end", e)
     b = meta["build"]["board"]
     out.append({"file": "board.png", "x": 550, "y": 1180 - b["h"], "w": b["w"], "h": b["h"], "id": "board"})
     return out

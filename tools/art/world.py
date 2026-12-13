@@ -1530,7 +1530,7 @@ def scenery_sprites():
         out.append({"file": a["file"], "x": round(x if x is not None else cx - w / 2), "y": round(y if y is not None else bottom - hh), "w": w, "h": hh, "top": True, "id": sid or key})
 
     put("tree_p1", CX + 150, 1348, 1.15, sid="tree_street")
-    put("tree_p3", 2705, 1348, 1.0, sid="tree_small")
+    put("tree_p3", 2930, 1348, 0.62, sid="tree_small")
     for i, tx in enumerate(ZONE_TREES):
         put(["tree_p2", "tree_p4"][i % 2], tx, 1348, 1.0, sid="tree_zone%d" % i)
     X0, X1 = Z_PARK
