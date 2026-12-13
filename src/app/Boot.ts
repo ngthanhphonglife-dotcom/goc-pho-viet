@@ -567,7 +567,7 @@ export class Boot {
       this.state.update((s) => { this.today(s).lost++; s.reputation = Math.max(0, s.reputation - LOST_REPUTATION); }); // ghi số liệu trước để nhớ uy tín đầu ngày
       this.brand.onLost();   // Phase 37: khách bỏ về thì người ta chê
       this.achievements.bump({ lost: 1 });
-      this.ui.toast("Một khách bỏ đi vì chờ lâu…");
+      { const dd = this.state.value.day; if (this.lostToastDay !== dd) { this.lostToastDay = dd; this.ui.toast("Một khách bỏ đi vì chờ lâu…"); } }   // Phase 85: chỉ báo lần đầu mỗi ngày (số khách bỏ đi có trong tổng kết)
       sfx.play("lost");
     };
     const sell = this.hosts.ui.querySelector<HTMLElement>('[data-action="sell"]')!;
@@ -2053,7 +2053,8 @@ export class Boot {
     this.achievements.bump({ cups: 1, revenue: sale.price, tips: sale.tip, happy: sale.mood === "happy" ? 1 : 0, perfect: q === 3 ? 1 : 0 });
     this.settings.haptic(20);
     sfx.play("coin");
-    this.ui.toast(`+${formatMoney(sale.price)}${sale.tip ? ` (tip +${formatMoney(sale.tip)})` : ""} · ${QUALITY[q]}`);
+    // Phase 85: không báo từng ly (tiếng xu và số tiền trên đầu màn hình đã đủ); chỉ báo khi có tip hoặc ly Tuyệt hảo
+    if (sale.tip > 0 || q === 3) this.ui.toast(`+${formatMoney(sale.price)}${sale.tip ? ` (tip +${formatMoney(sale.tip)})` : ""} · ${QUALITY[q]}`);
     this.saveNow();
     // nhiệm vụ: chính/phụ đếm theo món, khách hài lòng; hằng ngày đếm thêm tổng ly và doanh thu
     if (r.id === "den" || r.id === "sua") this.quests.count("sell-coffee");
@@ -2768,6 +2769,7 @@ export class Boot {
   private preIso = (() => { try { return sessionStorage.getItem("gpv.test.nopreiso") !== "1"; } catch { return true; } })();
   private isoFailed = false;
   private streetSwitching = false;
+  private lostToastDay = 0;
   /** Đưa màn ngoài phố về đúng kiểu (phố nhìn chéo hay phố 2D). Gọi khi màn hình đang mờ. */
   private async streetMode(): Promise<void> {
     if (this.world.inside) return;
@@ -3007,9 +3009,10 @@ export class Boot {
     const served = p.uids.filter((u) => (this.floor.guests.find((x) => x.uid === u)?.got ?? 0) > 0).length;
     if (!all || served < p.uids.length) return;
     this.cafe.patchParty((q) => { q.done = "ok"; });
-    this.state.update((s) => { s.money += PARTY.bonus; s.reputation += PARTY.reputation; });
+    const partyBonus = Math.round(PARTY.bonus * this.cafe.partyMul);
+    this.state.update((s) => { s.money += partyBonus; s.reputation += PARTY.reputation; });
     sfx.play("quest");
-    this.ui.toast(`Tiệc sinh nhật trọn vẹn! Nhóm khách gửi thêm +${formatMoney(PARTY.bonus)}, +${PARTY.reputation} uy tín.`, 3500);
+    this.ui.toast(`Tiệc sinh nhật trọn vẹn! Nhóm khách gửi thêm +${formatMoney(partyBonus)}, +${PARTY.reputation} uy tín.`, 3500);
   }
 
   /** Phase 67: phục vụ bàn (nếu thuê): mang bánh, mang ly có sẵn trên khay ra bàn, dọn bàn. Không pha. */

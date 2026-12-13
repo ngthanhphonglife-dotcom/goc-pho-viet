@@ -23,7 +23,7 @@ async function answer(page: Page, id: string, choice: number, text?: string): Pr
 
 test("Phase 57: chương 2 — mẹ, chị Vy, anh Quân, ngã rẽ, màn kết theo lựa chọn, chơi tiếp", async ({ page }, info) => {
   test.setTimeout(900_000);
-  const errors = await boot(page, info.project.metadata?.safe as Safe, { life: true, events: true, ...({ dream: true, ch2: true } as object) });
+  const errors = await boot(page, info.project.metadata?.safe as Safe, { life: true, events: true, ...({ dream: true, ch2: true, noiso: true } as object) });
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
@@ -111,7 +111,7 @@ test("Phase 57: chương 2 — mẹ, chị Vy, anh Quân, ngã rẽ, màn kết 
 
 test("Phase 57: mẹ biết con từng giấu chuyện thì lời mẹ khác; tắt tính năng thì không có chương 2", async ({ page }, info) => {
   test.setTimeout(300_000);
-  const errors = await boot(page, info.project.metadata?.safe as Safe, { life: true, events: true, ...({ dream: true, ch2: true } as object) });
+  const errors = await boot(page, info.project.metadata?.safe as Safe, { life: true, events: true, ...({ dream: true, ch2: true, noiso: true } as object) });
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");

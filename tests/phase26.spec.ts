@@ -162,7 +162,7 @@ test("Phase 26: thẻ ngày mới, pháo giấy lên cấp, đèn trang trí sá
   // --- lên cấp uy tín: pháo giấy ---
   await page.waitForTimeout(2500);
   const c0 = (await G(page, "F.count")).confetti;
-  await G(page, "(st.update((d) => { d.reputation = 30; }), void b.progress(), 0)");
+  await G(page, "(st.update((d) => { d.reputation = 45; }), void b.progress(), 0)");
   const lv = page.locator('[data-name="LevelUp"]');
   await expect(lv).toBeVisible();
   expect((await G(page, "F.count")).confetti - c0).toBe(28);

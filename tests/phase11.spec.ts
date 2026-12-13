@@ -37,7 +37,7 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   const log = page.locator('[data-name="QuestLog"]');
 
   // --- mốc cấp ---
-  expect(await G(page, "[0, 29, 30, 79, 80, 159, 160, 279, 280, 9999].map(g.rep.levelOf)")).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  expect(await G(page, "[0, 44, 45, 139, 140, 299, 300, 549, 550, 9999].map(g.rep.levelOf)")).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
   expect(await G(page, "[1, 2, 3, 5].map((l) => g.rep.customerTypes(l).length)")).toEqual([2, 3, 4, 4]);
 
   // --- Lv.1: Bạc xỉu, Trà đào còn khoá; khách không gọi món chưa mở; chỉ có khách ghé quán + học sinh ---
@@ -54,14 +54,14 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   await page.locator('[data-name="ReputationPanel"]').tap();
   await expect(repPanel).toBeVisible();
   await expect(repPanel).toContainText("Lv.1 — Quán mới");
-  await expect(repPanel.locator('[data-rep="next"]')).toContainText("Còn 30 điểm nữa lên Lv.2");
+  await expect(repPanel.locator('[data-rep="next"]')).toContainText("Còn 45 điểm nữa lên Lv.2");
   await expect(repPanel.locator(".rep-row")).toHaveCount(5);
   await expect(repPanel.locator(".rep-row.got")).toHaveCount(1);
   await inView(page, "Reputation");
   await repPanel.locator('[data-panel="close"]').tap();
 
-  // --- vượt mốc 30 → bảng Lên cấp, mở Bạc xỉu + khách văn phòng ---
-  await G(page, "st.update({ reputation: 29 })");
+  // --- vượt mốc 45 → bảng Lên cấp, mở Bạc xỉu + khách văn phòng ---
+  await G(page, "st.update({ reputation: 44 })");
   await sell(page, "sua");
   await expect(up).toBeVisible();
   await expect(up).toContainText("Lv.2 — Được biết đến");
@@ -70,7 +70,7 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   await page.screenshot({ path: shot(info, "levelup") });
   await up.locator('[data-panel="ok"]').tap();
   await expect(up).toBeHidden();
-  expect(await G(page, "[biz.level, s.repLevel, s.reputation]")).toEqual([2, 2, 31]);
+  expect(await G(page, "[biz.level, s.repLevel, s.reputation]")).toEqual([2, 2, 46]);
   expect(await G(page, "cs.types().sort()")).toEqual(["casual", "office", "student"]);
   expect(await G(page, "biz.openRecipes.map((r) => r.id)")).toEqual(["den", "sua", "tratac", "bacxiu", "banhmi", "banhmitrung"]);   // Phase 43: bánh mì
   await G(page, "cs.clear()");
@@ -135,7 +135,7 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   expect(day2.map((q: any) => q.id)).toEqual(await G(page, "g.makeDaily(2, 2).map((q) => q.id)"));
 
   // --- nhảy nhiều cấp: hiện lần lượt Lv.3 rồi Lv.4; mở Trà đào + shipper; Lv.4 tip thêm 1.000đ ---
-  await G(page, "(st.update({ reputation: 170 }), void b.progress())");
+  await G(page, "(st.update({ reputation: 310 }), void b.progress())");
   await expect(up).toContainText("Lv.3 — Quen thuộc");
   await expect(up).toContainText("Trà đào");
   await up.locator('[data-panel="ok"]').tap();
@@ -166,10 +166,10 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   expect(await G(page, "[s.repLevel, s.reputation, s.daily.day, s.quests.map((q) => q.id).join()]")).toEqual(before);
   await expect(up).toBeHidden();
 
-  // --- save cũ (chưa có cấp) có 35 uy tín → vào game là Lv.2, không hiện bảng lên cấp ---
+  // --- save cũ (chưa có cấp) có 35 uy tín → vào game là Lv.1 (mốc Lv.2 là 45), không hiện bảng lên cấp ---
   await G(page, "g.demo()");
   await page.waitForTimeout(800);
-  expect(await G(page, "[s.reputation, s.repLevel, biz.level]")).toEqual([35, 2, 2]);
+  expect(await G(page, "[s.reputation, s.repLevel, biz.level]")).toEqual([35, 1, 1]);
   await expect(up).toBeHidden();
   expect(errors, errors.join("\n")).toEqual([]);
 });

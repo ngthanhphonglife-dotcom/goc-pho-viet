@@ -104,12 +104,12 @@ test("Kế hoạch lớn: nhờ Mai phụ bán, tiền công cuối ngày, sáu 
   expect(await G(page, "[s.money, s.history[1].wage]")).toEqual([m2, undefined]);
 
   // --- góp sức cho phố: lần lượt, mỗi cái một lần, +5 uy tín và +2% khách ---
-  await G(page, "(st.update((d) => { d.money = 1_500_000; }), 0)");
+  await G(page, "(st.update((d) => { d.money = 3_000_000; }), 0)");
   const r0 = await G(page, "s.reputation");
   expect(await G(page, "[PL.blocked('lamp'), PL.fund('trees'), PL.fund('lamp').id, s.money, s.reputation, PL.done, PL.rateMul, PL.fund('lamp'), PL.blocked('lamp'), PL.blocked('trees'), b.rateParts().length, b.rateParts()[6]]"))
-    .toEqual([null, null, "lamp", 500_000, r0 + 5, ["lamp"], 1.02, null, "done", "money", 12, 1.02]);
+    .toEqual([null, null, "lamp", 1_000_000, r0 + 5, ["lamp"], 1.02, null, "done", "money", 12, 1.02]);
   // qua bảng: công trình thứ hai cần đủ tiền; uy tín Lv.3 chưa đủ cho công trình thứ ba
-  await G(page, "(st.update((d) => { d.money = 6_000_000; }), b.plansPanel.show(), 0)");
+  await G(page, "(st.update((d) => { d.money = 8_000_000; }), b.plansPanel.show(), 0)");
   await expect(panel.locator('[data-project="lamp"]')).toContainText("✓ Xong");
   await panel.locator('[data-fund="trees"]').tap();
   await expect(page.locator(".toast")).toContainText("Cả phố cảm ơn bạn: Trồng thêm cây bằng lăng! +5 uy tín");
@@ -117,11 +117,11 @@ test("Kế hoạch lớn: nhờ Mai phụ bán, tiền công cuối ngày, sáu 
   await expect(panel.locator('[data-project="board"]')).toContainText("Cần uy tín Lv.4");
   await expect(panel.locator('[data-fund="board"]')).toBeDisabled();
   expect(await G(page, "[s.money, PL.done.length]")).toEqual([4_000_000, 2]);
-  // lên Lv.5, đủ tiền → làm hết: tổng cộng 31 triệu, +12% khách; tổng ưu đãi vẫn bị chặn trần
+  // lên Lv.5, đủ tiền → làm hết: tổng cộng 62 triệu, +12% khách; tổng ưu đãi vẫn bị chặn trần
   await panel.locator('[data-panel="close"]').tap();
-  await G(page, "(st.update((d) => { d.reputation = 300; d.repLevel = 5; d.money = 40_000_000; }), 0)");
+  await G(page, "(st.update((d) => { d.reputation = 550; d.repLevel = 5; d.money = 70_000_000; }), 0)");
   expect(await G(page, "(() => { const ids = ['board', 'bench', 'playground', 'festival']; return [ids.map((id) => !!PL.fund(id)), s.money, PL.done.length, PL.next, Math.round(PL.rateMul * 100), g.economy.bonusOf([...b.rateParts(), 5]) ]; })()"))
-    .toEqual([[true, true, true, true], 40_000_000 - 28_000_000, 6, null, 112, 2.2]);
+    .toEqual([[true, true, true, true], 70_000_000 - 56_000_000, 6, null, 112, 2.2]);
   await G(page, "(b.plansPanel.show(), 0)");
   await expect(panel.locator(".plan-card.done")).toHaveCount(6);
   await expect(panel.locator("[data-fund]")).toHaveCount(0);
@@ -139,9 +139,9 @@ test("Kế hoạch lớn: nhờ Mai phụ bán, tiền công cuối ngày, sáu 
 test("Kế hoạch lớn trong mô phỏng 90 ngày: có chỗ tiêu tiền tới cuối kỳ", async ({ page }, info) => {
   const errors = await boot(page, info.project.metadata?.safe as Safe);
   const r = await page.evaluate(() => { const E = (window as any).__gpv.economy; const p = (s: string) => { const x = E.simulate(90, s); return { ms: x.milestones, money: x.final.money, min: Math.min(...x.days.map((d: any) => d.money)) }; }; return { casual: p("casual"), steady: p("steady"), expert: p("expert") }; });
-  expect(r.steady.ms.projects, "chơi đều tay: xong 6 công trình trong khoảng ngày 50–90").toBeGreaterThanOrEqual(50);
-  expect(r.steady.ms.projects).toBeLessThanOrEqual(90);
-  expect(r.expert.ms.projects).toBeLessThan(r.steady.ms.projects);
+  expect(r.expert.ms.projects, "chơi rất giỏi: xong 6 công trình trong khoảng ngày 50–90").toBeGreaterThanOrEqual(50);
+  expect(r.expert.ms.projects).toBeLessThanOrEqual(90);
+  expect(r.steady.ms.projects, "giá gấp đôi: chơi đều tay chưa xong hết trong 90 ngày").toBeNull();
   expect(r.expert.ms.projects).toBeGreaterThan(r.expert.ms.stall4);
   expect(r.casual.ms.projects).toBeNull();
   expect(r.steady.money, "sau 90 ngày người chơi đều tay không còn dư quá nhiều").toBeLessThan(25_000_000);

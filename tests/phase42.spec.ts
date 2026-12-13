@@ -12,7 +12,7 @@ test("Phase 42: xe cà phê thứ hai — mua, đặt khu khác, người trông
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await page.waitForTimeout(500);
-  await G(page, "(st.update((d) => { d.reputation = 80; d.repLevel = 3; d.money = 6_000_000; }), t.set(1, H(7, 50)), 0)");
+  await G(page, "(st.update((d) => { d.reputation = 80; d.repLevel = 3; d.money = 12_000_000; }), t.set(1, H(7, 50)), 0)");
 
   // --- mở từ Kế hoạch lớn; khu quầy chính không đặt được; mua xe đặt ở chợ ---
   await G(page, "(b.plansPanel.show(), 0)");
@@ -23,7 +23,7 @@ test("Phase 42: xe cà phê thứ hai — mua, đặt khu khác, người trông
   await expect(panel.locator('[data-c2zone="bosong"]')).toContainText("Cần uy tín Lv.4");
   await panel.locator('[data-c2go="cho"]').tap();
   await expect(page.locator(".toast")).toContainText("Đã mua xe cà phê thứ hai");
-  expect(await G(page, "[C2.owned, C2.zone.id, s.money, w.cart2DX]")).toEqual([true, "cho", 1_000_000, 3640]);
+  expect(await G(page, "[C2.owned, C2.zone.id, s.money, w.cart2DX]")).toEqual([true, "cho", 2_000_000, 3640]);
   await expect(panel.locator('[data-cart2="status"]')).toContainText("Chưa ai trông");
 
   // --- giao cho Tú trông: Tú chưa có ca thì làm cả ngày, không đứng quầy chính ---

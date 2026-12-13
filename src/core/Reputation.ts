@@ -3,10 +3,10 @@ export interface RepLevel { level: number; name: string; need: number; unlocks: 
 
 export const REP_LEVELS: RepLevel[] = [
   { level: 1, name: "Quán mới", need: 0, unlocks: ["Cà phê đen, Cà phê sữa, Trà tắc", "Khách ghé quán, học sinh"] },
-  { level: 2, name: "Được biết đến", need: 30, unlocks: ["Món mới: Bạc xỉu", "Khách văn phòng bắt đầu ghé", "Khu mới trên bản đồ: Chợ Hiên Nhà"] },
-  { level: 3, name: "Quen thuộc", need: 80, unlocks: ["Món mới: Trà đào", "Shipper ghé mua mang đi", "Khu mới trên bản đồ: Công viên Hiên Nhà"] },
-  { level: 4, name: "Đông khách", need: 160, unlocks: ["Khách tip thêm 1.000đ mỗi ly Ngon trở lên", "Khu mới trên bản đồ: Bờ sông"] },
-  { level: 5, name: "Nổi tiếng khu phố", need: 280, unlocks: ["Khách tip thêm 2.000đ mỗi ly Ngon trở lên"] },
+  { level: 2, name: "Được biết đến", need: 45, unlocks: ["Món mới: Bạc xỉu", "Khách văn phòng bắt đầu ghé", "Khu mới trên bản đồ: Chợ Hiên Nhà"] },
+  { level: 3, name: "Quen thuộc", need: 140, unlocks: ["Món mới: Trà đào", "Shipper ghé mua mang đi", "Khu mới trên bản đồ: Công viên Hiên Nhà"] },
+  { level: 4, name: "Đông khách", need: 300, unlocks: ["Khách tip thêm 1.000đ mỗi ly Ngon trở lên", "Khu mới trên bản đồ: Bờ sông"] },
+  { level: 5, name: "Nổi tiếng khu phố", need: 550, unlocks: ["Khách tip thêm 2.000đ mỗi ly Ngon trở lên"] },
 ];
 export const MAX_LEVEL = REP_LEVELS.length;
 

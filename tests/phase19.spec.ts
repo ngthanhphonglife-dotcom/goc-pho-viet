@@ -92,7 +92,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   await page.locator('[data-name="Offices"] .btn.x').tap();
 
   // --- uy tín Lv.2 → mở Chợ ---
-  await reach(page, 30, 1);
+  await reach(page, 45, 1);
   await expect(page.locator(".toast")).toContainText("mở khu Chợ Hiên Nhà");
   expect(await G(page, "[w.camera.worldWidth, A.unlocked('cho'), s.areas.seen.includes('cho'), A.next.id]")).toEqual([5940, true, true, "congvien"]);
   await travel(page, "cho");
@@ -132,7 +132,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   await shop.locator(".btn.x").tap();
 
   // --- uy tín Lv.3 → Công viên: khách +10%, dán tờ rơi thêm +15% trong ngày ---
-  await reach(page, 80, 1);
+  await reach(page, 140, 1);
   expect(await G(page, "[w.camera.worldWidth, A.unlocked('congvien')]")).toEqual([7380, true]);
   expect(await G(page, "A.rateMul(H(10))")).toBeCloseTo(1.1, 5);
   await travel(page, "congvien");
@@ -146,7 +146,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   expect(await G(page, "(t.set(s.day + 1, H(8)), [A.flyerToday, A.rateMul(H(10))])")).toEqual([false, 1.1]);
 
   // --- uy tín Lv.4 → Bờ sông: chiều tối khách +10%, ngắm hoàng hôn +2 uy tín mỗi ngày ---
-  await reach(page, 160, 1);
+  await reach(page, 300, 1);
   expect(await G(page, "[w.camera.worldWidth, A.unlocked('bosong'), A.next]")).toEqual([8820, true, null]);
   expect(await G(page, "[A.rateMul(H(12)), A.rateMul(H(18)), A.rateMul(H(21))]")).toEqual([1.1, 1.1 * 1.1, 1.1]);
   await travel(page, "bosong");
@@ -157,13 +157,13 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   await G(page, "t.set(s.day, H(12))");
   await G(page, "(b.visit(w.hotspots.find((h) => h.id === 'sunset')), 0)");
   await expect(page.locator(".toast")).toContainText("17:00–18:30");
-  expect(await G(page, "s.reputation")).toBe(160);
+  expect(await G(page, "s.reputation")).toBe(300);
   await G(page, "t.set(s.day, H(17, 30))");
   await page.waitForTimeout(600);
   await page.screenshot({ path: shot(info, "khu_bosong") });
   await G(page, "(b.visit(w.hotspots.find((h) => h.id === 'sunset')), 0)");
   await expect(page.locator(".toast")).toContainText("+2 uy tín");
-  expect(await G(page, "[s.reputation, A.sunsetToday, A.sunset()]")).toEqual([162, true, 0]);
+  expect(await G(page, "[s.reputation, A.sunsetToday, A.sunset()]")).toEqual([302, true, 0]);
 
   // --- bản đồ khi đã mở hết ---
   await page.locator('[data-action="map"]').tap();

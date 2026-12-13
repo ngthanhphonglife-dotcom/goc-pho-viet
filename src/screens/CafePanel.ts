@@ -4,7 +4,7 @@ import { SPECIALS, type SpecialGuests } from "../core/SpecialGuests";
 import { button, el } from "./dom";
 import { Modal } from "./screens";
 
-const KIND: Record<string, string> = { table: "Bàn ghế", kitchen: "Quầy bánh và bếp", decor: "Trang trí" };
+const KIND: Record<string, string> = { table: "Bàn ghế", kitchen: "Quầy bánh và bếp", decor: "Trang trí", expand: "Mở rộng quán" };
 
 /** Phase 66: bảng Nâng cấp quán — thêm bàn, tủ bánh, đồ trang trí (chỉ có tác dụng trong quán). */
 export class CafePanel extends Modal {
@@ -58,7 +58,7 @@ export class CafePanel extends Modal {
         el("span", "staff-stats", c, done ? "Kỷ niệm đã dán vào Sổ ảnh." : SG.next(sp.id)!.hint);
       }
     }
-    for (const kind of ["table", "kitchen", "decor"]) {
+    for (const kind of ["table", "kitchen", "decor", "expand"]) {
       el("h3", "cafe-kind", list, KIND[kind]);
       for (const it of CAFE_ITEMS.filter((i) => i.kind === kind)) {
         const why = this.cafe.blocked(it.id), owned = this.cafe.has(it.id);
