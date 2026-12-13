@@ -26,7 +26,7 @@ test("Phase 24: bảng giá, trần khách, uy tín theo ngày, chi phí cố đ
 
   // --- bảng giá vốn / giá bán: món nào cũng có lãi hợp lý, giá vốn tính đúng từ công thức ---
   const table: { id: string; price: number; cost: number; profit: number; margin: number }[] = await G(page, "E.priceTable()");
-  expect(table.length).toBe(11);   // Phase 43: thêm 2 món bánh mì
+  expect(table.length).toBe(13);   // Phase 43: thêm 2 món bánh mì (nay 13 món)
   for (const r of table) {
     expect(r.cost, r.id + ": giá vốn").toBeGreaterThan(5_000);
     expect(r.margin, r.id + ": tỉ lệ lãi").toBeGreaterThanOrEqual(50);
@@ -219,7 +219,7 @@ test("Phase 24: mô phỏng 30 / 90 ngày cho ba kiểu chơi", async ({ page },
   // nhịp tiến trình mong muốn
   const s = r.steady90.ms, c = r.casual90.ms, e = r.expert90.ms;
   expect(s.rep2).toBeGreaterThanOrEqual(2); expect(s.rep2).toBeLessThanOrEqual(4);
-  expect(s.rep5).toBeGreaterThanOrEqual(12); expect(s.rep5).toBeLessThanOrEqual(28);
+  expect(s.rep5).toBeGreaterThanOrEqual(20); expect(s.rep5).toBeLessThanOrEqual(40);
   expect(s.stall2).toBeLessThanOrEqual(6);
   expect(s.stall4, "chơi đều tay: quầy tối đa sau khoảng một tháng").toBeGreaterThanOrEqual(18);
   expect(s.stall4).toBeLessThanOrEqual(40);

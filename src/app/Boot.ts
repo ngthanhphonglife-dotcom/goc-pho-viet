@@ -3009,9 +3009,10 @@ export class Boot {
     const served = p.uids.filter((u) => (this.floor.guests.find((x) => x.uid === u)?.got ?? 0) > 0).length;
     if (!all || served < p.uids.length) return;
     this.cafe.patchParty((q) => { q.done = "ok"; });
-    this.state.update((s) => { s.money += PARTY.bonus; s.reputation += PARTY.reputation; });
+    const partyBonus = Math.round(PARTY.bonus * this.cafe.partyMul);
+    this.state.update((s) => { s.money += partyBonus; s.reputation += PARTY.reputation; });
     sfx.play("quest");
-    this.ui.toast(`Tiệc sinh nhật trọn vẹn! Nhóm khách gửi thêm +${formatMoney(PARTY.bonus)}, +${PARTY.reputation} uy tín.`, 3500);
+    this.ui.toast(`Tiệc sinh nhật trọn vẹn! Nhóm khách gửi thêm +${formatMoney(partyBonus)}, +${PARTY.reputation} uy tín.`, 3500);
   }
 
   /** Phase 67: phục vụ bàn (nếu thuê): mang bánh, mang ly có sẵn trên khay ra bàn, dọn bàn. Không pha. */

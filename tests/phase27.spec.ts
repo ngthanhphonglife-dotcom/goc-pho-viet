@@ -204,7 +204,7 @@ test("Phase 27: mẹo lần đầu ở Lịch mùa và Nhật ký hàng xóm", a
   await page.locator('[data-name="CalendarPanel"]').tap();
   const season = page.locator('[data-name="Season"]');
   await expect(season).toBeVisible();
-  await expect(season.locator(".tip")).toContainText("Một năm trong game dài 28 ngày");
+  await expect(season.locator(".tip")).toContainText("Mỗi mùa 7 ngày, có món riêng");
   const vp = page.viewportSize()!, card = (await season.locator(".card").boundingBox())!;
   expect(card.y + card.height, "Bảng Lịch mùa có mẹo tràn màn hình").toBeLessThanOrEqual(vp.height + 0.5);
   await season.locator(".tip-ok").tap();
@@ -213,7 +213,7 @@ test("Phase 27: mẹo lần đầu ở Lịch mùa và Nhật ký hàng xóm", a
   await G(page, "(b.journalPanel.show(), 0)");
   const journal = page.locator('[data-name="Journal"]');
   await expect(journal).toBeVisible();
-  await expect(journal.locator(".tip")).toContainText("Nói chuyện và tặng nước");
+  await expect(journal.locator(".tip")).toContainText("Nói chuyện, tặng nước để thêm tim");
   await journal.locator(".btn.x").tap();
   expect(await G(page, "s.tips")).toEqual(["Season", "Journal"]);
   expect(errors, errors.join("\n")).toEqual([]);

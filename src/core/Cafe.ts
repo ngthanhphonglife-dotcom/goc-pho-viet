@@ -1,4 +1,5 @@
 import type { GameState, GameStateData } from "./GameState";
+import { currentLevel } from "./Reputation";
 
 /**
  * Phase 66 — Nâng cấp quán trong nhà.
@@ -6,8 +7,8 @@ import type { GameState, GameStateData } from "./GameState";
  * bán ngay không cần pha), và đồ trang trí (tranh, đèn lồng, cây cảnh) — mỗi món một hiệu ứng nhỏ chỉ trong quán.
  * Chỉ lưu trên máy (s.cafe.owned).
  */
-export type CafeItemId = "table4" | "table5" | "pastry" | "kitchen" | "tranh" | "denlong" | "caycanh";
-export interface CafeItem { id: CafeItemId; name: string; cost: number; desc: string; kind: "table" | "kitchen" | "decor"; needs?: CafeItemId }
+export type CafeItemId = "table4" | "table5" | "pastry" | "kitchen" | "tranh" | "denlong" | "caycanh" | "mo1" | "mo2" | "mo3";
+export interface CafeItem { id: CafeItemId; name: string; cost: number; desc: string; kind: "table" | "kitchen" | "decor" | "expand"; needs?: CafeItemId; /** Phase 85: uy tín tối thiểu */ rep?: number }
 
 export const CAFE_ITEMS: CafeItem[] = [
   { id: "table4", name: "Bàn thứ tư", cost: 800_000, kind: "table", desc: "Kê thêm một bàn hai ghế cạnh tủ mát: thêm chỗ cho khách ngồi." },
@@ -17,6 +18,10 @@ export const CAFE_ITEMS: CafeItem[] = [
   { id: "tranh", name: "Tranh phố cũ", cost: 300_000, kind: "decor", desc: "Treo tranh phố trên tường: khách trong quán chờ món lâu hơn (+15% kiên nhẫn)." },
   { id: "denlong", name: "Dây đèn lồng", cost: 500_000, kind: "decor", desc: "Dây đèn lồng đỏ dọc tường: quán ấm cúng, khách ghé đông hơn (+10%)." },
   { id: "caycanh", name: "Chậu cây cảnh", cost: 400_000, kind: "decor", desc: "Chậu cây cảnh cạnh cửa: khách vui, tip nhiều hơn (+10%)." },
+  // Phase 85: nơi tiêu tiền cuối game, mua lần lượt; hiệu ứng nhân với nhau (có trần chung của game)
+  { id: "mo1", name: "Mở rộng gian phụ", cost: 35_000_000, kind: "expand", needs: "table5", rep: 4, desc: "Nối thêm gian bên cạnh, quán thoáng và sang hơn: khách vào quán đông hơn (+12%), khách chờ món kiên nhẫn hơn (+10%)." },
+  { id: "mo2", name: "Làm tầng lầu", cost: 90_000_000, kind: "expand", needs: "mo1", rep: 5, desc: "Thêm tầng lầu có phòng riêng: khách đông thêm (+12%), tip nhiều hơn (+10%), tiệc sinh nhật được thưởng gấp rưỡi." },
+  { id: "mo3", name: "Sân thượng ngắm phố", cost: 180_000_000, kind: "expand", needs: "mo2", rep: 5, desc: "Sân thượng treo đèn, nhìn xuống cả phố: khách thêm (+10%), tip thêm (+10%), tiếng lành đồn xa (+10 uy tín một lần)." },
 ];
 
 /** Bánh ngọt bán ở tủ bánh (không pha, không tốn nguyên liệu trong kho). */
@@ -53,9 +58,11 @@ export class Cafe {
   /** Phase 69: có bếp nhỏ — bán món ăn ngồi tại bàn. */
   get kitchen(): boolean { return this.has("kitchen"); }
   get decor(): CafeItemId[] { return this.owned.filter((id) => CAFE_ITEMS.find((i) => i.id === id)?.kind === "decor"); }
-  get patienceMul(): number { return this.has("tranh") ? 1.15 : 1; }
-  get rateMul(): number { return this.has("denlong") ? 1.1 : 1; }
-  get tipMul(): number { return this.has("caycanh") ? 1.1 : 1; }
+  get patienceMul(): number { return (this.has("tranh") ? 1.15 : 1) * (this.has("mo1") ? 1.1 : 1); }
+  get rateMul(): number { return (this.has("denlong") ? 1.1 : 1) * (this.has("mo1") ? 1.12 : 1) * (this.has("mo2") ? 1.12 : 1) * (this.has("mo3") ? 1.1 : 1); }
+  get tipMul(): number { return (this.has("caycanh") ? 1.1 : 1) * (this.has("mo2") ? 1.1 : 1) * (this.has("mo3") ? 1.1 : 1); }
+  /** Phase 85: tiệc sinh nhật thưởng thêm khi có tầng lầu. */
+  get partyMul(): number { return this.has("mo2") ? 1.5 : 1; }
   /** Khả năng khách gọi thêm sau khi uống xong. */
   get againChance(): number { return CAFE_AGAIN.base + (this.pastry ? CAFE_AGAIN.pastry : 0); }
 
@@ -123,6 +130,7 @@ export class Cafe {
     const it = CAFE_ITEMS.find((i) => i.id === id)!;
     if (this.has(id)) return "Đã có";
     if (it.needs && !this.has(it.needs)) return `Cần ${CAFE_ITEMS.find((i) => i.id === it.needs)!.name.toLowerCase()} trước`;
+    if (it.rep && currentLevel(this.state.value) < it.rep) return `Cần uy tín Lv.${it.rep}`;
     if (this.state.value.money < it.cost) return "Chưa đủ tiền";
     return null;
   }
@@ -132,6 +140,7 @@ export class Cafe {
     const it = CAFE_ITEMS.find((i) => i.id === id)!;
     this.state.update((s: GameStateData) => {
       s.money -= it.cost;
+      if (id === "mo3") s.reputation += 10;   // Phase 85: tiếng lành đồn xa
       (s.cafe ??= { owned: [] }).owned.push(id);
     });
     return it;

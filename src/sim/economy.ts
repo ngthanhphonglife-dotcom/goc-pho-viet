@@ -159,14 +159,14 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     // Phase 67: quán trong nhà — người chơi bán trong quán một phần ngày (đều tay 60%, thong thả 30%), đánh giá giả định 4★ / 3,4★
     cafeMul = 1; cafeExtra = 0; cafeCap = 1; cafeFrac = 0;
     if (T.r7 && dreamDay && day >= dreamDay) {
-      for (const it of [...CAFE_ITEMS].sort((a, b) => a.cost - b.cost)) if (!cafe.has(it.id) && (!it.needs || cafe.has(it.needs)) && money >= it.cost + 600_000 && (P.smart || it.cost <= 500_000)) { pay(it.cost); cafe.add(it.id); }
+      for (const it of [...CAFE_ITEMS].sort((a, b) => a.cost - b.cost)) if (!cafe.has(it.id) && (!it.needs || cafe.has(it.needs)) && (!it.rep || repLevel >= it.rep) && money >= it.cost + 600_000 && (P.smart || it.cost <= 500_000)) { pay(it.cost); cafe.add(it.id); }
       const frac = P.smart ? 0.6 : 0.3, stars = P.smart ? 4 : 3.4;
       cafeFrac = frac;
       const music = P.smart && day % 7 === 5 && money >= MUSIC.cost + 300_000;
       if (music) pay(MUSIC.cost);
       const waiter = P.smart && cafe.has("table4");
       if (waiter) pay(Math.min(WAITER.wage, Math.max(0, money)));
-      const inMul = FLOOR.rateMul * (0.85 + 0.06 * stars) * (cafe.has("denlong") ? 1.1 : 1) * (1 + 0.04 * ((cafe.has("table4") ? 1 : 0) + (cafe.has("table5") ? 1 : 0))) * (music ? 1 + (MUSIC.rateMul - 1) * 3 / 16 : 1);
+      const inMul = FLOOR.rateMul * (0.85 + 0.06 * stars) * (cafe.has("denlong") ? 1.1 : 1) * (cafe.has("mo1") ? 1.12 : 1) * (cafe.has("mo2") ? 1.12 : 1) * (cafe.has("mo3") ? 1.1 : 1) * (1 + 0.04 * ((cafe.has("table4") ? 1 : 0) + (cafe.has("table5") ? 1 : 0))) * (music ? 1 + (MUSIC.rateMul - 1) * 3 / 16 : 1);
       cafeMul = 1 + frac * (inMul - 1);
       // trong quán: phục vụ bàn lo mang ly và dọn bàn → chủ quán pha được nhiều hơn; thêm bàn thì ít khách bỏ đi vì hết chỗ
       cafeCap = 1 + frac * ((waiter ? 0.2 : 0) + 0.05 * ((cafe.has("table4") ? 1 : 0) + (cafe.has("table5") ? 1 : 0)));

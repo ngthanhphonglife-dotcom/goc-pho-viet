@@ -9,7 +9,7 @@ import { zone, ZONES, type ZoneDef, type ZoneId } from "../data/zones";
  * Sổ bán hàng cuối ngày tách riêng phần của xe hai; xe hai có chi phí giữ xe mỗi ngày có bán.
  */
 export const CART2 = {
-  price: 5_000_000,
+  price: 10_000_000,
   needRep: 3,
   /** Chi phí giữ xe, điện nước mỗi ngày xe hai có bán. */
   upkeep: 40_000,
@@ -22,7 +22,7 @@ export const CART2 = {
  * Khách ghé nhiều hơn xe, người trông pha được gấp đôi, đổi lại tiền thuê chỗ mỗi ngày có bán cao hơn. Sổ chuỗi: quán chính + chi nhánh.
  */
 export const BRANCH = {
-  price: 6_000_000,
+  price: 12_000_000,
   needRep: 4,
   upkeep: 160_000,
   rate: 1.3,

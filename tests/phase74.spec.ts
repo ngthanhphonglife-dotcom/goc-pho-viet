@@ -11,7 +11,7 @@ test("Phase 74: chi nhánh — điều kiện, nâng cấp, bán nhiều hơn, s
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await page.waitForTimeout(500);
-  await G(page, "(st.update((d) => { d.reputation = 100; d.repLevel = 4; d.money = 20_000_000; d.dream = { stage: 'none' }; }), t.set(1, H(7, 50)), 0)");
+  await G(page, "(st.update((d) => { d.reputation = 100; d.repLevel = 4; d.money = 40_000_000; d.dream = { stage: 'none' }; }), t.set(1, H(7, 50)), 0)");
   const lv = await G(page, "C2.branchBlocked");
   expect(lv).toBe("Cần có xe thứ hai trước");
 
@@ -39,7 +39,7 @@ test("Phase 74: chi nhánh — điều kiện, nâng cấp, bán nhiều hơn, s
   const money0 = await G(page, "s.money");
   await panel.locator('[data-cart2="branch-go"]').tap();
   await expect(page.locator(".toast")).toContainText("Chi nhánh đã khai trương");
-  expect(await G(page, "[C2.branch, s.money, C2.upkeep]")).toEqual([true, money0 - 6_000_000, 160_000]);
+  expect(await G(page, "[C2.branch, s.money, C2.upkeep]")).toEqual([true, money0 - 12_000_000, 160_000]);
   await expect(panel.locator('[data-cart2="branch"]')).toHaveCount(0);
   expect(await G(page, "C2.zoneRate(H(8))")).toBeGreaterThan(rate0);
 
