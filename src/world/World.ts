@@ -36,7 +36,9 @@ import { loadImage, type LoadTask } from "../core/preload";
 
 /** Một khúc của lớp phố chính (Phase 19): file riêng cho từng khu, khu chưa mở thì chưa tải. */
 interface Chunk { file: string; x0: number; x1: number; zone: [number, number] }
-interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number]; chunks?: Chunk[] }
+/** Phase 86: mảnh ảnh AI (nhà, vỉa hè, đường) vẽ dưới các khúc SVG của lớp phố chính. */
+interface SpriteInfo { file: string; x: number; y: number; w: number; h: number; flip?: boolean }
+interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number]; chunks?: Chunk[]; sprites?: SpriteInfo[]; near?: string }
 interface PropInfo { id: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number; stall?: boolean; boxes?: [number, number, number, number][] }
 export interface Hotspot { id: string; name: string; rect: [number, number, number, number]; stand: [number, number]; action?: string; stall?: boolean }
 export type Nearby = { kind: "char"; c: Character; name: string } | { kind: "hotspot"; h: Hotspot; name: string };
@@ -54,6 +56,7 @@ const BASE = import.meta.env.BASE_URL + "art/world/";
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 const ISO = import.meta.env.BASE_URL + "art/iso/";
 const STREET_ART = import.meta.env.BASE_URL + "art/street/";
+const STREET2D = import.meta.env.BASE_URL + "art/street2d/";
 const MAX_TEX = 4096;
 /** Trần tổng số điểm ảnh của lớp phố chính (thế giới dài 8820 đơn vị — giữ bộ nhớ ngang bản một phố). */
 const MAX_MAIN_PX = 18e6;
@@ -825,7 +828,8 @@ export class World {
     for (const l of this.meta.lights) l.bx = l.x;
     // lớp chia khúc: lúc đầu chỉ tải phố Hiên Nhà + khu hành chính (luôn mở); các khu khác tải khi mở tới
     const layerFiles = this.meta.layers.flatMap((l) => l.chunks ? l.chunks.slice(0, 2).map((c) => [l.name + "#" + c.file, BASE + c.file + ".svg"]) : [[l.name, BASE + l.name + ".svg"]]);
-    const files = [...layerFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + "props/" + p.id + ".svg"]),
+    const sprFiles = [...new Set(this.meta.layers.flatMap((l) => [...(l.sprites ?? []).map((sp) => sp.file), ...(l.near ? [l.near] : [])]))].map((f) => ["spr:" + f, STREET2D + f]);
+    const files = [...layerFiles, ...sprFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + "props/" + p.id + ".svg"]),
       ...RECIPES.map((r) => ["item:" + r.id, import.meta.env.BASE_URL + "art/items/" + r.icon + ".svg"]),
       ...SPECIAL_ICONS.map((ic) => ["item:" + ic, import.meta.env.BASE_URL + "art/items/" + ic + ".svg"]),   // Phase 46: món của riêng quán
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
@@ -1825,6 +1829,38 @@ export class World {
   private drawNearSide(rs: number): void {
     const g = this.nearSide, W = this.meta.width, y0 = this.meta.height;
     g.clear();
+    const main = this.meta.layers.find((l) => l.name === "main");
+    const brick = main?.near ? this.images.get("spr:" + main.near) : undefined;
+    const sidewalk = (main?.sprites ?? []).filter((sp) => sp.file === "sidewalk.jpg");
+    if (brick && sidewalk.length) {
+      // Phase 86: vỉa hè bên này đường cũng là ảnh AI — bó vỉa ở mép trên, rồi gạch kéo dài (lật gương nối liền)
+      const tilePx = Math.round(TILE * rs), end = Math.ceil(this.meta.width * rs), top = sidewalk[0].h, bh = Math.round(top * 294 / 368);
+      const sImg = this.images.get("spr:sidewalk.jpg")!;
+      for (let px = 0; px < end; px += tilePx) {
+        const pw = Math.min(tilePx, end - px), ph = Math.ceil(EXT * rs);
+        const tex = this.makeTexture("nearside", pw, ph, (ctx) => {
+          for (const sp of sidewalk) {
+            const sx0 = Math.floor(sp.x * rs) - px, sx1 = Math.ceil((sp.x + sp.w) * rs) - px;
+            if (sx1 <= 0 || sx0 >= pw) continue;
+            const w = sx1 - sx0;
+            const draw = (img: HTMLImageElement, y: number, h: number, flipY: boolean) => {
+              ctx.save();
+              ctx.translate(sp.flip ? sx1 : sx0, flipY ? y + h : y);
+              ctx.scale(sp.flip ? -1 : 1, flipY ? -1 : 1);
+              ctx.drawImage(img, 0, 0, w, h);
+              ctx.restore();
+            };
+            draw(sImg, 0, Math.ceil(top * rs), true);                       // bó vỉa ở trên (lật dọc)
+            for (let k = 0, y = Math.floor(top * rs); y < ph; k++, y += Math.ceil(bh * rs)) draw(brick, y, Math.ceil(bh * rs), k % 2 === 0);
+          }
+        });
+        const sp = new Sprite(tex);
+        sp.label = "nearside";
+        sp.position.set(px, Math.round((y0 - 1) * rs));
+        this.layerBoxes.get("main")!.addChild(sp);
+      }
+      return;
+    }
     g.rect(0, (y0 - 1) * rs, W * rs, 50 * rs).fill(0xbdb3a2).stroke({ width: 3 * rs, color: 0x4b2e2e });
     for (let x = 30; x < W; x += 84) g.moveTo(x * rs, (y0 + 2) * rs).lineTo(x * rs, (y0 + 46) * rs);
     g.stroke({ width: 3 * rs, color: 0x9c9282 });
@@ -1872,6 +1908,18 @@ export class World {
         for (let px = 0; px < end; px += tilePx) {
           const pw = Math.min(tilePx, end - px);
           const tex = this.makeTexture(l.name, pw, ph, (ctx) => {
+            for (const sp of l.sprites ?? []) {
+              // ảnh AI (nhà, vỉa hè, đường): vẽ dưới khúc SVG; toạ độ nguyên → các mảnh khít nhau
+              const sx0 = Math.floor(sp.x * rs) - px, sx1 = Math.ceil((sp.x + sp.w) * rs) - px;
+              if (sx1 <= 0 || sx0 >= pw) continue;
+              const img = this.images.get("spr:" + sp.file);
+              if (!img) continue;
+              const sy0 = Math.floor(sp.y * rs) - py0, sh = Math.ceil((sp.y + sp.h) * rs) - Math.floor(sp.y * rs);
+              ctx.save();
+              if (sp.flip) { ctx.translate(sx0 + (sx1 - sx0), 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, sy0, sx1 - sx0, sh); }
+              else ctx.drawImage(img, sx0, sy0, sx1 - sx0, sh);
+              ctx.restore();
+            }
             for (const c of loaded) {
               const cx0 = Math.floor(c.zone[0] * rs), cx1 = Math.ceil(c.zone[1] * rs);
               if (cx1 <= px || cx0 >= px + pw) continue;
