@@ -1,4 +1,4 @@
-# Phase 86 đợt 1 (0.99.0): phố 2D nhìn ngang vẽ lại bằng ảnh chibi AI
+# Phase 86 (đợt 1: 0.99.0, đợt 2: 0.100.0): phố 2D nhìn ngang vẽ lại bằng ảnh chibi AI
 
 Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đường nay là ảnh chibi anh vẽ bằng Gemini (cùng nét với quán bên trong).
 
@@ -14,7 +14,18 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - `tools/art/world.py` (`AI2D = True`) bỏ nhà / vỉa hè / đường vector, vẫn ghi hotspot, đưa danh sách mảnh vào `layers.json` (lớp `main`, mục `sprites`).
 - `World.ts`: lớp `main` vẽ mảnh ảnh AI trước, rồi các khúc SVG (cây, dây điện, công viên, bờ sông) đè lên.
 
-## Còn kiểu cũ (chờ anh vẽ tiếp)
-Dãy nhà xa phía sau (lớp parallax), cây / công viên / bờ sông, đồ vỉa hè (cột điện, ghế, xe máy…), xe cộ trên đường, người đi bộ nhìn ngang. Nhà ống dùng lại một số mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu để phố đỡ lặp.
+## Đợt 2 (0.100.0): xe có tài xế, đồ vỉa hè, cây, công viên, sông (bảng B, D, E)
+- **Xe (bảng D):** xe máy, shipper (thùng xanh), xe ôm chở khách, taxi, xe buýt, xe cứu thương, xe công an, mô tô CSGT, xích lô, đều có tài xế. Cắt ra `public/art/vehicles/*.png` (`vehicles.json` có thêm `file` cho ảnh PNG; xe nào không có `file` vẫn là SVG cũ). Xe máy xanh, xe con xanh / trắng và xe công vụ QLTT được đổi màu từ ảnh gốc. Dòng xe có thêm shipper và xích lô (chạy chậm). Xe buýt, taxi, xe cứu thương, xe công an, CSGT đang dùng ảnh mới.
+- **Đồ vỉa hè (bảng B):** cột điện (kéo dài thân cột tới đỉnh phố), biển Đường Hiên Nhà, biển trạm xe buýt, biển Bờ sông 200 m, thùng rác, ghế gỗ, dù, bàn, ghế nhựa đỏ / xanh, chậu cây (ba loại), xe máy đỏ / xanh, xe đạp, mèo cam, chó corgi. Đặt trùng đáy với ảnh vector cũ nên chân đồ vật, vùng va chạm không đổi.
+- **Cây, công viên, sông (bảng E):** cây bằng lăng tím (phố và hàng cây ven đường), cây xanh trong công viên, cổng công viên (đã sửa chữ "HIỀN NHA" thành "CÔNG VIÊN HIÊN NHÀ", viết lại theo đường vòm), đài phun nước, lan can đá, dải sông có hai thuyền, đồi bờ bên kia.
+- Mảnh ảnh có cờ `top` được vẽ **đè** lên các khúc SVG (cây, cổng, đài phun nước, sông, lan can); mảnh còn lại vẫn vẽ dưới.
 
-README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chưa chụp lại ảnh phố; sẽ làm khi xong cả đợt)
+## Cách làm (đợt 2)
+- `tools/art/street2d_vehicles.py` (bảng D), `tools/art/street2d_props.py` (bảng B, ra `props.json`), `tools/art/street2d_scenery.py` (bảng E, ra `scenery.json`; có sửa chữ cổng bằng inpaint + viết lại chữ).
+- `world.py`: bảng `AI_PROPS` ghép id prop cũ → ảnh mới; `scenery_sprites()` đặt cây / cổng / đài / sông; các hàm vector cũ của cây, cổng, đài phun nước, thuyền, lan can, bờ bên kia bị bỏ qua khi `AI2D`.
+- `World.ts`: prop và xe nhận ảnh PNG (`file`), sprite có `top`.
+
+## Còn kiểu cũ (chờ anh vẽ tiếp)
+Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chưa chụp lại ảnh phố; sẽ làm khi xong cả phase)

@@ -2,7 +2,7 @@ import { Sprite, type Container, type Texture } from "pixi.js";
 import { JUNCTION, type Light } from "./Signals";
 
 /** Xe cộ chạy trên đường (Phase 18): hai làn ngược chiều, mật độ theo giờ và thời tiết, xe buýt tuyến 08 tới trạm mỗi giờ. */
-export interface VehicleMeta { w: number; h: number; ax: number; ay: number }
+export interface VehicleMeta { w: number; h: number; ax: number; ay: number; /** ảnh PNG (xe vẽ bằng AI); không có = id.svg */ file?: string }
 type Wx = "sunny" | "cloudy" | "lightRain" | "heavyRain";
 export interface Vehicle { uid: number; id: string; sp: Sprite; x: number; y: number; dir: 1 | -1; speed: number; cruise: number; len: number; stopAt?: number; wait: number; lane: number;
   /** Phase 33: xe cố tình vượt đèn đỏ; đã vượt qua ngã ba; đang bị lực lượng yêu cầu tấp vào lề tại x */ runner?: boolean; ranRed?: boolean; held?: number; /** sẽ rẽ vào đường nhánh ở ngã ba */ turn?: boolean }
@@ -11,7 +11,7 @@ interface SideVehicle { id: string; into: string; sp: Sprite; y: number; x: numb
 /** Một chỗ xe phải dừng khi đèn đỏ: vạch dừng của làn gần và làn xa, cùng trạng thái đèn. */
 export interface StopPoint { near: number; far: number; light: () => Light }
 /** Hình nhìn từ phía sau của xe rẽ vào đường nhánh. */
-const TURN_AS: Record<string, string> = { car_white: "car_back", car_blue: "car_back", taxi: "car_back", moto_red: "moto_back", moto_blue: "moto_back", moto_grey: "moto_back" };
+const TURN_AS: Record<string, string> = { car_white: "car_back", car_blue: "car_back", taxi: "car_back", moto_red: "moto_back", moto_blue: "moto_back", moto_grey: "moto_back", moto_ship: "moto_back" };
 const SIDE_KINDS: [string, string][] = [["car_front", "car_white"], ["moto_front", "moto_blue"], ["moto_front", "moto_grey"]];
 
 /** Làn gần vỉa hè chạy sang phải, làn xa chạy sang trái (toạ độ chân bánh xe). */
@@ -19,7 +19,7 @@ export const LANES: { y: number; dir: 1 | -1 }[] = [{ y: 2000, dir: 1 }, { y: 21
 export const BUS_STOP_X = 2890;
 const SCALE = 0.86;
 const MARGIN = 620;
-const KINDS: [string, number, number][] = [["moto_red", 3, 300], ["moto_blue", 3, 320], ["moto_grey", 3, 280], ["car_white", 1.2, 250], ["car_blue", 1.2, 240], ["taxi", 1, 250]];
+const KINDS: [string, number, number][] = [["moto_red", 3, 300], ["moto_blue", 3, 320], ["moto_grey", 1.5, 280], ["moto_ship", 1.5, 290], ["cyclo", 0.35, 120], ["car_white", 1.2, 250], ["car_blue", 1.2, 240], ["taxi", 1, 250]];
 
 /** Số xe mỗi giây trên một làn. */
 export function trafficRate(minute: number, kind: Wx): number {

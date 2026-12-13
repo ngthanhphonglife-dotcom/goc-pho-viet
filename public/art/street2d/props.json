@@ -1,0 +1,127 @@
+{
+ "pole": {
+  "file": "prop_pole.png",
+  "w": 268,
+  "h": 1180
+ },
+ "street_sign": {
+  "file": "prop_street_sign.png",
+  "w": 196,
+  "h": 640
+ },
+ "bus_stop": {
+  "file": "prop_bus_stop.png",
+  "w": 152,
+  "h": 470
+ },
+ "river_sign": {
+  "file": "prop_river_sign.png",
+  "w": 244,
+  "h": 430
+ },
+ "bin": {
+  "file": "prop_bin.png",
+  "w": 164,
+  "h": 250
+ },
+ "bench": {
+  "file": "prop_bench.png",
+  "w": 286,
+  "h": 174
+ },
+ "parasol": {
+  "file": "prop_parasol.png",
+  "w": 494,
+  "h": 492
+ },
+ "stool_red": {
+  "file": "prop_stool_red.png",
+  "w": 116,
+  "h": 119
+ },
+ "stool_blue": {
+  "file": "prop_stool_blue.png",
+  "w": 116,
+  "h": 119
+ },
+ "stool_stack": {
+  "file": "prop_stool_stack.png",
+  "w": 120,
+  "h": 176
+ },
+ "table": {
+  "file": "prop_table.png",
+  "w": 190,
+  "h": 136
+ },
+ "chalkboard": {
+  "file": "prop_chalkboard.png",
+  "w": 259,
+  "h": 290
+ },
+ "board": {
+  "file": "prop_board.png",
+  "w": 341,
+  "h": 330
+ },
+ "plant_a": {
+  "file": "prop_plant_a.png",
+  "w": 143,
+  "h": 170
+ },
+ "plant_b": {
+  "file": "prop_plant_b.png",
+  "w": 161,
+  "h": 170
+ },
+ "plant_c": {
+  "file": "prop_plant_c.png",
+  "w": 140,
+  "h": 170
+ },
+ "lamp": {
+  "file": "prop_lamp.png",
+  "w": 246,
+  "h": 620
+ },
+ "lamp2": {
+  "file": "prop_lamp2.png",
+  "w": 354,
+  "h": 640
+ },
+ "tyres": {
+  "file": "prop_tyres.png",
+  "w": 178,
+  "h": 190
+ },
+ "scooter_red": {
+  "file": "prop_scooter_red.png",
+  "w": 296,
+  "h": 208
+ },
+ "scooter_blue": {
+  "file": "prop_scooter_blue.png",
+  "w": 296,
+  "h": 213
+ },
+ "bicycle": {
+  "file": "prop_bicycle.png",
+  "w": 262,
+  "h": 175
+ },
+ "cat": {
+  "file": "prop_cat.png",
+  "w": 106,
+  "h": 104
+ },
+ "dog": {
+  "file": "prop_dog.png",
+  "w": 146,
+  "h": 150
+ },
+ "cart": {
+  "file": "prop_cart.png",
+  "w": 474,
+  "h": 430
+ }
+}

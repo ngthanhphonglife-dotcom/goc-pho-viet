@@ -313,6 +313,12 @@ PROPS = []         # (id, body, footY)
 HOTSPOTS = []      # {id, name, rect, action?}
 AI2D = True        # Phase 86: phố 2D dùng ảnh chibi AI (tools/art/street2d_pack.py) thay nhà / vỉa hè / đường vẽ vector
 STREET2D = None    # nội dung street2d.json, nạp trong main()
+# Phase 86 đợt 2: prop vẽ lại bằng AI (tools/art/street2d_props.py): id prop cũ → id trong props.json
+AI_PROPS = {"pole_0": "pole", "pole_1": "pole", "pole_2": "pole", "pole_3": "pole", "street_sign": "street_sign", "bus_stop": "bus_stop",
+            "river_sign": "river_sign", "bin": "bin", "zbench_0": "bench", "zbench_1": "bench", "bench_l": "bench", "bench_r": "bench",
+            "parasol": "parasol", "table_blue": "table", "table_red": "table", "stool_a": "stool_red", "stool_b": "stool_red",
+            "stool_blue_a": "stool_blue", "stool_blue_b": "stool_blue", "cat": "cat", "dog": "dog", "pot_alley": "plant_a", "pot_c1": "plant_b",
+            "pot_c2": "plant_c", "bike_red": "scooter_red", "bike_fix": "scooter_red", "bike_blue": "scooter_blue", "bicycle": "bicycle"}
 
 
 def shift(body, dx):
@@ -1057,30 +1063,31 @@ def zone_park():
         fx, fy = rnd.uniform(X0 + 20, X1 - 20), rnd.uniform(1130, 1250)
         b.append(circle(fx, fy, rnd.uniform(5, 8), rnd.choice(["#FFFDF4", "#F7D23A", "#F3A6B8", "#FFFFFF"])))
     # cây xa trong công viên
-    for tx in (X0 + 250, X0 + 560, X0 + 1010, X0 + 1290):
+    for tx in () if AI2D else (X0 + 250, X0 + 560, X0 + 1010, X0 + 1290):
         b.append(outlined([rect(tx - 12, 900, 24, 220, "#7B5235")], 3))
         for layer, col in [(0, GREEN_DD), (1, GREEN_D), (2, GREEN)]:
             for _ in range(5):
                 b.append(blob(tx + rnd.uniform(-110, 110), rnd.uniform(720 + layer * 30, 930 - layer * 30), rnd.uniform(60, 90), rnd.uniform(44, 62), 10, rnd, col,
                               'stroke="%s" stroke-width="3"' % GREEN_DD if layer == 0 else ""))
-    # đài phun nước
+    # đài phun nước + cổng (AI2D: ảnh AI sc_fountain / sc_gate, đặt trong scenery_sprites)
     fx = X0 + 790
-    b.append('<ellipse cx="%d" cy="1250" rx="190" ry="40" fill="#2B1A12" opacity="0.25" filter="url(#gpvSoft)"/>' % fx)
-    b.append(outlined([path("M%d,1200 L%d,1238 A170,46 0 0 0 %d,1238 L%d,1200 Z" % (fx - 170, fx - 170, fx + 170, fx + 170), "#A9A59C")], 4))   # 0.37.2: thành bể
-    b.append(outlined([ellipse(fx, 1200, 170, 46, "#D6D3CB")], 4))
-    b.append(ellipse(fx, 1196, 148, 34, "#8FCBEA"))
-    b.append(ellipse(fx - 30, 1188, 80, 12, "#FFFFFF", 'opacity="0.35"'))
-    b.append(outlined([rect(fx - 16, 1090, 32, 104, "#C9C6BE", 6), ellipse(fx, 1090, 60, 16, "#C9C6BE")], 3))
-    for dx in (-44, -22, 0, 22, 44):
-        b.append(stroke("M%d,1080 Q%d,%d %d,1186" % (fx, fx + dx, 980 - abs(dx), fx + dx * 2.4), "#DFF3FB", 5, 'opacity="0.9"'))
-    # cổng công viên
     gx = X0 + 150
-    b.append(obox(gx, 1290, 44, 360, 30, "#EFE3C8", 4))
-    b.append(obox(gx + 316, 1290, 44, 360, 30, "#EFE3C8", 4))
-    b.append(outlined([path("M%d,960 Q%d,820 %d,960 L%d,1010 Q%d,880 %d,1010 Z" % (gx - 20, gx + 180, gx + 380, gx + 380, gx + 180, gx - 20), "#58A77A")], 4))
-    b.append(text("CÔNG VIÊN HIÊN NHÀ", gx + 180, 948, 30, "#FFFDF4", "Bold", max_width=280))
+    if not AI2D:
+        b.append('<ellipse cx="%d" cy="1250" rx="190" ry="40" fill="#2B1A12" opacity="0.25" filter="url(#gpvSoft)"/>' % fx)
+        b.append(outlined([path("M%d,1200 L%d,1238 A170,46 0 0 0 %d,1238 L%d,1200 Z" % (fx - 170, fx - 170, fx + 170, fx + 170), "#A9A59C")], 4))   # 0.37.2: thành bể
+        b.append(outlined([ellipse(fx, 1200, 170, 46, "#D6D3CB")], 4))
+        b.append(ellipse(fx, 1196, 148, 34, "#8FCBEA"))
+        b.append(ellipse(fx - 30, 1188, 80, 12, "#FFFFFF", 'opacity="0.35"'))
+        b.append(outlined([rect(fx - 16, 1090, 32, 104, "#C9C6BE", 6), ellipse(fx, 1090, 60, 16, "#C9C6BE")], 3))
+        for dx in (-44, -22, 0, 22, 44):
+            b.append(stroke("M%d,1080 Q%d,%d %d,1186" % (fx, fx + dx, 980 - abs(dx), fx + dx * 2.4), "#DFF3FB", 5, 'opacity="0.9"'))
+        # cổng công viên
+        b.append(obox(gx, 1290, 44, 360, 30, "#EFE3C8", 4))
+        b.append(obox(gx + 316, 1290, 44, 360, 30, "#EFE3C8", 4))
+        b.append(outlined([path("M%d,960 Q%d,820 %d,960 L%d,1010 Q%d,880 %d,1010 Z" % (gx - 20, gx + 180, gx + 380, gx + 380, gx + 180, gx - 20), "#58A77A")], 4))
+        b.append(text("CÔNG VIÊN HIÊN NHÀ", gx + 180, 948, 30, "#FFFDF4", "Bold", max_width=280))
     # hàng rào sắt thấp + bụi cây
-    for (a, c) in [(X0, gx), (gx + 360, X1)]:
+    for (a, c) in ([(X0, gx - 100), (gx + 470, X1)] if AI2D else [(X0, gx), (gx + 360, X1)]):
         b.append(outlined([rect(a, 1196, c - a, 12, "#4A5560"), rect(a, 1262, c - a, 12, "#4A5560")], 3))
         k = a + 14
         while k < c - 6:
@@ -1088,7 +1095,7 @@ def zone_park():
             k += 34
     for _ in range(34):
         hx = rnd.uniform(X0 + 90, X1 - 90)
-        if gx - 10 < hx < gx + 370:
+        if gx - (100 if AI2D else 10) < hx < gx + (480 if AI2D else 370):
             continue
         b.append(blob(hx, rnd.uniform(1262, 1290), rnd.uniform(50, 80), rnd.uniform(30, 42), 9, rnd, rnd.choice([GREEN_D, GREEN, GREEN_L]), 'stroke="%s" stroke-width="3"' % GREEN_DD))
     # bảng thông báo
@@ -1116,8 +1123,9 @@ def zone_river():
     rnd = random.Random(194)
     X0, X1 = Z_RIVER
     b = []
-    b.append(path("M%d,700 C%d,640 %d,690 %d,650 C%d,620 %d,680 %d,660 L%d,760 L%d,760 Z" % (X0, X0 + 300, X0 + 520, X0 + 760, X0 + 1000, X0 + 1220, X1, X1, X0), "#8FBF74"))   # bờ bên kia
-    for _ in range(16):
+    if not AI2D:   # bờ bên kia (AI2D: sc_hills)
+      b.append(path("M%d,700 C%d,640 %d,690 %d,650 C%d,620 %d,680 %d,660 L%d,760 L%d,760 Z" % (X0, X0 + 300, X0 + 520, X0 + 760, X0 + 1000, X0 + 1220, X1, X1, X0), "#8FBF74"))
+    for _ in range(0 if AI2D else 16):
         b.append(blob(rnd.uniform(X0 + 100, X1 - 100), rnd.uniform(660, 720), rnd.uniform(50, 90), rnd.uniform(34, 50), 9, rnd, rnd.choice([GREEN_D, GREEN, "#7FB06A"])))
     b.append(rect(X0, 730, X1 - X0, 560, "url(#river)"))
     for _ in range(46):                                                                                   # gợn sóng
@@ -1133,20 +1141,21 @@ def zone_river():
     for px in range(bx0 + 16, X1 + 20, 44):
         b.append(line(px, 660, px, 690, "#8E8A82", 5))
     # thuyền
-    for (sx, sy, s, col) in [(X0 + 260, 900, 1.0, "#B8563E"), (X0 + 640, 1040, 1.25, "#3F7DB5")]:
+    for (sx, sy, s, col) in [] if AI2D else [(X0 + 260, 900, 1.0, "#B8563E"), (X0 + 640, 1040, 1.25, "#3F7DB5")]:
         b.append(outlined([path("M%.0f,%.0f q%.0f,%.0f %.0f,0 l%.0f,-34 l%.0f,0 Z" % (sx, sy, 110 * s, 50 * s, 220 * s, 26 * s, -272 * s), col)], 3))
         b.append(outlined([rect(sx + 60 * s, sy - 78 * s, 100 * s, 46 * s, "#FBF3D6", 8)], 3))
         b.append(ellipse(sx + 110 * s, sy + 34 * s, 130 * s, 10 * s, "#FFFFFF", 'opacity="0.35"'))
-    # lan can đá
-    b.append(rect(X0, 1250, X1 - X0, 40, "#BDB3A2"))
-    b.append(obox(X0 - 10, 1176, X1 - X0 + 20, 26, 22, "#D9D2C3", 3))
-    k = X0 + 20
-    while k < X1:
-        b.append(obox(k, 1286, 30, 150, 22, "#D9D2C3", 3))
-        for q in range(1, 4):
-            b.append(outlined([rect(k + 30 + q * 28 - 8, 1176, 12, 100, "#C9C2B2", 5)], 2))
-        k += 140
-    b.append(outlined([rect(X0 - 10, 1270, X1 - X0 + 20, 22, "#C9C2B2", 4)], 3))
+    # lan can đá (AI2D: ảnh AI sc_balus)
+    if not AI2D:
+        b.append(rect(X0, 1250, X1 - X0, 40, "#BDB3A2"))
+        b.append(obox(X0 - 10, 1176, X1 - X0 + 20, 26, 22, "#D9D2C3", 3))
+        k = X0 + 20
+        while k < X1:
+            b.append(obox(k, 1286, 30, 150, 22, "#D9D2C3", 3))
+            for q in range(1, 4):
+                b.append(outlined([rect(k + 30 + q * 28 - 8, 1176, 12, 100, "#C9C2B2", 5)], 2))
+            k += 140
+        b.append(outlined([rect(X0 - 10, 1270, X1 - X0 + 20, 22, "#C9C2B2", 4)], 3))
     hotspot("sunset", "Lan can bờ sông — ngắm hoàng hôn", X0 + 180, 1100, X0 + 430, 1300, "sunset")
     b.append(lamp_post(X0 + 440))
     b.append(lamp_post(X0 + 780))
@@ -1170,14 +1179,15 @@ def layer_main():
     if AI2D:
         back = []      # Phase 86: nhà, vỉa hè, đường là ảnh AI (street2d) — vẽ trước lớp SVG này; vẫn gọi các hàm cũ để ghi hotspot
     # 0.37: bỏ ngã ba (đường nhánh cắt ngang vỉa hè không hợp lý) — phố chính liền một mạch
-    front = [(0, STREET, "\n".join([shift(layer_tree(), CX), small_tree(2705, rnd)])),
+    front = [(0, STREET, "\n".join([] if AI2D else [shift(layer_tree(), CX), small_tree(2705, rnd)])),
              (Z_ADMIN[0], Z_ADMIN[1], zone_admin()), (Z_MARKET[0], Z_MARKET[1], zone_market()),
              (Z_PARK[0], Z_PARK[1], zone_park()), (Z_RIVER[0], Z_RIVER[1], zone_river())]
     if AI2D:
         front = [f for f in front if (f[0], f[1]) not in (Z_ADMIN, Z_MARKET)]
     r2 = random.Random(195)
     for tx in ZONE_TREES:
-        front.append((tx - 200, tx + 200, small_tree(tx, r2)))
+        if not AI2D:
+            front.append((tx - 200, tx + 200, small_tree(tx, r2)))
     front.append((-30, POLES[-1] + 130, wires()))
     hotspot("nganhang", "Ngân hàng Hiên Nhà — mở tài khoản, gửi tiết kiệm", 2300, 880, 2650, 1290, "offices")   # Phase 36
     hotspot("chutu", "Tiệm sửa xe Chú Tư", CX + 440, 805, CX + 770, 1280, stand=(CX + 540, 1300))   # 0.37: lệch trái, tránh chỗ đứng người bán
@@ -1502,6 +1512,38 @@ def ai_lights():
 
 
 STREET2D_LAYOUT = []
+PROPS2D = {}
+
+
+def scenery_sprites():
+    """Phase 86 đợt 2: cây, cổng + đài phun nước công viên, lan can + sông + đồi bờ sông (ảnh AI, vẽ đè lên khúc SVG)."""
+    import json as _j
+    with open(os.path.join(HERE, "..", "..", "public", "art", "street2d", "scenery.json"), encoding="utf-8") as f:
+        sc = _j.load(f)
+    out = []
+
+    def put(key, cx, bottom, scale=1.0, wid=None, h=None, x=None, y=None, sid=None):
+        a = sc[key]
+        w = round(wid if wid else a["w"] * scale)
+        hh = round(h if h else a["h"] * (w / a["w"] if wid else scale))
+        out.append({"file": a["file"], "x": round(x if x is not None else cx - w / 2), "y": round(y if y is not None else bottom - hh), "w": w, "h": hh, "top": True, "id": sid or key})
+
+    put("tree_p1", CX + 150, 1348, 1.15, sid="tree_street")
+    put("tree_p3", 2705, 1348, 1.0, sid="tree_small")
+    for i, tx in enumerate(ZONE_TREES):
+        put(["tree_p2", "tree_p4"][i % 2], tx, 1348, 1.0, sid="tree_zone%d" % i)
+    X0, X1 = Z_PARK
+    for i, (dx, key, sc_) in enumerate([(250, "tree_g1", 0.95), (560, "tree_g2", 0.95), (1010, "tree_g3", 0.9), (1290, "tree_g1", 0.85)]):
+        put(key, X0 + dx, 1124, sc_, sid="tree_park%d" % i)
+    put("gate", X0 + 150 + 180, 1294, 1.15, sid="park_gate")
+    put("fountain", X0 + 790, 1266, 1.0, sid="park_fountain")
+    R0, R1 = Z_RIVER
+    put("hills", 0, 748, x=R0, wid=R1 - R0, sid="river_hills")
+    put("river", 0, 1161, x=R0, wid=R1 - R0, sid="river_water")
+    half = (R1 - R0) // 2
+    put("balus", 0, 1297, x=R0 - 10, wid=half + 14, sid="river_rail0")
+    put("balus", 0, 1297, x=R0 + half, wid=R1 - R0 - half + 10, sid="river_rail1")
+    return out
 
 
 def lights():
@@ -1575,6 +1617,7 @@ def main():
         with open(os.path.join(sdir, "street2d.json"), encoding="utf-8") as f:
             sprites = json.load(f)["layout"]
         STREET2D_LAYOUT[:] = sprites
+        sprites.extend(scenery_sprites())
         for sp in sprites:
             im = Image.open(os.path.join(sdir, sp["file"])).convert("RGBA")
             if sp.get("flip"):
@@ -1582,6 +1625,8 @@ def main():
             im = im.resize((max(1, sp["w"] // 2), max(1, sp["h"] // 2)), Image.LANCZOS)
             panorama.alpha_composite(im, (sp["x"] // 2, sp["y"] // 2)) if sp["x"] >= 0 and sp["y"] >= 0 else None
         fit_hotspots(sprites)
+        with open(os.path.join(sdir, "props.json"), encoding="utf-8") as f:
+            PROPS2D.update(json.load(f))
     for name, lw, body, par, defs in [("far", lw_far, far, 0.25, ""), ("back", lw_back, back, 0.5, ""), ("main", lw_main, None, 1, ROAD_DEFS),
                                       ("front", lw_front, front, 1.25, "")]:
         if name == "main":
@@ -1603,16 +1648,33 @@ def main():
         print("ok", name, lw, bb)
 
     props = []
+    import shutil
     for pid, body, foot in PROPS:
         im, bb = render_bbox(body, WW)
         bw, bh = bb[2] - bb[0], bb[3] - bb[1]
-        data = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%d %d %d %d">\n<title>%s — Góc Phố Việt (original vector art)</title>\n%s\n</svg>\n'
+        ai = PROPS2D.get(AI_PROPS.get(pid)) if AI2D else None
+        solid0 = SOLID.get(pid, SOLID.get(pid.rstrip("0123456789"), [bb[0] + bw * 0.14, bb[0] + bw * 0.86]))
+        if ai:   # ảnh AI: đặt giữa-đáy trùng bbox cũ (chân đồ vật không đổi chỗ)
+            sdir = os.path.join(OUT, "..", "street2d")
+            nw, nh = ai["w"], ai["h"]
+            nx, ny = round((bb[0] + bb[2]) / 2 - nw / 2), bb[3] - nh
+            shutil.copy(os.path.join(sdir, ai["file"]), os.path.join(OUT, "props", pid + ".png"))
+            pim = Image.new("RGBA", (WW // 2, H // 2), (0, 0, 0, 0))
+            sm = Image.open(os.path.join(sdir, ai["file"])).convert("RGBA").resize((max(1, nw // 2), max(1, nh // 2)), Image.LANCZOS)
+            pim.alpha_composite(sm, (max(0, nx // 2), max(0, ny // 2)))
+            im, bb, bw, bh = pim, [nx, ny, nx + nw, ny + nh], nw, nh
+            data = None
+        else:
+            data = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%d %d %d %d">\n<title>%s — Góc Phố Việt (original vector art)</title>\n%s\n</svg>\n'
                 % (bw, bh, bb[0], bb[1], bw, bh, pid, body))
-        with open(os.path.join(OUT, "props", pid + ".svg"), "w", encoding="utf-8") as f:
-            f.write(data)
+        if data:
+            with open(os.path.join(OUT, "props", pid + ".svg"), "w", encoding="utf-8") as f:
+                f.write(data)
         # phần chân chiếm chỗ trên vỉa hè (vật cản): [x0, x1]; None = đi xuyên được
-        solid = SOLID.get(pid, SOLID.get(pid.rstrip("0123456789"), [bb[0] + bw * 0.14, bb[0] + bw * 0.86]))
+        solid = solid0
         info = {"id": pid, "x": bb[0], "y": bb[1], "w": bw, "h": bh, "foot": foot, "solid": solid, "im": im}
+        if ai:
+            info["file"] = "props/" + pid + ".png"
         if pid in VARIANT:
             info["group"], info["lv"] = VARIANT[pid]
         if pid in BOXES:

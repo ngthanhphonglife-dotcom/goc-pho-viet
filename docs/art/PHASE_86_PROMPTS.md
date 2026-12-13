@@ -15,6 +15,12 @@ Cozy hand-painted chibi cartoon game art for a 2D SIDE-VIEW street scene (flat f
 ```
 Các căn cần có biển riêng (vẽ trên chính ảnh): **SỬA XE Chú Tư** (có lốp xe chất cạnh cửa), **TẠP HOÁ Cô Ba** (kệ bánh kẹo, nước), **NGÂN HÀNG HIỀN NHÀ**, **Ủy ban nhân dân phường**, **TRẠM Y TẾ**, **CÔNG AN PHƯỜNG**, **CHỢ HIỀN NHÀ**, **Đội quản lý thị trường**, **MẶT BẰNG CHO THUÊ**. Mỗi căn một ảnh riêng nếu bảng quá đông.
 
+## A2. Thêm 6 nhà ống (cho phố đỡ lặp)
+Gửi trong cùng cuộc trò chuyện với bảng A (đính kèm bảng A để giữ nét). Chỉ cần 6 căn, 2 hàng x 3.
+```
+[STYLE] Using the attached street-buildings sheet as the exact style reference, draw a NEW sheet of 6 different Vietnamese narrow tube houses seen straight from the front, 2 rows x 3, all bottoms on the same baseline, each house clearly separated by wide white margins, NO wires or cables connecting the houses to each other. Each house 3 to 4 storeys and a different shape and color from the first sheet (avoid mint green, yellow, pink, blue and purple walls already used): (1) cream-white house with a brown wooden door, a small altar shelf and potted flowers on the balcony, (2) terracotta-orange house with a tiled roof and a bakery-style striped awning, (3) pale teal house with a rooftop terrace, a water tank and a clothes line, (4) brick-red house with white window frames and a roll-up shutter, (5) light grey-blue modern house with a glass front and a tall plant, (6) warm beige two-storey house with a small tiled roof, a Vietnamese flag and a hanging sign board. Keep the same chibi proportions, outline, watercolor texture, weathered stains, air-conditioners and balcony railings. Leave every shop sign board blank (plain rectangle) so text can be added later.
+```
+
 ## B. Đồ vỉa hè và biển báo
 ```
 [STYLE] A sheet of 24 small chibi street props in side view: electric pole with wires, street sign "DUONG HIEN NHA", bus stop sign with a blue bus icon, direction sign "BO SONG 200 m", red-white striped barrier pole, green trash bin "GIU PHO SACH DEP", wooden park bench, striped red-and-white parasol, blue and red plastic stools and a small low table, chalkboard menu stand "CA PHE 25K / TRA TAC 20K / BANH MI 30K", bulletin board with notes, potted plants (3 kinds), street lamp (single and double), red scooter, blue scooter, parked bicycle with basket, an orange tabby cat sitting, a corgi dog sitting, rolled tyres stack, coffee cart (wooden, striped awning).
