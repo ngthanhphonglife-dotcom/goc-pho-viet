@@ -273,6 +273,150 @@
      "w": 170,
      "h": 240,
      "id": "board"
+    },
+    {
+     "file": "sc_tree_p1.png",
+     "x": 922,
+     "y": 781,
+     "w": 616,
+     "h": 567,
+     "top": true,
+     "id": "tree_street"
+    },
+    {
+     "file": "sc_tree_p3.png",
+     "x": 2454,
+     "y": 858,
+     "w": 503,
+     "h": 490,
+     "top": true,
+     "id": "tree_small"
+    },
+    {
+     "file": "sc_tree_p2.png",
+     "x": 5765,
+     "y": 930,
+     "w": 470,
+     "h": 418,
+     "top": true,
+     "id": "tree_zone0"
+    },
+    {
+     "file": "sc_tree_p4.png",
+     "x": 7062,
+     "y": 890,
+     "w": 517,
+     "h": 458,
+     "top": true,
+     "id": "tree_zone1"
+    },
+    {
+     "file": "sc_tree_p2.png",
+     "x": 7275,
+     "y": 930,
+     "w": 470,
+     "h": 418,
+     "top": true,
+     "id": "tree_zone2"
+    },
+    {
+     "file": "sc_tree_p4.png",
+     "x": 8422,
+     "y": 890,
+     "w": 517,
+     "h": 458,
+     "top": true,
+     "id": "tree_zone3"
+    },
+    {
+     "file": "sc_tree_g1.png",
+     "x": 6013,
+     "y": 739,
+     "w": 354,
+     "h": 385,
+     "top": true,
+     "id": "tree_park0"
+    },
+    {
+     "file": "sc_tree_g2.png",
+     "x": 6320,
+     "y": 792,
+     "w": 359,
+     "h": 332,
+     "top": true,
+     "id": "tree_park1"
+    },
+    {
+     "file": "sc_tree_g3.png",
+     "x": 6790,
+     "y": 778,
+     "w": 320,
+     "h": 346,
+     "top": true,
+     "id": "tree_park2"
+    },
+    {
+     "file": "sc_tree_g1.png",
+     "x": 7072,
+     "y": 780,
+     "w": 317,
+     "h": 344,
+     "top": true,
+     "id": "tree_park3"
+    },
+    {
+     "file": "sc_gate.png",
+     "x": 5986,
+     "y": 812,
+     "w": 567,
+     "h": 482,
+     "top": true,
+     "id": "park_gate"
+    },
+    {
+     "file": "sc_fountain.png",
+     "x": 6542,
+     "y": 921,
+     "w": 376,
+     "h": 345,
+     "top": true,
+     "id": "park_fountain"
+    },
+    {
+     "file": "sc_hills.png",
+     "x": 7380,
+     "y": 646,
+     "w": 1440,
+     "h": 102,
+     "top": true,
+     "id": "river_hills"
+    },
+    {
+     "file": "sc_river.png",
+     "x": 7380,
+     "y": 933,
+     "w": 1440,
+     "h": 228,
+     "top": true,
+     "id": "river_water"
+    },
+    {
+     "file": "sc_balus.png",
+     "x": 7370,
+     "y": 1179,
+     "w": 734,
+     "h": 118,
+     "top": true,
+     "id": "river_rail0"
+    },
+    {
+     "file": "sc_balus.png",
+     "x": 8100,
+     "y": 1180,
+     "w": 730,
+     "h": 117,
+     "top": true,
+     "id": "river_rail1"
     }
    ],
    "near": "brick.jpg"
@@ -513,40 +657,43 @@
   {
    "id": "stool_a",
    "x": 1510,
-   "y": 1542,
+   "y": 1531,
    "w": 116,
-   "h": 108,
+   "h": 119,
    "foot": 1640,
    "solid": [
     1526.24,
     1609.76
    ],
+   "file": "props/stool_a.png",
    "stall": true
   },
   {
    "id": "stool_b",
    "x": 1660,
-   "y": 1592,
+   "y": 1581,
    "w": 116,
-   "h": 108,
+   "h": 119,
    "foot": 1690,
    "solid": [
     1676.24,
     1759.76
    ],
+   "file": "props/stool_b.png",
    "stall": true
   },
   {
    "id": "table_red",
-   "x": 1578,
-   "y": 1548,
-   "w": 170,
-   "h": 126,
+   "x": 1568,
+   "y": 1538,
+   "w": 190,
+   "h": 136,
    "foot": 1665,
    "solid": [
     1601.8,
     1724.2
    ],
+   "file": "props/table_red.png",
    "stall": true
   },
   {
@@ -677,204 +824,222 @@
   },
   {
    "id": "pole_0",
-   "x": 390,
+   "x": 362,
    "y": 550,
-   "w": 212,
+   "w": 268,
    "h": 1180,
    "foot": 1640,
-   "solid": null
+   "solid": null,
+   "file": "props/pole_0.png"
   },
   {
    "id": "pole_1",
-   "x": 1140,
+   "x": 1112,
    "y": 550,
-   "w": 212,
+   "w": 268,
    "h": 1180,
    "foot": 1640,
-   "solid": null
+   "solid": null,
+   "file": "props/pole_1.png"
   },
   {
    "id": "pole_2",
-   "x": 2186,
+   "x": 2157,
    "y": 550,
-   "w": 210,
+   "w": 268,
    "h": 1180,
    "foot": 1640,
-   "solid": null
+   "solid": null,
+   "file": "props/pole_2.png"
   },
   {
    "id": "pole_3",
-   "x": 3216,
+   "x": 3187,
    "y": 550,
-   "w": 210,
+   "w": 268,
    "h": 1180,
    "foot": 1640,
-   "solid": null
+   "solid": null,
+   "file": "props/pole_3.png"
   },
   {
    "id": "zbench_0",
    "x": 6010,
-   "y": 1248,
+   "y": 1256,
    "w": 286,
-   "h": 182,
+   "h": 174,
    "foot": 1420,
    "solid": [
     6050.04,
     6255.96
-   ]
+   ],
+   "file": "props/zbench_0.png"
   },
   {
    "id": "zbench_1",
    "x": 7550,
-   "y": 1248,
+   "y": 1256,
    "w": 286,
-   "h": 182,
+   "h": 174,
    "foot": 1420,
    "solid": [
     7590.04,
     7795.96
-   ]
+   ],
+   "file": "props/zbench_1.png"
   },
   {
    "id": "street_sign",
-   "x": 1122,
-   "y": 810,
-   "w": 208,
-   "h": 880,
+   "x": 1128,
+   "y": 1050,
+   "w": 196,
+   "h": 640,
    "foot": 1680,
    "solid": [
     1132,
     1156
-   ]
+   ],
+   "file": "props/street_sign.png"
   },
   {
    "id": "bin",
-   "x": 2580,
-   "y": 1410,
-   "w": 186,
-   "h": 276,
+   "x": 2591,
+   "y": 1436,
+   "w": 164,
+   "h": 250,
    "foot": 1676,
    "solid": [
     2606.04,
     2739.96
-   ]
+   ],
+   "file": "props/bin.png"
   },
   {
    "id": "parasol",
-   "x": 40,
+   "x": 3,
    "y": 1114,
-   "w": 420,
+   "w": 494,
    "h": 492,
    "foot": 1590,
    "solid": [
     224,
     276
-   ]
+   ],
+   "file": "props/parasol.png"
   },
   {
    "id": "table_blue",
-   "x": 188,
-   "y": 1542,
-   "w": 170,
-   "h": 128,
+   "x": 178,
+   "y": 1534,
+   "w": 190,
+   "h": 136,
    "foot": 1660,
    "solid": [
     211.8,
     334.2
-   ]
+   ],
+   "file": "props/table_blue.png"
   },
   {
    "id": "stool_blue_a",
-   "x": 90,
-   "y": 1556,
-   "w": 112,
-   "h": 104,
+   "x": 88,
+   "y": 1541,
+   "w": 116,
+   "h": 119,
    "foot": 1650,
    "solid": [
     105.68,
     186.32
-   ]
+   ],
+   "file": "props/stool_blue_a.png"
   },
   {
    "id": "stool_blue_b",
-   "x": 330,
-   "y": 1596,
-   "w": 112,
-   "h": 104,
+   "x": 328,
+   "y": 1581,
+   "w": 116,
+   "h": 119,
    "foot": 1690,
    "solid": [
     345.68,
     426.32
-   ]
+   ],
+   "file": "props/stool_blue_b.png"
   },
   {
    "id": "cat",
-   "x": 796,
-   "y": 1504,
-   "w": 128,
-   "h": 80,
+   "x": 807,
+   "y": 1480,
+   "w": 106,
+   "h": 104,
    "foot": 1641,
-   "solid": null
+   "solid": null,
+   "file": "props/cat.png"
   },
   {
    "id": "pot_alley",
-   "x": 496,
-   "y": 1216,
-   "w": 116,
-   "h": 138,
+   "x": 482,
+   "y": 1184,
+   "w": 143,
+   "h": 170,
    "foot": 1345,
    "solid": [
     512.24,
     595.76
-   ]
+   ],
+   "file": "props/pot_alley.png"
   },
   {
    "id": "bench_l",
-   "x": 720,
-   "y": 1468,
-   "w": 266,
-   "h": 182,
+   "x": 710,
+   "y": 1476,
+   "w": 286,
+   "h": 174,
    "foot": 1640,
    "solid": [
     757.24,
     948.76
-   ]
+   ],
+   "file": "props/bench_l.png"
   },
   {
    "id": "bike_red",
-   "x": 672,
-   "y": 1246,
-   "w": 270,
-   "h": 212,
+   "x": 659,
+   "y": 1250,
+   "w": 296,
+   "h": 208,
    "foot": 1440,
    "solid": [
     709.8,
     904.2
-   ]
+   ],
+   "file": "props/bike_red.png"
   },
   {
    "id": "bike_blue",
-   "x": 848,
-   "y": 1326,
-   "w": 270,
-   "h": 212,
+   "x": 835,
+   "y": 1325,
+   "w": 296,
+   "h": 213,
    "foot": 1520,
    "solid": [
     885.8,
     1080.2
-   ]
+   ],
+   "file": "props/bike_blue.png"
   },
   {
    "id": "bike_fix",
-   "x": 1286,
-   "y": 1226,
-   "w": 270,
-   "h": 212,
+   "x": 1273,
+   "y": 1230,
+   "w": 296,
+   "h": 208,
    "foot": 1420,
    "solid": [
     1323.8,
     1518.2
-   ]
+   ],
+   "file": "props/bike_fix.png"
   },
   {
    "id": "stool_tu",
@@ -899,87 +1064,94 @@
   },
   {
    "id": "dog",
-   "x": 2032,
-   "y": 1422,
-   "w": 154,
-   "h": 194,
+   "x": 2036,
+   "y": 1466,
+   "w": 146,
+   "h": 150,
    "foot": 1600,
    "solid": [
     2085,
     2155
-   ]
+   ],
+   "file": "props/dog.png"
   },
   {
    "id": "pot_c1",
-   "x": 2240,
-   "y": 1222,
-   "w": 116,
-   "h": 138,
+   "x": 2218,
+   "y": 1190,
+   "w": 161,
+   "h": 170,
    "foot": 1350,
    "solid": [
     2256.24,
     2339.76
-   ]
+   ],
+   "file": "props/pot_c1.png"
   },
   {
    "id": "pot_c2",
-   "x": 2556,
-   "y": 1222,
-   "w": 120,
-   "h": 138,
+   "x": 2546,
+   "y": 1190,
+   "w": 140,
+   "h": 170,
    "foot": 1350,
    "solid": [
     2572.8,
     2659.2
-   ]
+   ],
+   "file": "props/pot_c2.png"
   },
   {
    "id": "bicycle",
-   "x": 2306,
-   "y": 1246,
-   "w": 248,
-   "h": 170,
+   "x": 2299,
+   "y": 1241,
+   "w": 262,
+   "h": 175,
    "foot": 1400,
    "solid": [
     2340.72,
     2519.28
-   ]
+   ],
+   "file": "props/bicycle.png"
   },
   {
    "id": "bench_r",
    "x": 2830,
-   "y": 1248,
+   "y": 1256,
    "w": 286,
-   "h": 182,
+   "h": 174,
    "foot": 1420,
    "solid": [
     2870.04,
     3075.96
-   ]
+   ],
+   "file": "props/bench_r.png"
   },
   {
    "id": "bus_stop",
-   "x": 2750,
-   "y": 1148,
-   "w": 160,
-   "h": 594,
+   "x": 2754,
+   "y": 1272,
+   "w": 152,
+   "h": 470,
    "foot": 1730,
    "solid": [
     2818,
     2842
-   ]
+   ],
+   "file": "props/bus_stop.png"
   },
   {
    "id": "river_sign",
-   "x": 3030,
-   "y": 1190,
-   "w": 200,
-   "h": 422,
+   "x": 3008,
+   "y": 1182,
+   "w": 244,
+   "h": 430,
    "foot": 1600,
    "solid": [
     3128,
     3152
-   ]
+   ],
+   "file": "props/river_sign.png"
   }
  ],
  "hotspots": [

@@ -37,9 +37,9 @@ import { loadImage, type LoadTask } from "../core/preload";
 /** Một khúc của lớp phố chính (Phase 19): file riêng cho từng khu, khu chưa mở thì chưa tải. */
 interface Chunk { file: string; x0: number; x1: number; zone: [number, number] }
 /** Phase 86: mảnh ảnh AI (nhà, vỉa hè, đường) vẽ dưới các khúc SVG của lớp phố chính. */
-interface SpriteInfo { file: string; x: number; y: number; w: number; h: number; flip?: boolean }
+interface SpriteInfo { file: string; x: number; y: number; w: number; h: number; flip?: boolean; /** vẽ đè lên khúc SVG (cây, cổng, đài phun nước...) thay vì dưới */ top?: boolean }
 interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number]; chunks?: Chunk[]; sprites?: SpriteInfo[]; near?: string }
-interface PropInfo { id: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number; stall?: boolean; boxes?: [number, number, number, number][] }
+interface PropInfo { id: string; /** ảnh PNG (vẽ bằng AI) thay cho props/<id>.svg */ file?: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number; stall?: boolean; boxes?: [number, number, number, number][] }
 export interface Hotspot { id: string; name: string; rect: [number, number, number, number]; stand: [number, number]; action?: string; stall?: boolean }
 export type Nearby = { kind: "char"; c: Character; name: string } | { kind: "hotspot"; h: Hotspot; name: string };
 /** Món trang trí đang đặt trên phố (Phase 13). */
@@ -829,11 +829,11 @@ export class World {
     // lớp chia khúc: lúc đầu chỉ tải phố Hiên Nhà + khu hành chính (luôn mở); các khu khác tải khi mở tới
     const layerFiles = this.meta.layers.flatMap((l) => l.chunks ? l.chunks.slice(0, 2).map((c) => [l.name + "#" + c.file, BASE + c.file + ".svg"]) : [[l.name, BASE + l.name + ".svg"]]);
     const sprFiles = [...new Set(this.meta.layers.flatMap((l) => [...(l.sprites ?? []).map((sp) => sp.file), ...(l.near ? [l.near] : [])]))].map((f) => ["spr:" + f, STREET2D + f]);
-    const files = [...layerFiles, ...sprFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + "props/" + p.id + ".svg"]),
+    const files = [...layerFiles, ...sprFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + (p.file ?? "props/" + p.id + ".svg")]),
       ...RECIPES.map((r) => ["item:" + r.id, import.meta.env.BASE_URL + "art/items/" + r.icon + ".svg"]),
       ...SPECIAL_ICONS.map((ic) => ["item:" + ic, import.meta.env.BASE_URL + "art/items/" + ic + ".svg"]),   // Phase 46: món của riêng quán
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
-      ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + id + ".svg"]),
+      ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + (this.vehMeta[id].file ?? id + ".svg")]),
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
       name: "world/" + key,
@@ -1908,7 +1908,7 @@ export class World {
         for (let px = 0; px < end; px += tilePx) {
           const pw = Math.min(tilePx, end - px);
           const tex = this.makeTexture(l.name, pw, ph, (ctx) => {
-            for (const sp of l.sprites ?? []) {
+            for (const sp of (l.sprites ?? []).filter((q) => !q.top)) {
               // ảnh AI (nhà, vỉa hè, đường): vẽ dưới khúc SVG; toạ độ nguyên → các mảnh khít nhau
               const sx0 = Math.floor(sp.x * rs) - px, sx1 = Math.ceil((sp.x + sp.w) * rs) - px;
               if (sx1 <= 0 || sx0 >= pw) continue;
@@ -1928,6 +1928,18 @@ export class World {
               ctx.rect(cx0 - px, 0, cx1 - cx0, ph);
               ctx.clip();
               ctx.drawImage(this.images.get(l.name + "#" + c.file)!, c.x0 * rs - px, -py0, (c.x1 - c.x0) * rs, H * rs);
+              ctx.restore();
+            }
+            for (const sp of (l.sprites ?? []).filter((q) => q.top)) {
+              // ảnh AI (nhà, vỉa hè, đường): vẽ trên khúc SVG; toạ độ nguyên → các mảnh khít nhau
+              const sx0 = Math.floor(sp.x * rs) - px, sx1 = Math.ceil((sp.x + sp.w) * rs) - px;
+              if (sx1 <= 0 || sx0 >= pw) continue;
+              const img = this.images.get("spr:" + sp.file);
+              if (!img) continue;
+              const sy0 = Math.floor(sp.y * rs) - py0, sh = Math.ceil((sp.y + sp.h) * rs) - Math.floor(sp.y * rs);
+              ctx.save();
+              if (sp.flip) { ctx.translate(sx0 + (sx1 - sx0), 0); ctx.scale(-1, 1); ctx.drawImage(img, 0, sy0, sx1 - sx0, sh); }
+              else ctx.drawImage(img, sx0, sy0, sx1 - sx0, sh);
               ctx.restore();
             }
           });
