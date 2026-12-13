@@ -1,5 +1,7 @@
 """Cắt bảng D (xe có tài xế, quay sang PHẢI) thành xe cho Traffic. Chạy: python3 tools/art/street2d_vehicles.py"""
-import colorsys, json, os
+import colorsys, json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from matting import matte
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
@@ -32,10 +34,22 @@ def cut(name, drop_top=0):
         sizes = ndimage.sum(fg, l2, range(1, n2 + 1))
         keep = [i + 1 for i, s in enumerate(sizes) if s > 0.05 * sizes.max()]
         fg = np.isin(l2, keep)
-    fg = ndimage.binary_erosion(fg, iterations=1)
-    al = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
-    out = im.convert("RGBA"); out.putalpha(al)
-    ys, xs = np.where(fg)
+    # khoảng trắng nhỏ kín trong bánh xe (giữa nan hoa) → trong suốt
+    arr = np.array(im.convert("RGB")).astype(int)
+    w2 = (arr.min(axis=2) >= 238) & fg
+    w2[: int(w2.shape[0] * 0.62)] = False
+    hl, hn = ndimage.label(w2)
+    objs = ndimage.find_objects(hl)
+    kill = []
+    for i, sl in enumerate(objs):
+        hh, ww = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        v = (hl[sl] == i + 1).sum()
+        if 20 <= v <= 4500 and max(hh, ww) / max(1, min(hh, ww)) <= 3 and max(hh, ww) < 0.2 * w2.shape[1]:
+            kill.append(i + 1)
+    fg &= ~np.isin(hl, kill)
+    rgba = matte(np.array(im.convert("RGB")), fg)
+    out = Image.fromarray(rgba, "RGBA")
+    ys, xs = np.where(rgba[..., 3] > 40)
     top = ys.min() + drop_top
     return out.crop((xs.min(), top, xs.max() + 1, ys.max() + 1))
 

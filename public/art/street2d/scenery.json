@@ -1,53 +1,53 @@
 {
  "tree_p1": {
   "file": "sc_tree_p1.png",
-  "w": 536,
-  "h": 493
+  "w": 538,
+  "h": 495
  },
  "tree_p2": {
   "file": "sc_tree_p2.png",
-  "w": 470,
-  "h": 418
+  "w": 472,
+  "h": 420
  },
  "tree_p3": {
   "file": "sc_tree_p3.png",
-  "w": 503,
-  "h": 490
+  "w": 505,
+  "h": 492
  },
  "tree_p4": {
   "file": "sc_tree_p4.png",
-  "w": 517,
-  "h": 458
+  "w": 519,
+  "h": 460
  },
  "tree_g1": {
   "file": "sc_tree_g1.png",
-  "w": 373,
-  "h": 405
+  "w": 375,
+  "h": 407
  },
  "tree_g2": {
   "file": "sc_tree_g2.png",
-  "w": 378,
-  "h": 350
+  "w": 380,
+  "h": 352
  },
  "tree_g3": {
   "file": "sc_tree_g3.png",
-  "w": 356,
-  "h": 385
+  "w": 358,
+  "h": 386
  },
  "gate": {
   "file": "sc_gate.png",
-  "w": 493,
-  "h": 419
+  "w": 495,
+  "h": 421
  },
  "fountain": {
   "file": "sc_fountain.png",
-  "w": 376,
-  "h": 345
+  "w": 378,
+  "h": 347
  },
  "balus": {
   "file": "sc_balus.png",
-  "w": 1050,
-  "h": 169
+  "w": 1052,
+  "h": 171
  },
  "river": {
   "file": "sc_river.png",
@@ -56,7 +56,7 @@
  },
  "hills": {
   "file": "sc_hills.png",
-  "w": 2166,
-  "h": 154
+  "w": 2168,
+  "h": 156
  }
 }

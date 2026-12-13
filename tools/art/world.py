@@ -1512,6 +1512,7 @@ def ai_lights():
 
 
 STREET2D_LAYOUT = []
+NEAR_ROW = [0]
 PROPS2D = {}
 
 
@@ -1615,7 +1616,9 @@ def main():
     if AI2D:
         sdir = os.path.join(OUT, "..", "street2d")
         with open(os.path.join(sdir, "street2d.json"), encoding="utf-8") as f:
-            sprites = json.load(f)["layout"]
+            _s2d = json.load(f)
+        sprites = _s2d["layout"]
+        NEAR_ROW[0] = _s2d["ground"]["brick"]["h"]
         STREET2D_LAYOUT[:] = sprites
         sprites.extend(scenery_sprites())
         for sp in sprites:
@@ -1639,7 +1642,7 @@ def main():
                 panorama.alpha_composite(Image.open(io.BytesIO(png)).convert("RGBA"), (vx0 // 2, 0))
                 chunks.append({"file": "main_%d" % i, "x0": vx0, "x1": vx1, "zone": [CHUNKS[i][0], CHUNKS[i][1]]})
                 print("ok main chunk", i, vx0, vx1, len(data) // 1024, "KB")
-            layers.append({"name": name, "width": lw, "parallax": par, "bbox": [0, 0, lw, H], "chunks": chunks, "sprites": sprites, **({"near": "brick.jpg"} if sprites else {})})
+            layers.append({"name": name, "width": lw, "parallax": par, "bbox": [0, 0, lw, H], "chunks": chunks, "sprites": sprites, **({"near": "brick.jpg", "nearRow": NEAR_ROW[0]} if sprites else {})})
             continue
         with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
             f.write(svg(lw, H, body, name, defs))

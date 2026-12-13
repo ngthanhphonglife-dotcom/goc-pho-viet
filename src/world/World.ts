@@ -38,7 +38,7 @@ import { loadImage, type LoadTask } from "../core/preload";
 interface Chunk { file: string; x0: number; x1: number; zone: [number, number] }
 /** Phase 86: mảnh ảnh AI (nhà, vỉa hè, đường) vẽ dưới các khúc SVG của lớp phố chính. */
 interface SpriteInfo { file: string; x: number; y: number; w: number; h: number; flip?: boolean; /** vẽ đè lên khúc SVG (cây, cổng, đài phun nước...) thay vì dưới */ top?: boolean }
-interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number]; chunks?: Chunk[]; sprites?: SpriteInfo[]; near?: string }
+interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number]; chunks?: Chunk[]; sprites?: SpriteInfo[]; near?: string; nearRow?: number }
 interface PropInfo { id: string; /** ảnh PNG (vẽ bằng AI) thay cho props/<id>.svg */ file?: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number; stall?: boolean; boxes?: [number, number, number, number][] }
 export interface Hotspot { id: string; name: string; rect: [number, number, number, number]; stand: [number, number]; action?: string; stall?: boolean }
 export type Nearby = { kind: "char"; c: Character; name: string } | { kind: "hotspot"; h: Hotspot; name: string };
@@ -1834,7 +1834,7 @@ export class World {
     const sidewalk = (main?.sprites ?? []).filter((sp) => sp.file === "sidewalk.jpg");
     if (brick && sidewalk.length) {
       // Phase 86: vỉa hè bên này đường cũng là ảnh AI — bó vỉa ở mép trên, rồi gạch kéo dài (lật gương nối liền)
-      const tilePx = Math.round(TILE * rs), end = Math.ceil(this.meta.width * rs), top = sidewalk[0].h, bh = Math.round(top * 294 / 368);
+      const tilePx = Math.round(TILE * rs), end = Math.ceil(this.meta.width * rs), top = sidewalk[0].h, bh = main?.nearRow ?? Math.round(top * 294 / 368);
       const sImg = this.images.get("spr:sidewalk.jpg")!;
       for (let px = 0; px < end; px += tilePx) {
         const pw = Math.min(tilePx, end - px), ph = Math.ceil(EXT * rs);
