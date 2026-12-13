@@ -6,28 +6,28 @@
  },
  "street_sign": {
   "file": "prop_street_sign.png",
-  "w": 196,
+  "w": 197,
   "h": 640
  },
  "bus_stop": {
   "file": "prop_bus_stop.png",
-  "w": 152,
+  "w": 153,
   "h": 470
  },
  "river_sign": {
   "file": "prop_river_sign.png",
-  "w": 244,
+  "w": 245,
   "h": 430
  },
  "bin": {
   "file": "prop_bin.png",
-  "w": 164,
+  "w": 165,
   "h": 250
  },
  "bench": {
   "file": "prop_bench.png",
   "w": 286,
-  "h": 174
+  "h": 175
  },
  "parasol": {
   "file": "prop_parasol.png",
@@ -52,7 +52,7 @@
  "table": {
   "file": "prop_table.png",
   "w": 190,
-  "h": 136
+  "h": 137
  },
  "chalkboard": {
   "file": "prop_chalkboard.png",
@@ -81,12 +81,12 @@
  },
  "lamp": {
   "file": "prop_lamp.png",
-  "w": 246,
+  "w": 248,
   "h": 620
  },
  "lamp2": {
   "file": "prop_lamp2.png",
-  "w": 354,
+  "w": 356,
   "h": 640
  },
  "tyres": {
@@ -97,17 +97,17 @@
  "scooter_red": {
   "file": "prop_scooter_red.png",
   "w": 296,
-  "h": 208
+  "h": 209
  },
  "scooter_blue": {
   "file": "prop_scooter_blue.png",
   "w": 296,
-  "h": 213
+  "h": 214
  },
  "bicycle": {
   "file": "prop_bicycle.png",
   "w": 262,
-  "h": 175
+  "h": 176
  },
  "cat": {
   "file": "prop_cat.png",
@@ -121,7 +121,7 @@
  },
  "cart": {
   "file": "prop_cart.png",
-  "w": 474,
+  "w": 473,
   "h": 430
  }
 }

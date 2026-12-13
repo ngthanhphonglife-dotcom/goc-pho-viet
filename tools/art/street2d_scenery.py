@@ -1,5 +1,8 @@
 """Cắt bảng E (cây, cổng công viên, đài phun nước, lan can, sông, đồi) → public/art/street2d/sc_*.png + scenery.json.
 Cổng: sửa chữ "HIỀN NHA" trên ảnh AI thành "HIÊN NHÀ" (vẽ lại theo đường vòm). Chạy: python3 tools/art/street2d_scenery.py"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from matting import matte
 import json, math, os
 import cv2
 import numpy as np
@@ -71,23 +74,21 @@ def cut(box, thr=232, rect=False, holes=False):
         sizes = ndimage.sum(fg, l2, range(1, n2 + 1))
         fg &= np.isin(l2, [i + 1 for i, s in enumerate(sizes) if s > 0.02 * sizes.max()])
     if holes:
-        w2 = (a.min(axis=2) >= 240) & fg
+        w2 = (a.min(axis=2) >= 236) & fg
         hl, hn = ndimage.label(w2)
         if hn:
             sz = ndimage.sum(w2, hl, range(1, hn + 1))
-            fg &= ~np.isin(hl, [i + 1 for i, v in enumerate(sz) if v >= 150])
-    fg = ndimage.binary_erosion(fg, iterations=1)
-    al = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
-    out = im.convert("RGBA"); out.putalpha(al)
-    ys, xs = np.where(fg)
-    return out.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+            fg &= ~np.isin(hl, [i + 1 for i, v in enumerate(sz) if v >= 30])
+    rgba = matte(np.array(im.convert("RGB")), fg)
+    ys, xs = np.where(rgba[..., 3] > 40)
+    return Image.fromarray(rgba, "RGBA").crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
 
 
 def main():
     fix_gate_text()
     items = {
-        "tree_p1": cut((60, 60, 600, 560)), "tree_p2": cut((610, 130, 1080, 560)), "tree_p3": cut((1100, 60, 1620, 560)), "tree_p4": cut((1640, 90, 2150, 560)),
-        "tree_g1": cut((60, 590, 440, 1000)), "tree_g2": cut((460, 640, 840, 1000)), "tree_g3": cut((860, 600, 1230, 1000)),
+        "tree_p1": cut((60, 60, 600, 560), holes=True), "tree_p2": cut((610, 130, 1080, 560), holes=True), "tree_p3": cut((1100, 60, 1620, 560), holes=True), "tree_p4": cut((1640, 90, 2150, 560), holes=True),
+        "tree_g1": cut((60, 590, 440, 1000), holes=True), "tree_g2": cut((460, 640, 840, 1000), holes=True), "tree_g3": cut((860, 600, 1230, 1000), holes=True),
         "gate": cut((1240, 570, 1730, 1000), holes=True), "fountain": cut((1760, 640, 2150, 1000), holes=True),
         "balus": cut((60, 1040, 1100, 1240), holes=True),
         "river": cut((1130, 1040, 2150, 1230), rect=True), "hills": cut((60, 1250, 2150, 1420)),

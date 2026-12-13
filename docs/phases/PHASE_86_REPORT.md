@@ -25,6 +25,10 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - `world.py`: bảng `AI_PROPS` ghép id prop cũ → ảnh mới; `scenery_sprites()` đặt cây / cổng / đài / sông; các hàm vector cũ của cây, cổng, đài phun nước, thuyền, lan can, bờ bên kia bị bỏ qua khi `AI2D`.
 - `World.ts`: prop và xe nhận ảnh PNG (`file`), sprite có `top`.
 
+## 0.100.1: cân tỉ lệ và tách nền sạch
+- **Tỉ lệ:** gạch vỉa hè, hạt nhựa đường, vạch đứt giữa đường, vạch qua đường thu nhỏ để đúng cỡ so với nhà và người (gạch từ ~216×100 còn ~93×43 đơn vị; vạch qua đường 330×430). Độ rộng vỉa hè (530) và đường (540), làn xe, vùng đi lại, đèn giao thông giữ nguyên. Vỉa hè bên gần dùng `nearRow` (chiều cao một hàng gạch) trong `layers.json` thay công thức cũ.
+- **Tách nền:** viết `tools/art/matting.py` (tính lại độ trong suốt ở rìa theo màu nét viền, hết viền / quầng trắng); dùng cho nhà, xe, đồ vỉa hè, cây. Nhà: cắt dây điện và cục sứ trắng thò ra hai bên (`trim_sides`); biển ngân hàng đặt lại đúng ô. Xe, cây, xe máy đậu, xe đạp, ghế: khoảng trắng kín giữa nan hoa bánh xe và kẽ cành cây thành trong suốt.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

@@ -1,5 +1,8 @@
 """Cắt bảng B (đồ vỉa hè) → public/art/street2d/prop_<id>.png + props.json (kích thước theo đơn vị phố).
 world.py đọc props.json và thay hình các prop cùng id. Chạy: python3 tools/art/street2d_props.py"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from matting import matte
 import json, os
 import numpy as np
 from PIL import Image, ImageFilter
@@ -33,16 +36,14 @@ def cut(box, thr=232, keep_frac=0.01, holes=False):
         keep = [i + 1 for i, s in enumerate(sizes) if s > keep_frac * sizes.max()]
         fg &= np.isin(l2, keep)
     if holes:   # khoảng trắng kín bên trong (nan ghế, nan bàn, nan hoa...) cũng trong suốt
-        w2 = (a.min(axis=2) >= 240) & fg
+        w2 = (a.min(axis=2) >= 236) & fg
         hl, hn = ndimage.label(w2)
         if hn:
             sz = ndimage.sum(w2, hl, range(1, hn + 1))
-            fg &= ~np.isin(hl, [i + 1 for i, v in enumerate(sz) if v >= 150])
-    fg = ndimage.binary_erosion(fg, iterations=1)
-    al = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
-    out = im.convert("RGBA"); out.putalpha(al)
-    ys, xs = np.where(fg)
-    return out.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+            fg &= ~np.isin(hl, [i + 1 for i, v in enumerate(sz) if v >= 30])
+    rgba = matte(np.array(im.convert("RGB")), fg)
+    ys, xs = np.where(rgba[..., 3] > 40)
+    return Image.fromarray(rgba, "RGBA").crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
 
 
 def extend(img, band, total_h):

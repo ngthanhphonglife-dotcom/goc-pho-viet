@@ -8,6 +8,8 @@ Chạy: python3 tools/art/street2d_pack.py
 """
 import json
 import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -41,7 +43,7 @@ BUILD = {
 SIGNS = [
     ("h7", 1363, 918, 1535, 972, "SỬA XE CHÚ TƯ", "#7A2E1B"),
     ("h8", 1913, 907, 2085, 962, "TẠP HOÁ CÔ BA", "#FFF3D6"),
-    ("h2", 770, 342, 918, 385, "NGÂN HÀNG HIÊN NHÀ", "#FFF3D6"),
+    ("h2", 820, 364, 964, 402, "NGÂN HÀNG HIÊN NHÀ", "#FFF3D6"),
     ("ubnd", 248, 1492, 422, 1528, "UBND PHƯỜNG HIÊN NHÀ", "#FFE9A8"),
     ("congan", 1288, 1482, 1422, 1510, "CÔNG AN PHƯỜNG", "#FFF3D6"),
     ("cho", 1917, 1440, 2078, 1486, "CHỢ HIÊN NHÀ", "#FFE9A8"),
@@ -68,18 +70,33 @@ def fit_text(d, box, text, fill):
 
 
 def remove_bg(im):
-    """Xoá nền trắng: chỉ phần trắng nối với mép ảnh; trắng bên trong nhà (khung cửa, dấu cộng) giữ lại."""
-    a = np.array(im.convert("RGB")).astype(int)
-    near = a.min(axis=2) >= 236
+    """Xoá nền trắng: chỉ phần trắng nối với mép ảnh; trắng bên trong nhà (khung cửa, dấu cộng) giữ lại. Viền được tách sạch (matting)."""
+    from matting import matte
+    rgb = np.array(im.convert("RGB"))
+    near = rgb.astype(int).min(axis=2) >= 236
     lab, n = ndimage.label(near)
     edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     bg = np.isin(lab, list(edge))
-    alpha = (~bg).astype(np.uint8) * 255
-    alpha = ndimage.binary_erosion(alpha > 0, iterations=1).astype(np.uint8) * 255
-    al = Image.fromarray(alpha).filter(ImageFilter.GaussianBlur(0.8))
-    out = im.convert("RGBA")
-    out.putalpha(al)
-    return out
+    fg = ~bg
+    return Image.fromarray(matte(rgb, fg), "RGBA")
+
+
+def trim_sides(im, margin=26):
+    """Cắt dây điện / cục sứ trắng thò ra hai bên (thuộc nhà bên cạnh trong bảng gốc): giữ trong thân nhà + `margin` px."""
+    a = np.array(im)
+    h = a.shape[0]
+    al = a[..., 3] > 128
+    rows = range(int(h * 0.55), int(h * 0.95))
+    lo, hi = [], []
+    for y in rows:
+        xs = np.where(al[y])[0]
+        if len(xs):
+            lo.append(xs.min()); hi.append(xs.max())
+    L, R = int(np.median(lo)), int(np.median(hi))
+    for y in range(int(h * 0.30), int(h * 0.97)):
+        a[y, : max(0, L - margin), 3] = 0
+        a[y, R + margin + 1:, 3] = 0
+    return Image.fromarray(a, "RGBA")
 
 
 def bulletin_board():
@@ -121,7 +138,7 @@ def main():
         top = {87: 70, 689: 640, 1256: 1160}[ya]
         base = {87: 573, 689: 1112, 1256: 1663}[ya]
         crop = A.crop((x0, top, x1, base + 40))
-        im = remove_bg(crop)
+        im = trim_sides(remove_bg(crop))
         bb = im.split()[3].getbbox()
         im = im.crop(bb)
         w, h = im.size
@@ -139,14 +156,52 @@ def main():
     side = C.crop((56, 118, 2664, 486))
     road = C.crop((56, 583, 2664, 949))
     cross = C.crop((52, 1050, 2668, 1420))
-    side.save(os.path.join(OUT, "sidewalk.jpg"), quality=90, optimize=True)
-    # phần gạch (không bó vỉa) để kéo dài vỉa hè bên gần camera
+    # Phase 86 đợt 2b: nền thu nhỏ cho đúng cỡ nhà / người: gạch ~ 95×43 đơn vị (người cao 314), nhựa mịn hơn, vạch kẻ ngắn hơn
+    KS = 0.62                                   # tỉ lệ gạch so với ảnh gốc
     brick = side.crop((0, 24, side.width, 318))
-    brick.save(os.path.join(OUT, "brick.jpg"), quality=90, optimize=True)
-    meta["ground"]["brick"] = {"w": brick.width, "h": brick.height}
-    road.save(os.path.join(OUT, "road.jpg"), quality=90, optimize=True)
-    meta["ground"]["sidewalk"] = {"w": side.width, "h": side.height}
-    meta["ground"]["road"] = {"w": road.width, "h": road.height}
+    bw, bh = round(brick.width * KS), round(brick.height * KS)
+    kerb = side.crop((0, 318, side.width, side.height)).resize((bw, round((side.height - 318) * KS)), Image.LANCZOS)
+    brick_s = brick.resize((bw, bh), Image.LANCZOS)
+    SIDE_H, ROAD_H = 530, 540
+    tile = Image.new("RGB", (bw, SIDE_H))
+    y, k = 0, 0
+    while y < SIDE_H - kerb.height:
+        row = brick_s if k % 2 == 0 else brick_s.transpose(Image.FLIP_TOP_BOTTOM)
+        tile.paste(row, (0, y)); y += bh; k += 1
+    tile.paste(kerb, (0, SIDE_H - kerb.height))
+    tile.save(os.path.join(OUT, "sidewalk.jpg"), quality=90, optimize=True)
+    brick_s.save(os.path.join(OUT, "brick.jpg"), quality=90, optimize=True)
+    meta["ground"]["brick"] = {"w": bw, "h": bh}
+    meta["ground"]["sidewalk"] = {"w": bw, "h": SIDE_H}
+    # đường nhựa: lấy nửa trên (không có vạch kẻ), thu nhỏ, lật gương dọc cho đủ bề dày; vạch kẻ đứt vẽ lại nhỏ hơn, đối xứng qua mối nối
+    RS = 0.7
+    asph = road.crop((0, 10, road.width, 178))
+    aw, ah = round(asph.width * RS), round(asph.height * RS)
+    asph = asph.resize((aw, ah), Image.LANCZOS)
+    rtile = Image.new("RGB", (aw, ROAD_H))
+    y, k = 0, 0
+    while y < ROAD_H:
+        rtile.paste(asph if k % 2 == 0 else asph.transpose(Image.FLIP_TOP_BOTTOM), (0, y)); y += ah; k += 1
+    # vạch kẻ: một nét lấy từ ảnh AI (phần trắng), thu nhỏ rồi đặt đều
+    dash_src = C.crop((196, 776, 335, 820))
+    dz = np.array(dash_src).astype(int).min(axis=2) > 175
+    dz = ndimage.binary_dilation(ndimage.binary_closing(dz, iterations=2), iterations=2)
+    dys, dxs = np.where(dz)
+    dash = dash_src.convert("RGBA")
+    dash.putalpha(Image.fromarray((dz * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)))
+    dash = dash.crop((dxs.min(), dys.min(), dxs.max() + 1, dys.max() + 1))
+    DS = 1.1
+    dash = dash.resize((round(dash.width * DS), round(dash.height * DS)), Image.LANCZOS)
+    n = max(1, round(aw / 400))
+    per = aw / n
+    for i in range(n):
+        cx = round((i + 0.5) * per)
+        rtile.paste(dash, (cx - dash.width // 2, ROAD_H // 2 - dash.height // 2), dash)
+    d2 = ImageDraw.Draw(rtile)
+    d2.line((0, 1, aw, 1), fill="#5a4440", width=3)
+    d2.line((0, ROAD_H - 2, aw, ROAD_H - 2), fill="#5a4440", width=3)
+    rtile.save(os.path.join(OUT, "road.jpg"), quality=90, optimize=True)
+    meta["ground"]["road"] = {"w": aw, "h": ROAD_H}
     # vạch qua đường: lấy phần sáng (vạch trắng) của dải 3, bỏ nền nhựa
     z = np.array(cross).astype(int)
     lum = z.min(axis=2)
@@ -192,7 +247,7 @@ def layout(meta):
         out.append({"file": "road.jpg", "x": x, "y": 1800, "w": tw, "h": road_h, "flip": bool(k % 2)})
         x += tw
         k += 1
-    out.append({"file": "zebra.png", "x": 1640, "y": 1830, "w": 430, "h": 470})
+    out.append({"file": "zebra.png", "x": 1690, "y": 1850, "w": 330, "h": 430})
 
     def put(bid, x0=None, cx=None, flip=False, scale=S):
         m = meta["build"][bid]
