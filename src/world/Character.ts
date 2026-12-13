@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, type Texture } from "pixi.js";
+import { Container, Graphics, Sprite, Texture } from "pixi.js";
 
 /**
  * Nhân vật có khớp (Phase 3): ghép từ các bộ phận vector, chuyển động bằng xương — không dùng ảnh từng khung,
@@ -10,6 +10,15 @@ export interface Rig { hipX: number; hipY: number; knee: number; torsoY: number;
 export interface CharInfo { id: string; name: string; role: string; file: string; w: number; h: number; scale: number; parts: Record<string, PartCell> }
 export interface CharTextures { parts: Record<string, Texture>; faces: Record<string, Texture>; faceCells: Record<string, PartCell>; rs: number }
 
+/** Đi bộ nhìn ngang bằng ảnh AI (Phase 87): dải 6 khung; body = chiều cao thân trong khung (px). */
+export interface WalkSheet { frames: Texture[]; body: number }
+/** Nhân vật (id) → bảng đi bộ ảnh. */
+export const WALK_LOOK: Record<string, string> = {
+  chutu: "chutu", coba: "coba", cn1: "worker", cn2: "worker", nam: "boy", kh_hs1: "boy", lan: "girl", kh_hs2: "girl",
+  minh: "shipper", kh_ship1: "shipper_o", kh_ship2: "shipper_b", hoang: "office", kh_vp1: "office", dichin: "fruit",
+  csgt: "csgt", congan: "police", tratu: "inspector", qltt: "inspector", yte: "doctor", banxoi: "granny", kh_dl3: "mother",
+};
+
 export type Anim = "idle" | "walk" | "brew" | "serve" | "sit" | "fix" | "wave" | "talk";
 export type Expression = "normal" | "happy" | "surprised" | "talk" | "sad";
 
@@ -17,6 +26,9 @@ export type Expression = "normal" | "happy" | "surprised" | "talk" | "sad";
 export const CHAR_SCALE = 0.78;
 
 export class Character extends Container {
+  /** Bảng đi bộ ảnh theo tên bảng (World nạp lại mỗi lần raster). */
+  static walkSheets = new Map<string, WalkSheet>();
+  private walkS = new Sprite();
   readonly info: CharInfo;
   /** Tỉ lệ thật trên phố (học sinh nhỏ hơn người lớn). */
   get size(): number { return this.info.scale * CHAR_SCALE; }
@@ -84,6 +96,8 @@ export class Character extends Container {
     };
     this.shadow.ellipse(0, 0, 60, 11).fill({ color: 0x000000, alpha: 0.16 });
     this.addChild(this.shadow, this.body);
+    this.walkS.visible = false;
+    this.addChild(this.walkS);
     // thứ tự vẽ: đồ đeo lưng, tay sau → chân sau, chân trước → thân, đầu, mặt, kính → tay trước (+ đồ cầm)
     this.body.addChild(this.upperBack, this.legB, this.legF, this.upperFront);
     if (info.parts.back) this.packBack = mk("back", this.upperBack), this.packBack.position.set(0, r.torsoY);
@@ -154,6 +168,7 @@ export class Character extends Container {
   /** Gắn texture (gọi lại mỗi lần raster theo độ phân giải mới). */
   setTextures(tex: CharTextures): void {
     this.tex = tex;
+    this.walkS.texture = Texture.EMPTY;   // khung đi bộ cũ đã bị huỷ cùng đợt raster trước
     const inv = 1 / tex.rs;
     for (const { s, part } of this.sprites) {
       const c = this.info.parts[part];
@@ -166,6 +181,7 @@ export class Character extends Container {
     this.faceName = ""; // texture cũ đã bị huỷ khi raster lại → buộc gắn lại mặt đang hiện
     this.setFace(shown);
     this.scale.set(tex.rs * this.size);
+    this.applyPose(this.t);
     this.place();
   }
 
@@ -272,6 +288,18 @@ export class Character extends Container {
     if (this.headBack) { this.headBack.visible = bk; if (this.headFront) this.headFront.visible = !bk; this.face.visible = !bk; if (this.glassesS) this.glassesS.visible = !bk; }
     if (this.torsoBack) { this.torsoBack.visible = bk; if (this.torsoFront) this.torsoFront.visible = !bk; }
     if (this.packFront) { this.packFront.visible = bk; if (this.packBack) this.packBack.visible = !bk; }
+    // đi bộ nhìn ngang: dùng khung ảnh AI (không dùng khi che ô / cầm ly / đang nói chuyện / đi quay mặt ra - vào)
+    const ws = Character.walkSheets.get(WALK_LOOK[this.info.id] ?? "");
+    const useWalk = !!ws && anim === "walk" && !this.front && !this.back && !this.umbrella && this.cup === 0 && !this.talkMode && !reacting;
+    this.body.visible = !useWalk;
+    this.walkS.visible = useWalk;
+    if (useWalk && ws) {
+      const k = r.height / ws.body;
+      this.walkS.texture = ws.frames[Math.floor(t * 8) % ws.frames.length];
+      this.walkS.anchor.set(0.5, 1);
+      this.walkS.scale.set(k * this.dir, k);
+      this.walkS.position.set(0, 3);
+    }
     this.body.scale.x = this.dir;
     this.body.y = drop + bob;
     const fw = anim === "walk" && this.front, step = fw ? Math.sin(t * 8.2) : 0;

@@ -1,0 +1,109 @@
+"""Cắt bảng đi bộ nhìn ngang (tools/art/street2d_src/walk/*.png, 6 khung, quay sang phải) → public/art/walk/<id>.png + walk.json.
+Mỗi tệp ra là một dải 6 khung cùng cỡ: chân chạm đáy, thân căn giữa theo trọng tâm. Chạy: python3 tools/art/walk_pack.py"""
+import colorsys, json, os, sys
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from matting import matte
+
+SRC = os.path.join(HERE, "street2d_src", "walk")
+OUT = os.path.join(HERE, "..", "..", "public", "art", "walk")
+CELL_H = 440          # px chiều cao thân trong mỗi khung (đủ nét cho màn 3x)
+PAD = 3
+
+
+def frames_of(rgb):
+    """Tách các khung: nền trắng nối với mép ảnh → bỏ; cụm cột có hình, cách nhau ≥ 24 px → mỗi khung."""
+    near = rgb.astype(int).min(axis=2) >= 236
+    lab, n = ndimage.label(near)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    fg = ~np.isin(lab, list(edge))
+    fg = ndimage.binary_opening(fg, iterations=1)
+    cols = fg.sum(axis=0) > 0
+    xs = np.where(cols)[0]
+    for gap in (24, 14, 8, 4, 2, 1):
+        groups, start, prev = [], xs[0], xs[0]
+        for x in xs[1:]:
+            if x - prev > gap:
+                groups.append((start, prev)); start = x
+            prev = x
+        groups.append((start, prev))
+        if len(groups) == 6:
+            break
+    return fg, groups
+
+
+def pack(name, rgb, hue=None):
+    fg, groups = frames_of(rgb)
+    if len(groups) != 6:
+        raise SystemExit("%s: tách được %d khung (cần 6): %s" % (name, len(groups), groups))
+    cut = []
+    for x0, x1 in groups:
+        m = np.zeros_like(fg); m[:, x0:x1 + 1] = fg[:, x0:x1 + 1]
+        lab, n = ndimage.label(ndimage.binary_dilation(m, iterations=4))
+        if n > 1:
+            sizes = ndimage.sum(m, lab, range(1, n + 1))
+            m &= np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 0.03 * sizes.max()])
+        ys, xs = np.where(m)
+        y0, y1, xa, xb = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        rgba = matte(rgb, m)[y0:y1, xa:xb]
+        if hue:
+            rgba = recolor(rgba, *hue)
+        al = rgba[..., 3].astype(float)
+        cx = (al.sum(0) * np.arange(al.shape[1])).sum() / max(al.sum(), 1)
+        cut.append((rgba, cx))
+    H = max(c[0].shape[0] for c in cut)
+    half = max(max(cx, c.shape[1] - cx) for c, cx in cut)
+    W = int(np.ceil(half * 2)) + 2 * PAD
+    f = CELL_H / H
+    cw, ch = int(round(W * f)), int(round((H + PAD) * f))
+    strip = Image.new("RGBA", (cw * 6, ch), (0, 0, 0, 0))
+    for i, (c, cx) in enumerate(cut):
+        cell = Image.new("RGBA", (W, H + PAD), (0, 0, 0, 0))
+        cell.paste(Image.fromarray(c, "RGBA"), (int(round(W / 2 - cx)), H + PAD - c.shape[0]))
+        strip.paste(cell.resize((cw, ch), Image.LANCZOS), (i * cw, 0))
+    # bảng màu 256 (có độ trong suốt) cho nhẹ
+    q = strip.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    q.save(os.path.join(OUT, name + ".png"), optimize=True)
+    return {"file": name + ".png", "n": 6, "w": cw, "h": ch, "body": int(round(H * f))}
+
+
+def recolor(rgba, h0, h1, to, sat=1.0, val=1.0, smin=0.25):
+    """đổi các điểm có sắc độ trong [h0,h1] sang sắc độ `to` (mũ + áo shipper xanh lá → cam / xanh dương)."""
+    a = rgba.astype(np.float32) / 255
+    mx, mn = a[..., :3].max(-1), a[..., :3].min(-1)
+    d = mx - mn + 1e-6
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) / 6
+    s = d / (mx + 1e-6)
+    out = rgba.copy()
+    for y, x in np.argwhere((h >= h0) & (h <= h1) & (s >= smin) & (a[..., 3] > 0.05)):
+        rr, gg, bb = colorsys.hsv_to_rgb(to, min(1, s[y, x] * sat), min(1, mx[y, x] * val))
+        out[y, x, :3] = (int(rr * 255), int(gg * 255), int(bb * 255))
+    return out
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT):
+        os.remove(os.path.join(OUT, f))
+    meta = {}
+    for fn in sorted(os.listdir(SRC)):
+        if not fn.endswith(".png"):
+            continue
+        name = fn[:-4]
+        rgb = np.array(Image.open(os.path.join(SRC, fn)).convert("RGB"))
+        meta[name] = pack(name, rgb)
+        print(name, meta[name])
+        if name == "shipper":
+            meta["shipper_o"] = pack("shipper_o", rgb, (0.22, 0.45, 0.07, 1.5, 1.25))
+            meta["shipper_b"] = pack("shipper_b", rgb, (0.22, 0.45, 0.58))
+    with open(os.path.join(OUT, "walk.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
+
+
+if __name__ == "__main__":
+    main()

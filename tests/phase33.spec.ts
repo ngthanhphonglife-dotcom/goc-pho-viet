@@ -6,7 +6,8 @@ import { boot, type Safe } from "./helpers";
 const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, w = g.world, W = g.world.law, T = g.world.traffic, SG = g.world.signals, L = g.law, E = g.events, t = g.time, st = g.state, s = g.state.value, J = g.JUNCTION; const H = (h, m = 0) => h * 60 + m;
   const until = (stage, max = 900) => { for (let i = 0; i < max; i++) { const x = W.state; if ((stage === null && !x) || (x && x.stage === stage)) return true; w.step(0.2); } return false; };
   const hold = (light, sec) => { for (let i = 0; i < sec * 5; i++) { SG.set(light); w.step(0.2); } };
-  const put = (id, lane, x) => { const v = T.spawn(id, lane, true); v.x = x; return v.uid; };
+  // 0.101: làn 0 của test cũ (chạy sang phải) nay là làn 1 (xe đi bên phải đường)
+  const put = (id, lane, x) => { const v = T.spawn(id, 1 - lane, true); v.x = x; return v.uid; };
   const of = (uid) => T.snapshot().find((v) => v.uid === uid);
   return ${fn}; })()`) as Promise<any>;
 const shot = (info: any, n: string) => `docs/screens/${n}_${info.project.name.replace(/[^\w]+/g, "_")}.png`;
@@ -53,7 +54,7 @@ test("Phase 33: ngã ba có đèn — chu kỳ đèn, xe dừng đèn đỏ, xe 
   expect([side[1].id, side[1].y, side[2].y]).toEqual(["car_front", side[5], side[4]]);
   expect(side[2].scale, "xe to dần khi tới gần").toBeGreaterThan(side[1].scale + 0.3);
   expect(side[3].slice(0, 2)).toEqual([1, 0]);
-  expect(side[3][2].map((v: any) => [v[0], v[1], v[2] >= 3320 && v[2] <= 3440])).toEqual([["car_white", 0, true]]); // vừa rẽ ra, nằm ngay sau ngã ba ở làn gần
+  expect(side[3][2].map((v: any) => [v[0], v[1], v[2] >= 3100 && v[2] <= 3220])).toEqual([["car_white", 0, true]]); // 0.101: rẽ phải ra, nhập làn trên (chạy sang trái) ngay tại ngã ba
 
   // --- xe vượt đèn đỏ: cảnh sát giao thông đi mô tô đuổi theo, yêu cầu tấp vào lề, xử lý như mọi người ---
   const run = await G(page, "(() => { T.clear(); const u = put('car_white', 0, J.stopNear - 420); SG.set('red'); const r = T.pickRunner(true); let seen = null; for (let i = 0; i < 80 && !b.lastRunner; i++) { SG.set('red'); w.step(0.2); } seen = W.state; return [r && r.uid === u, of(u).runner, b.lastRunner, seen && [seen.who, seen.stage, seen.label, seen.live, seen.ride && seen.ride.id, seen.officer.id, seen.officer.visible], of(u).held, of(u).x > J.x1]; })()");
@@ -62,14 +63,14 @@ test("Phase 33: ngã ba có đèn — chu kỳ đèn, xe dừng đèn đỏ, xe 
   expect(run[3]).toEqual(["quan", "notice", "! Vượt đèn đỏ", true, "csgt_moto", "csgt", false]);
   expect(run[4]).toBeGreaterThan(3340);
   expect(run[5]).toBe(true);
-  const stop = await G(page, "(until('handling'), w.centerOn(W.state.x - 150, false), w.step(0.05), (() => { const v = of(b.lastRunner.uid), x = W.state; return [v.speed, Math.abs(v.x - v.held) < 8, v.y < 2000, x.result, x.officer.visible, Math.abs(x.officer.x - v.x) < 150, x.ride.x < v.x - 300, L.log[L.log.length - 1]]; })())");
+  const stop = await G(page, "(until('handling'), w.centerOn(W.state.x - 150, false), w.step(0.05), (() => { const v = of(b.lastRunner.uid), x = W.state; return [v.speed, Math.abs(v.x - v.held) < 8, v.y > 2140, x.result, x.officer.visible, Math.abs(x.officer.x - v.x) < 150, x.ride.x < v.x - 300, L.log[L.log.length - 1]]; })())");
   expect(stop.slice(0, 7)).toEqual([0, true, true, "Nhắc nhở", true, true, true]);
   expect([stop[7].who, stop[7].kind, stop[7].result]).toEqual(["quan", "redlight", "warn"]);
   await expect(page.locator(".toast")).toContainText("Cảnh sát giao thông xử lý Anh Quân (Giám đốc công ty): Vượt đèn đỏ. Nhắc nhở.");
   await page.waitForTimeout(500);
   await page.screenshot({ path: shot(info, "vuot_den_do") });
   const freed = await G(page, "(() => { const u = b.lastRunner.uid; until('leaving'); hold('green', 3); const v = of(u); return [v ? v.held : 'gone', v ? v.speed > 30 : true, v ? v.y : 2000, (until(null), W.busy)]; })()");
-  expect(freed).toEqual([null, true, 2000, false]);
+  expect(freed).toEqual([null, true, 2140, false]);
   // tái phạm thì bị phạt; mỗi loại xe là một người khác nhau, đủ tầng lớp
   const again = await G(page, "(() => { const out = []; for (const id of ['car_white', 'taxi', 'moto_blue', 'moto_grey', 'car_blue', 'moto_red']) { T.clear(); W.clear(); b.lastRunner = null; const u = put(id, 0, J.stopNear - 300); T.pickRunner(true); for (let i = 0; i < 80 && !b.lastRunner; i++) { SG.set('red'); w.step(0.2); } until('handling'); out.push([b.lastRunner && b.lastRunner.who, W.state && W.state.result]); until(null); } return out; })()");
   expect(again).toEqual([["quan", "Phạt 400.000đ"], ["taxi", "Nhắc nhở"], ["sinhvien", "Nhắc nhở"], ["canbo", "Nhắc nhở"], ["bachu", "Nhắc nhở"], ["minh", "Nhắc nhở"]]);

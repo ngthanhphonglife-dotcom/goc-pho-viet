@@ -3,7 +3,7 @@ import { brandLines } from "../core/Story";
 import { Perf } from "../core/Perf";
 import { Vfx } from "./Vfx";
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
-import type { Character, CharInfo, CharTextures, PartCell, Rig } from "./Character";
+import { Character, type CharInfo, type CharTextures, type PartCell, type Rig } from "./Character";
 import { StreetLife } from "./StreetLife";
 import { NavGrid, type Box } from "./Nav";
 import { PlayerController } from "./Player";
@@ -47,6 +47,7 @@ export interface DecorItem { uid: number; id: string; x: number; y: number; flip
 interface DecorMeta { w: number; h: number; ax: number; ay: number }
 const DECOR_BASE = import.meta.env.BASE_URL + "art/decor/";
 const VEH_BASE = import.meta.env.BASE_URL + "art/vehicles/";
+const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 
 interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[] }
 
@@ -111,6 +112,7 @@ export class World {
   // ---------------- đồ trang trí (Phase 13)
   private decorMeta: Record<string, DecorMeta> = {};
   private vehMeta: Record<string, VehicleMeta> = {};
+  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number }> = {};
   /** Xe cộ trên đường + lực lượng tuần tra (Phase 18). */
   traffic!: Traffic;
   patrol!: Patrol;
@@ -781,6 +783,7 @@ export class World {
   get canvasSize() { return { w: this.app.canvas.width, h: this.app.canvas.height }; }
   /** Đo khung hình (Phase 27). */
   readonly perf = new Perf();
+  private exhaustT = 0;
   private sprayT = 0;
   private textures: Texture[] = [];
   private rasterScale = 0;
@@ -824,6 +827,7 @@ export class World {
     this.charMeta = await (await fetch(CHARS + "characters.json")).json();
     this.decorMeta = await (await fetch(DECOR_BASE + "decor.json")).json();
     this.vehMeta = await (await fetch(VEH_BASE + "vehicles.json")).json();
+    this.walkMeta = await (await fetch(WALK_BASE + "walk.json")).json();
     this.baseHotspots = this.meta.hotspots.map((h) => ({ ...h, rect: [...h.rect] as Hotspot["rect"], stand: [...h.stand] as Hotspot["stand"] }));
     for (const l of this.meta.lights) l.bx = l.x;
     // lớp chia khúc: lúc đầu chỉ tải phố Hiên Nhà + khu hành chính (luôn mở); các khu khác tải khi mở tới
@@ -834,6 +838,8 @@ export class World {
       ...SPECIAL_ICONS.map((ic) => ["item:" + ic, import.meta.env.BASE_URL + "art/items/" + ic + ".svg"]),   // Phase 46: món của riêng quán
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + (this.vehMeta[id].file ?? id + ".svg")]),
+      ...Object.entries(this.vehMeta).flatMap(([id, m]) => (m.wheels ?? []).map((w, i) => ["veh:" + id + ":w" + i, VEH_BASE + w.file])),   // 0.101: bánh xe tròn để quay
+      ...Object.entries(this.walkMeta).map(([id, m]) => ["walk:" + id, WALK_BASE + m.file]),
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
       name: "world/" + key,
@@ -1378,6 +1384,15 @@ export class World {
       this.vfx.view.x0 = this.camX; this.vfx.view.x1 = this.camX + this.viewW;
       this.vfx.rain = this.atmo.rain;
       this.vfx.eave.x0 = this.player.home.x - 330; this.vfx.eave.x1 = this.player.home.x + 80; this.vfx.eave.y = 1113;
+      this.exhaustT -= dt;
+      if (this.exhaustT <= 0) {
+        this.exhaustT = this.vfx.quality === "low" ? 0.34 : 0.17;
+        for (const v of this.traffic.vehicles) {
+          if (v.id === "cyclo" || v.x < this.camX - 200 || v.x > this.camX + this.viewW + 200) continue;
+          const e = this.traffic.exhaust(v);
+          if (v.speed > 25 || Math.random() < 0.4) this.vfx.emit("exhaust", e.x, e.y, 1, v.dir);   // đang chạy: khói đều; đang chờ đèn: nhả thưa
+        }
+      }
       this.sprayT -= dt;
       if (this.atmo.rain > 0.05 && this.sprayT <= 0) {
         this.sprayT = 0.12;
@@ -2002,6 +2017,20 @@ export class World {
     const faces = cut("char:faces", f.w, f.h, f.parts);
     const tex = new Map<string, CharTextures>();
     for (const c of this.charMeta.chars) tex.set(c.id, { parts: cut("char:" + c.id, c.w, c.h, c.parts), faces, faceCells: f.parts, rs });
+    // đi bộ nhìn ngang: dải 6 khung mỗi bảng → texture con (giữ độ phân giải gốc)
+    Character.walkSheets.clear();
+    for (const [id, m] of Object.entries(this.walkMeta)) {
+      const im = this.images.get("walk:" + id);
+      if (!im) continue;
+      const base = this.makeTexture("walk:" + id, m.w * m.n, m.h, (ctx) => ctx.drawImage(im, 0, 0));
+      const frames: Texture[] = [];
+      for (let i = 0; i < m.n; i++) {
+        const t = new Texture({ source: base.source, frame: new Rectangle(i * m.w, 0, m.w, m.h) });
+        this.charSubTextures.push(t);
+        frames.push(t);
+      }
+      Character.walkSheets.set(id, { frames, body: m.body });
+    }
     this.life.setTextures(tex);
     this.placeBrand();
     this.placeBrandSign();
@@ -2022,6 +2051,10 @@ export class World {
       const im = this.images.get("veh:" + id)!;
       const pw = Math.ceil(m.w * 0.86 * rs), ph = Math.ceil(m.h * 0.86 * rs);
       veh.set(id, this.makeTexture("veh:" + id, pw, ph, (ctx) => ctx.drawImage(im, 0, 0, pw, ph)));
+      (m.wheels ?? []).forEach((w, i) => {
+        const d = Math.max(4, Math.ceil(2 * w.r / (m.pw ?? m.w) * m.w * 0.86 * rs)), wi = this.images.get("veh:" + id + ":w" + i)!;
+        veh.set(id + ":w" + i, this.makeTexture("veh:" + id + ":w" + i, d, d, (ctx) => ctx.drawImage(wi, 0, 0, d, d)));
+      });
     }
     this.traffic.setTextures(veh, this.vehMeta, rs);
     this.law.setTextures(tex, veh, this.vehMeta, rs);

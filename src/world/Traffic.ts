@@ -2,9 +2,10 @@ import { Sprite, type Container, type Texture } from "pixi.js";
 import { JUNCTION, type Light } from "./Signals";
 
 /** Xe cộ chạy trên đường (Phase 18): hai làn ngược chiều, mật độ theo giờ và thời tiết, xe buýt tuyến 08 tới trạm mỗi giờ. */
-export interface VehicleMeta { w: number; h: number; ax: number; ay: number; /** ảnh PNG (xe vẽ bằng AI); không có = id.svg */ file?: string }
+export interface VehicleMeta { w: number; h: number; ax: number; ay: number; /** ảnh PNG (xe vẽ bằng AI); không có = id.svg */ file?: string;
+  /** 0.101: bánh xe cắt tròn từ chính ảnh xe (toạ độ theo ảnh PNG pw×ph, r = bán kính vòng cắt) — quay theo quãng đường xe chạy */ pw?: number; ph?: number; wheels?: { x: number; y: number; r: number; R: number; file: string }[] }
 type Wx = "sunny" | "cloudy" | "lightRain" | "heavyRain";
-export interface Vehicle { uid: number; id: string; sp: Sprite; x: number; y: number; dir: 1 | -1; speed: number; cruise: number; len: number; stopAt?: number; wait: number; lane: number;
+export interface Vehicle { uid: number; id: string; sp: Sprite; wheels?: Sprite[]; x: number; y: number; dir: 1 | -1; speed: number; cruise: number; len: number; stopAt?: number; wait: number; lane: number;
   /** Phase 33: xe cố tình vượt đèn đỏ; đã vượt qua ngã ba; đang bị lực lượng yêu cầu tấp vào lề tại x */ runner?: boolean; ranRed?: boolean; held?: number; /** sẽ rẽ vào đường nhánh ở ngã ba */ turn?: boolean }
 /** Xe từ đường nhánh chạy ra (nhìn từ phía trước). */
 interface SideVehicle { id: string; into: string; sp: Sprite; y: number; x: number; /** đang chạy vào trong đường nhánh (nhìn từ phía sau) */ up?: boolean }
@@ -14,8 +15,9 @@ export interface StopPoint { near: number; far: number; light: () => Light }
 const TURN_AS: Record<string, string> = { car_white: "car_back", car_blue: "car_back", taxi: "car_back", moto_red: "moto_back", moto_blue: "moto_back", moto_grey: "moto_back", moto_ship: "moto_back" };
 const SIDE_KINDS: [string, string][] = [["car_front", "car_white"], ["moto_front", "moto_blue"], ["moto_front", "moto_grey"]];
 
-/** Làn gần vỉa hè chạy sang phải, làn xa chạy sang trái (toạ độ chân bánh xe). */
-export const LANES: { y: number; dir: 1 | -1 }[] = [{ y: 2000, dir: 1 }, { y: 2140, dir: -1 }];
+/** 0.101: đi bên PHẢI đường như ở Việt Nam. Nhìn từ phía nam lên phố: làn trên (sát vỉa hè nhà, lane 0) chạy sang trái, làn dưới (lane 1) chạy sang phải.
+ *  Xe rẽ vào đường nhánh (phía bắc) và xe từ đường nhánh nhập vào đều là rẽ phải, ở làn trên. (toạ độ chân bánh xe) */
+export const LANES: { y: number; dir: 1 | -1 }[] = [{ y: 2000, dir: -1 }, { y: 2140, dir: 1 }];
 export const BUS_STOP_X = 2890;
 const SCALE = 0.86;
 const MARGIN = 620;
@@ -72,7 +74,7 @@ export class Traffic {
 
   setTextures(tex: Map<string, Texture>, meta: Record<string, VehicleMeta>, rs: number): void {
     this.tex = tex; this.meta = meta; this.rs = rs;
-    for (const v of this.vehicles) { v.sp.texture = tex.get(v.id)!; this.place(v); }
+    for (const v of this.vehicles) { v.sp.texture = tex.get(v.id)!; v.wheels = undefined; v.sp.removeChildren(); this.place(v); }
     for (const s of this.side) { s.sp.texture = tex.get(s.id)!; this.placeSide(s); }
   }
 
@@ -89,6 +91,29 @@ export class Traffic {
     v.sp.scale.set(v.dir, 1); // texture đã được raster đúng cỡ hiển thị (xem World.rasterize)
     v.sp.position.set(v.x * this.rs, v.y * this.rs);
     v.sp.zIndex = v.y;
+    this.placeWheels(v);
+  }
+
+  /** Bánh xe: sprite con (lật theo xe), đặt đúng tâm bánh trong ảnh; quay theo quãng đường (xem update). */
+  private placeWheels(v: Vehicle): void {
+    const m = this.meta[v.id];
+    if (!m.wheels?.length) return;
+    const pw = m.pw ?? m.w, ph = m.ph ?? m.h, W = Math.ceil(m.w * 0.86 * this.rs), Hh = Math.ceil(m.h * 0.86 * this.rs);
+    if (!v.wheels) {
+      v.wheels = m.wheels.map(() => { const s = new Sprite(); s.anchor.set(0.5); v.sp.addChild(s); return s; });
+    }
+    m.wheels.forEach((w, i) => {
+      const t = this.tex.get(v.id + ":w" + i);
+      const s = v.wheels![i];
+      if (t) s.texture = t;
+      s.position.set((w.x / pw - m.ax) * W, (w.y / ph - m.ay) * Hh);
+    });
+  }
+  private wheelRadius(v: Vehicle, i: number): number { const m = this.meta[v.id], w = m.wheels![i]; return Math.max(8, w.R / (m.pw ?? m.w) * m.w * 0.86); }
+  /** Chân xả khói (toạ độ phố) tương đối so với đuôi xe. */
+  exhaust(v: Vehicle): { x: number; y: number } {
+    const big = v.id === "bus" || v.id.startsWith("car") || v.id === "taxi" || v.id.includes("car");
+    return { x: v.x - v.dir * v.len * (big ? 0.5 : 0.46), y: v.y - (big ? 26 : 30) };
   }
 
   /** Thêm một xe ở đầu làn (test có thể gọi trực tiếp). Trả về null nếu đầu làn đang có xe. */
@@ -118,7 +143,7 @@ export class Traffic {
   }
 
   clear(): void {
-    for (const v of this.vehicles) { this.layer.removeChild(v.sp); v.sp.destroy(); }
+    for (const v of this.vehicles) { this.layer.removeChild(v.sp); v.sp.destroy({ children: true }); }
     this.vehicles.length = 0;
     for (const s of this.side) { this.layer.removeChild(s.sp); s.sp.destroy(); }
     this.side.length = 0;
@@ -177,14 +202,16 @@ export class Traffic {
         // rẽ phải nhập vào làn gần
         this.layer.removeChild(s.sp); s.sp.destroy(); this.side.splice(i, 1);
         const v = this.spawn(s.into, 0, true);
-        if (v) { v.x = JUNCTION.x1 - 10; v.speed = 70; this.place(v); this.merged++; }
+        if (v) { v.x = JUNCTION.sideX - 20; v.speed = 70; this.place(v); this.merged++; }   // rẽ phải từ đường nhánh → nhập làn trên (chạy sang trái)
         continue;
       }
       this.placeSide(s);
     }
   }
 
+  private clock = 0;
   update(dt: number): boolean {
+    this.clock += dt;
     if (!this.enabled) { if (this.vehicles.length) { this.clear(); return true; } return false; }
     if (this.busDue && this.spawn("bus", 0)) this.busDue = false;
     const rate = trafficRate(this.minute, this.kind) * this.density * this.thin;
@@ -218,7 +245,7 @@ export class Traffic {
         if (this.signals && v.runner && !v.ranRed && v.x > JUNCTION.x1 + 80) { v.ranRed = true; this.onRunner(v); }
         // rẽ vào đường nhánh: chậm lại trước ngã ba, tới nơi thì đổi sang hình nhìn từ phía sau
         if (this.signals && v.turn && !v.runner) {
-          const d = JUNCTION.sideX + 86 - v.x;
+          const d = (JUNCTION.sideX + 86 - v.x) * v.dir;
           if (d < 240) want = Math.min(want, 70 + Math.max(0, d) * 0.6);
           if (d <= 6 && this.tex.get(TURN_AS[v.id])) {
             const sp = new Sprite(this.tex.get(TURN_AS[v.id])!);
@@ -228,7 +255,7 @@ export class Traffic {
             this.side.push(s);
             this.placeSide(s);
             this.turned++;
-            this.layer.removeChild(v.sp); v.sp.destroy(); this.vehicles.splice(i, 1);
+            this.layer.removeChild(v.sp); v.sp.destroy({ children: true }); this.vehicles.splice(i, 1);
             continue;
           }
         }
@@ -237,16 +264,17 @@ export class Traffic {
       if (v.held !== undefined) {
         const d = (v.held - v.x) * v.dir;
         want = d <= 4 ? 0 : Math.min(want, 40 + d * 0.7);
-        v.y = LANES[v.lane].y - 44 * Math.max(0, Math.min(1, 1 - d / 220));
+        v.y = LANES[v.lane].y + v.dir * 44 * Math.max(0, Math.min(1, 1 - d / 220));   // tấp sang bên phải của xe
         v.sp.zIndex = v.y;
       }
       v.speed += Math.sign(want - v.speed) * Math.min(Math.abs(want - v.speed), 420 * dt);
       v.x += v.dir * v.speed * dt;
+      if (v.wheels) v.wheels.forEach((w, k) => { w.rotation += (v.speed * dt) / this.wheelRadius(v, k); });   // lăn không trượt: góc = quãng đường / bán kính lốp
       if ((v.dir === 1 && v.x > this.worldWidth + MARGIN + 60) || (v.dir === -1 && v.x < -MARGIN - 60)) {
-        this.layer.removeChild(v.sp); v.sp.destroy(); this.vehicles.splice(i, 1);
+        this.layer.removeChild(v.sp); v.sp.destroy({ children: true }); this.vehicles.splice(i, 1);
         continue;
       }
-      v.sp.position.set(v.x * this.rs, v.y * this.rs);
+      v.sp.position.set(v.x * this.rs, (v.y + (v.id === "bus" ? 0.6 : 1.1) * Math.sin(this.clock * 17 + v.uid * 2.3) * Math.min(1, v.speed / 140)) * this.rs);   // xe rung nhẹ khi chạy
     }
     this.updateSide(dt);
     return this.vehicles.length > 0 || this.side.length > 0;
