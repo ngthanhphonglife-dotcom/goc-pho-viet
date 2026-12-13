@@ -54,7 +54,7 @@ test("Phase 76: Ra phố là phố nhìn chéo — xe cà phê, khách xếp hà
 
   // đường lui: bật "Dùng phố 2D cũ" thì Ra phố là phố 2D
   await page.waitForFunction(() => !(window as any).__gpv.boot.fader.busy);
-  await G(page, "(b.settings.set({ oldStreet: true }), 0)");
+  await G(page, "(b.settings.set({ isoStreet: false }), 0)");
   await page.waitForFunction(() => (window as any).__gpv.world.outIso === false, undefined, { timeout: 20_000 });
   expect(await G(page, "[w.inside, it.root.visible]")).toEqual([false, false]);
   expect(errors).toEqual([]);

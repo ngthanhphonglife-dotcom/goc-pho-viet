@@ -60,6 +60,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!(opts as any).fair) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nofair", "1"));
   // Phase 49: sức khoẻ hao theo giờ, mệt thì pha chậm → test các phase cũ tắt đi
   if (!(opts as any).health) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nohealth", "1"));
+  // Phase 84: Ra phố mặc định là phố 2D cũ; các test của phố nhìn chéo bật nó bằng cờ này (trừ khi truyền noiso)
+  if (!(opts as any).noiso) await page.addInitScript(() => sessionStorage.setItem("gpv.test.iso", "1"));
   // Phase 78: phố nhìn chéo cả lúc chưa có quán → test các phase cũ tắt đi (phố 2D)
   if (!(opts as any).preiso) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nopreiso", "1"));
   // Phase 50: mặt bằng cho thuê thành bảng Giấc mơ, thêm thẻ trong Kế hoạch lớn → test các phase cũ tắt đi
