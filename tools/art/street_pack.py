@@ -152,6 +152,17 @@ for i, (im, h) in enumerate(zip(pick, hxs)):
     cv = Image.new("RGBA", (round(L + Rr), Hc), (0, 0, 0, 0)); cv.alpha_composite(im, (round(L - h), 0))
     save(f"k_cat{i}", cv, width=cv.width * sc, anchor="custom", ax=L / cv.width, ay=paws / Hc)
 
+# ---- Phase 83: tài xế = đầu và vai cắt từ nhân vật chibi AI có sẵn (cùng nét với phố). d_<id>_F nhìn trước, d_<id>_B nhìn sau; neo ở giữa đầu
+for _id in ("vendor", "qltt", "bacsi"):
+    for _d in ("F", "B"):
+        _n = f"c_{_id}_walk{_d}0"; _m = meta[_n]
+        _im = Image.open(OUT + _n + ".png").convert("RGBA"); _ch = round(_im.height * 0.5)
+        _cr = _im.crop((0, 0, _im.width, _ch)); _a = np.asarray(_cr).copy()
+        _f0 = int(_ch * 0.62)
+        for _y in range(_f0, _ch): _a[_y, :, 3] = (_a[_y, :, 3] * (1 - (_y - _f0) / (_ch - _f0)) ** 1.2).astype(np.uint8)   # đáy mờ dần: hoà vào táp-lô
+        _dn = f"d_{_id}_{_d}"; Image.fromarray(_a).save(OUT + _dn + ".png", optimize=True)
+        meta[_dn] = {"w": _m["w"], "h": round(_m["h"] * _ch / _im.height, 1), "ax": 0.5, "ay": 0.36}
+
 # k_ringtable, k_shuttle chép tay từ ảnh chill: giữ nguyên mục cũ trong street.json (nếu có)
 if os.path.exists(OUT + "street.json"):
     _old = json.load(open(OUT + "street.json"))

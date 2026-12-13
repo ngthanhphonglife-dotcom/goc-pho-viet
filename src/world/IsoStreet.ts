@@ -16,14 +16,15 @@ export type StreetMeta = Record<string, { w: number; h: number; ax: number; ay: 
 const EXT = 10, GX0 = -5;
 const hash = (x: number, y: number) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
 
-interface Veh { s: Sprite; kind: string; dir: 1 | -1; gx: number; gy: number; v: number; vmax: number; len: number; served: boolean; dwell: number; ph: number; fl?: Graphics; fd?: Graphics; fs?: Graphics; drv?: Graphics; dpos?: { x: number; y: number }; parts?: FxPart[]; emitD?: number; emitS?: number }
+interface Veh { s: Sprite; kind: string; dir: 1 | -1; gx: number; gy: number; v: number; vmax: number; len: number; served: boolean; dwell: number; ph: number; fl?: Graphics; fd?: Graphics; fs?: Graphics; drv?: Sprite; dpos?: { x: number; y: number }; parts?: FxPart[]; emitD?: number; emitS?: number }
 /** Phase 83: hạt bụi / khói sau xe (toạ độ màn hình, đứng yên trong thế giới khi xe đã chạy qua). */
 interface FxPart { smoke: boolean; x: number; y: number; vx: number; vy: number; r: number; gr: number; life: number; max: number; c: number; a: number }
-/** Phase 83: tài xế ngồi trong xe bốn bánh (ảnh xe không có người): [x, y] đầu người trong ảnh (px của ảnh), cỡ, nón (0 không, 1 nón trắng, 2 nón xanh), áo, nhìn từ sau. */
-const DRIVERS: Record<string, [number, number, number, 0 | 1 | 2, number, boolean]> = {
-  taxi_dl: [150, 78, 1.0, 0, 0xf0f0f0, false], taxi_ur: [62, 104, 0.9, 0, 0xf0f0f0, true],
-  cuuthuong_dl: [120, 108, 1.0, 1, 0xfafafa, false], cuuthuong_ur: [62, 118, 0.9, 1, 0xfafafa, true],
-  buyt_dl: [150, 262, 1.4, 2, 0x3c6ebe, false], buyt_ur: [508, 132, 0.75, 2, 0x3c6ebe, true],
+/** Phase 83: tài xế ngồi trong xe bốn bánh (ảnh xe không có người). Đầu và vai cắt từ nhân vật chibi AI có sẵn (d_<id>_F nhìn trước, _B nhìn sau):
+ *  [x, y] = giữa đầu trong ảnh xe (px của ảnh), cỡ so với nhân vật đi bộ, mã nhân vật. */
+const DRIVERS: Record<string, [number, number, number, string]> = {
+  taxi_dl: [150, 78, 0.36, "vendor_F"], taxi_ur: [62, 104, 0.34, "vendor_B"],
+  cuuthuong_dl: [120, 108, 0.36, "bacsi_F"], cuuthuong_ur: [62, 118, 0.34, "bacsi_B"],
+  buyt_dl: [150, 262, 0.5, "qltt_F"], buyt_ur: [508, 132, 0.4, "qltt_B"],
 };
 /** Khói xả: độ cao ống xả (px), nhịp/giây, cỡ, màu, độ đậm; xe đạp không có khói. */
 const EXHAUST: Record<string, { h: number; rate: number; r: number; c: number; a: number }> = {
@@ -280,17 +281,14 @@ export class IsoStreet {
     let fl: Graphics | undefined;
     if (kind === "congan" || kind === "csgt" || kind === "cuuthuong") { fl = new Graphics(); this.put(fl); }   // đèn nháy xanh / đỏ
     const fd = new Graphics(), fs = new Graphics(); this.put(fd); this.put(fs);   // bụi dưới xe, khói trên xe
-    let drv: Graphics | undefined, dpos: { x: number; y: number } | undefined;
+    let drv: Sprite | undefined, dpos: { x: number; y: number } | undefined;
     const dd = DRIVERS[`${kind}_${dir > 0 ? "dl" : "ur"}`], dm = this.meta[key];
-    if (dd && dm) {
-      const [hx, hy, k, hat, shirt, back] = dd, O = 0x4b2e2e, line = { width: 1.6 * this.rs, color: O }, r = 9 * k, R = this.rs;
-      drv = new Graphics();
-      drv.ellipse(0, (r * 0.9 + 8 * k) * R, 15 * k * R, 8 * k * R).fill(shirt).stroke(line);   // vai
-      drv.circle(0, 0, r * R).fill(back ? 0x281e1c : 0xdeaa82).stroke(line);                    // đầu (nhìn từ sau thì toàn tóc)
-      if (!back) drv.arc(0, 0, r * R, Math.PI, 0).lineTo(0, 0).fill(0x281e1c);
-      if (hat) drv.arc(0, -r * 0.1 * R, r * 1.12 * R, Math.PI, 0).lineTo(0, -r * 0.1 * R).fill(hat === 2 ? 0x28468c : 0xf2f2f2).stroke(line);
+    const dk = dd ? "d_" + dd[3] : "", dmeta = this.meta[dk], dtex = this.tex?.get("st:" + dk);
+    if (dd && dm && dmeta && dtex) {
+      const R = this.rs, w = dmeta.w * dd[2], h = dmeta.h * dd[2];
+      drv = new Sprite(dtex); drv.width = w * R; drv.height = h * R; drv.anchor.set(dmeta.ax, dmeta.ay);
       this.put(drv);
-      dpos = { x: hx - dm.ax * dm.w, y: hy - dm.ay * dm.h };
+      dpos = { x: dd[0] - dm.ax * dm.w, y: dd[1] - dm.ay * dm.h };
     }
     this.vehs.push({ s, kind, dir, gx: dir > 0 ? ROAD.laneDown : ROAD.laneUp, gy, v: force ? vmax * 0.5 : vmax, vmax, len, served: kind !== "buyt" || dir < 0, dwell: 0, ph: this.rnd() * 6, fl, fd, fs, drv, dpos, parts: [], emitD: 0, emitS: 0 });
   }

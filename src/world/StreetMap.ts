@@ -167,5 +167,6 @@ export function streetAssets(meta: Record<string, unknown>): string[] {
   for (const k of ["thuyen", "thuyenmai"]) names.add("k_" + k);
   for (let i = 0; i < 4; i++) names.add("k_cat" + i);
   for (const id of [...PED_SETS, ...NPC_SETS]) for (const f of PED_FRAMES) names.add(`c_${id}_${f}`);
+  for (const d of ["vendor_F", "vendor_B", "qltt_F", "qltt_B", "bacsi_F", "bacsi_B"]) names.add("d_" + d);   // Phase 83: tài xế
   return [...names].filter((n) => meta[n]);
 }

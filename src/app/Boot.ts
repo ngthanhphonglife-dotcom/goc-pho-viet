@@ -2736,7 +2736,7 @@ export class Boot {
     if (!b) return;
     const show = this.screen === "game" && this.dream.open && !this.summarizing;
     if (b.hidden === show) b.hidden = !show;
-    // Phase 76: quán vừa khai trương / đổi cài đặt "Dùng phố 2D cũ" → đổi kiểu màn Ra phố (mờ dần rồi đổi)
+    // Phase 76: quán vừa khai trương / đổi cài đặt "Dùng phố nhìn chéo" → đổi kiểu màn Ra phố (mờ dần rồi đổi)
     if (this.screen === "game" && !this.fader.busy && !this.summarizing && !this.talking && !this.streetSwitching && !this.world.inside && this.wantIso() !== this.world.outIso) {
       this.streetSwitching = true;
       void this.fader.run(() => this.streetMode()).finally(() => { this.streetSwitching = false; });
@@ -2762,8 +2762,8 @@ export class Boot {
     if (b.textContent !== label) b.textContent = label;
   }
 
-  /** Phase 76: Ra phố bằng phố nhìn chéo (đã khai trương quán và không bật "Dùng phố 2D cũ"). */
-  private wantIso(): boolean { return this.dream.enabled && (this.dream.open || this.preIso) && !this.settings.value.oldStreet && !this.isoFailed; }
+  /** Phase 76: Ra phố bằng phố nhìn chéo (chỉ khi bật "Dùng phố nhìn chéo" trong Cài đặt; mặc định Ra phố là phố 2D cũ). */
+  private wantIso(): boolean { return this.dream.enabled && (this.dream.open || this.preIso) && this.settings.value.isoStreet && !this.isoFailed; }
   /** Phase 78: phố nhìn chéo cả lúc chưa có quán (mặt bằng cho thuê). Test các phase cũ tắt đi (đang chơi phố 2D). */
   private preIso = (() => { try { return sessionStorage.getItem("gpv.test.nopreiso") !== "1"; } catch { return true; } })();
   private isoFailed = false;

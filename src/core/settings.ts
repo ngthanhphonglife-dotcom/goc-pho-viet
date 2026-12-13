@@ -34,8 +34,8 @@ export interface Settings {
   showFps: boolean;
   /** Phase 61: chế độ nhẹ cho máy yếu — bớt người, bớt xe trên phố, bỏ cánh hoa bay. */
   lite: boolean;
-  /** Phase 76: Ra phố dùng phố 2D cũ thay vì phố nhìn chéo (đường lui nếu máy yếu). */
-  oldStreet: boolean;
+  /** Phase 84: Ra phố dùng phố nhìn chéo (thử nghiệm). Mặc định tắt: Ra phố là phố 2D cũ nhìn ngang. */
+  isoStreet: boolean;
 }
 export type Quality = "low" | "med" | "high";
 export const TEXT_SCALE = [1, 1.15, 1.3] as const;
@@ -44,7 +44,7 @@ export const HUD_SCALE: Record<HudSize, number> = { s: 0.74, m: 0.86, l: 1 };
 
 export const DEFAULT_SETTINGS: Settings = { music: 70, sfx: 80, ambience: 70, vibration: true, voice: "tts", hud: "m",
   lang: "vi", quality: "high", fps: 60, text: 0, contrast: false,
-  reduceMotion: (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })(), colorblind: false, autoQuality: true, showFps: false, lite: false, oldStreet: false }; // mặc định nói tiếng Việt bằng giọng đọc của máy; máy không có thì dùng file giọng nói có sẵn
+  reduceMotion: (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })(), colorblind: false, autoQuality: true, showFps: false, lite: false, isoStreet: (() => { try { return sessionStorage.getItem("gpv.test.iso") === "1"; } catch { return false; } })() }; // mặc định nói tiếng Việt bằng giọng đọc của máy; máy không có thì dùng file giọng nói có sẵn
 const KEY = "gpv.settings";
 
 function clamp(v: unknown, d: number): number {
@@ -76,7 +76,7 @@ export class SettingsService {
       autoQuality: raw.autoQuality !== false,
       showFps: raw.showFps === true,
       lite: raw.lite === true,
-      oldStreet: raw.oldStreet === true,
+      isoStreet: typeof raw.isoStreet === "boolean" ? raw.isoStreet : DEFAULT_SETTINGS.isoStreet,
     };
   }
 
@@ -102,7 +102,7 @@ export class SettingsService {
       autoQuality: patch.autoQuality ?? this.data.autoQuality,
       showFps: patch.showFps ?? this.data.showFps,
       lite: patch.lite ?? this.data.lite,
-      oldStreet: patch.oldStreet ?? this.data.oldStreet,
+      isoStreet: patch.isoStreet ?? this.data.isoStreet,
     };
     try { this.store.write(KEY, JSON.stringify(this.data)); } catch (e) { console.warn("[Settings] Không lưu được", e); }
     for (const fn of this.listeners) fn(this.data);
