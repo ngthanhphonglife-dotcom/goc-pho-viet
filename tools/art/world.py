@@ -311,6 +311,8 @@ BLUE = "#3F7DB5"
 
 PROPS = []         # (id, body, footY)
 HOTSPOTS = []      # {id, name, rect, action?}
+AI2D = True        # Phase 86: phố 2D dùng ảnh chibi AI (tools/art/street2d_pack.py) thay nhà / vỉa hè / đường vẽ vector
+STREET2D = None    # nội dung street2d.json, nạp trong main()
 
 
 def shift(body, dx):
@@ -1165,10 +1167,14 @@ def layer_main():
     Mỗi mảnh hình ghi khoảng x nó chiếm; khúc nào chạm khoảng đó thì vẽ mảnh đó (cây, dây điện lấn qua mép vẫn liền)."""
     rnd = random.Random(71)
     back = [(0, STREET, "\n".join([left_houses(), right_houses(), shift(layer_main_building(), CX), shift(layer_shops(), CX)]))]
+    if AI2D:
+        back = []      # Phase 86: nhà, vỉa hè, đường là ảnh AI (street2d) — vẽ trước lớp SVG này; vẫn gọi các hàm cũ để ghi hotspot
     # 0.37: bỏ ngã ba (đường nhánh cắt ngang vỉa hè không hợp lý) — phố chính liền một mạch
     front = [(0, STREET, "\n".join([shift(layer_tree(), CX), small_tree(2705, rnd)])),
              (Z_ADMIN[0], Z_ADMIN[1], zone_admin()), (Z_MARKET[0], Z_MARKET[1], zone_market()),
              (Z_PARK[0], Z_PARK[1], zone_park()), (Z_RIVER[0], Z_RIVER[1], zone_river())]
+    if AI2D:
+        front = [f for f in front if (f[0], f[1]) not in (Z_ADMIN, Z_MARKET)]
     r2 = random.Random(195)
     for tx in ZONE_TREES:
         front.append((tx - 200, tx + 200, small_tree(tx, r2)))
@@ -1181,7 +1187,8 @@ def layer_main():
         vx0, vx1 = max(0, x0 - BLEED), min(WW, x1 + BLEED)
         # mảnh của đúng khu này, hoặc mảnh lấn qua mép (cây, dây điện); khi vẽ, mỗi khúc được cắt đúng khoảng của mình
         pick = lambda items: [body for (a, c, body) in items if c > x0 and a < x1]
-        out.append((vx0, vx1, "\n".join(pick(back) + [sidewalk(vx0 - 20, vx1 + 20), road(vx0 - 20, vx1 + 20)] + pick(front))))
+        ground = [] if AI2D else [sidewalk(vx0 - 20, vx1 + 20), road(vx0 - 20, vx1 + 20)]
+        out.append((vx0, vx1, "\n".join(pick(back) + ground + pick(front))))
     return WW, out
 
 
@@ -1466,6 +1473,37 @@ SOLIDS = ([[CX + 25, 1300, CX + 105, 1346], [2683, 1300, 2729, 1348]] + [[dx + 1
           + [[tx - 22, 1300, tx + 24, 1348] for tx in ZONE_TREES] + [[lx - 16, 1300, lx + 16, 1334] for lx in ZONE_LAMPS])
 
 
+def fit_hotspots(sprites):
+    """Phase 86: dời vùng chạm của các toà nhà theo vị trí ảnh AI (x theo bề ngang mảnh ghép; y, chỗ đứng giữ nguyên)."""
+    by = {sp["id"]: sp for sp in sprites if "id" in sp}
+    mapping = {"home": ("h1", 0.2, 0.8), "chutu": ("h7", 0.12, 0.88), "nganhang": ("h2", 0.1, 0.9), "forrent": ("h6", 0.1, 0.9),
+               "ubnd": ("ubnd", 0.3, 0.7), "yte": ("yte", 0.15, 0.85), "congan": ("congan", 0.1, 0.9), "sapcho": ("cho", 0.1, 0.9), "qltt": ("h5", 0.1, 0.9)}
+    for h in HOTSPOTS:
+        if h["id"] not in mapping:
+            continue
+        bid, a, c = mapping[h["id"]]
+        sp = by[bid]
+        x0, x1 = int(sp["x"] + sp["w"] * a), int(sp["x"] + sp["w"] * c)
+        h["rect"][0], h["rect"][2] = x0, x1
+        if h["id"] != "chutu":                       # chỗ đứng của Chú Tư tránh người bán (0.37); Cô Ba giữ nguyên vì cô đứng cố định ở CX + 960
+            h["stand"][0] = (x0 + x1) // 2
+
+
+def ai_lights():
+    """Ánh đèn tối cho nhà ảnh AI: quầng sáng ấm ở tầng trệt và cửa sổ tầng trên."""
+    L = []
+    for sp in STREET2D_LAYOUT:
+        if "id" not in sp or sp["id"] == "board":
+            continue
+        cx = sp["x"] + sp["w"] / 2
+        L.append({"t": "glow", "x": cx, "y": sp["y"] + sp["h"] * 0.38, "r": sp["w"] * 0.42, "a": 0.38})
+        L.append({"t": "glow", "x": cx, "y": sp["y"] + sp["h"] * 0.8, "r": sp["w"] * 0.4, "ry": 70, "a": 0.4})
+    return L
+
+
+STREET2D_LAYOUT = []
+
+
 def lights():
     """Đèn buổi tối (Phase 5): quầng sáng tròn (glow) và ô cửa sáng (rect), toạ độ phố."""
     L = []
@@ -1474,22 +1512,24 @@ def lights():
         L.append({"t": "glow", "x": dx + 234, "y": 1700, "r": 300, "ry": 90, "a": 0.5})
     L.append({"t": "glow", "x": CX + 610, "y": 1260, "r": 330, "a": 0.8, "stall": True})            # đèn xe cà phê (đi theo quầy)
     L.append({"t": "glow", "x": CX + 610, "y": 1560, "r": 300, "ry": 80, "a": 0.4, "stall": True})
-    for (x, y, w, h) in [(CX + 460, 986, 290, 289), (CX + 800, 1015, 310, 260),                 # tiệm Chú Tư, Cô Ba
+    if AI2D:
+        L += ai_lights()
+    for (x, y, w, h) in ([] if AI2D else [(CX + 460, 986, 290, 289), (CX + 800, 1015, 310, 260),                 # tiệm Chú Tư, Cô Ba
                          (90, 480, 70, 150), (292, 960, 86, 150), (720, 880, 110, 395),          # nhà bạn, nhà xanh
                          (590, 50, 80, 170), (642, 342, 92, 186),
                          (CX + 475, 40, 110, 190), (CX + 950, 40, 100, 170), (CX + 512, 342, 186, 186), (CX + 830, 320, 200, 170),
                          (2300, 300, 110, 170), (2500, 580, 90, 130), (2452, 870, 70, 405),
-                         (2810, 40, 110, 190), (2860, 320, 200, 170)]:
+                         (2810, 40, 110, 190), (2860, 320, 200, 170)]):
         L.append({"t": "rect", "x": x, "y": y, "w": w, "h": h, "a": 0.55})
     for lx in ZONE_LAMPS:                                                                       # Phase 19: đèn công viên, bờ sông
         L.append({"t": "glow", "x": lx, "y": 930, "r": 300, "a": 0.8})
         L.append({"t": "glow", "x": lx, "y": 1420, "r": 280, "ry": 90, "a": 0.45})
     A, M = Z_ADMIN[0], Z_MARKET[0]
-    for (x, y, w, h) in [(A + 114, 400, 86, 150), (A + 358, 400, 86, 150), (A + 166, 900, 86, 170), (A + 700, 600, 80, 120), (A + 696, 900, 90, 150),
+    for (x, y, w, h) in ([] if AI2D else [(A + 114, 400, 86, 150), (A + 358, 400, 86, 150), (A + 166, 900, 86, 170), (A + 700, 600, 80, 120), (A + 696, 900, 90, 150),
                          (A + 1000, 530, 80, 130), (A + 1132, 900, 76, 150), (M + 110, 510, 110, 170), (M + 890, 510, 110, 170),
-                         (M + 110, 930, 270, 345), (M + 420, 930, 270, 345), (M + 730, 930, 270, 345), (M + 1150, 870, 220, 405)]:
+                         (M + 110, 930, 270, 345), (M + 420, 930, 270, 345), (M + 730, 930, 270, 345), (M + 1150, 870, 220, 405)]):
         L.append({"t": "rect", "x": x, "y": y, "w": w, "h": h, "a": 0.5})
-    for k in range(4):
+    for k in range(0 if AI2D else 4):
         L.append({"t": "glow", "x": M + 200 + k * 280, "y": 1180, "r": 220, "a": 0.35})
     L.append({"t": "glow", "x": CX + 605, "y": 1130, "r": 240, "a": 0.35, "stall": True})
     L.append({"t": "glow", "x": CX + 955, "y": 1150, "r": 260, "a": 0.4})
@@ -1529,6 +1569,19 @@ def main():
     panorama = Image.new("RGBA", (WW // 2, H // 2), (207, 232, 243, 255))
     import io
     import cairosvg
+    sprites = []
+    if AI2D:
+        sdir = os.path.join(OUT, "..", "street2d")
+        with open(os.path.join(sdir, "street2d.json"), encoding="utf-8") as f:
+            sprites = json.load(f)["layout"]
+        STREET2D_LAYOUT[:] = sprites
+        for sp in sprites:
+            im = Image.open(os.path.join(sdir, sp["file"])).convert("RGBA")
+            if sp.get("flip"):
+                im = im.transpose(Image.FLIP_LEFT_RIGHT)
+            im = im.resize((max(1, sp["w"] // 2), max(1, sp["h"] // 2)), Image.LANCZOS)
+            panorama.alpha_composite(im, (sp["x"] // 2, sp["y"] // 2)) if sp["x"] >= 0 and sp["y"] >= 0 else None
+        fit_hotspots(sprites)
     for name, lw, body, par, defs in [("far", lw_far, far, 0.25, ""), ("back", lw_back, back, 0.5, ""), ("main", lw_main, None, 1, ROAD_DEFS),
                                       ("front", lw_front, front, 1.25, "")]:
         if name == "main":
@@ -1541,7 +1594,7 @@ def main():
                 panorama.alpha_composite(Image.open(io.BytesIO(png)).convert("RGBA"), (vx0 // 2, 0))
                 chunks.append({"file": "main_%d" % i, "x0": vx0, "x1": vx1, "zone": [CHUNKS[i][0], CHUNKS[i][1]]})
                 print("ok main chunk", i, vx0, vx1, len(data) // 1024, "KB")
-            layers.append({"name": name, "width": lw, "parallax": par, "bbox": [0, 0, lw, H], "chunks": chunks})
+            layers.append({"name": name, "width": lw, "parallax": par, "bbox": [0, 0, lw, H], "chunks": chunks, "sprites": sprites, **({"near": "brick.jpg"} if sprites else {})})
             continue
         with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
             f.write(svg(lw, H, body, name, defs))
