@@ -116,9 +116,9 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   expect(await G(page, "[w.life.agent('player').c.info.id, d.playerLook]")).toEqual(["player_f", "player_f"]);
   // rồi mới tới lời Chú Tư, đúng cốt truyện mới
   await page.waitForFunction(() => (window as any).__gpv.dialogue.state.open === true, null, { timeout: 20_000 });
-  expect(await G(page, "d.state.text")).toContain("Ủa, Thảo đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con bỏ việc văn phòng");
-  await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 6 && d.state.open && !d.state.text.includes("Con mới mua lại chiếc xe cũ"); i++) { if (d.state.typing) d.advance(); d.advance(); await new Promise((r) => setTimeout(r, 60)); } });
-  expect(await G(page, "d.state.text")).toContain("đặt tên là “Cà phê Mộc Miên”");
+  expect(await G(page, "d.state.text")).toContain("Ủa, Thảo đó hả? Chú là Tư, sửa xe sát bên. Bỏ văn phòng ra bán cà phê hả");
+  await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 6 && d.state.open && !d.state.text.includes("Con mới mua xe"); i++) { if (d.state.typing) d.advance(); d.advance(); await new Promise((r) => setTimeout(r, 60)); } });
+  expect(await G(page, "d.state.text")).toContain("đặt tên “Cà phê Mộc Miên”");
   expect(await G(page, "b.story.motive")).toBe("dream");
   expect(await page.locator(".dlg-portrait").getAttribute("src")).toContain("portrait_player_f.svg");
   await page.waitForTimeout(400);
