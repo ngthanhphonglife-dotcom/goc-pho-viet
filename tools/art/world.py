@@ -1441,9 +1441,9 @@ def build_props():
     prop("cat", cat(860, 1570), 1641)
     prop("pot_alley", pot(545, 1345, rnd, 0.9), 1345)
     prop("bench_l", bench(840, 1640, 210), 1640)
-    prop("bike_red", motorbike(810, 1440, "#D9463B"), 1440)
-    prop("bike_blue", motorbike(980, 1520, "#3F7DB5", -1), 1520)
-    prop("bike_fix", motorbike(CX + 345, 1420, "#9AA5AD", 1, "#5B4E45"), 1420)
+    prop("bike_red", motorbike(810, 1370, "#D9463B"), 1370)
+    prop("bike_blue", motorbike(980, 1385, "#3F7DB5", -1), 1385)
+    prop("bike_fix", motorbike(CX + 345, 1375, "#9AA5AD", 1, "#5B4E45"), 1375)
     prop("stool_tu", stool(CX + 185, 1432, 0.8, "#7A8894").replace("#F07A6E", "#A9B6C0"), 1431)
     prop("toolbox", [outlined([rect(CX + 232, 1436, 70, 40, "#D9463B", 6), rect(CX + 252, 1421, 30, 18, "#8E8A82", 5)], 3)], 1478)
 

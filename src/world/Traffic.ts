@@ -3,15 +3,17 @@ import { JUNCTION, type Light } from "./Signals";
 
 /** Xe cộ chạy trên đường (Phase 18): hai làn ngược chiều, mật độ theo giờ và thời tiết, xe buýt tuyến 08 tới trạm mỗi giờ. */
 export interface VehicleMeta { w: number; h: number; ax: number; ay: number; /** ảnh PNG (xe vẽ bằng AI); không có = id.svg */ file?: string;
-  /** 0.101: bánh xe cắt tròn từ chính ảnh xe (toạ độ theo ảnh PNG pw×ph, r = bán kính vòng cắt) — quay theo quãng đường xe chạy */ pw?: number; ph?: number; wheels?: { x: number; y: number; r: number; R: number; file: string }[] }
+  /** 0.101: bánh xe cắt tròn từ chính ảnh xe (toạ độ theo ảnh PNG pw×ph, r = bán kính vòng cắt) — quay theo quãng đường xe chạy */ pw?: number; ph?: number; wheels?: { x: number; y: number; r: number; R: number; file: string; /** lớp che (thân xe che trước bánh), không quay */ over?: string }[] }
 type Wx = "sunny" | "cloudy" | "lightRain" | "heavyRain";
-export interface Vehicle { uid: number; id: string; sp: Sprite; wheels?: Sprite[]; x: number; y: number; dir: 1 | -1; speed: number; cruise: number; len: number; stopAt?: number; wait: number; lane: number;
+export interface Vehicle { uid: number; id: string; sp: Sprite; wheels?: Sprite[]; overs?: Sprite[]; x: number; y: number; dir: 1 | -1; speed: number; cruise: number; len: number; stopAt?: number; wait: number; lane: number;
   /** Phase 33: xe cố tình vượt đèn đỏ; đã vượt qua ngã ba; đang bị lực lượng yêu cầu tấp vào lề tại x */ runner?: boolean; ranRed?: boolean; held?: number; /** sẽ rẽ vào đường nhánh ở ngã ba */ turn?: boolean }
 /** Xe từ đường nhánh chạy ra (nhìn từ phía trước). */
 interface SideVehicle { id: string; into: string; sp: Sprite; y: number; x: number; /** đang chạy vào trong đường nhánh (nhìn từ phía sau) */ up?: boolean }
 /** Một chỗ xe phải dừng khi đèn đỏ: vạch dừng của làn gần và làn xa, cùng trạng thái đèn. */
 export interface StopPoint { near: number; far: number; light: () => Light }
 /** Hình nhìn từ phía sau của xe rẽ vào đường nhánh. */
+/** Ảnh xe vẽ quay đầu sang TRÁI (xích lô: xe kéo ở trước, người đạp ở sau) → lật ngược để đầu xe đi đúng hướng. */
+const FACES_LEFT = new Set(["cyclo"]);
 const TURN_AS: Record<string, string> = { car_white: "car_back", car_blue: "car_back", taxi: "car_back", moto_red: "moto_back", moto_blue: "moto_back", moto_grey: "moto_back", moto_ship: "moto_back" };
 const SIDE_KINDS: [string, string][] = [["car_front", "car_white"], ["moto_front", "moto_blue"], ["moto_front", "moto_grey"]];
 
@@ -88,7 +90,7 @@ export class Traffic {
   private place(v: Vehicle): void {
     const m = this.meta[v.id];
     v.sp.anchor.set(m.ax, m.ay);
-    v.sp.scale.set(v.dir, 1); // texture đã được raster đúng cỡ hiển thị (xem World.rasterize)
+    v.sp.scale.set(FACES_LEFT.has(v.id) ? -v.dir : v.dir, 1); // texture đã được raster đúng cỡ hiển thị (xem World.rasterize)
     v.sp.position.set(v.x * this.rs, v.y * this.rs);
     v.sp.zIndex = v.y;
     this.placeWheels(v);
@@ -101,12 +103,15 @@ export class Traffic {
     const pw = m.pw ?? m.w, ph = m.ph ?? m.h, W = Math.ceil(m.w * 0.86 * this.rs), Hh = Math.ceil(m.h * 0.86 * this.rs);
     if (!v.wheels) {
       v.wheels = m.wheels.map(() => { const s = new Sprite(); s.anchor.set(0.5); v.sp.addChild(s); return s; });
+      v.overs = m.wheels.map((w) => { const s = new Sprite(); s.anchor.set(0.5); s.visible = !!w.over; v.sp.addChild(s); return s; });
     }
     m.wheels.forEach((w, i) => {
       const t = this.tex.get(v.id + ":w" + i);
       const s = v.wheels![i];
       if (t) s.texture = t;
       s.position.set((w.x / pw - m.ax) * W, (w.y / ph - m.ay) * Hh);
+      const o = v.overs?.[i], to = w.over ? this.tex.get(v.id + ":o" + i) : undefined;
+      if (o && to) { o.texture = to; o.visible = true; o.position.copyFrom(s.position); } else if (o) o.visible = false;
     });
   }
   private wheelRadius(v: Vehicle, i: number): number { const m = this.meta[v.id], w = m.wheels![i]; return Math.max(8, w.R / (m.pw ?? m.w) * m.w * 0.86); }
@@ -269,7 +274,7 @@ export class Traffic {
       }
       v.speed += Math.sign(want - v.speed) * Math.min(Math.abs(want - v.speed), 420 * dt);
       v.x += v.dir * v.speed * dt;
-      if (v.wheels) v.wheels.forEach((w, k) => { w.rotation += (v.speed * dt) / this.wheelRadius(v, k); });   // lăn không trượt: góc = quãng đường / bán kính lốp
+      if (v.wheels) v.wheels.forEach((w, k) => { w.rotation += (v.dir * Math.sign(v.sp.scale.x) * v.speed * dt) / this.wheelRadius(v, k); });   // lăn không trượt: góc = quãng đường / bán kính lốp
       if ((v.dir === 1 && v.x > this.worldWidth + MARGIN + 60) || (v.dir === -1 && v.x < -MARGIN - 60)) {
         this.layer.removeChild(v.sp); v.sp.destroy({ children: true }); this.vehicles.splice(i, 1);
         continue;

@@ -68,7 +68,9 @@ def pack(name, rgb, hue=None):
     # bảng màu 256 (có độ trong suốt) cho nhẹ
     q = strip.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
     q.save(os.path.join(OUT, name + ".png"), optimize=True)
-    return {"file": name + ".png", "n": 6, "w": cw, "h": ch, "body": int(round(H * f))}
+    widths = [(np.where(np.array(strip.crop((i * cw, 0, (i + 1) * cw, ch)))[..., 3] > 40)[1]) for i in range(6)]
+    stand = int(np.argmin([w.max() - w.min() for w in widths]))   # khung chân khép nhất = dáng đứng
+    return {"file": name + ".png", "n": 6, "w": cw, "h": ch, "body": int(round(H * f)), "stand": stand}
 
 
 def recolor(rgba, h0, h1, to, sat=1.0, val=1.0, smin=0.25):
@@ -86,6 +88,28 @@ def recolor(rgba, h0, h1, to, sat=1.0, val=1.0, smin=0.25):
     return out
 
 
+# Biến thể đổi màu quần áo (để người đi đường đỡ trùng nhau): tên mới → (bảng gốc, [(h0, h1, màu mới, sat, val, smin), ...])
+VARIANTS = {
+    "boy_b": ("boy", [(0.97, 1.0, 0.58, 1.0, 1.0, 0.55), (0.0, 0.04, 0.58, 1.0, 1.0, 0.55)]),                 # áo đỏ → xanh dương
+    "girl_b": ("girl", [(0.56, 0.72, 0.36, 1.0, 0.9, 0.2), (0.93, 1.0, 0.58, 1.0, 1.0, 0.25), (0.0, 0.03, 0.12, 1.0, 1.1, 0.3)]),   # váy xanh → xanh lá, cặp hồng → xanh, khăn đỏ → vàng
+    "office_b": ("office", [(0.55, 0.72, 0.36, 0.9, 1.0, 0.2)]),                                             # quần, cà vạt xanh → xanh rêu
+    "worker_b": ("worker", [(0.1, 0.19, 0.58, 1.0, 1.0, 0.45)]),                                             # mũ vàng → mũ xanh
+    "chutu_b": ("chutu", [(0.5, 0.72, 0.33, 0.9, 1.0, 0.18)]),                                               # áo xanh → xanh lá
+}
+
+
+def make_variants(meta):
+    for new, (base, specs) in VARIANTS.items():
+        if base not in meta:
+            continue
+        im = Image.open(os.path.join(OUT, meta[base]["file"])).convert("RGBA")
+        a = np.array(im)
+        for sp in specs:
+            a = recolor(a, *sp)
+        Image.fromarray(a, "RGBA").quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(OUT, new + ".png"), optimize=True)
+        meta[new] = dict(meta[base], file=new + ".png")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
@@ -101,6 +125,7 @@ def main():
         if name == "shipper":
             meta["shipper_o"] = pack("shipper_o", rgb, (0.22, 0.45, 0.07, 1.5, 1.25))
             meta["shipper_b"] = pack("shipper_b", rgb, (0.22, 0.45, 0.58))
+    make_variants(meta)
     with open(os.path.join(OUT, "walk.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
 
