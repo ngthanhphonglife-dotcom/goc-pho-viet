@@ -12,7 +12,8 @@ export const QUEUE_MAX = 6;
 const CX = 1080;
 /** Chỗ đứng: 0 = trước quầy (đang gọi món), 1–5 = hàng chờ phía trước bảng menu. */
 // 0.35: hàng chờ giãn ra và so le trước / sau để không đứng chồng lên nhau, bong bóng món không đè nhau
-const SLOTS: Pt[] = [{ x: CX + 640, y: 1592 }, { x: CX + 720, y: 1720 }, { x: CX + 830, y: 1760 }, { x: CX + 940, y: 1720 }, { x: CX + 1050, y: 1760 }, { x: CX + 1160, y: 1720 }];
+// 0.101.7: người vẽ lại to hơn bộ xương cũ nên giãn hàng chờ (cách nhau ~125 thay vì ~100) cho khỏi chồng thành cụm
+const SLOTS: Pt[] = [{ x: CX + 640, y: 1592 }, { x: CX + 740, y: 1722 }, { x: CX + 870, y: 1772 }, { x: CX + 1000, y: 1722 }, { x: CX + 1130, y: 1772 }, { x: CX + 1260, y: 1722 }];
 
 export interface Customer {
   uid: number;

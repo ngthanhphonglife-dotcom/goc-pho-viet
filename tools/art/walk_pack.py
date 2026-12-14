@@ -89,10 +89,13 @@ POSE_ORDER = ["talk", "wave", "sit", "serve", "fix"]
 POSE_SRC = os.path.join(HERE, "street2d_src", "poses")
 # bảng dáng riêng từng người (không phải bộ 5 dáng chuẩn của chủ quầy); tên dáng "sit_*" = vẫn đang ngồi ghế
 # Gemini vẽ dáng ngồi to hơn bảng đi bộ ~15-20%: hệ số thu về đúng cỡ đầu (so bằng mắt trên bản ghép đứng + ngồi)
-POSE_SCALE = {"chutu": 0.83, "mai": 0.83, "ongbay": 0.78}
+POSE_SCALE = {"chutu": 0.83, "mai": 0.83, "ongbay": 0.78, "cosau": 0.79, "bena": 0.77}
 POSE_ORDERS = {
     "chutu": ["fix", "sit", "sit_talk", "sit_wave"],
     "coba": ["talk", "wave"],
+    "cosau": ["talk", "wave"],
+    "bena": ["talk", "wave"],
+    "xeom": ["talk", "wave"],
     "mai": ["sit", "sit_talk"],
     "ongbay": ["sit", "sit_talk", "sit_wave"],
 }

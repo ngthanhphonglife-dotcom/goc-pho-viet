@@ -22,7 +22,7 @@ export interface Routine {
 }
 const H = (h: number, m = 0) => h * 60 + m;
 
-const TU = { x: CX + 185, y: 1432, dir: 1 as const };
+const TU = { x: CX + 250, y: 1436, dir: 1 as const };
 const BA = { x: CX + 960, y: 1325, dir: -1 as const };
 const MAI = { x: CX + 470, y: 1641, dir: 1 as const, stall: true };
 const SHELTER_SCRIPT: Script = [["idle", 5], ["talk", 2]];
@@ -87,10 +87,10 @@ export const ROUTINES: Record<string, Routine> = {
   ongbay: {
     door: { x: 6270, y: 1312 },
     slots: [
-      { from: H(6), to: H(9), what: "Ngồi hóng mát", x: 6140, y: 1422, dir: 1, script: [["sit", 7], ["talk", 2]] },
-      { from: H(9), to: H(15), what: "Về nhà nghỉ", x: 6140, y: 1422, dir: 1, script: [["idle", 5]], away: true },
-      { from: H(15), to: H(19), what: "Ngồi hóng mát", x: 6140, y: 1422, dir: 1, script: [["sit", 7], ["wave", 1.6]] },
-      { from: H(19), to: H(30), what: "Về nhà", x: 6140, y: 1422, dir: 1, script: [["idle", 5]], away: true },
+      { from: H(6), to: H(9), what: "Ngồi hóng mát", x: 6290, y: 1452, dir: 1, script: [["sit", 7], ["talk", 2]] },
+      { from: H(9), to: H(15), what: "Về nhà nghỉ", x: 6290, y: 1452, dir: 1, script: [["idle", 5]], away: true },
+      { from: H(15), to: H(19), what: "Ngồi hóng mát", x: 6290, y: 1452, dir: 1, script: [["sit", 7], ["wave", 1.6]] },
+      { from: H(19), to: H(30), what: "Về nhà", x: 6290, y: 1452, dir: 1, script: [["idle", 5]], away: true },
     ],
   },
   bena: {

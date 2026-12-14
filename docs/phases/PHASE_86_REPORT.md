@@ -84,6 +84,14 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Test:** `phase87.spec.ts` kiểm tra đủ các dáng đã nạp.
 - **Còn thiếu:** Cô Sáu, Chú Năm, Bé Na, Chú Bảy xe ôm chưa có dáng vẫy / nói riêng (tuỳ chọn), vẫn dùng khung đứng; vẫy khi phản ứng vẫn là bộ xương cũ.
 
+## 0.101.7: dáng nói / vẫy cho Cô Sáu, Bé Na, Chú Bảy xe ôm; sửa chỗ bị che; giãn hàng khách đợi
+- **Ảnh mới:** `poses/cosau.png`, `bena.png`, `xeom.png` (2 dáng mỗi người: đứng nói, đứng vẫy). `POSE_ORDERS` thêm 3 người; `POSE_SCALE` cosau 0.79, bena 0.77 (Gemini vẽ to hơn bảng đi bộ ~25%), xeom khớp sẵn.
+- **Chú Năm chưa dùng:** bảng dáng mới không có xe đẩy trái cây trong khi bảng đi bộ có, đứng lại sẽ mất xe. Ảnh để ở máy người vẽ, cần vẽ lại kèm xe đẩy (prompt: thêm "keep the wooden fruit cart in front of him, hands on its handles").
+- **Chú Tư dời** từ CX+185 sang CX+250 (y 1436) để khỏi bị cột biển "Đường Hiên Nhà" che (`StreetLife.ts`, `schedules.ts` TU, `phase14.spec.ts` cập nhật theo).
+- **Ông Bảy dời** từ (6140, 1422) sang (6290, 1452): ngồi ở mép phải, trước ghế dài, chân ghế dài không còn che ghế đẩu.
+- **Hàng khách đợi:** `Customers.ts` SLOTS giãn từ ~100 lên ~125 đơn vị (người vẽ lại to hơn bộ xương cũ nên chen thành cụm). Chưa chụp được hàng đầy đủ trong game để xem bằng mắt.
+- **Test:** `phase87` thêm 3 người. `phase14` (lịch sinh hoạt) vẫn rớt chập chờn: đã chạy lại trên bản trước 0.101.7, rớt 3/4 lần, vì Anh Hoàng (đi lang thang ngẫu nhiên) đi vào chỗ Mai; không do thay đổi này. Chưa sửa.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
