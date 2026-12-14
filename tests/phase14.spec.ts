@@ -21,12 +21,12 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
   const at = (h: number, m = 0) => G(page, `(t.forced = "sunny", t.set(1, H(${h}, ${m})), w.step(0.3), ["chutu", "coba", "mai"].map((id) => { const a = of(id); return [a.what, a.away, Math.round(a.x), Math.round(a.y)]; }))`);
 
   // --- 06:00 ván mới: ai ở chỗ nấy như trước giờ ---
-  expect(await at(6)).toEqual([["Sửa xe", false, CX + 185, 1432], ["Bán tạp hoá", false, CX + 960, 1325], ["Ngồi cà phê", false, CX + 470, 1641]]);
+  expect(await at(6)).toEqual([["Sửa xe", false, CX + 250, 1436], ["Bán tạp hoá", false, CX + 960, 1325], ["Ngồi cà phê", false, CX + 470, 1641]]);
   expect(await G(page, "L.snapshot().length")).toBe(14); // + Dì Chín bán trái cây (0.32) · 8 người phố Hiên Nhà + 5 người ở các khu mới (Phase 19)
 
   // --- theo giờ ---
   let r = await at(11, 45);
-  expect(r[0]).toEqual(["Nghỉ trưa", false, CX + 185, 1432]);
+  expect(r[0]).toEqual(["Nghỉ trưa", false, CX + 250, 1436]);
   expect(r[2].slice(0, 2)).toEqual(["Đi làm", true]);
   expect(["sit", "talk"]).toContain(await G(page, "of('chutu').anim"));
   // vắng mặt: không hiện, không chạm được
@@ -86,7 +86,7 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
   await G(page, "(t.forced = 'sunny', w.step(0.6))");
   expect(await G(page, "[of('chutu').what, of('chutu').moving]")).toEqual(["Sửa xe", true]);
   await G(page, "w.step(25)");
-  expect(await G(page, "['chutu', 'mai'].map((id) => { const a = of(id); return [a.what, a.moving, Math.round(a.x), Math.round(a.y)]; })")).toEqual([["Sửa xe", false, CX + 185, 1432], ["Ngồi cà phê", false, CX + 470, 1641]]);
+  expect(await G(page, "['chutu', 'mai'].map((id) => { const a = of(id); return [a.what, a.moving, Math.round(a.x), Math.round(a.y)]; })")).toEqual([["Sửa xe", false, CX + 250, 1436], ["Ngồi cà phê", false, CX + 470, 1641]]);
   expect(await G(page, "cs.raining")).toBe(false);
   // nhảy giờ khi đang mưa → đặt thẳng vào chỗ trú
   await G(page, "(t.forced = 'lightRain', t.set(1, H(8)), w.step(0.3))");

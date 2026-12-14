@@ -20,13 +20,13 @@ interface Walker { id: string; x: number; y: number; dir: 1 | -1; speed: number 
 const STATIONED: Stationed[] = [
   // chủ quầy đứng sau xe cà phê (chạm vào thì tính là chạm xe cà phê)
   { id: "player", x: CX + 662, y: 1395, dir: 1, tappable: false, script: [["idle", 4], ["brew", 3.2], ["idle", 2], ["serve", 1.6]] },
-  { id: "chutu", x: CX + 185, y: 1432, dir: 1, script: [["fix", 6], ["sit", 2.2]] },
+  { id: "chutu", x: CX + 250, y: 1436, dir: 1, script: [["fix", 6], ["sit", 2.2]] },
   { id: "coba", x: CX + 960, y: 1325, dir: -1, script: [["idle", 5], ["wave", 1.6], ["idle", 4], ["talk", 2.2]] },
   { id: "mai", x: CX + 470, y: 1641, dir: 1, script: [["sit", 6], ["talk", 2]] },
   // Phase 19: người ở các khu mới (lịch theo giờ trong data/schedules.ts)
   { id: "cosau", x: 4825, y: 1332, dir: 1, script: [["idle", 5], ["wave", 1.6]] },
   { id: "chunam", x: 5090, y: 1332, dir: -1, script: [["idle", 5], ["talk", 2]] },
-  { id: "ongbay", x: 6140, y: 1422, dir: 1, script: [["sit", 6]] },
+  { id: "ongbay", x: 6290, y: 1452, dir: 1, script: [["sit", 6]] },
   { id: "bena", x: 6480, y: 1500, dir: -1, script: [["idle", 3], ["wave", 1.6]] },
   { id: "anhphong", x: 7900, y: 1316, dir: 1, script: [["idle", 5]] },
   // 0.35: chú Bảy xe ôm ngồi chờ khách sát lề
