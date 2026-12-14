@@ -5,6 +5,7 @@ Khu phố Hiên Nhà — vẽ vector gốc, theo lớp (xa → gần). Mỗi l�
 
 Bám bố cục ảnh Master Reference nhưng mọi nét đều vẽ mới.
 """
+import json
 import math
 import os
 import random
@@ -404,7 +405,7 @@ def pole(dx):
 
 
 # 0.33.1: cột điện cách đều hơn, tránh vạch qua đường, cụm đèn tín hiệu và miệng đường nhánh (3160–3340)
-POLES = [330, CX, 2125, 3155]   # 0.37.2: cột cuối dời về trước UBND phường (trước đây chắn ngang mặt tiền UBND)
+POLES = [330, CX + 76, 2125, 3155]   # 0.37.2: cột cuối dời về trước UBND phường (trước đây chắn ngang mặt tiền UBND)
 
 
 def wires():
@@ -547,11 +548,46 @@ def sign_post(x, y, h=420):
     return outlined([rect(x - 6, y - h, 12, h, "#8E8A82", 3)], 3) + "\n" + ellipse(x, y, 22, 6, "#000000", 'opacity="0.15"')
 
 
+
+BACKDROP = {"far": [], "back": []}
+
+
+def ai_backdrop():
+    """Nhà nền chibi AI cho lớp xa / sau (street2d_backdrop.py): xếp nối tiếp, xen kẽ kiểu và chiều lật, cao thấp khác nhau, không đặt trùng hai nhà giống nhau liền nhau."""
+    with open(os.path.join(HERE, "..", "..", "public", "art", "street2d", "backdrop.json"), encoding="utf-8") as f:
+        meta = json.load(f)
+    ids = sorted(meta)
+    out = {}
+    for name, LW, prefix, base, lo, hi, seed, gap in [("back", 1080 + int((WW - 1080) * 0.5), "bk_", 1340, 1.18, 1.5, 7, (-30, 40)),
+                                                       ("far", 1080 + int((WW - 1080) * 0.25), "fr_", 1320, 1.35, 1.75, 19, (-10, 30))]:
+        rnd = random.Random(seed)
+        lst, x, last = [], -60, None
+        order = []
+        while x < LW + 60:
+            if not order:
+                order = ids[:]
+                rnd.shuffle(order)
+                if order[0] == last:
+                    order.append(order.pop(0))
+            k = order.pop(0)
+            last = k
+            m = meta[k]
+            sc = rnd.uniform(lo, hi)
+            w = round(m["w"] * sc)
+            h = round(w * m["h"] / m["w"])
+            lst.append({"file": prefix + k + ".png", "x": x, "y": base - h, "w": w, "h": h, "flip": rnd.random() < 0.5, "id": k})
+            x += w + rnd.randint(*gap)
+        out[name] = lst
+    return out
+
+
 # ---------------------------------------------------------------- lớp xa
 
 def layer_far():
     """Dãy nhà rất xa (parallax 0.25), màu nhạt."""
     LW = 1080 + int((WW - 1080) * 0.25)
+    if AI2D:   # nhà chibi AI (BACKDROP["far"]) vẽ bằng ảnh; không còn nhà vector
+        return LW, ""
     rnd = random.Random(31)
     b = []
     x = -30
@@ -579,6 +615,13 @@ def layer_far():
 def layer_back():
     """Nhà phía sau (parallax 0.5). Nhà hồng của Phase 0 nằm đúng vị trí cũ khi camera ở giữa."""
     LW = 1080 + int((WW - 1080) * 0.5)
+    if AI2D:   # nhà chibi AI (BACKDROP["back"]); chỉ vẽ lại biển trường / điện lực lên đúng căn gần vị trí đó
+        b = []
+        for target, lines_, bg in [(1080 + (6660 - 1080) * 0.5, [("TRƯỜNG TIỂU HỌC", 26), ("HIÊN NHÀ", 30)], "#2F65A7"),
+                                   (1080 + (8100 - 1080) * 0.5, [("ĐIỆN LỰC", 30), ("HIÊN NHÀ", 24)], "#C8362E")]:
+            sp = min(BACKDROP["back"], key=lambda q: abs(q["x"] + q["w"] / 2 - target))
+            b.append(sign_board(sp["x"] + sp["w"] * 0.12, sp["y"] + sp["h"] * 0.12, sp["w"] * 0.76, 92, bg, lines_, "#FFF8EC"))
+        return LW, "\n".join(b)
     rnd = random.Random(41)
     b = []
     houses = [(20, 270, 520, "#DCCBA4", "#B5583F"), (330, 310, 400, "#C9D9C4", None), (1090, 280, 500, "#E5D2A9", "#B5583F"),
@@ -1424,7 +1467,7 @@ def build_props():
     b.append(rect(66, 822, 9, 856, "#000000", 0, 'opacity="0.18"'))
     b += [outlined([rect(70, 835, 170, 100, "#2F65A7", 10)], 4), rect(80, 845, 150, 80, "none", 6, 'stroke="#FFFFFF" stroke-width="3"'),
           text("ĐƯỜNG", 155, 875, 22, "#FFFFFF", "Bold"), text("HIÊN NHÀ", 155, 912, 32, "#FFFFFF", "Bold")]
-    prop("street_sign", b, 1680, CX)
+    prop("street_sign", b, 1680, CX - 46)
     b = [oshadow(80, 1660, 130, 44, 0.32), outlined([circle(110 + 44 * DX, 1660 + 44 * DY, 14, "#2E2B2B"), circle(190 + 44 * DX, 1660 + 44 * DY, 14, "#2E2B2B")], 3),
          obox(88, 1650, 124, 172, 42, "#3F8A4F"), obox(80, 1478, 140, 28, 48, "#337443", top="#4FA060"),
          text("GIỮ", 150, 1530, 24, "#E7F2DC", "Bold"), text("PHỐ SẠCH", 150, 1562, 22, "#E7F2DC", "Bold"), text("ĐẸP", 150, 1594, 24, "#E7F2DC", "Bold"),
@@ -1470,7 +1513,7 @@ def build_props():
 
 # ---------------------------------------------------------------- xuất file
 
-SOLID = {"pole_": None, "cat": None, "toolbox": None, "dog": [CX + 1005, CX + 1075], "parasol": [224, 276], "street_sign": [CX + 52, CX + 76],
+SOLID = {"pole_": None, "cat": None, "toolbox": None, "dog": [CX + 1005, CX + 1075], "parasol": [224, 276], "street_sign": [CX + 6, CX + 30],
          "bus_stop": [2818, 2842], "river_sign": [3128, 3152], 
          "cart_style_": None, "canopy_": None, "machine_": None, "cart_deco_": None, "chalkboard_": None, "seats_": None}
 # đạo cụ thuộc về quầy cà phê: dời quầy thì đi theo (Phase 19)
@@ -1479,7 +1522,7 @@ STALL_EXACT = {"stool_a", "stool_b", "table_red"}
 STALL_HOTSPOTS = ("cart", "menu")
 # vật cản tĩnh trên vỉa hè (gốc cây, cột điện): [x0, y0, x1, y1]
 ZONE_LAMPS = [Z_PARK[0] + 530, Z_PARK[0] + 1130, Z_RIVER[0] + 440, Z_RIVER[0] + 780]
-SOLIDS = ([[CX + 25, 1300, CX + 105, 1346], [2683, 1300, 2729, 1348]] + [[dx + 100, 1690, dx + 150, 1724] for dx in POLES]
+SOLIDS = ([[CX - 180, 1300, CX - 100, 1346], [2683, 1300, 2729, 1348]] + [[dx + 100, 1690, dx + 150, 1724] for dx in POLES]
           + [[tx - 22, 1300, tx + 24, 1348] for tx in ZONE_TREES] + [[lx - 16, 1300, lx + 16, 1334] for lx in ZONE_LAMPS])
 
 
@@ -1529,7 +1572,7 @@ def scenery_sprites():
         hh = round(h if h else a["h"] * (w / a["w"] if wid else scale))
         out.append({"file": a["file"], "x": round(x if x is not None else cx - w / 2), "y": round(y if y is not None else bottom - hh), "w": w, "h": hh, "top": True, "id": sid or key})
 
-    put("tree_p1", CX + 150, 1348, 1.15, sid="tree_street")
+    put("tree_p1", CX - 140, 1348, 0.55, sid="tree_street")
     put("tree_p3", 2930, 1348, 0.62, sid="tree_small")
     for i, tx in enumerate(ZONE_TREES):
         put(["tree_p2", "tree_p4"][i % 2], tx, 1348, 1.0, sid="tree_zone%d" % i)
@@ -1600,6 +1643,8 @@ def main():
     for f in os.listdir(os.path.join(OUT, "props")):
         os.remove(os.path.join(OUT, "props", f))
 
+    if AI2D:
+        BACKDROP.update(ai_backdrop())
     lw_far, far = layer_far()
     lw_back, back = layer_back()
     lw_main, main_chunks = layer_main()
@@ -1646,8 +1691,12 @@ def main():
             continue
         with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
             f.write(svg(lw, H, body, name, defs))
-        im, bb = render_bbox(body, lw, defs)
-        layers.append({"name": name, "width": lw, "parallax": par, "bbox": bb})
+        if AI2D:
+            bb = [0, 250, lw, 1408 if name == "back" else 1376] if name in BACKDROP else render_bbox(body, lw, defs)[1]
+            layers.append({"name": name, "width": lw, "parallax": par, "bbox": bb, "sprites": BACKDROP.get(name, [])})
+        else:
+            im, bb = render_bbox(body, lw, defs)
+            layers.append({"name": name, "width": lw, "parallax": par, "bbox": bb})
         print("ok", name, lw, bb)
 
     props = []

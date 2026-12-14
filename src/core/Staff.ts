@@ -44,8 +44,8 @@ export interface StaffDef {
 }
 
 export const STAFF: StaffDef[] = [
-  { id: "mai", name: "Mai", look: "mai", trait: "Sinh viên mỹ thuật, dễ thương, nhớ tên khách quen", strength: "Giao món nhanh, khách vui nên boa thêm", wage: 150_000, needRep: 3, needStall: 2, brew: 13, good: 0.3, deliver: 2.5, tip: 1.1 },
-  { id: "tu", name: "Tú", look: "sv1", trait: "Cậu sinh viên năm hai lanh lẹ, hay làm vội", strength: "Pha nhanh nhất, nhưng đôi khi ẩu", wage: 120_000, needRep: 2, brew: 8, good: 0.15, deliver: 3.5 },
+  { id: "mai", name: "Mai", look: "mai", trait: "Sinh viên mỹ thuật, dễ thương, nhớ tên khách quen", strength: "Giao món nhanh, khách vui nên boa thêm", wage: 150_000, needRep: 2, needStall: 2, brew: 13, good: 0.3, deliver: 2.5, tip: 1.1 },
+  { id: "tu", name: "Tú", look: "sv1", trait: "Cậu sinh viên năm hai lanh lẹ, hay làm vội", strength: "Pha nhanh nhất, nhưng đôi khi ẩu", wage: 120_000, needRep: 1, brew: 8, good: 0.15, deliver: 3.5 },
   { id: "ngan", name: "Ngân", look: "sv2", trait: "Vui tính, nói chuyện có duyên", strength: "Giữ khách: khách chờ lâu cũng không bực", wage: 130_000, needRep: 2, brew: 12, good: 0.25, deliver: 3.5, calm: 0.6 },
   { id: "hanh", name: "Chị Hạnh", look: "kh_vp2", trait: "Từng đứng quầy cà phê mười năm, kỹ tính", strength: "Pha khéo: ly ngon đều tay", wage: 200_000, needRep: 4, brew: 14, good: 0.6, deliver: 4 },
 ];

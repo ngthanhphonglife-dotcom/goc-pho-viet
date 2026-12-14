@@ -106,6 +106,16 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Test:** `phase87` thêm chunam vào danh sách dáng.
 - Từ nay **không còn nhân vật nào thiếu dáng nói / vẫy** trong bộ ảnh đã vẽ.
 
+## 0.101.10: nhà chibi phía sau, cột điện / cây cối bố trí lại, khách đợi có thói quen riêng, cân bằng màn dọc và người phụ bán
+- **Nhà phía sau và nhà xa:** lớp `back` và `far` không còn dãy nhà vẽ vector cũ. `tools/art/street2d_backdrop.py` làm sương mờ 10 căn chibi chưa dùng (h3, h4, h10, h11, h12, h14, site, villa, conv, church) thành `bk_*.png` (mờ nhẹ) và `fr_*.png` (mờ nhiều); `world.py` xếp nối nhau với cỡ và lật ngẫu nhiên có hạt giống cố định (`ai_backdrop`), ghi vào `layers.json` (far 6, back 7 căn). `World.ts` vẽ `sprites` cho cả lớp không chia mảnh. Biển trường học / điện lực vẫn đặt trên nhà sau.
+- **Cột điện và cây:** cột thứ hai dời sang CX+76 (trục ≈1290), biển "Đường Hiên Nhà" dời sang CX-46; cây tử đằng đầu phố thu nhỏ (0.55) và dời sang CX-140 để không che biển "SỬA XE CHÚ TƯ". Đã chụp 4 đoạn phố (x=600, 1500, 2400, 3100) để xem. Dây điện vẫn là chùm thẳng nối đầu cột, chưa vẽ lại.
+- **Màn dọc bớt to:** `PORTRAIT_SPAN` 2540 → 3100; bề ngang nhìn thấy ở 390 px từ 1174 lên 1432 đơn vị (`ui-layout` cập nhật 1432).
+- **Người phụ bán sớm hơn:** Tú mở ở uy tín Lv.1 (trước Lv.2), Mai ở Lv.2 + quầy Lv.2 (trước Lv.3). Mốc điểm uy tín giữ nguyên (45 / 140 / 300 / 550; game đã bắt đầu ở 35 điểm).
+- **Khách xếp hàng không đứng trơ:** `Customers.ts` thêm `WAIT_HABITS`: mỗi loại khách một thói quen và câu nói riêng. Văn phòng hay coi đồng hồ ("Sắp trễ họp rồi…"), học sinh tán chuyện và vẫy tay, shipper bấm điện thoại giục đơn, khách vãng lai nhìn quanh khen quán. Hai người đứng cạnh nhau quay mặt vào nhau nói qua nói lại. Lời hiện ở bong bóng nhỏ trên bong bóng món, mất khi hàng dịch lên.
+- **Người đứng tại chỗ có lời riêng:** `StreetLife.ts` thêm `MURMURS` cho Chú Tư, Cô Ba, Mai, Cô Sáu, Chú Năm, Ông Bảy, Bé Na, Anh Phong, Chú Bảy xe ôm; kịch bản mỗi người dài hơn và khác nhau (nói, vẫy, làm việc).
+- **Prompt vẽ tiếp:** `prompt_xe_cafe_ban_pha.html` (5 bảng: xe cà phê 4 cấp, dụng cụ bàn pha, nguyên liệu, đồ uống / món ăn, biểu tượng nâng cấp + mặt bàn). Xe cà phê ngoài phố, bàn pha và tranh dẫn truyện vẫn là hình cũ cho tới khi có ảnh.
+- **Test:** phase8/11/14/19/2/34/35/36/41/42/51/55/87, minds035, ui-layout đạt.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

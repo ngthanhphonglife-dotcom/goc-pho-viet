@@ -677,6 +677,7 @@ export class Boot {
       // 0.35: cư dân tự ghé quầy khi quầy đang bán và hàng chưa quá dài; lời khen / chê lan trên phố đổi uy tín (tối đa 3 điểm mỗi ngày)
       const M = this.world.minds;
       M.tr = tr;
+      this.world.customers.tr = tr;
       M.onChange = () => { if (this.screen === "game") this.state.patchQuiet({ minds: M.save() }); };
       M.shop = () => this.state.value.profile?.shop || "quán";
       M.stallOpen = () => this.screen === "game" && !this.tutorial.active && this.world.customers.autoSpawn && this.world.customers.rate() > 0 && this.world.customers.queue.length < 4;

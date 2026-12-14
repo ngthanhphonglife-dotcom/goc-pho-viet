@@ -74,7 +74,7 @@ const VIEW_W = 1600;
 /** Dải vỉa hè bên này đường vẽ thêm dưới mép phố, để lùi camera ra mà không hở nền. */
 const EXT = 1500;
 /** Chơi dọc: chiều cao phố nhìn thấy tối thiểu (từ đỉnh trời tới 200 đơn vị dưới mép đường) — màn hình dài phóng to vừa đủ, không còn dải vỉa hè trống phía dưới. */
-const PORTRAIT_SPAN = 2540;
+const PORTRAIT_SPAN = 3100;
 const LAND_FOCUS = 0.52;
 /** Lớp đạo cụ nằm ngay sau lớp này. */
 const ACTORS_AFTER = "main";
@@ -1971,7 +1971,21 @@ export class World {
       // ô theo pixel nguyên → các ô khít nhau, không hở đường nối
       for (let px = Math.floor(x0 * rs); px < Math.ceil(x1 * rs); px += tilePx) {
         const pw = Math.min(tilePx, Math.ceil(x1 * rs) - px);
-        const tex = this.makeTexture(l.name, pw, ph, (ctx) => ctx.drawImage(img, -px, -py0, l.width * rs, H * rs));
+        const tex = this.makeTexture(l.name, pw, ph, (ctx) => {
+          // 0.102: nhà nền chibi AI của lớp xa / sau (ảnh đã làm mờ sương); biển hiệu vector vẽ đè lên
+          for (const sp of l.sprites ?? []) {
+            const sx0 = Math.floor(sp.x * rs) - px, sx1 = Math.ceil((sp.x + sp.w) * rs) - px;
+            if (sx1 <= 0 || sx0 >= pw) continue;
+            const im = this.images.get("spr:" + sp.file);
+            if (!im) continue;
+            const sy0 = Math.floor(sp.y * rs) - py0, sh = Math.ceil((sp.y + sp.h) * rs) - Math.floor(sp.y * rs);
+            ctx.save();
+            if (sp.flip) { ctx.translate(sx0 + (sx1 - sx0), 0); ctx.scale(-1, 1); ctx.drawImage(im, 0, sy0, sx1 - sx0, sh); }
+            else ctx.drawImage(im, sx0, sy0, sx1 - sx0, sh);
+            ctx.restore();
+          }
+          ctx.drawImage(img, -px, -py0, l.width * rs, H * rs);
+        });
         const sp = new Sprite(tex);
         sp.label = l.name;
         sp.position.set(px, py0);

@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, type Texture } from "pixi.js";
+import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { Character, type CharInfo, type CharTextures, type Rig } from "./Character";
 import type { NavGrid, Pt } from "./Nav";
 
@@ -44,7 +44,16 @@ export interface Customer {
   seat?: number; sitT?: number; more?: string | null; asked?: boolean;
   /** Phase 56: khách vãng lai sang quán đối diện (băng qua đường, đứng mua bên đó rồi đi) */
   rival?: boolean; rivalT?: number;
+  /** 0.101.10: việc làm lúc đứng chờ (mỗi loại khách một kiểu) — đếm ngược tới việc kế, việc đang làm, câu đang nói */
+  idleT?: number; act?: { kind: "look" | "talk" | "wave" | "watch" | "phone"; t: number }; line?: string; lineT?: number;
 }
+/** 0.101.10: lúc xếp hàng, mỗi loại khách có thói quen riêng và câu nói riêng (không đứng trơ như tượng). */
+export const WAIT_HABITS: Record<CustomerType, { acts: ("look" | "talk" | "wave" | "watch" | "phone")[]; every: [number, number]; lines: string[]; chat: string[] }> = {
+  office: { acts: ["watch", "watch", "look", "talk"], every: [2.5, 5], lines: ["Sắp trễ họp rồi…", "Một ly thôi, nhanh giùm nha.", "Sáng nay deadline dồn tới.", "Thơm ghê, chắc ngon."], chat: ["Anh cũng ghé đây hả?", "Ly đen đá thôi, quen rồi."] },
+  student: { acts: ["talk", "talk", "wave", "look"], every: [2, 4], lines: ["Mày làm bài chưa?", "Trà tắc hôm nay đông ghê!", "Tí nữa trống đánh rồi nè.", "Cho tao xin ngụm nha."], chat: ["Chiều nay có kiểm tra á.", "Nhà mày ở đâu vậy?"] },
+  shipper: { acts: ["phone", "phone", "watch", "look"], every: [2, 4], lines: ["Đơn này gấp quá trời…", "Chị ơi, cho em ly nhanh nha.", "Khách nhắn hối rồi nè.", "Kẹt xe muốn xỉu."], chat: ["Ông chạy khu nào vậy?", "Hôm nay mưa là đơn nhiều."] },
+  casual: { acts: ["look", "look", "wave", "talk"], every: [3, 6], lines: ["Quán xinh ghê.", "Nghe mùi cà phê là mê liền.", "Hôm nay trời đẹp nhỉ.", "Để coi nay uống gì nè."], chat: ["Quán mới mở hả bạn?", "Nghe nói ở đây ngon lắm."] },
+};
 /** Phase 51: một chỗ ngồi — ghế (chỗ khách ngồi, hướng mặt) và mặt bàn (chỗ để ly bẩn). */
 export interface Seat { x: number; y: number; dir: 1 | -1; tx: number; ty: number }
 export const SEAT_RULES = { sit: [20, 34] as [number, number], askAt: 12, more: 0.4, wait: 28 };
@@ -56,6 +65,7 @@ export class Customers {
   /** Hàng chờ theo thứ tự (phần tử 0 = đầu hàng). */
   readonly queue: Customer[] = [];
   autoSpawn = true;
+  tr: (s: string) => string = (s) => s;
   /** Hỗ trợ mù màu (Phase 23): thanh kiên nhẫn dùng xanh dương → cam → nâu sẫm thay cho xanh lá → vàng → đỏ. */
   colorblind = false;
   /** Quầy đang lệch bao nhiêu so với chỗ gốc ở phố Hiên Nhà (Phase 19). */
@@ -348,7 +358,7 @@ export class Customers {
       // dồn hàng (khách đang ngồi không nằm trong hàng)
       if (cu.state === "arriving" || cu.state === "waiting") {
         const slot = this.queue.indexOf(cu);
-        if (slot !== cu.slot) { cu.slot = slot; this.go(cu, { x: SLOTS[slot].x + this.dx, y: SLOTS[slot].y }); cu.state = "arriving"; changed = true; }
+        if (slot !== cu.slot) { cu.slot = slot; cu.act = undefined; cu.line = undefined; cu.lineT = undefined; this.go(cu, { x: SLOTS[slot].x + this.dx, y: SLOTS[slot].y }); cu.state = "arriving"; changed = true; }
       }
       // đi theo đường
       if (cu.path.length) {
@@ -400,6 +410,7 @@ export class Customers {
           cu.state = "waiting";
           c.play("idle");
           c.dir = -1;
+          cu.idleT = 0.8 + Math.random() * 2; cu.act = undefined;
           changed = true;
         }
       } else if (cu.rival && cu.rivalT !== undefined && cu.rivalT > 0) {
@@ -418,6 +429,7 @@ export class Customers {
           if (cu.patience <= 0) { this.standUp(cu, "meh"); changed = false; }
         } else if ((cu.sitT ?? 0) <= 0) { this.standUp(cu, cu.mood === "happy" ? "happy" : "ok"); changed = false; }
       } else if (cu.state === "waiting" && !paused) {
+        this.waitHabit(cu, dt);
         cu.patience -= dt * (cu.slot === 0 ? 1 : 0.5) * this.drainMul();
         if (cu.patience <= 0) { this.onLost(cu); this.leave(cu, "angry"); changed = false; }
       }
@@ -432,6 +444,61 @@ export class Customers {
   }
 
   // ------------------------------------------------------------------ bong bóng món + thanh kiên nhẫn
+
+  /** 0.101.10: việc làm khi đứng chờ — nhìn quanh, coi đồng hồ, bấm điện thoại, vẫy tay, trò chuyện với người đứng cạnh. */
+  private waitHabit(cu: Customer, dt: number): void {
+    const c = cu.c, H = WAIT_HABITS[cu.type];
+    if (cu.lineT !== undefined && cu.lineT > 0) { cu.lineT -= dt; if (cu.lineT <= 0) { cu.line = undefined; this.drawLine(cu); } }
+    if (cu.act) {
+      cu.act.t -= dt;
+      if (cu.act.t <= 0) { cu.act = undefined; c.play("idle"); c.dir = -1; cu.idleT = H.every[0] + Math.random() * (H.every[1] - H.every[0]); }
+      return;
+    }
+    cu.idleT = (cu.idleT ?? 1) - dt;
+    if (cu.idleT > 0) return;
+    const kind = H.acts[Math.floor(Math.random() * H.acts.length)];
+    const next = this.queue[cu.slot + 1], prev = this.queue[cu.slot - 1];
+    const mate = [next, prev].find((o) => o && o.state === "waiting" && Math.abs(o.c.wx - c.wx) < 220 && Math.abs(o.c.wy - c.wy) < 200);
+    if (kind === "talk" && mate && !mate.act) {
+      // hai người đứng cạnh nhau quay mặt vào nhau, nói qua nói lại
+      const a = cu, b = mate;
+      const dir = b.c.wx >= a.c.wx ? 1 : -1;
+      a.act = { kind: "talk", t: 3.6 }; b.act = { kind: "talk", t: 3.6 };
+      a.c.dir = dir; b.c.dir = dir === 1 ? -1 : 1;
+      a.c.play("talk"); b.c.play("idle");
+      this.say(a, H.chat[Math.floor(Math.random() * H.chat.length)], 1.8);
+      b.lineT = undefined; b.idleT = 1.8;
+      const reply = WAIT_HABITS[b.type].chat[Math.floor(Math.random() * WAIT_HABITS[b.type].chat.length)];
+      window.setTimeout(() => { if (b.state === "waiting" && b.act) { b.c.play("talk"); a.c.play("idle"); this.say(b, reply, 1.8); } }, 1900);
+      return;
+    }
+    if (kind === "talk") { cu.act = { kind: "talk", t: 2.4 }; c.play("talk"); this.say(cu, H.lines[Math.floor(Math.random() * H.lines.length)], 2.2); return; }
+    if (kind === "wave") { cu.act = { kind: "wave", t: 1.6 }; c.dir = Math.random() < 0.5 ? 1 : -1; c.play("wave"); return; }
+    if (kind === "phone" || kind === "watch") { cu.act = { kind, t: 2.2 }; c.play("idle"); c.dir = 1; if (Math.random() < 0.5) this.say(cu, H.lines[Math.floor(Math.random() * H.lines.length)], 2); return; }
+    cu.act = { kind: "look", t: 2 }; c.dir = Math.random() < 0.5 ? 1 : -1; c.play("idle");
+  }
+
+  private say(cu: Customer, text: string, sec: number): void { cu.line = text; cu.lineT = sec; this.drawLine(cu); }
+
+  /** Câu nói lúc chờ: bong bóng nhỏ phía trên bong bóng món. */
+  private drawLine(cu: Customer): void {
+    const b = cu.bubble;
+    const old = b.getChildByLabel("line");
+    if (old) { b.removeChild(old); old.destroy({ children: true }); }
+    if (!cu.line || cu.state !== "waiting") return;
+    const t = new Text({ text: this.tr(cu.line), style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "600", fontSize: 28, fill: 0x3b2a28, wordWrap: true, wordWrapWidth: 300, align: "center", lineHeight: 34 } });
+    t.anchor.set(0.5, 1);
+    const w = t.width + 28, h = t.height + 16;
+    const g = new Graphics();
+    g.roundRect(-w / 2, -h, w, h, 16).fill({ color: 0xfffdf6, alpha: 0.96 }).stroke({ color: 0x4b2e2e, width: 3 });
+    g.poly([-9, -1, 9, -1, 0, 14]).fill(0xfffdf6).stroke({ color: 0x4b2e2e, width: 3 });
+    t.position.set(0, -8);
+    const box = new Container();
+    box.label = "line";
+    box.addChild(g, t);
+    box.position.set(0, -122);
+    b.addChild(box);
+  }
 
   private drawBubble(cu: Customer): void {
     const b = cu.bubble;
@@ -470,6 +537,7 @@ export class Customers {
       b.addChild(bar);
     }
     b.scale.set(this.rs * 0.95);
+    if (cu.line) this.drawLine(cu);
   }
 
   private placeBubble(cu: Customer): void {
