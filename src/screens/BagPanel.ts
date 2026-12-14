@@ -11,6 +11,7 @@ import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import type { Papers } from "../core/Papers";
 import { renderPapers } from "./OfficePanels";
+import { portraitFile } from "../data/portraitIds";
 
 const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const DECOR_ART = import.meta.env.BASE_URL + "art/decor/";
@@ -86,7 +87,7 @@ export class BagPanel extends Modal {
   private profile(page: HTMLElement): void {
     const m = this.ach.metrics, p = this.ach.profile;
     const head = el("div", "pf-head", page);
-    img(CHARS + "portrait_" + this.playerLook() + ".svg", "fr-portrait", head, "Chủ quán");
+    img(CHARS + portraitFile(this.playerLook()), "fr-portrait", head, "Chủ quán");
     const t = el("div", "pf-names", head);
     for (const [key, label, value] of [["name", "Tên của bạn", p.name], ["shop", "Tên thương hiệu", p.shop]] as const) {
       const row = el("label", "pf-field", t);

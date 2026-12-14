@@ -116,11 +116,11 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   expect(await G(page, "[w.life.agent('player').c.info.id, d.playerLook]")).toEqual(["player_f", "player_f"]);
   // rồi mới tới lời Chú Tư, đúng cốt truyện mới
   await page.waitForFunction(() => (window as any).__gpv.dialogue.state.open === true, null, { timeout: 20_000 });
-  expect(await G(page, "d.state.text")).toContain("Ủa, Thảo đó hả? Chú là Tư, sửa xe sát bên. Nghe nói con bỏ việc văn phòng");
-  await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 6 && d.state.open && !d.state.text.includes("Con mới mua lại chiếc xe cũ"); i++) { if (d.state.typing) d.advance(); d.advance(); await new Promise((r) => setTimeout(r, 60)); } });
-  expect(await G(page, "d.state.text")).toContain("đặt tên là “Cà phê Mộc Miên”");
+  expect(await G(page, "d.state.text")).toContain("Ủa, Thảo đó hả? Chú là Tư, sửa xe sát bên. Bỏ văn phòng ra bán cà phê hả");
+  await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 6 && d.state.open && !d.state.text.includes("Con mới mua xe"); i++) { if (d.state.typing) d.advance(); d.advance(); await new Promise((r) => setTimeout(r, 60)); } });
+  expect(await G(page, "d.state.text")).toContain("đặt tên “Cà phê Mộc Miên”");
   expect(await G(page, "b.story.motive")).toBe("dream");
-  expect(await page.locator(".dlg-portrait").getAttribute("src")).toContain("portrait_player_f.svg");
+  expect(await page.locator(".dlg-portrait").getAttribute("src")).toContain("portrait_player_f.png");
   await page.waitForTimeout(400);
   await page.screenshot({ path: shot(info, "chu_quay_nu") });
   await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 40 && d.state.open; i++) { const s = d.state; if (s.typing) d.advance(); else if (s.choices.length) d.choose(1); else d.advance(); await new Promise((r) => setTimeout(r, 30)); } });
@@ -129,7 +129,7 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   await G(page, "(b.bagPanel.show('profile'), 0)");
   const bag = page.locator('[data-name="Bag"]');
   await expect(bag).toBeVisible();
-  expect(await bag.locator(".fr-portrait").first().getAttribute("src")).toContain("portrait_player_f.svg");
+  expect(await bag.locator(".fr-portrait").first().getAttribute("src")).toContain("portrait_player_f.png");
   await expect(bag.locator('[data-field="motive"]')).toHaveText("Vì sao ra bán cà phê: Mê cà phê");
   const shopInput = bag.locator('[data-field="shop"]');
   await shopInput.fill("Tiệm Nắng");

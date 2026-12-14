@@ -3,6 +3,7 @@ import { shopSvg } from "./DreamPanel";
 import { kioskSvg } from "./RivalPanel";
 import { button, el } from "./dom";
 import { Modal } from "./screens";
+import { portraitFile } from "../data/portraitIds";
 
 const ART = import.meta.env.BASE_URL + "art/";
 const O = "#4b2e2e";
@@ -58,7 +59,7 @@ export function momentArt(p: Photo, h: Pick<AlbumHooks, "brand" | "gender" | "ur
         + `<rect x="196" y="40" width="80" height="40" rx="8" fill="#fffaf1" stroke="${O}" stroke-width="3"/><text x="236" y="68" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="22" fill="#b5473f">#${n}</text>`, "ly");
     }
     case "khach-quen":
-      return svg(day() + cart(100, 172) + (p.look ? face(`${ART}chars/portrait_${p.look}.svg`, 236, 92, 50) : "") + heart(290, 40), "khách quen");
+      return svg(day() + cart(100, 172) + (p.look ? face(`${ART}chars/${portraitFile(p.look)}`, 236, 92, 50) : "") + heart(290, 40), "khách quen");
     case "lv3": case "lv5": {
       const n = p.kind === "lv3" ? 3 : 5;
       let s = day("#bfe0f0") + cart(160, 176);
@@ -102,13 +103,13 @@ export function momentArt(p: Photo, h: Pick<AlbumHooks, "brand" | "gender" | "ur
       // ảnh cũ ngả màu: khung trắng, phố đất đỏ, hàng cây non
       const trees = [70, 130, 190].map((x) => `<line x1="${x}" y1="150" x2="${x}" y2="112" stroke="#6b5338" stroke-width="4"/><circle cx="${x}" cy="104" r="16" fill="#8a7a55"/>`).join("");
       return svg(day("#e9dcc0", "#cdb68e") + `<g transform="rotate(-4 120 110)"><rect x="24" y="40" width="200" height="140" fill="#fffaf1" stroke="${O}" stroke-width="3"/><rect x="36" y="52" width="176" height="104" fill="#d9c7a0"/><rect x="36" y="132" width="176" height="24" fill="#b88a5a"/>${trees}<rect x="150" y="96" width="44" height="36" fill="#a88f68" stroke="#6b5338" stroke-width="2"/></g>`
-        + face(`${ART}chars/portrait_ongbay.svg`, 262, 92, 46) + cup(266, 186, 0.8), "ảnh xưa");
+        + face(`${ART}chars/portrait_ongbay.png`, 262, 92, 46) + cup(266, 186, 0.8), "ảnh xưa");
     }
     case "ganh-rau": {
       const basket = (x: number) => `<line x1="${x}" y1="118" x2="${x - 14}" y2="150" stroke="${O}" stroke-width="2"/><line x1="${x}" y1="118" x2="${x + 14}" y2="150" stroke="${O}" stroke-width="2"/><path d="M${x - 24},150 h48 l-6,22 h-36 z" fill="#c98a4b" stroke="${O}" stroke-width="2.5"/>`
         + [-14, 0, 14].map((d) => `<ellipse cx="${x + d}" cy="146" rx="11" ry="8" fill="#6aa84f" stroke="${O}" stroke-width="1.5"/>`).join("");
       return svg(day("#d6ecd0") + `<line x1="30" y1="118" x2="190" y2="114" stroke="#8a5a32" stroke-width="6" stroke-linecap="round"/>` + basket(50) + basket(170)
-        + face(`${ART}chars/portrait_cosau.svg`, 236, 84, 44) + face(`${ART}chars/portrait_kh_hs2.svg`, 288, 140, 30) + heart(276, 40), "gánh rau");
+        + face(`${ART}chars/portrait_cosau.png`, 236, 84, 44) + face(`${ART}chars/portrait_kh_hs2.png`, 288, 140, 30) + heart(276, 40), "gánh rau");
     }
     case "hoang-hon": {
       const lamps = [40, 90, 140, 190, 240].map((x, i) => `<circle cx="${x}" cy="${44 + (i % 2) * 8}" r="9" fill="#d94b3b" stroke="${O}" stroke-width="2"/>`).join("");
@@ -116,9 +117,9 @@ export function momentArt(p: Photo, h: Pick<AlbumHooks, "brand" | "gender" | "ur
         + `<path d="M10,40 Q130,64 260,40" fill="none" stroke="${O}" stroke-width="2"/>` + lamps
         + `<rect x="40" y="80" width="150" height="80" fill="#ffd98a" stroke="${O}" stroke-width="3"/><line x1="115" y1="80" x2="115" y2="160" stroke="${O}" stroke-width="3"/>`
         + `<rect x="200" y="150" width="52" height="34" rx="6" fill="#3a2c28" stroke="${O}" stroke-width="2"/><circle cx="226" cy="167" r="11" fill="#9ab" stroke="#fff" stroke-width="3"/>`
-        + face(`${ART}chars/portrait_anhphong.svg`, 272, 96, 40), "phố lên đèn");
+        + face(`${ART}chars/portrait_anhphong.png`, 272, 96, 40), "phố lên đèn");
     }
-    case "chia-tay": return svg(day("#f6d9b8") + cart(96, 176) + face(`${ART}chars/portrait_kh_hs2.svg`, 232, 96, 52) + cup(292, 176, 0.9), "chia tay");
+    case "chia-tay": return svg(day("#f6d9b8") + cart(96, 176) + face(`${ART}chars/portrait_kh_hs2.png`, 232, 96, 52) + cup(292, 176, 0.9), "chia tay");
   }
 }
 

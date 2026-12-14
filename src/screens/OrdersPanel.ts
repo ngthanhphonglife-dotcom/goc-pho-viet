@@ -4,6 +4,7 @@ import { TYPES, type Customers, type Seat } from "../world/Customers";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { APP, type Delivery } from "../core/Delivery";
+import { portraitFile } from "../data/portraitIds";
 
 const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
@@ -66,7 +67,7 @@ export class OrdersPanel extends Modal {
       const hidden = !!c.usual && !c.guessed;
       const row = el("div", "ord-row" + (isFront ? " front" : "") + (c.state === "arriving" ? " coming" : ""), list);
       row.dataset.order = String(c.uid);
-      img(CHARS + "portrait_" + c.look + ".svg", "ord-face", row);
+      img(CHARS + portraitFile(c.look), "ord-face", row);
       const info = el("div", "ord-info", row);
       const head = el("div", "ord-head", info);
       el("strong", "", head, `${i + 1}. ${R ? R.name(c.reg!) : TYPES[c.type].name}`);

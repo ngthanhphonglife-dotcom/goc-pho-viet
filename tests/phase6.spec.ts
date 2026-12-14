@@ -48,7 +48,7 @@ test("Phase 6: hội thoại, nhận và hoàn thành nhiệm vụ, sổ nhiệm
   expect(st.choices).toEqual([]);
   const box = page.locator('[data-name="DialogueBox"]');
   await expect(box).toBeVisible();
-  await expect(page.locator(".dlg-portrait")).toHaveAttribute("src", /portrait_chutu\.svg/);
+  await expect(page.locator(".dlg-portrait")).toHaveAttribute("src", /portrait_chutu\.png/);
   // khung hội thoại nằm trong màn hình
   const vp = page.viewportSize()!;
   const r = (await box.boundingBox())!;

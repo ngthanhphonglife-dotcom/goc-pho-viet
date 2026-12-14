@@ -6,6 +6,7 @@ import type { Arcs } from "../core/Arcs";
 import { ARCS } from "../data/arcs";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
+import { portraitFile } from "../data/portraitIds";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 const ITEMS = import.meta.env.BASE_URL + "art/items/";
@@ -31,7 +32,7 @@ export class JournalPanel extends Modal {
       const c = el("div", "fr-card", list);
       c.dataset.friend = f.id;
       const head = el("div", "fr-head", c);
-      img(CHARS + "portrait_" + f.id + ".svg", "fr-portrait", head, f.name);
+      img(CHARS + portraitFile(f.id), "fr-portrait", head, f.name);
       const t = el("div", "fr-headtxt", head);
       el("strong", "", t, f.name);
       el("span", "fr-role", t, f.role);
@@ -69,7 +70,7 @@ export class GiftPanel extends Modal {
     this.body.replaceChildren();
     const f = friend(id)!;
     const head = el("div", "q-head", this.body);
-    img(CHARS + "portrait_" + id + ".svg", "q-portrait", head);
+    img(CHARS + portraitFile(id), "q-portrait", head);
     const t = el("div", "", head);
     el("strong", "q-title", t, `Tặng ${f.name} một ly?`);
     hearts(t, this.rel.hearts(id));
@@ -111,7 +112,7 @@ export class ArcsPanel extends Modal {
       const c = el("div", "fr-card", list);
       c.dataset.arc = a.id;
       const head = el("div", "fr-head", c);
-      img(CHARS + "portrait_" + a.final.who + ".svg", "fr-portrait", head, friend(a.final.who)?.name ?? "");
+      img(CHARS + portraitFile(a.final.who), "fr-portrait", head, friend(a.final.who)?.name ?? "");
       const t = el("div", "fr-headtxt", head);
       el("strong", "", t, a.title);
       el("span", "fr-role", t, `${friend(a.final.who)?.name ?? ""} · ${p.ch + (p.ending ? 1 : 0)}/${a.chapters.length + 1} chương`);

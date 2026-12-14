@@ -1,6 +1,7 @@
 import { ROLES, ROLE_RULES, type Roles } from "../core/Roles";
 import { el, img } from "./dom";
 import { Modal } from "./screens";
+import { whoFile } from "../data/portraitIds";
 
 const ART = import.meta.env.BASE_URL + "art/";
 
@@ -18,7 +19,7 @@ export class RolesPanel extends Modal {
       c.dataset.role = r.id;
       c.dataset.trust = String(t);
       const top = el("div", "role-top", c);
-      img(`${ART}${r.who}.svg`, "role-face", top, r.name);
+      img(`${ART}${whoFile(r.who)}`, "role-face", top, r.name);
       const names = el("div", "role-names", top);
       el("strong", "", names, r.name);
       el("span", "", names, r.job);

@@ -2,6 +2,7 @@ import type { Choice, Effect, Script } from "../data/dialogues";
 import { sfx } from "../core/Sfx";
 import { getLang, tr } from "../i18n";
 import { voice } from "../core/Voice";
+import { portraitFile } from "../data/portraitIds";
 
 /**
  * Khung hội thoại (Phase 6): chân dung + tên, chữ chạy từng ký tự, lựa chọn trả lời.
@@ -74,7 +75,7 @@ export class Dialogue {
     this.nodeId = id;
     const n = this.node;
     const me = n.who === "me";
-    this.portrait.src = this.artBase + "portrait_" + (me ? this.playerLook : this.speaker.id) + ".svg";
+    this.portrait.src = this.artBase + portraitFile((me ? this.playerLook : this.speaker.id));
     this.nameEl.textContent = me ? "Bạn" : this.speaker.name;
     this.el.classList.toggle("me", me);
     this.choicesEl.replaceChildren();

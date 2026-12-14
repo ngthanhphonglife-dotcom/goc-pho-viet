@@ -5,6 +5,7 @@ import { CHECKIN_REWARDS, type CheckIn } from "../core/CheckIn";
 import type { EQItem, EventQuests } from "../core/EventQuests";
 import { ICONS, button, el, img } from "./dom";
 import { Modal } from "./screens";
+import { portraitFile } from "../data/portraitIds";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 
@@ -36,7 +37,7 @@ export class QuestOfferPanel extends Modal {
   show(d: QuestDef): Promise<boolean> {
     this.body.replaceChildren();
     const head = el("div", "q-head", this.body);
-    img(CHARS + "portrait_" + d.giver + ".svg", "q-portrait", head);
+    img(CHARS + portraitFile(d.giver), "q-portrait", head);
     const t = el("div", "", head);
     el("strong", "q-title", t, d.title);
     el("span", "q-giver", t, d.giverName + " nhờ bạn");

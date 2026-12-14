@@ -2,6 +2,7 @@ import { modText, type Ctx, type EventDef, type Events, type Mod, type Outcome }
 import { sfx } from "../core/Sfx";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
+import { whoFile } from "../data/portraitIds";
 
 const ART = import.meta.env.BASE_URL + "art/";
 
@@ -24,7 +25,7 @@ export class EventPanel extends Modal {
     this.body.replaceChildren();
     if (e.art) { const a = img(`${ART}${e.art}_${c.gender}.svg`, "ev-art", this.body); a.dataset.ev = "art"; }
     const head = el("div", "ev-head", this.body);
-    if (e.who) img(`${ART}${e.who}.svg`, "ev-face", head, e.name ?? "");
+    if (e.who) img(`${ART}${whoFile(e.who)}`, "ev-face", head, e.name ?? "");
     const t = el("div", "ev-titles", head);
     el("strong", "ev-title", t, e.title).dataset.ev = "title";
     if (e.name) el("span", "ev-name", t, e.name);

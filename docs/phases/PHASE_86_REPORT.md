@@ -92,6 +92,14 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Hàng khách đợi:** `Customers.ts` SLOTS giãn từ ~100 lên ~125 đơn vị (người vẽ lại to hơn bộ xương cũ nên chen thành cụm). Chưa chụp được hàng đầy đủ trong game để xem bằng mắt.
 - **Test:** `phase87` thêm 3 người. `phase14` (lịch sinh hoạt) vẫn rớt chập chờn: đã chạy lại trên bản trước 0.101.7, rớt 3/4 lần, vì Anh Hoàng (đi lang thang ngẫu nhiên) đi vào chỗ Mai; không do thay đổi này. Chưa sửa.
 
+## 0.101.8: chân dung hội thoại / hồ sơ từ ảnh AI; sửa 5 test cũ
+- **Chân dung:** `tools/art/portrait_pack.py` cắt đầu + vai của khung đứng trong bảng đi bộ gốc (độ phân giải cao, tách nền sạch, áo đổi màu cho các biến thể) → `public/art/chars/portrait_<id>.png` (400x400, trong suốt) cho 40 nhân vật / kiểu khách trong `WALK_LOOK`; sinh `src/data/portraitIds.ts` (`portraitFile(id)`, `whoFile(who)`). Mọi nơi dùng chân dung (hội thoại, Túi đồ, Bạn bè, Khách quen, Nhân viên, Đơn hàng, Nhiệm vụ, Sự kiện, Sổ ảnh, Luật phố, Cố vấn, Vay nợ, chọn nam / nữ) đi qua hàm này; nhân vật chưa có ảnh vẫn dùng `.svg` cũ.
+- **Chú Năm:** vẫn cần dáng nói / vẫy kèm xe đẩy (prompt gửi riêng, lưu `chunam.png` vào `street2d_src/poses/`, thêm `POSE_ORDERS`).
+- **Hàng khách đợi:** đã chụp hàng đủ 6 người: tách rời, đọc được, kéo dài sang mép phải màn hình.
+- **Hướng xe trong Luật phố:** xe vi phạm và xe công vụ đều đi từ trái sang phải, đúng hướng ảnh mới, không cần sửa.
+- **Quán trong nhà:** chủ quán và khách đã là ảnh AI nhìn chéo từ Phase 72, không dùng hình cũ.
+- **Test:** sửa 5 test lỗi từ trước (đều do test lỗi thời hoặc chờ chưa đủ, không phải lỗi game): phase27 (hình xe hiếm nạp dần, ngưỡng 24, đã kiểm 240 giây không rò), landscape082 (kéo xuống theo thiết kế Phase 77), phase12 (mức 3 cần uy tín và giấy tờ), phase29 (lời Chú Tư hiện tại), phase70 (chờ chuyển cảnh xong). phase6 / 18 / 29 / 87 đổi đuôi `.png` cho chân dung; 15 test qua.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

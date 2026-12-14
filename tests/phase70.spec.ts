@@ -45,6 +45,9 @@ test("Phase 70: khách đặc biệt kể chuyện, việc nhờ, kỷ niệm tr
   await G(page, "(b.toggleInside(true), 0)");
   await page.waitForFunction(() => (window as any).__gpv.world.inside === true);
   await G(page, "(F.rate = () => 0, F.clear(), 0)");
+  // chờ cảnh trong quán chuyển xong (lúc đang chuyển cảnh game tạm dừng, nhịp đếm giờ của khách đặc biệt không chạy)
+  await page.waitForFunction(() => !(window as any).__gpv.world.isPaused(), null, { timeout: 20_000 });
+  await page.waitForTimeout(800);
 
   // đúng giờ quen: 8:30 Ông Bảy ghé được, Cô Sáu (trưa) và Anh Phong (tối) thì chưa
   expect(await G(page, "V.due(b.specialCtx()).map((x) => x.id)")).toEqual(["ongbay"]);
