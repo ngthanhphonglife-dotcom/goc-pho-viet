@@ -76,8 +76,8 @@ test("Phase 12: nâng cấp quầy — mua, điều kiện, tác dụng, đổi 
   const q = await G(page, `(async () => { const p = b.brewPanel; p.debugPos = 0.6; const done = p.show(b.biz.recipe("den")); for (let i = 0; i < 4; i++) p.hit(); const r = await done; p.debugPos = null; return r; })()`);
   expect(q).toBe(3);
 
-  // --- lên tối đa: uy tín Lv.3, đủ tiền → mỗi món 3 mức, quầy Lv.4, không mua thêm được ---
-  await G(page, "(st.update({ money: 20_000_000, reputation: 80 }), void 0)");
+  // --- lên tối đa: uy tín đủ cấp (mức 3 cần Lv.3, nay cần nhiều điểm hơn), đủ giấy tờ và tiền → mỗi món 3 mức, quầy Lv.4, không mua thêm được ---
+  await G(page, "(st.update({ money: 20_000_000, reputation: 300, repLevel: 5 }), b.papers.grantAll(), void 0)");
   await G(page, "(() => { for (const id of ['canopy', 'machine', 'menu', 'seats']) { b.buyUpgrade(id); b.buyUpgrade(id); b.buyUpgrade(id); } })()");
   expect(await G(page, "[up.stallLevel, up.levels, up.blocked('canopy'), up.nextCost('canopy')]")).toEqual([4, { canopy: 3, machine: 3, menu: 3, seats: 3 }, "max", null]);
   expect(await G(page, "s.money")).toBe(20_000_000 - (900_000 + 2_800_000) - (1_500_000 + 4_500_000) - (700_000 + 2_200_000) - (800_000 + 2_500_000));
