@@ -82,18 +82,29 @@ def pack(name, rgb, hue=None):
     q.save(os.path.join(OUT, name + ".png"), optimize=True)
     widths = [(np.where(np.array(strip.crop((i * cw, 0, (i + 1) * cw, ch)))[..., 3] > 40)[1]) for i in range(6)]
     stand = int(np.argmin([w.max() - w.min() for w in widths]))   # khung chân khép nhất = dáng đứng
-    return {"file": name + ".png", "n": 6, "w": cw, "h": ch, "body": int(round(H * f)), "stand": stand}
+    return {"file": name + ".png", "n": 6, "w": cw, "h": ch, "body": int(round(H * f)), "stand": stand, "_f": f}
 
 
 POSE_ORDER = ["talk", "wave", "sit", "serve", "fix"]
 POSE_SRC = os.path.join(HERE, "street2d_src", "poses")
+# bảng dáng riêng từng người (không phải bộ 5 dáng chuẩn của chủ quầy); tên dáng "sit_*" = vẫn đang ngồi ghế
+# Gemini vẽ dáng ngồi to hơn bảng đi bộ ~15-20%: hệ số thu về đúng cỡ đầu (so bằng mắt trên bản ghép đứng + ngồi)
+POSE_SCALE = {"chutu": 0.83, "mai": 0.83, "ongbay": 0.78}
+POSE_ORDERS = {
+    "chutu": ["fix", "sit", "sit_talk", "sit_wave"],
+    "coba": ["talk", "wave"],
+    "mai": ["sit", "sit_talk"],
+    "ongbay": ["sit", "sit_talk", "sit_wave"],
+}
 
 
-def pack_poses(name, rgb, base):
+def pack_poses(name, rgb, base, order=None):
     """Bảng 5 dáng (nói, vẫy, ngồi, bưng ly, sửa xe) → <name>_poses.png, cùng tỉ lệ với bảng đi bộ `base` (khung đứng = chiều cao khung đứng của bảng đi bộ)."""
-    fg, groups, comps = frames_of(rgb, 5)
-    if len(groups) != 5:
-        raise SystemExit("%s: tách được %d dáng (cần 5): %s" % (name, len(groups), groups))
+    order = order or POSE_ORDER
+    NP = len(order)
+    fg, groups, comps = frames_of(rgb, NP)
+    if len(groups) != NP:
+        raise SystemExit("%s: tách được %d dáng (cần %d): %s" % (name, len(groups), NP, groups))
     cut = []
     for x0, x1 in groups:
         if comps is not None:
@@ -113,17 +124,19 @@ def pack_poses(name, rgb, base):
         cut.append((rgba, (cols.min() + cols.max()) / 2.0))
     # tỉ lệ: khung nói (đứng) cao bằng thân của bảng đi bộ
     f = base["body"] / cut[0][0].shape[0]
+    if order is not POSE_ORDER:   # dáng ngồi / riêng: giữ đúng tỉ lệ vẽ so với bảng đi bộ cùng nhân vật (ảnh gốc cùng khổ 2720)
+        f = base["_f"] * 2720.0 / rgb.shape[1] * POSE_SCALE.get(name, 1.0)
     L = max(cx for _, cx in cut); R = max(c.shape[1] - cx for c, cx in cut)
     W = int(np.ceil(max(L, R) * 2 * f)) + 2 * PAD
     H = int(np.ceil(max(c.shape[0] for c, _ in cut) * f)) + PAD
-    strip = Image.new("RGBA", (W * 5, H), (0, 0, 0, 0))
+    strip = Image.new("RGBA", (W * NP, H), (0, 0, 0, 0))
     for i, (c, cx) in enumerate(cut):
         im = Image.fromarray(c, "RGBA")
         im = im.resize((max(1, int(round(im.width * f))), max(1, int(round(im.height * f)))), Image.LANCZOS)
         strip.paste(im, (i * W + int(round(W / 2 - cx * f)), H - PAD - im.height), im)
     q = strip.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
     q.save(os.path.join(OUT, name + "_poses.png"), optimize=True)
-    return {"file": name + "_poses.png", "n": 5, "w": W, "h": H, "order": POSE_ORDER}
+    return {"file": name + "_poses.png", "n": NP, "w": W, "h": H, "order": order}
 
 
 def recolor(rgba, h0, h1, to, sat=1.0, val=1.0, smin=0.25):
@@ -183,8 +196,10 @@ def main():
         for fn in sorted(os.listdir(POSE_SRC)):
             n = fn[:-4]
             if fn.endswith(".png") and n in meta:
-                meta[n]["poses"] = pack_poses(n, np.array(Image.open(os.path.join(POSE_SRC, fn)).convert("RGB")), meta[n])
+                meta[n]["poses"] = pack_poses(n, np.array(Image.open(os.path.join(POSE_SRC, fn)).convert("RGB")), meta[n], POSE_ORDERS.get(n))
                 print(n, "poses", meta[n]["poses"])
+    for m in meta.values():
+        m.pop("_f", None)
     with open(os.path.join(OUT, "walk.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
 

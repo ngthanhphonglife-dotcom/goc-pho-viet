@@ -147,3 +147,19 @@ test("0.101.5: người đứng đợi không đứng hình (khung ảnh thở /
   });
   if (!r.skip) expect(r.d, "khung ảnh đứng yên không đổi theo thời gian").toBeGreaterThan(4);
 });
+test("0.101.6: Chú Tư, Cô Ba, Mai, Ông Bảy có bảng dáng riêng (ngồi / vẫy / nói)", async ({ page }, info) => {
+  await boot(page, info.project.metadata?.safe as Safe, { noiso: true, fx: true, life: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.waitForTimeout(800);
+  const r = await page.evaluate(() => {
+    const w = (window as any).__gpv.world;
+    const sheets = (w.life.agents[0].c.constructor as any).walkSheets as Map<string, any>;
+    const want: Record<string, string[]> = { chutu: ["fix", "sit", "sit_talk", "sit_wave"], coba: ["talk", "wave"], mai: ["sit", "sit_talk"], ongbay: ["sit", "sit_talk", "sit_wave"] };
+    const bad: string[] = [];
+    for (const [n, keys] of Object.entries(want)) for (const k of keys) if (!sheets.get(n)?.poses?.[k]) bad.push(n + ":" + k);
+    return bad;
+  });
+  expect(r).toEqual([]);
+});

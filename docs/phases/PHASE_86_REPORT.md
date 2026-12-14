@@ -76,6 +76,14 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Test:** `phase87.spec.ts` kiểm tra khung ảnh đứng yên đổi theo thời gian.
 - **Còn thấy trong video:** hàng khách đợi chen thành một cụm chồng nhau (khoảng cách xếp hàng hẹp); chưa sửa.
 
+## 0.101.6: Chú Tư, Cô Ba, Mai, Ông Bảy có bảng dáng riêng
+- **Ảnh mới:** `tools/art/street2d_src/poses/{chutu,coba,mai,ongbay}.png`. Chú Tư 4 dáng (sửa xe, ngồi, ngồi nói, ngồi vẫy), Cô Ba 2 (đứng nói, đứng vẫy), Mai 2 (ngồi cầm ly, ngồi nói), Ông Bảy 3 (ngồi phe phẩy quạt, ngồi nói, ngồi vẫy). Mỗi dáng ngồi có sẵn ghế nhựa đỏ.
+- **Đóng gói:** `walk_pack.py` thêm `POSE_ORDERS` (số dáng và tên dáng riêng từng người; bộ 5 dáng chuẩn của chủ quầy giữ nguyên) và `POSE_SCALE` (dáng ngồi Gemini vẽ to hơn ~20% so với bảng đi bộ nên thu 0.83 / 0.83 / 0.78 cho Chú Tư / Mai / Ông Bảy; Cô Ba khớp sẵn). Dáng riêng giữ đúng tỉ lệ vẽ so với bảng đi bộ cùng nhân vật thay vì co theo chiều cao khung nói.
+- **Code:** `Character.ts` nhớ trạng thái đang ngồi (`seatedMem`: sau `sit` / `fix` cho tới khi `walk` / `idle` / `brew` / `serve`), nên vẫy và nói chuyện giữa chừng khi đang ngồi dùng `sit_wave` / `sit_talk`; chọn dáng theo danh sách ưu tiên có sẵn trong bảng (`firstPose`), thiếu thì rơi về dáng cũ.
+- **Kiểm tra trong game:** chụp từng dáng ở đúng chỗ của 4 người: cỡ vừa với người đi bộ, ngồi đúng chỗ. Ông Bảy ngồi ghế đẩu đặt trước ghế dài công viên (chân dài ghế che một chút) và Chú Tư đứng sau cột biển Đường Hiên Nhà che một phần: vị trí đặt, chưa chỉnh.
+- **Test:** `phase87.spec.ts` kiểm tra đủ các dáng đã nạp.
+- **Còn thiếu:** Cô Sáu, Chú Năm, Bé Na, Chú Bảy xe ôm chưa có dáng vẫy / nói riêng (tuỳ chọn), vẫn dùng khung đứng; vẫy khi phản ứng vẫn là bộ xương cũ.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
