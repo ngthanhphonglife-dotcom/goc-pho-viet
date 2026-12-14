@@ -20,6 +20,8 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
   await newGame(page);
   const at = (h: number, m = 0) => G(page, `(t.forced = "sunny", t.set(1, H(${h}, ${m})), w.step(0.3), ["chutu", "coba", "mai"].map((id) => { const a = of(id); return [a.what, a.away, Math.round(a.x), Math.round(a.y)]; }))`);
 
+  // người đi lang thang ngẫu nhiên (Hoàng, Lan, Nam, Minh) có thể đứng đúng chỗ Mai ngồi: ẩn họ đi trước khi kiểm tra "chạm được" (bước sau tự hiện lại)
+  const park = () => G(page, `["hoang", "lan", "nam", "minh"].forEach((id) => { const c = L.get(id); if (c) c.visible = false; })`);
   // --- 06:00 ván mới: ai ở chỗ nấy như trước giờ ---
   expect(await at(6)).toEqual([["Sửa xe", false, CX + 250, 1436], ["Bán tạp hoá", false, CX + 960, 1325], ["Ngồi cà phê", false, CX + 470, 1641]]);
   expect(await G(page, "L.snapshot().length")).toBe(14); // + Dì Chín bán trái cây (0.32) · 8 người phố Hiên Nhà + 5 người ở các khu mới (Phase 19)
@@ -30,9 +32,11 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
   expect(r[2].slice(0, 2)).toEqual(["Đi làm", true]);
   expect(["sit", "talk"]).toContain(await G(page, "of('chutu').anim"));
   // vắng mặt: không hiện, không chạm được
+  await park();
   expect(await G(page, `[L.get("mai").visible, L.characterAt(${CX + 470}, 1600)?.info.id ?? null]`)).toEqual([false, null]);
   r = await at(16);
   expect(r[2]).toEqual(["Ngồi cà phê", false, CX + 470, 1641]);
+  await park();
   expect(await G(page, `[L.get("mai").visible, L.characterAt(${CX + 470}, 1600)?.info.id ?? null]`)).toEqual([true, "mai"]);
   r = await at(21, 30);
   expect(r.map((x: any) => x[0])).toEqual(["Ngồi hóng mát", "Dọn hàng", "Về nhà"]);
