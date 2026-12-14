@@ -15,7 +15,7 @@ CELL_H = 440          # px chiều cao thân trong mỗi khung (đủ nét cho m
 PAD = 3
 
 
-def frames_of(rgb):
+def frames_of(rgb, want=6):
     """Tách các khung: nền trắng nối với mép ảnh → bỏ; cụm cột có hình, cách nhau ≥ 24 px → mỗi khung."""
     near = rgb.astype(int).min(axis=2) >= 236
     lab, n = ndimage.label(near)
@@ -31,7 +31,7 @@ def frames_of(rgb):
                 groups.append((start, prev)); start = x
             prev = x
         groups.append((start, prev))
-        if len(groups) == 6:
+        if len(groups) == want:
             break
     return fg, groups
 
@@ -71,6 +71,44 @@ def pack(name, rgb, hue=None):
     widths = [(np.where(np.array(strip.crop((i * cw, 0, (i + 1) * cw, ch)))[..., 3] > 40)[1]) for i in range(6)]
     stand = int(np.argmin([w.max() - w.min() for w in widths]))   # khung chân khép nhất = dáng đứng
     return {"file": name + ".png", "n": 6, "w": cw, "h": ch, "body": int(round(H * f)), "stand": stand}
+
+
+POSE_ORDER = ["talk", "wave", "sit", "serve", "fix"]
+POSE_SRC = os.path.join(HERE, "street2d_src", "poses")
+
+
+def pack_poses(name, rgb, base):
+    """Bảng 5 dáng (nói, vẫy, ngồi, bưng ly, sửa xe) → <name>_poses.png, cùng tỉ lệ với bảng đi bộ `base` (khung đứng = chiều cao khung đứng của bảng đi bộ)."""
+    fg, groups = frames_of(rgb, 5)
+    if len(groups) != 5:
+        raise SystemExit("%s: tách được %d dáng (cần 5): %s" % (name, len(groups), groups))
+    cut = []
+    for x0, x1 in groups:
+        m = np.zeros_like(fg); m[:, x0:x1 + 1] = fg[:, x0:x1 + 1]
+        lab, n = ndimage.label(ndimage.binary_dilation(m, iterations=4))
+        if n > 1:
+            sizes = ndimage.sum(m, lab, range(1, n + 1))
+            m &= np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s > 0.03 * sizes.max()])
+        ys, xs = np.where(m)
+        y0, y1, xa, xb = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        rgba = matte(rgb, m)[y0:y1, xa:xb]
+        al = rgba[..., 3] > 40
+        low = al[int(al.shape[0] * 0.75):]                                  # chân / ghế: neo ngang theo phần dưới cùng
+        cols = np.where(low.any(0))[0]
+        cut.append((rgba, (cols.min() + cols.max()) / 2.0))
+    # tỉ lệ: khung nói (đứng) cao bằng thân của bảng đi bộ
+    f = base["body"] / cut[0][0].shape[0]
+    L = max(cx for _, cx in cut); R = max(c.shape[1] - cx for c, cx in cut)
+    W = int(np.ceil(max(L, R) * 2 * f)) + 2 * PAD
+    H = int(np.ceil(max(c.shape[0] for c, _ in cut) * f)) + PAD
+    strip = Image.new("RGBA", (W * 5, H), (0, 0, 0, 0))
+    for i, (c, cx) in enumerate(cut):
+        im = Image.fromarray(c, "RGBA")
+        im = im.resize((max(1, int(round(im.width * f))), max(1, int(round(im.height * f)))), Image.LANCZOS)
+        strip.paste(im, (i * W + int(round(W / 2 - cx * f)), H - PAD - im.height), im)
+    q = strip.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    q.save(os.path.join(OUT, name + "_poses.png"), optimize=True)
+    return {"file": name + "_poses.png", "n": 5, "w": W, "h": H, "order": POSE_ORDER}
 
 
 def recolor(rgba, h0, h1, to, sat=1.0, val=1.0, smin=0.25):
@@ -126,6 +164,12 @@ def main():
             meta["shipper_o"] = pack("shipper_o", rgb, (0.22, 0.45, 0.07, 1.5, 1.25))
             meta["shipper_b"] = pack("shipper_b", rgb, (0.22, 0.45, 0.58))
     make_variants(meta)
+    if os.path.isdir(POSE_SRC):
+        for fn in sorted(os.listdir(POSE_SRC)):
+            n = fn[:-4]
+            if fn.endswith(".png") and n in meta:
+                meta[n]["poses"] = pack_poses(n, np.array(Image.open(os.path.join(POSE_SRC, fn)).convert("RGB")), meta[n])
+                print(n, "poses", meta[n]["poses"])
     with open(os.path.join(OUT, "walk.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))
 

@@ -114,7 +114,7 @@ export class World {
   // ---------------- đồ trang trí (Phase 13)
   private decorMeta: Record<string, DecorMeta> = {};
   private vehMeta: Record<string, VehicleMeta> = {};
-  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number; stand?: number }> = {};
+  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number; stand?: number; poses?: { file: string; n: number; w: number; h: number; order: string[] } }> = {};
   /** Xe cộ trên đường + lực lượng tuần tra (Phase 18). */
   traffic!: Traffic;
   patrol!: Patrol;
@@ -841,7 +841,7 @@ export class World {
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + (this.vehMeta[id].file ?? id + ".svg")]),
       ...Object.entries(this.vehMeta).flatMap(([id, m]) => (m.wheels ?? []).flatMap((w, i) => [["veh:" + id + ":w" + i, VEH_BASE + w.file], ...(w.over ? [["veh:" + id + ":o" + i, VEH_BASE + w.over]] : [])])),   // 0.101: bánh xe tròn để quay
-      ...Object.entries(this.walkMeta).map(([id, m]) => ["walk:" + id, WALK_BASE + m.file]),
+      ...Object.entries(this.walkMeta).flatMap(([id, m]) => [["walk:" + id, WALK_BASE + m.file], ...(m.poses ? [["walkp:" + id, WALK_BASE + m.poses.file]] : [])]),   // 0.102: bảng dáng (nói, vẫy, ngồi, bưng ly, sửa xe)
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
       name: "world/" + key,
@@ -2031,7 +2031,14 @@ export class World {
         this.charSubTextures.push(t);
         frames.push(t);
       }
-      Character.walkSheets.set(id, { frames, body: m.body, stand: m.stand ?? 0 });
+      let poses: Record<string, Texture> | undefined;
+      const pm = m.poses, pim = this.images.get("walkp:" + id);
+      if (pm && pim) {
+        const pb = this.makeTexture("walkp:" + id, pm.w * pm.n, pm.h, (ctx) => ctx.drawImage(pim, 0, 0));
+        poses = {};
+        pm.order.forEach((k, i) => { const t = new Texture({ source: pb.source, frame: new Rectangle(i * pm.w, 0, pm.w, pm.h) }); this.charSubTextures.push(t); poses![k] = t; });
+      }
+      Character.walkSheets.set(id, { frames, body: m.body, stand: m.stand ?? 0, poses });
     }
     this.life.setTextures(tex);
     this.placeBrand();

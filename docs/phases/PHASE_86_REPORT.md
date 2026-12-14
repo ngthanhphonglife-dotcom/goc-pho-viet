@@ -48,6 +48,13 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Rà soát nhân vật:** còn hình cũ khi đi: Bạn (nam / nữ), Mai, khách du lịch, Cô Sáu, Chú Năm, Ông Bảy, Bé Na, Anh Phong, lính cứu hoả, thợ điện lực, Chú Bảy xe ôm, Cô Út đồng nát, Anh Khang. Xe còn hình cũ: xe cứu hoả, xe tải điện lực, xe quản lý thị trường, xe đậu, xe nhìn trước / sau. Prompt vẽ bù: `docs/art/PHASE_87_PROMPTS.md`.
 - **Chưa làm:** xe công vụ vẫn chạy chiều cũ (xem 0.101.0); đặt thêm đồ vật / người lên dải vỉa hè dưới (nay chỉ còn ~200 đơn vị, bị thanh nút che).
 
+## 0.101.2: Bạn (chủ quầy nam / nữ) vẽ lại bằng ảnh AI
+- **Ảnh mới:** 4 bảng anh vẽ bằng Gemini: đi bộ 6 khung và 5 dáng (nói, vẫy tay, ngồi ghế nhựa, bưng ly cà phê đá, ngồi xổm sửa xe) cho Bạn nam (mũ đen, tạp dề nâu) và Bạn nữ (mũ nâu, tóc đuôi ngựa, tạp dề kem). Nguồn: `tools/art/street2d_src/walk/ban_nam.png`, `ban_nu.png` và `tools/art/street2d_src/poses/ban_nam.png`, `ban_nu.png`.
+- **Đóng gói:** `walk_pack.py` thêm `pack_poses` (cắt 5 dáng, cùng tỉ lệ với khung đứng của bảng đi bộ, neo ngang theo chân / ghế) → `public/art/walk/ban_nam_poses.png`, `ban_nu_poses.png`; `walk.json` có khoá `poses` {file, n, w, h, order}. Các bảng đi bộ khác không đổi.
+- **Code:** `World.ts` nạp bảng dáng (`walkp:<id>`) và dựng texture từng dáng; `Character.ts`: `WalkSheet.poses`, `WALK_LOOK` thêm `player → ban_nam`, `player_f → ban_nu`; dáng `wave` / chạm vui → ảnh vẫy tay, `sit` → ngồi, `serve` → bưng ly, `fix` → sửa xe, `talk` / đang nói → ảnh nói, `idle` và `brew` → khung đứng. Nhân vật khác chưa có bảng dáng nên vẫn như cũ.
+- **Test:** `tests/phase87.spec.ts` thêm ca kiểm tra Bạn nam và nữ ở cả 7 dáng đều hiện ảnh mới (không còn bộ xương cũ).
+- **Chưa làm:** dáng "pha cà phê" chưa có ảnh riêng (đang dùng khung đứng); ảnh chân dung hội thoại và chủ quán trong quán (nhìn chéo) vẫn là hình cũ.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

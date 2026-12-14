@@ -76,3 +76,24 @@ test("0.101.1: xích lô đầu xe đi đúng hướng, bánh quay đúng chiề
   const hs = L.layout.filter((o: any) => o.id && o.id !== "board").sort((a: any, b: any) => a.x - b.x);
   for (let i = 1; i < hs.length; i++) expect(hs[i - 1].x + hs[i - 1].w - hs[i].x, hs[i - 1].id + " chồng " + hs[i].id).toBeLessThanOrEqual(72);
 });
+test("0.101.2: Bạn (nam / nữ) dùng ảnh mới ở mọi dáng", async ({ page }, info) => {
+  await boot(page, info.project.metadata?.safe as Safe, { noiso: true, fx: true, life: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.waitForTimeout(1200);
+  const res = await page.evaluate(async () => {
+    const w = (window as any).__gpv.world, out: string[] = [];
+    for (const look of ["player", "player_f"]) {
+      w.setPlayerLook(look);
+      for (const a of ["idle", "brew", "serve", "wave", "talk", "sit", "fix"]) {
+        const ag = w.life.agents[0]; ag.script = [[a, 999]]; ag.step = 0; ag.left = 999; ag.path = null; w.player.c.play(a);
+        await new Promise((r) => setTimeout(r, 160));
+        const c = w.player.c;
+        if (c.info.id !== look || !c.walkS.visible || c.body.visible || !(c.walkS.texture.width > 50)) out.push(look + ":" + a);
+      }
+    }
+    return out;
+  });
+  expect(res, "Bạn còn dùng hình cũ ở dáng").toEqual([]);
+});

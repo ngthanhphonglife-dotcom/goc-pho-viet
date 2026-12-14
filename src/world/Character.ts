@@ -11,10 +11,10 @@ export interface CharInfo { id: string; name: string; role: string; file: string
 export interface CharTextures { parts: Record<string, Texture>; faces: Record<string, Texture>; faceCells: Record<string, PartCell>; rs: number }
 
 /** Đi bộ nhìn ngang bằng ảnh AI (Phase 87): dải 6 khung; body = chiều cao thân trong khung (px). */
-export interface WalkSheet { frames: Texture[]; body: number; /** khung chân khép nhất: dùng làm dáng đứng khi đứng yên / nói chuyện */ stand: number }
+export interface WalkSheet { frames: Texture[]; body: number; /** khung chân khép nhất: dùng làm dáng đứng khi đứng yên / nói chuyện */ stand: number; /** dáng riêng (nói, vẫy, ngồi, bưng ly, sửa xe) cùng tỉ lệ với khung đi bộ */ poses?: Record<string, Texture> }
 /** Nhân vật (id) → bảng đi bộ ảnh. */
 export const WALK_LOOK: Record<string, string> = {
-  chutu: "chutu", coba: "coba", cn1: "worker", cn2: "worker_b", nam: "boy", kh_hs1: "boy_b", lan: "girl", kh_hs2: "girl_b", sv1: "boy_b", sv2: "girl_b",
+  player: "ban_nam", player_f: "ban_nu", chutu: "chutu", coba: "coba", cn1: "worker", cn2: "worker_b", nam: "boy", kh_hs1: "boy_b", lan: "girl", kh_hs2: "girl_b", sv1: "boy_b", sv2: "girl_b",
   minh: "shipper", kh_ship1: "shipper_o", kh_ship2: "shipper_b", hoang: "office", kh_vp1: "office_b", kh_vp2: "office", doanhnhan: "office_b", dichin: "fruit",
   kh_dl2: "chutu_b", csgt: "csgt", congan: "police", tratu: "inspector", qltt: "inspector", yte: "doctor", banxoi: "granny", kh_dl3: "mother",
 };
@@ -291,13 +291,16 @@ export class Character extends Container {
     // đi bộ nhìn ngang: dùng khung ảnh AI (không dùng khi che ô / cầm ly / đang nói chuyện / đi quay mặt ra - vào)
     const ws = Character.walkSheets.get(WALK_LOOK[this.info.id] ?? "");
     // đứng yên / nói chuyện cũng dùng ảnh mới (khung đứng) để nhân vật không đổi hình khi dừng lại; vẫy tay, ngồi, pha, bưng, sửa xe vẫn dùng hình dựng sẵn
-    const standing = anim === "idle" || anim === "talk";
-    const useWalk = !!ws && (anim === "walk" || standing) && !this.front && !this.back && !this.umbrella && this.cup === 0 && !reacting && !(anim === "walk" && this.talkMode);
+    const standing = anim === "idle" || anim === "talk" || (anim === "brew" && !!ws?.poses);   // chủ quầy pha cà phê: đứng khung đứng
+    // 0.102: nếu bảng có dáng riêng (chủ quầy) thì vẫy / ngồi / bưng ly / sửa xe / nói cũng dùng ảnh
+    const poseKey = !ws?.poses ? "" : (anim === "wave" || reacting) ? "wave" : anim === "sit" ? "sit" : anim === "serve" ? "serve" : anim === "fix" ? "fix" : (anim === "talk" || (speaking && anim !== "walk")) ? "talk" : "";
+    const poseTex = poseKey && !this.brolly.visible ? ws?.poses?.[poseKey] : undefined;
+    const useWalk = !!ws && (!!poseTex || ((anim === "walk" || standing) && !reacting)) && !this.front && !this.back && !this.umbrella && this.cup === 0 && !(anim === "walk" && this.talkMode);
     this.body.visible = !useWalk;
     this.walkS.visible = useWalk;
     if (useWalk && ws) {
       const k = r.height / ws.body;
-      this.walkS.texture = anim === "walk" ? ws.frames[Math.floor(t * 8) % ws.frames.length] : ws.frames[ws.stand];
+      this.walkS.texture = poseTex ?? (anim === "walk" ? ws.frames[Math.floor(t * 8) % ws.frames.length] : ws.frames[ws.stand]);
       this.walkS.anchor.set(0.5, 1);
       this.walkS.scale.set(k * this.dir, k);
       this.walkS.position.set(0, 3);
