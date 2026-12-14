@@ -1,10 +1,10 @@
 import { formatMoney } from "../core/GameState";
+import { itemSrc } from "../data/itemIcons";
 import { ADDS, ADD_ORDER, BASES, SPECIAL, STYLES, buildRecipe, fairPrice, styleOk, suggestName, taste, type Add, type Base, type Specials, type Style } from "../core/Specials";
 import { costOf } from "../data/economy";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const ING: Record<Add, string> = { condensed: "ing_condensed", milk: "ing_milk", sugar: "ing_sugar", kumquat: "ing_kumquat", peach: "ing_peach" };
 const BASE_ICON: Record<Base, string> = { cf: "ing_beans", cfnhe: "ing_beans", tra: "ing_tea" };
 
@@ -36,7 +36,7 @@ export class SpecialsPanel extends Modal {
       const r = this.sp.recipe(d.id)!, t = taste(d), cost = costOf(r);
       const c = el("div", "menu-card sp-card", list);
       c.dataset.special = d.id;
-      img(ITEMS + r.icon + ".svg", "menu-icon", c, d.name);
+      img(itemSrc(r.icon), "menu-icon", c, d.name);
       const info = el("div", "menu-info", c);
       const h = el("div", "menu-head", info);
       el("strong", "", h, d.name).dataset.notr = "1";
@@ -75,7 +75,7 @@ export class SpecialsPanel extends Modal {
     const chip = (box: HTMLElement, key: string, val: string, label: string, icon: string | null, on: boolean, ok: boolean, fn: () => void) => {
       const b = button(on ? "primary" : "", box, "", fn);
       b.dataset[key] = val;
-      if (icon) img(ITEMS + icon + ".svg", "", b);
+      if (icon) img(itemSrc(icon), "", b);
       el("span", "", b, label);
       b.disabled = !ok;
       b.setAttribute("aria-pressed", String(on));

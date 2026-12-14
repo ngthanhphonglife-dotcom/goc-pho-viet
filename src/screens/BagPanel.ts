@@ -1,4 +1,5 @@
 import { tr } from "../i18n";
+import { itemSrc } from "../data/itemIcons";
 import { ACHIEVEMENTS, NAME_MAX, type Achievements } from "../core/Achievements";
 import type { Business } from "../core/Business";
 import type { Decor } from "../core/Decor";
@@ -13,7 +14,6 @@ import type { Papers } from "../core/Papers";
 import { renderPapers } from "./OfficePanels";
 import { portraitFile } from "../data/portraitIds";
 
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const DECOR_ART = import.meta.env.BASE_URL + "art/decor/";
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 export type BagTab = "bag" | "profile" | "achievements" | "papers" | "album";
@@ -66,12 +66,12 @@ export class BagPanel extends Modal {
   private bag(page: HTMLElement): void {
     el("h3", "q-section", page, "Nguyên liệu");
     let grid = el("div", "inv-grid", page);
-    for (const i of INGREDIENTS.filter(ingShown)) this.cell(grid, ITEMS + i.icon + ".svg", i.name, `${this.biz.stock(i.id)} ${i.unit}`, "ing:" + i.id, this.biz.stock(i.id) <= 0);
+    for (const i of INGREDIENTS.filter(ingShown)) this.cell(grid, itemSrc(i.icon), i.name, `${this.biz.stock(i.id)} ${i.unit}`, "ing:" + i.id, this.biz.stock(i.id) <= 0);
     el("h3", "q-section", page, `Ly pha sẵn (${this.biz.ready.length}/${READY_MAX})`);
     if (!this.biz.ready.length) el("p", "note", page, "Khay đang trống.");
     else {
       grid = el("div", "inv-grid", page);
-      this.biz.ready.forEach((c, k) => { const r = this.biz.recipe(c.recipe); this.cell(grid, ITEMS + r.icon + ".svg", r.name, QUALITY[c.quality], "cup:" + k); });
+      this.biz.ready.forEach((c, k) => { const r = this.biz.recipe(c.recipe); this.cell(grid, itemSrc(r.icon), r.name, QUALITY[c.quality], "cup:" + k); });
     }
     const owned = DECOR.filter((d) => this.decor.owned(d.id) > 0);
     el("h3", "q-section", page, "Đồ trang trí");

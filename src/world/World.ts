@@ -1,5 +1,6 @@
 import { Minds } from "./Minds";
 import { brandLines } from "../core/Story";
+import { itemSrc } from "../data/itemIcons";
 import { Perf } from "../core/Perf";
 import { Vfx } from "./Vfx";
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
@@ -49,7 +50,7 @@ const DECOR_BASE = import.meta.env.BASE_URL + "art/decor/";
 const VEH_BASE = import.meta.env.BASE_URL + "art/vehicles/";
 const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 
-interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[] }
+interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
 
 interface CharMeta { rig: Rig; faces: { file: string; w: number; h: number; parts: Record<string, PartCell> }; chars: CharInfo[] }
 
@@ -245,6 +246,7 @@ export class World {
   setVariants(v: Record<string, number>): void {
     this.variants = { ...this.variants, ...v };
     this.applyVariants();
+    this.placeBrand(); this.placeBrandSign();
   }
   private applyVariants(): void {
     this.meta.props.forEach((p, i) => { const sp = this.propSprites[i]; if (sp && p.group) sp.visible = this.variants[p.group] === p.lv; });
@@ -309,7 +311,13 @@ export class World {
     t.scale.set(1);
     const k = Math.min(1, 226 / Math.max(1, t.width), 88 / Math.max(1, t.height)); // vừa khung trên thân xe: rộng 226, cao 88 (chừa chỗ cho nhành lá bên trái)
     t.scale.set(k * rs);
-    t.position.set((this.player.home.x - 28) * rs, 1421 * rs);
+    const sb = this.meta.stallBrand?.[Math.min(3, this.variants.canopy)];     // 0.101.11: biển tên quán trên xe chibi
+    if (sb) {
+      t.scale.set(1);
+      const k2 = Math.min(1, (sb.w - 26) / Math.max(1, t.width), (sb.h - 18) / Math.max(1, t.height));
+      t.scale.set(k2 * rs);
+      t.position.set((this.player.home.x + sb.dx) * rs, sb.y * rs);
+    } else t.position.set((this.player.home.x - 28) * rs, 1421 * rs);
     t.zIndex = 1535;                                           // ngay trên thân xe (xe xếp lớp ở y 1534), dưới khách đứng trước xe
   }
   /** Phase 37: bảng hiệu tên quán treo trên mái che — 0 chưa có, 1 bảng gỗ sơn, 2 hộp đèn (ban đêm sáng). */
@@ -330,7 +338,8 @@ export class World {
     const { g, t } = this.brandSign, on = this.signTier > 0;
     g.visible = t.visible = on;
     if (!on) return;
-    const cx = this.player.home.x - 52, cy = 1012, w = 300, h = 58;
+    const sbr = this.meta.stallBrand?.[Math.min(3, this.variants.canopy)];
+    const cx = this.player.home.x + (sbr ? sbr.cx : -52), cy = sbr ? sbr.top - 52 : 1012, w = 300, h = 58;
     const light = this.signTier >= 2;
     g.clear();
     g.roundRect((cx - w / 2 + 10) * rs, (cy - h / 2 + 10) * rs, w * rs, h * rs, 10 * rs).fill({ color: 0x2b1a12, alpha: 0.3 });             // bóng đổ
@@ -836,8 +845,8 @@ export class World {
     const layerFiles = this.meta.layers.flatMap((l) => l.chunks ? l.chunks.slice(0, 2).map((c) => [l.name + "#" + c.file, BASE + c.file + ".svg"]) : [[l.name, BASE + l.name + ".svg"]]);
     const sprFiles = [...new Set(this.meta.layers.flatMap((l) => [...(l.sprites ?? []).map((sp) => sp.file), ...(l.near ? [l.near] : [])]))].map((f) => ["spr:" + f, STREET2D + f]);
     const files = [...layerFiles, ...sprFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + (p.file ?? "props/" + p.id + ".svg")]),
-      ...RECIPES.map((r) => ["item:" + r.id, import.meta.env.BASE_URL + "art/items/" + r.icon + ".svg"]),
-      ...SPECIAL_ICONS.map((ic) => ["item:" + ic, import.meta.env.BASE_URL + "art/items/" + ic + ".svg"]),   // Phase 46: món của riêng quán
+      ...RECIPES.map((r) => ["item:" + r.id, itemSrc(r.icon)]),
+      ...SPECIAL_ICONS.map((ic) => ["item:" + ic, itemSrc(ic)]),   // Phase 46: món của riêng quán
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + (this.vehMeta[id].file ?? id + ".svg")]),
       ...Object.entries(this.vehMeta).flatMap(([id, m]) => (m.wheels ?? []).flatMap((w, i) => [["veh:" + id + ":w" + i, VEH_BASE + w.file], ...(w.over ? [["veh:" + id + ":o" + i, VEH_BASE + w.over]] : [])])),   // 0.101: bánh xe tròn để quay

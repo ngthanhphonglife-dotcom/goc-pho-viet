@@ -1,9 +1,9 @@
 import { FAIR, RING, ringHit, type Fair, type FairGame, type FairResult } from "../core/Fair";
+import { itemSrc } from "../data/itemIcons";
 import { formatMoney } from "../core/GameState";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 
 export interface FairHooks {
   today(): { day: number; minute: number };
@@ -130,7 +130,7 @@ export class FairPanel extends Modal {
         });
         b.dataset.ans = String(i);
         b.dataset.right = String(i === q.right);
-        img(ITEMS + o.icon + ".svg", "", b);
+        img(itemSrc(o.icon), "", b);
         el("span", "", b, o.name);
       });
     };

@@ -111,7 +111,7 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   expect(br.label, "trên xe là đúng tên đã đặt, không còn dòng CÀ PHÊ cố định").toBe("CÀ PHÊ MỘC MIÊN");
   expect(br.visible).toBe(true);
   expect(br.width, "tên thương hiệu vừa bề ngang thân xe").toBeLessThanOrEqual(228);
-  expect(Math.abs(br.x - (await G(page, "w.player.home.x")) + 28)).toBeLessThan(1);
+  expect(Math.abs(br.x - (await G(page, "w.player.home.x")) - 98), "biển tên trên xe chibi (0.101.11)").toBeLessThan(1);
   // chủ quầy trên phố và trong hội thoại là nhân vật nữ
   expect(await G(page, "[w.life.agent('player').c.info.id, d.playerLook]")).toEqual(["player_f", "player_f"]);
   // rồi mới tới lời Chú Tư, đúng cốt truyện mới

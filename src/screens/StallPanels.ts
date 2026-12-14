@@ -1,4 +1,5 @@
 import { costOf } from "../data/economy";
+import { itemSrc } from "../data/itemIcons";
 import type { Business } from "../core/Business";
 import { formatMoney } from "../core/GameState";
 import { INGREDIENTS, QUALITY, READY_MAX, ingShown, unitOf, type BrewAct, type BrewSpot, type BrewTool, type Recipe } from "../data/items";
@@ -7,7 +8,6 @@ import { Modal } from "./screens";
 import { sfx, brewSound, type SfxName } from "../core/Sfx";
 import { portraitFile } from "../data/portraitIds";
 
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const ing = (id: string) => INGREDIENTS.find((i) => i.id === id)!;
 
 /** Kho nguyên liệu. */
@@ -21,7 +21,7 @@ export class IngredientsPanel extends Modal {
       const st = this.biz.status(i.id);
       const c = el("div", "inv-cell " + st, grid);
       c.dataset.item = i.id;
-      img(ITEMS + i.icon + ".svg", "inv-icon", c, i.name);
+      img(itemSrc(i.icon), "inv-icon", c, i.name);
       el("strong", "inv-name", c, i.name);
       el("span", "inv-qty", c, `${this.biz.stock(i.id)} ${i.unit}`);
       if (st !== "ok") el("span", "inv-tag", c, st === "out" ? "Hết" : "Sắp hết");
@@ -60,7 +60,7 @@ export class StallPanel extends Modal {
       const n = this.biz.canMake(r);
       const c = el("div", "menu-card" + (this.biz.isLocked(r) ? " locked" : ""), list);
       c.dataset.recipe = r.id;
-      img(ITEMS + r.icon + ".svg", "menu-icon", c, r.name);
+      img(itemSrc(r.icon), "menu-icon", c, r.name);
       const t = el("div", "menu-info", c);
       const h = el("div", "menu-head", t);
       const nm = el("strong", "", h, r.name);
@@ -80,7 +80,7 @@ export class StallPanel extends Modal {
     const chips = el("div", "tray-chips", tray);
     for (const c of this.biz.ready) {
       const chip = el("span", "tray-chip q" + c.quality, chips);
-      img(ITEMS + this.biz.recipe(c.recipe).icon + ".svg", "", chip, this.biz.recipe(c.recipe).name);
+      img(itemSrc(this.biz.recipe(c.recipe).icon), "", chip, this.biz.recipe(c.recipe).name);
       chip.title = QUALITY[c.quality];
     }
     if (this.biz.readyFull) el("p", "note", this.body, "Khay đã đầy. Bán bớt rồi pha tiếp nhé (bán hàng có ở phase sau).");
@@ -315,14 +315,14 @@ export class BrewPanel extends Modal {
     if (this.guest) {
       img(CHARS + portraitFile(this.guest.look), "bs-face", g, this.guest.name);
       el("span", "bs-who", g, this.guest.name);
-    } else img(ITEMS + "tool_tray.svg", "bs-face bs-traypic", g, "Khay pha sẵn");
+    } else img(itemSrc("tool_tray"), "bs-face bs-traypic", g, "Khay pha sẵn");
     this.bubble = el("div", "bs-bubble", top);
-    img(ITEMS + this.recipe.icon + ".svg", "", this.bubble);
+    img(itemSrc(this.recipe.icon), "", this.bubble);
     const unit = unitOf(this.recipe);   // Phase 43: bánh mì tính theo ổ; Phase 60: xôi tính theo hộp
     el("span", "", this.bubble, this.guest ? this.guest.say ?? `Cho mình một ${unit} ${this.recipe.name.toLowerCase()} nha!` : `${this.food || this.recipe.unit ? "Làm" : "Pha"} sẵn một ${unit} ${this.recipe.name.toLowerCase()} để lên khay`);
     const card = el("div", "bs-card", top);
     const pic = el("div", "brew-cup", card);
-    img(ITEMS + this.recipe.icon + ".svg", "", pic);
+    img(itemSrc(this.recipe.icon), "", pic);
     this.fill = el("div", "brew-fill", pic);
     el("strong", "q-title", card, this.recipe.name);
     this.stepsEl = el("ol", "brew-steps", card);
@@ -347,6 +347,7 @@ export class BrewPanel extends Modal {
    */
   private buildDesk(stage: HTMLElement): void {
     this.desk = el("div", "brew-desk", stage);
+    this.desk.style.setProperty("--wood", `url("${import.meta.env.BASE_URL}art/street2d/stall_wood.jpg")`);
     const back = el("div", "bs-row bs-back", this.desk);
     const uses = new Set(this.recipe.steps.flatMap((st) => [...st.acts, ...(st.alt ?? [])]).map((a) => a.tool));
     const slotTools = SLOT_TOOLS.filter((t) => uses.has(t));
@@ -394,7 +395,7 @@ export class BrewPanel extends Modal {
     const center = el("div", "bs-center", mid);
     const esp = el("div", "bs-station bs-espresso", center);
     esp.dataset.mach = "espresso";
-    img(ITEMS + "tool_espresso.svg", "bs-machimg", esp, "Máy pha");
+    img(itemSrc("tool_espresso"), "bs-machimg", esp, "Máy pha");
     el("span", "bd-name", esp, "Máy pha");
     const head = el("div", "bd-spot bs-head", esp);
     head.dataset.spot = "machine";
@@ -439,12 +440,13 @@ export class BrewPanel extends Modal {
    */
   private buildFoodDesk(stage: HTMLElement): void {
     this.desk = el("div", "brew-desk bm-desk", stage);
+    this.desk.style.setProperty("--wood", `url("${import.meta.env.BASE_URL}art/street2d/stall_wood.jpg")`);
     const back = el("div", "bs-row bs-back", this.desk);
     for (const t of ["pate", "cha", "dochua", "egg", "sauce"] as BrewTool[]) this.tool(back, t);
     const mach = el("div", "bs-row bs-mach", this.desk);
     const oven = el("div", "bs-station bm-oven", mach);
     oven.dataset.mach = "oven";
-    img(ITEMS + "tool_oven.svg", "bs-machimg", oven, "Lò nướng");
+    img(itemSrc("tool_oven"), "bs-machimg", oven, "Lò nướng");
     el("span", "bd-name", oven, "Lò nướng");
     const slot = el("div", "bd-spot bm-ovenslot", oven);
     slot.dataset.spot = "oven";
@@ -466,7 +468,7 @@ export class BrewPanel extends Modal {
     // ổ bánh đang làm: kéo được (từ lò ra thớt, từ thớt đưa khách / bỏ thùng)
     this.breadEl = el("div", "bd-tool bm-loaf", this.boardEl);
     this.breadEl.dataset.tool = "bread";
-    img(ITEMS + "tool_loaf.svg", "", this.breadEl, "Ổ bánh");
+    img(itemSrc("tool_loaf"), "", this.breadEl, "Ổ bánh");
     this.breadEl.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (this.desk$.bread !== "none") this.drag(e, "bread", this.breadEl); });
     this.gauge = el("div", "bs-gauge", this.boardEl);
     this.matEl = this.boardEl;
@@ -535,7 +537,7 @@ export class BrewPanel extends Modal {
     b.style.setProperty("--toast", Math.min(1.6, tl).toFixed(2));
     b.classList.toggle("burnt", tl > TOAST_OK[1]);
     b.querySelectorAll(".bm-fill").forEach((n) => n.remove());
-    const fill = (cls: string, src?: string) => { const f = el("span", "bm-fill " + cls, b); if (src) img(ITEMS + src + ".svg", "", f); return f; };
+    const fill = (cls: string, src?: string) => { const f = el("span", "bm-fill " + cls, b); if (src) img(itemSrc(src), "", f); return f; };
     if (d.sliced) fill("bm-slit");
     if (d.pate) fill("bm-pate").style.opacity = String(Math.min(1, 0.45 + d.pate * 0.3));
     for (let i = 0; i < Math.min(5, d.cha); i++) fill("bm-cha").style.left = 22 + i * 13 + "%";
@@ -557,7 +559,7 @@ export class BrewPanel extends Modal {
   private station(parent: HTMLElement, t: BrewTool, name: string): HTMLElement {
     const s = el("div", "bs-station", parent);
     s.dataset.mach = t;
-    img(ITEMS + TOOLS[t].icon + ".svg", "bs-machimg", s, name);
+    img(itemSrc(TOOLS[t].icon), "bs-machimg", s, name);
     el("span", "bd-name", s, name);
     return s;
   }
@@ -584,7 +586,7 @@ export class BrewPanel extends Modal {
   private tool(parent: HTMLElement, t: BrewTool): HTMLElement {
     const def = TOOLS[t], b = el("div", "bd-tool", parent);
     b.dataset.tool = t;
-    img(ITEMS + def.icon + ".svg", "", b, def.name);
+    img(itemSrc(def.icon), "", b, def.name);
     el("span", "bd-name", b, def.name);
     b.addEventListener("pointerdown", (e) => this.drag(e, t, b));
     return b;
@@ -1048,7 +1050,7 @@ export class BrewPanel extends Modal {
     g.classList.toggle("sealed", d.sealed);
     g.classList.toggle("hot", d.heat > 0.6);
     if (!d.cup) { el("span", "bd-empty", g, "Kéo ly vào đây"); this.placePhin(); return; }
-    img(ITEMS + "ing_cup.svg", "", g);
+    img(itemSrc("ing_cup"), "", g);
     const body = el("div", "bd-liquid", g);
     const sum = total(d.vol);
     if (d.mixed && sum > 0) el("i", "", body).style.cssText = `background:${mixColor(d.vol)};flex:1 0 0`;

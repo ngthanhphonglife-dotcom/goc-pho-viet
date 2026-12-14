@@ -1,10 +1,10 @@
 import { REG, REGULARS, TIER_NAME, type Regulars } from "../core/Regulars";
+import { itemSrc } from "../data/itemIcons";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { portraitFile } from "../data/portraitIds";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 
 /** Phase 45: Sổ tay khách quen — ai hay ghé, món ruột, thân tới đâu, ai sẽ dẫn bạn tới. */
 export class RegularsPanel extends Modal {
@@ -45,7 +45,7 @@ export class RegularsPanel extends Modal {
       const fav = this.recipe(d.fav);
       const f = el("div", "rg-fav", c);
       f.dataset.fav = d.id;
-      img(ITEMS + fav.icon + ".svg", "", f);
+      img(itemSrc(fav.icon), "", f);
       el("span", "", f, `Món ruột: ${fav.name}` + (fav.open ? "" : " (quán chưa bán)"));
       if (s.known) el("span", "fr-role", c, `Nhớ đúng ${s.right ?? 0} lần · nhầm ${s.wrong ?? 0} lần · đã ghé ${s.visits} lần`);
     }

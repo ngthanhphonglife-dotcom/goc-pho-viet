@@ -1,11 +1,11 @@
 import type { Business } from "../core/Business";
+import { itemSrc } from "../data/itemIcons";
 import { formatMoney, type GameState } from "../core/GameState";
 import { INGREDIENTS, PACKS, ingShown, packPrice } from "../data/items";
 import { MARKET_MUL } from "../data/zones";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const MAX_QTY = 20;
 /** Xe trái cây Dì Chín (Phase 33): chỉ bán tắc và đào, rẻ hơn tạp hoá 10%. */
 export const FRUIT_MUL = 0.9;
@@ -47,7 +47,7 @@ export class ShopPanel extends Modal {
       const price = this.biz.price(p.id);
       const row = el("div", "shop-row", list);
       row.dataset.pack = p.id;
-      img(ITEMS + ing.icon + ".svg", "shop-icon", row, ing.name);
+      img(itemSrc(ing.icon), "shop-icon", row, ing.name);
       const info = el("div", "shop-info", row);
       el("strong", "", info, ing.name);
       const st = this.biz.status(p.id);

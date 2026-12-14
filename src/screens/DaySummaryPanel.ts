@@ -1,11 +1,11 @@
 import { summarize, type DayRecord } from "../core/DayStats";
+import { itemSrc } from "../data/itemIcons";
 import { formatMoney, weekdayOf, type GameStateData } from "../core/GameState";
 import { RECIPES } from "../data/items";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { APP } from "../core/Delivery";
 
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const signed = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + formatMoney(Math.abs(n));
 
 /** Bảng Tổng kết ngày (Phase 10). Trả về "next" (sang ngày mới) hoặc "stay" (bán tiếp — chỉ khi kết thúc sớm). */
@@ -79,7 +79,7 @@ export class DaySummaryPanel extends Modal {
       const r = RECIPES.find((x) => x.id === d.best) ?? this.recipeOf(d.best);
       const b = el("div", "sum-best", this.body);
       b.dataset.sum = "best";
-      img(ITEMS + r.icon + ".svg", "", b, r.name);
+      img(itemSrc(r.icon), "", b, r.name);
       el("span", "", b, "Bán chạy nhất: ");
       el("strong", "", b, `${r.name} (${s.today!.byRecipe![d.best]} ly)`);
     }

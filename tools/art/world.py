@@ -1559,6 +1559,18 @@ NEAR_ROW = [0]
 PROPS2D = {}
 
 
+def stall_brand():
+    """Biển tên quán trên từng xe (đơn vị phố, dx so với chỗ người bán đứng) để game viết tên quán đè lên."""
+    out = []
+    for c in STALL2D.get("carts", []):
+        b = c["brand"]
+        x0, y0 = STALL_CART_CX - c["w"] // 2, STALL_CART_BOTTOM - c["h"]
+        out.append({"dx": x0 + b["cx"] - (CX + 662), "y": y0 + b["cy"], "w": b["w"], "h": b["h"], "top": y0, "cx": x0 + c["w"] // 2 - (CX + 662)})
+    return out
+STALL2D = {}     # 0.101.11: xe cà phê 4 cấp + bảng phấn chibi (tools/art/stall_pack.py)
+STALL_CART_CX, STALL_CART_BOTTOM = 1723, 1538     # giữa-đáy của xe mới trên phố
+
+
 def scenery_sprites():
     """Phase 86 đợt 2: cây, cổng + đài phun nước công viên, lan can + sông + đồi bờ sông (ảnh AI, vẽ đè lên khúc SVG)."""
     import json as _j
@@ -1675,6 +1687,8 @@ def main():
         fit_hotspots(sprites)
         with open(os.path.join(sdir, "props.json"), encoding="utf-8") as f:
             PROPS2D.update(json.load(f))
+        with open(os.path.join(sdir, "stall.json"), encoding="utf-8") as f:
+            STALL2D.update(json.load(f))
     for name, lw, body, par, defs in [("far", lw_far, far, 0.25, ""), ("back", lw_back, back, 0.5, ""), ("main", lw_main, None, 1, ROAD_DEFS),
                                       ("front", lw_front, front, 1.25, "")]:
         if name == "main":
@@ -1705,11 +1719,23 @@ def main():
         im, bb = render_bbox(body, WW)
         bw, bh = bb[2] - bb[0], bb[3] - bb[1]
         ai = PROPS2D.get(AI_PROPS.get(pid)) if AI2D else None
+        stall_xy = None
+        if AI2D and STALL2D:
+            if pid.startswith("canopy_"):
+                ai = STALL2D["carts"][int(pid[-1])]
+                stall_xy = (STALL_CART_CX - ai["w"] // 2, STALL_CART_BOTTOM - ai["h"])
+            elif pid == "cart" or pid.startswith(("machine_", "cart_style_", "cart_deco_")):
+                ai = {"file": "stall_blank.png", "w": 2, "h": 2}      # đã nằm trong ảnh xe mới
+            elif pid.startswith("chalkboard"):
+                ai = STALL2D["board"]
+                stall_xy = (round((bb[0] + bb[2]) / 2 - ai["w"] / 2) + 55, bb[3] - ai["h"])     # dời sang phải để khỏi che biển tên trên xe
         solid0 = SOLID.get(pid, SOLID.get(pid.rstrip("0123456789"), [bb[0] + bw * 0.14, bb[0] + bw * 0.86]))
         if ai:   # ảnh AI: đặt giữa-đáy trùng bbox cũ (chân đồ vật không đổi chỗ)
             sdir = os.path.join(OUT, "..", "street2d")
             nw, nh = ai["w"], ai["h"]
             nx, ny = round((bb[0] + bb[2]) / 2 - nw / 2), bb[3] - nh
+            if stall_xy:
+                nx, ny = stall_xy
             shutil.copy(os.path.join(sdir, ai["file"]), os.path.join(OUT, "props", pid + ".png"))
             pim = Image.new("RGBA", (WW // 2, H // 2), (0, 0, 0, 0))
             sm = Image.open(os.path.join(sdir, ai["file"])).convert("RGBA").resize((max(1, nw // 2), max(1, nh // 2)), Image.LANCZOS)
@@ -1747,7 +1773,7 @@ def main():
         panorama.crop((a // 2, 560 // 2, c // 2, 1460 // 2)).resize((300, 250), Image.LANCZOS).convert("RGB").save(os.path.join(zdir, zid + ".png"), optimize=True)
     print("props", len(props), "hotspots", len(HOTSPOTS))
     with open(os.path.join(OUT, "layers.json"), "w", encoding="utf-8") as f:
-        json.dump({"width": WW, "height": H, "focusY": 1380, "layers": layers, "props": props, "hotspots": [dict(h, stall=True) if h["id"] in STALL_HOTSPOTS else h for h in HOTSPOTS], "solids": SOLIDS, "lights": lights(), "walk": [40, 1304, WW - 40, 1772]}, f, ensure_ascii=False, indent=1)
+        json.dump({"width": WW, "height": H, "focusY": 1380, "layers": layers, "props": props, "hotspots": [dict(h, stall=True) if h["id"] in STALL_HOTSPOTS else h for h in HOTSPOTS], "solids": SOLIDS, "lights": lights(), "walk": [40, 1304, WW - 40, 1772], "stallBrand": stall_brand()}, f, ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":
