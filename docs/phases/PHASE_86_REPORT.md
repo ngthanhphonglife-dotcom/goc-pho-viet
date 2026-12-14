@@ -100,6 +100,12 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Quán trong nhà:** chủ quán và khách đã là ảnh AI nhìn chéo từ Phase 72, không dùng hình cũ.
 - **Test:** sửa 5 test lỗi từ trước (đều do test lỗi thời hoặc chờ chưa đủ, không phải lỗi game): phase27 (hình xe hiếm nạp dần, ngưỡng 24, đã kiểm 240 giây không rò), landscape082 (kéo xuống theo thiết kế Phase 77), phase12 (mức 3 cần uy tín và giấy tờ), phase29 (lời Chú Tư hiện tại), phase70 (chờ chuyển cảnh xong). phase6 / 18 / 29 / 87 đổi đuôi `.png` cho chân dung; 15 test qua.
 
+## 0.101.9: Chú Năm có dáng nói / vẫy kèm xe đẩy trái cây
+- **Ảnh mới:** `poses/chunam.png` (2 dáng: nói, vẫy; cả hai đều có xe đẩy). `POSE_ORDERS` thêm chunam, `POSE_SCALE` chunam 0.51 (Gemini vẽ to gần gấp đôi bảng đi bộ: 1195 px so với 610 px).
+- **Kiểm tra trong game:** Chú Năm ở dáng nói đứng cạnh Chú Tư và Mai: cùng cỡ với người đi bộ, xe đẩy còn nguyên.
+- **Test:** `phase87` thêm chunam vào danh sách dáng.
+- Từ nay **không còn nhân vật nào thiếu dáng nói / vẫy** trong bộ ảnh đã vẽ.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
