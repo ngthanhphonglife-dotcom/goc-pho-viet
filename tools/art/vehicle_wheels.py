@@ -17,7 +17,13 @@ WHEELS = {
     "ambulance": [(145, 340, 46), (472, 340, 46)],
     "congan_car": [(130, 305, 44), (527, 305, 44)], "qltt_car": [(130, 305, 44), (527, 305, 44)],
     "cyclo": [(203, 345, 60), (503, 350, 84)],
+    # 0.102: xe vẽ thêm (street2d_vehicles2.py). Xe tay ga / xe có thân che bánh sau chỉ quay bánh trước.
+    "firetruck": [(139, 380, 57), (429, 375, 57)], "dienluc_truck": [(129, 371, 48), (430, 352, 46)], "tratu_truck": [(153, 383, 48), (533, 382, 48)],
+    "moto_girl": [(451, 422, 52)], "moto_office": [(110, 415, 60), (476, 415, 60)], "moto_worker": [(111, 421, 60), (479, 421, 60)], "moto_mom": [(447, 423, 60)],
 }
+RFIX = {"moto_office": 61, "moto_worker": 61}   # refine() bắt nhầm vòng chắn bùn: ép bán kính lốp thật
+R0 = {"firetruck": 57, "dienluc_truck": 47, "tratu_truck": 48}   # bán kính lốp dự đoán ban đầu
+CROP_MOTO = ("moto_girl", "moto_office", "moto_worker", "moto_mom")   # xe máy mới: cắt bánh từ ảnh (không vẽ bánh bằng mã)
 
 
 def refine(im, x, y, r0):
@@ -38,7 +44,7 @@ def refine(im, x, y, r0):
     return best
 
 
-SYNTH = ("moto", "csgt", "cyclo")   # xe có ảnh bánh dính ống pô / gọng khung: vẽ bánh sạch bằng mã + lớp che riêng
+SYNTH = ("moto_red", "moto_blue", "moto_grey", "moto_ship", "moto_xeom", "csgt", "cyclo")   # xe có ảnh bánh dính ống pô / gọng khung: vẽ bánh sạch bằng mã + lớp che riêng
 
 
 def synth_wheel(R, cyclo):
@@ -104,7 +110,8 @@ def main():
         im = Image.open(os.path.join(OUT, meta[vid]["file"])).convert("RGBA")
         lst = []
         for i, (x, y, r) in enumerate(ws):
-            sc, x, y, R = refine(im, x, y, {"cyclo": 70}.get(vid, 58) if vid.startswith(("moto", "csgt", "cyclo")) else 40 if vid.startswith(("car", "taxi")) else 50)
+            sc, x, y, R = refine(im, x, y, R0.get(vid) or ({"cyclo": 70}.get(vid, 58) if vid.startswith(("moto", "csgt", "cyclo")) else 40 if vid.startswith(("car", "taxi")) else 50))
+            R = RFIX.get(vid, R)
             r = int(R * (0.62 if vid.startswith(("moto", "csgt")) else 0.72))
             print(vid, i, round(sc, 2), x, y, R)
             if vid.startswith(SYNTH):

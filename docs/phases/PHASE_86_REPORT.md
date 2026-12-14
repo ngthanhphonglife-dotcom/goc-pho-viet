@@ -59,8 +59,16 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Ảnh mới (mỗi bảng 6 khung):** Mai, Anh Khang, Chú Bảy xe ôm, Cô Sáu (gánh rau), Ông Bảy (quạt nan), Bé Na (bóng bay), Anh Phong (máy ảnh), khách du lịch (nón vải), lính cứu hoả (cuộn vòi), thợ điện lực (thang gấp). Nguồn `tools/art/street2d_src/walk/<id>.png`; ra `public/art/walk/<id>.png` + `walk.json`.
 - **Code:** `WALK_LOOK` thêm mai, khang, xeom, cosau, ongbay, bena, anhphong, dienluc, pccc, `kh_dl1 → dulich`. Đứng yên / nói chuyện dùng khung đứng; vẫy, ngồi, pha, bưng, sửa xe vẫn bộ xương cũ (chưa có bảng dáng).
 - **Tách khung:** `walk_pack.py` có thêm cách dự phòng khi khung dính nhau theo chiều ngang (bóng bay của Bé Na): tách theo từng mảng hình liền nhau.
-- **Chưa dùng được:** bảng Chú Năm (xe đẩy trái cây): xe đẩy các khung chồng lên khung bên cạnh, chỉ 3 xe cho 6 người, không tách được 6 khung. Để ở `tools/art/street2d_src/walk_pending/chunam.png`, prompt vẽ lại trong `docs/art/PHASE_87_PROMPTS.md`. Chú Năm vẫn hình cũ. Cô Út đồng nát chưa vẽ.
+- **Chưa dùng được:** bảng Chú Năm (xe đẩy trái cây): xe đẩy các khung chồng lên khung bên cạnh, chỉ 3 xe cho 6 người, không tách được 6 khung. Để ở `tools/art/street2d_src/walk_pending/chunam.png`, prompt vẽ lại trong `docs/art/PHASE_87_PROMPTS.md`. Chú Năm vẫn hình cũ. Cô Út đồng nát chưa vẽ (đã xong ở 0.101.4).
 - **Test:** `tests/phase87.spec.ts` kiểm tra mọi bảng mới đã nạp và người đứng yên dùng ảnh mới.
+
+## 0.101.4: Chú Năm, Cô Út, xe tải, xe nhìn trước / sau, 4 kiểu xe máy có người lái vẽ lại bằng ảnh AI
+- **Người:** Chú Năm (vẽ lại, xe đẩy không còn chồng khung) và Cô Út đồng nát: `WALK_LOOK` thêm `chunam`, `dongnat`; `walk_pack.py` ra 6 khung mỗi bảng. Từ nay **cả 14 nhân vật đi bộ đều dùng ảnh mới**.
+- **Xe:** `tools/art/street2d_vehicles2.py` (mới) tách từng xe từ 3 ảnh: xe cứu hoả, xe điện lực, xe trật tự (xe bán tải xanh), xe máy đậu (`moto_park`), xe hơi kem nhìn sau / trước, xe máy có người nhìn sau / trước, và 4 xe máy mới (nữ sinh xe ga bạc hà, nhân viên văn phòng xe naked bike, thợ xe Cub vàng, mẹ chở con xe ga xanh ngọc). Ra `public/art/vehicles/*.png` + `vehicles.json`.
+- **Bánh xe:** `vehicle_wheels.py` thêm bánh cho 3 xe tải và 4 xe máy mới (cắt bánh thật từ ảnh để quay; xe ga chỉ bánh trước vì bánh sau bị thân che; `RFIX` ép bán kính 61 cho xe naked / Cub vì dò tự động lấy nhầm chắn bùn). Danh sách `SYNTH` thu hẹp, chỉ xe cũ còn dùng bánh vẽ giả.
+- **Giao thông:** `Traffic.ts` thêm `moto_girl`, `moto_office`, `moto_worker`, `moto_mom` vào bảng sinh xe và vào `TURN_AS` (rẽ vào nhánh thì thành xe máy nhìn sau).
+- **Test:** `tests/phase87.spec.ts` kiểm tra bảng Chú Năm / Cô Út đã nạp, xe mới là PNG và có bánh. Đã chụp thử trong game: xe sạch, đúng cỡ, bánh quay.
+- **Còn kiểu cũ:** ảnh chân dung trong hộp thoại, ảnh nhân vật chính trong quán (isometric), xe chuỗi công an / dịch vụ trong `StreetLaw.ts` vẫn chạy hướng cũ, 4 nhân vật chính (Chú Tư, Cô Ba, Mai, Ông Bảy) chưa có bảng 5 dáng.
 
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.

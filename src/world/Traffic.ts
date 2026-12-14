@@ -14,7 +14,7 @@ export interface StopPoint { near: number; far: number; light: () => Light }
 /** Hình nhìn từ phía sau của xe rẽ vào đường nhánh. */
 /** Ảnh xe vẽ quay đầu sang TRÁI (xích lô: xe kéo ở trước, người đạp ở sau) → lật ngược để đầu xe đi đúng hướng. */
 const FACES_LEFT = new Set(["cyclo"]);
-const TURN_AS: Record<string, string> = { car_white: "car_back", car_blue: "car_back", taxi: "car_back", moto_red: "moto_back", moto_blue: "moto_back", moto_grey: "moto_back", moto_ship: "moto_back" };
+const TURN_AS: Record<string, string> = { car_white: "car_back", car_blue: "car_back", taxi: "car_back", moto_red: "moto_back", moto_blue: "moto_back", moto_grey: "moto_back", moto_ship: "moto_back", moto_girl: "moto_back", moto_office: "moto_back", moto_worker: "moto_back", moto_mom: "moto_back" };
 const SIDE_KINDS: [string, string][] = [["car_front", "car_white"], ["moto_front", "moto_blue"], ["moto_front", "moto_grey"]];
 
 /** 0.101: đi bên PHẢI đường như ở Việt Nam. Nhìn từ phía nam lên phố: làn trên (sát vỉa hè nhà, lane 0) chạy sang trái, làn dưới (lane 1) chạy sang phải.
@@ -23,7 +23,7 @@ export const LANES: { y: number; dir: 1 | -1 }[] = [{ y: 2000, dir: -1 }, { y: 2
 export const BUS_STOP_X = 2890;
 const SCALE = 0.86;
 const MARGIN = 620;
-const KINDS: [string, number, number][] = [["moto_red", 3, 300], ["moto_blue", 3, 320], ["moto_grey", 1.5, 280], ["moto_ship", 1.5, 290], ["cyclo", 0.35, 120], ["car_white", 1.2, 250], ["car_blue", 1.2, 240], ["taxi", 1, 250]];
+const KINDS: [string, number, number][] = [["moto_red", 3, 300], ["moto_blue", 3, 320], ["moto_grey", 1.5, 280], ["moto_ship", 1.5, 290], ["moto_girl", 1.5, 300], ["moto_office", 1.5, 320], ["moto_worker", 1.2, 310], ["moto_mom", 1.2, 310], ["cyclo", 0.35, 120], ["car_white", 1.2, 250], ["car_blue", 1.2, 240], ["taxi", 1, 250]];
 
 /** Số xe mỗi giây trên một làn. */
 export function trafficRate(minute: number, kind: Wx): number {
