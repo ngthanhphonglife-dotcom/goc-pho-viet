@@ -1,3 +1,5 @@
+> 0.101.2: **Bạn (nam / nữ) đã xong** (đi bộ + 5 dáng). Các mục Bạn bên dưới chỉ để tham khảo.
+
 # Phase 87 (0.101.1): rà soát nhân vật / xe còn dùng hình cũ, prompt vẽ bù (Gemini, tiếng Anh)
 
 Dán **STYLE** (xem `PHASE_86_PROMPTS.md`) vào đầu mỗi prompt, mỗi nhân vật một lần gửi, giữ cùng một cuộc trò chuyện với các bảng đi bộ đã vẽ để nét đồng bộ (đính kèm bảng `girl` hoặc `office` làm mẫu nét). Ảnh nền trắng tinh, các khung cách nhau xa.
