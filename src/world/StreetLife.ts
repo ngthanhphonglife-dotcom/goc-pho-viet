@@ -1,5 +1,5 @@
 import type { Container } from "pixi.js";
-import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
+import { WALK_LOOK, Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
 import type { NavGrid, Pt } from "./Nav";
 import type { Minds } from "./Minds";
 import { CLASSES, pickClass, type PeopleClass } from "../data/classes";
@@ -355,7 +355,11 @@ export class StreetLife {
   spawnPasser(fromLeft = Math.random() < 0.5, clsId?: string, buddyOf?: Passer): Passer | null {
     if (!this.tex || (!buddyOf && this.crowd.length >= Math.round(CROWD_MAX * this.crowdScale * this.calm * this.thin))) return null;
     const cls = this.classesOn ? (buddyOf?.cls ?? (clsId ? CLASSES.find((k) => k.id === clsId) : undefined) ?? pickClass(this.minute)) : undefined;
-    const look = cls ? cls.looks[Math.floor(Math.random() * cls.looks.length)] : CROWD_LOOKS[Math.floor(Math.random() * CROWD_LOOKS.length)];
+    const pool = cls ? cls.looks : CROWD_LOOKS;
+    // 0.101.1: tránh hai người cùng một hình đang có mặt trên phố (cùng bảng ảnh đi bộ cũng tính là trùng)
+    const same = (a: string, b: string) => a === b || (WALK_LOOK[a] !== undefined && WALK_LOOK[a] === WALK_LOOK[b]);
+    let look = pool[Math.floor(Math.random() * pool.length)];
+    for (let k = 0; k < 6 && !buddyOf && this.crowd.some((o) => same(o.c.info.id, look)); k++) look = pool[Math.floor(Math.random() * pool.length)];
     const c = new Character(this.byId.get(look)!, this.rig);
     c.tappable = false;
     c.dir = fromLeft ? 1 : -1;

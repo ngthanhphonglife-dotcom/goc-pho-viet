@@ -29,7 +29,7 @@ test("0.101: xe đi bên phải, bánh xe quay, có khói xả; người và xe 
       exhaustSeen = Math.max(exhaustSeen, w.vfx.stats.total);
       for (const v of w.traffic.vehicles) {
         const p = vprev.get(v.uid);
-        if (p !== undefined && Math.abs(v.x - p) > 0.3) { vehSamples++; if (Math.sign(v.x - p) !== v.dir || Math.sign(v.sp.scale.x) !== v.dir) bad.push("veh " + v.id + " " + (v.x - p) + " dir" + v.dir); }
+        if (p !== undefined && Math.abs(v.x - p) > 0.3) { vehSamples++; if (Math.sign(v.x - p) !== v.dir || Math.sign(v.sp.scale.x) !== v.dir * (v.id === "cyclo" ? -1 : 1)) bad.push("veh " + v.id + " " + (v.x - p) + " dir" + v.dir); }
         vprev.set(v.uid, v.x);
         if ((v.y === 2000) !== (v.dir === -1) && v.held === undefined && !v.runner) wrongLane++;
         if (v.wheels?.length) { wheelsN++; if (Math.abs(v.wheels[0].rotation) > 0.5 && v.speed > 20) spun++; }
@@ -44,4 +44,35 @@ test("0.101: xe đi bên phải, bánh xe quay, có khói xả; người và xe 
   expect(res.wheelsN).toBeGreaterThan(20);
   expect(res.spun).toBeGreaterThan(10);
   expect(res.exhaustSeen).toBeGreaterThan(0);
+});
+
+test("0.101.1: xích lô đầu xe đi đúng hướng, bánh quay đúng chiều; nhà không chồng quá 70 px; nhân vật đứng/nói chuyện dùng ảnh mới", async ({ page }, info) => {
+  await boot(page, info.project.metadata?.safe as Safe, { noiso: true, fx: true, life: true, traffic: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  const r = await page.evaluate(async () => {
+    const w = (window as any).__gpv.world;
+    w.traffic.enabled = true; w.traffic.auto = false;
+    for (const v of [...w.traffic.vehicles]) w.traffic.layer.removeChild(v.sp);
+    w.traffic.vehicles.length = 0;
+    const out: any = { cyc: [] };
+    for (const lane of [0, 1]) {
+      const v = w.traffic.spawn("cyclo", lane, true); v.x = 1500; v.speed = 100; v.cruise = 100;
+      const r0 = v.wheels[0].rotation;
+      await new Promise((rs) => setTimeout(rs, 500));
+      // ảnh xích lô vẽ quay đầu sang trái: lật ngược; hiển thị quay = scale.x * rotation phải cùng dấu hướng chạy
+      out.cyc.push({ dir: v.dir, sx: v.sp.scale.x, shown: Math.sign(v.sp.scale.x * (v.wheels[0].rotation - r0)), over: v.overs?.length ?? 0 });
+    }
+    // nhân vật có bảng ảnh mới: đứng yên / nói chuyện vẫn hiện ảnh mới
+    const stand: string[] = [];
+    for (const a of w.life.agents) { if (!a.c.visible) continue; if (["idle", "talk"].includes(a.c.anim) && a.c.walkS?.visible === false && ["chutu", "coba", "csgt"].includes(a.c.info.id)) stand.push(a.c.info.id + ":" + a.c.anim); }
+    out.stand = stand;
+    return out;
+  });
+  for (const c of r.cyc) { expect(c.sx).toBe(-c.dir); expect(c.shown).toBe(c.dir); expect(c.over).toBeGreaterThan(0); }
+  expect(r.stand, "chú Tư / cô Ba đang đứng mà vẫn dùng hình cũ").toEqual([]);
+  const L = await (await page.request.get("/art/street2d/street2d.json")).json();
+  const hs = L.layout.filter((o: any) => o.id && o.id !== "board").sort((a: any, b: any) => a.x - b.x);
+  for (let i = 1; i < hs.length; i++) expect(hs[i - 1].x + hs[i - 1].w - hs[i].x, hs[i - 1].id + " chồng " + hs[i].id).toBeLessThanOrEqual(72);
 });

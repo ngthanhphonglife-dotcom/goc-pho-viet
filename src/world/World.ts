@@ -73,6 +73,8 @@ const LAND_VIEW_H = 1900;
 const VIEW_W = 1600;
 /** Dải vỉa hè bên này đường vẽ thêm dưới mép phố, để lùi camera ra mà không hở nền. */
 const EXT = 1500;
+/** Chơi dọc: chiều cao phố nhìn thấy tối thiểu (từ đỉnh trời tới 200 đơn vị dưới mép đường) — màn hình dài phóng to vừa đủ, không còn dải vỉa hè trống phía dưới. */
+const PORTRAIT_SPAN = 2540;
 const LAND_FOCUS = 0.52;
 /** Lớp đạo cụ nằm ngay sau lớp này. */
 const ACTORS_AFTER = "main";
@@ -112,7 +114,7 @@ export class World {
   // ---------------- đồ trang trí (Phase 13)
   private decorMeta: Record<string, DecorMeta> = {};
   private vehMeta: Record<string, VehicleMeta> = {};
-  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number }> = {};
+  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number; stand?: number }> = {};
   /** Xe cộ trên đường + lực lượng tuần tra (Phase 18). */
   traffic!: Traffic;
   patrol!: Patrol;
@@ -838,7 +840,7 @@ export class World {
       ...SPECIAL_ICONS.map((ic) => ["item:" + ic, import.meta.env.BASE_URL + "art/items/" + ic + ".svg"]),   // Phase 46: món của riêng quán
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + (this.vehMeta[id].file ?? id + ".svg")]),
-      ...Object.entries(this.vehMeta).flatMap(([id, m]) => (m.wheels ?? []).map((w, i) => ["veh:" + id + ":w" + i, VEH_BASE + w.file])),   // 0.101: bánh xe tròn để quay
+      ...Object.entries(this.vehMeta).flatMap(([id, m]) => (m.wheels ?? []).flatMap((w, i) => [["veh:" + id + ":w" + i, VEH_BASE + w.file], ...(w.over ? [["veh:" + id + ":o" + i, VEH_BASE + w.over]] : [])])),   // 0.101: bánh xe tròn để quay
       ...Object.entries(this.walkMeta).map(([id, m]) => ["walk:" + id, WALK_BASE + m.file]),
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
@@ -1801,7 +1803,7 @@ export class World {
     // Ngang: nhìn một dải cao LAND_VIEW_H đơn vị (từ biển hiệu tới mép đường) → thấy gần hết chiều dài phố.
     const landscape = cssW / cssH >= LANDSCAPE_RATIO;
     this.landscape = landscape;
-    const scale = landscape ? Math.max(cssH / LAND_VIEW_H, cssW / this.limit) : Math.max(cssW / VIEW_W, cssH / (H + EXT));
+    const scale = landscape ? Math.max(cssH / LAND_VIEW_H, cssW / this.limit) : Math.max(cssW / VIEW_W, cssH / PORTRAIT_SPAN);
     const center = Number.isNaN(this.camX) ? HOME_X : this.camX + this.viewW / 2;
     this.scale = scale;
     this.viewW = cssW / scale;
@@ -2029,7 +2031,7 @@ export class World {
         this.charSubTextures.push(t);
         frames.push(t);
       }
-      Character.walkSheets.set(id, { frames, body: m.body });
+      Character.walkSheets.set(id, { frames, body: m.body, stand: m.stand ?? 0 });
     }
     this.life.setTextures(tex);
     this.placeBrand();
@@ -2054,6 +2056,8 @@ export class World {
       (m.wheels ?? []).forEach((w, i) => {
         const d = Math.max(4, Math.ceil(2 * w.r / (m.pw ?? m.w) * m.w * 0.86 * rs)), wi = this.images.get("veh:" + id + ":w" + i)!;
         veh.set(id + ":w" + i, this.makeTexture("veh:" + id + ":w" + i, d, d, (ctx) => ctx.drawImage(wi, 0, 0, d, d)));
+        const oi = w.over ? this.images.get("veh:" + id + ":o" + i) : undefined;
+        if (oi) veh.set(id + ":o" + i, this.makeTexture("veh:" + id + ":o" + i, d, d, (ctx) => ctx.drawImage(oi, 0, 0, d, d)));
       });
     }
     this.traffic.setTextures(veh, this.vehMeta, rs);

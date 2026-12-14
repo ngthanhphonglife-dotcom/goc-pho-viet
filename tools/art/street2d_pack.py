@@ -203,7 +203,7 @@ def main():
     road = C.crop((56, 583, 2664, 949))
     cross = C.crop((52, 1050, 2668, 1420))
     # Phase 86 đợt 2b: nền thu nhỏ cho đúng cỡ nhà / người: gạch ~ 95×43 đơn vị (người cao 314), nhựa mịn hơn, vạch kẻ ngắn hơn
-    KS = 0.62                                   # tỉ lệ gạch so với ảnh gốc
+    KS = 0.46                                   # tỉ lệ gạch so với ảnh gốc
     brick = side.crop((0, 24, side.width, 318))
     bw, bh = round(brick.width * KS), round(brick.height * KS)
     kerb = side.crop((0, 318, side.width, side.height)).resize((bw, round((side.height - 318) * KS)), Image.LANCZOS)
@@ -308,10 +308,10 @@ def layout(meta):
     e = put("h1", x0=-120, scale=1.35)
     e = put("h9", x0=e - 70, scale=S2)
     e = put("h13", x0=e - 70, scale=S2)
-    e = put("h7", cx=1680, width=580)
-    e = put("h8", cx=2110, width=520)
-    e = put("h2", cx=2545, width=500)
-    e = put("h6", x0=3175 - 470, width=470)
+    e = put("h7", x0=1290, width=580)       # 0.101.1: nối tiếp nhau (chồng ≤ 60 px) để biển Ngân hàng (h2) không bị nhà bên cạnh che
+    e = put("h8", x0=e - 60, width=520)
+    e = put("h2", x0=e - 60, width=500)
+    e = put("h6", x0=e - 20, width=3175 - (e - 20))
     e = put("ubnd", x0=3262, width=700)
     e = put("yte", x0=e - 70, width=540)
     e = put("congan", x0=e - 70, scale=1.35)

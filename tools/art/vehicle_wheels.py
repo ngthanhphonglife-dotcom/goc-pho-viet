@@ -38,6 +38,63 @@ def refine(im, x, y, r0):
     return best
 
 
+SYNTH = ("moto", "csgt", "cyclo")   # xe có ảnh bánh dính ống pô / gọng khung: vẽ bánh sạch bằng mã + lớp che riêng
+
+
+def synth_wheel(R, cyclo):
+    """Bánh xe vẽ bằng mã (siêu mẫu 4x): lốp tối + vành bạc + nan hoa + moay-ơ, nét viền nâu như ảnh xe."""
+    S, N = 4, int(2 * R)
+    big = Image.new("RGBA", (N * S, N * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    c = N * S / 2
+    def circ(r, fill):
+        d.ellipse((c - r * S, c - r * S, c + r * S, c + r * S), fill=fill)
+    outline, tire, rim, spoke, hub = (58, 43, 43, 255), (77, 66, 62, 255), (196, 191, 185, 255), (128, 122, 117, 255), (214, 209, 203, 255)
+    circ(R, outline)
+    if cyclo:
+        circ(R - 2, (110, 104, 100, 255)); circ(R - 5, (190, 184, 178, 150))
+        import math
+        for k in range(18):
+            a = k * 2 * math.pi / 18
+            d.line((c + math.cos(a) * R * 0.12 * S, c + math.sin(a) * R * 0.12 * S, c + math.cos(a) * (R - 5) * S, c + math.sin(a) * (R - 5) * S), fill=(96, 88, 84, 255), width=int(S * 1.1))
+        circ(R * 0.13, outline); circ(R * 0.09, hub)
+    else:
+        import math
+        circ(R - 2, tire); circ(R * 0.74, outline); circ(R * 0.71, rim)
+        for k in range(10):
+            a = k * 2 * math.pi / 10 + 0.3
+            d.line((c + math.cos(a) * R * 0.2 * S, c + math.sin(a) * R * 0.2 * S, c + math.cos(a) * R * 0.7 * S, c + math.sin(a) * R * 0.7 * S), fill=spoke, width=int(R * 0.06 * S))
+        circ(R * 0.22, outline); circ(R * 0.19, hub); circ(R * 0.08, (100, 92, 88, 255))
+    return big.resize((N, N), Image.LANCZOS)
+
+
+def occluder(im, x, y, R):
+    """Phần thân xe che trước bánh (sơn đỏ/xanh, quần jean, giày, thân kem): giữ lại để vẽ đè lên bánh quay."""
+    import colorsys
+    from scipy import ndimage
+    N = int(2 * R)
+    crop = np.array(im.crop((x - R, y - R, x - R + N, y - R + N)).convert("RGBA")).astype(np.float32) / 255
+    mx, mn = crop[..., :3].max(-1), crop[..., :3].min(-1)
+    sat = (mx - mn) / (mx + 1e-6)
+    r, g, b = crop[..., 0], crop[..., 1], crop[..., 2]
+    blue = (b > r + 0.05) & (sat > 0.25) & (mx > 0.3)
+    red = (sat > 0.45) & (mx > 0.4)
+    cream = (mx > 0.9) & (sat > 0.1)
+    keep = (red | blue | cream) & (crop[..., 3] > 0.5)
+    yy, xx = np.mgrid[0:N, 0:N]
+    keep &= np.hypot(xx - N / 2, yy - N / 2) <= R
+    keep = ndimage.binary_opening(keep, iterations=2)
+    lab, n = ndimage.label(keep)
+    if n:
+        sz = ndimage.sum(keep, lab, range(1, n + 1))
+        keep = np.isin(lab, [i + 1 for i, z in enumerate(sz) if z >= 60])
+    keep = ndimage.binary_dilation(keep, iterations=1)
+    al = ndimage.gaussian_filter(keep.astype(np.float32), 0.7) * (crop[..., 3] > 0.5)
+    out = (crop * 255).astype(np.uint8)
+    out[..., 3] = (np.clip(al, 0, 1) * 255).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
+
+
 def main():
     meta_p = os.path.join(OUT, "vehicles.json")
     meta = json.load(open(meta_p, encoding="utf-8"))
@@ -50,6 +107,12 @@ def main():
             sc, x, y, R = refine(im, x, y, {"cyclo": 70}.get(vid, 58) if vid.startswith(("moto", "csgt", "cyclo")) else 40 if vid.startswith(("car", "taxi")) else 50)
             r = int(R * (0.62 if vid.startswith(("moto", "csgt")) else 0.72))
             print(vid, i, round(sc, 2), x, y, R)
+            if vid.startswith(SYNTH):
+                fn, fo = f"{vid}_w{i}.png", f"{vid}_o{i}.png"
+                synth_wheel(R, vid == "cyclo").save(os.path.join(OUT, fn), optimize=True)
+                occluder(im, x, y, R).save(os.path.join(OUT, fo), optimize=True)
+                lst.append({"x": x, "y": y, "r": R, "R": R, "file": fn, "over": fo})
+                continue
             S = 4
             crop = im.crop((x - r, y - r, x + r, y + r)).resize((2 * r * S, 2 * r * S), Image.LANCZOS)
             m = Image.new("L", crop.size, 0)
