@@ -304,6 +304,13 @@ export class Character extends Container {
       this.walkS.anchor.set(0.5, 1);
       this.walkS.scale.set(k * this.dir, k);
       this.walkS.position.set(0, 3);
+      // 0.101.5: đứng yên không còn "đứng hình": thở nhẹ, đổi trọng tâm, khi nói thì nhún nhịp
+      if (anim === "walk") this.walkS.rotation = 0;
+      else {
+        const talky = anim === "talk" || speaking;
+        this.walkS.scale.y = k * (1 + (talky ? 0.02 * Math.sin(t * 7) : 0.016 * br));
+        this.walkS.rotation = this.dir * (0.018 * Math.sin(t * 1.15) + (talky ? 0.012 * Math.sin(t * 5.3) : 0));
+      }
     }
     this.body.scale.x = this.dir;
     this.body.y = drop + bob;

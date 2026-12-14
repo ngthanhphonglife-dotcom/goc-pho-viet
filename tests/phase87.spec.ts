@@ -131,3 +131,19 @@ test("0.101.4: Chú Năm, Cô Út có bảng đi bộ; xe mới (cứu hoả, đ
   expect(r.pngs).toEqual([]);
   for (const [id, n] of Object.entries(r.nw)) expect(n, id).toBeGreaterThan(0);
 });
+test("0.101.5: người đứng đợi không đứng hình (khung ảnh thở / đung đưa)", async ({ page }, info) => {
+  await boot(page, info.project.metadata?.safe as Safe, { noiso: true, fx: true, life: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.waitForTimeout(800);
+  const r = await page.evaluate(async () => {
+    const w = (window as any).__gpv.world;
+    const c = w.life.agents.map((a: any) => a.c).find((x: any) => x.walkS && (x.anim === "idle" || x.anim === "talk") && x.walkS.visible);
+    if (!c) return { skip: true, d: 1 };
+    const seen = new Set<string>();
+    for (let i = 0; i < 25; i++) { seen.add(c.walkS.scale.y.toFixed(4) + "|" + c.walkS.rotation.toFixed(4)); await new Promise((r) => setTimeout(r, 80)); }
+    return { skip: false, d: seen.size };
+  });
+  if (!r.skip) expect(r.d, "khung ảnh đứng yên không đổi theo thời gian").toBeGreaterThan(4);
+});

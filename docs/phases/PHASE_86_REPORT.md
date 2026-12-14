@@ -70,6 +70,12 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Test:** `tests/phase87.spec.ts` kiểm tra bảng Chú Năm / Cô Út đã nạp, xe mới là PNG và có bánh. Đã chụp thử trong game: xe sạch, đúng cỡ, bánh quay.
 - **Còn kiểu cũ:** ảnh chân dung trong hộp thoại, ảnh nhân vật chính trong quán (isometric), xe chuỗi công an / dịch vụ trong `StreetLaw.ts` vẫn chạy hướng cũ, 4 nhân vật chính (Chú Tư, Cô Ba, Mai, Ông Bảy) chưa có bảng 5 dáng.
 
+## 0.101.5: người đứng đợi món hết "đứng hình"
+- **Lỗi (video 13:29):** khách xếp hàng đợi món đứng trơ như ảnh tĩnh. Từ 0.101 người đứng yên dùng một khung ảnh cố định (`stand`) nên mất nhịp thở và đung đưa của bộ xương cũ.
+- **Sửa:** `Character.ts`: khung ảnh khi `idle` / `talk` / đang nói thở nhẹ (co giãn dọc ~1.6%), đổi trọng tâm (nghiêng ±1°) và nhún nhịp nhanh hơn khi nói; mỗi nhân vật lệch pha (t khởi tạo ngẫu nhiên) nên cả hàng không nhún cùng lúc. Khi đi bộ không đổi.
+- **Test:** `phase87.spec.ts` kiểm tra khung ảnh đứng yên đổi theo thời gian.
+- **Còn thấy trong video:** hàng khách đợi chen thành một cụm chồng nhau (khoảng cách xếp hàng hẹp); chưa sửa.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
