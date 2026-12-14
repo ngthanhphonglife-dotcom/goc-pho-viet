@@ -48,6 +48,7 @@ export class Character extends Container {
   pose = { thighF: 0, thighB: 0, shinF: 0, shinB: 0, armF: 0, armB: 0, lean: 0, bob: 0, drop: 0 };
 
   private t = Math.random() * 10;
+  private seatedMem = false;
   private blinkIn = 1 + Math.random() * 3;
   private blink = 0;
   private body = new Container();
@@ -293,7 +294,15 @@ export class Character extends Container {
     // đứng yên / nói chuyện cũng dùng ảnh mới (khung đứng) để nhân vật không đổi hình khi dừng lại; vẫy tay, ngồi, pha, bưng, sửa xe vẫn dùng hình dựng sẵn
     const standing = anim === "idle" || anim === "talk" || (anim === "brew" && !!ws?.poses);   // chủ quầy pha cà phê: đứng khung đứng
     // 0.102: nếu bảng có dáng riêng (chủ quầy) thì vẫy / ngồi / bưng ly / sửa xe / nói cũng dùng ảnh
-    const poseKey = !ws?.poses ? "" : (anim === "wave" || reacting) ? "wave" : anim === "sit" ? "sit" : anim === "serve" ? "serve" : anim === "fix" ? "fix" : (anim === "talk" || (speaking && anim !== "walk")) ? "talk" : "";
+    // đang ngồi (kể cả khi vẫy / nói chuyện giữa chừng) thì dùng dáng ngồi; đứng dậy / đi / pha / bưng thì hết ngồi
+    if (anim === "sit" || anim === "fix") this.seatedMem = true;
+    else if (anim === "walk" || anim === "idle" || anim === "brew" || anim === "serve") this.seatedMem = false;
+    const firstPose = (keys: string[]): string => (ws?.poses ? keys.find((k) => !!ws.poses![k]) ?? "" : "");
+    const sm = this.seatedMem;
+    const poseKey = !ws?.poses ? ""
+      : (anim === "wave" || reacting) ? firstPose(sm ? ["sit_wave", "sit_talk", "wave", "sit"] : ["wave"])
+      : anim === "sit" ? firstPose(["sit"]) : anim === "serve" ? firstPose(["serve"]) : anim === "fix" ? firstPose(["fix"])
+      : (anim === "talk" || (speaking && anim !== "walk")) ? firstPose(sm ? ["sit_talk", "talk"] : ["talk"]) : "";
     const poseTex = poseKey && !this.brolly.visible ? ws?.poses?.[poseKey] : undefined;
     const useWalk = !!ws && (!!poseTex || ((anim === "walk" || standing) && !reacting)) && !this.front && !this.back && !this.umbrella && this.cup === 0 && !(anim === "walk" && this.talkMode);
     this.body.visible = !useWalk;

@@ -1,4 +1,4 @@
-> 0.101.4: **Nhóm 2 (đủ 13 người) và Nhóm 3 (xe) đã xong.** Còn thiếu: mục 3, bảng 5 dáng của Chú Tư, Cô Ba, Mai, Ông Bảy.
+> 0.101.6: Nhóm 2, Nhóm 3 và mục 3 (dáng của Chú Tư, Cô Ba, Mai, Ông Bảy) đã xong. Còn tuỳ chọn: dáng vẫy / nói cho Cô Sáu, Chú Năm, Bé Na, Chú Bảy xe ôm.
 > 0.101.3: **10 nhân vật đi bộ Nhóm 2 đã xong** (còn Chú Năm, Cô Út). Prompt vẽ lại Chú Năm ở cuối tệp.
 > 0.101.2: **Bạn (nam / nữ) đã xong** (đi bộ + 5 dáng). Các mục Bạn bên dưới chỉ để tham khảo.
 
