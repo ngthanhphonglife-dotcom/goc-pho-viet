@@ -1,3 +1,4 @@
+> 0.101.3: **10 nhân vật đi bộ Nhóm 2 đã xong** (còn Chú Năm, Cô Út). Prompt vẽ lại Chú Năm ở cuối tệp.
 > 0.101.2: **Bạn (nam / nữ) đã xong** (đi bộ + 5 dáng). Các mục Bạn bên dưới chỉ để tham khảo.
 
 # Phase 87 (0.101.1): rà soát nhân vật / xe còn dùng hình cũ, prompt vẽ bù (Gemini, tiếng Anh)
@@ -45,3 +46,7 @@ Hiện người ngồi trên xe máy chỉ có vài kiểu (áo vàng ba lô, sh
 ```
 [STYLE] Four motorbikes in pure side view facing RIGHT, each with a chibi rider matching these walkers: (1) schoolgirl with ponytail and red scarf, white helmet, (2) office man with glasses, white shirt and tie, black helmet, (3) construction worker in an orange vest and a yellow helmet, (4) mother in a floral blouse with a small boy sitting in front, light blue helmet.
 ```
+
+
+## Vẽ lại Chú Năm (xe đẩy trái cây): bảng cũ bị xe đẩy chồng khung
+STYLE + Reference: bảng đi bộ chibi đã vẽ. "Draw ONE walk cycle of a middle-aged man in a straw conical hat, cream short-sleeve shirt, dark trousers, sandals, pushing a small wooden fruit cart in front of him. 6 frames in a row, pure side view facing RIGHT, same size, feet on the same baseline. IMPORTANT: every frame must contain its OWN complete cart (wheel, crate, fruit) in front of the man, and the six frames must be separated by wide white gaps so that no cart or person touches or overlaps the next frame (make each frame cell wide, leave at least 15% empty white between frames). No ground shadow, no text."

@@ -33,16 +33,28 @@ def frames_of(rgb, want=6):
         groups.append((start, prev))
         if len(groups) == want:
             break
-    return fg, groups
+    comps = None
+    if len(groups) != want:   # khung dính nhau theo chiều ngang (bóng bay, gánh...): tách theo từng mảng hình liền nhau
+        lab2, n2 = ndimage.label(fg)
+        sizes = ndimage.sum(fg, lab2, range(1, n2 + 1))
+        keep = [i + 1 for i, sz in enumerate(sizes) if sz > 0.05 * sizes.max()]
+        if len(keep) == want:
+            keep.sort(key=lambda k: np.where(lab2 == k)[1].mean())
+            comps = [lab2 == k for k in keep]
+            groups = [(int(np.where(c)[1].min()), int(np.where(c)[1].max())) for c in comps]
+    return fg, groups, comps
 
 
 def pack(name, rgb, hue=None):
-    fg, groups = frames_of(rgb)
+    fg, groups, comps = frames_of(rgb)
     if len(groups) != 6:
         raise SystemExit("%s: tách được %d khung (cần 6): %s" % (name, len(groups), groups))
     cut = []
     for x0, x1 in groups:
-        m = np.zeros_like(fg); m[:, x0:x1 + 1] = fg[:, x0:x1 + 1]
+        if comps is not None:
+            m = comps[len(cut)].copy()
+        else:
+            m = np.zeros_like(fg); m[:, x0:x1 + 1] = fg[:, x0:x1 + 1]
         lab, n = ndimage.label(ndimage.binary_dilation(m, iterations=4))
         if n > 1:
             sizes = ndimage.sum(m, lab, range(1, n + 1))
@@ -79,12 +91,15 @@ POSE_SRC = os.path.join(HERE, "street2d_src", "poses")
 
 def pack_poses(name, rgb, base):
     """Bảng 5 dáng (nói, vẫy, ngồi, bưng ly, sửa xe) → <name>_poses.png, cùng tỉ lệ với bảng đi bộ `base` (khung đứng = chiều cao khung đứng của bảng đi bộ)."""
-    fg, groups = frames_of(rgb, 5)
+    fg, groups, comps = frames_of(rgb, 5)
     if len(groups) != 5:
         raise SystemExit("%s: tách được %d dáng (cần 5): %s" % (name, len(groups), groups))
     cut = []
     for x0, x1 in groups:
-        m = np.zeros_like(fg); m[:, x0:x1 + 1] = fg[:, x0:x1 + 1]
+        if comps is not None:
+            m = comps[len(cut)].copy()
+        else:
+            m = np.zeros_like(fg); m[:, x0:x1 + 1] = fg[:, x0:x1 + 1]
         lab, n = ndimage.label(ndimage.binary_dilation(m, iterations=4))
         if n > 1:
             sizes = ndimage.sum(m, lab, range(1, n + 1))
