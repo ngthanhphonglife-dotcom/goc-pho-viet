@@ -55,6 +55,13 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Test:** `tests/phase87.spec.ts` thêm ca kiểm tra Bạn nam và nữ ở cả 7 dáng đều hiện ảnh mới (không còn bộ xương cũ).
 - **Chưa làm:** dáng "pha cà phê" chưa có ảnh riêng (đang dùng khung đứng); ảnh chân dung hội thoại và chủ quán trong quán (nhìn chéo) vẫn là hình cũ.
 
+## 0.101.3: 10 nhân vật đi bộ vẽ lại bằng ảnh AI (Nhóm 2)
+- **Ảnh mới (mỗi bảng 6 khung):** Mai, Anh Khang, Chú Bảy xe ôm, Cô Sáu (gánh rau), Ông Bảy (quạt nan), Bé Na (bóng bay), Anh Phong (máy ảnh), khách du lịch (nón vải), lính cứu hoả (cuộn vòi), thợ điện lực (thang gấp). Nguồn `tools/art/street2d_src/walk/<id>.png`; ra `public/art/walk/<id>.png` + `walk.json`.
+- **Code:** `WALK_LOOK` thêm mai, khang, xeom, cosau, ongbay, bena, anhphong, dienluc, pccc, `kh_dl1 → dulich`. Đứng yên / nói chuyện dùng khung đứng; vẫy, ngồi, pha, bưng, sửa xe vẫn bộ xương cũ (chưa có bảng dáng).
+- **Tách khung:** `walk_pack.py` có thêm cách dự phòng khi khung dính nhau theo chiều ngang (bóng bay của Bé Na): tách theo từng mảng hình liền nhau.
+- **Chưa dùng được:** bảng Chú Năm (xe đẩy trái cây): xe đẩy các khung chồng lên khung bên cạnh, chỉ 3 xe cho 6 người, không tách được 6 khung. Để ở `tools/art/street2d_src/walk_pending/chunam.png`, prompt vẽ lại trong `docs/art/PHASE_87_PROMPTS.md`. Chú Năm vẫn hình cũ. Cô Út đồng nát chưa vẽ.
+- **Test:** `tests/phase87.spec.ts` kiểm tra mọi bảng mới đã nạp và người đứng yên dùng ảnh mới.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

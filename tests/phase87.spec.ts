@@ -97,3 +97,19 @@ test("0.101.2: Bạn (nam / nữ) dùng ảnh mới ở mọi dáng", async ({ p
   });
   expect(res, "Bạn còn dùng hình cũ ở dáng").toEqual([]);
 });
+test("0.101.3: mọi nhân vật trong WALK_LOOK đều có bảng ảnh; Mai, Khang, Cô Sáu... đứng yên dùng ảnh mới", async ({ page }, info) => {
+  await boot(page, info.project.metadata?.safe as Safe, { noiso: true, fx: true, life: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.waitForTimeout(1200);
+  const r = await page.evaluate(() => {
+    const w = (window as any).__gpv.world, miss: string[] = [], old: string[] = [];
+    const sheets = (w.life.agents[0].c.constructor as any).walkSheets as Map<string, any>;
+    for (const n of ["ban_nam", "ban_nu", "mai", "khang", "xeom", "cosau", "ongbay", "bena", "anhphong", "dienluc", "pccc", "dulich"]) if (!sheets.has(n)) miss.push(n);
+    for (const a of w.life.agents) if (a.c.visible && ["idle", "talk"].includes(a.c.anim) && ["mai", "cosau", "ongbay", "bena", "anhphong", "xeom"].includes(a.c.info.id) && a.c.walkS?.visible === false) old.push(a.c.info.id);
+    return { miss, old };
+  });
+  expect(r.miss).toEqual([]);
+  expect(r.old, "đứng yên mà vẫn hình cũ").toEqual([]);
+});
