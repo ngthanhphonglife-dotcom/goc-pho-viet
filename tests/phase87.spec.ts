@@ -156,7 +156,7 @@ test("0.101.6: Chú Tư, Cô Ba, Mai, Ông Bảy có bảng dáng riêng (ngồi
   const r = await page.evaluate(() => {
     const w = (window as any).__gpv.world;
     const sheets = (w.life.agents[0].c.constructor as any).walkSheets as Map<string, any>;
-    const want: Record<string, string[]> = { chutu: ["fix", "sit", "sit_talk", "sit_wave"], coba: ["talk", "wave"], mai: ["sit", "sit_talk"], ongbay: ["sit", "sit_talk", "sit_wave"], cosau: ["talk", "wave"], bena: ["talk", "wave"], xeom: ["talk", "wave"] };
+    const want: Record<string, string[]> = { chutu: ["fix", "sit", "sit_talk", "sit_wave"], coba: ["talk", "wave"], mai: ["sit", "sit_talk"], ongbay: ["sit", "sit_talk", "sit_wave"], cosau: ["talk", "wave"], bena: ["talk", "wave"], xeom: ["talk", "wave"], chunam: ["talk", "wave"] };
     const bad: string[] = [];
     for (const [n, keys] of Object.entries(want)) for (const k of keys) if (!sheets.get(n)?.poses?.[k]) bad.push(n + ":" + k);
     return bad;
