@@ -16,9 +16,10 @@ test("Quán trong nhà trên màn hình ngang: kéo lên xuống", async ({ page
   await page.waitForTimeout(3500);
   await page.screenshot({ path: "docs/screens/quan_ngang.png" });
   const y0 = await page.evaluate(`window.__gpv.world.interior.fit.y`);
-  await page.mouse.move(300, 300); await page.mouse.down(); await page.mouse.move(300, 120, { steps: 8 }); await page.mouse.up();
+  // Phase 77: trong quán chỉ thấy phòng quán, camera mở ra ở sát đáy phòng → kéo xuống để xem phần trên (kéo lên thì đã hết đường)
+  await page.mouse.move(300, 120); await page.mouse.down(); await page.mouse.move(300, 300, { steps: 8 }); await page.mouse.up();
   const y1 = await page.evaluate(`window.__gpv.world.interior.fit.y`);
-  expect(y1).toBeLessThan(y0 as number);
+  expect(y1).toBeGreaterThan(y0 as number);
   await page.waitForTimeout(300);
   await page.screenshot({ path: "docs/screens/quan_ngang_keo.png" });
 });
