@@ -5,6 +5,7 @@ import type { Settings } from "../core/settings";
 import { ICONS, UI_ART, button, el, img, nextFrame, wait } from "./dom";
 import { sfx } from "../core/Sfx";
 import { voice, VOICE_ENABLED } from "../core/Voice";
+import { portraitFile } from "../data/portraitIds";
 
 export const TAGLINE = "Những câu chuyện nhỏ từ góc phố thân quen…";
 
@@ -302,7 +303,7 @@ export class NewGamePanel extends Modal {
       const b = el("button", "", g);
       b.type = "button";
       b.dataset.gender = v;
-      img(import.meta.env.BASE_URL + "art/chars/portrait_" + look + ".svg", "", b, label);
+      img(import.meta.env.BASE_URL + "art/chars/" + portraitFile(look), "", b, label);
       el("span", "", b, label);
       b.addEventListener("click", () => this.pickGender(v));
       this.genderBtns.push(b);

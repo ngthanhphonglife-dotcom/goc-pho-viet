@@ -46,7 +46,7 @@ test("Phase 18: kiểm tra vỉa hè và an toàn thực phẩm — nhắc trư�
   // --- quầy không bày thêm gì ra vỉa hè → không cần giấy phép ---
   let r = await inspect(page, "sidewalk");
   expect([r.out.result, r.out.fine, r.out.reputation, r.speaker]).toEqual(["clean", 0, 0, "Trật tự đô thị"]);
-  await expect(page.locator(".dlg-portrait")).toHaveAttribute("src", /portrait_tratu\.svg/);
+  await expect(page.locator(".dlg-portrait")).toHaveAttribute("src", /portrait_tratu\.png/);
   expect(await G(page, "[P.data.checks, s.money, s.reputation]")).toEqual([1, 1_000_000, 0]);
 
   // --- bày bàn ghế mà chưa có giấy phép: lần đầu nhắc nhở, lần sau phạt 150.000đ và −3 uy tín ---
@@ -79,7 +79,7 @@ test("Phase 18: kiểm tra vỉa hè và an toàn thực phẩm — nhắc trư�
   // --- an toàn thực phẩm: thiếu cả hai giấy → nhắc; vẫn thiếu → phạt 300.000đ, −5; đủ → +3 ---
   r = await inspect(page, "food");
   expect([r.out.result, r.out.missing, r.speaker]).toEqual(["warn", ["Giấy khám sức khoẻ còn hạn", "Cam kết an toàn thực phẩm"], "Cán bộ y tế phường"]);
-  await expect(page.locator(".dlg-portrait")).toHaveAttribute("src", /portrait_yte\.svg/);
+  await expect(page.locator(".dlg-portrait")).toHaveAttribute("src", /portrait_yte\.png/);
   const m0 = await G(page, "s.money");
   r = await inspect(page, "food");
   expect([r.out.result, r.out.fine, r.out.reputation]).toEqual(["fine", 300_000, -5]);

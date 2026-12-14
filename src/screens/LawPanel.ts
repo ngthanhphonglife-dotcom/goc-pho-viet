@@ -6,6 +6,7 @@ import { el, img } from "./dom";
 
 const ART = import.meta.env.BASE_URL + "art/";
 import { Modal } from "./screens";
+import { portraitFile } from "../data/portraitIds";
 
 /** Sổ trật tự khu phố (Phase 32): ai vi phạm, lỗi gì, lực lượng nào xử lý, kết quả — ai cũng như ai. */
 export class LawPanel extends Modal {
@@ -35,7 +36,7 @@ export class LawPanel extends Modal {
         const c = el("div", "force-card", fl);
         c.dataset.force = f.id;
         const top = el("div", "force-top", c);
-        img(`${ART}chars/portrait_${f.look}.svg`, "force-face", top, f.name);
+        img(`${ART}chars/${portraitFile(f.look)}`, "force-face", top, f.name);
         const t = el("div", "force-titles", top);
         el("strong", "", t, f.name);
         el("span", "", t, f.rideName);

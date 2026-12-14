@@ -2,6 +2,7 @@ import { formatMoney } from "../core/GameState";
 import { SHIFTS, SHIFT_ORDER, SKILL_MAX, SKILL_NAMES, SKILL_XP, STAFF, STAFF_MAX, STAFF_ORDER_LV, STAFF_STOCK_LV, STAFF_USUAL_LV, type ShiftId, type Staff } from "../core/Staff";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
+import { portraitFile } from "../data/portraitIds";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 const hh = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
@@ -21,7 +22,7 @@ export class StaffPanel extends Modal {
       const c = el("div", "staff-card" + (sh !== "off" ? " on" : "") + (why ? " locked" : ""), list);
       c.dataset.staff = d.id;
       const top = el("div", "staff-top", c);
-      img(CHARS + "portrait_" + d.look + ".svg", "plan-face", top, d.name);
+      img(CHARS + portraitFile(d.look), "plan-face", top, d.name);
       const info = el("div", "up-info", top);
       const nm = el("div", "staff-head", info);
       el("strong", "plan-name", nm, d.name);

@@ -2,6 +2,7 @@ import { BANK, FAMILY, HELP, LENDER, RENT, YARD, bankTotal, bankWeekly, type Deb
 import { formatMoney, weekdayOf } from "../core/GameState";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
+import {  } from "../data/portraitIds";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 const STORY = "../story/";
@@ -92,7 +93,7 @@ export class DebtPanel extends Modal {
     el("h3", "q-section", this.body, "Cạn vốn thì làm lại");
     const h = el("div", "plan-card debt-offer", this.body);
     h.dataset.offer = "help";
-    img(CHARS + "portrait_coba.svg", "plan-face", h, "Cô Ba");
+    img(CHARS + "portrait_coba.png", "plan-face", h, "Cô Ba");
     const hi = el("div", "up-info", h);
     el("strong", "plan-name", hi, "Cô Ba cho mua chịu");
     el("span", "up-tier", hi, `Một gói nguyên liệu đủ pha chừng 10 ly cà phê đen. Ghi sổ ${formatMoney(HELP.owe)}, không lãi, hẹn ${HELP.days} ngày.`);

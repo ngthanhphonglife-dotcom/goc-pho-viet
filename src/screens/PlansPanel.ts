@@ -2,6 +2,7 @@ import { formatMoney } from "../core/GameState";
 import { HELPER, PROJECTS, PROJECT_RATE, PROJECT_REP, type Plans } from "../core/Plans";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
+import {  } from "../data/portraitIds";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 
@@ -39,7 +40,7 @@ export class PlansPanel extends Modal {
     }
     const h = el("div", "plan-card" + (this.plans.helper ? " on" : ""), this.body);
     h.dataset.plan = "helper";
-    img(CHARS + "portrait_mai.svg", "plan-face", h, "Mai");
+    img(CHARS + "portrait_mai.png", "plan-face", h, "Mai");
     const hi = el("div", "up-info", h);
     el("strong", "plan-name", hi, "Nhờ Mai phụ bán");
     el("span", "up-tier", hi, `Mai tự giao ly pha sẵn trên khay cho khách đang chờ. Trả công ${formatMoney(HELPER.wage)} cho mỗi ngày Mai có giao ly.`);

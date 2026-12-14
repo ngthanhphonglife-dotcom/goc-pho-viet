@@ -2,6 +2,7 @@ import { LESSONS, LESSON_MAX, LESSON_MIN, CLASS_MIN, CLASS_BEANS, CLASS_REP, typ
 import { SKILL_MAX, SKILL_NAMES, STAFF, type Staff } from "../core/Staff";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
+import { portraitFile } from "../data/portraitIds";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 
@@ -24,7 +25,7 @@ export class MentorPanel extends Modal {
       const c = el("div", "staff-card" + (n > 0 ? " on" : ""), list);
       c.dataset.mentee = d.id;
       const top = el("div", "staff-top", c);
-      img(CHARS + "portrait_" + d.look + ".svg", "plan-face", top, d.name);
+      img(CHARS + portraitFile(d.look), "plan-face", top, d.name);
       const info = el("div", "up-info", top);
       el("strong", "plan-name", info, d.name);
       el("span", "up-tier", info, `Tay nghề ${lv}/${SKILL_MAX}: ${SKILL_NAMES[lv]}`);

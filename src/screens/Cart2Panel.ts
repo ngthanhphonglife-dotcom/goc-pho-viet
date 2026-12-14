@@ -4,6 +4,7 @@ import { SHIFTS, STAFF, type Staff } from "../core/Staff";
 import { ZONES, type ZoneId } from "../data/zones";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
+import { portraitFile } from "../data/portraitIds";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 const THUMBS = import.meta.env.BASE_URL + "art/world/zones/";
@@ -75,7 +76,7 @@ export class Cart2Panel extends Modal {
         const why = this.staff.blocked(d.id);
         const b = button(d.id === hid ? "primary" : "", list, "", () => this.act.helper(d.id === hid ? null : d.id));
         b.dataset.helper = d.id;
-        img(CHARS + "portrait_" + d.look + ".svg", "c2-face", b, d.name);
+        img(CHARS + portraitFile(d.look), "c2-face", b, d.name);
         el("span", "", b, d.id === hid ? `${d.name} ✓` : d.name);
         b.disabled = !!why;
         if (why) b.title = why;

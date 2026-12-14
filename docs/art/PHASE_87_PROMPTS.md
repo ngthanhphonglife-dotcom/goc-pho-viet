@@ -1,3 +1,4 @@
+> 0.101.8: chân dung hội thoại đã cắt từ ảnh AI. Chú Năm: prompt riêng gửi qua tệp prompt_chu_nam.html.
 > 0.101.7: đã xong hết, chỉ còn dáng nói / vẫy của Chú Năm (cần vẽ lại kèm xe đẩy trái cây).
 > 0.101.3: **10 nhân vật đi bộ Nhóm 2 đã xong** (còn Chú Năm, Cô Út). Prompt vẽ lại Chú Năm ở cuối tệp.
 > 0.101.2: **Bạn (nam / nữ) đã xong** (đi bộ + 5 dáng). Các mục Bạn bên dưới chỉ để tham khảo.

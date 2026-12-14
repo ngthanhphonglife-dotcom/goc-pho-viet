@@ -5,6 +5,7 @@ import { INGREDIENTS, QUALITY, READY_MAX, ingShown, unitOf, type BrewAct, type B
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { sfx, brewSound, type SfxName } from "../core/Sfx";
+import { portraitFile } from "../data/portraitIds";
 
 const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const ing = (id: string) => INGREDIENTS.find((i) => i.id === id)!;
@@ -312,7 +313,7 @@ export class BrewPanel extends Modal {
     const g = el("div", "bs-guest", top);
     g.dataset.spot = "tray";
     if (this.guest) {
-      img(CHARS + "portrait_" + this.guest.look + ".svg", "bs-face", g, this.guest.name);
+      img(CHARS + portraitFile(this.guest.look), "bs-face", g, this.guest.name);
       el("span", "bs-who", g, this.guest.name);
     } else img(ITEMS + "tool_tray.svg", "bs-face bs-traypic", g, "Khay pha sẵn");
     this.bubble = el("div", "bs-bubble", top);
