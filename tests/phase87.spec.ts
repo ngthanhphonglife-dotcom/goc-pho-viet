@@ -113,3 +113,21 @@ test("0.101.3: mọi nhân vật trong WALK_LOOK đều có bảng ảnh; Mai, K
   expect(r.miss).toEqual([]);
   expect(r.old, "đứng yên mà vẫn hình cũ").toEqual([]);
 });
+test("0.101.4: Chú Năm, Cô Út có bảng đi bộ; xe mới (cứu hoả, điện lực, trật tự, 4 kiểu xe máy) có ảnh và bánh quay", async ({ page }, info) => {
+  await boot(page, info.project.metadata?.safe as Safe, { noiso: true, fx: true, life: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.waitForTimeout(1200);
+  const r = await page.evaluate(() => {
+    const w = (window as any).__gpv.world;
+    const sheets = (w.life.agents[0].c.constructor as any).walkSheets as Map<string, any>;
+    const miss = ["chunam", "dongnat"].filter((n) => !sheets.has(n));
+    const nw: Record<string, number> = {};
+    for (const id of ["firetruck", "dienluc_truck", "tratu_truck", "moto_girl", "moto_office", "moto_worker", "moto_mom"]) nw[id] = (w.vehMeta[id]?.wheels ?? []).length;
+    return { miss, nw, pngs: ["car_back", "car_front", "moto_back", "moto_front", "moto_park"].filter((id) => !String(w.vehMeta[id]?.file ?? "").endsWith(".png")) };
+  });
+  expect(r.miss).toEqual([]);
+  expect(r.pngs).toEqual([]);
+  for (const [id, n] of Object.entries(r.nw)) expect(n, id).toBeGreaterThan(0);
+});
