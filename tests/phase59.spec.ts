@@ -108,6 +108,8 @@ test("Phase 59: ván cũ vào lại thì đổi thay đã qua ghi lặng lẽ; t
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  // ván mới còn việc sau khi vào màn chơi (đổi dáng nhân vật, lời gợi ý): chờ xong hẳn rồi mới thao tác (ảnh dáng nhiều hơn nên lâu hơn)
+  await expect(page.locator(".toast")).toContainText("Chạm vỉa hè", { timeout: 30_000 });
   await G(page, "(cs.autoSpawn = false, t.set(80, H(10)), b.growthPrimed = false, b.growthTick(), 0)");
   await page.waitForTimeout(800);
   expect(await G(page, "[P.due(80).length, P.treeStage(80), P.moved, w.growthShown.trees]")).toEqual([0, 3, ["vy"], 3]);

@@ -14,6 +14,8 @@ test("Phase 58: sổ ảnh — tự dán khoảnh khắc, ghi chú, tự chụp 
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  // ván mới còn việc sau khi vào màn chơi (đổi dáng nhân vật, lời gợi ý): chờ xong hẳn rồi mới thao tác (ảnh dáng nhiều hơn nên lâu hơn)
+  await expect(page.locator(".toast")).toContainText("Chạm vỉa hè", { timeout: 30_000 });
   await page.waitForTimeout(500);
   await G(page, "(cs.autoSpawn = false, cs.clear(), b.albumTick(), 0)");   // lần dò đầu tiên: chưa có gì
   const bag = page.locator('[data-name="Bag"]');
