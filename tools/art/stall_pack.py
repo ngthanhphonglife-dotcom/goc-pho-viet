@@ -157,6 +157,7 @@ json.dump({"carts": carts, "board": board, "table": tableinfo}, open(os.path.joi
 # --- danh sách icon đã có PNG ---
 with open(os.path.join(ROOT, "src", "data", "itemIcons.ts"), "w") as f:
     f.write("// Sinh bởi tools/art/stall_pack.py — icon món / nguyên liệu / dụng cụ đã có ảnh chibi PNG (còn lại dùng .svg cũ).\n")
+    done |= {"drink_camep", "tool_coffee"}      # từ furniture_pack.py (bảng bàn ghế)
     f.write("const PNG = new Set<string>(%s);\n" % json.dumps(sorted(done)))
     f.write('export const ITEMS_DIR = import.meta.env.BASE_URL + "art/items/";\n')
     f.write('export function itemSrc(icon: string): string { return ITEMS_DIR + icon + (PNG.has(icon) ? ".png" : ".svg"); }\n')

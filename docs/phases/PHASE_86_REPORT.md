@@ -135,6 +135,13 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Kiểm tra mèo / chó:** đo vị trí sprite theo thời gian: chó đứng vẫy đuôi rồi chạy sang trái / phải và lật hướng; mèo thở, nghiêng đầu.
 - **Prompt vẽ tiếp:** `prompt_meo_cho_ban_ghe.html` (mèo đi 6 khung + 5 dáng; chó chạy 6 khung + 5 dáng; bàn ghế nhựa, dù, ghế dài, biểu tượng nước cam và phin cà phê).
 
+## 0.101.13: mèo, chó, bàn ghế, dù, ghế đá và 2 biểu tượng bằng ảnh chibi thật
+- **Mèo và chó đi lại thật:** `tools/art/pets_pack.py` cắt 4 bảng Gemini (mèo đi 6 khung + 5 dáng, chó chạy 6 khung + 5 dáng) thành `public/art/walk/pet_cat*.png`, `pet_dog*.png` và thêm vào `walk.json` (chạy **sau** `walk_pack.py`). `World.updatePets` chuyển trạng thái ngẫu nhiên: mèo ngồi, liếm chân, ngủ, vươn vai, nhảy, dạo ±45 đơn vị trên ghế; chó ngồi, vẫy đuôi, nằm, ngủ, đánh hơi, chạy lon ton ±110 đơn vị. Ảnh quay mặt theo hướng đi.
+- **Bàn ghế, dù, ghế đá:** `tools/art/furniture_pack.py` cắt bảng bàn ghế → `prop_table(_round)`, `prop_table_long`, `prop_stool_red/blue`, `prop_parasol`, `prop_bench` (ghi đè `props.json`, giữ chiều cao cũ). Bàn xanh dùng bàn tròn, bàn đỏ dùng bàn dài caro. Bàn ghế nâng cấp cạnh quầy (`seats_1..3`) nay ghép từ các ảnh này tại đúng vị trí cũ (`seats_ai` trong `world.py`); vật cản giữ nguyên.
+- **Biểu tượng:** nước cam (`drink_camep`) và phin cà phê (`tool_coffee`) thành PNG chibi; từ nay không còn biểu tượng đồ uống / dụng cụ nào dùng hình vector cũ.
+- **Kiểm tra:** chụp quầy cấp 1 và 3 với bàn ghế, mèo ngủ / ngồi trên ghế; phase8/12/14/42/87 đạt (phase14 đôi khi rớt ca lách vật cản, ngẫu nhiên, đã có từ trước).
+- **Còn kiểu cũ:** tranh dẫn truyện (intro).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
