@@ -63,7 +63,7 @@ test("Phase 49: sức khoẻ, mệt thì pha chậm, kiệt sức, phòng trọ,
   // --- phòng trọ: về nhà ở đầu phố (hoặc chạm thanh sức khoẻ) ---
   await G(page, "(b.visit(w.hotspots.find((h) => h.id === 'home')), 0)");
   const room = page.locator('[data-name="Room"]');
-  await expect(room.locator('[data-room="pic"] svg')).toBeVisible();
+  await expect(room.locator('[data-room="pic"] img.rm-base')).toBeVisible();
   await expect(room.locator('[data-room="energy"]')).toContainText("Sức khoẻ 25/100");
   // chợp mắt: +25, đồng hồ +45 phút, mỗi ngày 2 lần
   const m1 = await G(page, "s.minuteOfDay");

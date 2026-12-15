@@ -277,6 +277,17 @@ Anh gửi 10 bảng biểu cảm (mỗi người 6 nét: bình thường, vui v�
 - **Khách mới hiện ra ở mép phố** không còn đè lên người đang đi sẵn ở đó (thêm `Customers.occupied`). Test `street037` ("không ai đi xuyên qua người khác") vẫn thỉnh thoảng báo một cặp khách đang rời / đang tới đụng nhau gần quầy: lỗi cũ chưa dứt hẳn.
 - Kiểm tra: build OK; minds035, classes035, phase79, phase86 đạt (7 test).
 
+## 0.101.30 — Phase 92: đồ trang trí, quà truyện, Phòng trọ, icon điểm danh vẽ chibi
+Anh gửi 5 bảng tranh (trang trí 12, quà truyện 10, tranh phòng trống, 7 đồ phòng, 4 icon điểm danh). Em cắt nền trắng (`tools/art/p92_pack.py`, nguồn `tools/art/p92_src/`, bóng đổ giữ lại mờ) rồi ghép:
+- **22 món trang trí/quà truyện:** `public/art/decor/<id>.png` thay SVG cũ (xoá 22 tệp .svg); `decor.json` đổi kích thước và điểm chân theo ảnh mới. Đổi `.svg` → `.png` ở `World.ts`, `DecoratePanel.ts`, `BagPanel.ts`. Phố, bảng Trang trí và Túi đồ đều dùng ảnh mới.
+- **Phòng trọ:** bỏ phòng vẽ bằng mã. Tranh phòng trống `public/art/room/room.jpg`, 7 món (`nem, quat, rem, den, tranh, cay, ke`) xếp chồng theo món đã sắm (`roomPic`, vị trí trong `ROOM_SPOT`); ban đêm tối đi, có đèn ngủ thì toả sáng. Mỗi dòng đồ có ảnh nhỏ. Test `phase49` đổi kiểm tra `img.rm-base`.
+- **Điểm danh:** hộp cà phê hạt (ngày 2), hộp sữa đá (ngày 5), quà lớn (ngày 7) dùng `ci_beans / ci_milk / ci_gift`; `ci_coin` (túi tiền) chưa dùng vì tiền đã có icon HUD.
+- Kiểm tra: build OK; phase13, phase49, phase63, phase86 đạt.
+
+## 0.101.31 — Bỏ hết cột điện và dây điện
+Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ 4 cột (`pole_0..3`) khỏi `layers.json` cùng vật cản dưới chân cột (người đi bộ không còn bị chặn) và quầng đèn tối quanh cột; xoá `props/pole_*.png`; xoá 48 đường dây điện trong `main_0.svg` và `main_1.svg`. Trong `tools/art/world.py` thêm cờ `NO_POLES = True` để lần sinh lại sau không đưa cột và dây trở lại. Cụm đèn giao thông ở vạch qua đường vẫn giữ (không phải cột điện). Test `phase3` bỏ kiểm tra thứ tự trước cột. Hết lỗi "đi xuyên cột điện".
+- Kiểm tra: build OK; phase3 (sửa 2 số cũ: danh sách nhân vật và số ảnh, do 3 NPC mới từ 0.101.27), phase33, phase86 đạt; chụp phố xác nhận không còn cột và dây.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

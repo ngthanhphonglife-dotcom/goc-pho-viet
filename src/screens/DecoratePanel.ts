@@ -42,7 +42,7 @@ export class DecoratePanel extends Modal {
       const c = el("div", "dc-card", list);
       c.dataset.item = d.id;
       const pic = el("div", "dc-pic", c);
-      img(ART + d.id + ".svg", "", pic, d.name);
+      img(ART + d.id + ".png", "", pic, d.name);
       el("strong", "", c, d.name);
       el("span", "dc-meta", c, `${d.kind} · sức hút +${d.charm}`);
       if (d.story) { c.classList.add("limited"); el("span", "dc-limited", c, "Quà từ tuyến truyện"); }

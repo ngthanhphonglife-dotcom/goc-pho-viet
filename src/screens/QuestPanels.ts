@@ -96,7 +96,7 @@ export class QuestLogPanel extends Modal {
       el("span", "ci-day", c, String(day));
       const mk = el("span", "ci-mark" + (got ? " ok" : ""), c);
       const HUD = import.meta.env.BASE_URL + "art/hud/";
-      const ic = got ? "chk_on" : r.icon === "💰" ? "ic_money" : r.icon === "⭐" ? "ic_star" : "";
+      const ic = got ? "chk_on" : r.icon === "💰" ? "ic_money" : r.icon === "⭐" ? "ic_star" : r.icon === "🎁" ? "ci_gift" : r.icon === "📦" ? (r.stock?.beans ? "ci_beans" : "ci_milk") : "";
       if (ic) img(HUD + ic + ".png", "", mk, got ? "✓" : r.icon); else mk.textContent = r.icon;
     });
     // phần quà của ngày sắp nhận (hoặc vừa nhận)

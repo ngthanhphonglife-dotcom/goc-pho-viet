@@ -2,28 +2,4 @@
 <title>main 0 — Góc Phố Việt (original vector art)</title>
 <defs><linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D8EC"/><stop offset="1" stop-color="#5FA3C7"/></linearGradient><linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A8C92"/><stop offset="1" stop-color="#6E7077"/></linearGradient></defs>
 
-<path d="M-30,602 C116,666 310,666 455,602" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-30,610 C116,667 310,667 455,610" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-30,618 C116,695 310,695 455,618" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-30,606 C116,657 310,657 455,606" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-30,614 C116,703 310,703 455,614" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-30,622 C116,692 310,692 455,622" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M455,602 C703,711 1033,711 1281,602" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M455,610 C703,708 1033,708 1281,610" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M455,618 C703,749 1033,749 1281,618" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M455,606 C703,693 1033,693 1281,606" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M455,614 C703,766 1033,766 1281,614" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M455,622 C703,742 1033,742 1281,622" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1281,602 C1572,730 1959,730 2250,602" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1281,610 C1572,725 1959,725 2250,610" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1281,618 C1572,771 1959,771 2250,618" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1281,606 C1572,708 1959,708 2250,606" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1281,614 C1572,793 1959,793 2250,614" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1281,622 C1572,762 1959,762 2250,622" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M2250,602 C2752,823 3422,823 3925,602" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M2250,610 C2752,809 3422,809 3925,610" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M2250,618 C2752,883 3422,883 3925,618" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M2250,606 C2752,782 3422,782 3925,606" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M2250,614 C2752,923 3422,923 3925,614" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M2250,622 C2752,865 3422,865 3925,622" fill="none" stroke="#2D2A2A" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

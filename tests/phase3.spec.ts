@@ -12,14 +12,14 @@ test("Phase 3: nhân vật sống trên phố, chuyển động, chạm để ch
 
   // đủ 8 nhân vật, đủ bộ phận, nằm trong lớp đạo cụ
   const a = await snap(page);
-  expect(a.map((c) => c.id).sort()).toEqual(["anhphong", "bena", "chunam", "chutu", "coba", "cosau", "hoang", "lan", "mai", "minh", "nam", "ongbay", "player", "xeom"]); // + 5 người ở các khu mới (Phase 19)
+  expect(a.map((c) => c.id).sort()).toEqual(["anhphong", "bena", "chunam", "chutu", "coba", "cosau", "hoang", "lan", "mai", "minh", "nam", "ongbay", "player", "xeom", "chutam", "comuoi", "conam"].sort()); // + 5 người ở các khu mới (Phase 19)
   for (const c of a) {
     expect(c.parts, `${c.id} thiếu bộ phận`).toBeGreaterThanOrEqual(5);
     expect(c.inLayer).toBe(true);
     expect(c.face.length, `${c.id} chưa có mặt`).toBeGreaterThan(0);
   }
   const tex = await page.evaluate(() => (window as any).__gpv.world.stats.textures);
-  expect(tex.filter((t: any) => t.name.startsWith("char:")).length).toBe(41); // Phase 56: + anh Khang (quán đối diện) // 0.35: + 8 người các tầng lớp // + 3 lực lượng mới (Phase 33) + Dì Chín bán trái cây (0.32) + chủ quầy nữ (Phase 29) — // 5 người ở khu mới (Phase 19) + 8 nhân vật + 9 khách + 4 người tuần tra/kiểm tra (Phase 18) + bộ mặt
+  expect(tex.filter((t: any) => t.name.startsWith("char:")).length).toBe(44); // 0.101.27: + 3 người bán hàng rong (Chú Tám, Cô Mười, Cô Năm) // Phase 56: + anh Khang (quán đối diện) // 0.35: + 8 người các tầng lớp // + 3 lực lượng mới (Phase 33) + Dì Chín bán trái cây (0.32) + chủ quầy nữ (Phase 29) — // 5 người ở khu mới (Phase 19) + 8 nhân vật + 9 khách + 4 người tuần tra/kiểm tra (Phase 18) + bộ mặt
   for (const t of tex) expect(Math.max(t.width, t.height)).toBeLessThanOrEqual(4096);
 
   // sau một lúc: người đi bộ đã di chuyển đúng hướng, người đứng không trôi, khớp đổi góc
@@ -40,16 +40,15 @@ test("Phase 3: nhân vật sống trên phố, chuyển động, chạm để ch
   expect(["fix", "sit"]).toContain(by(b, "chutu").anim);
   expect(by(b, "chutu").pose.drop).toBeGreaterThan(0);
 
-  // thứ tự trước/sau: chủ quầy sau xe cà phê; người đi bộ trước ghế, trước cột
+  // thứ tự trước/sau: chủ quầy sau xe cà phê; người đi bộ trước ghế
   const z = await page.evaluate(() => {
     const w = (window as any).__gpv.world;
     const kids = w.life.agents[0].c.parent.children as any[];
     const of = (label: string) => kids.find((k) => k.label === label).zIndex;
-    return { cart: of("cart"), stool: of("stool_b"), pole: of("pole_1") };
+    return { cart: of("cart"), stool: of("stool_b") };
   });
   expect(by(b, "player").z).toBeLessThan(z.cart);
   expect(by(b, "hoang").z).toBeGreaterThan(z.stool);
-  expect(by(b, "hoang").z).toBeGreaterThan(z.pole);
 
   await page.screenshot({ path: `docs/screens/life_${info.project.name.replace(/[^\w]+/g, "_")}.png` });
 

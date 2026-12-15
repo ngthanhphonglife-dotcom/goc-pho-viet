@@ -78,7 +78,7 @@ export class BagPanel extends Modal {
     if (!owned.length) el("p", "note", page, "Chưa có món nào — mua ở bảng Trang trí.");
     else {
       grid = el("div", "inv-grid", page);
-      for (const d of owned) this.cell(grid, DECOR_ART + d.id + ".svg", d.name, `Kho ${this.decor.inStock(d.id)} · Đặt ${this.decor.placedCount(d.id)}`, "decor:" + d.id);
+      for (const d of owned) this.cell(grid, DECOR_ART + d.id + ".png", d.name, `Kho ${this.decor.inStock(d.id)} · Đặt ${this.decor.placedCount(d.id)}`, "decor:" + d.id);
     }
     el("h3", "q-section", page, "Kiểu quầy đã có");
     el("p", "bag-styles", page, STYLES.filter((s) => this.decor.hasStyle(s.id)).map((s) => s.name + (this.decor.style === s.id ? " (đang dùng)" : "")).join(" · "));

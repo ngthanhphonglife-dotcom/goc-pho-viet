@@ -429,6 +429,7 @@ def pole(dx):
 
 
 # 0.33.1: cột điện cách đều hơn, tránh vạch qua đường, cụm đèn tín hiệu và miệng đường nhánh (3160–3340)
+NO_POLES = True   # 0.101.31: bỏ hết cột điện và dây điện, sẽ vẽ lại liền mạch sau
 POLES = [330, CX + 76, 2125, 3800]   # 0.37.2: cột cuối dời về trước UBND phường (trước đây chắn ngang mặt tiền UBND)
 
 
@@ -1255,7 +1256,8 @@ def layer_main():
     for tx in ZONE_TREES:
         if not AI2D:
             front.append((tx - 200, tx + 200, small_tree(tx, r2)))
-    front.append((-30, POLES[-1] + 130, wires()))
+    if not NO_POLES:
+        front.append((-30, POLES[-1] + 130, wires()))
     hotspot("nganhang", "Ngân hàng Hiên Nhà — mở tài khoản, gửi tiết kiệm", 2300, 880, 2650, 1290, "offices")   # Phase 36
     hotspot("chutu", "Tiệm sửa xe Chú Tư", CX + 440, 805, CX + 770, 1280, stand=(CX + 540, 1300))   # 0.37: lệch trái, tránh chỗ đứng người bán
     hotspot("coba", "Tạp hoá Cô Ba", CX + 790, 805, CX + 1110, 1280, "shop")
@@ -1480,7 +1482,7 @@ def build_props():
     # 0.34: bỏ xe trái cây và Dì Chín (đứng yên một chỗ, không hợp lý)
 
     # ===== cột, biển, thùng rác =====
-    for i, dx in enumerate(POLES):
+    for i, dx in enumerate([] if NO_POLES else POLES):
         prop("pole_%d" % i, pole(dx), 1640)
     # Phase 19: ghế đá công viên, bờ sông
     for i, bx in enumerate([Z_PARK[0] + 200, Z_RIVER[0] + 300]):
@@ -1546,7 +1548,7 @@ STALL_EXACT = {"stool_a", "stool_b", "table_red"}
 STALL_HOTSPOTS = ("cart", "menu")
 # vật cản tĩnh trên vỉa hè (gốc cây, cột điện): [x0, y0, x1, y1]
 ZONE_LAMPS = [Z_PARK[0] + 530, Z_PARK[0] + 1130, Z_RIVER[0] + 440, Z_RIVER[0] + 780]
-SOLIDS = ([[CX - 180, 1300, CX - 100, 1346], [2683, 1300, 2729, 1348]] + [[dx + 80, 1665, dx + 170, 1760] for dx in POLES]
+SOLIDS = ([[CX - 180, 1300, CX - 100, 1346], [2683, 1300, 2729, 1348]] + [[dx + 80, 1665, dx + 170, 1760] for dx in ([] if NO_POLES else POLES)]
           + [[tx - 22, 1300, tx + 24, 1348] for tx in ZONE_TREES] + [[lx - 16, 1300, lx + 16, 1334] for lx in ZONE_LAMPS])
 
 
@@ -1634,7 +1636,7 @@ def scenery_sprites():
 def lights():
     """Đèn buổi tối (Phase 5): quầng sáng tròn (glow) và ô cửa sáng (rect), toạ độ phố."""
     L = []
-    for dx in POLES:
+    for dx in ([] if NO_POLES else POLES):
         L.append({"t": "glow", "x": dx + 234, "y": 720, "r": 330, "a": 0.85})
         L.append({"t": "glow", "x": dx + 234, "y": 1700, "r": 300, "ry": 90, "a": 0.5})
     L.append({"t": "glow", "x": CX + 610, "y": 1260, "r": 330, "a": 0.8, "stall": True})            # đèn xe cà phê (đi theo quầy)
