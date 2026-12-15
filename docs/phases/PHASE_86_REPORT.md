@@ -270,6 +270,13 @@ Anh gửi 10 bảng biểu cảm (mỗi người 6 nét: bình thường, vui v�
 - Nguồn: `tools/art/emote_src/<id>.png`; chạy `python3 tools/art/emote_pack.py` để tạo lại (cũng ghi `src/data/portraitMoods.ts`).
 - Kiểm tra: build OK; thử mở hội thoại Cô Ba / Mai / Hoàng thấy đúng ảnh, tải được; fix067, phase86 đạt.
 
+## 0.101.29: bong bóng nói chibi, bé đi cặp không chồng đầu, khách mới không hiện đè người
+
+- **Bong bóng lời thoại trên đầu người ngoài phố** dùng ảnh chibi từ bảng UI mới (`tools/art/hud_src/s6.png`, cắt bằng `tools/art/bubble_pack.py` ra `public/art/hud/bub_cream|bub_yellow|bub_red.png`, `tray.png`, `slot.png`, `slot_done.png`). Bong bóng kem = nói, vàng = nghĩ; giãn chín mảnh theo độ dài chữ, mũi đuôi chỉ vào đầu người nói. Chưa tải được ảnh thì tự về bong bóng cũ. Bong bóng đỏ, khay gỗ và hai ô tròn chưa dùng ở đâu (để dành cho cảnh báo / ô đồ).
+- **Video 05:43:** hai bé đi cặp bị chồng đầu lên nhau (cách nhau 46) → nới ra 96 (test `classes035` sửa ngưỡng tương ứng).
+- **Khách mới hiện ra ở mép phố** không còn đè lên người đang đi sẵn ở đó (thêm `Customers.occupied`). Test `street037` ("không ai đi xuyên qua người khác") vẫn thỉnh thoảng báo một cặp khách đang rời / đang tới đụng nhau gần quầy: lỗi cũ chưa dứt hẳn.
+- Kiểm tra: build OK; minds035, classes035, phase79, phase86 đạt (7 test).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

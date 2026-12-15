@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from "pixi.js";
+import { Container, Graphics, NineSliceSprite, Text, Texture } from "pixi.js";
 import type { Character } from "./Character";
 
 /**
@@ -82,7 +82,10 @@ export class Minds {
   /** Đếm cho test. */
   chats = 0; errands = 0; orders = 0;
   private layer = new Container();
-  private bubbles = new Map<Mind, { g: Graphics; t: Text }>();
+  private bubbles = new Map<Mind, { g: Graphics; t: Text; s?: NineSliceSprite; sw?: number; sh?: number; sd?: number }>();
+  /** 0.101.29: ảnh bong bóng chibi (hud/bub_cream = nói, hud/bub_yellow = nghĩ); chưa có thì vẽ bong bóng đồ hoạ cũ. */
+  private art: Texture[] = [];
+  setArt(tex: Texture[]): void { this.art = tex; }
   private rs = 1;
   private minute = 9 * 60;
   private scanT = 0;
@@ -353,28 +356,49 @@ export class Minds {
     }
     b.t.text = this.tr(m.say);
     b.t.scale.set(this.rs);
-    const w = b.t.width + 28 * this.rs, h = b.t.height + 18 * this.rs;
-    const g = b.g.clear();
-    // bong bóng nói: góc nhọn; bong bóng nghĩ: viền đứt và hai chấm tròn
-    g.roundRect(-w / 2, -h, w, h, 16 * this.rs).fill({ color: m.think ? 0xf4f1ea : 0xfffdf6, alpha: 0.96 }).stroke({ color: 0x4b2e2e, width: 3 * this.rs });
-    if (m.think) g.circle(-8 * this.rs, 10 * this.rs, 7 * this.rs).circle(-16 * this.rs, 24 * this.rs, 4 * this.rs).fill(0xf4f1ea).stroke({ color: 0x4b2e2e, width: 2 * this.rs });
-    else g.poly([-10 * this.rs, -1, 10 * this.rs, -1, 0, 16 * this.rs]).fill(0xfffdf6).stroke({ color: 0x4b2e2e, width: 3 * this.rs });
+    const tw = b.t.width, th = b.t.height;
+    const tex = this.art[m.think ? 1 : 0];
+    if (tex) {
+      // ảnh chibi chín mảnh: góc và đuôi giữ nguyên, thân giãn theo chữ; đuôi nằm góc dưới trái nên đặt lệch cho mũi đuôi chỉ vào đầu người nói
+      const sc = 0.32 * this.rs, tailH = 43, padX = 22 * this.rs, padY = 11 * this.rs;
+      b.g.visible = false;
+      if (!b.s) { b.s = new NineSliceSprite({ texture: tex, leftWidth: 190, rightWidth: 80, topHeight: 70, bottomHeight: 85 }); this.layer.addChildAt(b.s, 0); }
+      b.s.texture = tex;
+      const W = Math.max(tw + 2 * padX, 190 * sc + 80 * sc), Ht = (th + 2 * padY) / sc + tailH;
+      b.s.width = W / sc; b.s.height = Ht; b.s.scale.set(sc);
+      b.sw = W; b.sh = Ht * sc; b.sd = tailH * sc;
+      b.g.clear();
+    } else {
+      const w = tw + 28 * this.rs, h = th + 18 * this.rs;
+      const g = b.g.clear();
+      // bong bóng nói: góc nhọn; bong bóng nghĩ: viền đứt và hai chấm tròn
+      g.roundRect(-w / 2, -h, w, h, 16 * this.rs).fill({ color: m.think ? 0xf4f1ea : 0xfffdf6, alpha: 0.96 }).stroke({ color: 0x4b2e2e, width: 3 * this.rs });
+      if (m.think) g.circle(-8 * this.rs, 10 * this.rs, 7 * this.rs).circle(-16 * this.rs, 24 * this.rs, 4 * this.rs).fill(0xf4f1ea).stroke({ color: 0x4b2e2e, width: 2 * this.rs });
+      else g.poly([-10 * this.rs, -1, 10 * this.rs, -1, 0, 16 * this.rs]).fill(0xfffdf6).stroke({ color: 0x4b2e2e, width: 3 * this.rs });
+    }
     this.placeBubble(m);
   }
   private placeBubble(m: Mind): void {
     const b = this.bubbles.get(m);
     if (!b) return;
     const on = m.sayT > 0 && m.c.visible;
-    b.g.visible = b.t.visible = on;
+    b.t.visible = on;
+    if (b.s) b.s.visible = on; else b.g.visible = on;
     if (!on) return;
     const x = m.c.wx * this.rs, y = (m.c.wy - 330 * m.c.size - 18) * this.rs;
+    if (b.s) {
+      const sc = 0.32 * this.rs, sx = x - 70 * sc;   // mũi đuôi ở x = 70 trong ảnh gốc
+      b.s.position.set(sx, y - (b.sh ?? 0));
+      b.t.position.set(sx + (b.sw ?? 0) / 2, y - (b.sd ?? 0) - 11 * this.rs);
+      return;
+    }
     b.g.position.set(x, y);
     b.t.position.set(x, y - 9 * this.rs);
   }
   private dropBubble(m: Mind): void {
     const b = this.bubbles.get(m);
     if (!b) return;
-    this.layer.removeChild(b.g, b.t); b.g.destroy(); b.t.destroy();
+    this.layer.removeChild(b.g, b.t); b.g.destroy(); b.t.destroy(); if (b.s) { this.layer.removeChild(b.s); b.s.destroy(); }
     this.bubbles.delete(m);
   }
   /** Bong bóng đang hiện (cho test). */

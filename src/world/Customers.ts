@@ -144,6 +144,7 @@ export class Customers {
     c.wy = opts.y ?? 1736;
     // 0.37.1: hai khách cùng xuất hiện ở mép phố thì xếp cách nhau, không chồng lên nhau rồi đi song song
     if (opts.x === undefined) for (let k = 0; k < 8 && this.list.some((o) => Math.abs(o.c.wx - c.wx) < 40 && Math.abs(o.c.wy - c.wy) < 20); k++) c.wx += fromLeft ? -60 : 60;
+    if (opts.x === undefined) for (let k = 0; k < 8 && this.occupied(c.wx, c.wy); k++) c.wx += fromLeft ? -50 : 50;
     c.setTextures(this.tex.get(look)!);
     c.play("walk");
     this.layer.addChild(c);
@@ -202,6 +203,8 @@ export class Customers {
   personAt: (self: Character, x: number, y: number) => boolean = () => false;
   /** 0.37.1: bước tới (x, y) có đè lên người khác không (World gắn vào StreetLife.canStep). */
   canStep: (self: Character, x: number, y: number) => boolean = () => true;
+  /** 0.101.29: có ai (người qua đường, dân có tên) đang đứng đúng chỗ (x, y) không — để khách mới không hiện ra đè lên họ. */
+  occupied: (x: number, y: number) => boolean = () => false;
 
   private go(cu: Customer, to: Pt): void {
     const from = { x: cu.c.wx, y: cu.c.wy };

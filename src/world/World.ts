@@ -49,6 +49,7 @@ interface DecorMeta { w: number; h: number; ax: number; ay: number }
 const DECOR_BASE = import.meta.env.BASE_URL + "art/decor/";
 const VEH_BASE = import.meta.env.BASE_URL + "art/vehicles/";
 const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
+const HUD_BASE = import.meta.env.BASE_URL + "art/hud/";
 
 interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
 
@@ -851,6 +852,7 @@ export class World {
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + (this.vehMeta[id].file ?? id + ".svg")]),
       ...Object.entries(this.vehMeta).flatMap(([id, m]) => (m.wheels ?? []).flatMap((w, i) => [["veh:" + id + ":w" + i, VEH_BASE + w.file], ...(w.over ? [["veh:" + id + ":o" + i, VEH_BASE + w.over]] : [])])),   // 0.101: bánh xe tròn để quay
       ...Object.entries(this.walkMeta).flatMap(([id, m]) => [["walk:" + id, WALK_BASE + m.file], ...(m.poses ? [["walkp:" + id, WALK_BASE + m.poses.file]] : [])]),   // 0.102: bảng dáng (nói, vẫy, ngồi, bưng ly, sửa xe)
+      ["ui:bub0", HUD_BASE + "bub_cream.png"], ["ui:bub1", HUD_BASE + "bub_yellow.png"],
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
       name: "world/" + key,
@@ -914,6 +916,7 @@ export class World {
     this.customers.onRivalBuy = () => { this.rivalBusy = 3; };
     // 0.35: bộ óc của cư dân — người có tên đi dạo trên phố tự ghé quầy, đi mua đồ, dừng lại trò chuyện
     this.minds = new Minds(this.actors);
+    { const a = this.images.get("ui:bub0"), b = this.images.get("ui:bub1"); if (a && b) this.minds.setArt([Texture.from(a), Texture.from(b)]); }
     this.minds.worldWidth = this.meta.width;
     this.life.minds = this.minds;
     this.minds.steer = (c, lane, dt) => this.life.steer(c, lane, dt);
@@ -930,6 +933,7 @@ export class World {
     this.life.others = () => this.customers.list.filter((c) => c.c.visible).map((c) => c.c);
     this.customers.personAt = (self, x, y) => this.life.bodies().some((b) => b.c !== self && Math.abs(b.x - x) < 22 && Math.abs(b.y - y) < 14 && !this.customers.list.some((o) => o.c === b.c && o.state === "waiting"));
     this.customers.canStep = (self, x, y) => this.life.canStep(self, x, y);
+    this.customers.occupied = (x, y) => this.life.bodies().some((b) => Math.abs(b.x - x) < 44 && Math.abs(b.y - y) < 18);
     this.customers.onRelease = (cu) => { if (cu.who) this.minds.release(cu.who, cu.c.wx, cu.c.wy, cu.c.dir); };
     this.limit = this.meta.width;
     this.setLimit(3240);   // Boot nới ra theo các khu đã mở
