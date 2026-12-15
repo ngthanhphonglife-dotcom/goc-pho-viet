@@ -227,7 +227,7 @@ export const EVENTS: EventDef[] = [
     ],
   },
   {
-    id: "scrap", title: "Cô đồng nát", who: "story/p_cout", name: "Cô Út đồng nát",
+    id: "scrap", title: "Cô đồng nát", who: "chars/portrait_dongnat", name: "Cô Út đồng nát",
     when: (c) => c.day >= 4 && c.cups >= 8, cooldown: 12,
     text: () => "Cô Út đẩy chiếc xe ba gác ngang quầy: “Con ơi, vỏ lon, bìa các tông con có bỏ thì cho cô xin. Cô gom về bán ve chai.”",
     choices: [

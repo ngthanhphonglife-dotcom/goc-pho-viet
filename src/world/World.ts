@@ -776,10 +776,10 @@ export class World {
     if (sm) lines.push(`— ${sm.title.toUpperCase()} —`, ...sm.items.map((x) => `${x.name.toUpperCase()}  ${k(x.price)}`));   // Phase 60
     t.text = lines.join("\n");
     t.scale.set(1);
-    const w = 300, h = 40 + 38 * (lines.length - 1);
-    const cx = 1961 + this.stallOff, top = 1384 - h;
+    const w = 270, h = 40 + 38 * (lines.length - 1);
+    const cx = 2108 + this.stallOff, top = 1340 - h;   // 0.101.15: dời sang phải mái xe (x ≥ 1975) và nâng lên, hết che xe và biển tên quán
     g.clear();
-    g.moveTo((cx - 70) * rs, (top + 6) * rs).lineTo((cx - 40) * rs, 1392 * rs).moveTo((cx + 70) * rs, (top + 6) * rs).lineTo((cx + 40) * rs, 1392 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });   // dây treo
+    g.moveTo((cx - 70) * rs, (top + 6) * rs).lineTo((cx - 40) * rs, 1348 * rs).moveTo((cx + 70) * rs, (top + 6) * rs).lineTo((cx + 40) * rs, 1348 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });   // dây treo
     g.roundRect((cx - w / 2 + 6) * rs, (top + 6) * rs, w * rs, h * rs, 8 * rs).fill({ color: 0x2b1a12, alpha: 0.25 });
     g.roundRect((cx - w / 2) * rs, top * rs, w * rs, h * rs, 8 * rs).fill(0xfff3c4).stroke({ width: 4 * rs, color: 0x4b2e2e });
     g.circle((cx - 70) * rs, (top + 10) * rs, 6 * rs).circle((cx + 70) * rs, (top + 10) * rs, 6 * rs).fill(0xd9463b);
