@@ -155,6 +155,12 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Lỗi (màn pha chế):** mẹo lần đầu ("Kéo đồ thả vào ly…" + nút Đã hiểu) là phần tử `.tip` nằm trong luồng của thẻ toàn màn hình: đè lên đồng hồ / tai thỏ (không chừa vùng an toàn), và đẩy khung pha xuống nên hàng dưới (Đá, Muỗng khuấy, Đổ đi làm lại) bị cắt. `screens.css`: trong `.brew-full` mẹo thành lớp nổi `position: absolute` dưới `--safe-t`, không chiếm chỗ trong bố cục; nút Đã hiểu ≥ 44 px. Đã chụp thử với tai thỏ 59 px: hàng dưới đủ, mẹo nằm dưới đồng hồ.
 - **Test:** brew047, phase8, devices0751c (iPhone 16 dọc) đạt.
 
+## 0.101.16: nền tranh cho màn pha chế ngoài phố (bước 1 của màn pha chế mới)
+- 8 ảnh anh vẽ (dọc 9:16 và ngang 16:9 × ngày / chiều / đêm / mưa) đóng gói ở `public/art/brew/street_<ngay|eve|night|rain>_<p|l>.jpg` (cắt đúng tỉ lệ, nén jpg ~430 KB mỗi ảnh).
+- `BrewPanel.scene()` (Boot gán) chọn nền theo giờ (6–16:30 ngày, 16:30–19 chiều, còn lại đêm) và thời tiết (mưa nhẹ / mưa to → mưa); trong quán (`world.inside`) chưa có tranh nên giữ nền cũ. `setScene()` chèn hai lớp `.brew-bg-p` / `.brew-bg-l`, CSS bật theo chiều màn hình.
+- Phiếu khách mờ nhẹ để thấy phố, mặt quầy trong suốt để lộ quầy gỗ trong tranh. Chưa đổi bố cục: khách đứng trong tranh và bàn tay góc nhìn thứ nhất chờ các ảnh B–E ở `docs/art/PHASE_88_PROMPTS.html`.
+- Test: brew047, phase8, devices0751c (iPhone 16 dọc) đạt; đã chụp thử dọc (iPhone 15 Pro Max có tai thỏ) và ngang (844x390).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

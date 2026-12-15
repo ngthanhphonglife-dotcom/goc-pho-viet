@@ -613,6 +613,10 @@ export class Boot {
     this.stallPanel.onSpecials = () => this.specialsPanel.show();
     this.brewPanel = new BrewPanel(this.hosts.app);
     this.brewPanel.fxOn = () => this.fx.on;
+    this.brewPanel.scene = () => {   // 0.102: nền phố theo giờ và thời tiết
+      const v = this.state.value, h = v.minuteOfDay / 60, k = v.weather.kind ?? "sunny";
+      return { time: h >= 6 && h < 16.5 ? "day" : h >= 16.5 && h < 19 ? "eve" : "night", rain: k === "lightRain" || k === "heavyRain", inside: this.world.inside };
+    };
     this.brewPanel.ease = () => this.upgrades.brewEase * this.health.easeMul;   // Phase 49: mệt thì khó canh vạch
     const noBeginner = (() => { try { return sessionStorage.getItem("gpv.test.nobeginner") === "1"; } catch { return false; } })();
     this.brewPanel.beginner = () => !noBeginner && this.screen === "game" && (this.state.value.lifetime?.cups ?? 0) < 10;   // Bản 0.67: 10 ly đầu khách dễ tính hơn

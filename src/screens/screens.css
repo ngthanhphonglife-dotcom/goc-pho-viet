@@ -220,6 +220,14 @@
 .bs-card .q-title { font-size: max(var(--fs-min), calc(28 * var(--s))); }
 .bs-card .brew-steps { margin: 0; padding-left: calc(30 * var(--s)); font-size: max(var(--fs-min), calc(22 * var(--s))); line-height: 1.3; }
 .bs-cancel.btn { position: absolute; right: calc(16 * var(--s)); bottom: calc(-30 * var(--s)); z-index: 2; min-height: 0; padding: calc(8 * var(--s)) calc(22 * var(--s)); font-size: max(var(--fs-min), calc(26 * var(--s))); }
+/* 0.102: nền tranh nhìn từ trong xe ra phố (dọc 9:16 / ngang 16:9); nửa dưới ảnh là mặt quầy trống */
+.brew-full .brew-bg { position: absolute; inset: 0; z-index: 0; background: #3b2a22 center / cover no-repeat; pointer-events: none; }
+.brew-full .brew-bg-l { display: none; }
+@media (orientation: landscape) { .brew-full .brew-bg-p { display: none; } .brew-full .brew-bg-l { display: block; } }
+.brew-full[data-scene] .card.brew-card { background: #3b2a22; }
+.brew-full[data-scene] .modal-body { position: relative; z-index: 1; }
+.brew-full[data-scene] .bs-top { background: linear-gradient(rgba(255, 244, 222, 0.82), rgba(244, 217, 168, 0.82)); }
+.brew-full[data-scene] .brew-desk { background: transparent; box-shadow: none; border-color: transparent; }
 /* mặt quầy gỗ nhìn từ trên */
 .brew-desk { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: calc(18 * var(--s)); padding: calc(18 * var(--s)) calc(14 * var(--s)); background: var(--wood, none) 0 0 / calc(420 * var(--s)) auto repeat, #c8955f; border: calc(5 * var(--s)) solid #4b2e2e; border-top: calc(22 * var(--s)) solid #7a4b2e; border-radius: 0 0 calc(28 * var(--s)) calc(28 * var(--s)); box-shadow: inset 0 calc(10 * var(--s)) calc(20 * var(--s)) rgba(0, 0, 0, 0.18); }
 .bs-row { display: flex; align-items: center; justify-content: space-around; gap: calc(6 * var(--s)); }

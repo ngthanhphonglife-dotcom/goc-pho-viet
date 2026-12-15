@@ -264,6 +264,25 @@ export class BrewPanel extends Modal {
     this.el.classList.add("brew-full");
   }
 
+  /** Bản 0.102: cảnh nền màn pha chế (ngoài phố: ngày / chiều / đêm / mưa). Trong quán chưa có tranh nên để null. */
+  scene: () => { time: "day" | "eve" | "night"; rain: boolean; inside: boolean } | null = () => null;
+
+  /** Đặt nền tranh sau màn pha chế (card là lớp nền; ảnh chọn bằng CSS theo chiều màn hình). */
+  private setScene(): void {
+    this.card.querySelectorAll(".brew-bg").forEach((n) => n.remove());
+    const sc = this.scene();
+    if (!sc || sc.inside) { delete this.el.dataset.scene; return; }
+    const key = sc.rain ? "rain" : sc.time;
+    this.el.dataset.scene = key;
+    const base = `${import.meta.env.BASE_URL}art/brew/street_${key}`;
+    for (const o of ["p", "l"]) {   // p = màn dọc, l = màn ngang (CSS bật/tắt theo chiều)
+      const bg = document.createElement("div");
+      bg.className = `brew-bg brew-bg-${o}`;
+      bg.style.backgroundImage = `url("${base}_${o}.jpg")`;
+      this.card.insertBefore(bg, this.card.firstChild);
+    }
+  }
+
   get state() { return { open: this.isOpen && !!this.resolve, step: this.step, steps: this.recipe?.steps.length ?? 0, score: this.score, pos: this.pos, next: this.next()?.say ?? null, desk: { ...this.desk$ } }; }
 
   /** Trả về chất lượng 1–3, hoặc null nếu huỷ. `guest` = khách đang đứng trước quầy (không có = pha sẵn lên khay). */
@@ -278,6 +297,7 @@ export class BrewPanel extends Modal {
     if (k.at) k.t = Math.max(0.35, k.t - ((now - k.at) / 1000) * 0.004);
     k.at = now; k.boiling = false;
     this.body.replaceChildren();
+    this.setScene();
     const stage = el("div", "brew-stage", this.body);
     this.buildGuest(stage);
     if (this.food) this.buildFoodDesk(stage); else this.buildDesk(stage);
