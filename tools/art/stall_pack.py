@@ -120,7 +120,7 @@ a, fg, boxes = components(im, 4, merge=45)
 assert len(boxes) == 4, len(boxes)
 boxes.sort(key=lambda b: b[0][1].start)
 carts = []
-SC = 1.2   # đơn vị phố / điểm ảnh gốc
+SC0 = 1.05   # đơn vị phố / điểm ảnh gốc
 # biển tên quán trên từng xe (toạ độ ở cỡ 0.9 của ảnh đã cắt: x0, y0, x1, y1); chữ vẽ sẵn bị xoá, game viết tên quán của người chơi đè lên
 PLAQUE = [(232, 262, 352, 342), (248, 274, 378, 352), (254, 288, 384, 366), (85, 3, 352, 66)]
 for i, (sl, m, _) in enumerate(boxes):
@@ -146,6 +146,7 @@ for i, (sl, m, _) in enumerate(boxes):
     inner[dark, :3] = base
     ra[y0 + mg:y1 - mg, x0 + mg:x1 - mg] = inner
     r = Image.fromarray(ra)
+    SC = SC0 * (0.9 if i == 3 else 1.0)    # xe tải cấp 3 cao hơn nên thu thêm để không che biển Chú Tư
     br = {"cx": round((x0 + x1) / 2 * SC), "cy": round((y0 + y1) / 2 * SC), "w": round((x1 - x0) * SC), "h": round((y1 - y0) * SC)}
     r = r.resize((round(r.width * SC), round(r.height * SC)), Image.LANCZOS)
     r.save(os.path.join(S2D, "stall_cart_%d.png" % i), optimize=True)
