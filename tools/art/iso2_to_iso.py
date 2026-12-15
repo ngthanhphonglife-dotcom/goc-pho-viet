@@ -16,12 +16,14 @@ SAVE_OVERRIDE = {"floor": 1.0}   # sàn rất lớn: giữ nhỏ để đỡ b�
 
 # khoá: (sprite, bề ngang phòng)
 MAP = {
-    "floor": ("floor_flower", 1176 * 1.0),
+    "floor": ("floor_room", 1428),   # sàn 10x7 ô: dựng bằng iso2_floor.py
     "wallLa": ("wallL_plain", 300), "wallLb": ("wallL_shutter", 300),
-    "wallRa": ("wallR_plain", 300), "wallRb": ("wallR_door", 300),
+    "wallRa": ("wallR_plain", 300), "wallRb": ("wallR_door", 300), "wallRc": ("wallR_shutter", 300),
     "chalk": ("chalk_wall", 118), "wshelf": ("wallshelf", 130), "clock": ("clock", 62), "frame": ("frame_l", 104),
     "stage": ("stage", 160), "rug": ("rug_long", 230),
     "ctrA": ("ctr_phin", 268), "ctrB": ("ctr_cash", 268), "ctrP": ("ctr_pastry", 268),
+    "bookshelf": ("bookshelf", 112), "booth": ("booth_a", 172), "coffee": ("coffeetable_a", 118), "rattanA": ("rattan_a", 98), "rattanB": ("rattan_b", 98),
+    "rugR": ("rug_round", 240), "pend3": ("pendant3", 80), "doorstep": ("doorstep", 170),
     "stove": ("stove", 186), "palm": ("plant_palm", 128), "plantF": ("plant_flower", 118),
     "table": ("table2_a", 170), "stoolR": ("stoolred_a", 90), "stoolB": ("stoolblue_a", 90),
     "fridge": ("fridge", 128), "plant": ("plant_big", 130), "succulent": ("succulents", 62), "lantern": ("lantern", 58),

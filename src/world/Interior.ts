@@ -20,7 +20,7 @@ export const ROOM_H = 1800;
 const TW = 168, TH = 84, N = 7, OX = 540, OY = 640, WH = 382, F = 168 / 110;
 /** Khu đất rộng quanh quán: sân hiên bên phải (gx 7..11), vườn phía trước (gy 7..10), vỉa hè (gx 11..12), đường (gx 12..15). */
 /** Phase 75: khung nhìn bao cả con phố dài (gy -16..33) và công viên, sông (gx tới 28). */
-const WORLD_IN = { l: -40, r: 1120, t: 178, b: 1348 };   // Phase 77: trong quán chỉ thấy phòng quán
+const WORLD_IN = { l: -60, r: 1440, t: 178, b: 1420 };   // Phase 77: trong quán chỉ thấy phòng quán
 const WORLD = { l: iso0(0, 33).x - 250, r: iso0(28 + 2, -22).x + 250, t: iso0(0, -22, WH).y - 140, b: iso0(28 + 2, 33).y + 150 };
 function iso0(gx: number, gy: number, z = 0) { return { x: OX + (gx - gy) * TW / 2, y: OY + (gx + gy) * TH / 2 - z }; }
 export type Grid = { gx: number; gy: number };
@@ -29,7 +29,7 @@ export type Near = { kind: "guest"; uid: number; label: string } | { kind: "dirt
 /** Lưới → toạ độ phòng. */
 export const iso = (gx: number, gy: number, z = 0) => ({ x: OX + (gx - gy) * TW / 2, y: OY + (gx + gy) * TH / 2 - z });
 /** Chỗ đứng sau quầy: chủ quán ở giữa, người phụ hai bên; phục vụ bàn ở đầu quầy. */
-export const BAR_SPOTS = { me: { gx: 0.62, gy: 2.8 }, staff: [{ gx: 0.62, gy: 1.75 }, { gx: 0.62, gy: 3.8 }], waiter: { gx: 2.2, gy: 0.5 }, musician: { gx: 6.2, gy: 6.1 } };
+export const BAR_SPOTS = { me: { gx: 0.62, gy: 2.8 }, staff: [{ gx: 0.62, gy: 1.75 }, { gx: 0.62, gy: 3.8 }], waiter: { gx: 2.2, gy: 0.5 }, musician: { gx: 8.9, gy: 1.7 } };
 /** Bàn (góc gx, gy của mặt bàn); 3 bàn có sẵn + 2 chỗ kê thêm. Mỗi bàn 2 ghế nhựa sau bàn. */
 export const TABLES = [{ x: 5.0, y: 3.3 }, { x: 3.0, y: 4.3 }, { x: 5.0, y: 5.3 }, { x: 3.4, y: 1.0 }, { x: 3.0, y: 6.0 }];
 /** Ghế i của bàn i>>1: chẵn = ghế trái (gx-.48, gy+.27), lẻ = ghế phải (gx+.27, gy-.48). */
@@ -38,10 +38,12 @@ export const seatPos = (i: number) => { const s = seatGrid(i), p = iso(s.gx, s.g
 const AISLE = 6.3;
 /** Cửa quán nhìn từ ngoài phố (mặt tiền gx = 7, cửa gy 3..4). */
 const DOOR_OUT: Grid = { gx: 7.6, gy: 3.5 };
-const DOORSTEP: Grid = { gx: 5.6, gy: 0.55 };
+const DOORSTEP: Grid = { gx: 5.3, gy: 0.55 };
+/** Phase 89: sàn quán rộng 10 x 7 ô; lối ra phố ở mép phải (gx = EXIT_R, gy 3,5) và mép trước (gx 4, gy 7,45). */
+const RX = 10, EXIT_R = 10.45, GY_AX = 7 / 17;
 const HEAD_ROOM = 205;
 const ITEM_KEYS = ["table", "stoolR", "stoolB", "fridge", "plant", "succulent", "lantern",
-  /* Phase 89: bộ tranh quán mới */ "floor", "wallLa", "wallLb", "wallRa", "wallRb", "chalk", "wshelf", "clock", "frame", "stage", "rug", "ctrA", "ctrB", "ctrP", "stove", "plantF", "palm"];
+  /* Phase 89: bộ tranh quán mới */ "floor", "wallLa", "wallLb", "wallRa", "wallRb", "wallRc", "chalk", "wshelf", "clock", "frame", "stage", "rug", "ctrA", "ctrB", "ctrP", "stove", "plantF", "palm", "bookshelf", "booth", "coffee", "rattanA", "rattanB", "rugR", "pend3", "doorstep"];
 export const ISO_ITEMS = ITEM_KEYS;
 export const ISO_HERO = ["head", "head_blink", "head_talk", "torso", "armL", "armR", "legL", "legR", "back"];
 export type PropMeta = Record<string, { w: number; h: number; ax: number; ay: number }>;
@@ -187,12 +189,12 @@ export class Interior {
     this.draw();
   }
 
-  private cam = { x: 700, y: 980 };
+  private cam = { x: 690, y: 860 };
   /** Khung nhìn thu nhỏ để thấy cả quán lẫn sân vườn xung quanh; kéo (hai chiều) để xem khắp khu đất. */
   layout(cssW: number, cssH: number): void {
     this.css = { w: cssW, h: cssH };
     const wide = cssW > cssH * 1.1;
-    const k = wide ? Math.min(cssW / 1600, cssH / 950) : cssW / 1200;
+    const k = wide ? Math.min(cssW / 1600, cssH / 950) : cssW / (this.outdoor ? 1200 : 1500);
     this.k0 = k;
     const vw = cssW / k, vh = cssH / k;
     const clampAxis = (v: number, lo: number, hi: number, half: number, frac: number) => (hi - lo < half * 2 * 0.98 ? (lo + hi) / 2 : Math.max(lo + half * frac * 2, Math.min(hi - half * (2 - frac * 2), v)));
@@ -246,11 +248,11 @@ export class Interior {
     const add = (s: Sprite, depth: number, into: Container = this.layer) => { s.zIndex = depth; into.addChild(s); return s; };
     // Phase 89: sàn gạch bông + hai tường (mỗi tường 2 tấm 3,5 ô) vẽ bằng tranh mới; bảng tên, bảng phấn, kệ, đồng hồ, tranh treo tường
     const wallAt = (k: string, gx: number, gy: number, z: number, flip = false, ax = 0.5, ay = 0.5) => add(this.spr(tex, k, gx, gy, ax, ay, z * F, flip), 0, this.wall);
-    add(this.spr(tex, "floor", 0, 0, 0.5, 0, 0), 0, this.wall);
+    add(this.spr(tex, "floor", 0, 0, GY_AX, 0, 0), 0, this.wall);
     add(this.spr(tex, "wallLa", 0, 3.5, 0, 1, -3), 0, this.wall); add(this.spr(tex, "wallLb", 0, 7, 0, 1, -3), 0, this.wall);
-    add(this.spr(tex, "wallRa", 3.5, 0, 1, 1, -3), 0, this.wall); add(this.spr(tex, "wallRb", 7, 0, 1, 1, -3), 0, this.wall);
+    add(this.spr(tex, "wallRa", 3.57, 0, 1, 1, -3), 0, this.wall); add(this.spr(tex, "wallRb", 6.77, 0, 1, 1, -3), 0, this.wall); add(this.spr(tex, "wallRc", RX, 0, 1, 1, -3), 0, this.wall);
     wallAt("chalk", 0, 1.7, 175, true); wallAt("wshelf", 0, 3.0, 215, true);
-    wallAt("clock", 3.05, 0, 165); this.frameS = wallAt("frame", 4.1, 0, 125); this.frameS.scale.set(this.frameS.scale.x * 0.8, this.frameS.scale.y * 0.8);
+    wallAt("clock", 3.05, 0, 165); this.frameS = wallAt("frame", 9.4, 0, 125); this.frameS.scale.set(this.frameS.scale.x * 0.8, this.frameS.scale.y * 0.8);
     this.over.addChild(this.brandT, this.starT);
     // quầy dọc tường trái (hai đoạn), tủ mát, bếp (nâng cấp), cây
     const segs: [string, number][] = [["ctrA", 2.7], ["ctrB", 4.8]];
@@ -266,7 +268,17 @@ export class Interior {
     this.bonsai = add(this.spr(tex, "plantF", 6.7, 2.4, 0.5, 0.96), 9.1); this.bonsai.visible = false;
     const rug = this.spr(tex, "rug", 4.2, 3.4, 0.5, 0.5); rug.zIndex = -1; this.layer.addChild(rug);
     add(this.spr(tex, "palm", 6.7, 6.6, 0.5, 0.96), 13.3);
-    this.stageS = add(this.spr(tex, "stage", 6.1, 6.1, 0.5, 0.9), 6.1 + 6.1 - 0.5); this.stageS.visible = false;
+    // khu ngồi chơi bên phải (gx 7..10): sân khấu nhạc sống, kệ sách, ghế mây, sofa góc, bàn thấp, thảm tròn
+    const SP = BAR_SPOTS.musician;
+    this.stageS = add(this.spr(tex, "stage", SP.gx, SP.gy, 0.5, 0.9), SP.gx + SP.gy - 0.5); this.stageS.visible = false;
+    const rugR = this.spr(tex, "rugR", 8.9, 5.3, 0.5, 0.5); rugR.zIndex = -1; this.layer.addChild(rugR);
+    add(this.spr(tex, "bookshelf", 7.45, 0.45, 0.5, 0.96), 7.9);
+    add(this.spr(tex, "plant", 9.7, 0.9, 0.5, 0.98), 10.6);
+    add(this.spr(tex, "booth", 9.25, 5.05, 0.5, 0.95), 14.3);
+    add(this.spr(tex, "coffee", 8.55, 5.5, 0.5, 0.9), 14.0);
+    add(this.spr(tex, "rattanA", 7.55, 4.7, 0.5, 0.95), 12.25);
+    add(this.spr(tex, "rattanB", 7.7, 6.35, 0.5, 0.95), 14.05);
+    for (const [gx, gy, fl] of [[RX - 0.05, 3.5, true], [4.0, 6.95, false]] as const) { const d = this.spr(tex, "doorstep", gx, gy, 0.5, 0.5, 0, fl); d.zIndex = -1; this.layer.addChild(d); }
     // ngoài trời (sprite AI): bàn ghế nhựa vỉa hè ở sân hiên, cây to ở vườn, hàng rào tre, đèn đường, xe bánh mì, xe máy
     const P = this.propMeta;
     const prop = (name: string, gx: number, gy: number, flip = false, k = 1) => {
@@ -306,6 +318,7 @@ export class Interior {
     });
     // đèn lồng treo
     for (const [gx, gy] of [[4.6, 2.2], [2.2, 1.0], [6.0, 4.2]] as const) { const l = add(this.spr(tex, "lantern", gx, gy, 0.5, 0, 215 * F), 99, this.over); this.lanternX.push(l); }
+    add(this.spr(tex, "pend3", 8.5, 3.3, 0.5, 0, 228 * F), 99, this.over);
     // bày trí thêm trên quầy
     // bản cũ bị huỷ cùng lớp quán (release / dựng lại) → tạo mới, nếu không lần nạp thứ hai (Về Menu rồi chơi ván mới) lỗi và màn hình trống
     this.pastryG = new Graphics(); this.kitchenG = new Graphics();
@@ -550,7 +563,7 @@ export class Interior {
     }
     if (!best && this.nearCart()) best = { d: 0, r: { kind: "cart", label: "Bán hàng" } };   // Phase 76: đứng gần xe cà phê thì nút tương tác mở bảng Bán hàng
     if (!best) {   // Phase 77: cửa quán (ngoài phố: "Vào quán"; trong quán: lối ra ở mặt phải / mặt trước: "Ra phố")
-      if (this.outdoor ? Math.hypot(me.gx - DOOR_OUT.gx, me.gy - DOOR_OUT.gy) < 1.0 : Math.hypot(me.gx - 7.45, me.gy - 3.5) < 0.9 || Math.hypot(me.gx - 4.0, me.gy - 7.45) < 0.9) best = { d: 0, r: { kind: "door", label: this.outdoor ? (this.shop === "rent" ? "Mặt bằng cho thuê" : this.shop === "soon" ? "Mặt bằng đang sửa" : "Vào quán") : "Ra phố" } };
+      if (this.outdoor ? Math.hypot(me.gx - DOOR_OUT.gx, me.gy - DOOR_OUT.gy) < 1.0 : Math.hypot(me.gx - EXIT_R, me.gy - 3.5) < 0.9 || Math.hypot(me.gx - 4.0, me.gy - 7.45) < 0.9) best = { d: 0, r: { kind: "door", label: this.outdoor ? (this.shop === "rent" ? "Mặt bằng cho thuê" : this.shop === "soon" ? "Mặt bằng đang sửa" : "Vào quán") : "Ra phố" } };
     }
     if (!best) {   // Phase 75b/c: điểm tương tác ngoài phố (cơ quan, tiệm, bảng tin, bản đồ, chill)
       const h = minute / 60;
@@ -574,7 +587,7 @@ export class Interior {
     this.hp = { ...this.home };
     for (const [k, c] of [...this.chars]) if (k.startsWith("g#") || k.startsWith("c#")) { this.layer.removeChild(c); c.destroy({ children: true }); this.chars.delete(k); }
     this.cartPos.clear();
-    const p = on ? iso(CART.gx, CART.gy, 120) : { x: 700, y: 980 };
+    const p = on ? iso(CART.gx, CART.gy, 120) : { x: 690, y: 860 };
     this.cam = { x: p.x, y: p.y };
     if (this.css.w) this.layout(this.css.w, this.css.h);
   }
@@ -659,7 +672,7 @@ export class Interior {
         this.free = true; this.idleT = 0;
         // Phase 81: đi thẳng vào cửa là đổi cảnh (ngoài phố: đẩy về phía mặt tiền ở cửa; trong quán: đẩy ra lối ra)
         const me = this.hp, into = this.outdoor ? Math.hypot(me.gx - DOOR_OUT.gx, me.gy - DOOR_OUT.gy) < 0.75 && g.gx < -0.55
-          : (Math.hypot(me.gx - 7.45, me.gy - 3.5) < 0.7 && g.gx > 0.55) || (Math.hypot(me.gx - 4.0, me.gy - 7.45) < 0.7 && g.gy > 0.55);
+          : (Math.hypot(me.gx - EXIT_R, me.gy - 3.5) < 0.7 && g.gx > 0.55) || (Math.hypot(me.gx - 4.0, me.gy - 7.45) < 0.7 && g.gy > 0.55);
         this.doorPush = into ? this.doorPush + dt : 0;
         const sx = g.gx - g.gy, sy = g.gx + g.gy;
         this.face = { dir: sx >= 0 ? 1 : -1, back: sy < -0.2 };
