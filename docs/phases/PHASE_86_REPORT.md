@@ -161,6 +161,14 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - Phiếu khách mờ nhẹ để thấy phố, mặt quầy trong suốt để lộ quầy gỗ trong tranh. Chưa đổi bố cục: khách đứng trong tranh và bàn tay góc nhìn thứ nhất chờ các ảnh B–E ở `docs/art/PHASE_88_PROMPTS.html`.
 - Test: brew047, phase8, devices0751c (iPhone 16 dọc) đạt; đã chụp thử dọc (iPhone 15 Pro Max có tai thỏ) và ngang (844x390).
 
+## 0.101.17: phòng trong quán vẽ lại bằng bộ tranh mới (phase 89, bước 1)
+- 7 bảng anh vẽ (sàn, tường, quầy và thiết bị, bàn ghế, đồ trang trí, hiên) cắt tự động bằng `tools/art/iso2_pack.py` thành 91 món trong suốt (`tools/art/iso2_sprites`, không đóng vào game); `tools/art/iso2_to_iso.py` chọn món dùng, thu về ~1,6 lần kích thước phòng rồi ghi vào `public/art/iso/` + `iso.json` (cơ chế nạp cũ giữ nguyên).
+- `Interior.ts`: sàn gạch bông và hai tường (mỗi tường hai tấm: trái tường trơn + cửa sổ chớp, phải tường trơn + cửa ra vào) là sprite thay cho hình vẽ bằng mã; quầy hai đoạn (pha phin + máy tính tiền), tủ bánh thay đoạn đầu khi mua, bếp gas khi mua, bàn gỗ, ghế nhựa đỏ / xanh xen kẽ, tủ mát, cây lá to, cây cọ, thảm, bảng phấn, kệ lọ, đồng hồ, tranh (khi mua), đèn lồng, sân khấu nhỏ khi có nhạc.
+- Giữ nguyên lưới 7x7, vị trí bàn / ghế / quầy / lối đi, nên khách, người phụ, chủ quán, đường đi và ngoài phố không đổi. Bỏ tường thấp cột trụ quanh sàn (lối ra phố vẫn ở mép sàn như cũ, có nút "Ra phố").
+- Sprite cũ không còn dùng (quầy, kệ, cửa sổ, bảng, cửa) đã xoá khỏi `public/art/iso`.
+- Chưa làm: mở rộng phòng lên ~10x8 ô và dựng mặt kính, hiên, bậc cửa (phải đổi lưới đi lại, ShopFloor, lối ra); để bước sau nếu anh vẫn muốn rộng hơn.
+- Test: phase65, 66, 67, 72 đạt (iPhone 15); đã chụp thử quán thường và quán đủ nâng cấp.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
