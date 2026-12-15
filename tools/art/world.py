@@ -1567,6 +1567,9 @@ def stall_brand():
         x0, y0 = STALL_CART_CX - c["w"] // 2, STALL_CART_BOTTOM - c["h"]
         out.append({"dx": x0 + b["cx"] - (CX + 662), "y": y0 + b["cy"], "w": b["w"], "h": b["h"], "top": y0, "cx": x0 + c["w"] // 2 - (CX + 662)})
     return out
+PROP_SCALE = {"parasol": 0.55, "table_blue": 0.7, "table_red": 0.7, "stool_a": 0.7, "stool_b": 0.7, "stool_blue_a": 0.7, "stool_blue_b": 0.7,
+              "bike_red": 0.75, "bike_blue": 0.75, "bike_fix": 0.75, "bicycle": 0.8, "pot_alley": 0.7, "pot_c1": 0.7, "pot_c2": 0.7,
+              "bench_l": 0.75, "bench_r": 0.75, "zbench_0": 0.75, "zbench_1": 0.75, "bin": 0.8, "street_sign": 0.72, "bus_stop": 0.8, "river_sign": 0.75}
 STALL2D = {}     # 0.101.11: xe cà phê 4 cấp + bảng phấn chibi (tools/art/stall_pack.py)
 STALL_CART_CX, STALL_CART_BOTTOM = 1723, 1538     # giữa-đáy của xe mới trên phố
 
@@ -1585,7 +1588,7 @@ def scenery_sprites():
         out.append({"file": a["file"], "x": round(x if x is not None else cx - w / 2), "y": round(y if y is not None else bottom - hh), "w": w, "h": hh, "top": True, "id": sid or key})
 
     put("tree_p1", CX - 140, 1348, 0.55, sid="tree_street")
-    put("tree_p3", 2930, 1348, 0.62, sid="tree_small")
+    # 0.101.11: bỏ cây nhỏ ở 2930 (che biển CHO THUÊ)
     for i, tx in enumerate(ZONE_TREES):
         put(["tree_p2", "tree_p4"][i % 2], tx, 1348, 1.0, sid="tree_zone%d" % i)
     X0, X1 = Z_PARK
@@ -1733,12 +1736,21 @@ def main():
         if ai:   # ảnh AI: đặt giữa-đáy trùng bbox cũ (chân đồ vật không đổi chỗ)
             sdir = os.path.join(OUT, "..", "street2d")
             nw, nh = ai["w"], ai["h"]
+            k = PROP_SCALE.get(pid, 1.0) if not stall_xy else 1.0
+            if k != 1.0:   # 0.101.11: đồ vỉa hè thu nhỏ cho hợp với nhà và người
+                nw, nh = round(nw * k), round(nh * k)
+                cxm = (bb[0] + bb[2]) / 2
+                if isinstance(solid0, (list, tuple)):
+                    solid0 = [cxm + (v - cxm) * k for v in solid0]
             nx, ny = round((bb[0] + bb[2]) / 2 - nw / 2), bb[3] - nh
             if stall_xy:
                 nx, ny = stall_xy
-            shutil.copy(os.path.join(sdir, ai["file"]), os.path.join(OUT, "props", pid + ".png"))
+            src_im = Image.open(os.path.join(sdir, ai["file"])).convert("RGBA")
+            if k != 1.0:
+                src_im = src_im.resize((nw, nh), Image.LANCZOS)
+            src_im.save(os.path.join(OUT, "props", pid + ".png"))
             pim = Image.new("RGBA", (WW // 2, H // 2), (0, 0, 0, 0))
-            sm = Image.open(os.path.join(sdir, ai["file"])).convert("RGBA").resize((max(1, nw // 2), max(1, nh // 2)), Image.LANCZOS)
+            sm = src_im.resize((max(1, nw // 2), max(1, nh // 2)), Image.LANCZOS)
             pim.alpha_composite(sm, (max(0, nx // 2), max(0, ny // 2)))
             im, bb, bw, bh = pim, [nx, ny, nx + nw, ny + nh], nw, nh
             data = None

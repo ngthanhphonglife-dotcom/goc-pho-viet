@@ -21,7 +21,7 @@ OUT = os.path.join(HERE, "..", "..", "public", "art", "street2d")
 FONT = os.path.join(HERE, "..", "..", "tools", "art", "street2d_src", "font.ttf")
 
 BASE_Y = 1290          # mặt đất của dãy nhà (khớp hotspot cũ)
-S2 = 1.15               # nhà bảng A2 vẽ lớn hơn bảng A nên thu nhỏ cho cùng bề ngang
+S2 = 1.27               # nhà bảng A2 vẽ lớn hơn bảng A nên thu nhỏ cho cùng bề ngang
 S = 1.45                # tỉ lệ ảnh nhà → phố (cửa nhà ~ gần bằng người)
 
 # (id, hàng, x0, x1, y_đáy_trong_ảnh)  — khung cắt trong ảnh A (đáy = đường kẻ chân nhà)
@@ -305,12 +305,12 @@ def layout(meta):
         return left + w
 
     # trái → phải (nhà chồng nhẹ lên nhau như phố thật; ngã ba đường nhánh x≈3175–3262 phải để trống)
-    e = put("h1", x0=-120, scale=1.35)
+    e = put("h1", x0=-120, scale=1.5)
     e = put("h9", x0=e - 70, scale=S2)
     e = put("h13", x0=e - 70, scale=S2)
-    e = put("h7", x0=1290, width=580)       # 0.101.1: nối tiếp nhau (chồng ≤ 60 px) để biển Ngân hàng (h2) không bị nhà bên cạnh che
-    e = put("h8", x0=e - 60, width=520)
-    e = put("h2", x0=e - 60, width=500)
+    e = put("h7", x0=1290, width=615)       # 0.101.1: nối tiếp nhau (chồng ≤ 60 px) để biển Ngân hàng (h2) không bị nhà bên cạnh che
+    e = put("h8", x0=e - 90, width=550)
+    e = put("h2", x0=e - 90, width=530)
     e = put("h6", x0=e - 20, width=3175 - (e - 20))
     e = put("ubnd", x0=3262, width=700)
     e = put("yte", x0=e - 70, width=540)

@@ -29,6 +29,12 @@ export class Character extends Container {
   /** Bảng đi bộ ảnh theo tên bảng (World nạp lại mỗi lần raster). */
   static walkSheets = new Map<string, WalkSheet>();
   private walkS = new Sprite();
+  /** 0.101.11: ô và ly cầm tay vẽ đè lên ảnh đi bộ (trước đây có ô / ly là đổi sang hình cũ → nhấp nháy cũ-mới). */
+  private overHolder = new Container();
+  private cupHolder = new Container();
+  /** Bước dặm chân tại chỗ khi đứng chờ (visual): x lệch, thời gian còn lại, hướng nhìn tạm. */
+  private fid = { t: 0, dur: 0.9, from: 0, to: 0, face: 1 as 1 | -1, hold: 0, x: 0 };
+  private fidgetIn = 2 + Math.random() * 4;
   readonly info: CharInfo;
   /** Tỉ lệ thật trên phố (học sinh nhỏ hơn người lớn). */
   get size(): number { return this.info.scale * CHAR_SCALE; }
@@ -99,6 +105,7 @@ export class Character extends Container {
     this.addChild(this.shadow, this.body);
     this.walkS.visible = false;
     this.addChild(this.walkS);
+    this.addChild(this.overHolder, this.cupHolder);
     // thứ tự vẽ: đồ đeo lưng, tay sau → chân sau, chân trước → thân, đầu, mặt, kính → tay trước (+ đồ cầm)
     this.body.addChild(this.upperBack, this.legB, this.legF, this.upperFront);
     if (info.parts.back) this.packBack = mk("back", this.upperBack), this.packBack.position.set(0, r.torsoY);
@@ -139,7 +146,7 @@ export class Character extends Container {
       .quadraticCurveTo(cx + 60, top + 2, cx, top + 26).quadraticCurveTo(cx - 60, top + 2, cx - 118, top + 26)
       .fill({ color: cols[hsh % cols.length] }).stroke({ width: 6, color: 0x4b2e2e, join: "round" });
     this.brolly.visible = false;
-    this.body.addChild(this.brolly);
+    this.overHolder.addChild(this.brolly);
     this.applyPose(0);
   }
 
@@ -222,11 +229,27 @@ export class Character extends Container {
     this.blinkIn -= dt;
     if (this.blinkIn <= 0) { this.blink = 0.12; this.blinkIn = 2.2 + Math.random() * 3; }
     if (this.blink > 0) this.blink -= dt;
+    this.fidgetStep(dt);
     this.brolly.visible = this.umbrella && this.anim !== "sit" && this.anim !== "fix";
     if (this.cup !== this.cupKind) this.drawCup();
     this.cupG.visible = this.cup > 0 && !this.umbrella && this.anim !== "sit" && this.anim !== "fix";
     this.applyPose(this.t);
     this.place();
+  }
+
+  /** Đứng chờ không đứng hình: thỉnh thoảng dặm chân một bước, đổi hướng nhìn. */
+  private fidgetStep(dt: number): void {
+    const f = this.fid;
+    if (f.t > 0) { f.t = Math.max(0, f.t - dt); const u = 1 - f.t / f.dur; f.x = f.from + (f.to - f.from) * (u * u * (3 - 2 * u)); if (f.t === 0) f.hold = 0.7; }
+    else if (f.hold > 0) f.hold -= dt;
+    const calm = this.anim === "idle" && !this.talkMode && this.reacting <= 0 && !this.front && !this.back;
+    if (!calm) { if (f.t > 0) { f.t = 0; f.hold = 0; } return; }
+    this.fidgetIn -= dt;
+    if (this.fidgetIn <= 0 && f.t <= 0) {
+      this.fidgetIn = 3.5 + Math.random() * 5;
+      const sgn = f.x > 8 ? -1 : f.x < -8 ? 1 : (Math.random() < 0.5 ? 1 : -1);
+      f.from = f.x; f.to = Math.max(-24, Math.min(24, f.x + sgn * (12 + Math.random() * 10))); f.face = sgn as 1 | -1; f.t = f.dur;
+    }
   }
 
   private applyPose(t: number): void {
@@ -304,22 +327,37 @@ export class Character extends Container {
       : anim === "sit" ? firstPose(["sit"]) : anim === "serve" ? firstPose(["serve"]) : anim === "fix" ? firstPose(["fix"])
       : (anim === "talk" || (speaking && anim !== "walk")) ? firstPose(sm ? ["sit_talk", "talk"] : ["talk"]) : "";
     const poseTex = poseKey && !this.brolly.visible ? ws?.poses?.[poseKey] : undefined;
-    const useWalk = !!ws && (!!poseTex || ((anim === "walk" || standing) && !reacting)) && !this.front && !this.back && !this.umbrella && this.cup === 0 && !(anim === "walk" && this.talkMode);
+    // 0.101.11: có ảnh mới thì LUÔN dùng ảnh mới (vẫy tay, phản ứng, che ô, cầm ly, vừa đi vừa nói chuyện) — hình cũ chỉ còn cho ngồi / pha / sửa xe không có dáng riêng
+    const waving = (anim === "wave" || !!reacting) && !sm && !poseTex;
+    const useWalk = !!ws && (!!poseTex || anim === "walk" || standing || waving) && !this.front && !this.back;
     this.body.visible = !useWalk;
     this.walkS.visible = useWalk;
     if (useWalk && ws) {
       const k = r.height / ws.body;
-      this.walkS.texture = poseTex ?? (anim === "walk" ? ws.frames[Math.floor(t * 8) % ws.frames.length] : ws.frames[ws.stand]);
+      const fidgeting = this.fid.t > 0 && anim === "idle";
+      this.walkS.texture = poseTex ?? ((anim === "walk" || fidgeting) ? ws.frames[Math.floor(t * 8) % ws.frames.length] : ws.frames[ws.stand]);
       this.walkS.anchor.set(0.5, 1);
-      this.walkS.scale.set(k * this.dir, k);
+      const face = fidgeting || (this.fid.hold > 0 && anim === "idle") ? this.fid.face : this.dir;
+      this.walkS.scale.set(k * face, k);
       this.walkS.position.set(0, 3);
-      // 0.101.5: đứng yên không còn "đứng hình": thở nhẹ, đổi trọng tâm, khi nói thì nhún nhịp
       if (anim === "walk") this.walkS.rotation = 0;
       else {
         const talky = anim === "talk" || speaking;
-        this.walkS.scale.y = k * (1 + (talky ? 0.02 * Math.sin(t * 7) : 0.016 * br));
-        this.walkS.rotation = this.dir * (0.018 * Math.sin(t * 1.15) + (talky ? 0.012 * Math.sin(t * 5.3) : 0));
+        const hop = talky ? Math.max(0, Math.sin(t * 6.4)) : waving ? Math.abs(Math.sin(t * 9)) : 0;
+        this.walkS.position.set(anim === "idle" ? this.fid.x : 0, 3 - hop * r.height * (waving ? 0.035 : 0.014));
+        this.walkS.scale.y = k * (1 + (talky ? 0.03 * Math.sin(t * 6.4) : 0.016 * br));
+        this.walkS.rotation = this.dir * (0.018 * Math.sin(t * 1.15) + (talky ? 0.045 * Math.sin(t * 3.1) + 0.02 : 0) + (waving ? 0.07 * Math.sin(t * 9) : 0)) + (anim === "idle" && !fidgeting ? 0.012 * Math.sin(t * 0.7) : 0);
       }
+      // ô / ly cầm tay vẽ đè lên ảnh mới
+      this.cupHolder.position.set(this.walkS.x + face * r.height * 0.16, r.shoulderY + this.walkS.y - 3);
+      this.cupHolder.scale.x = face;
+      this.overHolder.position.set(this.walkS.x, this.walkS.y - 3);
+      this.overHolder.scale.x = face;
+      if (this.cupG.parent !== this.cupHolder) this.cupHolder.addChild(this.cupG);
+    } else {
+      this.overHolder.position.set(0, this.body.y); this.overHolder.scale.x = this.dir;
+      this.cupHolder.position.set(0, 0);
+      if (this.cupG.parent && this.cupG.parent !== this.armF) this.armF.addChild(this.cupG);
     }
     this.body.scale.x = this.dir;
     this.body.y = drop + bob;

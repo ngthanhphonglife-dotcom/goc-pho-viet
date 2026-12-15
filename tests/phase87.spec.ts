@@ -74,7 +74,8 @@ test("0.101.1: xích lô đầu xe đi đúng hướng, bánh quay đúng chiề
   expect(r.stand, "chú Tư / cô Ba đang đứng mà vẫn dùng hình cũ").toEqual([]);
   const L = await (await page.request.get("/art/street2d/street2d.json")).json();
   const hs = L.layout.filter((o: any) => o.id && o.id !== "board").sort((a: any, b: any) => a.x - b.x);
-  for (let i = 1; i < hs.length; i++) expect(hs[i - 1].x + hs[i - 1].w - hs[i].x, hs[i - 1].id + " chồng " + hs[i].id).toBeLessThanOrEqual(72);
+  // 0.101.11: nhà lớn hơn nên chồng nhau nhiều hơn một chút (biển hiệu vẫn nằm ngoài vùng chồng)
+  for (let i = 1; i < hs.length; i++) expect(hs[i - 1].x + hs[i - 1].w - hs[i].x, hs[i - 1].id + " chồng " + hs[i].id).toBeLessThanOrEqual(190);
 });
 test("0.101.2: Bạn (nam / nữ) dùng ảnh mới ở mọi dáng", async ({ page }, info) => {
   await boot(page, info.project.metadata?.safe as Safe, { noiso: true, fx: true, life: true } as any);

@@ -116,6 +116,18 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Prompt vẽ tiếp:** `prompt_xe_cafe_ban_pha.html` (5 bảng: xe cà phê 4 cấp, dụng cụ bàn pha, nguyên liệu, đồ uống / món ăn, biểu tượng nâng cấp + mặt bàn). Xe cà phê ngoài phố, bàn pha và tranh dẫn truyện vẫn là hình cũ cho tới khi có ảnh.
 - **Test:** phase8/11/14/19/2/34/35/36/41/42/51/55/87, minds035, ui-layout đạt.
 
+## 0.101.11: xe cà phê 4 cấp + bàn pha chibi, thu nhỏ đồ vỉa hè, nhà lớn hơn, nhân vật không nhấp nháy cũ-mới
+- **Xe cà phê chibi 4 cấp:** `tools/art/stall_pack.py` cắt 5 bảng Gemini: 4 xe (cấp = bậc mái che), 25 dụng cụ, 20 nguyên liệu, 20 đồ uống / món (đặt 69 biểu tượng 256 px trong `public/art/items/`), bảng phấn A, mặt bàn. Mọi bảng đều lấy biểu tượng qua `src/data/itemIcons.ts` (`itemSrc`: có PNG thì dùng PNG, không thì SVG cũ). Mặt bàn pha có hạt gỗ chibi. Biển tên quán nằm trên tấm biển của xe mới.
+- **Thu nhỏ đồ vỉa hè (`PROP_SCALE` trong `world.py`):** dù, bàn, ghế, xe máy đậu, xe đạp, chậu cây, ghế đá, thùng rác, biển chỉ dẫn, trạm xe buýt, biển Bờ sông nhỏ lại 0.55–0.8 (neo đáy-giữa nên chân không đổi chỗ). Bỏ cây nhỏ ở x≈2930 vì che biển CHO THUÊ.
+- **Nhà lớn lên:** h1 / h9 / h13 ×1.1, h7 / h8 / h2 rộng thêm ~6%; test chồng nhà nới 72 → 190 px (biển hiệu vẫn nằm ngoài vùng chồng).
+- **Hết nhấp nháy hình cũ - mới:** nhân vật có ảnh chibi nay luôn dùng ảnh chibi khi vẫy tay, phản ứng, che ô, cầm ly, vừa đi vừa nói chuyện (trước đây các dáng đó đổi sang hình vector cũ, thấy rõ nhất ở CSGT đứng chốt: vẫy / đứng luân phiên). Ô và ly vẽ đè lên ảnh mới.
+- **Đứng chờ / nói chuyện không đứng yên:** khi nói thì nhún, nghiêng, gật theo nhịp; vẫy tay có nhảy nhẹ; đứng chờ thỉnh thoảng dặm chân một bước và đổi hướng nhìn. Người qua đường không chọn hình trùng với bất kỳ nhân vật đang hiện (dân có tên, khách xếp hàng), không chỉ trùng người qua đường.
+- **Mèo và chó:** mèo thở, nghiêng đầu, vươn vai, nhảy nhẹ; chó vẫy đuôi rồi chạy lon ton quanh chỗ nằm (`World.updatePets`). Chuyển động bằng mã; muốn tự nhiên hơn nên vẽ thêm bảng đi / ngồi / liếm lông (prompt gửi riêng).
+- **Bánh xe máy:** 4 xe máy mới (office, worker, mom, girl) dùng bánh vẽ sạch + lớp che như xe cũ, ống bô và gọng không còn quay theo bánh (`vehicle_wheels.py` SYNTH).
+- **Tách nền sạch hơn:** `tools/art/clean_white.py` xoá mảng trắng sót (giữa chân người và thân xe, trong gánh, xích lô, ghế, lính cứu hoả) cho 12 xe và 5 bảng đi bộ.
+- **Cỡ nút:** nút trong bảng tối thiểu 42 px (màn dọc bớt to làm nút 38,9 px, test cũ phase31 / ux0331 đòi ≥ 40).
+- **Test:** phase1/2/8/11/12/14/17/19/24/27/28/29/31/34/35/36/41/42/87, ux0331, ui-layout đạt; street037 thỉnh thoảng báo hai người đi chồng nhau (ngẫu nhiên, có sẵn từ trước).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

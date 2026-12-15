@@ -47,7 +47,7 @@
 /* Nút chung của màn hình Phase 1 */
 #screens .btn, .modal .btn {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-height: calc(110 * var(--u)); padding: calc(12 * var(--u)) calc(40 * var(--u));
+  min-height: max(42px, calc(110 * var(--u))); padding: calc(12 * var(--u)) calc(40 * var(--u));
   border-radius: calc(28 * var(--u)); background: var(--cream); color: var(--ink);
   border: calc(4 * var(--u)) solid var(--border); box-shadow: var(--shadow);
   font-weight: 700; font-size: calc(40 * var(--u));
@@ -850,7 +850,7 @@
 .ev-text { margin: 0 0 calc(16 * var(--u)); font-size: max(var(--fs-min), calc(31 * var(--u))); line-height: 1.38; color: var(--ink); text-align: left; }
 .ev-picked { margin: 0 0 calc(10 * var(--u)); padding: calc(10 * var(--u)) calc(16 * var(--u)); background: #fffaf1; border-left: calc(8 * var(--u)) solid var(--primary); border-radius: calc(12 * var(--u)); font-size: max(var(--fs-min), calc(27 * var(--u))); font-style: italic; color: var(--sub); text-align: left; }
 .ev-choices { display: flex; flex-direction: column; gap: calc(12 * var(--u)); }
-.modal .ev-choices .btn { min-height: calc(124 * var(--u)); padding: calc(12 * var(--u)) calc(20 * var(--u)); font-size: max(var(--fs-min), calc(29 * var(--u))); line-height: 1.25; text-align: left; justify-content: flex-start; flex-direction: column; align-items: flex-start; white-space: normal; }
+.modal .ev-choices .btn { min-height: max(42px, calc(124 * var(--u))); padding: calc(12 * var(--u)) calc(20 * var(--u)); font-size: max(var(--fs-min), calc(29 * var(--u))); line-height: 1.25; text-align: left; justify-content: flex-start; flex-direction: column; align-items: flex-start; white-space: normal; }
 .ev-why { display: block; font-size: max(var(--fs-min), calc(23 * var(--u))); font-weight: 600; color: var(--primary); }
 .ev-notes { margin: 0 0 calc(18 * var(--u)); padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)) calc(48 * var(--u)); background: #f2f8e9; border-radius: calc(18 * var(--u)); font-size: max(var(--fs-min), calc(27 * var(--u))); font-weight: 700; color: var(--ink); text-align: left; }
 .debt-mods { margin: 0; padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)) calc(48 * var(--u)); background: #fffaf1; border-radius: calc(18 * var(--u)); font-size: max(var(--fs-min), calc(26 * var(--u))); color: var(--ink); text-align: left; }

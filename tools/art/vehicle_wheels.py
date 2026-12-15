@@ -44,7 +44,7 @@ def refine(im, x, y, r0):
     return best
 
 
-SYNTH = ("moto_red", "moto_blue", "moto_grey", "moto_ship", "moto_xeom", "csgt", "cyclo")   # xe có ảnh bánh dính ống pô / gọng khung: vẽ bánh sạch bằng mã + lớp che riêng
+SYNTH = ("moto_red", "moto_blue", "moto_grey", "moto_ship", "moto_xeom", "moto_office", "moto_worker", "moto_mom", "moto_girl", "csgt", "cyclo")   # xe có ảnh bánh dính ống pô / gọng khung: vẽ bánh sạch bằng mã + lớp che riêng
 
 
 def synth_wheel(R, cyclo):

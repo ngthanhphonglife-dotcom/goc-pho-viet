@@ -372,7 +372,10 @@ export class StreetLife {
     // 0.101.1: tránh hai người cùng một hình đang có mặt trên phố (cùng bảng ảnh đi bộ cũng tính là trùng)
     const same = (a: string, b: string) => a === b || (WALK_LOOK[a] !== undefined && WALK_LOOK[a] === WALK_LOOK[b]);
     let look = pool[Math.floor(Math.random() * pool.length)];
-    for (let k = 0; k < 6 && !buddyOf && this.crowd.some((o) => same(o.c.info.id, look)); k++) look = pool[Math.floor(Math.random() * pool.length)];
+    // 0.101.11: tránh trùng cả với dân có tên / khách xếp hàng đang hiện trên cùng lớp (không chỉ người qua đường)
+    const seen: Character[] = [];
+    for (const ch of this.layer.children) if (ch instanceof Character && ch.visible) seen.push(ch);
+    for (let k = 0; k < 10 && !buddyOf && seen.some((o) => same(o.info.id, look)); k++) look = pool[Math.floor(Math.random() * pool.length)];
     const c = new Character(this.byId.get(look)!, this.rig);
     c.tappable = false;
     c.dir = fromLeft ? 1 : -1;
