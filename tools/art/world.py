@@ -317,13 +317,37 @@ STREET2D = None    # nội dung street2d.json, nạp trong main()
 # Phase 86 đợt 2: prop vẽ lại bằng AI (tools/art/street2d_props.py): id prop cũ → id trong props.json
 AI_PROPS = {"pole_0": "pole", "pole_1": "pole", "pole_2": "pole", "pole_3": "pole", "street_sign": "street_sign", "bus_stop": "bus_stop",
             "river_sign": "river_sign", "bin": "bin", "zbench_0": "bench", "zbench_1": "bench", "bench_l": "bench", "bench_r": "bench",
-            "parasol": "parasol", "table_blue": "table", "table_red": "table", "stool_a": "stool_red", "stool_b": "stool_red",
+            "parasol": "parasol", "table_blue": "table", "table_red": "table_long", "stool_a": "stool_red", "stool_b": "stool_red",
             "stool_blue_a": "stool_blue", "stool_blue_b": "stool_blue", "cat": "cat", "dog": "dog", "pot_alley": "plant_a", "pot_c1": "plant_b",
             "pot_c2": "plant_c", "bike_red": "scooter_red", "bike_fix": "scooter_red", "bike_blue": "scooter_blue", "bicycle": "bicycle"}
 
 
 def shift(body, dx):
     return group(body if isinstance(body, str) else "\n".join(body), 'transform="translate(%d,0)"' % dx)
+
+
+def seats_ai(lv, bb):
+    """0.101.13: bàn ghế thêm cạnh quầy ghép từ ảnh chibi (bàn tròn, bàn dài, ghế xanh / đỏ, dù) đúng chỗ bản vector cũ."""
+    from PIL import Image
+    sdir = os.path.join(OUT, "..", "street2d")
+    bw, bh = bb[2] - bb[0], bb[3] - bb[1]
+    S = 2
+    canvas = Image.new("RGBA", (bw * S, bh * S), (0, 0, 0, 0))
+    items = [("table_round", 290, 1620, 130), ("stool_blue", 222, 1610, 66), ("stool_blue", 358, 1634, 66)]
+    if lv >= 2:
+        items = [("parasol", 290, 1604, 215)] + items + [("stool_red", 290, 1666, 66)]
+    if lv >= 3:
+        items += [("table_long", 165, 1670, 150), ("stool_red", 115, 1662, 66), ("stool_red", 215, 1682, 66)]
+    order = sorted(items, key=lambda t: (t[0] != "parasol", t[2]))
+    for k, x, y, w in order:
+        src = Image.open(os.path.join(sdir, "prop_%s.png" % k)).convert("RGBA")
+        h = round(w * src.height / src.width)
+        src = src.resize((w * S, h * S), Image.LANCZOS)
+        px, py = round((CX + x - w / 2 - bb[0]) * S), round((y - h - bb[1]) * S)
+        canvas.paste(src, (px, py), src)
+    f = "seats_%d.png" % lv
+    canvas.save(os.path.join(sdir, f), optimize=True)
+    return {"file": f, "w": bw, "h": bh}
 
 
 BOXES = {}     # pid → các ô vật cản [x0, y0, x1, y1] (toạ độ phố, trước khi dời quầy) cho đồ có nhiều món rời
@@ -1729,6 +1753,8 @@ def main():
                 stall_xy = (STALL_CART_CX - ai["w"] // 2, STALL_CART_BOTTOM - ai["h"])
             elif pid == "cart" or pid.startswith(("machine_", "cart_style_", "cart_deco_")):
                 ai = {"file": "stall_blank.png", "w": 2, "h": 2}      # đã nằm trong ảnh xe mới
+            elif pid.startswith("seats_"):
+                ai = seats_ai(int(pid[-1]), bb)
             elif pid.startswith("chalkboard"):
                 ai = STALL2D["board"]
                 stall_xy = (round((bb[0] + bb[2]) / 2 - ai["w"] / 2) + 55, bb[3] - ai["h"])     # dời sang phải để khỏi che biển tên trên xe

@@ -115,7 +115,7 @@ export class World {
   // ---------------- đồ trang trí (Phase 13)
   private decorMeta: Record<string, DecorMeta> = {};
   private vehMeta: Record<string, VehicleMeta> = {};
-  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number; stand?: number; poses?: { file: string; n: number; w: number; h: number; order: string[] } }> = {};
+  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number; stand?: number; wh?: number; poses?: { file: string; n: number; w: number; h: number; order: string[] } }> = {};
   /** Xe cộ trên đường + lực lượng tuần tra (Phase 18). */
   traffic!: Traffic;
   patrol!: Patrol;
@@ -1649,40 +1649,50 @@ export class World {
   /** Giờ trong game (phút) — Boot báo qua setClock của phố. */
   clockMinute = 9 * 60;
 
-  /** 0.101.11: mèo và chó có động tác — mèo thở, vươn vai, nhảy nhẹ, nghiêng đầu; chó đứng vẫy đuôi rồi chạy lon ton quanh chỗ nằm. */
+  /** 0.101.13: mèo và chó dùng ảnh chibi thật (đi 6 khung + 5 dáng): mèo ngồi / liếm chân / ngủ / vươn vai / nhảy / dạo trên ghế; chó ngồi / vẫy đuôi / nằm / ngủ / đánh hơi / chạy lon ton quanh chỗ. */
   private pets: Record<string, { t: number; st: string; until: number; x: number; tx: number; dir: 1 | -1; a: number }> = {};
   private updatePets(dt: number): void {
     const rs = this.rasterScale;
     for (const id of ["cat", "dog"]) {
       const i = this.meta.props.findIndex((p) => p.id === id), sp = this.propSprites[i];
-      if (i < 0 || !sp) continue;
+      const sheet = Character.walkSheets.get("pet_" + id), wm = this.walkMeta["pet_" + id];
+      if (i < 0 || !sp || !sheet?.poses || !wm) continue;
       const p = this.meta.props[i];
-      const m = (this.pets[id] ??= { t: Math.random() * 10, st: "idle", until: 2 + Math.random() * 3, x: 0, tx: 0, dir: 1, a: 0 });
+      const m = (this.pets[id] ??= { t: Math.random() * 10, st: "sit", until: 2 + Math.random() * 3, x: 0, tx: 0, dir: 1, a: 0 });
       m.t += dt; m.a += dt;
-      let dx = 0, dy = 0, rot = 0, sx = 1, sy = 1 + 0.016 * Math.sin(m.t * 2.2), face = m.dir;
-      const hopOf = (len: number) => Math.sin(Math.PI * Math.min(1, m.a / len));
-      if (id === "cat") {
-        if (m.st === "idle" && m.a > m.until) { m.st = ["hop", "stretch", "look"][Math.floor(Math.random() * 3)]; m.a = 0; }
-        if (m.st === "hop") { if (m.a > 0.5) { m.st = "idle"; m.a = 0; m.until = 6 + Math.random() * 6; m.dir = m.dir === 1 ? -1 : 1; } else { dy = -hopOf(0.5) * p.h * 0.14; sy = 1 + 0.05 * Math.cos(m.a * 12); } }
-        else if (m.st === "stretch") { if (m.a > 1.4) { m.st = "idle"; m.a = 0; m.until = 5 + Math.random() * 6; } else { const u = Math.sin(Math.PI * m.a / 1.4); sx = 1 + 0.07 * u; sy = 1 - 0.07 * u; } }
-        else if (m.st === "look") { if (m.a > 2) { m.st = "idle"; m.a = 0; m.until = 5 + Math.random() * 6; } else rot = 0.1 * Math.sin(Math.PI * m.a / 2) * m.dir; }
-        face = m.dir;
+      const cat = id === "cat", range = cat ? 45 : 110, speed = cat ? 38 : 80;
+      let dy = 0, rot = 0, sx = 1, sy = 1 + 0.012 * Math.sin(m.t * 2.2);
+      let tex = sheet.poses[m.st] ?? sheet.poses.sit;
+      const pick = () => {
+        const r = Math.random(), opts = cat ? [["lick", 0.25], ["sleep", 0.2], ["stretch", 0.15], ["jump", 0.1], ["walk", 0.3]] : [["wag", 0.25], ["lie", 0.2], ["sleep", 0.1], ["sniff", 0.15], ["walk", 0.3]];
+        let acc = 0;
+        for (const [k, w] of opts as [string, number][]) { acc += w; if (r < acc) return k; }
+        return "walk";
+      };
+      const next = (st: string) => {
+        m.st = st; m.a = 0;
+        if (st === "walk") { m.tx = Math.max(-range, Math.min(range, m.x + (Math.random() < 0.5 ? -1 : 1) * (35 + Math.random() * range))); if (Math.abs(m.tx - m.x) < 12) m.tx = m.x > 0 ? m.x - 40 : m.x + 40; m.dir = m.tx > m.x ? 1 : -1; }
+        if (st === "jump") m.dir = m.dir === 1 ? -1 : 1;
+        m.until = st === "sleep" ? 6 + Math.random() * 6 : st === "stretch" ? 1.6 : st === "jump" ? 0.55 : st === "sniff" ? 2.2 : st === "lick" ? 3.5 : 3 + Math.random() * 4;
+      };
+      if (m.st === "walk") {
+        const d = m.tx - m.x, step = speed * dt;
+        m.x += Math.sign(d) * Math.min(step, Math.abs(d));
+        tex = sheet.frames[Math.floor(m.t * (cat ? 7 : 10)) % sheet.frames.length];
+        if (Math.abs(m.tx - m.x) < 1) next("sit");
+      } else if (m.st === "jump") {
+        dy = -Math.sin(Math.PI * Math.min(1, m.a / m.until)) * p.h * 0.22;
+        if (m.a > m.until) next("sit");
       } else {
-        if (m.st === "idle") {
-          rot = 0.05 * Math.sin(m.t * 11);                         // vẫy đuôi cả mình
-          if (m.a > m.until) { m.st = "trot"; m.a = 0; m.tx = Math.max(-110, Math.min(110, m.x + (Math.random() < 0.5 ? -1 : 1) * (50 + Math.random() * 90))); m.dir = m.tx > m.x ? 1 : -1; }
-        } else {
-          const step = 78 * dt; m.x += Math.sign(m.tx - m.x) * Math.min(step, Math.abs(m.tx - m.x));
-          dy = -Math.abs(Math.sin(m.t * 13)) * p.h * 0.05; rot = 0.04 * Math.sin(m.t * 13); sy = 1 + 0.03 * Math.cos(m.t * 26);
-          if (Math.abs(m.tx - m.x) < 1) { m.st = "idle"; m.a = 0; m.until = 3 + Math.random() * 5; }
-        }
-        dx = m.x; face = m.dir;
+        if (m.st === "wag") rot = 0.03 * Math.sin(m.t * 11);
+        if (m.a > m.until) next(m.st === "sit" || m.st === "wag" ? pick() : "sit");
       }
-      const w = sp.texture.width, h = sp.texture.height;
-      sp.pivot.set(w / 2, h);
-      sp.scale.set(sx * (id === "cat" ? 1 : face) * (id === "cat" && m.dir === -1 ? -1 : 1), sy);
+      sp.texture = tex;
+      sp.anchor.set(0.5, 1);
+      const k = (wm.wh ?? p.h) / wm.body * rs;
+      sp.scale.set(sx * k * m.dir, sy * k);
       sp.rotation = rot;
-      sp.position.set(Math.round((p.x + dx) * rs + w / 2), Math.round((p.y + dy) * rs + h));
+      sp.position.set(Math.round((p.x + p.w / 2 + m.x) * rs), Math.round((p.y + p.h + dy) * rs));
     }
   }
 
