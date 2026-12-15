@@ -211,6 +211,18 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - Chụp thử Cài đặt, Túi đồ, Bản đồ, hội thoại (iPhone 15): chữ vừa khung, nút bấm >= 40px.
 - Test: phase23, ui-layout, ux0331, devices0751b, devices0751d, phase16 qua (iPhone 15). `ux0331` 0.33.1 từng rớt một lần do đo kích thước lúc bảng đang phóng ra, chạy lại qua.
 
+## 0.101.23: màn pha chế trong quán, dụng cụ và bàn tay chibi (phase 88, bước 2)
+
+- `tools/art/brew_pack.py` (nguồn `tools/art/brew_src/`, không đưa lên git) cắt bộ tranh Gemini mới:
+  - 7 nền trong quán `public/art/brew/inside_{day,eve,night,rain}_{p,l}.jpg` (dọc 1080x1920, ngang 1920x1080). Chưa có bản đêm dọc nên tạm chỉnh từ bản chiều dọc (tối, lạnh, giữ đèn ấm); vẽ lại sau thì thay tệp `inside_night_p.jpg`
+  - 8 bàn tay `hand_{phin,kettle,stir,ice,cup,lid,bell,thumb}.png` (nền trong suốt)
+  - 14 dụng cụ `prop_*.png`; 8 cái thay icon cũ `tool_{grinder,kettle,ekettle,crusher,sealer,cups,teapot,shaker,tray}.png` (ấm siêu tốc dùng ấm nhôm mới). Còn dư `prop_{phin2,papercups,straws,milkcan,spoon2,bin}` chưa dùng
+- Ngoài phố: 8 ảnh nền anh gửi lại trùng bản đã dùng ở 0.101.16, giữ nguyên.
+- `BrewPanel`: `scene()` có `inside` thì dùng nền `inside_*` (trước đây trong quán không có nền); `data-place` = inside / street. Hàng kệ và hàng máy trong suốt hơn để thấy tranh nền.
+- Bàn tay hiện lên 1 giây khi làm thao tác: phin / bột vào phin, đun ấm, khuấy, xúc đá, dập nắp; khách tới quầy thì bấm chuông; giao ly thì đưa ly, ly Chuẩn thì giơ ngón cái. Tắt khi Giảm chuyển động hoặc hiệu ứng tắt; `brewPanel.cues` ghi lại cho test.
+- Chưa làm: khách đứng chờ nhìn thẳng (mục D) và khung (mục E) chờ anh vẽ; bố cục kéo thả vẫn là bố cục cũ, sẽ đổi sang góc nhìn thứ nhất khi có đủ tranh.
+- Test: brew047, fix067, devices0751, devices0751c, devices0751d qua (iPhone 15).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

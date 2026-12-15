@@ -271,16 +271,33 @@ export class BrewPanel extends Modal {
   private setScene(): void {
     this.card.querySelectorAll(".brew-bg").forEach((n) => n.remove());
     const sc = this.scene();
-    if (!sc || sc.inside) { delete this.el.dataset.scene; return; }
+    if (!sc) { delete this.el.dataset.scene; return; }
     const key = sc.rain ? "rain" : sc.time;
     this.el.dataset.scene = key;
-    const base = `${import.meta.env.BASE_URL}art/brew/street_${key}`;
+    this.el.dataset.place = sc.inside ? "inside" : "street";   // 0.101.23: trong quán có nền riêng (inside_*), ngoài phố street_*
+    const base = `${import.meta.env.BASE_URL}art/brew/${sc.inside ? "inside" : "street"}_${key}`;
     for (const o of ["p", "l"]) {   // p = màn dọc, l = màn ngang (CSS bật/tắt theo chiều)
       const bg = document.createElement("div");
       bg.className = `brew-bg brew-bg-${o}`;
       bg.style.backgroundImage = `url("${base}_${o}.jpg")`;
       this.card.insertBefore(bg, this.card.firstChild);
     }
+  }
+
+  /** 0.101.23: bàn tay nhìn từ phía người bán hiện lên mỗi khi làm một thao tác (phin, rót nước, khuấy, xúc đá, dập nắp, đưa ly, bấm chuông, giơ ngón cái). */
+  private lastCue = { name: "", at: 0 };
+  readonly cues: string[] = [];
+  private handCue(name: "phin" | "kettle" | "stir" | "ice" | "cup" | "lid" | "bell" | "thumb", force = false): void {
+    const now = performance.now();
+    if (!force && this.lastCue.name === name && now - this.lastCue.at < 1500) return;
+    this.lastCue = { name, at: now };
+    this.cues.push(name);
+    if (!this.fxOn()) return;
+    this.card.querySelectorAll(".brew-hand").forEach((n) => n.remove());
+    const h = img(`${import.meta.env.BASE_URL}art/brew/hand_${name}.png`, `brew-hand hand-${name}`, this.card, "");
+    h.setAttribute("aria-hidden", "true");
+    h.addEventListener("animationend", () => h.remove());
+    window.setTimeout(() => h.remove(), 2200);
   }
 
   get state() { return { open: this.isOpen && !!this.resolve, step: this.step, steps: this.recipe?.steps.length ?? 0, score: this.score, pos: this.pos, next: this.next()?.say ?? null, desk: { ...this.desk$ } }; }
@@ -290,7 +307,8 @@ export class BrewPanel extends Modal {
     this.recipe = r;
     this.guest = guest;
     this.step = 0; this.score = 0; this.done = []; this.holding = null;
-    this.uses = null;
+    this.uses = null; this.cues.length = 0; this.lastCue = { name: "", at: 0 };
+    this.card.querySelectorAll(".brew-hand").forEach((n) => n.remove());
     window.clearTimeout(this.reviewTimer);
     this.desk$ = freshDesk();
     const k = this.kettle, now = performance.now();
@@ -302,6 +320,7 @@ export class BrewPanel extends Modal {
     this.buildGuest(stage);
     if (this.food) this.buildFoodDesk(stage); else this.buildDesk(stage);
     this.render();
+    if (this.guest) window.setTimeout(() => { if (this.resolve && this.step === 0 && !this.done.length) this.handCue("bell"); }, 350);   // khách tới quầy: bấm chuông
     return new Promise((resolve) => {
       this.resolve = resolve;
       this.onClose = () => this.finish(null);
@@ -767,6 +786,8 @@ export class BrewPanel extends Modal {
 
   /** Ghi một thao tác vào danh sách đã làm (gộp với thao tác liền trước nếu cùng loại). */
   private bump(t: BrewTool, sp: BrewSpot, n: number, amt: number): void {
+    const hand = t === "phin" || (t === "beans" && sp === "phin") ? "phin" : t === "kettle" ? "kettle" : t === "spoon" ? "stir" : t === "ice" || t === "crushed" ? "ice" : t === "sealer" || (t === "cup" && sp === "seal") ? "lid" : null;
+    if (hand) this.handCue(hand);
     const last = this.done[this.done.length - 1];
     if (last && last.tool === t && last.to === sp) { last.n += n; last.amt += amt; }
     else this.done.push({ tool: t, to: sp, n: Math.max(n, POUR[t] && sp !== "shake" ? 1 : n), amt });
@@ -1202,6 +1223,7 @@ export class BrewPanel extends Modal {
     this.cupEl.classList.add("served");
     sfx.play(q === 3 ? "perfect" : q === 2 ? "good" : "miss");
     sfx.play("done");
+    this.handCue(q === 3 ? "thumb" : "cup", true);
     if (q === 3) this.splash("giọt", 2);
     const quick = (() => { try { return sessionStorage.getItem("gpv.test.noreview") === "1"; } catch { return false; } })();   // test cũ
     if (q === 3 || quick) { window.setTimeout(() => this.finish(q), 1100); return; }
