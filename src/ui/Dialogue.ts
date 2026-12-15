@@ -3,6 +3,15 @@ import { sfx } from "../core/Sfx";
 import { getLang, tr } from "../i18n";
 import { voice } from "../core/Voice";
 import { portraitFile } from "../data/portraitIds";
+import { MOOD_IDS, type Mood } from "../data/portraitMoods";
+
+/** Đoán nét mặt theo lời nói khi kịch bản không ghi sẵn: chào hỏi → vui, phàn nàn → bực / giận. */
+export function guessMood(text: string): Mood | undefined {
+  if (/^(Chào|Xin chào|Dạ chào|Cảm ơn|Hoan nghênh|Chúc mừng)/i.test(text)) return "happy";
+  if (/(làm ăn kiểu gì|chậm quá|đợi mãi|bực|tức quá|không chịu nổi)/i.test(text)) return "angry";
+  if (/(thôi mà|hừ|chán|phiền)/i.test(text)) return "grumpy";
+  return undefined;
+}
 
 /**
  * Khung hội thoại (Phase 6): chân dung + tên, chữ chạy từng ký tự, lựa chọn trả lời.
@@ -75,7 +84,8 @@ export class Dialogue {
     this.nodeId = id;
     const n = this.node;
     const me = n.who === "me";
-    this.portrait.src = this.artBase + portraitFile((me ? this.playerLook : this.speaker.id));
+    const mood = !me && MOOD_IDS.has(this.speaker.id) ? (n.mood ?? guessMood(n.text)) : undefined;
+    this.portrait.src = this.artBase + (mood ? `portrait_${this.speaker.id}_${mood}.png` : portraitFile((me ? this.playerLook : this.speaker.id)));
     this.nameEl.textContent = me ? "Bạn" : this.speaker.name;
     this.el.classList.toggle("me", me);
     this.choicesEl.replaceChildren();

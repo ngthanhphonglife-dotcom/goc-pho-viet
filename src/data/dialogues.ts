@@ -3,10 +3,13 @@ import type { QuestSystem } from "../core/QuestSystem";
 /** Lời thoại (Phase 6). Mỗi nhân vật trả về một kịch bản tuỳ theo tiến độ nhiệm vụ. */
 export type Effect = { type: "complete"; quest: string } | { type: "offer"; quest: string } | { type: "action"; id: string };
 export interface Choice { text: string; goto?: string; effects?: Effect[] }
+import type { Mood } from "./portraitMoods";
 export interface Node {
   /** "npc" = nhân vật nói; "me" = chủ quầy nói. */
   who: "npc" | "me";
   text: string;
+  /** Nét mặt chân dung (chỉ người có bảng biểu cảm, xem data/portraitMoods.ts); bỏ trống thì đoán theo lời nói. */
+  mood?: Mood;
   choices?: Choice[];
   goto?: string;
   effects?: Effect[];
