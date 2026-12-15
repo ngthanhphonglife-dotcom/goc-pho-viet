@@ -128,6 +128,13 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Cỡ nút:** nút trong bảng tối thiểu 42 px (màn dọc bớt to làm nút 38,9 px, test cũ phase31 / ux0331 đòi ≥ 40).
 - **Test:** phase1/2/8/11/12/14/17/19/24/27/28/29/31/34/35/36/41/42/87, ux0331, ui-layout đạt; street037 thỉnh thoảng báo hai người đi chồng nhau (ngẫu nhiên, có sẵn từ trước).
 
+## 0.101.12: thu xe cà phê, biểu tượng Quầy hàng chibi, prompt vẽ mèo / chó / bàn ghế
+- **Xe cà phê nhỏ lại:** `SC` 1.2 → 1.05 (xe tải cấp 3 thêm ×0.9) để mái / biển xe không che biển SỬA XE CHÚ TƯ; biển tên quán dời theo (test phase29 / ux0331 đổi offset +98 → +84). Đã chụp cấp 0, 1, 3 ngoài phố.
+- **Nút Quầy hàng (thanh dưới):** `icon_stall.svg` thay bằng ảnh xe cà phê chibi cấp 1 nhúng vào SVG (một lần, không có script tạo lại).
+- **Cỡ nút:** nền nút tối thiểu 46 px (test đo ≥ 40 px sau khi phóng thu).
+- **Kiểm tra mèo / chó:** đo vị trí sprite theo thời gian: chó đứng vẫy đuôi rồi chạy sang trái / phải và lật hướng; mèo thở, nghiêng đầu.
+- **Prompt vẽ tiếp:** `prompt_meo_cho_ban_ghe.html` (mèo đi 6 khung + 5 dáng; chó chạy 6 khung + 5 dáng; bàn ghế nhựa, dù, ghế dài, biểu tượng nước cam và phin cà phê).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
