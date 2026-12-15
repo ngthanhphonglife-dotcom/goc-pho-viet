@@ -261,6 +261,15 @@ Anh gửi 19 bảng Gemini nhờ xem có gì mới không trùng. Em so từng b
 - `tools/art/npc_pack.py` (mới) tạo ảnh từ `street2d_src/act/{chutam,comuoi,conam}.png`; `walk_pack.py` thêm id vào `STAND_SCALED`.
 - Kiểm tra: build OK; phase33, phase79, phase86 (7 test) đạt; ảnh chụp thử ở 3 chỗ đứng không đè vào đồ vật.
 
+## 0.101.28: chân dung có 6 nét mặt cho 10 nhân vật
+
+Anh gửi 10 bảng biểu cảm (mỗi người 6 nét: bình thường, vui vẫy tay, bực khoanh tay, giận chống nạnh, mời đưa tay, thưởng thức cầm ly). Em cắt thành chân dung vuông 400x400 nền trong suốt:
+
+- **10 người:** Mai, ông Bảy, Chú Tư, Cô Ba, Nam, Lan, Minh (xe ôm xanh), Hoàng (áo sơ mi cà vạt), khách du lịch nón vải (`kh_dl1`), khách nữ váy hoa (`kh_dl3`). Nét "bình thường" thay chân dung nghiêng cũ ở mọi nơi (hội thoại, hồ sơ, sự kiện); 5 nét còn lại là `portrait_<id>_happy|grumpy|angry|offer|sip.png`.
+- **Khung hội thoại** đổi nét mặt theo lời: kịch bản có thể ghi `mood` cho từng câu; nếu không ghi thì đoán (câu mở đầu "Chào", "Cảm ơn"… → vui; "làm ăn kiểu gì", "chậm quá"… → giận; "thôi mà", "chán"… → bực). Người không có bảng biểu cảm vẫn dùng chân dung cũ.
+- Nguồn: `tools/art/emote_src/<id>.png`; chạy `python3 tools/art/emote_pack.py` để tạo lại (cũng ghi `src/data/portraitMoods.ts`).
+- Kiểm tra: build OK; thử mở hội thoại Cô Ba / Mai / Hoàng thấy đúng ảnh, tải được; fix067, phase86 đạt.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
