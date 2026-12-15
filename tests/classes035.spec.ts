@@ -38,7 +38,7 @@ test("0.35: người qua đường thuộc các tầng lớp — giờ ra đư�
   const sell = await G(page, "(() => { const a = L.spawnPasser(true, 'office'); a.c.wx = 2100; a.speed = 0; const p = L.spawnPasser(false, 'vendor'); p.c.wx = 2160; p.c.wy = a.c.wy; p.t = 0; step(0.4); return [p.c.anim, p.c.dir, M.shown.some((b) => b.text === 'Mua xôi ăn sáng không con?')]; })()");
   expect(sell).toEqual(["talk", -1, true]);
   // sinh viên hay đi thành cặp, đi cùng tốc độ, sát nhau
-  const pair = await G(page, "(() => { for (let i = 0; i < 30; i++) { L.crowd.splice(0).forEach((q) => { M.remove(q.c); q.c.parent && q.c.parent.removeChild(q.c); q.c.destroy(); }); const p = L.spawnPasser(true, 'student'); if (p && p.buddy) return [p.buddy.speed === p.speed, Math.abs(p.buddy.c.wx - p.c.wx) < 60, p.buddy.c.dir === p.c.dir, p.buddy.cls.id]; } return null; })()");
+  const pair = await G(page, "(() => { for (let i = 0; i < 30; i++) { L.crowd.splice(0).forEach((q) => { M.remove(q.c); q.c.parent && q.c.parent.removeChild(q.c); q.c.destroy(); }); const p = L.spawnPasser(true, 'student'); if (p && p.buddy) return [p.buddy.speed === p.speed, Math.abs(p.buddy.c.wx - p.c.wx) < 120, p.buddy.c.dir === p.c.dir, p.buddy.cls.id]; } return null; })()");
   expect(pair).toEqual([true, true, true, "student"]);
   // người vội (đi ca, giao hàng) và người nghe điện thoại không dừng lại tán gẫu
   expect(await G(page, "(() => { L.crowd.splice(0).forEach((q) => { M.remove(q.c); q.c.parent && q.c.parent.removeChild(q.c); q.c.destroy(); }); const p = L.spawnPasser(true, 'worker'), q = L.spawnPasser(true, 'business'), r = L.spawnPasser(true, 'student'); return [M.of(p.c).cool > 1000, M.of(q.c).cool > 1000, M.of(r.c).cool < 1000]; })()")).toEqual([true, true, true]);

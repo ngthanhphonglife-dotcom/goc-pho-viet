@@ -388,7 +388,8 @@ export class StreetLife {
     c.dir = fromLeft ? 1 : -1;
     c.wx = fromLeft ? -MARGIN + 40 : this.worldWidth + MARGIN - 40;
     let lane = 1690 + Math.floor(Math.random() * 4) * 26;
-    if (buddyOf) { lane = buddyOf.lane >= 1742 ? buddyOf.lane - 26 : buddyOf.lane + 26; c.wx = buddyOf.c.wx - buddyOf.c.dir * 46; c.dir = buddyOf.c.dir; }
+    // 0.101.29: đi cặp cách nhau 96 (trước 46: hai bé chồng đầu lên nhau)
+    if (buddyOf) { lane = buddyOf.lane >= 1742 ? buddyOf.lane - 26 : buddyOf.lane + 26; c.wx = buddyOf.c.wx - buddyOf.c.dir * 96; c.dir = buddyOf.c.dir; }
     c.wy = lane;
     // 0.37.1: không xuất hiện chồng lên người vừa vào phố trước đó (lùi ra ngoài thêm một chút)
     if (!buddyOf) for (let k = 0; k < 8 && this.crowd.some((o) => Math.abs(o.c.wx - c.wx) < 40 && Math.abs(o.c.wy - c.wy) < 14); k++) c.wx += fromLeft ? -50 : 50;
