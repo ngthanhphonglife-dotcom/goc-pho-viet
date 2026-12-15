@@ -186,6 +186,19 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - Chưa sửa: các chấm vàng bầu dục (cần ảnh chụp rõ), bố cục HUD.
 - Test: phase87, phase75, street034 qua (13 test, iPhone 15).
 
+## 0.101.20: nhà "Cho thuê" to hơn, màu vàng; chuẩn bị HUD chibi
+
+- Nhà `h6` (mặt bằng cho thuê) phóng từ 390 lên 470 px bề ngang (cao 624), đổi hồng sang vàng bằng đổi tông màu tường (giữ hoa giấy, biển, cửa cuốn). Sửa `street2d.json` (bố cục) và `h6.png`, chạy lại `tools/art/world.py`. Lần chạy `street2d_pack.py` sau này sẽ ghi đè bố cục: cần giữ `width` của `h6` ≥ 470 trong `tools/art/world.py` / pack.
+- HUD (ô lịch, thời tiết, tiền, uy tín, cài đặt, bảng nhiệm vụ, cần điều khiển, thanh menu) vẫn là vẽ bằng mã. Anh yêu cầu đồng bộ chibi: viết 5 bảng prompt Gemini ở `docs/art/PHASE_90_PROMPTS.html`; khi có tranh sẽ cắt và thay biểu tượng / khung trong `MasterUI` + CSS.
+
+## 0.101.21: HUD vẽ lại chibi
+
+- 5 bảng Gemini (biểu tượng, khung, nút Bán hàng + thanh dưới, nút / cần điều khiển, khung chung) cắt bằng `tools/art/hud_pack.py` (nguồn `tools/art/hud_src/`, không đưa lên git) thành 35 mảnh trong `public/art/hud/` (nền trắng → trong suốt, thu về cỡ dùng); thanh menu dưới `bar_nav.png` dựng lại 1584x330 (giữ rãnh nút Bán hàng và hai vạch chia, chỉ kéo giãn đoạn gỗ trơn).
+- `src/ui/style.css` (khối Phase 90 cuối tệp): ô lịch, thời tiết, tiền, uy tín, bảng nhiệm vụ dùng khung chín mảnh trong `::before` (bố cục chữ giữ nguyên); nút "+" , ô tích, thanh tiến độ, nút bên phải (có dáng nhấn), nút Bán hàng (to hơn: 340u), thanh dưới, cần điều khiển + núm dùng tranh. Các biểu tượng `icon_weather_*`, `icon_money`, `icon_star`, `icon_settings` là SVG nhúng ảnh chibi nên mọi màn hình khác cũng đổi theo.
+- Nút Bán hàng rộng 340u (cũ 278u): `tests/ui-layout.spec.ts` sửa theo.
+- Chưa dùng: khung hộp thoại, ruy-băng, nút xanh / đỏ / kem, tab, vạch chia (bảng 5) — cần thay giao diện các bảng popup / màn hình (bước sau).
+- Test: ui-layout, ux0331, devices0751b, devices0751d qua (iPhone 15).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

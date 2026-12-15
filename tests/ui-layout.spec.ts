@@ -47,7 +47,7 @@ test.describe("Chơi dọc", () => {
     const width = async () => (await sell.boundingBox())!.width;
     const u = 390 / 1080;
     expect(await G(page, "b.settings.value.hud")).toBe("m");
-    expect(await width()).toBeCloseTo(278 * u * 0.86, 0);
+    expect(await width()).toBeCloseTo(340 * u * 0.86, 0);
     expect(await hudProblems(page)).toEqual([]);
     await page.screenshot({ path: shot("hud_vua_doc") });
     // nút bấm vẫn đủ lớn để chạm (≥ 44 px) ở cỡ Vừa
@@ -62,12 +62,12 @@ test.describe("Chơi dọc", () => {
     await panel.locator('[data-hud="l"]').tap();
     await expect(panel.locator('[data-hud="l"]')).toHaveClass(/on/);
     await panel.locator('[data-panel="close"]').tap();
-    expect(await width()).toBeCloseTo(278 * u, 0);
+    expect(await width()).toBeCloseTo(340 * u, 0);
     expect(await hudProblems(page)).toEqual([]);
     await page.locator('[data-action="settings"]').tap();
     await panel.locator('[data-hud="s"]').tap();
     await panel.locator('[data-panel="close"]').tap();
-    expect(await width()).toBeCloseTo(278 * u * 0.74, 0);
+    expect(await width()).toBeCloseTo(340 * u * 0.74, 0);
     expect(await hudProblems(page)).toEqual([]);
     await page.screenshot({ path: shot("hud_nho_doc") });
     // bảng không đổi cỡ theo cỡ nút
