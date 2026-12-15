@@ -429,7 +429,7 @@ def pole(dx):
 
 
 # 0.33.1: cột điện cách đều hơn, tránh vạch qua đường, cụm đèn tín hiệu và miệng đường nhánh (3160–3340)
-POLES = [330, CX + 76, 2125, 3155]   # 0.37.2: cột cuối dời về trước UBND phường (trước đây chắn ngang mặt tiền UBND)
+POLES = [330, CX + 76, 2125, 3800]   # 0.37.2: cột cuối dời về trước UBND phường (trước đây chắn ngang mặt tiền UBND)
 
 
 def wires():
@@ -1546,7 +1546,7 @@ STALL_EXACT = {"stool_a", "stool_b", "table_red"}
 STALL_HOTSPOTS = ("cart", "menu")
 # vật cản tĩnh trên vỉa hè (gốc cây, cột điện): [x0, y0, x1, y1]
 ZONE_LAMPS = [Z_PARK[0] + 530, Z_PARK[0] + 1130, Z_RIVER[0] + 440, Z_RIVER[0] + 780]
-SOLIDS = ([[CX - 180, 1300, CX - 100, 1346], [2683, 1300, 2729, 1348]] + [[dx + 100, 1690, dx + 150, 1724] for dx in POLES]
+SOLIDS = ([[CX - 180, 1300, CX - 100, 1346], [2683, 1300, 2729, 1348]] + [[dx + 80, 1665, dx + 170, 1760] for dx in POLES]
           + [[tx - 22, 1300, tx + 24, 1348] for tx in ZONE_TREES] + [[lx - 16, 1300, lx + 16, 1334] for lx in ZONE_LAMPS])
 
 
@@ -1588,13 +1588,15 @@ def stall_brand():
     out = []
     for c in STALL2D.get("carts", []):
         b = c["brand"]
-        x0, y0 = STALL_CART_CX - c["w"] // 2, STALL_CART_BOTTOM - c["h"]
-        out.append({"dx": x0 + b["cx"] - (CX + 662), "y": y0 + b["cy"], "w": b["w"], "h": b["h"], "top": y0, "cx": x0 + c["w"] // 2 - (CX + 662)})
+        cw, ch = round(c["w"] * STALL_K), round(c["h"] * STALL_K)
+        x0, y0 = STALL_CART_CX - cw // 2, STALL_CART_BOTTOM - ch
+        out.append({"dx": round(x0 + b["cx"] * STALL_K) - (CX + 662), "y": round(y0 + b["cy"] * STALL_K), "w": round(b["w"] * STALL_K), "h": round(b["h"] * STALL_K), "top": y0, "cx": x0 + cw // 2 - (CX + 662)})
     return out
 PROP_SCALE = {"parasol": 0.55, "table_blue": 0.7, "table_red": 0.7, "stool_a": 0.7, "stool_b": 0.7, "stool_blue_a": 0.7, "stool_blue_b": 0.7,
               "bike_red": 0.75, "bike_blue": 0.75, "bike_fix": 0.75, "bicycle": 0.8, "pot_alley": 0.7, "pot_c1": 0.7, "pot_c2": 0.7,
               "bench_l": 0.75, "bench_r": 0.75, "zbench_0": 0.75, "zbench_1": 0.75, "bin": 0.8, "street_sign": 0.72, "bus_stop": 0.8, "river_sign": 0.75}
 STALL2D = {}     # 0.101.11: xe cà phê 4 cấp + bảng phấn chibi (tools/art/stall_pack.py)
+STALL_K = 0.66          # 0.101.24: thu xe + bảng phấn cho vừa tầm người (xe cũ cao gấp ~3 người)
 STALL_CART_CX, STALL_CART_BOTTOM = 1723, 1538     # giữa-đáy của xe mới trên phố
 
 
@@ -1705,6 +1707,10 @@ def main():
         NEAR_ROW[0] = _s2d["ground"]["brick"]["h"]
         STREET2D_LAYOUT[:] = sprites
         sprites.extend(scenery_sprites())
+        for sp in sprites:      # 0.101.24: nhà hồng CHO THUÊ to ra cho ngang các nhà bên cạnh (đáy giữ nguyên)
+            if sp.get("id") == "h6":
+                nw, nh = round(sp["w"] * 1.22), round(sp["h"] * 1.22)
+                sp["x"], sp["y"], sp["w"], sp["h"] = sp["x"] - 20, sp["y"] + sp["h"] - nh, nw, nh
         for sp in sprites:
             im = Image.open(os.path.join(sdir, sp["file"])).convert("RGBA")
             if sp.get("flip"):
@@ -1750,19 +1756,19 @@ def main():
         if AI2D and STALL2D:
             if pid.startswith("canopy_"):
                 ai = STALL2D["carts"][int(pid[-1])]
-                stall_xy = (STALL_CART_CX - ai["w"] // 2, STALL_CART_BOTTOM - ai["h"])
+                stall_xy = (STALL_CART_CX - round(ai["w"] * STALL_K) // 2, STALL_CART_BOTTOM - round(ai["h"] * STALL_K))
             elif pid == "cart" or pid.startswith(("machine_", "cart_style_", "cart_deco_")):
                 ai = {"file": "stall_blank.png", "w": 2, "h": 2}      # đã nằm trong ảnh xe mới
             elif pid.startswith("seats_"):
                 ai = seats_ai(int(pid[-1]), bb)
             elif pid.startswith("chalkboard"):
                 ai = STALL2D["board"]
-                stall_xy = (round((bb[0] + bb[2]) / 2 - ai["w"] / 2) + 55, bb[3] - ai["h"])     # dời sang phải để khỏi che biển tên trên xe
+                stall_xy = (round((bb[0] + bb[2]) / 2 - ai["w"] * STALL_K / 2) + 40, bb[3] - round(ai["h"] * STALL_K))     # dời sang phải để khỏi che biển tên trên xe
         solid0 = SOLID.get(pid, SOLID.get(pid.rstrip("0123456789"), [bb[0] + bw * 0.14, bb[0] + bw * 0.86]))
         if ai:   # ảnh AI: đặt giữa-đáy trùng bbox cũ (chân đồ vật không đổi chỗ)
             sdir = os.path.join(OUT, "..", "street2d")
             nw, nh = ai["w"], ai["h"]
-            k = PROP_SCALE.get(pid, 1.0) if not stall_xy else 1.0
+            k = PROP_SCALE.get(pid, 1.0) if not stall_xy else STALL_K
             if k != 1.0:   # 0.101.11: đồ vỉa hè thu nhỏ cho hợp với nhà và người
                 nw, nh = round(nw * k), round(nh * k)
                 cxm = (bb[0] + bb[2]) / 2

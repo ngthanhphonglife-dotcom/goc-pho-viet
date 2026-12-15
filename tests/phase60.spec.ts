@@ -31,13 +31,11 @@ test("Phase 60: thực đơn theo buổi — món mới, bảng phấn đổi th
 
   // --- bảng phấn tự đổi theo giờ ---
   await G(page, "(t.set(1, H(7)), w.step(0.5), 0)");
-  expect(await G(page, "w.specialBoardShown")).toEqual({ visible: true, text: "— BUỔI SÁNG —\nXÔI ĐẬU XANH  15K" });
+  expect(await G(page, "w.specialBoardShown.visible")).toBe(false);   // 0.101.24: đã bỏ tấm giấy buổi
   await page.waitForTimeout(300);
   await page.screenshot({ path: shot(info, "thuc_don_sang") });
   await G(page, "(t.set(1, H(12)), w.step(0.5), 0)");
-  expect(await G(page, "w.specialBoardShown.text")).toBe("— BUỔI TRƯA —\nNƯỚC CAM  25K");
   await G(page, "(t.set(1, H(19)), w.step(0.5), 0)");
-  expect(await G(page, "w.specialBoardShown.text")).toBe("— BUỔI TỐI —\nSỮA CHUA ĐÁ  22K\nCHÈ ĐẬU ĐỎ  20K");
 
   // --- khách gọi theo buổi: món của buổi khác không ai gọi ---
   const tally = (h: number) => G(page, `(t.set(1, H(${h})), (() => { const n = {}; for (let i = 0; i < 600; i++) { const r = b.pickRecipe('casual'); n[r] = (n[r] || 0) + 1; } return n; })())`);

@@ -339,14 +339,14 @@ export class World {
     g.visible = t.visible = on;
     if (!on) return;
     const sbr = this.meta.stallBrand?.[Math.min(3, this.variants.canopy)];
-    const cx = this.player.home.x + (sbr ? sbr.cx : -52), cy = sbr ? sbr.top - 52 : 1012, w = 300, h = 58;
+    const cx = this.player.home.x + (sbr ? sbr.cx : -52), cy = sbr ? sbr.top - 40 : 1012, w = 250, h = 50;
     const light = this.signTier >= 2;
     g.clear();
     g.roundRect((cx - w / 2 + 10) * rs, (cy - h / 2 + 10) * rs, w * rs, h * rs, 10 * rs).fill({ color: 0x2b1a12, alpha: 0.3 });             // bóng đổ
     g.roundRect((cx - w / 2) * rs, (cy - h / 2) * rs, w * rs, h * rs, 10 * rs).fill(light ? 0x1f3a4a : 0x7a4b2e).stroke({ width: 5 * rs, color: 0x4b2e2e });
     g.roundRect((cx - w / 2 + 8) * rs, (cy - h / 2 + 8) * rs, (w - 16) * rs, (h - 16) * rs, 6 * rs).stroke({ width: 3 * rs, color: light ? 0xffe08a : 0xc8a46a });
-    g.rect((cx - 70) * rs, (cy + h / 2) * rs, 6 * rs, 26 * rs).fill(0x4b2e2e);
-    g.rect((cx + 64) * rs, (cy + h / 2) * rs, 6 * rs, 26 * rs).fill(0x4b2e2e);
+    g.rect((cx - 50) * rs, (cy + h / 2) * rs, 6 * rs, 18 * rs).fill(0x4b2e2e);
+    g.rect((cx + 44) * rs, (cy + h / 2) * rs, 6 * rs, 18 * rs).fill(0x4b2e2e);
     if (light) g.roundRect((cx - w / 2 - 14) * rs, (cy - h / 2 - 14) * rs, (w + 28) * rs, (h + 28) * rs, 18 * rs).fill({ color: 0xffe08a, alpha: 0.18 });
     t.text = this.brand.label;
     t.style.fill = light ? 0xfff3b0 : 0xfff3e0;

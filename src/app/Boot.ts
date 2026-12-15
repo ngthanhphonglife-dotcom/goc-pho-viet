@@ -49,7 +49,7 @@ import { LawPanel } from "../screens/LawPanel";
 import { tr } from "../i18n";
 import { EVENTS } from "../data/events";
 import { EventPanel, modLines } from "../screens/EventPanel";
-import { INGREDIENTS, SLOTS, slotAt, slotsOn, unitOf, type Recipe as ItemRecipe } from "../data/items";
+import { INGREDIENTS, slotAt, slotsOn, unitOf, type Recipe as ItemRecipe } from "../data/items";
 import { DebtPanel, PART } from "../screens/DebtPanel";
 import { PlansPanel } from "../screens/PlansPanel";
 import { advise, lowerQuality, slowBelow, type Quality } from "../core/Perf";
@@ -866,12 +866,8 @@ export class Boot {
     try { if (sessionStorage.getItem("gpv.test.nogrowth") === "1") this.growth.enabled = false; } catch { /* bỏ qua */ }
     this.regularsPanel.news = (id) => this.growth.regularNews(id);
     this.world.onTick(() => this.growthTick());
-    // Phase 60: thực đơn theo buổi — bảng phấn tự đổi theo giờ
-    this.world.onTick(() => {
-      if (this.screen !== "game" || !slotsOn()) { this.world.setSlotMenu(null); return; }
-      const sl = slotAt(this.state.value.minuteOfDay);
-      this.world.setSlotMenu({ title: SLOTS[sl].name, items: this.biz.openRecipes.filter((r) => r.slot === sl).map((r) => ({ name: r.name, price: this.biz.recipe(r.id).price })) });
-    });
+    // 0.101.24: bỏ tấm giấy "BUỔI SÁNG – món…" treo cạnh xe (quá to che người); thực đơn theo buổi xem trong màn bán
+    this.world.setSlotMenu(null);
     this.world.onTick((dt) => this.staffTick(dt));
     this.world.onTick(() => this.deliveryTick());
     this.world.onTick((dt) => {

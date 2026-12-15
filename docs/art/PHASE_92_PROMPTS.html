@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt vẽ lại ruột các bảng (Góc Phố Việt)</title>
+<style>
+  :root { --bg:#f7f1e6; --card:#fffaf0; --ink:#3b2a22; --line:#d9c7a8; --acc:#8a5a2b; --ok:#2f7d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:860px; margin:0 auto; }
+  h1 { font-size:1.4rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.15rem; margin:1.6em 0 .4em; padding-top:.6em; border-top:2px solid var(--line); }
+  p, li { margin:.4em 0; }
+  .note { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:.6em 0 1em; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font:14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  button { margin-top:8px; min-height:44px; padding:0 16px; border:0; border-radius:8px; background:var(--acc); color:#fff; font-size:15px; cursor:pointer; }
+  button.done { background:var(--ok); }
+  code { background:#efe3cc; padding:1px 5px; border-radius:4px; }
+  .size { color:var(--acc); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Phase 92: ruột các bảng vẽ lại chibi</h1>
+<p class="note">Khung bảng, thẻ, thanh tiến độ, tiền, sao em đã đổi sang chibi bằng hình sẵn có. Còn bốn nhóm hình vẽ bằng mã nên vẫn lệch nét: <b>đồ trang trí</b>, <b>quà từ truyện</b>, <b>tranh phòng trọ</b> và <b>biểu tượng điểm danh</b>. Mỗi lần dán <b>STYLE</b> rồi dán prompt, đính kèm một ảnh chụp màn hình phố hiện tại để giữ nét. Làm cùng một cuộc trò chuyện cho đồng bộ.</p>
+<h2>STYLE (dán đầu mọi prompt)</h2>
+<div class="box"><pre>Cozy hand-painted chibi cartoon game art for a Vietnamese street-cafe life sim, same style as the attached reference screenshot (the street houses, the coffee cart and the characters): clean dark-brown outlines (#4b2e2e), soft flat shading with a subtle watercolor and paper texture, warm cream, brick red, wood brown, faded yellow and a little gold, rounded friendly shapes, slightly thick lines, no text, no watermark.</pre><button>Chép</button></div>
+<h2>1. Đồ trang trí mua được (12 món)</h2>
+<p>Ảnh dùng cho cả biểu tượng trong bảng Trang trí lẫn món đặt trên phố. Mỗi món một ô, nền trắng trơn, đứng thẳng nhìn thẳng chính diện, có bóng đổ nhỏ dưới chân, các món cách đều nhau để em cắt.</p>
+<div class="box"><pre>A sprite sheet of 12 separate street-cafe decoration items, each in its own cell on a 4 x 3 grid, pure white background, front view, small soft ground shadow under each, no text. Row 1: (1) a small terracotta pot with a round green plant, (2) a white pot with a bouquet of pink, yellow and orange flowers, (3) a tall potted ornamental tree in a blue pot, (4) a wooden stand with a red paper lantern hanging from a hook. Row 2: (5) two dark posts holding a string of colorful round fairy lights, (6) a small green chalkboard sign saying OPEN with hours underneath (the words may be tiny and plain), (7) an arrow-shaped wooden welcome sign on a post with a little tag, (8) a wooden park bench. Row 3: (9) a light-blue bicycle with a basket of flowers, (10) a red and yellow festival flag on a bamboo pole, (11) a glowing yellow star-shaped Mid-Autumn lantern on a stick, (12) a blooming pink peach-blossom branch in a tall vase for Tet. Sheet 2000 x 1500.</pre><button>Chép</button></div>
+<h2>2. Quà từ truyện (10 món)</h2>
+<p>Cũng như bảng 1, nhưng là các món quà nhận khi hết tuyến truyện.</p>
+<div class="box"><pre>A sprite sheet of 10 separate cozy street-corner gift items, each in its own cell on a 5 x 2 grid, pure white background, front view, small soft ground shadow, no text. (1) a small wooden bookshelf full of colorful books, (2) a wooden sign reading a bookshop name (tiny plain text), (3) a crate of weekend books, (4) a tiny wooden stage with a microphone and two small lights, (5) a cork photo board with pinned group photos, (6) an artist easel with a small painting of a coffee cart, (7) a framed painting of a coffee cart, (8) a red mechanic toolbox with wrenches, (9) a morning sticky-rice street stall with steaming pots, (10) a small rest stop for delivery riders with a bench, a water jug and an umbrella. Sheet 2500 x 1000.</pre><button>Chép</button></div>
+<h2>3. Phòng trọ của chủ quán (tranh + 7 món đồ)</h2>
+<p>Hiện tranh phòng chỉ là hình vẽ bằng mã. Anh vẽ căn phòng trống (ban ngày) rồi các món đồ rời để em ghép chồng theo món đã mua (em tự làm bản ban đêm bằng cách tối đi).</p>
+<div class="box"><pre>Image A: the inside of a tiny rented room for a young street-cafe owner in Vietnam, side view like a diorama, wooden floor, plain cream wall, one window with a view of a street, an old thin straw mat on the floor and a small low table, warm cozy mood, empty of other furniture so more items can be placed later. Size 1200 x 800. Image B: a sheet of 7 separate room items on a pure white background, each in its own cell, front view: (1) a thick comfortable mattress with pillow and blanket, (2) an electric standing fan, (3) a pair of curtains tied on the sides, (4) a small bedside lamp with a warm yellow glow, (5) a framed family picture for the wall, (6) a green houseplant in a pot, (7) a small bookshelf with a few books. Sheet 2000 x 1200.</pre><button>Chép</button></div>
+<h2>4. Biểu tượng quà điểm danh (4 cái)</h2>
+<p>Hiện điểm danh dùng biểu tượng chữ (hộp, quà). Em đã đổi tiền và sao sang hình chibi sẵn có; còn hộp hàng và hộp quà.</p>
+<div class="box"><pre>A set of 4 small game reward icons, each in its own cell on a 4 x 1 grid, pure white background, centered, thick dark-brown outline, no text: (1) a cardboard supply box with coffee beans peeking out, (2) a cardboard box with a milk carton and ice cubes, (3) a small brown cloth money bag with a gold coin, (4) a big red gift box with a golden ribbon bow. Sheet 1600 x 400.</pre><button>Chép</button></div>
+<h2>Gửi lại cho em</h2>
+<p>Thứ tự ưu tiên: 1, 4, 3, 2. Anh gửi xong bảng nào em ghép bảng đó; phần nào chưa có thì giữ như cũ.</p>
+</main>
+<script>
+  document.querySelectorAll('.box button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.parentElement.querySelector('pre').textContent;
+      var done = function () { b.textContent = 'Đã chép'; b.classList.add('done'); setTimeout(function () { b.textContent = 'Chép'; b.classList.remove('done'); }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, fallback); } else { fallback(); }
+      function fallback() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
+    });
+  });
+</script>
+</body>
+</html>

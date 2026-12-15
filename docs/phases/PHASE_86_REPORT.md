@@ -223,6 +223,35 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - Chưa làm: khách đứng chờ nhìn thẳng (mục D) và khung (mục E) chờ anh vẽ; bố cục kéo thả vẫn là bố cục cũ, sẽ đổi sang góc nhìn thứ nhất khi có đủ tranh.
 - Test: brew047, fix067, devices0751, devices0751c, devices0751d qua (iPhone 15).
 
+### 0.101.24 — Xe cà phê vừa tầm người, bỏ tấm giấy buổi, nhà cho thuê, cột điện
+
+Phản hồi TestFlight: xe + mái + bảng phấn to hơn cả người, chủ quầy đứng bán bị che; tấm giấy "BUỔI SÁNG – XÔI ĐẬU XANH 15K" quá to; nhà CHO THUÊ nhỏ, cột điện đặt không hợp lý, người đi xuyên cột.
+
+- `tools/art/world.py`: `STALL_K = 0.66` thu ảnh xe 4 cấp, hộp tên quán (`stall_brand`) và bảng phấn (giữ đáy-giữa); biển tên quán trong `World.ts` thu theo (220×44).
+- `Boot.ts`: bỏ tấm giấy thực đơn theo buổi (`setSlotMenu(null)`); `phase60.spec.ts` cập nhật.
+- Nhà `h6` (CHO THUÊ) phóng 1.22× giữ đáy; vùng chạm tự khớp. Cột điện cuối dời 3155 → 3800 (giữa UBND và Trạm y tế); vùng chặn quanh mọi cột rộng hơn (90×95) để người không đứng đè lên thân cột.
+- Test: phase60, 46, 19, 3, street034, phase87, ui-layout đạt; `street037` thỉnh thoảng báo khách "arriving" chồng người đi bộ ở ~(1830,1758) giờ 7h (chồng thoáng qua, chưa rõ có do bản này).
+
+### 0.101.25 — Ruột các bảng đồng bộ chibi
+
+Phản hồi TestFlight: bên trong các mục (Trang trí, Sổ nhiệm vụ, Phòng trọ, Lịch mùa…) còn đồ hoạ cũ.
+
+- `screens.css` (khối Phase 92): thẻ trong bảng (`.q-card`, `.daily-card`, `.dc-card`, `.ci-cell`, `.rm-item`, `.sv-row`…) đổi sang giấy kem + viền gỗ + bóng; thanh tiến độ (`.daily-bar`, `.rep-bar`, `.rm-track`) máng gỗ + ruột xanh bóng; tranh phòng và ô màu kiểu quầy có khung gỗ; chế độ tương phản cao giữ nền đặc.
+- `QuestPanels.ts`: điểm danh dùng hình chibi `ic_money`, `ic_star`, `chk_on` thay emoji / dấu chữ.
+- Còn hình vẽ bằng mã, chờ anh vẽ: 12 đồ trang trí + 10 quà truyện (`public/art/decor/*.svg`, dùng cả ở bảng lẫn trên phố), tranh phòng trọ (`roomSvg`), biểu tượng hộp / quà điểm danh. Prompt: `docs/art/PHASE_92_PROMPTS.html`.
+- Test: phase63, devices0751b, ui-layout đạt.
+
+## 0.101.26: đối chiếu 19 bảng mới, thêm dáng nói cho bác sĩ
+
+Anh gửi 19 bảng Gemini nhờ xem có gì mới không trùng. Em so từng bảng với ảnh nguồn trong `tools/art/*_src/` (so điểm ảnh thu nhỏ):
+
+- **16 bảng trùng hệt ảnh đã có, không thêm gì:** 5 bảng nhân viên quán (Tú, Ngân, Chị Hạnh, Khang, Mai = `staff_src/`, đã dùng từ phase 73), 4 bảng khách (cụ già, nhân viên văn phòng, nữ sinh áo dài, xe ôm xanh = `guest_src/`), 7 bảng đi bộ ngoài phố (Cô Ba có giỏ, mẹ bế con, nhân viên văn phòng nữ, nam sinh, người bán xe kính, công nhân = `street_src/ped_*.png`, đã cắt thành `public/art/walk/`).
+- **4 bảng động tác mới (3 hàng x 4 khung):** bác sĩ, người đàn ông tạp dề xanh lá, hai người phụ nữ (tạp dề xanh lá + áo vàng; tạp dề đỏ mận + áo hoa).
+  - **Bác sĩ:** đúng người đang đi trong game (kính, áo choàng trắng, ống nghe) nên dùng được. Em cắt hàng "nói" thành 2 dáng **nói** và **vẫy** (`public/art/walk/doctor_poses.png`, cùng cỡ khung đi bộ). Khi bác sĩ kiểm tra quầy và nói chuyện giờ có tay ra hiệu thay vì đứng yên. Hàng clipboard (viết) chưa dùng vì game chưa có lúc nào bác sĩ ghi chép.
+  - **3 bảng còn lại không ghép vào người đã có:** áo quần khác bản đi bộ trong game (Khang đi bộ là tạp dề đen, Dì Chín đội nón lá, Cô Ba tạp dề kem), nên ghép vào sẽ đổi áo mỗi lần họ dừng lại. Em giữ ảnh gốc, chưa đưa vào game; muốn dùng thì cần bảng đi bộ cùng áo (hoặc thành 3 nhân vật mới).
+- `tools/art/walk_pack.py`: thêm `STAND_SCALED` cho bảng dáng cắt từ khung đứng (bác sĩ). Nguồn: `tools/art/street2d_src/act/doctor.png` (bảng gốc), `street2d_src/poses/doctor.png` (2 dáng đã ghép).
+- Kiểm tra: build OK; phase33, phase79, phase86 (7 test) đạt.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
