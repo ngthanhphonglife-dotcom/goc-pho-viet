@@ -99,7 +99,10 @@ POSE_ORDERS = {
     "chunam": ["talk", "wave"],
     "mai": ["sit", "sit_talk"],
     "ongbay": ["sit", "sit_talk", "sit_wave"],
+    "doctor": ["talk", "wave"],
 }
+# bảng dáng vẽ từ khung ĐỨNG (hàng "nói" của bảng động tác): khung đầu cao bằng thân bảng đi bộ, các khung sau cùng tỉ lệ
+STAND_SCALED = {"doctor"}
 
 
 def pack_poses(name, rgb, base, order=None):
@@ -128,7 +131,7 @@ def pack_poses(name, rgb, base, order=None):
         cut.append((rgba, (cols.min() + cols.max()) / 2.0))
     # tỉ lệ: khung nói (đứng) cao bằng thân của bảng đi bộ
     f = base["body"] / cut[0][0].shape[0]
-    if order is not POSE_ORDER:   # dáng ngồi / riêng: giữ đúng tỉ lệ vẽ so với bảng đi bộ cùng nhân vật (ảnh gốc cùng khổ 2720)
+    if order is not POSE_ORDER and name not in STAND_SCALED:   # dáng ngồi / riêng: giữ đúng tỉ lệ vẽ so với bảng đi bộ cùng nhân vật (ảnh gốc cùng khổ 2720)
         f = base["_f"] * 2720.0 / rgb.shape[1] * POSE_SCALE.get(name, 1.0)
     L = max(cx for _, cx in cut); R = max(c.shape[1] - cx for c, cx in cut)
     W = int(np.ceil(max(L, R) * 2 * f)) + 2 * PAD
