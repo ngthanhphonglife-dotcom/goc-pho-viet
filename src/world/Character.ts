@@ -1,4 +1,13 @@
-import { Container, Graphics, Sprite, Texture } from "pixi.js";
+import { Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
+
+/** Ảnh mới chưa có dáng ngồi: cắt nửa thân trên của khung đứng để ngồi (không phải vẽ lại hình vector cũ). Cache theo texture. */
+const SEAT_CROP = new WeakMap<Texture, Texture>();
+const SEAT_KEEP = 0.62;
+function seatTexture(t: Texture): Texture {
+  let c = SEAT_CROP.get(t);
+  if (!c) { const f = t.frame; c = new Texture({ source: t.source, frame: new Rectangle(f.x, f.y, f.width, Math.round(f.height * SEAT_KEEP)) }); SEAT_CROP.set(t, c); }
+  return c;
+}
 
 /**
  * Nhân vật có khớp (Phase 3): ghép từ các bộ phận vector, chuyển động bằng xương — không dùng ảnh từng khung,
@@ -329,17 +338,26 @@ export class Character extends Container {
     const poseTex = poseKey && !this.brolly.visible ? ws?.poses?.[poseKey] : undefined;
     // 0.101.11: có ảnh mới thì LUÔN dùng ảnh mới (vẫy tay, phản ứng, che ô, cầm ly, vừa đi vừa nói chuyện) — hình cũ chỉ còn cho ngồi / pha / sửa xe không có dáng riêng
     const waving = (anim === "wave" || !!reacting) && !sm && !poseTex;
-    const useWalk = !!ws && (!!poseTex || anim === "walk" || standing || waving) && !this.front && !this.back;
+    // ngồi / sửa xe / vẫy khi đang ngồi mà không có dáng riêng → nửa thân trên ảnh mới; bưng ly không có dáng riêng → khung đứng
+    const seatCrop = !!ws && !poseTex && sm && anim !== "walk" && anim !== "idle" && anim !== "brew" && anim !== "serve";
+    const useWalk = !!ws && (!!poseTex || anim === "walk" || standing || waving || seatCrop || anim === "serve" || anim === "fix") && !this.front && !this.back;
     this.body.visible = !useWalk;
     this.walkS.visible = useWalk;
     if (useWalk && ws) {
       const k = r.height / ws.body;
       const fidgeting = this.fid.t > 0 && anim === "idle";
-      this.walkS.texture = poseTex ?? ((anim === "walk" || fidgeting) ? ws.frames[Math.floor(t * 8) % ws.frames.length] : ws.frames[ws.stand]);
+      this.walkS.texture = poseTex ?? (seatCrop ? seatTexture(ws.frames[ws.stand]) : (anim === "walk" || fidgeting) ? ws.frames[Math.floor(t * 8) % ws.frames.length] : ws.frames[ws.stand]);
       this.walkS.anchor.set(0.5, 1);
       const face = fidgeting || (this.fid.hold > 0 && anim === "idle") ? this.fid.face : this.dir;
       this.walkS.scale.set(k * face, k);
       this.walkS.position.set(0, 3);
+      if (seatCrop) {   // hông chạm ghế: hạ xuống bằng mức ngồi của hình cũ
+        const fh = ws.frames[ws.stand].frame.height * k;
+        this.walkS.anchor.set(0.5, 1);
+        this.walkS.position.set(0, 3 - fh * (1 - SEAT_KEEP) + drop + (anim === "fix" ? 4 : 0));
+        this.walkS.scale.y = k * (1 + 0.012 * br);
+        this.walkS.rotation = anim === "fix" ? this.dir * 0.08 : 0;
+      } else
       if (anim === "walk") this.walkS.rotation = 0;
       else {
         const talky = anim === "talk" || speaking;

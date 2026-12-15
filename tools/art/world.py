@@ -582,8 +582,8 @@ def ai_backdrop():
         meta = json.load(f)
     ids = sorted(meta)
     out = {}
-    for name, LW, prefix, base, lo, hi, seed, gap in [("back", 1080 + int((WW - 1080) * 0.5), "bk_", 1340, 1.18, 1.5, 7, (-30, 40)),
-                                                       ("far", 1080 + int((WW - 1080) * 0.25), "fr_", 1320, 1.35, 1.75, 19, (-10, 30))]:
+    for name, LW, prefix, base, lo, hi, seed, gap in [("back", 1080 + int((WW - 1080) * 0.5), "bk_", 1340, 0.74, 0.98, 7, (-30, 40)),
+                                                       ("far", 1080 + int((WW - 1080) * 0.25), "fr_", 1320, 0.52, 0.72, 19, (-10, 30))]:
         rnd = random.Random(seed)
         lst, x, last = [], -60, None
         order = []

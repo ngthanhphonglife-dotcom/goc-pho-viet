@@ -178,6 +178,14 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - Test: sửa `phase73` (đặt chủ quán cạnh ghế khách thay vì đi bộ qua sàn rộng) và `phase77` (lối ra ở gx 10,45); phase65, 66, 67, 72, 73, 75, 76, 77 đạt (iPhone 15); đã chụp ban ngày, tối có nhạc và màn ngang.
 - Chưa làm: mặt kính, hiên, hàng rào gạch phía trước (cần đổi cảnh ngoài phố), khách ngồi ở khu ngồi chơi (hiện chỉ để trang trí).
 
+## 0.101.19: sửa lỗi phố 2D sau lần thử TestFlight
+
+- **Nhà dãy sau quá to:** `tools/art/world.py` đổi tỉ lệ nhà dãy sau từ 1.18–1.5 xuống 0.74–0.98, nhà xa từ 1.35–1.75 xuống 0.52–0.72 (đúng phối cảnh: xa thì nhỏ). Chạy lại sinh `back.svg` và `layers.json` (số nhà sau 7→12, nhà xa 5→10); lớp chính không đổi.
+- **Nhân vật cũ còn sót:** khi một nhân vật chưa có ảnh dáng riêng (ngồi, sửa xe, vẫy lúc đang ngồi, bưng ly) game vẽ lại hình vector cũ. Nay dùng ảnh mới: ngồi / sửa xe = nửa thân trên của khung đứng hạ xuống mức ghế; bưng ly = khung đứng. (`src/world/Character.ts`.)
+- **Xe ôm đứng khác xe ôm chở khách:** ảnh `moto_xeom` (và hai lớp phủ bánh) đổi màu: mũ xanh rêu, áo ghi, xe xanh mint, cho khớp chú Bảy đứng (mũ xanh rêu, áo gile ghi, xe `moto_park`). Mặt người trên xe vẫn là tranh cũ: nên vẽ lại một tranh chú Bảy chở khách (prompt vẽ bù).
+- Chưa sửa: các chấm vàng bầu dục (cần ảnh chụp rõ), bố cục HUD.
+- Test: phase87, phase75, street034 qua (13 test, iPhone 15).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
