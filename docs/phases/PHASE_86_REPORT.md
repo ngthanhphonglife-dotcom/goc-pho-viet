@@ -186,6 +186,11 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - Chưa sửa: các chấm vàng bầu dục (cần ảnh chụp rõ), bố cục HUD.
 - Test: phase87, phase75, street034 qua (13 test, iPhone 15).
 
+## 0.101.20: nhà "Cho thuê" to hơn, màu vàng; chuẩn bị HUD chibi
+
+- Nhà `h6` (mặt bằng cho thuê) phóng từ 390 lên 470 px bề ngang (cao 624), đổi hồng sang vàng bằng đổi tông màu tường (giữ hoa giấy, biển, cửa cuốn). Sửa `street2d.json` (bố cục) và `h6.png`, chạy lại `tools/art/world.py`. Lần chạy `street2d_pack.py` sau này sẽ ghi đè bố cục: cần giữ `width` của `h6` ≥ 470 trong `tools/art/world.py` / pack.
+- HUD (ô lịch, thời tiết, tiền, uy tín, cài đặt, bảng nhiệm vụ, cần điều khiển, thanh menu) vẫn là vẽ bằng mã. Anh yêu cầu đồng bộ chibi: viết 5 bảng prompt Gemini ở `docs/art/PHASE_90_PROMPTS.html`; khi có tranh sẽ cắt và thay biểu tượng / khung trong `MasterUI` + CSS.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

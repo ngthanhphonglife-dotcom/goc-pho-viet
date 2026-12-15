@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt vẽ lại HUD chibi (Góc Phố Việt)</title>
+<style>
+  :root { --bg:#f7f1e6; --card:#fffaf0; --ink:#3b2a22; --line:#d9c7a8; --acc:#8a5a2b; --ok:#2f7d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:860px; margin:0 auto; }
+  h1 { font-size:1.4rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.15rem; margin:1.6em 0 .4em; padding-top:.6em; border-top:2px solid var(--line); }
+  p, li { margin:.4em 0; }
+  .note { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:.6em 0 1em; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font:14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  button { margin-top:8px; min-height:44px; padding:0 16px; border:0; border-radius:8px; background:var(--acc); color:#fff; font-size:15px; cursor:pointer; }
+  button.done { background:var(--ok); }
+  code { background:#efe3cc; padding:1px 5px; border-radius:4px; }
+  .size { color:var(--acc); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Phase 90: HUD vẽ lại chibi cho đồng bộ</h1>
+<p class="note">HUD là phần giao diện đè lên phố: ô lịch, thời tiết, tiền, uy tín, cài đặt, bảng nhiệm vụ, cần điều khiển, nút bên phải và thanh menu dưới. Hiện biểu tượng và khung là hình vẽ bằng mã, khác nét với phố và quán. Anh vẽ <b>5 bảng</b> dưới đây, mỗi lần dán <b>STYLE</b> rồi dán prompt, đính kèm một ảnh chụp màn hình phố hiện tại (ảnh anh vừa gửi) để giữ nét. Cùng một cuộc trò chuyện cho đồng bộ. Chữ em vẫn viết bằng phông trong game, nên khung phải <b>trống</b>.</p>
+<h2>STYLE (dán đầu mọi prompt)</h2>
+<div class="box"><pre>Cozy hand-painted chibi cartoon game UI art for a Vietnamese street-cafe life sim, same style as the attached reference screenshots (the shop, the street houses and the characters): clean dark-brown outlines (#4b2e2e), soft flat shading with a subtle watercolor and paper texture, warm cream, brick red, wood brown and a little gold, rounded friendly shapes, slightly thick outline. Flat front view (no perspective), every element separate on a pure white background with a clear gap between elements, no drop shadows on the background, no text unless I write it.</pre><button>Chép</button></div>
+<h2>1. Biểu tượng thanh trên (1 bảng)</h2>
+<p>Dùng cho ô thời tiết, tiền, uy tín, cài đặt, sức khoẻ. Em cắt từng cái, nên để cách nhau.</p>
+<div class="box"><pre>[STYLE] One sheet of 10 small HUD icons in a 5 x 2 grid, each about 220 px, same size and line weight: (1) sunny sun, a simple round disc without a face, with short rays, (2) sun behind a cloud, (3) rain cloud with 3 drops, (4) crescent moon with one small star, (5) a small bundle of Vietnamese banknotes tied with a paper band (green and cream), (6) a gold five-point star with soft rounded tips, (7) a cogwheel gear in warm gray with a brown outline, (8) a red heart with a tiny highlight, (9) a small round coin with a coffee-bean mark, (10) a plus sign inside a green rounded square. Square sheet 1600 x 800, pure white background.</pre><button>Chép</button></div>
+<h2>2. Khung bảng thông tin (1 bảng)</h2>
+<p>Các khung trống để game đặt chữ lên. Chừa giữa khung trống hoàn toàn.</p>
+<div class="box"><pre>[STYLE] One sheet of 5 EMPTY UI panel frames (inside left empty and plain cream paper so text can be placed later), each separate: (1) a tall calendar card 360 x 440 with two metal binder rings on top and a red header strip, (2) a wide rounded pill 520 x 150 for money, (3) a smaller rounded pill 380 x 150 for the star score, (4) a rounded square weather card 330 x 220 with a small tape corner, (5) a long quest card 880 x 430 looking like a paper scroll pinned with one ring at the top left, with a slightly curled paper edge. Wood-brown thin border with rounded corners, same outline weight on all. Sheet 1800 x 1500, pure white background.</pre><button>Chép</button></div>
+<h2>3. Nút Bán hàng và thanh menu dưới (1 bảng)</h2>
+<p>Nút tròn lớn ở giữa và tấm bảng gỗ để đặt 4 nút nhỏ hai bên.</p>
+<div class="box"><pre>[STYLE] One sheet with 3 elements: (1) a big round red button 520 x 520 with a thick cream rim, a white coffee cup on a saucer drawn on top and an empty ribbon banner at its bottom for text, (2) the same button in its pressed state, slightly darker and smaller highlight, (3) a long horizontal wooden sign-board 1900 x 260, warm wood with painted cream trim, rounded ends, a round notch in the middle top where the big button sits, and two thin dividers, completely empty inside. Sheet 2000 x 1200, pure white background.</pre><button>Chép</button></div>
+<h2>4. Nút bên phải, cần điều khiển, ô tích (1 bảng)</h2>
+<p>Thay các khung vẽ bằng mã hiện giờ.</p>
+<div class="box"><pre>[STYLE] One sheet of 8 elements: (1) a rounded-square side button frame 340 x 340 in cream paper with a brown outline and an empty centre (4 identical copies would be used), (2) the same frame pressed, (3) a joystick base ring 360 x 360 in translucent cream with 4 small arrows, (4) a joystick knob 150 x 150 round cream with a soft highlight, (5) an empty checkbox square, (6) a checked checkbox with a green tick, (7) a thin progress bar track 600 x 40 with brown outline, (8) the filled progress bar piece in green. Sheet 1800 x 1200, pure white background.</pre><button>Chép</button></div>
+<h2>5. Khung chung cho bảng, hộp thoại, nút (1 bảng)</h2>
+<p>Để các màn hình khác (Túi đồ, Bản đồ, Cài đặt…) cùng nét.</p>
+<div class="box"><pre>[STYLE] One sheet of UI building blocks, all EMPTY inside: (1) a large dialog panel 900 x 1200 with a wood-brown frame and a cream paper centre, (2) a title ribbon 700 x 140 in brick red with folded ends, (3) a close button, round 130 x 130 with a brown X, (4) three rectangular buttons 420 x 130: green, brick red and cream, (5) a small round tab 160 x 160 and its selected version, (6) a divider line with a tiny leaf in the middle 700 x 40. Sheet 2000 x 1800, pure white background.</pre><button>Chép</button></div>
+<h2>Gửi lại cho em</h2>
+<p>Thứ tự ưu tiên: 1 (biểu tượng), 2 (khung bảng), 3 (nút Bán hàng + thanh dưới), 4, 5. Anh gửi xong bảng nào em ghép bảng đó vào game; phần nào chưa có thì giữ như cũ.</p>
+</main>
+<script>
+  document.querySelectorAll('.box button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.parentElement.querySelector('pre').textContent;
+      var done = function () { b.textContent = 'Đã chép'; b.classList.add('done'); setTimeout(function () { b.textContent = 'Chép'; b.classList.remove('done'); }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, fallback); } else { fallback(); }
+      function fallback() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
+    });
+  });
+</script>
+</body>
+</html>
