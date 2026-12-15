@@ -20,18 +20,31 @@ interface Walker { id: string; x: number; y: number; dir: 1 | -1; speed: number 
 const STATIONED: Stationed[] = [
   // chủ quầy đứng sau xe cà phê (chạm vào thì tính là chạm xe cà phê)
   { id: "player", x: CX + 662, y: 1395, dir: 1, tappable: false, script: [["idle", 4], ["brew", 3.2], ["idle", 2], ["serve", 1.6]] },
-  { id: "chutu", x: CX + 250, y: 1436, dir: 1, script: [["fix", 6], ["sit", 2.2]] },
-  { id: "coba", x: CX + 960, y: 1325, dir: -1, script: [["idle", 5], ["wave", 1.6], ["idle", 4], ["talk", 2.2]] },
-  { id: "mai", x: CX + 470, y: 1641, dir: 1, script: [["sit", 6], ["talk", 2]] },
+  { id: "chutu", x: CX + 250, y: 1436, dir: 1, script: [["fix", 6], ["sit", 2.2], ["fix", 5], ["talk", 2.4], ["wave", 1.4]] },
+  { id: "coba", x: CX + 960, y: 1325, dir: -1, script: [["idle", 4], ["wave", 1.8], ["idle", 3], ["talk", 2.6], ["idle", 3], ["wave", 1.6]] },
+  { id: "mai", x: CX + 470, y: 1641, dir: 1, script: [["sit", 6], ["talk", 2.2], ["sit", 5], ["wave", 1.4]] },
   // Phase 19: người ở các khu mới (lịch theo giờ trong data/schedules.ts)
-  { id: "cosau", x: 4825, y: 1332, dir: 1, script: [["idle", 5], ["wave", 1.6]] },
-  { id: "chunam", x: 5090, y: 1332, dir: -1, script: [["idle", 5], ["talk", 2]] },
-  { id: "ongbay", x: 6290, y: 1452, dir: 1, script: [["sit", 6]] },
-  { id: "bena", x: 6480, y: 1500, dir: -1, script: [["idle", 3], ["wave", 1.6]] },
-  { id: "anhphong", x: 7900, y: 1316, dir: 1, script: [["idle", 5]] },
+  { id: "cosau", x: 4825, y: 1332, dir: 1, script: [["idle", 4], ["wave", 1.8], ["idle", 3], ["talk", 2.4]] },
+  { id: "chunam", x: 5090, y: 1332, dir: -1, script: [["idle", 4], ["talk", 2.4], ["idle", 3], ["wave", 1.6]] },
+  { id: "ongbay", x: 6290, y: 1452, dir: 1, script: [["sit", 7], ["talk", 2.6], ["sit", 5]] },
+  { id: "bena", x: 6480, y: 1500, dir: -1, script: [["idle", 2.5], ["wave", 1.6], ["idle", 2], ["talk", 2.2]] },
+  { id: "anhphong", x: 7900, y: 1316, dir: 1, script: [["idle", 4], ["talk", 2.4], ["idle", 3], ["wave", 1.4]] },
   // 0.35: chú Bảy xe ôm ngồi chờ khách sát lề
-  { id: "xeom", x: 2380, y: 1790, dir: 1, script: [["idle", 6], ["wave", 1.6]] },
+  { id: "xeom", x: 2380, y: 1790, dir: 1, script: [["idle", 5], ["wave", 1.8], ["idle", 4], ["talk", 2.4]] },
 ];
+
+/** 0.101.10: mỗi người đứng tại chỗ có câu nói riêng, bật ra khi tới bước "nói" hay "vẫy" trong kịch bản. */
+const MURMURS: Record<string, { talk?: string[]; wave?: string[]; fix?: string[] }> = {
+  chutu: { talk: ["Xe nào cũng như người, chăm nó nó thương mình.", "Con nhỏ giọng, bác Sáu ngủ trưa.", "Lốp xẹp hả? Cứ đưa chú."], wave: ["Ghé ngồi chơi con!"], fix: ["Cái ốc này lì thiệt…"] },
+  coba: { talk: ["Rau cải mới hái sáng nay nè!", "Hôm nay cô để dành ổ bánh mì cho con.", "Trời nóng nhớ uống nước nghen."], wave: ["Ra đây cô gửi trái ổi!", "Ê, ghé tạp hoá cô nè!"] },
+  mai: { talk: ["Bản vẽ này mai phải nộp rồi…", "Chị chủ quán ơi, ly mới ngon quá!"], wave: ["Chào chị nè!"] },
+  cosau: { talk: ["Gánh rau của má, tươi lắm nghen!", "Chợ hôm nay đông hơn hôm qua."], wave: ["Mời cô chú ghé chợ!"] },
+  chunam: { talk: ["Trái cây tươi, ngọt lắm nghen!", "Xoài này chín cây, không ép."], wave: ["Chào buổi sáng!"] },
+  ongbay: { talk: ["Phố này ngày xưa toàn xe đạp…", "Ván cờ này chắc tui thắng."] },
+  bena: { talk: ["Cá hôm nay cắn câu liền à!", "Sông chiều nay êm ghê."], wave: ["Chú ơi, coi nè!"] },
+  anhphong: { talk: ["Ánh sáng chiều này đẹp quá.", "Đứng yên, cho tui chụp tấm này."], wave: ["Chào! Ghé coi ảnh nha."] },
+  xeom: { talk: ["Đi đâu anh chở, giá phải chăng!", "Trưa nắng, ngồi quán cà phê sướng nhất."], wave: ["Anh ơi, xe ôm không?"] },
+};
 
 const WALKERS: Walker[] = [
   { id: "hoang", x: 1250, y: 1762, dir: 1, speed: 112 },
@@ -359,7 +372,10 @@ export class StreetLife {
     // 0.101.1: tránh hai người cùng một hình đang có mặt trên phố (cùng bảng ảnh đi bộ cũng tính là trùng)
     const same = (a: string, b: string) => a === b || (WALK_LOOK[a] !== undefined && WALK_LOOK[a] === WALK_LOOK[b]);
     let look = pool[Math.floor(Math.random() * pool.length)];
-    for (let k = 0; k < 6 && !buddyOf && this.crowd.some((o) => same(o.c.info.id, look)); k++) look = pool[Math.floor(Math.random() * pool.length)];
+    // 0.101.11: tránh trùng cả với dân có tên / khách xếp hàng đang hiện trên cùng lớp (không chỉ người qua đường)
+    const seen: Character[] = [];
+    for (const ch of this.layer.children) if (ch instanceof Character && ch.visible) seen.push(ch);
+    for (let k = 0; k < 10 && !buddyOf && seen.some((o) => same(o.info.id, look)); k++) look = pool[Math.floor(Math.random() * pool.length)];
     const c = new Character(this.byId.get(look)!, this.rig);
     c.tappable = false;
     c.dir = fromLeft ? 1 : -1;
@@ -500,6 +516,9 @@ export class StreetLife {
           a.step = (a.step + 1) % a.script.length;
           a.left = a.script[a.step][1];
           c.play(a.script[a.step][0]);
+          const lines = MURMURS[c.info.id]?.[a.script[a.step][0] as "talk" | "wave" | "fix"];
+          const mm = this.minds?.of(c);
+          if (lines && mm && this.minds && c.visible && Math.random() < 0.8) this.minds.speak(mm, lines[Math.floor(Math.random() * lines.length)], Math.min(2.6, a.left + 0.8));
         }
       } else if (c.reacting > 0) {
         c.play("idle");                       // dừng lại chào khi được chạm

@@ -1,11 +1,11 @@
 import { formatMoney, type GameState } from "../core/GameState";
+import { itemSrc } from "../data/itemIcons";
 import { GOODS, HAGGLE_MAX, HAGGLE_MIN, TRIP_MIN, type Good, type Wholesale } from "../core/Wholesale";
 import { INGREDIENTS } from "../data/items";
 import { DAY_START } from "../core/TimeSystem";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const MAX_QTY = 20;
 
 const clock = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -72,7 +72,7 @@ export class WholesalePanel extends Modal {
     const full = this.ws.price(g, false);
     const row = el("div", "shop-row", list);
     row.dataset.good = g.id;
-    img(ITEMS + ing.icon + ".svg", "shop-icon", row, ing.name);
+    img(itemSrc(ing.icon), "shop-icon", row, ing.name);
     const info = el("div", "shop-info", row);
     el("strong", "", info, g.name);
     el("span", "shop-have", info, `${g.label} · còn ${this.state.value.stock?.[g.ing] ?? 0} ${ing.unit}`);

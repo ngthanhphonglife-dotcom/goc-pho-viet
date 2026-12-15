@@ -1,5 +1,6 @@
 import { Minds } from "./Minds";
 import { brandLines } from "../core/Story";
+import { itemSrc } from "../data/itemIcons";
 import { Perf } from "../core/Perf";
 import { Vfx } from "./Vfx";
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
@@ -49,7 +50,7 @@ const DECOR_BASE = import.meta.env.BASE_URL + "art/decor/";
 const VEH_BASE = import.meta.env.BASE_URL + "art/vehicles/";
 const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 
-interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[] }
+interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
 
 interface CharMeta { rig: Rig; faces: { file: string; w: number; h: number; parts: Record<string, PartCell> }; chars: CharInfo[] }
 
@@ -74,7 +75,7 @@ const VIEW_W = 1600;
 /** Dải vỉa hè bên này đường vẽ thêm dưới mép phố, để lùi camera ra mà không hở nền. */
 const EXT = 1500;
 /** Chơi dọc: chiều cao phố nhìn thấy tối thiểu (từ đỉnh trời tới 200 đơn vị dưới mép đường) — màn hình dài phóng to vừa đủ, không còn dải vỉa hè trống phía dưới. */
-const PORTRAIT_SPAN = 2540;
+const PORTRAIT_SPAN = 3100;
 const LAND_FOCUS = 0.52;
 /** Lớp đạo cụ nằm ngay sau lớp này. */
 const ACTORS_AFTER = "main";
@@ -245,6 +246,7 @@ export class World {
   setVariants(v: Record<string, number>): void {
     this.variants = { ...this.variants, ...v };
     this.applyVariants();
+    this.placeBrand(); this.placeBrandSign();
   }
   private applyVariants(): void {
     this.meta.props.forEach((p, i) => { const sp = this.propSprites[i]; if (sp && p.group) sp.visible = this.variants[p.group] === p.lv; });
@@ -309,7 +311,13 @@ export class World {
     t.scale.set(1);
     const k = Math.min(1, 226 / Math.max(1, t.width), 88 / Math.max(1, t.height)); // vừa khung trên thân xe: rộng 226, cao 88 (chừa chỗ cho nhành lá bên trái)
     t.scale.set(k * rs);
-    t.position.set((this.player.home.x - 28) * rs, 1421 * rs);
+    const sb = this.meta.stallBrand?.[Math.min(3, this.variants.canopy)];     // 0.101.11: biển tên quán trên xe chibi
+    if (sb) {
+      t.scale.set(1);
+      const k2 = Math.min(1, (sb.w - 26) / Math.max(1, t.width), (sb.h - 18) / Math.max(1, t.height));
+      t.scale.set(k2 * rs);
+      t.position.set((this.player.home.x + sb.dx) * rs, sb.y * rs);
+    } else t.position.set((this.player.home.x - 28) * rs, 1421 * rs);
     t.zIndex = 1535;                                           // ngay trên thân xe (xe xếp lớp ở y 1534), dưới khách đứng trước xe
   }
   /** Phase 37: bảng hiệu tên quán treo trên mái che — 0 chưa có, 1 bảng gỗ sơn, 2 hộp đèn (ban đêm sáng). */
@@ -330,7 +338,8 @@ export class World {
     const { g, t } = this.brandSign, on = this.signTier > 0;
     g.visible = t.visible = on;
     if (!on) return;
-    const cx = this.player.home.x - 52, cy = 1012, w = 300, h = 58;
+    const sbr = this.meta.stallBrand?.[Math.min(3, this.variants.canopy)];
+    const cx = this.player.home.x + (sbr ? sbr.cx : -52), cy = sbr ? sbr.top - 52 : 1012, w = 300, h = 58;
     const light = this.signTier >= 2;
     g.clear();
     g.roundRect((cx - w / 2 + 10) * rs, (cy - h / 2 + 10) * rs, w * rs, h * rs, 10 * rs).fill({ color: 0x2b1a12, alpha: 0.3 });             // bóng đổ
@@ -836,8 +845,8 @@ export class World {
     const layerFiles = this.meta.layers.flatMap((l) => l.chunks ? l.chunks.slice(0, 2).map((c) => [l.name + "#" + c.file, BASE + c.file + ".svg"]) : [[l.name, BASE + l.name + ".svg"]]);
     const sprFiles = [...new Set(this.meta.layers.flatMap((l) => [...(l.sprites ?? []).map((sp) => sp.file), ...(l.near ? [l.near] : [])]))].map((f) => ["spr:" + f, STREET2D + f]);
     const files = [...layerFiles, ...sprFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + (p.file ?? "props/" + p.id + ".svg")]),
-      ...RECIPES.map((r) => ["item:" + r.id, import.meta.env.BASE_URL + "art/items/" + r.icon + ".svg"]),
-      ...SPECIAL_ICONS.map((ic) => ["item:" + ic, import.meta.env.BASE_URL + "art/items/" + ic + ".svg"]),   // Phase 46: món của riêng quán
+      ...RECIPES.map((r) => ["item:" + r.id, itemSrc(r.icon)]),
+      ...SPECIAL_ICONS.map((ic) => ["item:" + ic, itemSrc(ic)]),   // Phase 46: món của riêng quán
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + (this.vehMeta[id].file ?? id + ".svg")]),
       ...Object.entries(this.vehMeta).flatMap(([id, m]) => (m.wheels ?? []).flatMap((w, i) => [["veh:" + id + ":w" + i, VEH_BASE + w.file], ...(w.over ? [["veh:" + id + ":o" + i, VEH_BASE + w.over]] : [])])),   // 0.101: bánh xe tròn để quay
@@ -1361,6 +1370,7 @@ export class World {
         this.updateNearby();
       }
       this.life.update(dt);
+      this.updatePets(dt);
       this.minds.update(dt);
       this.updateXeom(dt);
       this.signals.update(dt);
@@ -1638,6 +1648,43 @@ export class World {
 
   /** Giờ trong game (phút) — Boot báo qua setClock của phố. */
   clockMinute = 9 * 60;
+
+  /** 0.101.11: mèo và chó có động tác — mèo thở, vươn vai, nhảy nhẹ, nghiêng đầu; chó đứng vẫy đuôi rồi chạy lon ton quanh chỗ nằm. */
+  private pets: Record<string, { t: number; st: string; until: number; x: number; tx: number; dir: 1 | -1; a: number }> = {};
+  private updatePets(dt: number): void {
+    const rs = this.rasterScale;
+    for (const id of ["cat", "dog"]) {
+      const i = this.meta.props.findIndex((p) => p.id === id), sp = this.propSprites[i];
+      if (i < 0 || !sp) continue;
+      const p = this.meta.props[i];
+      const m = (this.pets[id] ??= { t: Math.random() * 10, st: "idle", until: 2 + Math.random() * 3, x: 0, tx: 0, dir: 1, a: 0 });
+      m.t += dt; m.a += dt;
+      let dx = 0, dy = 0, rot = 0, sx = 1, sy = 1 + 0.016 * Math.sin(m.t * 2.2), face = m.dir;
+      const hopOf = (len: number) => Math.sin(Math.PI * Math.min(1, m.a / len));
+      if (id === "cat") {
+        if (m.st === "idle" && m.a > m.until) { m.st = ["hop", "stretch", "look"][Math.floor(Math.random() * 3)]; m.a = 0; }
+        if (m.st === "hop") { if (m.a > 0.5) { m.st = "idle"; m.a = 0; m.until = 6 + Math.random() * 6; m.dir = m.dir === 1 ? -1 : 1; } else { dy = -hopOf(0.5) * p.h * 0.14; sy = 1 + 0.05 * Math.cos(m.a * 12); } }
+        else if (m.st === "stretch") { if (m.a > 1.4) { m.st = "idle"; m.a = 0; m.until = 5 + Math.random() * 6; } else { const u = Math.sin(Math.PI * m.a / 1.4); sx = 1 + 0.07 * u; sy = 1 - 0.07 * u; } }
+        else if (m.st === "look") { if (m.a > 2) { m.st = "idle"; m.a = 0; m.until = 5 + Math.random() * 6; } else rot = 0.1 * Math.sin(Math.PI * m.a / 2) * m.dir; }
+        face = m.dir;
+      } else {
+        if (m.st === "idle") {
+          rot = 0.05 * Math.sin(m.t * 11);                         // vẫy đuôi cả mình
+          if (m.a > m.until) { m.st = "trot"; m.a = 0; m.tx = Math.max(-110, Math.min(110, m.x + (Math.random() < 0.5 ? -1 : 1) * (50 + Math.random() * 90))); m.dir = m.tx > m.x ? 1 : -1; }
+        } else {
+          const step = 78 * dt; m.x += Math.sign(m.tx - m.x) * Math.min(step, Math.abs(m.tx - m.x));
+          dy = -Math.abs(Math.sin(m.t * 13)) * p.h * 0.05; rot = 0.04 * Math.sin(m.t * 13); sy = 1 + 0.03 * Math.cos(m.t * 26);
+          if (Math.abs(m.tx - m.x) < 1) { m.st = "idle"; m.a = 0; m.until = 3 + Math.random() * 5; }
+        }
+        dx = m.x; face = m.dir;
+      }
+      const w = sp.texture.width, h = sp.texture.height;
+      sp.pivot.set(w / 2, h);
+      sp.scale.set(sx * (id === "cat" ? 1 : face) * (id === "cat" && m.dir === -1 ? -1 : 1), sy);
+      sp.rotation = rot;
+      sp.position.set(Math.round((p.x + dx) * rs + w / 2), Math.round((p.y + dy) * rs + h));
+    }
+  }
 
   /** Xe trái cây đi theo Dì Chín: dì đứng bán thì xe đứng yên, dì đẩy xe ra / về thì xe đi trước dì, dì về rồi thì không còn xe. */
   fruitCart = { x: 0, visible: true, pushed: false };
@@ -1971,7 +2018,21 @@ export class World {
       // ô theo pixel nguyên → các ô khít nhau, không hở đường nối
       for (let px = Math.floor(x0 * rs); px < Math.ceil(x1 * rs); px += tilePx) {
         const pw = Math.min(tilePx, Math.ceil(x1 * rs) - px);
-        const tex = this.makeTexture(l.name, pw, ph, (ctx) => ctx.drawImage(img, -px, -py0, l.width * rs, H * rs));
+        const tex = this.makeTexture(l.name, pw, ph, (ctx) => {
+          // 0.102: nhà nền chibi AI của lớp xa / sau (ảnh đã làm mờ sương); biển hiệu vector vẽ đè lên
+          for (const sp of l.sprites ?? []) {
+            const sx0 = Math.floor(sp.x * rs) - px, sx1 = Math.ceil((sp.x + sp.w) * rs) - px;
+            if (sx1 <= 0 || sx0 >= pw) continue;
+            const im = this.images.get("spr:" + sp.file);
+            if (!im) continue;
+            const sy0 = Math.floor(sp.y * rs) - py0, sh = Math.ceil((sp.y + sp.h) * rs) - Math.floor(sp.y * rs);
+            ctx.save();
+            if (sp.flip) { ctx.translate(sx0 + (sx1 - sx0), 0); ctx.scale(-1, 1); ctx.drawImage(im, 0, sy0, sx1 - sx0, sh); }
+            else ctx.drawImage(im, sx0, sy0, sx1 - sx0, sh);
+            ctx.restore();
+          }
+          ctx.drawImage(img, -px, -py0, l.width * rs, H * rs);
+        });
         const sp = new Sprite(tex);
         sp.label = l.name;
         sp.position.set(px, py0);

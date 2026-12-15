@@ -1,0 +1,58 @@
+{
+ "carts": [
+  {
+   "file": "stall_cart_0.png",
+   "w": 544,
+   "h": 558,
+   "brand": {
+    "cx": 389,
+    "cy": 403,
+    "w": 160,
+    "h": 107
+   }
+  },
+  {
+   "file": "stall_cart_1.png",
+   "w": 620,
+   "h": 581,
+   "brand": {
+    "cx": 418,
+    "cy": 417,
+    "w": 173,
+    "h": 104
+   }
+  },
+  {
+   "file": "stall_cart_2.png",
+   "w": 637,
+   "h": 598,
+   "brand": {
+    "cx": 425,
+    "cy": 436,
+    "w": 174,
+    "h": 104
+   }
+  },
+  {
+   "file": "stall_cart_3.png",
+   "w": 786,
+   "h": 617,
+   "brand": {
+    "cx": 291,
+    "cy": 46,
+    "w": 356,
+    "h": 84
+   }
+  }
+ ],
+ "board": {
+  "file": "stall_board.png",
+  "w": 232,
+  "h": 280
+ },
+ "table": {
+  "file": "stall_table.png",
+  "w": 2025,
+  "h": 357
+ }
+}

@@ -1,9 +1,9 @@
 import { formatMoney } from "../core/GameState";
+import { itemSrc } from "../data/itemIcons";
 import { MAX_TIER, STALL_NAMES, UPGRADES, type UpgradeId, type Upgrades } from "../core/Upgrades";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 
 /** Bảng Nâng cấp quầy (Phase 12). */
 export class UpgradePanel extends Modal {
@@ -22,7 +22,7 @@ export class UpgradePanel extends Modal {
       const t = this.up.tier(u.id), cost = this.up.nextCost(u.id), why = this.up.blocked(u.id);
       const c = el("div", "up-card" + (why === "max" ? " max" : ""), list);
       c.dataset.upgrade = u.id;
-      img(ITEMS + u.icon + ".svg", "up-icon", c, u.name);
+      img(itemSrc(u.icon), "up-icon", c, u.name);
       const info = el("div", "up-info", c);
       const h = el("div", "up-name", info);
       el("strong", "", h, u.name);

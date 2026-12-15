@@ -1,4 +1,5 @@
 import type { Business } from "../core/Business";
+import { itemSrc } from "../data/itemIcons";
 import { TASTE_TEXT, type Relations } from "../core/Relations";
 import { QUALITY } from "../data/items";
 import { FRIENDS, HEART_MAX, friend } from "../data/stories";
@@ -9,7 +10,6 @@ import { Modal } from "./screens";
 import { portraitFile } from "../data/portraitIds";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 
 function hearts(parent: HTMLElement, n: number): HTMLElement {
   const row = el("span", "fr-hearts", parent);
@@ -85,7 +85,7 @@ export class GiftPanel extends Modal {
         b.type = "button";
         b.dataset.gift = String(i);
         b.dataset.recipe = cup.recipe;
-        img(ITEMS + r.icon + ".svg", "", b, r.name);
+        img(itemSrc(r.icon), "", b, r.name);
         el("span", "t", b, r.name);
         el("span", "sub", b, QUALITY[cup.quality]);
         b.addEventListener("click", () => done(i));

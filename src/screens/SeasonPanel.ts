@@ -1,10 +1,10 @@
 import type { Seasons } from "../core/Seasons";
+import { itemSrc } from "../data/itemIcons";
 import { RECIPES } from "../data/items";
 import { SEASON_DAYS, seasonsOn } from "../data/seasons";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 
 /** Lịch mùa (Phase 20): mùa hiện tại, sự kiện đang diễn ra (nhận quà), những gì sắp tới. Mở bằng cách chạm tờ lịch trên màn hình. */
 export class SeasonPanel extends Modal {
@@ -31,7 +31,7 @@ export class SeasonPanel extends Modal {
     const r = RECIPES.find((x) => x.id === s.recipe);
     if (r && seasonsOn()) {
       const row = el("div", "ss-recipe", this.body);
-      img(ITEMS + r.icon + ".svg", "ss-icon", row, r.name);
+      img(itemSrc(r.icon), "ss-icon", row, r.name);
       const t = el("div", "", row);
       el("strong", "", t, "Món của mùa: " + r.name);
       el("span", "", t, "Chỉ bán trong mùa này — khách rất chuộng. Pha ở Quầy hàng như món thường.");

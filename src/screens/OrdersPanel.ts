@@ -1,4 +1,5 @@
 import type { Business } from "../core/Business";
+import { itemSrc } from "../data/itemIcons";
 import { formatMoney } from "../core/GameState";
 import { TYPES, type Customers, type Seat } from "../world/Customers";
 import { button, el, img } from "./dom";
@@ -6,7 +7,6 @@ import { Modal } from "./screens";
 import { APP, type Delivery } from "../core/Delivery";
 import { portraitFile } from "../data/portraitIds";
 
-const ITEMS = import.meta.env.BASE_URL + "art/items/";
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 
 export interface OrderActions { ready(uid: number): void; brew(uid: number): void; dismiss(uid: number): void }
@@ -76,7 +76,7 @@ export class OrdersPanel extends Modal {
       const drink = el("div", "ord-drink" + (hidden ? " usual" : ""), info);
       if (hidden) el("span", "", drink, "“Như mọi khi nha!”" + (c.state === "arriving" ? " · đang tới…" : ""));
       else {
-        img(ITEMS + r.icon + ".svg", "", drink);
+        img(itemSrc(r.icon), "", drink);
         const dn = el("span", "", drink, r.name + (c.state === "arriving" ? " · đang tới…" : ""));
         if (r.custom) dn.dataset.notr = "1";   // tên món người chơi tự đặt
       }
@@ -90,7 +90,7 @@ export class OrdersPanel extends Modal {
         for (const o of this.biz.openRecipes) {
           const b = button("", opts, "", () => R.guess(c.uid, o.id));
           b.dataset.guess = o.id;
-          img(ITEMS + o.icon + ".svg", "", b);
+          img(itemSrc(o.icon), "", b);
           el("span", "", b, o.name);
         }
         const acts = el("div", "ord-actions", box);
@@ -133,7 +133,7 @@ export class OrdersPanel extends Modal {
         const info = el("div", "tb-txt", row);
         info.dataset.tablecu = String(cu.uid);
         const d = el("span", "ord-drink", info);
-        img(ITEMS + r.icon + ".svg", "", d);
+        img(itemSrc(r.icon), "", d);
         el("span", "", d, `Gọi thêm: ${r.name}`);
         const bar = el("div", "ord-bar", info);
         el("i", "", bar).style.width = Math.max(0, (cu.patience / cu.max) * 100).toFixed(0) + "%";
@@ -176,7 +176,7 @@ export class OrdersPanel extends Modal {
       const row = el("div", "dl-order " + o.state, box);
       row.dataset.dorder = String(o.id);
       const icons = el("div", "dl-items", row);
-      for (const id of o.items) img(ITEMS + this.biz.recipe(id).icon + ".svg", "", icons, this.biz.recipe(id).name);
+      for (const id of o.items) img(itemSrc(this.biz.recipe(id).icon), "", icons, this.biz.recipe(id).name);
       const info = el("div", "dl-info", row);
       el("strong", "", info, `Đơn #${o.id}: ${D.text(o.items)}`);
       const left = new Map(tray);

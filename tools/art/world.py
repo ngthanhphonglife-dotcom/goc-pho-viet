@@ -5,6 +5,7 @@ Khu phố Hiên Nhà — vẽ vector gốc, theo lớp (xa → gần). Mỗi l�
 
 Bám bố cục ảnh Master Reference nhưng mọi nét đều vẽ mới.
 """
+import json
 import math
 import os
 import random
@@ -404,7 +405,7 @@ def pole(dx):
 
 
 # 0.33.1: cột điện cách đều hơn, tránh vạch qua đường, cụm đèn tín hiệu và miệng đường nhánh (3160–3340)
-POLES = [330, CX, 2125, 3155]   # 0.37.2: cột cuối dời về trước UBND phường (trước đây chắn ngang mặt tiền UBND)
+POLES = [330, CX + 76, 2125, 3155]   # 0.37.2: cột cuối dời về trước UBND phường (trước đây chắn ngang mặt tiền UBND)
 
 
 def wires():
@@ -547,11 +548,46 @@ def sign_post(x, y, h=420):
     return outlined([rect(x - 6, y - h, 12, h, "#8E8A82", 3)], 3) + "\n" + ellipse(x, y, 22, 6, "#000000", 'opacity="0.15"')
 
 
+
+BACKDROP = {"far": [], "back": []}
+
+
+def ai_backdrop():
+    """Nhà nền chibi AI cho lớp xa / sau (street2d_backdrop.py): xếp nối tiếp, xen kẽ kiểu và chiều lật, cao thấp khác nhau, không đặt trùng hai nhà giống nhau liền nhau."""
+    with open(os.path.join(HERE, "..", "..", "public", "art", "street2d", "backdrop.json"), encoding="utf-8") as f:
+        meta = json.load(f)
+    ids = sorted(meta)
+    out = {}
+    for name, LW, prefix, base, lo, hi, seed, gap in [("back", 1080 + int((WW - 1080) * 0.5), "bk_", 1340, 1.18, 1.5, 7, (-30, 40)),
+                                                       ("far", 1080 + int((WW - 1080) * 0.25), "fr_", 1320, 1.35, 1.75, 19, (-10, 30))]:
+        rnd = random.Random(seed)
+        lst, x, last = [], -60, None
+        order = []
+        while x < LW + 60:
+            if not order:
+                order = ids[:]
+                rnd.shuffle(order)
+                if order[0] == last:
+                    order.append(order.pop(0))
+            k = order.pop(0)
+            last = k
+            m = meta[k]
+            sc = rnd.uniform(lo, hi)
+            w = round(m["w"] * sc)
+            h = round(w * m["h"] / m["w"])
+            lst.append({"file": prefix + k + ".png", "x": x, "y": base - h, "w": w, "h": h, "flip": rnd.random() < 0.5, "id": k})
+            x += w + rnd.randint(*gap)
+        out[name] = lst
+    return out
+
+
 # ---------------------------------------------------------------- lớp xa
 
 def layer_far():
     """Dãy nhà rất xa (parallax 0.25), màu nhạt."""
     LW = 1080 + int((WW - 1080) * 0.25)
+    if AI2D:   # nhà chibi AI (BACKDROP["far"]) vẽ bằng ảnh; không còn nhà vector
+        return LW, ""
     rnd = random.Random(31)
     b = []
     x = -30
@@ -579,6 +615,13 @@ def layer_far():
 def layer_back():
     """Nhà phía sau (parallax 0.5). Nhà hồng của Phase 0 nằm đúng vị trí cũ khi camera ở giữa."""
     LW = 1080 + int((WW - 1080) * 0.5)
+    if AI2D:   # nhà chibi AI (BACKDROP["back"]); chỉ vẽ lại biển trường / điện lực lên đúng căn gần vị trí đó
+        b = []
+        for target, lines_, bg in [(1080 + (6660 - 1080) * 0.5, [("TRƯỜNG TIỂU HỌC", 26), ("HIÊN NHÀ", 30)], "#2F65A7"),
+                                   (1080 + (8100 - 1080) * 0.5, [("ĐIỆN LỰC", 30), ("HIÊN NHÀ", 24)], "#C8362E")]:
+            sp = min(BACKDROP["back"], key=lambda q: abs(q["x"] + q["w"] / 2 - target))
+            b.append(sign_board(sp["x"] + sp["w"] * 0.12, sp["y"] + sp["h"] * 0.12, sp["w"] * 0.76, 92, bg, lines_, "#FFF8EC"))
+        return LW, "\n".join(b)
     rnd = random.Random(41)
     b = []
     houses = [(20, 270, 520, "#DCCBA4", "#B5583F"), (330, 310, 400, "#C9D9C4", None), (1090, 280, 500, "#E5D2A9", "#B5583F"),
@@ -1424,7 +1467,7 @@ def build_props():
     b.append(rect(66, 822, 9, 856, "#000000", 0, 'opacity="0.18"'))
     b += [outlined([rect(70, 835, 170, 100, "#2F65A7", 10)], 4), rect(80, 845, 150, 80, "none", 6, 'stroke="#FFFFFF" stroke-width="3"'),
           text("ĐƯỜNG", 155, 875, 22, "#FFFFFF", "Bold"), text("HIÊN NHÀ", 155, 912, 32, "#FFFFFF", "Bold")]
-    prop("street_sign", b, 1680, CX)
+    prop("street_sign", b, 1680, CX - 46)
     b = [oshadow(80, 1660, 130, 44, 0.32), outlined([circle(110 + 44 * DX, 1660 + 44 * DY, 14, "#2E2B2B"), circle(190 + 44 * DX, 1660 + 44 * DY, 14, "#2E2B2B")], 3),
          obox(88, 1650, 124, 172, 42, "#3F8A4F"), obox(80, 1478, 140, 28, 48, "#337443", top="#4FA060"),
          text("GIỮ", 150, 1530, 24, "#E7F2DC", "Bold"), text("PHỐ SẠCH", 150, 1562, 22, "#E7F2DC", "Bold"), text("ĐẸP", 150, 1594, 24, "#E7F2DC", "Bold"),
@@ -1470,7 +1513,7 @@ def build_props():
 
 # ---------------------------------------------------------------- xuất file
 
-SOLID = {"pole_": None, "cat": None, "toolbox": None, "dog": [CX + 1005, CX + 1075], "parasol": [224, 276], "street_sign": [CX + 52, CX + 76],
+SOLID = {"pole_": None, "cat": None, "toolbox": None, "dog": [CX + 1005, CX + 1075], "parasol": [224, 276], "street_sign": [CX + 6, CX + 30],
          "bus_stop": [2818, 2842], "river_sign": [3128, 3152], 
          "cart_style_": None, "canopy_": None, "machine_": None, "cart_deco_": None, "chalkboard_": None, "seats_": None}
 # đạo cụ thuộc về quầy cà phê: dời quầy thì đi theo (Phase 19)
@@ -1479,7 +1522,7 @@ STALL_EXACT = {"stool_a", "stool_b", "table_red"}
 STALL_HOTSPOTS = ("cart", "menu")
 # vật cản tĩnh trên vỉa hè (gốc cây, cột điện): [x0, y0, x1, y1]
 ZONE_LAMPS = [Z_PARK[0] + 530, Z_PARK[0] + 1130, Z_RIVER[0] + 440, Z_RIVER[0] + 780]
-SOLIDS = ([[CX + 25, 1300, CX + 105, 1346], [2683, 1300, 2729, 1348]] + [[dx + 100, 1690, dx + 150, 1724] for dx in POLES]
+SOLIDS = ([[CX - 180, 1300, CX - 100, 1346], [2683, 1300, 2729, 1348]] + [[dx + 100, 1690, dx + 150, 1724] for dx in POLES]
           + [[tx - 22, 1300, tx + 24, 1348] for tx in ZONE_TREES] + [[lx - 16, 1300, lx + 16, 1334] for lx in ZONE_LAMPS])
 
 
@@ -1516,6 +1559,21 @@ NEAR_ROW = [0]
 PROPS2D = {}
 
 
+def stall_brand():
+    """Biển tên quán trên từng xe (đơn vị phố, dx so với chỗ người bán đứng) để game viết tên quán đè lên."""
+    out = []
+    for c in STALL2D.get("carts", []):
+        b = c["brand"]
+        x0, y0 = STALL_CART_CX - c["w"] // 2, STALL_CART_BOTTOM - c["h"]
+        out.append({"dx": x0 + b["cx"] - (CX + 662), "y": y0 + b["cy"], "w": b["w"], "h": b["h"], "top": y0, "cx": x0 + c["w"] // 2 - (CX + 662)})
+    return out
+PROP_SCALE = {"parasol": 0.55, "table_blue": 0.7, "table_red": 0.7, "stool_a": 0.7, "stool_b": 0.7, "stool_blue_a": 0.7, "stool_blue_b": 0.7,
+              "bike_red": 0.75, "bike_blue": 0.75, "bike_fix": 0.75, "bicycle": 0.8, "pot_alley": 0.7, "pot_c1": 0.7, "pot_c2": 0.7,
+              "bench_l": 0.75, "bench_r": 0.75, "zbench_0": 0.75, "zbench_1": 0.75, "bin": 0.8, "street_sign": 0.72, "bus_stop": 0.8, "river_sign": 0.75}
+STALL2D = {}     # 0.101.11: xe cà phê 4 cấp + bảng phấn chibi (tools/art/stall_pack.py)
+STALL_CART_CX, STALL_CART_BOTTOM = 1723, 1538     # giữa-đáy của xe mới trên phố
+
+
 def scenery_sprites():
     """Phase 86 đợt 2: cây, cổng + đài phun nước công viên, lan can + sông + đồi bờ sông (ảnh AI, vẽ đè lên khúc SVG)."""
     import json as _j
@@ -1529,8 +1587,8 @@ def scenery_sprites():
         hh = round(h if h else a["h"] * (w / a["w"] if wid else scale))
         out.append({"file": a["file"], "x": round(x if x is not None else cx - w / 2), "y": round(y if y is not None else bottom - hh), "w": w, "h": hh, "top": True, "id": sid or key})
 
-    put("tree_p1", CX + 150, 1348, 1.15, sid="tree_street")
-    put("tree_p3", 2930, 1348, 0.62, sid="tree_small")
+    put("tree_p1", CX - 140, 1348, 0.55, sid="tree_street")
+    # 0.101.11: bỏ cây nhỏ ở 2930 (che biển CHO THUÊ)
     for i, tx in enumerate(ZONE_TREES):
         put(["tree_p2", "tree_p4"][i % 2], tx, 1348, 1.0, sid="tree_zone%d" % i)
     X0, X1 = Z_PARK
@@ -1600,6 +1658,8 @@ def main():
     for f in os.listdir(os.path.join(OUT, "props")):
         os.remove(os.path.join(OUT, "props", f))
 
+    if AI2D:
+        BACKDROP.update(ai_backdrop())
     lw_far, far = layer_far()
     lw_back, back = layer_back()
     lw_main, main_chunks = layer_main()
@@ -1630,6 +1690,8 @@ def main():
         fit_hotspots(sprites)
         with open(os.path.join(sdir, "props.json"), encoding="utf-8") as f:
             PROPS2D.update(json.load(f))
+        with open(os.path.join(sdir, "stall.json"), encoding="utf-8") as f:
+            STALL2D.update(json.load(f))
     for name, lw, body, par, defs in [("far", lw_far, far, 0.25, ""), ("back", lw_back, back, 0.5, ""), ("main", lw_main, None, 1, ROAD_DEFS),
                                       ("front", lw_front, front, 1.25, "")]:
         if name == "main":
@@ -1646,8 +1708,12 @@ def main():
             continue
         with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
             f.write(svg(lw, H, body, name, defs))
-        im, bb = render_bbox(body, lw, defs)
-        layers.append({"name": name, "width": lw, "parallax": par, "bbox": bb})
+        if AI2D:
+            bb = [0, 250, lw, 1408 if name == "back" else 1376] if name in BACKDROP else render_bbox(body, lw, defs)[1]
+            layers.append({"name": name, "width": lw, "parallax": par, "bbox": bb, "sprites": BACKDROP.get(name, [])})
+        else:
+            im, bb = render_bbox(body, lw, defs)
+            layers.append({"name": name, "width": lw, "parallax": par, "bbox": bb})
         print("ok", name, lw, bb)
 
     props = []
@@ -1656,14 +1722,35 @@ def main():
         im, bb = render_bbox(body, WW)
         bw, bh = bb[2] - bb[0], bb[3] - bb[1]
         ai = PROPS2D.get(AI_PROPS.get(pid)) if AI2D else None
+        stall_xy = None
+        if AI2D and STALL2D:
+            if pid.startswith("canopy_"):
+                ai = STALL2D["carts"][int(pid[-1])]
+                stall_xy = (STALL_CART_CX - ai["w"] // 2, STALL_CART_BOTTOM - ai["h"])
+            elif pid == "cart" or pid.startswith(("machine_", "cart_style_", "cart_deco_")):
+                ai = {"file": "stall_blank.png", "w": 2, "h": 2}      # đã nằm trong ảnh xe mới
+            elif pid.startswith("chalkboard"):
+                ai = STALL2D["board"]
+                stall_xy = (round((bb[0] + bb[2]) / 2 - ai["w"] / 2) + 55, bb[3] - ai["h"])     # dời sang phải để khỏi che biển tên trên xe
         solid0 = SOLID.get(pid, SOLID.get(pid.rstrip("0123456789"), [bb[0] + bw * 0.14, bb[0] + bw * 0.86]))
         if ai:   # ảnh AI: đặt giữa-đáy trùng bbox cũ (chân đồ vật không đổi chỗ)
             sdir = os.path.join(OUT, "..", "street2d")
             nw, nh = ai["w"], ai["h"]
+            k = PROP_SCALE.get(pid, 1.0) if not stall_xy else 1.0
+            if k != 1.0:   # 0.101.11: đồ vỉa hè thu nhỏ cho hợp với nhà và người
+                nw, nh = round(nw * k), round(nh * k)
+                cxm = (bb[0] + bb[2]) / 2
+                if isinstance(solid0, (list, tuple)):
+                    solid0 = [cxm + (v - cxm) * k for v in solid0]
             nx, ny = round((bb[0] + bb[2]) / 2 - nw / 2), bb[3] - nh
-            shutil.copy(os.path.join(sdir, ai["file"]), os.path.join(OUT, "props", pid + ".png"))
+            if stall_xy:
+                nx, ny = stall_xy
+            src_im = Image.open(os.path.join(sdir, ai["file"])).convert("RGBA")
+            if k != 1.0:
+                src_im = src_im.resize((nw, nh), Image.LANCZOS)
+            src_im.save(os.path.join(OUT, "props", pid + ".png"))
             pim = Image.new("RGBA", (WW // 2, H // 2), (0, 0, 0, 0))
-            sm = Image.open(os.path.join(sdir, ai["file"])).convert("RGBA").resize((max(1, nw // 2), max(1, nh // 2)), Image.LANCZOS)
+            sm = src_im.resize((max(1, nw // 2), max(1, nh // 2)), Image.LANCZOS)
             pim.alpha_composite(sm, (max(0, nx // 2), max(0, ny // 2)))
             im, bb, bw, bh = pim, [nx, ny, nx + nw, ny + nh], nw, nh
             data = None
@@ -1698,7 +1785,7 @@ def main():
         panorama.crop((a // 2, 560 // 2, c // 2, 1460 // 2)).resize((300, 250), Image.LANCZOS).convert("RGB").save(os.path.join(zdir, zid + ".png"), optimize=True)
     print("props", len(props), "hotspots", len(HOTSPOTS))
     with open(os.path.join(OUT, "layers.json"), "w", encoding="utf-8") as f:
-        json.dump({"width": WW, "height": H, "focusY": 1380, "layers": layers, "props": props, "hotspots": [dict(h, stall=True) if h["id"] in STALL_HOTSPOTS else h for h in HOTSPOTS], "solids": SOLIDS, "lights": lights(), "walk": [40, 1304, WW - 40, 1772]}, f, ensure_ascii=False, indent=1)
+        json.dump({"width": WW, "height": H, "focusY": 1380, "layers": layers, "props": props, "hotspots": [dict(h, stall=True) if h["id"] in STALL_HOTSPOTS else h for h in HOTSPOTS], "solids": SOLIDS, "lights": lights(), "walk": [40, 1304, WW - 40, 1772], "stallBrand": stall_brand()}, f, ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":
