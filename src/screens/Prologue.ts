@@ -71,7 +71,8 @@ export class Prologue {
   private show(): void {
     const s = this.scenes[this.at];
     this.line = 0;
-    this.img.src = ART + s.art + "_" + this.gender + ".svg";
+    this.img.src = ART + s.art + "_" + this.gender + ".jpg";
+    this.el.dataset.g = this.gender;
     this.dots.replaceChildren(...this.scenes.map((_, i) => { const d = document.createElement("i"); if (i <= this.at) d.className = "on"; return d; }));
     this.el.dataset.scene = s.id;
     this.nameEl.hidden = s.input !== "brand";

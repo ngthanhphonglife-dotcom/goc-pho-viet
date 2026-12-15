@@ -210,11 +210,13 @@ if __name__=="__main__":
     (tp,ts,tr),st=pick(date)
     if os.environ.get('GPV_TOPICS'): tp,ts,tr=[next(x for x in T if x['k']==k) for k in os.environ['GPV_TOPICS'].split(',')]
     look=look_for(date,st); JIT=look['jit']
+    if os.environ.get('GPV_STORY'): look['story']=os.environ['GPV_STORY']
     d=f"{OUT}/{date}"; os.makedirs(d,exist_ok=True)
     # story và reel đổi màu + bố cục so với bài đăng và so với nhau
     r=random.Random(date.toordinal()*13+5); ths=[x for x in THEMES if x!=look["theme"]]; lays=["duoi","tren","the"]
     ls=dict(look,theme=r.choice(ths),dir=r.choice([-1,1]),jit=r.randrange(-260,261))
     lr=dict(look,theme=r.choice([x for x in THEMES if x!=ls["theme"]]),story=r.choice([x for x in lays if x!=look["story"]]),dir=-ls["dir"],jit=r.randrange(-260,261),seed=r.randrange(1000),cap=(look["cap"]+37)%100)
+    if os.environ.get('GPV_STORY'): lr['story']=os.environ['GPV_STORY']
     JIT=look["jit"]; post(tp,d+"/bai.png",look)
     JIT=ls["jit"]; story(ts,d+"/tin.png",ls)
     if not os.environ.get("GPV_NOREEL"): JIT=lr["jit"]; reel(tr,d+"/reel.mp4",lr)

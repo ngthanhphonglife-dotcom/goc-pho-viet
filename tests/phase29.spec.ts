@@ -43,7 +43,7 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   expect(await G(page, "[P.state.scene, P.state.line, S.gender, S.look, d.state.open, T.step]")).toEqual(["office", 0, "f", "player_f", false, "intro"]);
   await expect(pro(page).locator(".pro-text")).toContainText("Cả tầng chỉ còn mình Thảo");
   await expect.poll(() => pro(page).locator(".pro-art").evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  expect(await pro(page).locator(".pro-art").getAttribute("src"), "tranh theo nhân vật nữ").toContain("office_f.svg");
+  expect(await pro(page).locator(".pro-art").getAttribute("src"), "tranh theo nhân vật nữ").toContain("office_f.jpg");
   const pc = (await pro(page).locator(".pro-card").boundingBox())!;
   expect(pc.x).toBeGreaterThanOrEqual(0);
   expect(pc.y).toBeGreaterThanOrEqual(0);
@@ -285,16 +285,16 @@ test("Phase 29: màn mở đầu khi xoay ngang và bản tiếng Anh", async ({
 
 test("0.29.1: tranh có người theo nam / nữ, lý do nghỉ việc có tác dụng, thương hiệu trên sổ", async ({ page }, info) => {
   const errors = await boot(page, info.project.metadata?.safe as Safe, { tutorial: true, prologue: true });
-  // đủ 10 tranh (5 cảnh × nam / nữ), tranh nào cũng có người (nhóm hình nhân vật có bóng đổ dưới chân)
-  const arts = await page.evaluate(async () => { const out: [string, number, number][] = []; for (const g of ["m", "f"]) for (const n of ["office", "resign", "cart", "spot", "dayone"]) { const r = await fetch(`art/story/${n}_${g}.svg`); const t = await r.text(); out.push([n + "_" + g, r.status, (t.match(/opacity="0.16"/g) ?? []).length]); } return out; });
-  expect(arts.length).toBe(10);
-  for (const [n, status, people] of arts) { expect(status, n).toBe(200); expect(people, n + " phải có người").toBeGreaterThanOrEqual(n.startsWith("resign") ? 3 : n.startsWith("cart") || n.startsWith("spot") ? 2 : 1); }
+  // đủ 12 tranh (6 cảnh × nam / nữ) và 9 chân dung truyện, tất cả tải được và là ảnh thật
+  const arts = await page.evaluate(async () => { const out: [string, number, string, number][] = []; const files = [...["m", "f"].flatMap((g) => ["office", "resign", "cart", "spot", "dayone", "room"].map((n) => `${n}_${g}.jpg`)), ...["me", "batam", "boss", "mate", "totruong", "hanh", "hai", "khoa", "khachla"].map((n) => `p_${n}.png`)]; for (const f of files) { const r = await fetch(`art/story/${f}`); const b = await r.blob(); out.push([f, r.status, r.headers.get("content-type") ?? "", b.size]); } return out; });
+  expect(arts.length).toBe(21);
+  for (const [n, status, type, size] of arts) { expect(status, n).toBe(200); expect(type, n).toMatch(/^image\//); expect(size, n).toBeGreaterThan(8_000); }
 
   // nam, lý do "vì gia đình": Chú Tư và Cô Ba quý sớm hơn; tranh bản nam; Chú Tư nhắc đúng lý do
   await open(page, "Phong", "m", "Cà phê Sáng");
   await page.locator('[data-panel="start"]').tap();
   await expect(pro(page)).toBeVisible({ timeout: 30_000 });
-  expect(await pro(page).locator(".pro-art").getAttribute("src")).toContain("office_m.svg");
+  expect(await pro(page).locator(".pro-art").getAttribute("src")).toContain("office_m.jpg");
   for (const pick of ["", "family", "old", "hoasua", ""]) { await readScene(page); if (pick) await pro(page).locator(`[data-choice="${pick}"]`).tap(); await next(page).tap(); }
   await expect(pro(page)).toBeHidden();
   expect(await G(page, "[s.money, s.stock.beans, b.relations.get('chutu').pts, b.relations.get('coba').pts, b.story.motive]")).toEqual([1_000_000, 500, 12, 12, "family"]);

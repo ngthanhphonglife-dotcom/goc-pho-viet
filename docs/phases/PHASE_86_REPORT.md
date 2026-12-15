@@ -68,7 +68,7 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Bánh xe:** `vehicle_wheels.py` thêm bánh cho 3 xe tải và 4 xe máy mới (cắt bánh thật từ ảnh để quay; xe ga chỉ bánh trước vì bánh sau bị thân che; `RFIX` ép bán kính 61 cho xe naked / Cub vì dò tự động lấy nhầm chắn bùn). Danh sách `SYNTH` thu hẹp, chỉ xe cũ còn dùng bánh vẽ giả.
 - **Giao thông:** `Traffic.ts` thêm `moto_girl`, `moto_office`, `moto_worker`, `moto_mom` vào bảng sinh xe và vào `TURN_AS` (rẽ vào nhánh thì thành xe máy nhìn sau).
 - **Test:** `tests/phase87.spec.ts` kiểm tra bảng Chú Năm / Cô Út đã nạp, xe mới là PNG và có bánh. Đã chụp thử trong game: xe sạch, đúng cỡ, bánh quay.
-- **Còn kiểu cũ:** ảnh chân dung trong hộp thoại, ảnh nhân vật chính trong quán (isometric), xe chuỗi công an / dịch vụ trong `StreetLaw.ts` vẫn chạy hướng cũ, 4 nhân vật chính (Chú Tư, Cô Ba, Mai, Ông Bảy) chưa có bảng 5 dáng.
+- **Còn kiểu cũ:** ảnh nhân vật chính trong quán (isometric), xe chuỗi công an / dịch vụ trong `StreetLaw.ts` vẫn chạy hướng cũ, 4 nhân vật chính (Chú Tư, Cô Ba, Mai, Ông Bảy) chưa có bảng 5 dáng.
 
 ## 0.101.5: người đứng đợi món hết "đứng hình"
 - **Lỗi (video 13:29):** khách xếp hàng đợi món đứng trơ như ảnh tĩnh. Từ 0.101 người đứng yên dùng một khung ảnh cố định (`stand`) nên mất nhịp thở và đung đưa của bộ xương cũ.
@@ -141,6 +141,14 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Biểu tượng:** nước cam (`drink_camep`) và phin cà phê (`tool_coffee`) thành PNG chibi; từ nay không còn biểu tượng đồ uống / dụng cụ nào dùng hình vector cũ.
 - **Kiểm tra:** chụp quầy cấp 1 và 3 với bàn ghế, mèo ngủ / ngồi trên ghế; phase8/12/14/42/87 đạt (phase14 đôi khi rớt ca lách vật cản, ngẫu nhiên, đã có từ trước).
 - **Còn kiểu cũ:** tranh dẫn truyện (intro).
+
+## 0.101.14: tranh mở đầu và chân dung truyện vẽ lại bằng ảnh chibi
+- **Ảnh mới (Gemini, anh gửi):** 12 tranh cảnh 16:9 (văn phòng 21:00, nộp đơn nghỉ việc, xe bán, tìm chỗ, ngày đầu mở quán, phòng trọ × nam / nữ) và 1 bảng 9 chân dung (Mẹ, Bà Tám, Anh Quân, Chị Vy, Bác Sáu, Chị Hạnh, Cô Hai, Anh Khoa, khách vội). Nguồn nằm ở `tools/art/story_src/`.
+- **Đóng gói:** `tools/art/story_pack.py` bỏ viền giấy (khung trắng bản nam, giấy loang bản nữ), vá dấu sao Gemini ở góc dưới phải (chọn khối sáng gần đúng vị trí đó), cắt giữa đúng 16:9, ra `public/art/story/<cảnh>_<m|f>.jpg` 1280x720. Chân dung tách nền trắng bằng vùng trắng nối với mép (áo trắng bên trong nét viền được giữ), 400x400 bảng 256 màu như chân dung cũ → `p_<id>.png`, ghi `STORY_PNG` trong `portraitIds.ts`. Thư mục tranh còn 3 MB.
+- **Code:** `Prologue.ts`, `EventPanel.ts`, `AlbumPanel.ts` đọc `.jpg`; `whoFile()` trả `.png` cho `story/p_x` có trong `STORY_PNG`, chưa có (Cô Út đồng nát, bảo vệ) giữ `.svg`; `DebtPanel.ts` dùng `p_me.png`, `p_hanh.png`. Khung tranh đổi 1080:680 → 16:9 (`.pro-art`, `.pro-artbox`, `.ev-art`). Đã xoá 12 SVG cảnh và 9 SVG chân dung cũ.
+- **Tên quán trên xe:** tấm biển trên thân xe trong tranh nhỏ (≈9% bề ngang) nên phone đọc không ra. `.pro-cartname` giờ vẽ một tấm biển gỗ kem to hơn (17% x 17%) đè đúng chỗ, lệch riêng cho bản nữ (`[data-g="f"]`, `dataset.g` đặt trong `Prologue.show`); chữ co theo độ dài tên như cũ.
+- **Test:** `phase29.spec.ts` kiểm 12 tranh + 9 chân dung tải được là ảnh thật (thay phép đếm bóng đổ của SVG) và đuôi `.jpg`; `phase31.spec.ts` sửa ví dụ `room_m.jpg` và đợi bảng sự kiện mở xong rồi mới đo chiều cao nút (đo giữa lúc phóng to làm test lúc đạt lúc trượt).
+- **Còn kiểu cũ:** chân dung Cô Út đồng nát (`p_cout.svg`), bảo vệ (`p_guard.svg`); bảng có thêm chân dung anh Tín giao hàng và nhóm bạn cũ nhưng chưa có sự kiện nào dùng nên chưa đóng gói.
 
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
