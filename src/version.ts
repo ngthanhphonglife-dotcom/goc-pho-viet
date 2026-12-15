@@ -1,2 +1,2 @@
 /** Phiên bản hiển thị ở Menu chính. Tăng mỗi phase. */
-export const VERSION = "0.101.20";
+export const VERSION = "0.101.21";

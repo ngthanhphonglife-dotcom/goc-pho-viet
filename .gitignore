@@ -10,3 +10,4 @@ public/voice/
 # Ảnh chụp màn hình do test Playwright tạo ra
 docs/screens/
 tools/art/iso2_src/
+tools/art/hud_src/

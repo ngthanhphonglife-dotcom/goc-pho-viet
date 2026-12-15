@@ -373,3 +373,56 @@ body {
 .ticket .bar { display: block; height: calc(10 * var(--u)); margin-top: calc(6 * var(--u)); background: rgba(75, 46, 46, .18); border-radius: calc(6 * var(--u)); overflow: hidden; }
 .ticket .bar u { display: block; height: 100%; width: 100%; border-radius: calc(6 * var(--u)); }
 .ticket.dirty { background: #e9e2d6; width: calc(150 * var(--u)); }
+
+/* ================= Phase 90 (0.101.21): HUD vẽ lại chibi — khung, nút, cần điều khiển dùng tranh trong art/hud (tools/art/hud_pack.py) =================
+   Khung nền là ::before (chín mảnh) nên bố cục chữ / biểu tượng giữ nguyên như bản cũ. */
+:root { --ink2: #6b4129; }
+.panel, .btn.panel { background: transparent; border: 0; box-shadow: none; }
+.calendar, .weather, .pill, .quest, .bottom-nav { filter: drop-shadow(0 calc(5 * var(--u)) calc(6 * var(--u)) rgba(40, 20, 10, 0.28)); }
+.ring { display: none; }
+.calendar::before, .weather::before, .pill::before, .quest::before { content: ""; position: absolute; z-index: -1; pointer-events: none; border-style: solid; }
+.calendar::before { left: 0; right: 0; top: calc(-24 * var(--u)); bottom: 0; border-width: calc(70 * var(--u)) calc(12 * var(--u)) calc(14 * var(--u)); border-image: url("/art/hud/pan_calendar.png") 122 22 24 fill / calc(70 * var(--u)) calc(12 * var(--u)) calc(14 * var(--u)) stretch; }
+.calendar .head { margin: calc(-12 * var(--u)) calc(14 * var(--u)) 0; height: calc(52 * var(--u)); background: transparent; color: #fff; font-size: calc(30 * var(--u)); text-shadow: 0 calc(2 * var(--u)) 0 rgba(120, 30, 20, 0.55); }
+.calendar .weekday { margin-top: calc(14 * var(--u)); font-size: calc(26 * var(--u)); }
+.calendar .clock { font-size: calc(46 * var(--u)); }
+
+.weather::before { inset: 0; border-width: calc(34 * var(--u)); border-image: url("/art/hud/pan_weather.png") 80 fill / calc(34 * var(--u)) stretch; }
+.weather .icon { margin-left: calc(10 * var(--u)); width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
+.weather .txt { margin-right: calc(18 * var(--u)); padding-top: calc(8 * var(--u)); }
+.weather .label { font-size: calc(22 * var(--u)); }
+.weather .temp { font-size: calc(34 * var(--u)); }
+.quest-toggle, .quest[data-mode="mini"] .quest-toggle { background: transparent !important; }
+
+.pill::before { inset: 0; border-width: calc(43 * var(--u)); }
+.money::before { border-image: url("/art/hud/pan_pill_l.png") 90 fill / calc(43 * var(--u)) stretch; }
+.reputation::before { border-image: url("/art/hud/pan_pill_s.png") 60 fill / calc(41 * var(--u)) stretch; }
+.money .icon { margin-left: calc(18 * var(--u)); width: calc(66 * var(--u)); height: calc(56 * var(--u)); }
+.reputation .icon { margin-left: calc(18 * var(--u)); width: calc(54 * var(--u)); height: calc(52 * var(--u)); }
+.money .value { font-size: calc(32 * var(--u)); padding-left: calc(6 * var(--u)); }
+.add-money { background: url("/art/hud/ic_plus.png") center / 100% 100% no-repeat; border: 0; color: transparent; font-size: 0; width: calc(64 * var(--u)); height: calc(64 * var(--u)); margin-right: calc(16 * var(--u)); }
+.settings-btn .icon { filter: drop-shadow(0 calc(4 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, 0.3)); }
+
+.quest { background: transparent !important; }
+.quest::before { inset: 0; border-width: calc(30 * var(--u)) calc(46 * var(--u)) calc(40 * var(--u)); border-image: url("/art/hud/pan_scroll.png") 54 82 74 fill / calc(30 * var(--u)) calc(46 * var(--u)) calc(40 * var(--u)) stretch; }
+.qrow .box { background: url("/art/hud/chk_off.png") center / 100% 100% no-repeat; border: 0; }
+.qrow.done .box { background: url("/art/hud/chk_on.png") center / 100% 100% no-repeat; }
+.qrow .box .icon { display: none !important; }
+.qrow .bar { background: url("/art/hud/bar_track.png") center / 100% 100% no-repeat; }
+.qrow .bar i { background: url("/art/hud/bar_fill.png") left center / auto 100% repeat-x; }
+
+.rbtn { background: url("/art/hud/btn_side.png") center / 100% 100% no-repeat; border: 0; box-shadow: none; filter: drop-shadow(0 calc(5 * var(--u)) calc(5 * var(--u)) rgba(40, 20, 10, 0.3)); }
+.rbtn.pressed, .rbtn:active { background-image: url("/art/hud/btn_side_down.png"); filter: drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(40, 20, 10, 0.3)); }
+
+.bottom-nav { border: 0; border-radius: 0; background: url("/art/hud/bar_nav.png") center / 100% 100% no-repeat; }
+.nbtn .lbl { bottom: calc(24 * var(--u)); font-size: calc(26 * var(--u)); }
+.nbtn .icon { top: calc(20 * var(--u)); }
+.divider { background: rgba(120, 78, 40, 0.45); width: calc(5 * var(--u)); }
+.sell-btn { width: calc(340 * var(--u)); margin-left: calc(-170 * var(--u)); aspect-ratio: 460 / 398; bottom: calc(18 * var(--u)); border: 0; border-radius: 0; background: url("/art/hud/sell.png") center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 calc(8 * var(--u)) calc(8 * var(--u)) rgba(40, 20, 10, 0.4)); color: var(--ink2); }
+.sell-btn:active, .sell-btn.pressed { background-image: url("/art/hud/sell_down.png"); transform: translateY(calc(4 * var(--u))) scale(0.97); }
+.sell-btn .icon { display: none; }
+.sell-btn .lbl { left: 14%; right: 14%; bottom: 14%; font-size: calc(34 * var(--u)); color: var(--ink2); }
+
+.joystick { background: url("/art/hud/joy_base.png") center / 100% 100% no-repeat; border: 0; box-shadow: none; opacity: 0.9; }
+.joystick.on { background-color: transparent; opacity: 1; }
+.joystick .ar { display: none; }
+.joystick .knob { background: url("/art/hud/joy_knob.png") center / 100% 100% no-repeat; border: 0; box-shadow: 0 calc(5 * var(--u)) calc(6 * var(--u)) rgba(40, 20, 10, 0.3); }
