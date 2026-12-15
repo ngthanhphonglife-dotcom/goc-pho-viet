@@ -26,6 +26,10 @@ const STATIONED: Stationed[] = [
   // Phase 19: người ở các khu mới (lịch theo giờ trong data/schedules.ts)
   { id: "cosau", x: 4825, y: 1332, dir: 1, script: [["idle", 4], ["wave", 1.8], ["idle", 3], ["talk", 2.4]] },
   { id: "chunam", x: 5090, y: 1332, dir: -1, script: [["idle", 4], ["talk", 2.4], ["idle", 3], ["wave", 1.6]] },
+  // 0.101.27: 3 người bán hàng rong mới (chibi)
+  { id: "conam", x: 3370, y: 1345, dir: 1, script: [["idle", 4], ["serve", 2.5], ["idle", 3], ["talk", 2.4], ["wave", 1.6]] },
+  { id: "chutam", x: 4390, y: 1345, dir: -1, script: [["idle", 4], ["serve", 2.5], ["idle", 3], ["talk", 2.4], ["wave", 1.6]] },
+  { id: "comuoi", x: 5360, y: 1340, dir: -1, script: [["idle", 4], ["wave", 1.8], ["idle", 3], ["talk", 2.4], ["serve", 2.5]] },
   { id: "ongbay", x: 6290, y: 1452, dir: 1, script: [["sit", 7], ["talk", 2.6], ["sit", 5]] },
   { id: "bena", x: 6480, y: 1500, dir: -1, script: [["idle", 2.5], ["wave", 1.6], ["idle", 2], ["talk", 2.2]] },
   { id: "anhphong", x: 7900, y: 1316, dir: 1, script: [["idle", 4], ["talk", 2.4], ["idle", 3], ["wave", 1.4]] },
@@ -40,6 +44,9 @@ const MURMURS: Record<string, { talk?: string[]; wave?: string[]; fix?: string[]
   mai: { talk: ["Bản vẽ này mai phải nộp rồi…", "Chị chủ quán ơi, ly mới ngon quá!"], wave: ["Chào chị nè!"] },
   cosau: { talk: ["Gánh rau của má, tươi lắm nghen!", "Chợ hôm nay đông hơn hôm qua."], wave: ["Mời cô chú ghé chợ!"] },
   chunam: { talk: ["Trái cây tươi, ngọt lắm nghen!", "Xoài này chín cây, không ép."], wave: ["Chào buổi sáng!"] },
+  conam: { talk: ["Bánh mới ra lò, còn nóng đây!", "Bánh bò, bánh da lợn, cô làm sáng nay."], wave: ["Cô Năm đây, ghé mua bánh nghen!"] },
+  chutam: { talk: ["Trà nóng pha sẵn, uống cho ấm bụng.", "Trà này chú nấu từ sáng sớm."], wave: ["Ghé uống ly trà chú Tám nè!"] },
+  comuoi: { talk: ["Rau trái hôm nay tươi rói nghen!", "Mua nhiều cô bớt cho."], wave: ["Ghé cô Mười lựa trái cây!"] },
   ongbay: { talk: ["Phố này ngày xưa toàn xe đạp…", "Ván cờ này chắc tui thắng."] },
   bena: { talk: ["Cá hôm nay cắn câu liền à!", "Sông chiều nay êm ghê."], wave: ["Chú ơi, coi nè!"] },
   anhphong: { talk: ["Ánh sáng chiều này đẹp quá.", "Đứng yên, cho tui chụp tấm này."], wave: ["Chào! Ghé coi ảnh nha."] },

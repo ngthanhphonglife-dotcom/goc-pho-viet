@@ -25,7 +25,7 @@ export interface WalkSheet { frames: Texture[]; body: number; /** khung chân kh
 export const WALK_LOOK: Record<string, string> = {
   player: "ban_nam", player_f: "ban_nu", mai: "mai", khang: "khang", xeom: "xeom", cosau: "cosau", ongbay: "ongbay", bena: "bena", anhphong: "anhphong", dienluc: "dienluc", pccc: "pccc", kh_dl1: "dulich", chunam: "chunam", dongnat: "dongnat", chutu: "chutu", coba: "coba", cn1: "worker", cn2: "worker_b", nam: "boy", kh_hs1: "boy_b", lan: "girl", kh_hs2: "girl_b", sv1: "boy_b", sv2: "girl_b",
   minh: "shipper", kh_ship1: "shipper_o", kh_ship2: "shipper_b", hoang: "office", kh_vp1: "office_b", kh_vp2: "office", doanhnhan: "office_b", dichin: "fruit",
-  kh_dl2: "chutu_b", csgt: "csgt", congan: "police", tratu: "inspector", qltt: "inspector", yte: "doctor", banxoi: "granny", kh_dl3: "mother",
+  kh_dl2: "chutu_b", csgt: "csgt", congan: "police", tratu: "inspector", qltt: "inspector", yte: "doctor", banxoi: "granny", kh_dl3: "mother", chutam: "chutam", comuoi: "comuoi", conam: "conam",
 };
 
 export type Anim = "idle" | "walk" | "brew" | "serve" | "sit" | "fix" | "wave" | "talk";
