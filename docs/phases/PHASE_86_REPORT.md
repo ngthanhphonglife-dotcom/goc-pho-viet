@@ -150,6 +150,11 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - **Test:** `phase29.spec.ts` kiểm 12 tranh + 9 chân dung tải được là ảnh thật (thay phép đếm bóng đổ của SVG) và đuôi `.jpg`; `phase31.spec.ts` sửa ví dụ `room_m.jpg` và đợi bảng sự kiện mở xong rồi mới đo chiều cao nút (đo giữa lúc phóng to làm test lúc đạt lúc trượt).
 - **Cô Út đồng nát** dùng chân dung chibi có sẵn `chars/portrait_dongnat.png` (sự kiện `scrap` đổi `who`); `p_cout.svg` và `p_guard.svg` (không sự kiện nào dùng) đã xoá, không còn chân dung truyện nào vẽ bằng mã. Bảng còn thêm anh Tín giao hàng và nhóm bạn cũ nhưng chưa có sự kiện nào dùng nên chưa đóng gói.
 
+## 0.101.15: bảng thực đơn nổi không che xe, mẹo màn pha chế không đè đồng hồ
+- **Lỗi (TestFlight 13:30):** bảng "BUỔI SÁNG – XÔI ĐẬU XANH 15K" (bảng món của quán + thực đơn theo buổi) treo ở x=1961, đúng lên mép phải mái xe mới và che biển tên quán. `World.placeSpecialBoard`: dời sang cx=2108 (mép trái ≥ 1975, sát mái xe không đè), hẹp 300 → 270, nâng đáy 1384 → 1340 (dây treo tới 1348); đã chụp thử với 2 món + 1 món của quán.
+- **Lỗi (màn pha chế):** mẹo lần đầu ("Kéo đồ thả vào ly…" + nút Đã hiểu) là phần tử `.tip` nằm trong luồng của thẻ toàn màn hình: đè lên đồng hồ / tai thỏ (không chừa vùng an toàn), và đẩy khung pha xuống nên hàng dưới (Đá, Muỗng khuấy, Đổ đi làm lại) bị cắt. `screens.css`: trong `.brew-full` mẹo thành lớp nổi `position: absolute` dưới `--safe-t`, không chiếm chỗ trong bố cục; nút Đã hiểu ≥ 44 px. Đã chụp thử với tai thỏ 59 px: hàng dưới đủ, mẹo nằm dưới đồng hồ.
+- **Test:** brew047, phase8, devices0751c (iPhone 16 dọc) đạt.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
