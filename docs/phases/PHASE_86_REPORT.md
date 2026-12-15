@@ -169,6 +169,15 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - Chưa làm: mở rộng phòng lên ~10x8 ô và dựng mặt kính, hiên, bậc cửa (phải đổi lưới đi lại, ShopFloor, lối ra); để bước sau nếu anh vẫn muốn rộng hơn.
 - Test: phase65, 66, 67, 72 đạt (iPhone 15); đã chụp thử quán thường và quán đủ nâng cấp.
 
+## 0.101.18: phòng trong quán rộng ra 10x7 ô, có khu ngồi chơi (phase 89, bước 2)
+- Sàn: `tools/art/iso2_floor.py` mở phẳng mặt tấm sàn gạch bông của anh, lát lặp lại kiểu phản chiếu (khớp ở đường ron, lùi mép 5%) rồi chiếu lại thành sàn 10 x 7 ô; `iso2_to_iso.py` đưa vào game. Tường phải thành 3 tấm (trơn + bảng tên, cửa ra vào, cửa sổ chớp), tường trái giữ 2 tấm.
+- Bên phải (gx 7 đến 10) là khu ngồi chơi: kệ sách sát tường, cây, ghế mây đôi, sofa góc, bàn thấp, thảm tròn, đèn thả; sân khấu nhạc sống dời sang đây (nhạc công ngồi ở `BAR_SPOTS.musician` = 8.9, 1.7). Bàn khách, quầy, tủ mát giữ nguyên chỗ.
+- Hai lối ra phố ở mép sàn có bậc cửa: mép phải (gx 10,45, gy 3,5) và mép trước (gx 4, gy 7,45). Cửa vào của khách ở tường phải (gx 5,3).
+- Roam: bỏ hộp va chạm tường thấp vô hình còn sót từ 0.101.17 (chủ quán trước đó bị chặn ở gx 7 mà không thấy tường); thêm hộp cho kệ sách, sân khấu, ghế mây, sofa, bàn thấp; `LAND_IN.x1` = 10,75.
+- Camera trong quán: dọc thu nhỏ vừa bề ngang 1500, mặc định nhìn giữa phòng.
+- Test: sửa `phase73` (đặt chủ quán cạnh ghế khách thay vì đi bộ qua sàn rộng) và `phase77` (lối ra ở gx 10,45); phase65, 66, 67, 72, 73, 75, 76, 77 đạt (iPhone 15); đã chụp ban ngày, tối có nhạc và màn ngang.
+- Chưa làm: mặt kính, hiên, hàng rào gạch phía trước (cần đổi cảnh ngoài phố), khách ngồi ở khu ngồi chơi (hiện chỉ để trang trí).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

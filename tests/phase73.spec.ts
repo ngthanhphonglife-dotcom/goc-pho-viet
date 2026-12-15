@@ -51,13 +51,9 @@ test("Đứng gần khách chờ món thì hiện nút Phục vụ; bấm thì t
   const info = await page.evaluate(`(() => { const F = window.__gpv.boot.floor, g = F.guests[0]; return { state: g.state, seat: g.seat, n: window.__gpv.world.interior.nearby(F.guests, []) }; })()`) as { state: string; seat: number; n: unknown };
   expect(info.state).toBe("order");
   expect(info.n).toBeNull();   // đang đứng ở quầy, xa bàn
-  // đi tới gần bàn của khách: dùng tripTo(stay) giả lập bằng cách cho đi tự do rồi dịch tới ghế
-  await page.evaluate(`(() => { const it = window.__gpv.world.interior; it.roam = { x: 0, y: -1 }; for (let i = 0; i < 20; i++) window.__gpv.world.step(0.1); it.roam = { x: 1, y: 0 }; for (let i = 0; i < 60; i++) window.__gpv.world.step(0.1); it.roam = { x: 0, y: 0 }; window.__gpv.world.step(0.1); })()`);
-  for (let k = 0; k < 8; k++) {
-    const n = await page.evaluate(`(() => { const F = window.__gpv.boot.floor; return window.__gpv.world.interior.nearby(F.guests, [...F.dirty]); })()`) as { label?: string } | null;
-    if (n) break;
-    await page.evaluate(`(() => { const it = window.__gpv.world.interior; it.roam = { x: 0.3, y: 1 }; for (let i = 0; i < 8; i++) window.__gpv.world.step(0.1); it.roam = { x: 0, y: 0 }; window.__gpv.world.step(0.1); })()`);
-  }
+  // đi tới gần bàn của khách (sàn quán đã rộng ra 10x7, đi bộ từ quầy mất lâu: đặt chủ quán cạnh ghế)
+  await page.evaluate(`(() => { const it = window.__gpv.world.interior, F = window.__gpv.boot.floor, T = [{ x: 5, y: 3.3 }, { x: 3, y: 4.3 }, { x: 5, y: 5.3 }], g = F.guests[0], t = T[g.seat >> 1], odd = g.seat % 2;
+    it.hp = { gx: t.x + (odd ? 0.9 : -0.2), gy: t.y + (odd ? -0.2 : 0.9) }; it.free = true; it.roam = { x: 0, y: 0 }; window.__gpv.world.step(0.1); })()`);
   const near = await page.evaluate(`(() => { const F = window.__gpv.boot.floor; return window.__gpv.world.interior.nearby(F.guests, [...F.dirty]); })()`) as { kind: string; label: string } | null;
   test.info().annotations.push({ type: "near", description: JSON.stringify(near) });
   expect(near?.kind).toBe("guest");

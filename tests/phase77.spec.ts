@@ -42,10 +42,10 @@ test("Phase 77: ngoài phố và trong quán là hai cảnh riêng, đi qua cử
   const cam = await G(page, "({ ...it.cam })");
   expect(cam.x).toBeGreaterThan(400); expect(cam.x).toBeLessThan(700);
   // chủ quán chỉ đi trong phòng: đi hết mặt phải qua lối ra cũng không ra tới sân hiên
-  await G(page, "(it.hp = { gx: 6.6, gy: 3.5 }, it.free = true, it.roam = { x: 0.894, y: 0.447 }, 0)");
+  await G(page, "(it.hp = { gx: 9.6, gy: 3.5 }, it.free = true, it.roam = { x: 0.894, y: 0.447 }, 0)");
   await G(page, "(step(30), it.roam = { x: 0, y: 0 }, step(2), 0)");
   const hp = await G(page, "it.heroAt");
-  expect(hp.gx).toBeGreaterThan(7.2); expect(hp.gx).toBeLessThan(7.9);
+  expect(hp.gx).toBeGreaterThan(10.2); expect(hp.gx).toBeLessThan(10.9);
   expect(await G(page, "b.insideNear")).toEqual({ kind: "door", label: "Ra phố" });
   await G(page, "(b.interiorInteract(), 0)");
   await page.waitForFunction(() => (window as any).__gpv.world.outIso === true, undefined, { timeout: 20_000 });

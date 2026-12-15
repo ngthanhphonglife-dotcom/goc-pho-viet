@@ -10,7 +10,7 @@ type Box = [number, number, number, number];
 /** Ranh giới khu đi lại ngoài phố (Phase 75: sân + vườn + cả phố, vỉa hè, công viên tới bờ sông). */
 export const LAND = { x0: 0.3, y0: -21.6, x1: 21.3, y1: 32.6 };
 /** Phase 77: trong quán chỉ đi được trong phòng (kể cả bậc cửa), không ra phố. */
-export const LAND_IN = { x0: 0.3, y0: 0.3, x1: 7.75, y1: 7.75 };
+export const LAND_IN = { x0: 0.3, y0: 0.3, x1: 10.75, y1: 7.75 };
 let outScene = false;
 /** Phase 77: phố và quán là hai cảnh riêng: đổi bản đồ va chạm theo cảnh đang chơi. */
 export function setRoamScene(out: boolean): void { outScene = out; }
@@ -22,12 +22,15 @@ export function setRoamExtra(b: Box[]): void {
 }
 const R = 0.2;   // bán kính chủ quán
 
-/** Trong quán: tường, quầy, tủ lạnh. Lối ra: mặt trước gx 3..5, mặt phải gy 3..4. */
+/** Trong quán: quầy, tủ mát, khu ngồi chơi bên phải (kệ sách, sân khấu, ghế mây, sofa, bàn thấp). Mép sàn là ranh giới LAND_IN; lối ra ở mép phải (gy 3..4) và mép trước (gx 3..5). */
 const FIXED_IN: Box[] = [
-  [0, 6.95, 3.0, 7.32], [5.0, 6.95, 7.32, 7.32],   // tường trước (chừa lối gx 3..5)
-  [6.95, 0, 7.32, 3.0], [6.95, 4.0, 7.32, 6.95],   // tường phải (chừa lối gy 3..4)
   [1.0, 1.5, 2.05, 4.35],                           // quầy
   [0, 5.6, 1.4, 7.0],                               // tủ mát
+  [7.0, 0, 7.9, 0.8],                               // kệ sách
+  [8.0, 0.9, 9.9, 2.5],                             // sân khấu
+  [7.2, 4.3, 7.9, 5.1], [7.3, 5.9, 8.0, 6.7],       // ghế mây
+  [8.2, 5.2, 8.9, 5.9],                             // bàn thấp
+  [8.5, 4.1, 10.0, 5.4],                            // sofa góc
 ];
 /** Ngoài phố: cả khối quán (mặt tiền đặc, cửa ở gy 3..4 là điểm "Vào quán"), hàng rào tre. */
 const FIXED_OUT: Box[] = [
