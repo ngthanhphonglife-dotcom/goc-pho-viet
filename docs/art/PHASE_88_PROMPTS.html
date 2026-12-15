@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt vẽ màn pha chế góc nhìn người bán (Góc Phố Việt)</title>
+<style>
+  :root { --bg:#f7f1e6; --card:#fffaf0; --ink:#3b2a22; --line:#d9c7a8; --acc:#8a5a2b; --ok:#2f7d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:860px; margin:0 auto; }
+  h1 { font-size:1.4rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.15rem; margin:1.6em 0 .4em; padding-top:.6em; border-top:2px solid var(--line); }
+  p, li { margin:.4em 0; }
+  .note { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:.6em 0 1em; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font:14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  button { margin-top:8px; min-height:44px; padding:0 16px; border:0; border-radius:8px; background:var(--acc); color:#fff; font-size:15px; cursor:pointer; }
+  button.done { background:var(--ok); }
+  code { background:#efe3cc; padding:1px 5px; border-radius:4px; }
+  .size { color:var(--acc); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Phase 88: màn pha chế nhìn từ phía người bán</h1>
+<p class="note">Cách dùng: mở một cuộc trò chuyện Gemini mới, dán <b>STYLE</b> trước rồi dán prompt cần vẽ (mỗi lần một ảnh). Đính kèm một bảng chibi đã có (ví dụ bảng <code>girl</code> hoặc ảnh quán trong nhà) để giữ nét. Giữ cùng một cuộc trò chuyện cho các ảnh để màu và nét đồng bộ. Màn pha chế có <b>hai bối cảnh</b>: xe cà phê ngoài phố (mục A1, vẽ ngay được) và trong quán (mục A2, chờ quán mới ở phase 89 vẽ xong để đồng bộ). Thiết bị, bàn tay và khách dùng chung cho cả hai.</p>
+
+<h2>STYLE (dán đầu mọi prompt)</h2>
+<div class="box"><pre>Cozy hand-painted chibi cartoon game art, same style as the attached reference: clean dark-brown outlines (#4b2e2e), soft flat shading with a subtle watercolor texture, warm colors, slightly weathered and lived-in Vietnamese street-cafe feeling. Cute rounded chibi proportions, chunky simple shapes. Original design only. No text except signs painted on the objects themselves.</pre><button>Chép</button></div>
+
+<h2>A1. Nền xe cà phê ngoài phố <span class="size">(dọc 9:16, 1080 x 1920)</span></h2>
+<p>Nhìn từ trong xe đẩy ra phố. Nửa dưới là mặt quầy gỗ trống để game đặt máy, ly, khay lên.</p>
+<div class="box"><pre>[STYLE] A vertical 9:16 game background seen from the first-person point of view of the owner standing INSIDE a small wooden Vietnamese street coffee cart, looking OUT at the street. Top edge: the cart's red-and-white striped canvas awning edge and two wooden posts framing the view, a small hanging paper lantern. Middle (upper 55% of the image): a lively Vietnamese sidewalk in front of the cart, a few plastic stools and a low table, a tree with purple blossoms, a row of colorful tube houses across the street, parked motorbikes, an electric pole, soft sunny morning light, NO people and NO animals. Bottom 45% of the image: the cart's wooden counter top seen from above at a gentle angle, a completely EMPTY, clean, flat wooden surface with a slightly darker front edge (no cups, no machines, no objects at all, so that game sprites can be placed on it later). Keep the scene calm and not too busy so UI can sit on top.</pre><button>Chép</button></div>
+<h2>A1 ngang. Nền xe cà phê ngoài phố <span class="size">(ngang 16:9, 1920 x 1080)</span></h2>
+<p>Cùng cảnh với bản dọc, nhưng trải rộng. Gửi trong cùng cuộc trò chuyện với bản dọc và đính kèm bản dọc đã duyệt để giữ nét, màu.</p>
+<div class="box"><pre>[STYLE] Using the attached vertical background as the exact reference for style, colors and objects, draw the SAME scene as a horizontal 16:9 game background, seen from the first-person point of view of the owner standing INSIDE a small wooden Vietnamese street coffee cart, looking OUT at the street. Top edge: the cart's red-and-white striped canvas awning edge and two wooden posts at the far left and far right framing the view, a small hanging paper lantern. Upper 58% of the image: a wide lively Vietnamese sidewalk in front of the cart, plastic stools and a low table, a tree with purple blossoms, a long row of colorful tube houses across the street, parked motorbikes, an electric pole, soft sunny morning light, NO people and NO animals. Bottom 42% of the image: the cart's wooden counter top seen from above at a gentle angle, a completely EMPTY, clean, flat wooden surface running the whole width with a slightly darker front edge (no cups, no machines, no objects at all). Keep the centre of the image calm and uncluttered because game UI will sit there.</pre><button>Chép</button></div>
+<p><b>Biến thể thời gian</b> (gửi tiếp trong cùng cuộc trò chuyện, mỗi lần một ảnh, đổi "vertical" hay "horizontal" cho đúng bản đang vẽ): </p>
+<div class="box"><pre>Redraw the same background exactly (same composition, same empty counter) but at golden evening time: warm orange light, lit paper lantern, street lamps just turning on, long soft shadows.</pre><button>Chép</button></div>
+<div class="box"><pre>Redraw the same background exactly (same composition, same empty counter) at night: deep blue sky, warm yellow lights from the houses and lantern, glowing street lamps, a few small bokeh lights.</pre><button>Chép</button></div>
+<div class="box"><pre>Redraw the same background exactly (same composition, same empty counter) in light rain: grey-blue sky, wet shiny pavement and counter edge, raindrops on the awning edge, puddles reflecting lights.</pre><button>Chép</button></div>
+
+<h2>A2. Nền trong quán <span class="size">(dọc 9:16, 1080 x 1920)</span></h2>
+<p>Nhìn từ sau quầy ra gian khách trong quán. <b>Vẽ sau khi xong quán mới ở <code>PHASE_89_PROMPTS.html</code></b>, và đính kèm ảnh tổng quan quán mới (mục 7) cùng bảng sàn, tường, quầy, bàn ghế để nền pha chế khớp với quán trong game. Nửa dưới là mặt quầy trống.</p>
+<div class="box"><pre>[STYLE] Using the attached images of the NEW isometric cafe (the overview picture plus the floor, wall, counter, seating and decor sheets from the phase 89 set) as the exact reference for materials, colors and objects, draw the SAME cafe as a vertical 9:16 game background seen from the first-person point of view of the owner standing BEHIND the long counter, looking OUT into the shop (a flat front view, NOT isometric). Upper 55% of the image: the shop floor with the same floor tiles, the same cream plaster walls with the dark brown wooden lower panel, 4 of the same small wooden tables with stools and one corner booth, the glass shop-front with the wooden door and the red-and-white awning seen from inside with a small terrace and the sunny street beyond, the mini stage with a guitar in a far corner, the same plants, red paper lanterns and pendant lamps, warm cozy light, NO people and NO animals. Bottom 45% of the image: the shop counter top seen from above at a gentle angle, in the same dark brown wood and cream marble as the attached counter, a completely EMPTY, clean, flat surface with a slightly darker front edge (no cups, no machines, no objects at all). Same camera angle and same empty-counter placement as the street cart version.</pre><button>Chép</button></div>
+<h2>A2 ngang. Nền trong quán <span class="size">(ngang 16:9, 1920 x 1080)</span></h2>
+<div class="box"><pre>[STYLE] Using the attached vertical cafe-interior background and the attached isometric cafe pictures as the exact reference for materials, colors and objects, draw the SAME scene as a horizontal 16:9 game background, seen from the first-person point of view of the owner standing BEHIND the long counter, looking OUT into the shop (a flat front view, NOT isometric). Upper 58% of the image: a wide shop floor with the same floor tiles, cream plaster walls with the dark brown wooden lower panel, 5 of the same small wooden tables with stools and the corner booth, the glass shop-front with the wooden door and the red-and-white awning seen from inside with a small terrace and the sunny street beyond, the mini stage with a guitar in the far corner, the same plants, red paper lanterns, pendant lamps, wall shelf, drinks fridge and blackboard menu, NO people and NO animals. Bottom 42% of the image: the shop counter top seen from above at a gentle angle, in the same dark brown wood and cream marble as the attached counter, a completely EMPTY, clean, flat surface running the whole width with a slightly darker front edge (no cups, no machines, no objects at all). Same camera angle and same empty-counter placement as the street cart horizontal version. Keep the centre calm and uncluttered.</pre><button>Chép</button></div>
+<p>Cũng gửi 3 biến thể chiều tối, đêm, mưa như mục A1, cho cả bản dọc và bản ngang (đổi chữ "background" thành nền trong quán).</p>
+
+<h2>B. Thiết bị trên quầy <span class="size">(nền trắng, 1 bảng)</span></h2>
+<p>Mỗi vật nhìn từ trước, hơi nhìn xuống (góc 3/4 từ trên), đặt cách xa nhau để cắt riêng.</p>
+<div class="box"><pre>[STYLE] A sheet of 14 separate props for a counter, each seen from the front with a gentle top-down angle, on a pure white background (#FFFFFF), wide white margins between objects, no shadows on the ground, no labels: (1) a stainless Vietnamese phin coffee filter on a clear glass, (2) a hand coffee grinder with a small drawer, (3) a round dented aluminum kettle with a wooden handle, (4) an ice crusher box with a hand crank and crushed ice, (5) a cup sealing machine with a roll of film, (6) a stack of clear plastic cups, (7) a stack of paper cups with a cardboard sleeve, (8) a bamboo straw holder, (9) a can of sweetened condensed milk with a blue-and-white label, (10) a green tea pot with a bamboo handle, (11) a small metal stirring spoon in a glass, (12) a cocktail shaker, (13) a small trash bin with a flip lid, (14) a wooden tray. Same size scale across the sheet.</pre><button>Chép</button></div>
+
+<h2>C. Bàn tay góc nhìn thứ nhất <span class="size">(nền trắng)</span></h2>
+<div class="box"><pre>[STYLE] A sheet of 8 first-person hand poses of the cafe owner seen from behind and slightly above, cartoon style, same skin tone, short sleeves with a cream apron strap, on a pure white background, wide margins, no text: (1) hand holding a phin filter, (2) hand pouring hot water from a kettle, (3) hand stirring with a spoon in a glass, (4) hand scooping crushed ice, (5) hand holding a cup out toward the viewer, (6) two hands pressing a lid, (7) hand tapping a bell, (8) hand giving a thumbs up.</pre><button>Chép</button></div>
+
+<h2>D. Khách đứng chờ nhìn thẳng vào người bán <span class="size">(nền trắng)</span></h2>
+<p>Gửi một lần cho mỗi nhân vật. Đính kèm chân dung chibi của nhân vật đó (từ game) để giữ mặt và áo. Khách đứng sau mặt quầy nên chỉ cần nửa người trên, cắt ngang eo.</p>
+<div class="box"><pre>[STYLE] Using the attached character portrait as the exact reference (same face, hair, clothes), draw a sheet of 6 waist-up poses of this same character standing and facing the viewer, on a pure white background, wide white margins, same size in every frame, cropped straight at the waist, no text: (1) neutral and waiting, (2) happy and smiling, (3) impatient with arms crossed, (4) angry with a frown, (5) holding out a hand to receive a cup, (6) satisfied, eyes closed in a smile, holding a cup.</pre><button>Chép</button></div>
+<p>Thứ tự nên vẽ trước (nhân vật xuất hiện nhiều): Bạn không cần (là bàn tay), Mai, Ông Bảy, Chú Tư, Cô Ba, Bé Na, khách học sinh, khách văn phòng, khách du lịch. Sau khi duyệt bản đầu thì vẽ tiếp số còn lại.</p>
+
+<h2>E. Khung phiếu món và khay <span class="size">(nền trắng)</span></h2>
+<div class="box"><pre>[STYLE] A sheet of 6 UI frames for a cafe order ticket, on a pure white background, wide margins, no text inside: (1) a cream paper order bubble with a small tail pointing down-left, (2) the same bubble in a warm yellow tint, (3) the same bubble in a light red tint for urgent orders, (4) a small wooden tray with a front label plate (blank) for one customer, (5) a round ingredient badge frame in cream with a thin gold ring, (6) the same badge frame with a green check mark corner.</pre><button>Chép</button></div>
+
+<h2>Gửi lại cho em</h2>
+<p>Anh gửi lại các ảnh theo thứ tự A1 dọc, A2 dọc, A1 ngang, A2 ngang, B, C, D, E (thiếu mục nào vẫn dùng tạm được, em dựng khung bằng hình có sẵn). Vẽ bản dọc trước, duyệt xong mới vẽ bản ngang từ bản dọc đó để hai bản giống nhau. Thiết bị, bàn tay, khách và khung phiếu (B đến E) dùng chung cho cả dọc và ngang, chỉ cần vẽ một lần. Em sẽ cắt, đóng gói thành <code>public/art/brew/</code>, ghép vào màn hình mới và chạy thử trên iPhone.</p>
+</main>
+<script>
+  document.querySelectorAll('.box button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.parentElement.querySelector('pre').textContent;
+      var done = function () { b.textContent = 'Đã chép'; b.classList.add('done'); setTimeout(function () { b.textContent = 'Chép'; b.classList.remove('done'); }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, fallback); } else { fallback(); }
+      function fallback() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
+    });
+  });
+</script>
+</body>
+</html>
