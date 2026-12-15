@@ -199,6 +199,18 @@ Phố "Ra phố" vẫn là phố 2D nhìn ngang, nhưng nhà, vỉa hè và đư
 - Chưa dùng: khung hộp thoại, ruy-băng, nút xanh / đỏ / kem, tab, vạch chia (bảng 5) — cần thay giao diện các bảng popup / màn hình (bước sau).
 - Test: ui-layout, ux0331, devices0751b, devices0751d qua (iPhone 15).
 
+## 0.101.22: bảng popup và hộp thoại chibi
+
+- `src/screens/screens.css` (khối Phase 91 cuối tệp), dùng lại tranh trong `public/art/hud/`, không thêm tệp tranh mới:
+  - `.card` (mọi bảng): khung gỗ `dlg_panel` chín mảnh trong `::before` (bóng đổ ở đó), lề trong tăng để chữ nằm trong khung
+  - `.card .head`: ruy-băng `ribbon` ba mảnh, hai đuôi nhô ra ngoài khung; nút `.x` dùng `close`
+  - nút `.btn` kem (`btn_cream`), `.btn.primary` và `.card .close` đỏ (`btn_red`); nút có màu riêng (danger, đáp án đúng / sai, chọn kiểu, quà, hội chợ...) giữ kiểu cũ
+  - tab `.seg-btn` dùng `tab` / `tab_on` (chữ nâu trên tab đang chọn cho dễ đọc)
+  - hộp thoại: `.dlg-box` khung gỗ, `.dlg-name` đỏ (xanh khi người chơi nói), `.dlg-choice` nút kem
+  - chế độ tương phản cao: bỏ khung tranh, trả nền đặc + viền đậm như cũ
+- Chụp thử Cài đặt, Túi đồ, Bản đồ, hội thoại (iPhone 15): chữ vừa khung, nút bấm >= 40px.
+- Test: phase23, ui-layout, ux0331, devices0751b, devices0751d, phase16 qua (iPhone 15). `ux0331` 0.33.1 từng rớt một lần do đo kích thước lúc bảng đang phóng ra, chạy lại qua.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
