@@ -252,6 +252,15 @@ Anh gửi 19 bảng Gemini nhờ xem có gì mới không trùng. Em so từng b
 - `tools/art/walk_pack.py`: thêm `STAND_SCALED` cho bảng dáng cắt từ khung đứng (bác sĩ). Nguồn: `tools/art/street2d_src/act/doctor.png` (bảng gốc), `street2d_src/poses/doctor.png` (2 dáng đã ghép).
 - Kiểm tra: build OK; phase33, phase79, phase86 (7 test) đạt.
 
+## 0.101.27: thêm 3 người bán hàng rong mới ngoài phố
+
+3 bảng động tác Gemini chưa khớp ai (xem 0.101.26) giờ thành 3 nhân vật mới đi ngoài phố (tên tạm, anh đổi được):
+
+- **Cô Năm (bán bánh)** đứng gần UBND, 6-11h và 15-19h. **Chú Tám (bán trà nóng)** đứng gần trạm y tế, 6-10h và 16-21h. **Cô Mười (bán rau quả)** đứng ở chợ, 7-12h. Hết giờ thì vào nhà (có cửa riêng, như Cô Sáu, Chú Năm).
+- Mỗi người có dáng đứng (6 khung thở nhẹ), **nói**, **vẫy**, **bán hàng**, chân dung và câu thoại riêng; chạm vào là nói chuyện như người khác.
+- `tools/art/npc_pack.py` (mới) tạo ảnh từ `street2d_src/act/{chutam,comuoi,conam}.png`; `walk_pack.py` thêm id vào `STAND_SCALED`.
+- Kiểm tra: build OK; phase33, phase79, phase86 (7 test) đạt; ảnh chụp thử ở 3 chỗ đứng không đè vào đồ vật.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

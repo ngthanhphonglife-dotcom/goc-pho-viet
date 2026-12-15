@@ -84,6 +84,31 @@ export const ROUTINES: Record<string, Routine> = {
       { from: H(13), to: H(30), what: "Dọn hàng về", x: 5090, y: 1332, dir: -1, script: [["idle", 5]], away: true },
     ],
   },
+  conam: {
+    door: { x: 3330, y: 1312 },
+    slots: [
+      { from: H(6), to: H(11), what: "Bán bánh", x: 3370, y: 1345, dir: 1, script: [["idle", 4], ["serve", 2.5], ["idle", 3], ["talk", 2.4], ["wave", 1.6]] },
+      { from: H(11), to: H(15), what: "Dọn hàng về", x: 3370, y: 1345, dir: 1, script: [["idle", 5]], away: true },
+      { from: H(15), to: H(19), what: "Bán bánh", x: 3370, y: 1345, dir: 1, script: [["idle", 4], ["serve", 2.5], ["idle", 3], ["talk", 2.4]] },
+      { from: H(19), to: H(30), what: "Dọn hàng về", x: 3370, y: 1345, dir: 1, script: [["idle", 5]], away: true },
+    ],
+  },
+  chutam: {
+    door: { x: 4350, y: 1312 },
+    slots: [
+      { from: H(6), to: H(10), what: "Bán trà nóng", x: 4390, y: 1345, dir: -1, script: [["idle", 4], ["serve", 2.5], ["idle", 3], ["talk", 2.4], ["wave", 1.6]] },
+      { from: H(10), to: H(16), what: "Dọn hàng về", x: 4390, y: 1345, dir: -1, script: [["idle", 5]], away: true },
+      { from: H(16), to: H(21), what: "Bán trà nóng", x: 4390, y: 1345, dir: -1, script: [["idle", 4], ["serve", 2.5], ["idle", 3], ["talk", 2.4]] },
+      { from: H(21), to: H(30), what: "Dọn hàng về", x: 4390, y: 1345, dir: -1, script: [["idle", 5]], away: true },
+    ],
+  },
+  comuoi: {
+    door: { x: 5400, y: 1312 },
+    slots: [
+      { from: H(7), to: H(12), what: "Bán rau quả", x: 5360, y: 1340, dir: -1, script: [["idle", 4], ["wave", 1.8], ["idle", 3], ["talk", 2.4], ["serve", 2.5]] },
+      { from: H(12), to: H(30), what: "Dọn hàng về", x: 5360, y: 1340, dir: -1, script: [["idle", 5]], away: true },
+    ],
+  },
   ongbay: {
     door: { x: 6270, y: 1312 },
     slots: [

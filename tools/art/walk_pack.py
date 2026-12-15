@@ -102,7 +102,7 @@ POSE_ORDERS = {
     "doctor": ["talk", "wave"],
 }
 # bảng dáng vẽ từ khung ĐỨNG (hàng "nói" của bảng động tác): khung đầu cao bằng thân bảng đi bộ, các khung sau cùng tỉ lệ
-STAND_SCALED = {"doctor"}
+STAND_SCALED = {"doctor", "chutam", "comuoi", "conam"}
 
 
 def pack_poses(name, rgb, base, order=None):
