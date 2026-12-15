@@ -1280,3 +1280,56 @@
 .cg-shuttleimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .cg-big { position: absolute; right: calc(20 * var(--u)); top: calc(10 * var(--u)); font-size: calc(72 * var(--u)); font-weight: 800; color: #4b2e2e; }
 @media (prefers-reduced-motion: reduce) { .cg-bob.wait { animation: none; } }
+
+/* ===== Phase 91 (0.101.22): bảng popup phong cách chibi (khung gỗ, ruy băng, nút kem/đỏ, tab) ===== */
+.card { background: transparent; border: 0; box-shadow: none; padding: calc(60 * var(--u)) calc(42 * var(--u)) calc(58 * var(--u)); }
+.card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; pointer-events: none;
+  border: calc(62 * var(--u)) solid transparent;
+  border-image: url("/art/hud/dlg_panel.png") 120 fill / calc(62 * var(--u)) stretch;
+  filter: drop-shadow(0 calc(14 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, 0.38));
+}
+.card .head {
+  height: calc(140 * var(--u)); margin: calc(-34 * var(--u)) calc(-76 * var(--u)) calc(14 * var(--u)); padding: 0 calc(90 * var(--u));
+  box-sizing: border-box; background: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 0 calc(110 * var(--u));
+  border-image: url("/art/hud/ribbon.png") 0 150 fill / 0 calc(110 * var(--u)) stretch;
+  font-size: calc(44 * var(--u)); color: #fff; text-shadow: 0 calc(3 * var(--u)) 0 rgba(120, 50, 30, 0.75), 0 0 calc(6 * var(--u)) rgba(120, 50, 30, 0.6);
+}
+.card .head .x {
+  right: calc(8 * var(--u)); width: calc(84 * var(--u)); height: calc(84 * var(--u)); margin-top: calc(-42 * var(--u));
+  background: url("/art/hud/close.png") center / contain no-repeat; border: 0; border-radius: 0; box-shadow: none; font-size: 0; color: transparent; text-shadow: none;
+}
+.card .close {
+  background: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 0 calc(54 * var(--u)); width: calc(520 * var(--u)); padding: 0;
+  border-image: url("/art/hud/btn_red.png") 0 70 fill / 0 calc(54 * var(--u)) stretch; text-shadow: 0 calc(2 * var(--u)) 0 rgba(90, 20, 20, 0.7);
+}
+:is(#screens, .modal) .btn:not(.dc-style, .gift-cup, .qz-opt, .sp-open, .fair-open, .danger, .right, .wrong, .on, .x, .shop-qty .btn) {
+  background: none; box-shadow: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 0 calc(50 * var(--u)); padding: calc(18 * var(--u)) 0;
+  border-image: url("/art/hud/btn_cream.png") 0 70 fill / 0 calc(50 * var(--u)) stretch;
+}
+:is(#screens, .modal) .btn.primary:not(.dc-style, .gift-cup, .qz-opt, .sp-open, .fair-open, .danger, .right, .wrong, .x) {
+  border-image: url("/art/hud/btn_red.png") 0 70 fill / 0 calc(50 * var(--u)) stretch; text-shadow: 0 calc(2 * var(--u)) 0 rgba(90, 20, 20, 0.7);
+}
+.seg-btn {
+  background: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: calc(22 * var(--u)); padding: 0;
+  border-image: url("/art/hud/tab.png") 55 fill / calc(22 * var(--u)) stretch;
+}
+.seg-btn.on { background: none; color: #5a2e14; border-color: transparent; border-image: url("/art/hud/tab_on.png") 55 fill / calc(22 * var(--u)) stretch; text-shadow: none; }
+.dlg-box { background: none; border: 0; box-shadow: none; isolation: isolate; }
+.dlg-box::before {
+  content: ""; position: absolute; inset: calc(-22 * var(--u)); z-index: -1; box-sizing: border-box; pointer-events: none;
+  border: calc(62 * var(--u)) solid transparent; border-image: url("/art/hud/dlg_panel.png") 120 fill / calc(62 * var(--u)) stretch;
+  filter: drop-shadow(0 calc(10 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, 0.35));
+}
+.dlg-name {
+  background: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 0 calc(30 * var(--u)); padding: calc(10 * var(--u)) 0;
+  border-image: url("/art/hud/btn_red.png") 0 70 fill / 0 calc(30 * var(--u)) stretch; text-shadow: 0 calc(2 * var(--u)) 0 rgba(90, 20, 20, 0.7);
+}
+.dialogue.me .dlg-name { background: none; border-image-source: url("/art/hud/btn_green.png"); }
+:root[data-contrast="high"] .card { background: #fffdf8; border: calc(3 * var(--u)) solid #1a0f0f; }
+:root[data-contrast="high"] .card::before, :root[data-contrast="high"] .dlg-box::before { display: none; }
+:root[data-contrast="high"] .dlg-box { background: #fffdf8; border: calc(5 * var(--u)) solid #1a0f0f; }
+.dlg-choice {
+  background: none; box-shadow: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 0 calc(50 * var(--u)); padding: calc(24 * var(--u)) 0;
+  border-image: url("/art/hud/btn_cream.png") 0 70 fill / 0 calc(50 * var(--u)) stretch;
+}
