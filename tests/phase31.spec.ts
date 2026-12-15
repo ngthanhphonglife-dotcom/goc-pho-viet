@@ -54,7 +54,7 @@ test("Phase 31: chuyện tìm tới, phải chọn, hậu quả ngay và kéo d�
   expect(card.y).toBeGreaterThanOrEqual(0);
   expect(card.x + card.width, "bảng tràn ngang").toBeLessThanOrEqual(vp.width + 0.5);
   expect(card.y + card.height, "bảng tràn dọc").toBeLessThanOrEqual(vp.height + 0.5);
-  for (const b of await p.locator("[data-choice]").all()) expect((await b.boundingBox())!.height, "nút lựa chọn đủ lớn").toBeGreaterThanOrEqual(40);
+  for (const b of await p.locator("[data-choice]").all()) await expect.poll(async () => (await b.boundingBox())!.height, { message: "nút lựa chọn đủ lớn (đợi bảng mở xong)" }).toBeGreaterThanOrEqual(40);
   await page.keyboard.press("Escape");
   await p.click({ position: { x: 3, y: 3 }, force: true });
   await page.waitForTimeout(300);
@@ -167,7 +167,7 @@ test("Phase 31: thiếu tiền trọ thì bà Tám tìm tới, ba tuần thì m�
   await expect(p).toHaveAttribute("data-event", "rent-yard", { timeout: 30_000 });
   await expect(p).toBeVisible();
   expect(await G(page, "[s.day, D.arrears, D.lateWeeks, D.yardLost, s.minuteOfDay]")).toEqual([22, 950_000, 3, true, 480]);
-  await expect(p.locator('[data-ev="art"]')).toHaveAttribute("src", /story\/room_m\.svg/);
+  await expect(p.locator('[data-ev="art"]')).toHaveAttribute("src", /story\/room_m\.jpg/);
   await expect.poll(() => p.locator('[data-ev="art"]').evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await page.screenshot({ path: shot(info, "mat_cho_gui_xe") });
 

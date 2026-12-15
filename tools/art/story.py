@@ -1,5 +1,5 @@
 """Tranh minh hoạ cho phần mở đầu (Phase 29) — hình vector gốc vẽ bằng mã; mỗi cảnh có hai bản (_m / _f) theo nhân vật nam / nữ.
-Chạy: python3 tools/art/story.py  →  public/art/story/*.svg
+Chạy: python3 tools/art/story.py  →  public/art/story/*.svg (từ 0.101.14 chỉ còn p_cout.svg và p_guard.svg dùng; tranh mở đầu và chân dung khác lấy từ tools/art/story_pack.py)
 """
 import os
 from svgkit import O, circle, ellipse, group, line, outlined, path, poly, rect, stroke, text

@@ -795,7 +795,7 @@
 .pro-dots i { width: calc(34 * var(--u)); height: calc(10 * var(--u)); border-radius: calc(6 * var(--u)); background: rgba(75, 46, 46, 0.2); }
 .pro-dots i.on { background: var(--primary); }
 .pro-skip { min-height: calc(88 * var(--u)); padding: 0 calc(22 * var(--u)); border-radius: calc(18 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.35); background: #fff; color: var(--sub); font-weight: 700; font-size: max(var(--fs-min), calc(26 * var(--u))); }
-.pro-art { width: 100%; aspect-ratio: 1080 / 680; flex: 0 1 auto; min-height: 0; object-fit: cover; border-radius: calc(24 * var(--u)); border: calc(4 * var(--u)) solid #4b2e2e; background: #e9d8b8; }
+.pro-art { width: 100%; aspect-ratio: 16 / 9; flex: 0 1 auto; min-height: 0; object-fit: cover; border-radius: calc(24 * var(--u)); border: calc(4 * var(--u)) solid #4b2e2e; background: #e9d8b8; }
 .pro-text { flex: 1 1 auto; min-height: calc(150 * var(--u)); overflow-y: auto; font-size: max(var(--fs-min), calc(34 * var(--u))); line-height: 1.35; color: #4b2e2e; }
 .pro-text p { margin: 0 0 calc(12 * var(--u)); opacity: 0.62; }
 .pro-text p.new { opacity: 1; animation: pro-in 320ms ease-out; }
@@ -841,7 +841,7 @@
 
 /* Phase 31: Chuyện hôm nay */
 [data-name="Event"] .head .x { display: none; }
-.ev-art { display: block; width: 100%; aspect-ratio: 1080 / 680; object-fit: cover; border-radius: calc(22 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.25); margin-bottom: calc(14 * var(--u)); }
+.ev-art { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: calc(22 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.25); margin-bottom: calc(14 * var(--u)); }
 .ev-head { display: flex; align-items: center; gap: calc(18 * var(--u)); margin-bottom: calc(12 * var(--u)); }
 .ev-face { width: calc(150 * var(--u)); height: calc(150 * var(--u)); flex: none; border-radius: 50%; border: calc(4 * var(--u)) solid rgba(75, 46, 46, 0.25); background: #fff3df; }
 .ev-titles { display: flex; flex-direction: column; min-width: 0; text-align: left; }
@@ -883,9 +883,10 @@
 .force-when { display: block; font-size: max(var(--fs-min), calc(22 * var(--u))); color: var(--sub); font-style: italic; }
 
 /* 0.33.1: tên thương hiệu hiện ngay trên thân xe trong tranh mở đầu */
-.pro-artbox { position: relative; width: 100%; aspect-ratio: 1080 / 680; flex: 0 1 auto; min-height: 0; container-type: inline-size; }
+.pro-artbox { position: relative; width: 100%; aspect-ratio: 16 / 9; flex: 0 1 auto; min-height: 0; container-type: inline-size; }
 .pro-artbox .pro-art { display: block; width: 100%; height: 100%; }
-.pro-cartname { position: absolute; left: 36.2%; width: 37%; top: 55.8%; height: 16.5%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; color: #7a4b2e; font-weight: 800; line-height: 1.05; font-size: calc(7.4cqw * var(--k, 1)); white-space: nowrap; }
+.pro-cartname { position: absolute; left: 40.6%; width: 17%; top: 60.6%; height: 17%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; color: #7a4b2e; font-weight: 800; line-height: 1.05; font-size: calc(3.1cqw * var(--k, 1)); white-space: nowrap; background: #f3e6c2; border: 0.4cqw solid #7a4b2e; border-radius: 0.9cqw; box-shadow: 0 0.5cqw 0.9cqw rgba(60, 35, 20, 0.28); }
+[data-g="f"] .pro-cartname { left: 37.9%; }
 @media (orientation: landscape) { .pro-artbox { grid-row: 2 / 5; align-self: center; } }
 
 /* 0.33.1: Cài đặt gọn — ẩn các mục nâng cao; hàng nút bấm xếp lưới 2 cột để không bị cắt trên điện thoại */

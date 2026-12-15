@@ -23,7 +23,7 @@ export class EventPanel extends Modal {
 
   private head(e: EventDef, c: Ctx): void {
     this.body.replaceChildren();
-    if (e.art) { const a = img(`${ART}${e.art}_${c.gender}.svg`, "ev-art", this.body); a.dataset.ev = "art"; }
+    if (e.art) { const a = img(`${ART}${e.art}_${c.gender}.jpg`, "ev-art", this.body); a.dataset.ev = "art"; }
     const head = el("div", "ev-head", this.body);
     if (e.who) img(`${ART}${whoFile(e.who)}`, "ev-face", head, e.name ?? "");
     const t = el("div", "ev-titles", head);
