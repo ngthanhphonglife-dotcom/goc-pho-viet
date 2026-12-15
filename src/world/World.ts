@@ -848,7 +848,7 @@ export class World {
     const files = [...layerFiles, ...sprFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + (p.file ?? "props/" + p.id + ".svg")]),
       ...RECIPES.map((r) => ["item:" + r.id, itemSrc(r.icon)]),
       ...SPECIAL_ICONS.map((ic) => ["item:" + ic, itemSrc(ic)]),   // Phase 46: món của riêng quán
-      ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".svg"]),
+      ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".png"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + (this.vehMeta[id].file ?? id + ".svg")]),
       ...Object.entries(this.vehMeta).flatMap(([id, m]) => (m.wheels ?? []).flatMap((w, i) => [["veh:" + id + ":w" + i, VEH_BASE + w.file], ...(w.over ? [["veh:" + id + ":o" + i, VEH_BASE + w.over]] : [])])),   // 0.101: bánh xe tròn để quay
       ...Object.entries(this.walkMeta).flatMap(([id, m]) => [["walk:" + id, WALK_BASE + m.file], ...(m.poses ? [["walkp:" + id, WALK_BASE + m.poses.file]] : [])]),   // 0.102: bảng dáng (nói, vẫy, ngồi, bưng ly, sửa xe)

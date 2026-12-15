@@ -1079,7 +1079,12 @@
 
 /* Phase 49: phòng trọ */
 .rm-pic { border-radius: calc(20 * var(--u)); overflow: hidden; border: calc(4 * var(--u)) solid var(--ink); line-height: 0; }
-.rm-pic svg { width: 100%; height: auto; display: block; }
+.rm-pic { position: relative; }
+.rm-pic .rm-base { width: 100%; height: auto; display: block; }
+.rm-pic .rm-it { position: absolute; height: auto; transform: translate(-50%, -100%); pointer-events: none; }
+.rm-pic.night .rm-base, .rm-pic.night .rm-it { filter: brightness(0.62) saturate(0.85) hue-rotate(-8deg); }
+.rm-pic .rm-glow { position: absolute; width: 36%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 214, 120, 0.62), rgba(255, 214, 120, 0) 68%); pointer-events: none; }
+.rm-thumb { flex: none; width: calc(84 * var(--u)); height: calc(84 * var(--u)); object-fit: contain; }
 .rm-energy { display: grid; gap: calc(6 * var(--u)); margin: calc(12 * var(--u)) 0; font-size: max(var(--fs-min), calc(24 * var(--u))); color: var(--sub); text-align: left; }
 .rm-energy strong { font-size: max(var(--fs-min), calc(30 * var(--u))); color: var(--ink); }
 .rm-track { height: calc(22 * var(--u)); border-radius: calc(11 * var(--u)); background: #f3eadb; border: calc(3 * var(--u)) solid var(--ink); overflow: hidden; }
