@@ -1344,3 +1344,37 @@
 .brew-full[data-scene] .bs-back { background: linear-gradient(rgba(230, 189, 134, 0.62), rgba(214, 165, 109, 0.62)); border-bottom-color: rgba(138, 90, 53, 0.8); }
 .brew-full[data-scene] .bs-mach { background: linear-gradient(rgba(233, 238, 240, 0.5), rgba(170, 181, 187, 0.5)); border-color: rgba(126, 138, 144, 0.7); border-bottom-color: rgba(102, 114, 122, 0.85); }
 .brew-full[data-scene] .bs-front { background: linear-gradient(rgba(230, 189, 134, 0.55), rgba(190, 140, 90, 0.55)); border-radius: calc(14 * var(--s)); }
+
+/* ===== Phase 92 (0.101.25): ruột các bảng đồng bộ chibi (thẻ giấy kem + viền gỗ, thanh tiến độ, dấu tick, biểu tượng) ===== */
+:is(.q-card, .daily-card, .sv-row, .tray, .sum-money, .up-head, .ph, .dc-card, .ci-cell, .rm-item, .role-card, .ss-in, .ss-row, .dl-order, .fr-chapters li.got):not(.modal-actions) {
+  background: linear-gradient(180deg, #fffaf0 0%, #f8ebcf 100%);
+  border: calc(3 * var(--u)) solid #c89b62;
+  border-radius: calc(26 * var(--u));
+  box-shadow: inset 0 calc(3 * var(--u)) 0 rgba(255, 255, 255, 0.85), 0 calc(4 * var(--u)) 0 rgba(120, 72, 36, 0.28);
+}
+:is(.daily-card.full, .ci-cell.got, .dc-style.on) { background: linear-gradient(180deg, #f6fbe9 0%, #e3f0c8 100%); border-color: #7fae55; }
+.ci-cell.today { background: linear-gradient(180deg, #fff1e6 0%, #f9d9c4 100%); border-color: #d2593f; }
+.ci-cell.ci-big { border-color: #d9a52e; }
+.ci-cell { border-radius: calc(20 * var(--u)); }
+/* thanh tiến độ: máng gỗ + ruột xanh bóng như thanh trên màn hình chính */
+.rep-bar, .daily-bar, .rm-track {
+  background: linear-gradient(180deg, #d9c19a 0%, #ead9b8 100%);
+  border: calc(3 * var(--u)) solid #8a5a34;
+  border-radius: calc(16 * var(--u));
+  box-shadow: inset 0 calc(3 * var(--u)) 0 rgba(90, 54, 26, 0.25);
+}
+.rep-bar i, .daily-bar i, .rm-track i {
+  background: linear-gradient(180deg, #b7e08a 0%, #6cb94a 55%, #4f9a3a 100%);
+  border-radius: inherit;
+  box-shadow: inset 0 calc(3 * var(--u)) 0 rgba(255, 255, 255, 0.55);
+}
+.rm-energy[data-tier="tired"] .rm-track i { background: linear-gradient(180deg, #ffe08a 0%, #eab935 60%, #c98f1d 100%); }
+.rm-energy[data-tier="exhausted"] .rm-track i { background: linear-gradient(180deg, #ff9b86 0%, #d9463b 60%, #b2332a 100%); }
+/* tranh phòng trọ và ô màu kiểu quầy: khung gỗ */
+.rm-pic { border: calc(6 * var(--u)) solid #8a5a34; border-radius: calc(26 * var(--u)); box-shadow: inset 0 0 0 calc(3 * var(--u)) #e6c58f, 0 calc(5 * var(--u)) 0 rgba(120, 72, 36, 0.3); }
+.dc-swatch { border: calc(3 * var(--u)) solid #8a5a34; border-radius: calc(14 * var(--u)); box-shadow: inset 0 calc(4 * var(--u)) 0 rgba(255, 255, 255, 0.45); }
+/* điểm danh: biểu tượng chibi thay emoji */
+.ci-mark { display: grid; place-items: center; height: calc(54 * var(--u)); }
+.ci-mark img { width: calc(52 * var(--u)); height: calc(52 * var(--u)); object-fit: contain; }
+.ci-mark.ok { color: transparent; }
+:root[data-contrast="high"] :is(.q-card, .daily-card, .sv-row, .tray, .sum-money, .up-head, .ph, .dc-card, .ci-cell, .rm-item) { background: #fffdf8; border-color: #1a0f0f; box-shadow: none; }

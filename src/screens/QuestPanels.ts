@@ -94,7 +94,10 @@ export class QuestLogPanel extends Modal {
       const c = el("div", "ci-cell" + (got ? " got" : "") + (today ? " today" : "") + (r.big ? " ci-big" : ""), grid);
       c.dataset.ciDay = String(day);
       el("span", "ci-day", c, String(day));
-      el("span", "ci-mark" + (got ? " ok" : ""), c, got ? "✓" : r.icon);
+      const mk = el("span", "ci-mark" + (got ? " ok" : ""), c);
+      const HUD = import.meta.env.BASE_URL + "art/hud/";
+      const ic = got ? "chk_on" : r.icon === "💰" ? "ic_money" : r.icon === "⭐" ? "ic_star" : "";
+      if (ic) img(HUD + ic + ".png", "", mk, got ? "✓" : r.icon); else mk.textContent = r.icon;
     });
     // phần quà của ngày sắp nhận (hoặc vừa nhận)
     el("p", "ci-next", box, `Quà ngày ${st.day}: ${CHECKIN_REWARDS[st.day - 1].text}`);
