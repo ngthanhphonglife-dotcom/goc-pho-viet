@@ -28,7 +28,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 9rem; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper) var(--noise); color: var(--ink); font: 500 var(--t-base)/1.65 "BeVN", system-ui, -apple-system, "Segoe UI", sans-serif; text-rendering: optimizeLegibility; }
 img { max-width: 100%; height: auto; }
 a { color: var(--crim-d); text-decoration-thickness: 1px; text-underline-offset: .18em; }
@@ -48,24 +48,29 @@ html[data-lang="en"] .vi { display: none !important; }
 html:not([data-lang="en"]) .en { display: none !important; }
 
 /* ---------- Thanh menu: tấm gỗ nâu dưới mái hiên sọc ---------- */
-.nav { position: sticky; top: 0; z-index: 30; background: var(--ink); box-shadow: 0 3px 0 rgba(75,46,46,.18); }
-.nav::before { content: ""; display: block; height: 7px; background: repeating-linear-gradient(90deg, var(--crim) 0 22px, var(--cream) 22px 44px); border-bottom: 2px solid #2f1c1c; }
-.nav .wrap { display: flex; align-items: center; gap: .2rem; min-height: 3.6rem; max-width: 88rem; overflow-x: auto; scrollbar-width: none; }
-.nav .wrap::-webkit-scrollbar { display: none; }
-.nav .brand { flex: 0 0 auto; display: flex; align-items: center; gap: .65rem; margin-right: auto; padding-right: 1rem; color: var(--cream); text-decoration: none; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
-.nav .brand img { width: 38px; height: 38px; border-radius: 11px; box-shadow: 0 0 0 2px var(--cream), 0 2px 0 2px #2f1c1c; }
-.nav a.l { position: relative; flex: 0 0 auto; color: rgba(246,235,213,.78); text-decoration: none; font-size: .9375rem; font-weight: 700; padding: .45rem .85rem; white-space: nowrap; border-radius: 999px; transition: background .15s, color .15s; }
-.nav a.l:hover { color: var(--cream); background: rgba(246,235,213,.12); }
-.nav a.l.on { color: var(--ink); background: var(--cream); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
-.langs { display: flex; gap: .3rem; flex: 0 0 auto; margin-left: .6rem; }
-.nav .langs { position: sticky; right: 0; padding: .4rem 0 .4rem 1rem; background: linear-gradient(90deg, rgba(75,46,46,0), var(--ink) 30%); }
-.flag { width: 30px; height: 21px; padding: 0; border: 0; border-radius: 5px; background-size: cover; background-position: center; cursor: pointer; opacity: .5; box-shadow: 0 0 0 1px rgba(255,255,255,.25); transition: opacity .15s; }
-.flag:hover { opacity: .9; }
-.flag[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--gold); }
+.nav { position: sticky; top: 0; z-index: 30; background: #b98a55 url("./w-wood.webp") center / auto 100% repeat-x; border-bottom: 4px solid #5a3a22; box-shadow: 0 4px 0 rgba(75,46,46,.22); }
+.nav::before { content: ""; display: block; height: 9px; background: repeating-linear-gradient(90deg, var(--crim) 0 26px, var(--cream) 26px 52px); border-bottom: 3px solid #5a3a22; }
+.nav .wrap { display: flex; align-items: center; gap: .3rem; min-height: 4rem; max-width: var(--wrap); }
+.nav .brand { flex: 0 0 auto; display: flex; align-items: center; gap: .65rem; margin-right: auto; padding-right: 1rem; color: #fff3df; text-decoration: none; font-weight: 800; font-size: 1.1rem; letter-spacing: -.01em; white-space: nowrap; text-shadow: 0 2px 0 #4b2e2e, 0 0 6px rgba(75,46,46,.5); }
+.nav .brand img { width: 42px; height: 42px; border-radius: 12px; box-shadow: 0 0 0 3px var(--cream), 0 3px 0 3px #4b2e2e; }
+.nav .links { display: flex; align-items: center; gap: .15rem; }
+.nav a.l { position: relative; flex: 0 0 auto; display: inline-block; color: var(--ink); text-decoration: none; font-size: .9375rem; font-weight: 800; line-height: 1; padding: .72rem 1.5rem; margin: 0 -.2rem; white-space: nowrap; border: 0; border-image: url("./w-mb-cream.webp") 0 62 fill / 0 1.15rem stretch; transition: transform .12s, filter .12s; }
+.nav a.l:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.nav a.l.on { color: #fff6e6; border-image-source: url("./w-mb-red.webp"); text-shadow: 0 2px 0 rgba(120,30,20,.7); }
+.langs { display: flex; gap: .45rem; flex: 0 0 auto; margin-left: .8rem; }
+.flag { width: 36px; height: 36px; padding: 0; border: 3px solid #4b2e2e; border-radius: 50%; background-size: cover; background-position: center; cursor: pointer; opacity: .75; box-shadow: 0 0 0 2px #f3dfb4, 0 3px 0 2px #4b2e2e; transition: opacity .15s, transform .12s; }
+.flag:hover { opacity: 1; transform: translateY(-1px); }
+.flag[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--gold), 0 3px 0 3px #4b2e2e; }
 .flag-vi { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'><rect width='30' height='20' fill='%23da251d'/><polygon fill='%23ffff00' points='15,4 16.76,9.42 22.46,9.42 17.85,12.77 19.61,18.18 15,14.83 10.39,18.18 12.15,12.77 7.54,9.42 13.24,9.42'/></svg>"); }
 .flag-en { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'><clipPath id='s'><path d='M0 0v30h60V0z'/></clipPath><clipPath id='t'><path d='M30 15h30v15zv15H0zH0V0zV0h30z'/></clipPath><g clip-path='url(%23s)'><path d='M0 0v30h60V0z' fill='%23012169'/><path d='M0 0l60 30m0-30L0 30' stroke='%23fff' stroke-width='6'/><path d='M0 0l60 30m0-30L0 30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/><path d='M30 0v30M0 15h60' stroke='%23fff' stroke-width='10'/><path d='M30 0v30M0 15h60' stroke='%23C8102E' stroke-width='6'/></g></svg>"); }
-@media (max-width: 1099px) { .nav .brand span { display: none; } .nav .brand { padding-right: .4rem; } .nav a.l { font-size: .875rem; padding: .45rem .65rem; } }
-@media (min-width: 1100px) { .nav .wrap { overflow: visible; } .nav .langs { position: static; background: none; padding: 0; margin-left: 1rem; } }
+@media (max-width: 999px) { .nav .wrap { flex-wrap: wrap; row-gap: .35rem; padding-top: .45rem; padding-bottom: .55rem; }
+  .nav .brand { order: 1; margin-right: auto; }
+  .nav .langs { order: 2; margin-left: 0; }
+  .nav .links { order: 3; flex: 0 0 100%; overflow-x: auto; scrollbar-width: none; padding: .35rem .2rem .45rem; margin: 0 -.2rem; }
+  .nav .links::-webkit-scrollbar { display: none; }
+  .nav a.l { font-size: .875rem; padding: .85rem 1.3rem; } }
+@media (min-width: 600px) and (max-width: 999px) { .nav .links { justify-content: center; } .nav a.l { padding: .72rem 1.1rem; } }
+@media (min-width: 1000px) and (max-width: 1239px) { .nav a.l { padding: .72rem 1.05rem; font-size: .875rem; } .nav .brand { font-size: 1rem; padding-right: .4rem; } .langs { margin-left: .4rem; } }
 
 /* ---------- Đầu trang: tranh phố màu nước của game ---------- */
 .hero { position: relative; overflow: hidden; color: var(--ink); background: #cfe0dc url("./w-hero-l.webp") 58% 64% / cover no-repeat; padding: clamp(2.25rem, 5vw, 3.25rem) 0 clamp(3.25rem, 7vw, 4.5rem); }
@@ -307,3 +312,8 @@ html[data-holiday="quockhanh"] .conf.c2, html[data-holiday="30-4"] .conf.c2 { ba
   .lantern { animation: none; } .fx { display: none; }
   .totop, .flag, .btn, summary::after { transition: none; }
 }
+
+/* Chuẩn thiết kế: mục chạm >= 44px, trạng thái focus rõ, đo cỡ chữ theo màn hình */
+.flag { min-width: 36px; }
+@media (max-width: 599px) { .flag { width: 40px; height: 40px; } .btn { min-height: 48px; } }
+.nav a.l:focus-visible, .flag:focus-visible { outline-color: #fff3df; outline-offset: 2px; }

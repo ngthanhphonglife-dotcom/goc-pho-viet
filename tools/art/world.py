@@ -1598,7 +1598,7 @@ PROP_SCALE = {"parasol": 0.55, "table_blue": 0.7, "table_red": 0.7, "stool_a": 0
               "bike_red": 0.75, "bike_blue": 0.75, "bike_fix": 0.75, "bicycle": 0.8, "pot_alley": 0.7, "pot_c1": 0.7, "pot_c2": 0.7,
               "bench_l": 0.75, "bench_r": 0.75, "zbench_0": 0.75, "zbench_1": 0.75, "bin": 0.8, "street_sign": 0.72, "bus_stop": 0.8, "river_sign": 0.75}
 STALL2D = {}     # 0.101.11: xe cà phê 4 cấp + bảng phấn chibi (tools/art/stall_pack.py)
-STALL_K = 0.66          # 0.101.24: thu xe + bảng phấn cho vừa tầm người (xe cũ cao gấp ~3 người)
+STALL_K = 0.82          # 0.101.38: 0.66 hơi nhỏ so với người (anh góp ý), 0.82 vẫn không che biển SỬA XE CHÚ TƯ
 STALL_CART_CX, STALL_CART_BOTTOM = 1723, 1538     # giữa-đáy của xe mới trên phố
 
 

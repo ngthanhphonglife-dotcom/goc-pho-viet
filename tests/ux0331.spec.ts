@@ -75,7 +75,7 @@ test("0.33.1: tên trên thân xe là tên đã đặt; âm thanh trở lại sa
   const br = await G(page, "[w.brandShown, w.player.home.x]");
   expect([br[0].label, br[0].visible]).toEqual(["KAIRO CAFE", true]);
   expect(br[0].width).toBeLessThanOrEqual(228);
-  expect(Math.abs(br[0].x - br[1] - 84)).toBeLessThan(1);
+  expect(Math.abs(br[0].x - br[1] - 66)).toBeLessThan(1);
   await G(page, "(w.centerOn(w.player.home.x, false), w.step(0.05), 0)");
   await page.waitForTimeout(500);
   await page.screenshot({ path: shot(info, "ten_xe_theo_ten_dat") });

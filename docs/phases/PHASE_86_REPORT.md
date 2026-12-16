@@ -331,6 +331,18 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - **Chưa nối vào code:** ly theo trạng thái (cà phê đen, hai lớp, đá, nắp vòm), bánh cháy / xẻ / gói, hũ tip, chuông, nút tròn gỗ / xanh, thanh tiến trình và mũi tên gỗ (có sẵn trong `tools/art/p96_src/ui.png`).
 - **Trang giới thiệu:** chụp lại 10 ảnh `shot-1..10` từ bản game mới (`tests/site-shots.spec.ts`, tách ảnh mở đầu và ảnh trong game thành hai test).
 
+## 0.101.38: xe cà phê lớn hơn; trang giới thiệu: menu chibi, responsive, ảnh hướng dẫn chụp lại
+- **Xe cà phê:** `STALL_K` 0.66 → 0.82 (`tools/art/world.py`, chạy lại `world.py`): xe và bảng phấn lớn hơn, mái xe vẫn không che biển SỬA XE CHÚ TƯ.
+- **Menu trang giới thiệu:** thanh gỗ vẽ tay (`w-wood.webp`), mỗi mục là tấm nhãn giấy kem có đinh tán (`w-mb-cream.webp`), mục đang xem màu đỏ (`w-mb-red.webp`) giống nút màn chính của game; cờ ngôn ngữ thành nút tròn viền gỗ. Từ 1000 px một hàng, dưới đó hai hàng (logo + cờ, rồi các mục; dưới 600 px hàng mục cuộn ngang). Thanh menu thẳng hàng với phần nội dung (`--wrap`). Nút cờ 40 px trên điện thoại.
+- **Responsive:** kiểm tra 390 / 768 / 1024 / 1440 px cho cả 8 trang: không tràn ngang; mục chạm >= 44 px trên điện thoại; `scroll-padding-top` đủ chỗ cho thanh menu mới.
+- **Ảnh hướng dẫn (`g-*.webp`, 40 ảnh):** chụp lại từ game chibi mới bằng `tests/guide-shots.spec.ts` (6 ảnh trong quán) và `tests/guide-shots2.spec.ts` (các bảng còn lại), đổi sang WebP 480 px bằng `tools/guide_shots.py` (vẽ số 1-6 lên `main_map`, vòng khoanh lên `main_sell` và `main_shop`).
+
+## 0.101.38: xe cà phê lớn hơn; trang giới thiệu chibi toàn bộ
+- **Xe cà phê:** `STALL_K` 0.66 → 0.82 (`tools/art/world.py`, chạy lại `world.py`); xe vẫn nằm dưới biển SỬA XE CHÚ TƯ, không che.
+- **Thanh menu trang giới thiệu:** thanh gỗ (`w-wood.webp`) có dải mái hiên, nút giấy có đinh tán của menu game (`w-mb-cream.webp`, `w-mb-red.webp` cho mục đang xem), cờ ngôn ngữ thành nút tròn viền gỗ; điện thoại / iPad dọc chia hai hàng (logo + cờ, rồi dải nút), từ 980 px một hàng.
+- **Responsive:** kiểm 390 / 768 / 1024 / 1440 px cho cả 8 trang, không trang nào tràn ngang.
+- **Ảnh trang Hướng dẫn:** 40 ảnh `g-*.webp` chụp lại từ game chibi (`tests/guide-shots2.spec.ts` + `guide-shots.spec.ts`, đổi bằng `tools/guide_shots.py`; màn chính có số 1 đến 6, Bán hàng / Cửa hàng có vòng đỏ).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
