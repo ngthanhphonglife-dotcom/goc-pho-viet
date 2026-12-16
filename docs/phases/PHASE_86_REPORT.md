@@ -343,6 +343,13 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - **Responsive:** kiểm 390 / 768 / 1024 / 1440 px cho cả 8 trang, không trang nào tràn ngang.
 - **Ảnh trang Hướng dẫn:** 40 ảnh `g-*.webp` chụp lại từ game chibi (`tests/guide-shots2.spec.ts` + `guide-shots.spec.ts`, đổi bằng `tools/guide_shots.py`; màn chính có số 1 đến 6, Bán hàng / Cửa hàng có vòng đỏ).
 
+### 0.101.39 — Trang giới thiệu: icon chibi, menu thả xuống, ruy-băng
+
+- Bỏ toàn bộ emoji, thay bằng icon chibi lấy từ tranh game (`web-only/i-*.webp`).
+- Điện thoại: nút Menu thả xuống (lưới 7 mục), không còn thanh kéo ngang.
+- Ruy-băng tiêu đề (h2 và đầu trang con) căn giữa, chữ nằm giữa thân băng, không tràn mép.
+- Kiểm tra 390/768/1440: không tràn ngang, không ảnh lỗi.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
