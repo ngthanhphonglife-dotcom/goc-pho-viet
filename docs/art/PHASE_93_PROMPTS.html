@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt vẽ lại ruột các bảng (Góc Phố Việt)</title>
+<style>
+  :root { --bg:#f7f1e6; --card:#fffaf0; --ink:#3b2a22; --line:#d9c7a8; --acc:#8a5a2b; --ok:#2f7d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:860px; margin:0 auto; }
+  h1 { font-size:1.4rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.15rem; margin:1.6em 0 .4em; padding-top:.6em; border-top:2px solid var(--line); }
+  p, li { margin:.4em 0; }
+  .note { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:.6em 0 1em; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font:14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  button { margin-top:8px; min-height:44px; padding:0 16px; border:0; border-radius:8px; background:var(--acc); color:#fff; font-size:15px; cursor:pointer; }
+  button.done { background:var(--ok); }
+  code { background:#efe3cc; padding:1px 5px; border-radius:4px; }
+  .size { color:var(--acc); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Phase 93: từ icon đến màn chính vẽ lại chibi</h1>
+<p class="note">Video anh gửi (07:21): mở từ icon, màn tải, màn chính. Còn kiểu cũ: icon (hình phẳng), logo (vẽ bằng mã), nền màn tải (kem phẳng) cùng thanh tiến độ và xe nhỏ, nền màn chính (phố nhìn chéo công viên kiểu cũ), nút màn chính. Mỗi lần dán <b>STYLE</b> rồi dán prompt, đính kèm một ảnh chụp màn hình phố hiện tại để giữ nét. Làm cùng một cuộc trò chuyện cho đồng bộ.</p>
+<h2>STYLE (dán đầu mọi prompt)</h2>
+<div class="box"><pre>Cozy hand-painted chibi cartoon game art for a Vietnamese street-cafe life sim, same style as the attached reference screenshot (the street houses, the coffee cart and the characters): clean dark-brown outlines (#4b2e2e), soft flat shading with a subtle watercolor and paper texture, warm cream, brick red, wood brown, faded yellow and a little gold, rounded friendly shapes, slightly thick lines, no text, no watermark.</pre>
+<button>Chép</button></div>
+<h2>1. Biểu tượng ứng dụng (icon App Store)</h2>
+<p>Icon hiện là hình vẽ phẳng (nền đỏ, tách cà phê trắng). Anh vẽ vuông, tràn viền, không bo góc (iPhone tự bo), không có chữ. Em cắt ra mọi cỡ icon.</p>
+<div class="box"><pre>A square mobile app icon, 1024 x 1024, full-bleed (no rounded corners, no border, no transparency), no text. Center: a chibi white porcelain coffee cup with a saucer and a curl of steam, seen from a slightly raised front view, with a small red-and-white striped shop awning above it; behind: a warm brick-red background with a soft round light glow and a subtle watercolor and paper texture, a few tiny golden sparkles and two small purple hoa sua flowers near the corners. Thick dark-brown outline, rounded friendly shapes, the main subject filling about 70 percent of the square, readable at small size. Square 1024 x 1024.</pre>
+<button>Chép</button></div>
+<h2>2. Logo GÓC PHỐ VIỆT (hai bản)</h2>
+<p>Logo hiện vẽ bằng mã. Bản A có chữ (AI hay sai dấu tiếng Việt, nếu sai em ghép chữ bằng phông vào bản B). Bản B chỉ có hình (mái hiên + tách cà phê + hoa), không chữ. Nền trắng trơn.</p>
+<div class="box"><pre>Image A: a chibi game title logo on a pure white background, the words GÓC PHỐ in big cream-white rounded bubble letters with a thick dark-brown outline, above them a red and white striped shop awning with scalloped edge on a dark wood bar, and a steaming white coffee cup on a saucer at the lower left with the word VIỆT in big brick-red bubble letters with a thick dark-brown outline at the lower right, a few small purple hoa sua flowers around the letters. The Vietnamese accents must be exactly: GÓC PHỐ VIỆT. Wide format 2000 x 1300.
+Image B: the same logo with NO letters at all: only the striped awning on the wood bar, the steaming cup on the saucer and the purple flowers, composed with an empty space where the letters would be. Same size 2000 x 1300.</pre>
+<button>Chép</button></div>
+<h2>3. Màn tải: nền + thanh tiến độ + xe cà phê chạy + thẻ mẹo</h2>
+<p>Hiện là nền kem phẳng, thanh xanh lá và xe cà phê vẽ bằng mã. Ảnh 3A là nền dọc (giữa để trống cho logo và thanh tiến độ). Ảnh 3B là bộ phận rời trên nền trắng để em ghép.</p>
+<div class="box"><pre>Image A (portrait background, 1290 x 2796): a warm cream hand-painted paper background for a loading screen, soft vignette, a very light watercolor sketch of a Vietnamese street skyline (tube houses with tile roofs, hoa sua trees, power-pole-free sky) fading out along the bottom 25 percent, a few falling pale purple hoa sua petals near the edges, the large middle area almost empty and calm so a logo and a progress bar can be placed there, no text, no characters.
+Image B (parts sheet on pure white background, 2000 x 1100, each part in its own cell, no text): (1) a long empty progress bar track made of a rounded bamboo-and-wood tube with a cream inner groove, very wide 1600 x 140; (2) a matching long fill piece, a rounded fresh green bar with a soft highlight stripe, same length and height, to be clipped from the left; (3) a tiny chibi coffee cart with a red-white awning rolling to the right, side view, about 260 x 240, with two small steam puffs; (4) a rounded paper tip board, cream paper with a thin golden-yellow border and two tiny tape corners, wide 1500 x 150, empty inside.</pre>
+<button>Chép</button></div>
+<h2>4. Nền màn chính (dọc và ngang)</h2>
+<p>Hiện là ảnh phố nhìn chéo kiểu cũ (công viên, đài phun nước, taxi). Anh vẽ lại phố chibi giống trong game: nhà ống, quầy cà phê, hoa sữa, xe máy, người chibi. Vùng trên 30 phần trăm thoáng (đặt logo) và vùng dưới 40 phần trăm yên tĩnh (đặt 4 nút).</p>
+<div class="box"><pre>Image A (portrait, 1290 x 2796): a diagonal three-quarter view of a cozy Vietnamese street corner in the early morning, chibi style: yellow and cream tube houses with terracotta tile roofs and wooden shutters on the left, a red-and-white coffee cart in front of one shop with a few small stools, a mechanic shop, two hoa sua trees with white flowers, brick-pattern sidewalk, a gray road with a zebra crossing, a couple of motorbikes and three or four small chibi people walking and chatting, warm golden sunlight with soft long shadows. Composition: the top 30 percent is mostly sky and rooftops with low detail (a logo will sit there), the bottom 40 percent is a calm wide sidewalk and low greenery with very low contrast (four buttons will sit there), the details and characters live in the middle band. No text, no power poles, no wires, no UI.
+Image B (landscape, 2796 x 1290): the same street corner and mood but wider: the shops and cart on the right two thirds, an open calm sidewalk and a tree on the left third (the logo and buttons will sit there), no text, no power poles, no wires, no UI.</pre>
+<button>Chép</button></div>
+<h2>5. Nút màn chính + ruy băng khẩu hiệu</h2>
+<p>Nút hiện là CSS nâu kem. Anh vẽ bộ nút gỗ chibi để em kéo giãn (phần giữa phẳng, hai đầu trang trí). Nền trắng, mỗi nút một ô, không chữ (em tự ghi chữ).</p>
+<div class="box"><pre>A UI sprite sheet of 6 empty wide wooden-sign buttons for a cozy Vietnamese cafe game, each in its own cell, pure white background, no text, no icons inside. All are long rounded rectangles with a flat plain middle (so they can be stretched) and slightly decorated ends, thick dark-brown outline, soft paper texture. (1) a big primary button in warm terracotta orange-red with a cream inner edge, 1400 x 260; (2) a big secondary button in cream paper with a wood-brown frame, 1400 x 260; (3) the same cream button but pressed state, slightly darker; (4) the same cream button but disabled, faded gray-beige; (5) a half-width cream button 680 x 220; (6) a small tagline ribbon in pale cream with soft rounded ends, 1500 x 110. Sheet 2000 x 1700.</pre>
+<button>Chép</button></div>
+<h2>Gửi lại cho em</h2>
+<p>Thứ tự ưu tiên: 4 (nền màn chính), 2 (logo), 5 (nút), 3 (màn tải), 1 (icon). Anh gửi xong bảng nào em ghép bảng đó; phần nào chưa có thì giữ như cũ. Icon App Store chỉ đổi khi anh gửi bản mới lên duyệt.</p>
+
+</main>
+<script>
+  document.querySelectorAll('.box button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.parentElement.querySelector('pre').textContent;
+      var done = function () { b.textContent = 'Đã chép'; b.classList.add('done'); setTimeout(function () { b.textContent = 'Chép'; b.classList.remove('done'); }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, fallback); } else { fallback(); }
+      function fallback() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
+    });
+  });
+</script>
+</body>
+</html>
