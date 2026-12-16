@@ -372,6 +372,10 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - **Kiểm tra lại phần "Còn kiểu cũ":** thanh gợi ý gỗ và bong bóng giấy có ghim đã dùng ảnh từ 0.101.37 (`ui_plank`, `ui_note`), nên không cần vẽ lại. Các bảng nhiều chữ đã có khung, ruy-băng, nút +/− và nút kem / đỏ; chỉ còn thẻ vật phẩm, khung chân dung, hàng tim, tab khu phố, ghim "Bạn đang ở đây" và mặt thớt / mặt bàn bếp là hình phẳng.
 - **Prompt vẽ bổ sung:** `docs/art/PHASE_97_PROMPTS.html` (bảng A: 12 món thẻ, khung, tab cho các bảng; bảng B: 7 món bàn bếp bánh mì gồm thớt lớn, mặt bàn, kệ, ray treo, khay, gạch tường). Chờ anh vẽ rồi mới cắt và ghép.
 
+## 0.101.44: chân trang web gọn lại
+- **Chân trang (8 trang):** bỏ hàng 7 nút liên kết vì trùng thanh Menu phía trên (trên điện thoại làm chân trang dài và rối). Còn logo, nút App Store, email, hai liên kết chữ nhỏ (Góp ý & hỗ trợ, Quyền riêng tư) và dòng bản quyền. Chuỗi `?v` đổi thành `20261216o`; `privacy.html` tạo lại bằng `wrap-privacy.mjs`.
+- **Nút liên kết ra web trong game (chưa làm, đã bàn):** đặt trong Cài đặt, dưới mục Ngôn ngữ, hàng "Về game" gồm Trang web, Góp ý & hỗ trợ, Quyền riêng tư; không trỏ thẳng trang Ủng hộ tác giả để khỏi vướng quy định thanh toán của App Store.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
