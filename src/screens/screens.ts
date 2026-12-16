@@ -483,6 +483,15 @@ export class SettingsPanel extends Modal {
       }
       el("p", "note set-hint", this.body, "Đổi ngôn ngữ sẽ lưu rồi tải lại game. Biển hiệu trên phố và tên riêng vẫn là tiếng Việt.");
     }
+    // 0.101.44: liên kết ra trang web giới thiệu (mở bằng trình duyệt của máy; không gửi dữ liệu nào đi)
+    {
+      el("h3", "q-section set-sec", this.body, "Về game");
+      const links = el("div", "modal-actions set-links", this.body);
+      const SITE = "https://ngthanhphonglife-dotcom.github.io/goc-pho-viet-site/";
+      for (const [id, label, path] of [["site", "Trang web", ""], ["support", "Hỗ trợ", "support.html"], ["privacy", "Riêng tư", "privacy.html"]] as const) {
+        button("", links, label, () => { window.open(SITE + path, "_blank", "noopener"); }).dataset.panel = "link-" + id;
+      }
+    }
     const actions = el("div", "modal-actions", this.body);
     this.saveBtn = button("", actions, "Lưu game", () => this.onSave?.());
     this.saveBtn.dataset.panel = "save-now";
