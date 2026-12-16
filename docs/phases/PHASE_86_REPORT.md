@@ -320,6 +320,17 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Decal (cánh hoa, lá, rêu, nứt, ô nhảy lò cò, vết cà phê, sỏi, vũng nước, nắp cống, gạch cảnh báo người khiếm thị cạnh vạch qua đường) rải theo danh sách `DECALS` trong `p94_pack.py`.
 - Test: phase1, phase33, phase86 qua (10).
 
+## 0.101.36: cân bằng uy tín; trang giới thiệu đổi giao diện theo game chibi
+- **Cân bằng uy tín (anh yêu cầu):** mốc điểm các cấp hạ từ 45 / 140 / 300 / 550 xuống **40 / 90 / 180 / 300** (`src/core/Reputation.ts`). Mở mặt bằng (giấc mơ có quán) cần uy tín **Lv.2** thay Lv.3 (`DREAM.needRep`, tức 40 điểm thay 140). Mô phỏng 90 ngày: chơi đều tay đạt Lv.5 vào ngày ~16 (trước 20+). Test cũ chỉnh theo: phase11 (mốc, 310 → 200), phase24 (cận dưới ngày đạt Lv.5 20 → 12). Qua: phase11, 12, 13, 22, 24, 26, 28, 50, 65, 66, 69.
+- **Trang giới thiệu (`web-only/`):** làm lại giao diện theo game: tranh phố màu nước làm nền đầu trang (`w-hero-l/p.webp`), logo game (`w-logo.webp`), thẻ giấy khung gỗ (`w-panel.webp`), ruy-băng tiêu đề, nút đỏ / kem như trong game, huy hiệu số bước, bong bóng lời nhắn, mái hiên sọc ở menu và chân trang. `site.css` viết lại (phần mùa / ngày lễ giữ nguyên), `?v=20261216a` ở cả 8 trang và `tools/wrap-privacy.mjs`. Chụp lại 10 ảnh `shot-1..10` từ game 0.101.35 (`tests/site-shots.spec.ts` + `tools/site_shots.py`), thêm mục tính năng "Phố Hiên Nhà vẽ tay", nhật ký cập nhật thêm "Bản kế tiếp" và bản 1.14, ghi chú Lv.2 trong hướng dẫn. Chép sang kho `goc-pho-viet-site` bằng `npm run sync:site`.
+- **Prompt vẽ bổ sung:** `docs/art/PHASE_96_PROMPTS.html` (bàn làm bánh mì, thanh hướng dẫn / bong bóng mẹo, phiếu món và ly nước).
+
+## 0.101.37: màn pha chế dùng tranh Phase 96; ảnh trang giới thiệu chụp lại
+- **Tranh Phase 96 (anh vẽ, 3 tờ Gemini):** `tools/art/p96_pack.py` tách nền, cắt từng món (theo thành phần liên thông, món dài tràn ô vẫn nguyên) và ghi vào `public/art/items/`. Thay icon: `tool_board` (thớt), `tool_loaf` (ổ bánh vàng), `ing_pate`, `ing_cha`, `ing_dochua`, `tool_sauce`, `ing_egg` (chảo trứng), `tool_tray` (khay), `tool_cups` (ly), `tool_phin` (phin nhỏ giọt). Giữ thêm 17 món chưa dùng dưới tên `p96_*.png` (bánh cháy, bánh xẻ, bánh mì hoàn chỉnh, bánh gói giấy, thùng gỗ, bếp than, rau thơm, chai nước tương, phiếu món 1 và 2, ly cà phê đen / hai lớp / đá / nắp vòm, hũ tip, chuông).
+- **Giao diện:** khung gợi ý (`.brew-hint`) là tấm gỗ vẽ tay, bong bóng lời khách (`.bs-bubble`) là tờ giấy ghi (`public/art/brew/ui_plank.png`, `ui_note.png`); trạng thái xanh "dừng" và đỏ "quá tay" vẫn đổi màu như cũ.
+- **Chưa nối vào code:** ly theo trạng thái (cà phê đen, hai lớp, đá, nắp vòm), bánh cháy / xẻ / gói, hũ tip, chuông, nút tròn gỗ / xanh, thanh tiến trình và mũi tên gỗ (có sẵn trong `tools/art/p96_src/ui.png`).
+- **Trang giới thiệu:** chụp lại 10 ảnh `shot-1..10` từ bản game mới (`tests/site-shots.spec.ts`, tách ảnh mở đầu và ảnh trong game thành hai test).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
@@ -330,4 +341,4 @@ Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú B
 4. Thanh mẹo "Đã hiểu" ở đầu mỗi bảng và dòng hướng dẫn tối "Chạm vỉa hè…": hộp phẳng; nên vẽ bong bóng giấy có ghim.
 5. Cần điều khiển (joystick) và icon nút "Cô Ba": hình cũ.
 
-README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chưa chụp lại ảnh phố; sẽ làm khi xong cả phase)
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (giao diện mới, ảnh chụp mới, nhật ký)
