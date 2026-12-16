@@ -304,7 +304,24 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Dự báo: buổi hiện tại viền đỏ cam; dòng chú thích thành băng giấy nét đứt.
 - Chỉ đổi CSS (`screens.css`, khối Phase 94), không đổi dữ liệu hay logic.
 
+## 0.101.34: màn mở đầu, Quầy hàng, Chơi mới, thớt bánh mì (soi từ video 08:13)
+
+- Màn mở đầu cốt truyện: nền giấy + dãy nhà (`load_bg.jpg`), thẻ là bảng gỗ `dlg_panel`, tranh có khung gỗ, nút "Tiếp" đỏ và nút "Bỏ qua" / lựa chọn kem kiểu chibi (trước: nền tím tối, thẻ phẳng, nút đỏ sẫm).
+- Bảng Chơi mới: ô nhập tên có viền gỗ; nút Nam/Nữ là thẻ giấy kem.
+- Quầy hàng: nút "Pha chế" bớt rộng, giá xuống dưới tên khi chật nên tên món không còn bị bóp thành 3 dòng; thẻ món dùng thẻ giấy kem.
+- Nút "Cô Ba" (vào quán) dùng nút đỏ chibi.
+- Màn làm bánh mì: thớt gỗ có viền và vân; thùng "Bỏ đi làm lại" bằng gỗ thay cho xám phẳng.
+- Chỉ đổi CSS (khối Phase 95 trong `screens.css`).
+- Còn cần vẽ (ghi vào báo cáo cho anh): xem phần "Còn kiểu cũ".
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
+
+**Soi từ video 08:13 (0.101.34), phần cần vẽ hoặc làm lớn hơn code:**
+1. Vỉa hè phố: một mảng gạch đỏ rất lớn, một kiểu gạch lặp, chiếm gần nửa màn, nhìn như sân gạch hơn là vỉa hè. Cần bảng gạch/lát vỉa hè nhỏ hơn, nhiều tông, có mép bó vỉa, thêm mảng bóng nhà, cỏ, vệt xi măng.
+2. Màn làm bánh mì: thớt, kệ nguyên liệu, thanh hướng dẫn vàng "Tiếp theo" và thùng còn là hình phẳng; cần bộ ảnh bàn bếp (thớt, thùng rác gỗ, khay nguyên liệu, thanh hướng dẫn dạng bảng gỗ) như bộ đã làm cho màn pha cà phê.
+3. Các bảng nhiều chữ (Bản đồ, Sổ nhiệm vụ, Nhật ký hàng xóm, Kế hoạch lớn, Đơn hàng, Tạp hoá, Nâng cấp): khung đã chibi nhưng ruột là thẻ phẳng chữ dày; cần bộ thẻ nhỏ (tab, thẻ vật phẩm, nút +/−, khung ảnh người) để thay dần.
+4. Thanh mẹo "Đã hiểu" ở đầu mỗi bảng và dòng hướng dẫn tối "Chạm vỉa hè…": hộp phẳng; nên vẽ bong bóng giấy có ghim.
+5. Cần điều khiển (joystick) và icon nút "Cô Ba": hình cũ.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chưa chụp lại ảnh phố; sẽ làm khi xong cả phase)
