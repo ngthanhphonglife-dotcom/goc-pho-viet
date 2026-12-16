@@ -288,6 +288,14 @@ Anh gửi 5 bảng tranh (trang trí 12, quà truyện 10, tranh phòng trống,
 Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ 4 cột (`pole_0..3`) khỏi `layers.json` cùng vật cản dưới chân cột (người đi bộ không còn bị chặn) và quầng đèn tối quanh cột; xoá `props/pole_*.png`; xoá 48 đường dây điện trong `main_0.svg` và `main_1.svg`. Trong `tools/art/world.py` thêm cờ `NO_POLES = True` để lần sinh lại sau không đưa cột và dây trở lại. Cụm đèn giao thông ở vạch qua đường vẫn giữ (không phải cột điện). Test `phase3` bỏ kiểm tra thứ tự trước cột. Hết lỗi "đi xuyên cột điện".
 - Kiểm tra: build OK; phase3 (sửa 2 số cũ: danh sách nhân vật và số ảnh, do 3 NPC mới từ 0.101.27), phase33, phase86 đạt; chụp phố xác nhận không còn cột và dây.
 
+## 0.101.32: icon, logo, màn tải, màn chính vẽ lại chibi (Phase 93)
+
+- Icon mới (web/PWA: `icon-512/192`, `favicon-64`, `icon-maskable-512`, `apple-touch-icon`; thêm `icon-1024.png` cho App Store). Icon App Store chỉ đổi khi gửi duyệt bản mới.
+- Logo mới `ui/logo.png` (mái hiên + chữ GÓC PHỐ VIỆT + tách cà phê + hoa tím); `logo_emblem.png` để dành.
+- Màn khởi động / màn tải: nền giấy kem + dãy nhà (`load_bg.jpg`), thanh tải tre + thanh xanh ngọc (`load_track/fill.png`), xe cà phê chạy theo thanh (`load_cart.png`), bảng mẹo dán băng keo (`load_tip.png`).
+- Màn chính: nền góc phố chibi dọc (`menu_bg_p.jpg`) và ngang (`menu_bg_l.jpg`); ruy-băng khẩu hiệu; nút đỏ/kem/nhấn/tắt (`hud/mb_*.png`).
+- Công cụ: `tools/art/p93_pack.py` (nguồn `tools/art/p93_src/`).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

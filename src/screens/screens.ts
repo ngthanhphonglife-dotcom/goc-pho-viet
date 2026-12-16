@@ -54,7 +54,7 @@ export class SplashScreen {
   constructor(host: HTMLElement) {
     this.el = el("section", "screen splash", host);
     this.el.dataset.screen = "splash";
-    img(UI_ART + "logo.svg", "logo", this.el, "Góc Phố Việt");
+    img(UI_ART + "logo.png", "logo", this.el, "Góc Phố Việt");
     el("p", "tagline", this.el, TAGLINE);
   }
 
@@ -91,7 +91,7 @@ export class LoadingScreen {
   constructor(host: HTMLElement) {
     this.el = el("section", "screen loading", host);
     this.el.dataset.screen = "loading";
-    img(UI_ART + "logo.svg", "logo small", this.el, "Góc Phố Việt");
+    img(UI_ART + "logo.png", "logo small", this.el, "Góc Phố Việt");
     const box = el("div", "progress", this.el);
     box.setAttribute("role", "progressbar");
     box.setAttribute("aria-valuemin", "0");
@@ -99,7 +99,7 @@ export class LoadingScreen {
     const track = el("div", "track", box);
     this.fill = el("i", "", track);
     this.cart = el("span", "cart", box);
-    img(ICONS + "icon_stall.svg", "", this.cart);
+    img(UI_ART + "load_cart.png", "", this.cart);
     this.pct = el("div", "pct", this.el, "0%");
     this.tip = el("p", "tip", this.el, TIPS[Math.floor(Math.random() * TIPS.length)]);
     this.errorBox = el("div", "load-error", this.el);
@@ -167,10 +167,8 @@ export class MainMenu {
   constructor(host: HTMLElement, actions: MenuActions, version: string) {
     this.el = el("section", "screen menu", host);
     this.el.dataset.screen = "menu";
-    // Phase 82: nền màn chính là ảnh phố nhìn chéo (cùng phong cách trong game), không còn hiện phố 2D cũ phía sau
-    this.el.style.backgroundImage = `linear-gradient(180deg, rgba(245, 237, 224, 0.9) 0%, rgba(245, 237, 224, 0.45) 26%, rgba(245, 237, 224, 0) 50%, rgba(42, 28, 26, 0.6) 100%), url("${import.meta.env.BASE_URL}art/menu_iso.jpg")`;
-    this.el.style.backgroundSize = "cover"; this.el.style.backgroundPosition = "center 40%"; this.el.style.backgroundColor = "#96a252";
-    img(UI_ART + "logo.svg", "logo", this.el, "Góc Phố Việt");
+    // Phase 93: nền màn chính là tranh phố chibi (dọc / ngang), đặt trong screens.css
+    img(UI_ART + "logo.png", "logo", this.el, "Góc Phố Việt");
     el("p", "tagline", this.el, TAGLINE);
     const col = el("div", "menu-buttons", this.el);
     this.newBtn = button("primary big", col, "Chơi mới", actions.newGame);

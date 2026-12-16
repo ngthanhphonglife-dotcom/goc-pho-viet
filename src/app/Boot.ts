@@ -415,7 +415,7 @@ export class Boot {
       }),
     }));
     const art: LoadTask[] = [
-      { name: "ui/logo", run: () => loadImage(UI_ART + "logo.svg") },
+      { name: "ui/logo", run: () => loadImage(UI_ART + "logo.png") },
       ...ICON_NAMES.map((n) => ({ name: "icon/" + n, run: () => loadImage(ICONS + n + ".svg") })),
     ];
     const worldTasks = await this.world.loadTasks();
