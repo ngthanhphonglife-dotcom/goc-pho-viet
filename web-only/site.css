@@ -22,7 +22,7 @@
   --cream: #f6ebd5;
   --glow: rgba(255,255,255,0);
   --r-sm: 10px; --r-md: 16px; --r-lg: 22px;
-  --wrap: 72rem; --measure: 40rem;
+  --wrap: 76rem; --measure: 40rem;
   --t-sm: .875rem; --t-base: 1.0625rem; --t-md: 1.25rem; --t-lg: 1.5625rem; --t-xl: clamp(1.75rem, 3.4vw, 2.5rem);
   --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
   color-scheme: light;
@@ -64,7 +64,7 @@ html:not([data-lang="en"]) .en { display: none !important; }
 .flag-vi { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'><rect width='30' height='20' fill='%23da251d'/><polygon fill='%23ffff00' points='15,4 16.76,9.42 22.46,9.42 17.85,12.77 19.61,18.18 15,14.83 10.39,18.18 12.15,12.77 7.54,9.42 13.24,9.42'/></svg>"); }
 .flag-en { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'><clipPath id='s'><path d='M0 0v30h60V0z'/></clipPath><clipPath id='t'><path d='M30 15h30v15zv15H0zH0V0zV0h30z'/></clipPath><g clip-path='url(%23s)'><path d='M0 0v30h60V0z' fill='%23012169'/><path d='M0 0l60 30m0-30L0 30' stroke='%23fff' stroke-width='6'/><path d='M0 0l60 30m0-30L0 30' clip-path='url(%23t)' stroke='%23C8102E' stroke-width='4'/><path d='M30 0v30M0 15h60' stroke='%23fff' stroke-width='10'/><path d='M30 0v30M0 15h60' stroke='%23C8102E' stroke-width='6'/></g></svg>"); }
 .navbtn { display: none; }
-@media (max-width: 999px) {
+@media (max-width: 1119px) {
   .nav .wrap { flex-wrap: nowrap; position: relative; gap: .5rem; min-height: 3.9rem; }
   .nav .brand { margin-right: auto; padding-right: .4rem; }
   .nav .langs { margin-left: 0; }
@@ -76,7 +76,7 @@ html:not([data-lang="en"]) .en { display: none !important; }
   .nav.open .links { display: flex; }
   .nav a.l { font-size: 1rem; padding: .85rem 1rem; flex: 1 1 42%; text-align: center; margin: 0; }
 }
-@media (min-width: 1000px) and (max-width: 1239px) { .nav a.l { padding: .72rem 1.05rem; font-size: .875rem; } .nav .brand { font-size: 1rem; padding-right: .4rem; } .langs { margin-left: .4rem; } }
+@media (min-width: 1120px) and (max-width: 1299px) { .nav a.l { padding: .72rem 1.05rem; font-size: .875rem; } .nav .brand { font-size: 1rem; padding-right: .4rem; } .langs { margin-left: .4rem; } }
 
 /* ---------- Đầu trang: tranh phố màu nước của game ---------- */
 .hero { position: relative; overflow: hidden; color: var(--ink); background: #cfe0dc url("./w-hero-l.webp") 58% 64% / cover no-repeat; padding: clamp(2.25rem, 5vw, 3.25rem) 0 clamp(3.25rem, 7vw, 4.5rem); }
@@ -380,3 +380,55 @@ footer .fmail a { color: var(--ink); text-decoration: none; font-weight: 800; }
 footer .flinks.flinks-min { gap: .2rem 1.4rem; margin: 1rem 0 1.4rem; }
 footer .flinks.flinks-min a { padding: .5rem .2rem; margin: 0; border: 0; border-image: none; background: none; font-size: .9375rem; font-weight: 700; color: #fff6e0; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 2px; text-shadow: 0 1px 0 rgba(60,34,18,.5); }
 footer .flinks.flinks-min a:hover { color: #fff; transform: none; filter: none; }
+
+/* ======== 0.101.53: menu và chân trang thiết kế lại (giấy kem phẳng, chữ rõ, không còn tấm gỗ loang) ======== */
+.nav { background: #fff9ec; border-bottom: 0; box-shadow: 0 1px 0 var(--line), 0 8px 20px -12px rgba(75,46,46,.45); }
+.nav::before { height: 6px; border-bottom: 0; }
+.nav .wrap { max-width: var(--wrap); min-height: 4.25rem; gap: .15rem; }
+.nav .brand { color: var(--ink); text-shadow: none; font-size: 1.15rem; padding-right: 1.25rem; }
+.nav .brand img { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 0 0 2px var(--line); }
+.nav .links { gap: .1rem; }
+.nav a.l, .nav a.l.on { border-image: none; margin: 0; padding: .55rem .85rem; border-radius: 999px; font-size: .9375rem; font-weight: 700; line-height: 1.2; text-shadow: none; transition: background .15s, color .15s; }
+.nav a.l { background: transparent; color: var(--ink-2); }
+.nav a.l:hover { background: var(--chip); color: var(--ink); transform: none; filter: none; }
+.nav a.l.on { background: var(--crim); color: #fff; }
+.langs { gap: 0; margin-left: .75rem; padding: 3px; background: var(--chip); border-radius: 999px; }
+.flag { width: 30px; height: 30px; min-width: 0; border: 2px solid transparent; box-shadow: none; opacity: .55; }
+.flag:hover { opacity: 1; transform: none; }
+.flag[aria-pressed="true"] { opacity: 1; border-color: var(--ink); box-shadow: none; }
+.nav a.l:focus-visible, .flag:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 1119px) {
+  .navbtn { border-image: none; height: 2.5rem; padding: 0 1.1rem; border-radius: 999px; background: var(--chip); color: var(--ink); }
+  .nav.open .navbtn { border-image: none; background: var(--crim); color: #fff; }
+  .nav .links { background: #fff9ec; border-bottom: 1px solid var(--line); box-shadow: 0 14px 24px -12px rgba(75,46,46,.45); gap: .5rem; padding: .9rem 1rem 1.1rem; }
+  .nav a.l, .nav a.l.on { flex: 1 1 42%; padding: .8rem 1rem; border-radius: 14px; font-size: 1rem; text-align: center; }
+  .nav a.l { background: var(--paper); }
+  .nav a.l.on { background: var(--crim); }
+  .langs { margin-left: 0; }
+}
+@media (min-width: 1120px) and (max-width: 1299px) { .nav a.l { padding: .5rem .6rem; font-size: .875rem; } .nav .brand { font-size: 1rem; padding-right: .6rem; } .langs { margin-left: .4rem; } }
+@media (max-width: 480px) { .flag { width: 30px; height: 30px; } }
+
+/* Chân trang: nền nâu cà phê đặc, chữ kem đậm, lưới hai cột trên máy tính */
+footer { background: #3b2424; color: #f6ebd5; border-top: 0; padding: 3rem 0 2.25rem; text-align: left; font-size: 1rem; margin-top: clamp(3.5rem, 8vw, 6rem); }
+footer::before { top: -8px; height: 8px; border-bottom: 0; }
+footer .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "logo links" "brand mail" "cta ." "small small"; column-gap: clamp(2rem, 6vw, 5rem); row-gap: 0; align-items: start; }
+footer .wrap::before { grid-area: logo; margin: 0 0 1rem; width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 0 0 2px rgba(246,235,213,.35); }
+footer p.fbrand { grid-area: brand; margin: 0 0 1.25rem; max-width: 30rem; text-align: left; font-size: 1.0625rem; line-height: 1.55; color: #f6ebd5; text-shadow: none; }
+footer .fbrand b { text-align: left; font-size: 1.5rem; margin-bottom: .3rem; color: #fff; }
+footer .fbrand, footer .fbrand b { text-align: left; }
+footer .fcta { grid-area: cta; justify-content: flex-start; margin: 0; }
+footer .fmail { grid-area: mail; align-self: start; margin: 0 0 1.25rem; color: #f6ebd5; text-shadow: none; font-weight: 500; line-height: 1.5; }
+footer .fmail a { display: inline; margin: 0; padding: 0; border: 0; border-image: none; background: none; color: #fff; font-weight: 700; font-size: 1rem; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 2px; }
+footer .fmail a:hover { color: var(--gold); }
+footer .flinks.flinks-min { grid-area: links; display: flex; flex-direction: column; align-items: flex-start; gap: .1rem; margin: 0 0 1.5rem; }
+footer .flinks.flinks-min a { padding: .45rem 0; font-size: 1.0625rem; font-weight: 700; color: #fff; text-shadow: none; text-decoration: none; border-bottom: 2px solid rgba(246,235,213,.35); }
+footer .flinks.flinks-min a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+footer .small { grid-area: small; max-width: none; margin: 2rem 0 0; padding: 1.25rem 0 0; border: 0; border-image: none; border-top: 1px solid rgba(246,235,213,.25); filter: none; background: none; color: rgba(246,235,213,.82); font-size: .875rem; line-height: 1.6; text-align: left; text-wrap: pretty; }
+@media (max-width: 760px) {
+  footer { padding: 2.5rem 0 2rem; }
+  footer .wrap { grid-template-columns: 1fr; grid-template-areas: "logo" "brand" "cta" "links" "mail" "small"; }
+  footer .fcta { margin-bottom: 1.5rem; }
+  footer .flinks.flinks-min { margin: 0 0 1.25rem; }
+}
+.motto { text-wrap: balance; }

@@ -437,6 +437,12 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Chụp lại ảnh trang web (10 + 42 ảnh) từ bản này.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh)
 
+## Trang web: menu và chân trang kiểu mới (16/12/2026, không đổi bản game)
+- Menu: thanh giấy kem phẳng, chữ nâu rõ, trang đang xem là viên thuốc san hô, hai cờ ngôn ngữ gộp một nút; bỏ tấm gỗ loang và nút gỗ. Bố cục máy tính không còn tràn phải; menu thu thành nút "Menu" từ 1119px trở xuống.
+- Chân trang: nền nâu cà phê đặc, chữ kem đậm, hai cột (giới thiệu và nút tải bên trái, liên kết và thư góp ý bên phải), dòng bản quyền ngăn bằng đường kẻ.
+- `site.css` đổi nên chuỗi `?v=` thành `20261216p` ở 8 trang và `tools/wrap-privacy.mjs`. Đã kiểm tra không tràn ngang ở 360–1920px, hai ngôn ngữ, cả 8 trang.
+- README: không đổi (không đổi bản game); chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
