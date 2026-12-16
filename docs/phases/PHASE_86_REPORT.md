@@ -314,11 +314,17 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Chỉ đổi CSS (khối Phase 95 trong `screens.css`).
 - Còn cần vẽ (ghi vào báo cáo cho anh): xem phần "Còn kiểu cũ".
 
+## 0.101.35: vỉa hè, đường nhựa, vạch qua đường, decal mặt đất vẽ lại chibi (Phase 94)
+- Ảnh Gemini (`tools/art/p94_src/`: sidewalk, road, zebra, decals) → `tools/art/p94_pack.py` ghi `sidewalk.jpg` (gạch 3 tông, mép bó vỉa), `brick.jpg` (vỉa hè bên gần), `road.jpg` (8 chu kỳ vạch kẻ, lật gương liền mạch), `zebra.png`, 12 `decal_*.png`, và viết lại phần mặt đất trong `street2d.json`; sau đó chạy `python3 tools/art/world.py`.
+- Vạch qua đường: ảnh gốc dựng đứng và xoè quạt, nhưng người băng đường từ vỉa hè xuống nên vạch phải nằm ngang → tách từng vạch, nắn thẳng, xoay 90°, xếp đều (6 vạch).
+- Decal (cánh hoa, lá, rêu, nứt, ô nhảy lò cò, vết cà phê, sỏi, vũng nước, nắp cống, gạch cảnh báo người khiếm thị cạnh vạch qua đường) rải theo danh sách `DECALS` trong `p94_pack.py`.
+- Test: phase1, phase33, phase86 qua (10).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
 **Soi từ video 08:13 (0.101.34), phần cần vẽ hoặc làm lớn hơn code:**
-1. Vỉa hè phố: một mảng gạch đỏ rất lớn, một kiểu gạch lặp, chiếm gần nửa màn, nhìn như sân gạch hơn là vỉa hè. Cần bảng gạch/lát vỉa hè nhỏ hơn, nhiều tông, có mép bó vỉa, thêm mảng bóng nhà, cỏ, vệt xi măng.
+1. ~~Vỉa hè phố~~ (đã vẽ lại ở 0.101.35), cỏ, vệt xi măng.
 2. Màn làm bánh mì: thớt, kệ nguyên liệu, thanh hướng dẫn vàng "Tiếp theo" và thùng còn là hình phẳng; cần bộ ảnh bàn bếp (thớt, thùng rác gỗ, khay nguyên liệu, thanh hướng dẫn dạng bảng gỗ) như bộ đã làm cho màn pha cà phê.
 3. Các bảng nhiều chữ (Bản đồ, Sổ nhiệm vụ, Nhật ký hàng xóm, Kế hoạch lớn, Đơn hàng, Tạp hoá, Nâng cấp): khung đã chibi nhưng ruột là thẻ phẳng chữ dày; cần bộ thẻ nhỏ (tab, thẻ vật phẩm, nút +/−, khung ảnh người) để thay dần.
 4. Thanh mẹo "Đã hiểu" ở đầu mỗi bảng và dòng hướng dẫn tối "Chạm vỉa hè…": hộp phẳng; nên vẽ bong bóng giấy có ghim.
