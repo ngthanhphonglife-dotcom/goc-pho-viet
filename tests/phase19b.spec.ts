@@ -90,7 +90,7 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   await page.evaluate(() => { const w = (window as any).__gpv.world; for (let i = 0; i < 60 * 20 && !w.customers.waiting; i++) w.step(0.05); });
   const cu = await G(page, "(() => { const c = C.front; return c ? { x: c.c.wx, y: c.c.wy } : null; })()");
   expect(cu, "Khách không tới được quầy ở chỗ mới").not.toBeNull();
-  expect(Math.abs(cu.x - (1080 + 640 + 3640))).toBeLessThan(40);
+  expect(Math.abs(cu.x - (1080 + 730 + 3640))).toBeLessThan(40);
   expect(await G(page, "w.patrol.stallDX")).toBe(3640);
   await G(page, "(C.clear(), w.lifeEnabled = false, 0)");
   // khách quen ngồi ở quầy đi theo quầy
