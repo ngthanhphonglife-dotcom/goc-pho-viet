@@ -347,3 +347,20 @@ h2.rib, .hero h1:not(.hero-home h1) { display: block; width: fit-content; max-wi
 }
 .hero:not(.hero-home) h1 { margin-bottom: 1.6rem; }
 .hero .tag { text-wrap: balance; }
+
+/* ---------- Chân trang: bảng gỗ + nhãn giấy như thanh menu ---------- */
+footer { background: #b98a55 url("./w-wood.webp") center / auto 100% repeat-x; color: var(--ink); border-top: 4px solid #5a3a22; padding: 2.5rem 0 2.75rem; text-align: center; }
+footer::before { top: -13px; height: 9px; border-bottom: 3px solid #5a3a22; }
+footer .wrap::before { content: ""; display: block; width: 56px; height: 56px; margin: 0 auto 1.1rem; border-radius: 16px; background: url("./icons/icon-192.png") center / cover; box-shadow: 0 0 0 3px var(--cream), 0 4px 0 3px #4b2e2e; }
+footer p:first-of-type { justify-content: center; align-items: center; gap: .35rem .1rem; margin-bottom: 1.4rem; }
+footer p:first-of-type a { display: inline-block; padding: .72rem 1.5rem; margin: 0 -.2rem; line-height: 1; font-size: .9375rem; font-weight: 800; color: var(--ink); border: 0; border-image: url("./w-mb-cream.webp") 0 62 fill / 0 1.15rem stretch; transition: transform .12s, filter .12s; }
+footer p:first-of-type a:hover { color: var(--crim-d); transform: translateY(-2px); filter: brightness(1.05); }
+footer .small { max-width: 34rem; margin: 0 auto; padding: .9rem 1.6rem 1rem; font-size: .875rem; line-height: 1.5; color: var(--ink); border: 0; border-image: url("./w-scroll.webp") 0 40 fill / 0 22px stretch; filter: drop-shadow(0 3px 0 rgba(75,46,46,.25)); text-wrap: balance; }
+.totop { border-color: var(--cream); background: radial-gradient(circle at 35% 30%, #ee7a5f, var(--crim) 70%); box-shadow: 0 0 0 3px #4b2e2e, 0 5px 0 3px rgba(75,46,46,.35); }
+@media (max-width: 600px) { footer p:first-of-type a { padding: .8rem 1.1rem; } }
+
+/* mẹo trong game: bong bóng giấy chibi; câu hỏi thường gặp: dải gỗ + nút tròn kem */
+.tip { background: none; border-style: solid; border-color: transparent; border-width: 26px; border-image: url("./w-panel.webp") 60 fill / 26px stretch; border-radius: 0; box-shadow: none; padding: .2rem .5rem .25rem; filter: drop-shadow(0 6px 0 rgba(75,46,46,.16)); }
+details { border-bottom: 3px solid rgba(110,74,46,.28); }
+details:first-of-type { border-top: 3px solid rgba(110,74,46,.28); }
+summary::after { width: 1.7rem; height: 1.7rem; border: 3px solid #5a3a22; background-color: var(--cream); box-shadow: 0 2px 0 rgba(75,46,46,.35); }
