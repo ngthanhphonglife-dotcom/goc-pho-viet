@@ -299,15 +299,15 @@ body {
   right: calc(var(--safe-r) + 36 * var(--u)); bottom: calc(var(--safe-b) + 420 * var(--u));
   display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--u));
   min-width: calc(190 * var(--u)); max-width: calc(330 * var(--u)); padding: calc(16 * var(--u)) calc(22 * var(--u));
-  border-radius: calc(36 * var(--u)); background: var(--primary); color: #fff; font: inherit; font-weight: 700; font-size: calc(30 * var(--u));
-  border: calc(4 * var(--u)) solid rgba(75, 46, 46, 0.7); box-shadow: var(--shadow); line-height: 1.15; text-align: center;
+  border-radius: calc(36 * var(--u)); background: linear-gradient(#fff8e8, #f4dfb6); color: #4b2e2e; font: inherit; font-weight: 700; font-size: calc(30 * var(--u));
+  border: calc(5 * var(--u)) solid #8a5a3b; box-shadow: 0 calc(6 * var(--u)) 0 #6b4429, var(--shadow); line-height: 1.15; text-align: center; text-wrap: balance;
   transition: transform 80ms;
 }
 .interact:active { transform: scale(0.95); }
 .interact svg { width: calc(84 * var(--u)); height: calc(84 * var(--u)); }
 
 /* ---------------- Hướng dẫn ngày đầu (Phase 25) ---------------- */
-.tut { position: absolute; left: calc(20 * var(--u)); top: calc(496 * var(--u)); width: calc(800 * var(--u)); padding: calc(18 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u)); border-radius: calc(24 * var(--u)); background: rgba(255, 249, 235, 0.97); border: calc(4 * var(--u)) solid #e0a23a; box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(75, 46, 46, 0.28); pointer-events: auto; z-index: 3; }
+.tut { position: absolute; left: calc(20 * var(--u)); top: calc(496 * var(--u)); width: calc(800 * var(--u)); padding: calc(18 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u)); border-radius: calc(24 * var(--u)); background: #fff9eb; border: calc(4 * var(--u)) solid #e0a23a; box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(75, 46, 46, 0.28); pointer-events: auto; z-index: 3; }
 .tut[hidden] { display: none; }
 .tut-head { display: flex; align-items: center; gap: calc(14 * var(--u)); }
 .tut-step { flex: none; padding: calc(4 * var(--u)) calc(14 * var(--u)); border-radius: calc(20 * var(--u)); background: #e0a23a; color: #fff; font-weight: 700; font-size: calc(24 * var(--u)); white-space: nowrap; }

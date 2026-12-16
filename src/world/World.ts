@@ -97,6 +97,9 @@ const DECOR_LIGHTS: Record<string, { at: number; r: number }> = { lantern_stand:
 export interface SeasonLook { tint: number; alpha: number; petals: number | null; deco: "flags" | "lanterns" | "tet" | null }
 
 /** Phase 42: xe thứ hai là bản đơn giản của xe gốc: thân xe, mái che, máy pha, bảng phấn. */
+/** Hàng ảnh (đơn vị thiết kế) nơi mái vải kết thúc ở mỗi kiểu mái xe canopy_0..3; z của mái vải: sau lưng người bán đứng ở y~1395. */
+const CANOPY_CUT = [94, 96, 98, 122];
+const CANOPY_TOP_Z = 1380;
 const CART2_PROPS = ["cart", "canopy_0", "machine_0", "chalkboard"];
 /** Phase 46: hình ly của món riêng (theo nền). */
 const SPECIAL_ICONS = ["drink_rieng_cf", "drink_rieng_sua", "drink_rieng_tra"];
@@ -109,6 +112,8 @@ export class World {
   private layerBoxes = new Map<string, Container>();
   private actors = new Container();
   private propSprites: Sprite[] = [];
+  /** Phần mái vải của xe (chỉ phần trên của canopy_N): xếp lớp sau lưng người bán để mái không che đầu họ. */
+  private canopyTops: { top: Sprite; main: Sprite }[] = [];
   private decorDrag: { uid: number; dx: number; dy: number } | null = null;
   /** Mức đang hiện của từng nhóm đạo cụ nâng cấp được (Phase 12): { canopy, machine, menu, seats, stall }. */
   private variants: Record<string, number> = { canopy: 0, machine: 0, menu: 0, seats: 0, stall: 1, style: 0 };
@@ -1382,6 +1387,7 @@ export class World {
       this.crossers.update(dt, this.crossing.walk, this.clockMinute >= 6 * 60 && this.clockMinute < 22 * 60);
       this.traffic.update(dt);
       this.patrol.update(dt);
+      for (const c of this.canopyTops) { c.top.visible = c.main.visible; c.top.position.copyFrom(c.main.position); }
       this.staffView.update(this.staffShown, this.player.home, dt);
       this.pickupView.update(this.pickupShown, this.player.home, dt);
       if (this.cart2Off !== null) this.cart2View.update(this.cart2Shown, { x: this.homeBase + this.cart2Off, y: this.player.home.y }, dt);
@@ -1963,8 +1969,9 @@ export class World {
   /** Vẽ các lớp SVG ra canvas ở tỉ lệ rs (pixel thật / đơn vị thiết kế). */
   private rasterize(rs: number): void {
     for (const c of this.layerBoxes.values()) for (const ch of [...c.children]) if (ch instanceof Sprite) { c.removeChild(ch); ch.destroy(); }
-    for (const sp of [...this.propSprites, ...this.cart2Sprites]) { this.actors.removeChild(sp); sp.destroy(); }
+    for (const sp of [...this.propSprites, ...this.cart2Sprites, ...this.canopyTops.map((c) => c.top)]) { this.actors.removeChild(sp); sp.destroy(); }
     this.propSprites = [];
+    this.canopyTops = [];
     this.cart2Sprites = [];
     for (const t of this.charSubTextures) t.destroy(false);
     this.charSubTextures = [];
@@ -2058,15 +2065,25 @@ export class World {
     for (const p of this.meta.props) {
       const img = this.images.get("prop:" + p.id)!;
       const pw = Math.ceil(p.w * rs), ph = Math.ceil(p.h * rs);
-      const tex = this.makeTexture("prop:" + p.id, pw, ph, (ctx) => ctx.drawImage(img, 0, 0, pw, ph));
+      const cm = /^canopy_(\d)$/.exec(p.id), cutPx = cm ? Math.round(CANOPY_CUT[Number(cm[1])] * rs) : 0;
+      const fullTex = this.makeTexture("prop:" + p.id, pw, ph, (ctx) => ctx.drawImage(img, 0, 0, pw, ph));
+      // xe cà phê: mái vải tách riêng, xếp sau lưng người bán (thân quầy + cột vẫn che chân họ)
+      const tex = cutPx ? this.makeTexture("prop:" + p.id + ":low", pw, ph, (ctx) => { ctx.drawImage(img, 0, 0, pw, ph); ctx.clearRect(0, 0, pw, cutPx); }) : fullTex;
       const sp = new Sprite(tex);
       sp.label = p.id;
       sp.position.set(Math.round((p.x + (p.stall ? this.stallOff : 0)) * rs), Math.round(p.y * rs));
       sp.zIndex = p.foot;
       this.actors.addChild(sp);
       this.propSprites.push(sp);
+      if (cutPx) {
+        const top = new Sprite(this.makeTexture("prop:" + p.id + ":top", pw, cutPx, (ctx) => ctx.drawImage(img, 0, 0, pw, ph)));
+        top.label = p.id + ":top"; top.zIndex = CANOPY_TOP_Z;
+        top.position.copyFrom(sp.position); top.visible = sp.visible;
+        this.actors.addChild(top);
+        this.canopyTops.push({ top, main: sp });
+      }
       if (CART2_PROPS.includes(p.id)) {
-        const c2 = new Sprite(tex);
+        const c2 = new Sprite(fullTex);
         c2.label = "cart2:" + p.id;
         c2.zIndex = p.foot;
         this.actors.addChild(c2);
