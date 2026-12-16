@@ -101,3 +101,17 @@
     document.body.appendChild(b); upd();
   });
 })();
+
+/* Menu điện thoại: nút Menu mở / đóng danh sách trang (không kéo ngang). */
+(function () {
+  function init() {
+    var nav = document.querySelector(".nav"), btn = nav && nav.querySelector(".navbtn");
+    if (!btn) return;
+    function set(open) { nav.classList.toggle("open", open); btn.setAttribute("aria-expanded", open ? "true" : "false"); }
+    btn.addEventListener("click", function () { set(!nav.classList.contains("open")); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+    document.addEventListener("click", function (e) { if (!nav.contains(e.target)) set(false); });
+    nav.querySelectorAll(".links a").forEach(function (a) { a.addEventListener("click", function () { set(false); }); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
