@@ -5,7 +5,7 @@ import type { Pt } from "./Nav";
 /** Phase 41: người phụ quán đứng cạnh xe cà phê trong ca — pha (động tác pha), giao ly (đưa ly), rảnh thì đứng chờ. */
 export interface StaffShown { look: string; anim: Anim }
 /** Chỗ đứng so với chỗ người bán (trái, phải). */
-export const STAFF_SLOTS: { dx: number; dy: number; dir: 1 | -1 }[] = [{ dx: -150, dy: 6, dir: 1 }, { dx: 150, dy: 6, dir: -1 }];
+export const STAFF_SLOTS: { dx: number; dy: number; dir: 1 | -1 }[] = [{ dx: -82, dy: 6, dir: 1 }, { dx: 82, dy: 6, dir: -1 }];
 
 export class StaffView {
   private chars = new Map<string, Character>();

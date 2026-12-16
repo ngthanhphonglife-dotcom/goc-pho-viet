@@ -118,7 +118,12 @@ export class Vfx {
       } else if (p.k === "leaf") {
         if (p.y < p.ground) { p.a += dt * p.w; p.x += (p.vx + Math.sin(p.a) * 38) * dt; p.y += p.vy * dt; if (p.y >= p.ground) { p.t = 0; p.life = 2.4; } }
         const fall = p.y < p.ground;
-        g.ellipse(p.x * rs, p.y * rs, p.r * (fall ? 0.45 + 0.55 * Math.abs(Math.cos(p.a)) : 1) * rs, p.r * 0.5 * rs).fill({ color: p.col, alpha: fall ? 0.95 : 0.95 * (1 - k) });
+        // lá có đầu nhọn, xoay theo p.a và chao nghiêng (không còn là đốm bầu dục phẳng)
+        const cx = p.x * rs, cy = p.y * rs, L = p.r * 1.25 * rs, Wd = p.r * 0.5 * (fall ? 0.35 + 0.65 * Math.abs(Math.cos(p.a * 1.7)) : 1) * rs, an = fall ? p.a * 0.9 : 0.3;
+        const ux = Math.cos(an), uy = Math.sin(an) * 0.6, nx = -uy, ny = ux;
+        const al = fall ? 0.95 : 0.95 * (1 - k);
+        g.poly([cx - ux * L, cy - uy * L, cx - ux * L * 0.2 + nx * Wd, cy - uy * L * 0.2 + ny * Wd, cx + ux * L, cy + uy * L, cx - ux * L * 0.2 - nx * Wd, cy - uy * L * 0.2 - ny * Wd]).fill({ color: p.col, alpha: al });
+        g.moveTo(cx - ux * L, cy - uy * L).lineTo(cx + ux * L * 0.8, cy + uy * L * 0.8).stroke({ width: Math.max(1, 1.2 * rs), color: 0x4b2e2e, alpha: al * 0.35 });
       } else if (p.k === "ripple") {
         const rr = p.r * (0.3 + k * 1.5) * rs;
         g.ellipse(p.x * rs, p.y * rs, rr, rr * 0.36).stroke({ width: Math.max(1, 3 * rs), color: p.col, alpha: 0.6 * (1 - k) });

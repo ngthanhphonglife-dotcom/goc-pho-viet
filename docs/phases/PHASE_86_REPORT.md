@@ -416,6 +416,15 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Chụp lại ảnh trang web (10 + 42 ảnh) từ bản này.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh)
 
+## 0.101.51: sửa lỗi hiển thị trên phố
+
+- Mái vải của xe cà phê (`canopy_0..3`) tách thành hai sprite: phần vải (xếp lớp 1380, sau lưng người bán) và phần quầy + cột (xếp lớp 1534, trước người bán), nên người bán thấy đủ đầu mà chân vẫn nằm sau quầy. Hàng cắt `CANOPY_CUT` trong `World.ts`.
+- Người phụ quán đứng ở dx ±82 (trước là ±150, lọt sang tiệm sửa xe và đè cột mái).
+- Lá rơi (`Vfx.ts`) vẽ hình lá nhọn có gân thay cho đốm bầu dục.
+- Nút trò chuyện/"Xe cà phê Góc Phố" (`.interact`) đổi sang nền kem, viền gỗ; thẻ Hướng dẫn (`.tut`) nền đặc; nút ca làm của người phụ xuống dòng cân đối.
+- Chụp lại ảnh trang web (10 + 42 ảnh) từ bản này.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
