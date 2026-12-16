@@ -13,7 +13,7 @@ const CX = 1080;
 /** Chỗ đứng: 0 = trước quầy (đang gọi món), 1–5 = hàng chờ phía trước bảng menu. */
 // 0.35: hàng chờ giãn ra và so le trước / sau để không đứng chồng lên nhau, bong bóng món không đè nhau
 // 0.101.7: người vẽ lại to hơn bộ xương cũ nên giãn hàng chờ (cách nhau ~125 thay vì ~100) cho khỏi chồng thành cụm
-const SLOTS: Pt[] = [{ x: CX + 640, y: 1592 }, { x: CX + 740, y: 1722 }, { x: CX + 870, y: 1772 }, { x: CX + 1000, y: 1722 }, { x: CX + 1130, y: 1772 }, { x: CX + 1260, y: 1722 }];
+const SLOTS: Pt[] = [{ x: CX + 730, y: 1592 }, { x: CX + 860, y: 1722 }, { x: CX + 990, y: 1772 }, { x: CX + 1120, y: 1722 }, { x: CX + 1250, y: 1772 }, { x: CX + 1380, y: 1722 }];   // 0.101.52: dời khỏi bàn ghế khách; cách nhau ≥130 ngang để chạm đúng người
 
 export interface Customer {
   uid: number;
@@ -358,6 +358,7 @@ export class Customers {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const cu = this.list[i];
       const c = cu.c;
+      c.zBias = cu.state === "seated" ? -1 : 0;   // ghế đẩu vẽ trước người ngồi để che phần chân (tư thế ngồi cắt ngang hông)
       // dồn hàng (khách đang ngồi không nằm trong hàng)
       if (cu.state === "arriving" || cu.state === "waiting") {
         const slot = this.queue.indexOf(cu);
@@ -405,7 +406,7 @@ export class Customers {
             // Phase 51: tới ghế thì ngồi xuống, quay mặt vào bàn
             const sp = this.seats()[cu.seat ?? 0];
             cu.state = "seated"; cu.sitT = SEAT_RULES.sit[0] + Math.random() * (SEAT_RULES.sit[1] - SEAT_RULES.sit[0]);
-            c.play("sit"); if (sp) c.dir = sp.dir;
+            c.play("sit"); if (sp) { c.dir = sp.dir; c.wx = sp.x; c.wy = sp.y; }   // ngồi đúng chỗ ghế (lưới đi đã chặn ghế nên khách dừng lệch)
             changed = true;
             c.update(dt); this.placeBubble(cu);
             continue;

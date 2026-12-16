@@ -1159,7 +1159,7 @@ export class Boot {
     const c2 = this.cart2Tick(dt, minute);
     this.world.setSpecials(this.specials.onMenu.map((r) => ({ name: r.name, price: r.price })));   // Phase 46: tấm giấy món của quán trên bảng phấn
     const hidden = this.world.life?.hidden;
-    if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai") || c2 === "mai") hidden.add("mai"); }
+    if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai") || c2 === "mai" || this.seatsOn) hidden.add("mai"); }   // Mai ngồi sẵn ở ghế số 0: khi quán có bàn ghế cho khách thì nhường chỗ (ẩn hẳn, không lúc ẩn lúc hiện)
     if (!duty.length || this.summarizing || this.talking) return;
     const cs = this.world.customers;
     for (const d of duty) {

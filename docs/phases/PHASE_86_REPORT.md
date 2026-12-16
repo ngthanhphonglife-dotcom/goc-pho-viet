@@ -426,6 +426,17 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Chính sách quyền riêng tư: bỏ đoạn "Trang web" nói về GitHub Pages/Netlify (cả tiếng Việt và Anh, ở `public/privacy.html`, `web-only/privacy.html` và kho site); đổi "Cập nhật lần cuối" thành 16/12/2026. Không đổi cách xử lý dữ liệu nên mục Quyền riêng tư trong App Store Connect giữ nguyên.
 - README: đã cập nhật; chính sách riêng tư: đã sửa (bỏ đoạn lưu trữ trang web); trang web giới thiệu: đã cập nhật (ảnh)
 
+## 0.101.52: sửa lỗi khách ngồi, người đi xuyên nhà và xe
+
+- Khách ngồi ghế: lưới đi coi ghế đẩu là vật cản nên khách dừng cách ghế một đoạn rồi ngồi lơ lửng, chỉ còn nửa người. Nay khi tới nơi khách được đặt đúng chỗ ghế (`Customers.ts`) và vẽ ngay dưới ghế đẩu (`Character.zBias`), nên ghế che phần chân.
+- Mai (nhân vật ngồi sẵn ở ghế số 0) ẩn cố định khi quán có bàn ghế (trước đây chồng lên khách).
+- Chỗ đứng đầu hàng chờ dời sang phải bàn ghế (x +90, trước đây nằm sau bàn nên bị che nửa người); các chỗ sau dời theo, cách nhau ≥130 ngang để chạm đúng người. Cập nhật `tests/phase8`, `phase19b`.
+- Người phụ quán đứng cách người bán ±96.
+- Vùng đi bộ nâng mép trên từ y 1304 lên 1340 (người chơi và khách không còn đứng lọt vào cửa nhà, gara chú Tư); vật cản thân xe cà phê rộng hơn (1540–1905) để không đi xuyên xe.
+- Bảng đen thu còn 62% (bốn kiểu `chalkboard_*`), giấy món treo dời xuống theo; bỏ hộp đồ nghề đỏ (`toolbox`) cạnh chú Tư.
+- Chụp lại ảnh trang web (10 + 42 ảnh) từ bản này.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

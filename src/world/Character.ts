@@ -81,6 +81,8 @@ export class Character extends Container {
   private brolly = new Graphics();
   /** Đang che ô (trời mưa — Phase 14). */
   umbrella = false;
+  /** Cộng thêm vào lớp vẽ (khách ngồi ghế phải nằm trên ghế/bàn phía sau họ). */
+  zBias = 0;
   /** 0.42: ly cầm trên tay — 0 không, 1 ly thường, 2 ly in tên quán. */
   cup = 0;
   private cupG = new Graphics();
@@ -228,7 +230,7 @@ export class Character extends Container {
   place(): void {
     if (!this.tex) return;
     this.position.set(this.wx * this.tex.rs, this.wy * this.tex.rs);
-    this.zIndex = this.wy;
+    this.zIndex = this.wy + this.zBias;
   }
 
   update(dt: number): void {

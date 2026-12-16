@@ -783,9 +783,9 @@ export class World {
     t.text = lines.join("\n");
     t.scale.set(1);
     const w = 270, h = 40 + 38 * (lines.length - 1);
-    const cx = 2108 + this.stallOff, top = 1340 - h;   // 0.101.15: dời sang phải mái xe (x ≥ 1975) và nâng lên, hết che xe và biển tên quán
+    const cx = 2108 + this.stallOff, top = 1427 - h;   // 0.101.15: dời sang phải mái xe (x ≥ 1975) và nâng lên, hết che xe và biển tên quán
     g.clear();
-    g.moveTo((cx - 70) * rs, (top + 6) * rs).lineTo((cx - 40) * rs, 1348 * rs).moveTo((cx + 70) * rs, (top + 6) * rs).lineTo((cx + 40) * rs, 1348 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });   // dây treo
+    g.moveTo((cx - 70) * rs, (top + 6) * rs).lineTo((cx - 40) * rs, 1435 * rs).moveTo((cx + 70) * rs, (top + 6) * rs).lineTo((cx + 40) * rs, 1435 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });   // dây treo
     g.roundRect((cx - w / 2 + 6) * rs, (top + 6) * rs, w * rs, h * rs, 8 * rs).fill({ color: 0x2b1a12, alpha: 0.25 });
     g.roundRect((cx - w / 2) * rs, top * rs, w * rs, h * rs, 8 * rs).fill(0xfff3c4).stroke({ width: 4 * rs, color: 0x4b2e2e });
     g.circle((cx - 70) * rs, (top + 10) * rs, 6 * rs).circle((cx + 70) * rs, (top + 10) * rs, 6 * rs).fill(0xd9463b);
@@ -1222,7 +1222,11 @@ export class World {
       if (p.boxes) for (const [x0, y0, x1, y1] of p.boxes) boxes.push({ x0: x0 + d, y0, x1: x1 + d, y1 });
       else if (p.solid) boxes.push({ x0: p.solid[0] + d, y0: p.foot - 30, x1: p.solid[1] + d, y1: p.foot + 6 });
     }
-    for (const s of this.life.stationedSpots()) boxes.push({ x0: s.x - 40, y0: s.y - 22, x1: s.x + 40, y1: s.y + 8 });
+    const seatAt = this.customers?.seats() ?? [];
+    for (const s of this.life.stationedSpots()) {
+      if (seatAt.some((q) => Math.abs(q.x - s.x) < 70 && Math.abs(q.y - s.y) < 60)) continue;   // NPC ngồi sẵn ở ghế khách (Mai): khách vẫn đi tới được ghế, Mai nhường chỗ (ẩn đi)
+      boxes.push({ x0: s.x - 40, y0: s.y - 22, x1: s.x + 40, y1: s.y + 8 });
+    }
     return boxes;
   }
 
