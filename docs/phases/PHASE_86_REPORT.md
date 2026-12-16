@@ -423,7 +423,8 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Lá rơi (`Vfx.ts`) vẽ hình lá nhọn có gân thay cho đốm bầu dục.
 - Nút trò chuyện/"Xe cà phê Góc Phố" (`.interact`) đổi sang nền kem, viền gỗ; thẻ Hướng dẫn (`.tut`) nền đặc; nút ca làm của người phụ xuống dòng cân đối.
 - Chụp lại ảnh trang web (10 + 42 ảnh) từ bản này.
-- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh)
+- Chính sách quyền riêng tư: bỏ đoạn "Trang web" nói về GitHub Pages/Netlify (cả tiếng Việt và Anh, ở `public/privacy.html`, `web-only/privacy.html` và kho site); đổi "Cập nhật lần cuối" thành 16/12/2026. Không đổi cách xử lý dữ liệu nên mục Quyền riêng tư trong App Store Connect giữ nguyên.
+- README: đã cập nhật; chính sách riêng tư: đã sửa (bỏ đoạn lưu trữ trang web); trang web giới thiệu: đã cập nhật (ảnh)
 
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
