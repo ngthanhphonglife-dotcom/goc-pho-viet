@@ -839,9 +839,14 @@
    "w": 2,
    "h": 2,
    "foot": 1534,
-   "solid": [
-    1540,
-    1905
+   "solid": null,
+   "boxes": [
+    [
+     1540,
+     1418,
+     1905,
+     1540
+    ]
    ],
    "file": "props/cart.png",
    "stall": true

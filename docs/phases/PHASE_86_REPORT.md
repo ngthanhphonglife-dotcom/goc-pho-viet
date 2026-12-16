@@ -454,6 +454,14 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Chụp lại ảnh màn pha chế trên trang web.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh màn pha chế)
 
+## 0.101.54: người ngồi lên ghế, chủ quán không đi xuyên xe
+Soi từ video quay trên máy anh (17/12 06:15).
+- **Khách ngồi ghế đẩu ngồi phía sau ghế** (lơ lửng, ghế vẽ đè lên): người ngồi nay vẽ **trước** ghế/bàn, hông hạ xuống đúng mặt ghế nên ngồi LÊN ghế; áp dụng cả 3 cấp bàn ghế (`Seat.z`, `Character.zFloor`, `Character.seatLower`). Trước đây ghế vẽ đè lên thân người ở mọi cấp, riêng cấp 1 trở lên cả bộ bàn ghế (`seats_1..3`, foot 1690) che luôn người ngồi.
+- **Chủ quán đi xuyên xe cà phê:** vật cản của xe chỉ là một dải mỏng dưới gầm (y 1504–1540), còn thân xe và quầy đi xuyên được. Nay vật cản phủ cả thân xe (`layers.json`: `cart.boxes` = [1540,1418,1905,1540]), phía sau quầy (y 1340–1418) vẫn đi được. Chủ quán rời quầy **bước ra cạnh xe** (bên trái sau quầy rồi đi xuống), quay lại cũng vào bằng đường đó; mọi người đi bộ và khách cũng không cắt qua xe nữa. Người phụ quán đứng cố định cạnh chủ quán nên không đi xuyên.
+- Chụp lại ảnh App Store (iPhone, iPad) và ảnh trên trang web.
+- Kiểm tra: phase4, phase5, phase7, phase8, phase19b, phase41, phase43, phase51, full052, street034, street037 đều qua.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

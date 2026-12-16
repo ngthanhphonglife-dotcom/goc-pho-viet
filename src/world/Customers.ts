@@ -55,7 +55,9 @@ export const WAIT_HABITS: Record<CustomerType, { acts: ("look" | "talk" | "wave"
   casual: { acts: ["look", "look", "wave", "talk"], every: [3, 6], lines: ["Quán xinh ghê.", "Nghe mùi cà phê là mê liền.", "Hôm nay trời đẹp nhỉ.", "Để coi nay uống gì nè."], chat: ["Quán mới mở hả bạn?", "Nghe nói ở đây ngon lắm."] },
 };
 /** Phase 51: một chỗ ngồi — ghế (chỗ khách ngồi, hướng mặt) và mặt bàn (chỗ để ly bẩn). */
-export interface Seat { x: number; y: number; dir: 1 | -1; tx: number; ty: number }
+/** Hạ người ngồi xuống mặt ghế đẩu (đơn vị nhân vật). */
+const SEAT_SINK = 30;
+export interface Seat { x: number; y: number; dir: 1 | -1; tx: number; ty: number; /** lớp vẽ của ghế (khách ngồi vẽ trước ghế) */ z?: number }
 export const SEAT_RULES = { sit: [20, 34] as [number, number], askAt: 12, more: 0.4, wait: 28 };
 /** Phase 45: khách quen sắp ghé (Boot chọn). */
 export interface RegularVisit { id: string; look: string; type: CustomerType; recipe: string; usual: boolean }
@@ -358,7 +360,9 @@ export class Customers {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const cu = this.list[i];
       const c = cu.c;
-      c.zBias = cu.state === "seated" ? -1 : 0;   // ghế đẩu vẽ trước người ngồi để che phần chân (tư thế ngồi cắt ngang hông)
+      const sit = cu.state === "seated";
+      const sz = sit ? this.seats()[cu.seat ?? 0]?.z ?? 0 : 0;
+      c.zBias = 0; c.zFloor = sz; c.seatLower = sz ? SEAT_SINK : 0;   // người ngồi LÊN ghế: vẽ trước ghế, hông chạm mặt ghế
       // dồn hàng (khách đang ngồi không nằm trong hàng)
       if (cu.state === "arriving" || cu.state === "waiting") {
         const slot = this.queue.indexOf(cu);
