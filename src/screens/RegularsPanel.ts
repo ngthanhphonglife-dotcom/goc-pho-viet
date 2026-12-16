@@ -1,6 +1,6 @@
 import { REG, REGULARS, TIER_NAME, type Regulars } from "../core/Regulars";
 import { itemSrc } from "../data/itemIcons";
-import { button, el, img } from "./dom";
+import { button, el, framedPortrait, img } from "./dom";
 import { Modal } from "./screens";
 import { portraitFile } from "../data/portraitIds";
 
@@ -30,7 +30,7 @@ export class RegularsPanel extends Modal {
         el("span", "fr-next", t, by ? `${by.name} sẽ dẫn một người bạn tới khi đủ thân.` : "Chưa ai giới thiệu.");
         continue;
       }
-      img(CHARS + portraitFile(d.look), "fr-portrait", head, d.name);
+      framedPortrait(CHARS + portraitFile(d.look), "fr-portrait", head, d.name);
       const t = el("div", "fr-headtxt", head);
       el("strong", "", t, d.name);
       el("span", "rg-tier", t, TIER_NAME[R.tier(d.id)]).dataset.tier = R.tier(d.id);

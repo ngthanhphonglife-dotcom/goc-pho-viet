@@ -5,7 +5,7 @@ import { QUALITY } from "../data/items";
 import { FRIENDS, HEART_MAX, friend } from "../data/stories";
 import type { Arcs } from "../core/Arcs";
 import { ARCS } from "../data/arcs";
-import { button, el, img } from "./dom";
+import { button, el, framedPortrait, img } from "./dom";
 import { Modal } from "./screens";
 import { portraitFile } from "../data/portraitIds";
 
@@ -32,7 +32,7 @@ export class JournalPanel extends Modal {
       const c = el("div", "fr-card", list);
       c.dataset.friend = f.id;
       const head = el("div", "fr-head", c);
-      img(CHARS + portraitFile(f.id), "fr-portrait", head, f.name);
+      framedPortrait(CHARS + portraitFile(f.id), "fr-portrait", head, f.name);
       const t = el("div", "fr-headtxt", head);
       el("strong", "", t, f.name);
       el("span", "fr-role", t, f.role);
@@ -112,7 +112,7 @@ export class ArcsPanel extends Modal {
       const c = el("div", "fr-card", list);
       c.dataset.arc = a.id;
       const head = el("div", "fr-head", c);
-      img(CHARS + portraitFile(a.final.who), "fr-portrait", head, friend(a.final.who)?.name ?? "");
+      framedPortrait(CHARS + portraitFile(a.final.who), "fr-portrait", head, friend(a.final.who)?.name ?? "");
       const t = el("div", "fr-headtxt", head);
       el("strong", "", t, a.title);
       el("span", "fr-role", t, `${friend(a.final.who)?.name ?? ""} · ${p.ch + (p.ending ? 1 : 0)}/${a.chapters.length + 1} chương`);

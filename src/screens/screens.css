@@ -1482,3 +1482,32 @@
 /* 0.101.44: hàng "Về game" trong Cài đặt: 3 nút liên kết ra trang web */
 .modal-body[data-basic] .set-links { grid-template-columns: 1fr 1fr 1fr; margin-top: calc(10 * var(--u)); }
 .modal-body[data-basic] .set-links > button { font-size: 0.7em; white-space: nowrap; padding-left: 0; padding-right: 0; border-width: 0; border-image: none; border: calc(4 * var(--u)) solid #b98a5a; border-radius: calc(18 * var(--u)); background: linear-gradient(#fff4d8, #f1d9a6); box-shadow: 0 calc(3 * var(--u)) 0 #a9754a; color: #3a2416; }
+
+/* 0.101.46: rà soát tràn chữ / tràn viền */
+.modal-actions:not(.set-links) { flex-wrap: wrap; row-gap: calc(14 * var(--u)); }
+.modal-actions > button { min-width: 0; }
+.modal-actions:not(.set-links) > button { flex: 1 1 calc(190 * var(--u)); }
+.up-info, .role-names { min-width: 0; }
+.up-tier, .role-names > strong, .role-names > span { overflow-wrap: anywhere; }
+
+/* 0.101.46: tranh Phase 97 (khung chân dung, hàng tim, thớt và mặt bàn bánh mì) */
+.pframe { position: relative; display: block; flex: none; width: calc(120 * var(--u)); height: calc(120 * var(--u)); margin: calc(12 * var(--u)) calc(20 * var(--u)) calc(34 * var(--u)) calc(18 * var(--u)); }
+.pframe > .fr-portrait { position: relative; z-index: 1; width: 100%; height: 100%; border: 0; border-radius: 50%; object-fit: cover; background: #fff3df; }
+.pframe::before { content: ""; position: absolute; z-index: 0; left: -14%; top: -12%; width: 128%; height: 144%; background: url("/art/ui97/frame_round.png") center / 100% 100% no-repeat; pointer-events: none; }
+.fr-hearts { gap: calc(4 * var(--u)); }
+.fr-hearts i { font-size: 0; width: calc(40 * var(--u)); height: calc(36 * var(--u)); color: transparent; background: url("/art/ui97/heart_off.png") center / contain no-repeat; opacity: 0.55; }
+.fr-hearts i.on { background-image: url("/art/ui97/heart_on.png"); opacity: 1; }
+.bm-board { min-height: calc(400 * var(--u)); background: url("/art/ui97/board.png") center / 100% auto no-repeat; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 calc(8 * var(--u)) calc(6 * var(--u)) rgba(60, 34, 18, 0.35)); }
+.bm-board::before { display: none; }
+.bm-desk .bs-front { background: url("/art/ui97/counter.png") top center / 100% auto no-repeat, linear-gradient(#d9a972, #c99660); }
+
+/* 0.101.46: sửa tràn/chật ở thẻ và tiêu đề */
+.card .head { padding-left: calc(120 * var(--u)); padding-right: calc(120 * var(--u)); }
+.card .head > span:first-child { min-width: 0; line-height: 1.05; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.map-card, .plan-card { flex-wrap: wrap; }
+.map-info { flex: 1 1 calc(330 * var(--u)); }
+.plan-card .up-info { flex: 1 1 calc(330 * var(--u)); }
+.plan-card .btn, .debt-btns { margin-left: auto; }
+.modal-actions:not(.set-links) > button { flex: 1 1 calc(280 * var(--u)); }
+.role-effect { max-width: 36%; }
+.role-names { flex: 1 1 52%; }

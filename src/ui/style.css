@@ -426,3 +426,7 @@ body {
 .joystick.on { background-color: transparent; opacity: 1; }
 .joystick .ar { display: none; }
 .joystick .knob { background: url("/art/hud/joy_knob.png") center / 100% 100% no-repeat; border: 0; box-shadow: 0 calc(5 * var(--u)) calc(6 * var(--u)) rgba(40, 20, 10, 0.3); }
+
+/* 0.101.46: ô uy tín giãn theo số chữ số (hết tràn khi uy tín 3–4 chữ số) */
+.reputation { width: auto; min-width: calc(150 * var(--u)); box-sizing: border-box; padding-right: calc(14 * var(--u)); }
+.reputation .value { flex: none; padding-left: calc(8 * var(--u)); font-size: calc(34 * var(--u)); }
