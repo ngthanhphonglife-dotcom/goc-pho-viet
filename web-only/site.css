@@ -375,3 +375,8 @@ footer .fmail a:hover { color: var(--crim-d); }
 footer .small { margin-bottom: .6rem; }
 footer .fbrand, footer .fbrand b { text-align: center; }
 footer .fmail a { color: var(--ink); text-decoration: none; font-weight: 800; }
+
+/* 0.101.44: chân trang bỏ hàng 7 nút trùng menu, chỉ còn 2 liên kết chữ nhỏ (Góp ý & hỗ trợ, Quyền riêng tư) */
+footer .flinks.flinks-min { gap: .2rem 1.4rem; margin: 1rem 0 1.4rem; }
+footer .flinks.flinks-min a { padding: .5rem .2rem; margin: 0; border: 0; border-image: none; background: none; font-size: .9375rem; font-weight: 700; color: #fff6e0; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 2px; text-shadow: 0 1px 0 rgba(60,34,18,.5); }
+footer .flinks.flinks-min a:hover { color: #fff; transform: none; filter: none; }

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt vẽ bổ sung: thẻ trong bảng và bàn bánh mì (Góc Phố Việt)</title>
+<style>
+  :root { --bg:#f7f1e6; --card:#fffaf0; --ink:#3b2a22; --line:#d9c7a8; --acc:#8a5a2b; --ok:#2f7d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:860px; margin:0 auto; }
+  h1 { font-size:1.4rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.15rem; margin:1.6em 0 .4em; padding-top:.6em; border-top:2px solid var(--line); }
+  p, li { margin:.4em 0; }
+  .note { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:.6em 0 1em; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font:14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  button { margin-top:8px; min-height:44px; padding:0 16px; border:0; border-radius:8px; background:var(--acc); color:#fff; font-size:15px; cursor:pointer; }
+  button.done { background:var(--ok); }
+  code { background:#efe3cc; padding:1px 5px; border-radius:4px; }
+  .size { color:var(--acc); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Phase 97: thẻ trong các bảng nhiều chữ và bàn làm bánh mì</h1>
+<p class="note">Cách dùng giống <code>PHASE_96_PROMPTS.html</code>: mở cuộc trò chuyện Gemini mới, dán <b>STYLE</b> trước, rồi dán từng prompt (mỗi lần một bảng) và đính kèm một bảng chibi đã có (ví dụ <code>ui.png</code> của Phase 96) để giữ nét. Chỉ có <b>2 bảng</b> cần vẽ. Phần còn lại của hai việc này đã có tranh: thanh gợi ý gỗ, bong bóng giấy có ghim, thùng gỗ, bếp than, bánh xẻ, bánh gói giấy (Phase 96) nên em ghép thẳng vào game, không cần vẽ lại.</p>
+<h2>STYLE (dán đầu mọi prompt)</h2>
+<div class="box"><pre>Cozy hand-painted chibi cartoon game art, same style as the attached reference: clean dark-brown outlines (#4b2e2e), soft flat shading with a subtle watercolor texture, warm colors, slightly weathered and lived-in Vietnamese street-cafe feeling. Cute rounded chibi proportions, chunky simple shapes. Original design only. No text and no letters anywhere; leave writing areas empty for the game to fill.</pre><button type="button">Chép</button></div>
+<h2>A. Thẻ, khung, tab trong các bảng <span class="size">(nền trắng, 1 bảng 12 món)</span></h2>
+<p>Dùng cho Bản đồ, Sổ nhiệm vụ, Nhật ký hàng xóm, Kế hoạch lớn, Đơn hàng, Tạp hoá, Nâng cấp. Thay thẻ trắng phẳng, khung tròn chân dung, hàng tim và tab khu phố.</p>
+<div class="box"><pre>[STYLE] A sheet of 12 separate UI pieces for the info panels of a cozy mobile game, all on a pure white background (#FFFFFF), wide white margins between objects so each can be cut out alone, same scale logic across the sheet, flat front view, NO text: (1) a wide cream paper list-item card, slightly wavy hand-cut edge, a small wooden corner tag on the left, empty inside; (2) the same card in a selected state: warm orange rope-wrapped border and a small red ribbon corner; (3) the same card in a locked state: faded grey-beige paper with a small brass padlock on the right; (4) a small square wooden picture frame for a place thumbnail, with a tiny pushpin, empty inside; (5) a round portrait frame made of a wooden ring with a small ribbon bow at the bottom, empty inside; (6) the same round portrait frame in a locked, faded grey version; (7) an empty heart outline in brown ink; (8) a filled red heart with a small white highlight; (9) five small wooden pennant-shaped tabs in a row, each a different soft pastel color (cream, orange, peach, mint, sky blue), blank faces; (10) a red map pin marker with a small wooden base for the text &#x27;you are here&#x27;; (11) a short section heading ribbon strip in soft green with folded ends, empty; (12) a small brass padlock icon.</pre><button type="button">Chép</button></div>
+<h2>B. Bàn bếp làm bánh mì <span class="size">(nền trắng, 1 bảng 7 món)</span></h2>
+<p>Thay mặt thớt kẻ sọc, mặt bàn và nền màn làm bánh mì (hiện vẽ bằng CSS).</p>
+<div class="box"><pre>[STYLE] A sheet of 7 separate pieces for a Vietnamese bánh mì (baguette sandwich) making table in a cozy mobile game, on a pure white background (#FFFFFF), wide white margins between objects, NO text: (1) one LARGE wooden cutting board seen from the front with a gentle top-down angle, landscape shape about 5:4, thick rounded edge, a small handle hole on the right, blank light-wood surface with a few faint knife marks, big empty space in the middle for a baguette; (2) the same large board with a sheet of white greaseproof paper lying on it; (3) a long wooden prep-counter strip seen straight from the front, flat horizontal band with a thick front edge and visible wood grain, designed so its left and right ends can repeat seamlessly; (4) an empty wall shelf plank with two black metal brackets, seen from the front, for standing jars on; (5) a brass hanging rail with four empty S-hooks, seen from the front; (6) a wide shallow enamel tray with a blue rim and a cream inside, empty, for ingredient bowls; (7) a square cream-and-sage ceramic wall tile pattern, seamless, with a thin dark-brown grout line, to use as a kitchen wall background.</pre><button type="button">Chép</button></div>
+<h2>Gửi lại cho em</h2>
+<p>Gửi lại hai bảng đã vẽ (để nền trắng như các bảng trước). Em sẽ cắt, ghép vào các bảng và màn làm bánh mì rồi phát hành bản kế tiếp. Nếu Gemini vẽ chữ lên thẻ, bảo nó vẽ lại không chữ.</p>
+</main>
+<script>
+  document.querySelectorAll('.box button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.parentElement.querySelector('pre').textContent;
+      var done = function () { b.textContent = 'Đã chép'; b.classList.add('done'); setTimeout(function () { b.textContent = 'Chép'; b.classList.remove('done'); }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, fallback); } else { fallback(); }
+      function fallback() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
+    });
+  });
+</script>
+</body>
+</html>
