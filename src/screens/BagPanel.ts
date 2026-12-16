@@ -8,7 +8,7 @@ import { levelInfo } from "../core/Reputation";
 import { STALL_NAMES } from "../core/Upgrades";
 import { DECOR, STYLES } from "../data/decor";
 import { INGREDIENTS, QUALITY, READY_MAX, ingShown } from "../data/items";
-import { button, el, img } from "./dom";
+import { button, el, framedPortrait, img } from "./dom";
 import { Modal } from "./screens";
 import type { Papers } from "../core/Papers";
 import { renderPapers } from "./OfficePanels";
@@ -87,7 +87,7 @@ export class BagPanel extends Modal {
   private profile(page: HTMLElement): void {
     const m = this.ach.metrics, p = this.ach.profile;
     const head = el("div", "pf-head", page);
-    img(CHARS + portraitFile(this.playerLook()), "fr-portrait", head, "Chủ quán");
+    framedPortrait(CHARS + portraitFile(this.playerLook()), "fr-portrait", head, "Chủ quán");
     const t = el("div", "pf-names", head);
     for (const [key, label, value] of [["name", "Tên của bạn", p.name], ["shop", "Tên thương hiệu", p.shop]] as const) {
       const row = el("label", "pf-field", t);

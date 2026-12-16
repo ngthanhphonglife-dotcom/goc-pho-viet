@@ -381,6 +381,14 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - **Quyền riêng tư:** không đổi cách xử lý dữ liệu (người chơi tự bấm, game không gửi gì đi); chính sách không đổi.
 - Thử: bấm "Hỗ trợ" mở cửa sổ mới; bố cục 3 nút một hàng trên iPhone 15.
 
+## 0.101.46: rà soát tràn chữ/viền toàn game + tranh Phase 97
+
+- Anh vẽ 2 sheet (thẻ/khung/tab và bàn bếp), cắt bằng `tools/art/p97_pack.py` thành 23 ảnh trong `public/art/ui97/`. Đã dùng: khung tròn quanh ảnh chân dung (đặt SAU ảnh để không che mặt), trái tim, bảng đen và dải quầy ở màn bánh mì. Chưa dùng: thẻ/ổ khoá/tab/ghim (kéo giãn bằng border-image sẽ méo góc).
+- Công cụ `tests/audit_overflow.spec.ts` mở ~37 panel ở 390x844, 375x667, 844x390 và báo chữ bị cắt, chữ tràn khung, chữ đè nhau, tràn ngang. Chạy: `AUDIT_OUT=/tmp/x AUDIT_ALL=1 AUDIT_SIZE=390x844 npx playwright test tests/audit_overflow.spec.ts`.
+- Sửa: hàng nút Dream bị cắt nút thứ 4 (nay xuống dòng, 2 nút một hàng); tiêu đề dài ("Cơ quan, đơn vị phường") đè nút X (nay tối đa 2 dòng, chừa chỗ cho X); thẻ Bản đồ/Nợ/Kế hoạch bị chật chữ (nút xuống dưới chữ khi hẹp); ô sao uy tín "200" tràn viền ở HUD; chip vai trò hẹp lại; từ dài ở màn hình 320px.
+- Còn lại (không sửa, theo thiết kế): nhãn thùng "Đổ đi" rộng hơn chỗ 3–4 px; màn rang ở 320px hơi chật.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

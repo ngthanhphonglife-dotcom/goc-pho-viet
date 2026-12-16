@@ -19,6 +19,12 @@ export function img(src: string, cls: string, parent: HTMLElement, alt = ""): HT
   return i;
 }
 
+/** Chân dung trong khung gỗ tròn có nơ (Phase 97): span khung bọc ảnh tròn; ảnh vẫn mang lớp `cls` (ví dụ "fr-portrait"). */
+export function framedPortrait(src: string, cls: string, parent: HTMLElement, alt = ""): HTMLImageElement {
+  const f = el("span", "pframe", parent);
+  return img(src, cls, f, alt);
+}
+
 export function button(cls: string, parent: HTMLElement, label: string, onClick: () => void): HTMLButtonElement {
   const b = el("button", "btn " + cls, parent);
   b.type = "button";
