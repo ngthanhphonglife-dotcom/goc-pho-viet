@@ -355,6 +355,11 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Chân trang: bảng gỗ như thanh menu, link là nhãn kem, ghi chú trên giấy cuộn, logo tròn; nút lên đầu trang đỏ viền kem.
 - Mẹo trong game dùng khung giấy chibi; hỏi đáp có nút tròn kem viền gỗ.
 
+### 0.101.41 — Hướng dẫn chơi: Chill và mục 8
+
+- Ảnh chụp "Câu cá" cũ bị hỏng (chụp nhầm màn chính): chụp lại đúng 3 trò Chill (câu cá, ném vòng, đá cầu), thêm vào mục 7.
+- Mục 8 đối chiếu mã: giấc mơ mặt bằng Lv.2 và 2.000.000đ (trước ghi Lv.3, 5.000.000đ), thêm xe hai 10.000.000đ/chi nhánh, Nâng cấp quán, Kế hoạch lớn; bỏ chữ "từ bản 1.14/1.15/0.83/0.84" và rút gọn.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
