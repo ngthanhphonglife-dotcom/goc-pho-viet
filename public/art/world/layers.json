@@ -300,41 +300,65 @@
      "file": "sidewalk.jpg",
      "x": 0,
      "y": 1270,
-     "w": 1876,
+     "w": 1200,
      "h": 530,
      "flip": false
     },
     {
      "file": "sidewalk.jpg",
-     "x": 1876,
+     "x": 1200,
      "y": 1270,
-     "w": 1876,
+     "w": 1200,
      "h": 530,
      "flip": true
     },
     {
      "file": "sidewalk.jpg",
-     "x": 3752,
+     "x": 2400,
      "y": 1270,
-     "w": 1876,
+     "w": 1200,
      "h": 530,
      "flip": false
     },
     {
      "file": "sidewalk.jpg",
-     "x": 5628,
+     "x": 3600,
      "y": 1270,
-     "w": 1876,
+     "w": 1200,
      "h": 530,
      "flip": true
     },
     {
      "file": "sidewalk.jpg",
-     "x": 7504,
+     "x": 4800,
      "y": 1270,
-     "w": 1876,
+     "w": 1200,
      "h": 530,
      "flip": false
+    },
+    {
+     "file": "sidewalk.jpg",
+     "x": 6000,
+     "y": 1270,
+     "w": 1200,
+     "h": 530,
+     "flip": true
+    },
+    {
+     "file": "sidewalk.jpg",
+     "x": 7200,
+     "y": 1270,
+     "w": 1200,
+     "h": 530,
+     "flip": false
+    },
+    {
+     "file": "sidewalk.jpg",
+     "x": 8400,
+     "y": 1270,
+     "w": 1200,
+     "h": 530,
+     "flip": true
     },
     {
      "file": "road.jpg",
@@ -538,20 +562,6 @@
      "y": 2055,
      "w": 180,
      "h": 130
-    },
-    {
-     "file": "decal_tactile.png",
-     "x": 1550,
-     "y": 1673,
-     "w": 180,
-     "h": 125
-    },
-    {
-     "file": "decal_tactile.png",
-     "x": 1980,
-     "y": 1673,
-     "w": 180,
-     "h": 125
     },
     {
      "file": "h1.png",
