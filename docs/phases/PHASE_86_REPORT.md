@@ -409,6 +409,13 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Chưa dùng: kệ gỗ, thanh móc, khay men, giấy ghim cho các khung nhỏ trong màn pha (khung xám–xanh ở hàng nguyên liệu và hàng máy vẫn còn kiểu cũ).
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh)
 
+## 0.101.50: kệ gỗ cho màn pha chế
+
+- Hàng nguyên liệu (tab Đường, Sữa đặc…) và hàng máy (máy xay, ấm, máy xay đá, máy dập nắp) nay đặt trên kệ gỗ `public/art/ui97/shelf.png`, bỏ khung xám–xanh cũ; chừa chỗ để nhãn và nút không bị kệ che. Đã chụp kiểm ở 390x844, 375x667 và ngang.
+- Còn chưa dùng: thanh móc (`rail`), khay men (`tray`), giấy ghim (`board_paper`/`pin`) cho màn pha; khung "Giá phin/Tay cầm" bên trái vẫn kiểu cũ.
+- Chụp lại ảnh trang web (10 + 42 ảnh) từ bản này.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
