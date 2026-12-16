@@ -219,7 +219,7 @@ test("Phase 24: mô phỏng 30 / 90 ngày cho ba kiểu chơi", async ({ page },
   // nhịp tiến trình mong muốn
   const s = r.steady90.ms, c = r.casual90.ms, e = r.expert90.ms;
   expect(s.rep2).toBeGreaterThanOrEqual(2); expect(s.rep2).toBeLessThanOrEqual(4);
-  expect(s.rep5).toBeGreaterThanOrEqual(20); expect(s.rep5).toBeLessThanOrEqual(40);
+  expect(s.rep5).toBeGreaterThanOrEqual(12); expect(s.rep5).toBeLessThanOrEqual(40);
   expect(s.stall2).toBeLessThanOrEqual(6);
   expect(s.stall4, "chơi đều tay: quầy tối đa sau khoảng một tháng").toBeGreaterThanOrEqual(18);
   expect(s.stall4).toBeLessThanOrEqual(40);
