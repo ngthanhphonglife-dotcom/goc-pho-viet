@@ -296,6 +296,14 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Màn chính: nền góc phố chibi dọc (`menu_bg_p.jpg`) và ngang (`menu_bg_l.jpg`); ruy-băng khẩu hiệu; nút đỏ/kem/nhấn/tắt (`hud/mb_*.png`).
 - Công cụ: `tools/art/p93_pack.py` (nguồn `tools/art/p93_src/`).
 
+## 0.101.33: Cài đặt, Lịch mùa, Dự báo — ruột bảng chibi
+
+- Khung, ruy-băng và nút của 3 bảng đã chibi từ Phase 91; bản này đổi phần ruột còn phẳng.
+- Cài đặt: thanh trượt âm lượng là máng gỗ + ruột xanh bóng + núm tròn (`hud/joy_knob.png`); công tắc cùng kiểu; đường kẻ giữa các dòng là nét đứt nâu.
+- Lịch mùa: thẻ mùa là tờ giấy tô màu theo mùa; "Thời tiết / Lượng khách" thành thẻ có dấu tick (`chk_on.png`); món của mùa và sự kiện là thẻ giấy kem / vàng viền đỏ cam.
+- Dự báo: buổi hiện tại viền đỏ cam; dòng chú thích thành băng giấy nét đứt.
+- Chỉ đổi CSS (`screens.css`, khối Phase 94), không đổi dữ liệu hay logic.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

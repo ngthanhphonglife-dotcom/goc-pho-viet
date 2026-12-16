@@ -52,8 +52,8 @@ test("Phase 5: đồng hồ chạy, ánh sáng theo giờ, đèn đêm, sang ng�
   expect(lum(pxN), "Đêm phải tối hơn trưa").toBeLessThan(lum(px) * 0.8);
   await expect(page.locator('[data-name="WeatherPanel"]')).toContainText("Đêm trong");
   expect(await G(page, "s.weather.icon")).toBe("moon");
-  // quầng đèn đường sáng hơn chỗ không có đèn (cùng độ cao trên tường)
-  const lamp = await G(page, "(w.setCamera(900), [w.samplePixel(w.toScreen(1314, 760).x, w.toScreen(1314, 760).y), w.samplePixel(w.toScreen(1700, 600).x, w.toScreen(1700, 600).y)])");
+  // quầng đèn (sau khi bỏ cột điện: đèn cửa nhà) sáng hơn chỗ không có đèn (cùng độ cao trên tường)
+  const lamp = await G(page, "(w.setCamera(900), [w.samplePixel(w.toScreen(1180, 702).x, w.toScreen(1180, 702).y), w.samplePixel(w.toScreen(1700, 600).x, w.toScreen(1700, 600).y)])");
   expect(lum(lamp[0]), "Đèn đường chưa sáng").toBeGreaterThan(lum(lamp[1]) + 15);
   await G(page, "w.centerHome()");
   await page.waitForTimeout(200);
