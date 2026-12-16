@@ -1474,3 +1474,7 @@
 .bs-bubble { background: none; border: 0; border-radius: 0; border-image: url("/art/brew/ui_note.png") 70 fill / calc(34 * var(--s)) stretch; padding: calc(16 * var(--s)) calc(26 * var(--s)); color: #3a2416; }
 .bs-bubble::before { display: none; }
 .bs-bubble[data-q="3"], .bs-bubble[data-q="1"] { background: none; }
+
+/* 0.101.43: thùng "Bỏ đi làm lại" ở màn bánh mì dùng ảnh thùng gỗ chibi (p96_bucket) thay hộp xám vẽ bằng CSS */
+.bs-bin { width: calc(190 * var(--s)); height: calc(190 * var(--s)); align-items: flex-end; background: url("/art/items/p96_bucket.png") center / contain no-repeat; border: 0; border-radius: 0; box-shadow: none; filter: drop-shadow(0 calc(6 * var(--s)) calc(4 * var(--s)) rgba(60, 34, 18, 0.35)); }
+.bs-bin .bd-label { position: absolute; left: 50%; top: auto; bottom: calc(-6 * var(--s)); transform: translateX(-50%); white-space: nowrap; padding: calc(2 * var(--s)) calc(14 * var(--s)); border-radius: calc(14 * var(--s)); background: rgba(255, 246, 224, 0.92); border: calc(3 * var(--s)) solid #6e4526; color: #3a2416; }
