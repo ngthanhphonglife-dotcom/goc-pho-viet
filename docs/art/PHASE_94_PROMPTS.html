@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt vẽ lại vỉa hè phố (Góc Phố Việt)</title>
+<style>
+  :root { --bg:#f7f1e6; --card:#fffaf0; --ink:#3b2a22; --line:#d9c7a8; --acc:#8a5a2b; --ok:#2f7d4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:860px; margin:0 auto; }
+  h1 { font-size:1.4rem; margin:.2em 0 .4em; }
+  h2 { font-size:1.15rem; margin:1.6em 0 .4em; padding-top:.6em; border-top:2px solid var(--line); }
+  p, li { margin:.4em 0; }
+  .note { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:.6em 0 1em; }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font:14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  button { margin-top:8px; min-height:44px; padding:0 16px; border:0; border-radius:8px; background:var(--acc); color:#fff; font-size:15px; cursor:pointer; }
+  button.done { background:var(--ok); }
+  code { background:#efe3cc; padding:1px 5px; border-radius:4px; }
+  .size { color:var(--acc); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+<h1>Phase 94: vỉa hè phố vẽ lại</h1>
+<p class="note">Video 08:13: vỉa hè là một mảng gạch đỏ rất lớn, một kiểu lặp, nhìn như bức tường gạch nằm ngang, chiếm gần nửa màn hình phố. Mục tiêu: nền lát nhỏ nhiều tông xám kem, mép bó vỉa rõ, có rêu, cánh hoa sữa, vết nước cho sống động, và một bảng hình rời (decal) để em rải ngẫu nhiên cho hết lặp. Mỗi lần dán <b>STYLE</b> rồi dán prompt, đính kèm ảnh chụp màn hình phố hiện tại để giữ nét. Làm cùng một cuộc trò chuyện cho đồng bộ. Ảnh 1 là việc chính; ảnh 2 và 3 làm thêm nếu anh có thời gian.</p>
+<h2>STYLE (dán đầu mọi prompt)</h2>
+<div class="box"><pre>Cozy hand-painted chibi cartoon game art for a Vietnamese street-cafe life sim, same style as the attached reference screenshot (the street houses, the coffee cart and the characters): clean dark-brown outlines (#4b2e2e), soft flat shading with a subtle watercolor and paper texture, warm cream, light warm grey, faded terracotta, wood brown and a little gold, rounded friendly shapes, slightly thick lines, no text, no watermark.</pre>
+<button>Chép</button></div>
+<h2>1. Nền vỉa hè (việc chính)</h2>
+<p class="size">Ngang 2720 x cao 520, nền trắng trơn quanh, một dải duy nhất.</p>
+<p>Ghép liền hai đầu trái và phải (lặp ngang được). Phần trên là mặt lát, khoảng 20 phần trăm dưới cùng là bó vỉa (đá viền) nhìn thẳng. Không có bóng người, đồ vật, cây. Em cắt, thu nhỏ và lát lặp lại.</p>
+<div class="box"><pre>A single wide horizontal strip on a pure white background, 2720 x 520 px, seamless left to right (the left and right edges must match so it can tile). It is the ground texture of a Vietnamese city sidewalk seen from a slightly raised front view. Top 80 percent: pavement of many SMALL square and rectangular concrete pavers (each about 1/28 of the strip width), laid in a neat running pattern, in three or four quiet warm tones (cream grey, light warm grey, pale sand, and only a few faded terracotta tiles scattered as accents, about 10 percent), thin dark-brown joint lines, tiny green moss and grass tufts in some joints, a few hairline cracks, a couple of soft pale water stains, a handful of fallen pale-purple hoa sua petals and two small dry leaves, one round iron drain cover, one small repaired patch of slightly different tiles. Subtle soft shadow band near the top edge. Bottom 20 percent: a raised kerb stone strip in light cream-grey stone blocks with a darker front face, thick dark-brown outline, a thin dark water gutter line beneath it. No people, no objects, no text, no large red brick wall look: keep it calm and light so characters stand out against it.</pre>
+<button>Chép</button></div>
+<h2>2. Đường nhựa và vạch qua đường (làm thêm cho cùng tông)</h2>
+<p class="size">Ngang 2720 x cao 420 mỗi dải, hai dải, nền trắng.</p>
+<p>Đường hiện ổn nhưng hơi tối so với vỉa hè mới. Nếu anh không vẽ ảnh này, em giữ đường cũ.</p>
+<div class="box"><pre>Two separate wide horizontal strips on a pure white background, each 2720 x 420 px, seamless left to right. Strip A: city asphalt road surface seen from a slightly raised front view, warm mid grey with soft darker patches, a few hairline cracks, a few small pebbles, a single row of short dashed white centre line in the vertical middle (dashes short, rounded ends, slightly worn). Strip B: the same asphalt with a zebra crossing: six white painted bars tilted slightly, worn paint, placed in the centre third of the strip, plain asphalt on both sides so it can be cut out. Same tones and outline softness as the sidewalk, no vehicles, no people, no text.</pre>
+<button>Chép</button></div>
+<h2>3. Bảng hình rời rải trên vỉa hè (decal)</h2>
+<p class="size">2000 x 1100, nền trắng, mỗi hình một ô, cách nhau rộng.</p>
+<p>Để em rải ngẫu nhiên lên vỉa hè cho bớt lặp. Mỗi hình dẹt, nhìn gần từ trên xuống, nét viền mảnh hoặc không viền, bóng mờ nhẹ.</p>
+<div class="box"><pre>A sheet of 12 small flat ground decals for a cartoon sidewalk, each in its own cell on a pure white background with wide empty space around, no text: (1) a scatter of pale purple hoa sua petals, (2) two dry brown leaves, (3) a round puddle with a soft sky reflection, (4) a green moss and grass patch growing along a crack, (5) a long hairline crack, (6) a faint chalk hopscotch drawing in pastel colours, (7) a few dark chewing gum dots, (8) a round iron manhole cover with a pattern, (9) a rectangular patch of yellow tactile paving blocks, (10) a faded painted parking line corner in white, (11) a few cigarette-free tiny pebbles and a bottle cap, (12) a dried coffee stain splash. Each decal flat, seen from above at a slight tilt, clean soft edges, warm colours matching the pavers, drawn at about 300 px wide.</pre>
+<button>Chép</button></div>
+<h2>Cách làm</h2>
+<ul><li>Gửi cho em theo thứ tự 1, 2, 3 (hoặc chỉ ảnh 1). Em ghép vào bộ ghép nền hiện có, không đụng tới phần nhà và người.</li>
+<li>Nếu AI vẽ nền vẫn đỏ gạch quá nhiều, nhắc: <i>"reduce terracotta to under 10 percent, make the base warm light grey"</i>.</li>
+<li>Nếu hai đầu không khớp (lặp lộ mối), em tự làm mờ chỗ nối; anh không cần vẽ lại.</li></ul>
+<script>
+  document.querySelectorAll('.box button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.parentElement.querySelector('pre').textContent;
+      var done = function () { b.textContent = 'Đã chép'; b.classList.add('done'); setTimeout(function () { b.textContent = 'Chép'; b.classList.remove('done'); }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, fallback); } else { fallback(); }
+      function fallback() { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
+    });
+  });
+</script>
+</body>
+</html>
