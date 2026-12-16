@@ -389,6 +389,11 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Còn lại (không sửa, theo thiết kế): nhãn thùng "Đổ đi" rộng hơn chỗ 3–4 px; màn rang ở 320px hơi chật.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi
 
+## 0.101.47: trả lại gạch vỉa hè nền cam
+
+- Anh thấy gạch cam trước đó đẹp hơn, còn gạch kem của 0.101.35 nhìn quá to và không hợp. Đã khôi phục `sidewalk.jpg`, `brick.jpg` cũ (1200 px) và chỉnh lại `street2d.json` (`ground` + 8 mảnh vỉa hè bước 1200). Đường nhựa, vạch qua đường nằm ngang và decal mặt đất của Phase 94 giữ nguyên.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
