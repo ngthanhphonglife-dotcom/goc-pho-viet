@@ -360,6 +360,13 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Ảnh chụp "Câu cá" cũ bị hỏng (chụp nhầm màn chính): chụp lại đúng 3 trò Chill (câu cá, ném vòng, đá cầu), thêm vào mục 7.
 - Mục 8 đối chiếu mã: giấc mơ mặt bằng Lv.2 và 2.000.000đ (trước ghi Lv.3, 5.000.000đ), thêm xe hai 10.000.000đ/chi nhánh, Nâng cấp quán, Kế hoạch lớn; bỏ chữ "từ bản 1.14/1.15/0.83/0.84" và rút gọn.
 
+### 0.101.42 — Rà soát trang giới thiệu theo game
+
+- Chân trang: logo, câu giới thiệu, 7 nhãn điều hướng, nút App Store, email hỗ trợ, ghi chú hư cấu © 2026.
+- Hướng dẫn: bảng mở khoá uy tín viết lại đúng mã (Lv.2 bạc xỉu, mở mặt bằng; Lv.3 trà đào, xe hai; Lv.4 chị Hạnh, chi nhánh, tip), bỏ chữ "từ bản 1.14", Kế hoạch lớn ghi đúng, thêm 3 ảnh mục 8.
+- 28 ảnh bảng chụp lại bằng phố 2D mặc định (trước chụp nhầm phố nhìn chéo tuỳ chọn): `tests/guide-shots2.spec.ts` thêm `noiso: true`.
+- Nhật ký: mốc uy tín mới 40/90/180/300.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
