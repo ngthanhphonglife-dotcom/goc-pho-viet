@@ -230,6 +230,8 @@ export class BrewPanel extends Modal {
   kettle = { t: 0.35, boiling: false, at: 0 };
   /** Đang rót: đồ rót, chỗ rót, hiệu ứng dòng chảy. */
   private pouring: { t: BrewTool; sp: BrewSpot; ghost: HTMLElement } | null = null;
+  /** 0.101.53: dòng nước nối từ miệng ấm / hộp xuống mặt nước trong ly (hoặc phin, bình lắc), kèm gợn sóng chỗ rơi. */
+  private stream: HTMLElement | null = null;
   /** Đang giữ nút máy nào. */
   holding: HoldKind | null = null;
   /** Test cũ: cố định kim — hit() làm trọn một giai đoạn và chấm theo khoảng cách tới 0,5. */
@@ -309,6 +311,7 @@ export class BrewPanel extends Modal {
     this.step = 0; this.score = 0; this.done = []; this.holding = null;
     this.uses = null; this.cues.length = 0; this.lastCue = { name: "", at: 0 };
     this.card.querySelectorAll(".brew-hand").forEach((n) => n.remove());
+    document.querySelectorAll(".bd-stream").forEach((n) => n.remove()); this.stream = null;
     window.clearTimeout(this.reviewTimer);
     this.desk$ = freshDesk();
     const k = this.kettle, now = performance.now();
@@ -329,13 +332,14 @@ export class BrewPanel extends Modal {
         if (!this.resolve) return;
         const dt = Math.min(0.1, (now - last) / 1000); last = now;
         const d = this.desk$;
-        if (this.pouring) { this.pourTick(this.pouring.t, this.pouring.sp, dt); tick += dt; if (tick > 0.45) { tick = 0; sfx.play(SOUND[this.pouring.t] ?? "pour"); } }
+        if (this.pouring) { this.pourTick(this.pouring.t, this.pouring.sp, dt); this.alignPour(); tick += dt; if (tick > 0.45) { tick = 0; sfx.play(SOUND[this.pouring.t] ?? "pour"); } }
         if (this.holding) { this.holdTick(this.holding, dt); tick += dt; if (this.holding && tick > 0.45) { tick = 0; sfx.play(SOUND[HOLD[this.holding].tool] ?? "pour"); } }
         if (d.water > 0 && d.beans > 0 && d.phin === "cup" && d.drip < 1) {
           d.drip = Math.min(1, d.drip + dt * this.ease() / DRIP);
           this.flowCoffee();
           this.drawCup();
         }
+        if (!this.pouring && this.stream) this.endStream();
         this.kettleTick(dt);
         if (this.food) this.foodTick(dt);
         this.liveHint();
@@ -651,7 +655,7 @@ export class BrewPanel extends Modal {
     let ang: number | null = null, turn = 0, lastY = y0, dir = 0, run = 0, flips = 0;
     let sx0 = Infinity, sx1 = -Infinity, swiped = false, lastX = x0, hdir = 0, hrun = 0, hflips = 0, spread = 0;
     let poured = false, warned: BrewSpot | undefined, hoverSp: BrewSpot | undefined, hoverAt = 0;
-    const stop = () => { if (this.pouring) { this.pouring.ghost.classList.remove("pouring"); this.pouring = null; this.render(); } };
+    const stop = () => { if (this.pouring) { this.pouring.ghost.classList.remove("pouring"); this.pouring = null; this.endStream(); this.render(); } };
     const move = (ev: PointerEvent) => {
       if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) { moved = true; ghost.hidden = false; src.classList.add("lifted"); }
       if (!moved) return;
@@ -666,9 +670,10 @@ export class BrewPanel extends Modal {
         // dừng lại trên chỗ không rót được một lúc thì mới nhắc (đi ngang qua thì thôi)
         if (sp !== hoverSp) { hoverSp = sp; hoverAt = performance.now(); }
         else if (sp && !ok && sp !== "tray" && sp !== warned && performance.now() - hoverAt > 350) { warned = sp; const why = this.can(t, sp); if (why) { sfx.play("error"); this.say(why); } }
-        if (ok && !this.pouring) { poured = true; this.pouring = { t, sp: sp!, ghost }; ghost.classList.add("pouring"); ghost.style.setProperty("--pc", t === "shaker" ? mixColor(this.desk$.shakerVol) : COLOR[t === "kettle" ? "tea" : t] ?? "#fff"); if (t === "kettle") ghost.style.setProperty("--pc", "#d8ecf5"); this.bump(t, sp!, 0, 0); }
+        if (ok && !this.pouring) { poured = true; this.pouring = { t, sp: sp!, ghost }; ghost.classList.add("pouring"); ghost.style.setProperty("--pc", t === "shaker" ? mixColor(this.desk$.shakerVol) : COLOR[t === "kettle" ? "tea" : t] ?? "#fff"); if (t === "kettle") ghost.style.setProperty("--pc", "#d8ecf5"); this.bump(t, sp!, 0, 0); this.startStream(ghost); }
         else if (!ok && this.pouring) stop();
         if (this.pouring && sp && this.pouring.sp !== sp) stop();
+        if (this.pouring) this.alignPour();
         return;
       }
       // khuấy
@@ -794,6 +799,58 @@ export class BrewPanel extends Modal {
   }
 
   /** Rót trong dt giây (giữ tay). Cũng dùng cho test: pourFor(t, sp, giây). */
+  /** Chỗ nhận nước: ly, phin (đang trên ly), bình lắc, thớt. */
+  private pourTarget(sp: BrewSpot): HTMLElement | null {
+    if (sp === "cup") return this.cupEl;
+    if (sp === "phin") return this.phinEl;
+    if (sp === "shaker") return this.shakerEl;
+    return this.desk.querySelector<HTMLElement>(`[data-spot="${sp}"]`) ?? (sp === ("board" as BrewSpot) ? this.boardEl : null);
+  }
+
+  /** Vị trí rót: miệng ấm ngay trên tâm miệng ly, dòng nước thẳng xuống mặt nước (mực lên dần theo lượng đã rót). */
+  private pourPose(): { u: number; mx: number; sy: number; surf: number; cx: number; cy: number } | null {
+    const po = this.pouring;
+    if (!po) return null;
+    const tEl = this.pourTarget(po.sp);
+    if (!tEl) return null;
+    const u = po.ghost.getBoundingClientRect().width / 190 || 1;
+    const r = tEl.getBoundingClientRect(), d = this.desk$;
+    const mx = r.left + r.width / 2;
+    let rim = r.top + r.height * 0.18, surf = rim + r.height * 0.12;
+    if (po.sp === "cup") { const lvl = Math.min(1, total(d.vol)) * 0.7; surf = Math.max(rim + 6 * u, r.bottom - r.height * (0.12 + lvl)); }
+    else if (po.sp === "phin") { rim = r.top + r.height * 0.15; surf = r.top + r.height * 0.4; }
+    else if (po.sp === "shaker") { rim = r.top + r.height * 0.1; surf = r.top + r.height * 0.45; }
+    const sy = Math.max(24, rim - 130 * u);
+    return { u, mx, sy, surf, cx: mx + 65 * u, cy: sy + 38 * u };
+  }
+
+  private startStream(ghost: HTMLElement): void {
+    this.endStream();
+    const st = el("div", "bd-stream");
+    el("i", "bd-sflow", st);
+    el("b", "bd-splash", st);
+    st.style.setProperty("--pc", ghost.style.getPropertyValue("--pc") || "#fff");
+    document.body.appendChild(st);
+    this.stream = st;
+    if (this.pouring?.sp === "cup") this.cupEl.classList.add("filling");
+    this.alignPour();
+  }
+  private endStream(): void {
+    this.stream?.remove(); this.stream = null;
+    this.cupEl?.classList.remove("filling");
+  }
+  /** Đưa đồ rót tới đúng chỗ và kéo dòng nước từ miệng ấm xuống mặt nước. */
+  private alignPour(): void {
+    const po = this.pouring, pose = this.pourPose();
+    if (!po || !pose) return;
+    po.ghost.style.left = pose.cx + "px"; po.ghost.style.top = pose.cy + "px";
+    const st = this.stream;
+    if (!st) return;
+    const w = (po.t === "kettle" ? 14 : po.t === "shaker" ? 20 : 18) * pose.u;
+    st.style.left = pose.mx - w / 2 + "px"; st.style.top = pose.sy + "px";
+    st.style.width = w + "px"; st.style.height = Math.max(0, pose.surf - pose.sy) + "px";
+  }
+
   private pourTick(t: BrewTool, sp: BrewSpot, dt: number): void {
     const d = this.desk$;
     let a = (POUR[t] ?? 0.3) * dt * this.speed();
@@ -1091,13 +1148,14 @@ export class BrewPanel extends Modal {
     g.classList.toggle("sealed", d.sealed);
     g.classList.toggle("hot", d.heat > 0.6);
     if (!d.cup) { el("span", "bd-empty", g, "Kéo ly vào đây"); this.placePhin(); return; }
-    img(itemSrc("ing_cup"), "", g);
-    const body = el("div", "bd-liquid", g);
+    img(itemSrc("tool_cups"), "", g);   // 0.101.53: một chiếc ly trong suốt (trước đây là cọc ly xếp chồng)
+    const box = el("div", "bd-lq", g);   // lòng ly: thon dần xuống đáy, chất lỏng nằm trong khung này
+    const body = el("div", "bd-liquid", box);
     const sum = total(d.vol);
     if (d.mixed && sum > 0) el("i", "", body).style.cssText = `background:${mixColor(d.vol)};flex:1 0 0`;
     else for (const x of d.cupIn) { const v = d.vol[x] ?? 0; if (v <= 0) continue; const l = el("i", "", body); l.style.background = COLOR[x] ?? "#C98A3A"; l.style.flex = `${v} 0 0`; }
-    body.style.height = Math.min(78, sum * 78) + "%";
-    const top = 13 + Math.min(78, sum * 78) * 0.87;
+    body.style.height = Math.min(1, sum) * 100 + "%";
+    const top = 12 + Math.min(1, sum) * 70;
     for (let i = 0; i < Math.min(8, d.ice); i++) { const c = el("span", "bd-cube", g); c.style.left = 33 + (i % 3) * 11 + "%"; c.style.bottom = Math.max(16, top - 14) + Math.floor(i / 3) * 7 + "%"; }
     if (d.crushedIn) { const s = el("span", "bd-snow", g); s.style.bottom = Math.max(14, top - 10) + "%"; s.style.height = Math.min(30, 10 + d.crushedIn * 8) + "%"; }
     if (d.sealed) el("span", "bd-lid", g);

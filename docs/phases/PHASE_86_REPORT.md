@@ -446,6 +446,14 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - `site.css` đổi nên chuỗi `?v=` thành `20261216q` ở 8 trang và `tools/wrap-privacy.mjs`. Đã kiểm tra không tràn ngang ở 360–1920px, hai ngôn ngữ, cả 8 trang.
 - README: không đổi (không đổi bản game); chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật.
 
+## 0.101.53: bàn pha chế rót nước thật
+- Rót ấm nước, sữa đặc, sữa tươi, trà, bình lắc: đồ rót tự nghiêng tới đúng miệng ly (hoặc phin, bình lắc, thớt), có **dòng nước thật** nối từ miệng ấm xuống mặt nước, chảy bằng vệt sọc chuyển động, có gợn sóng chỗ rơi; màu dòng theo đồ đang rót (nước sôi trong xanh, sữa trắng, trà vàng).
+- Mực nước **lên dần trong lòng ly** (ly thon xuống đáy, các lớp theo thứ tự đã cho vào), mặt nước gợn khi đang rót.
+- Ly trên thảm đổi từ cọc ly xếp chồng sang **một chiếc ly đơn trong suốt**; phin đặt đúng cỡ trên miệng ly; nắp và đá khớp miệng ly mới.
+- Luật pha, lượng rót, vạch vàng, chấm điểm không đổi (chỉ đổi phần hiển thị).
+- Chụp lại ảnh màn pha chế trên trang web.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh màn pha chế)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
