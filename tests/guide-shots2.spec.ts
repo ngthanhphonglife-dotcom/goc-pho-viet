@@ -29,7 +29,7 @@ const PANELS: [string, string][] = [
 
 test("Ảnh hướng dẫn: các bảng", async ({ page }, info) => {
   test.setTimeout(900_000);
-  await boot(page, info.project.metadata?.safe as Safe, { life: true, checkin: true, dream: true, tutorial: false, crowd: true, customers: true, fx: true } as object);
+  await boot(page, info.project.metadata?.safe as Safe, { life: true, checkin: true, dream: true, noiso: true, tutorial: false, crowd: true, customers: true, fx: true } as object);
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
@@ -55,8 +55,10 @@ test("Ảnh hướng dẫn: các bảng", async ({ page }, info) => {
   await page.keyboard.press("Escape").catch(() => 0);
   await G(page, "(b.brewPanel.close?.(), 0)").catch(() => 0);
   await closeAll(page);
-  // câu cá
-  try { await G(page, "(void b.playChill('fish'), 0)"); await snap(page, "chillFish", 2500); } catch (e) { failed.push("chillFish"); }
+  // Chill ngoài giờ: ba trò (chơi trực tiếp, không qua điều kiện giờ)
+  for (const id of ["fish", "ring", "kick"]) {
+    try { await G(page, `(void b.chillPanel.play('${id}'), 0)`); await snap(page, "chill_" + id, 1800); await G(page, "(b.chillPanel.close?.(), 0)").catch(() => 0); } catch (e) { failed.push("chill_" + id); }
+  }
   writeFileSync(`${OUT}/failed.txt`, failed.join("\n"));
 });
 
