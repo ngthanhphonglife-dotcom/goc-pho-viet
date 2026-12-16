@@ -401,6 +401,14 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Chụp lại ảnh trang web từ bản này: `tests/site-shots.spec.ts` (10 ảnh) và `tests/guide-shots.spec.ts` + `guide-shots2.spec.ts` (42 ảnh Hướng dẫn); trang Cập nhật, Tính năng, Hướng dẫn đã khớp bản mới.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật
 
+## 0.101.49: màn pha chế dùng gạch men Phase 97, sửa màn ngang
+
+- Thảm pha (`.bd-mat`) dùng `public/art/ui97/tile.png` (gạch men xanh–kem) thay cho màu xanh phẳng; nhãn "Kéo ly vào đây" có nền kem, thanh đo mức rót nằm trên nền nâu để chữ không chìm trên gạch.
+- Màn ngang: khung khách + thẻ công thức chỉ cao vừa nội dung (trước đó kéo hết chiều cao, trống cả cột); nút Huỷ và ? nằm ngay dưới thẻ công thức, không đè lên bước 3–4.
+- Chụp lại ảnh trang web (10 ảnh giới thiệu + 42 ảnh Hướng dẫn) từ bản này.
+- Chưa dùng: kệ gỗ, thanh móc, khay men, giấy ghim cho các khung nhỏ trong màn pha (khung xám–xanh ở hàng nguyên liệu và hàng máy vẫn còn kiểu cũ).
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

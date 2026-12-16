@@ -1511,3 +1511,14 @@
 .modal-actions:not(.set-links) > button { flex: 1 1 calc(280 * var(--u)); }
 .role-effect { max-width: 36%; }
 .role-names { flex: 1 1 52%; }
+
+/* 0.101.49: thảm pha là gạch men xanh–kem (Phase 97), chữ trên thảm đọc được */
+.bd-mat { background: url("/art/ui97/tile.png") 0 0 / calc(210 * var(--s)) calc(210 * var(--s)) repeat, #cfe0c4; border-radius: calc(18 * var(--s));
+  box-shadow: inset 0 0 0 calc(8 * var(--s)) #7a5a3a, inset 0 0 0 calc(12 * var(--s)) rgba(255, 244, 222, 0.55), 0 calc(10 * var(--s)) calc(14 * var(--s)) rgba(40, 30, 20, 0.3); }
+.bd-mat .bd-empty { color: #4b2e2e; background: rgba(255, 250, 240, 0.9); border-color: #a9835c; }
+.bd-mat .bs-gauge { padding: calc(8 * var(--s)) calc(6 * var(--s)); background: rgba(75, 46, 46, 0.62); border-radius: calc(16 * var(--s)); }
+.bd-mat .bd-label { background: rgba(255, 250, 240, 0.92); color: #4b2e2e; border-radius: calc(10 * var(--s)); padding: 0 calc(10 * var(--s)); }
+/* 0.101.49: màn pha nằm ngang — khung khách/công thức vừa nội dung, không để trống cả cột; nút ? và Huỷ nằm ngay dưới thẻ công thức */
+@media (orientation: landscape) {
+  .bs-top { align-self: start; padding-bottom: calc(300 * var(--s)); border-bottom-width: calc(5 * var(--s)); }
+}
