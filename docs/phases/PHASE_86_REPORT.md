@@ -440,7 +440,10 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 ## Trang web: menu và chân trang kiểu mới (16/12/2026, không đổi bản game)
 - Menu: thanh giấy kem phẳng, chữ nâu rõ, trang đang xem là viên thuốc san hô, hai cờ ngôn ngữ gộp một nút; bỏ tấm gỗ loang và nút gỗ. Bố cục máy tính không còn tràn phải; menu thu thành nút "Menu" từ 1119px trở xuống.
 - Chân trang: nền nâu cà phê đặc, chữ kem đậm, hai cột (giới thiệu và nút tải bên trái, liên kết và thư góp ý bên phải), dòng bản quyền ngăn bằng đường kẻ.
-- `site.css` đổi nên chuỗi `?v=` thành `20261216p` ở 8 trang và `tools/wrap-privacy.mjs`. Đã kiểm tra không tràn ngang ở 360–1920px, hai ngôn ngữ, cả 8 trang.
+- Laptop 14" (1920×~960 ở 100%): tiêu đề, thẻ giấy và nút tải vừa một màn hình đầu trang chủ (cỡ theo chiều cao màn hình).
+- Hướng dẫn chơi: mục lục dính bên trái trên màn hình rộng, thẻ hai cột (thẻ lẻ trải hết hàng), ảnh minh hoạ xếp lưới gọn; nội dung 10 mục rà lại, thấy đủ so với game, không cắt.
+- Cập nhật: dòng thời gian, mục "Bản kế tiếp" chuyển từ ba đoạn dài sang năm gạch đầu dòng ngắn.
+- `site.css` đổi nên chuỗi `?v=` thành `20261216q` ở 8 trang và `tools/wrap-privacy.mjs`. Đã kiểm tra không tràn ngang ở 360–1920px, hai ngôn ngữ, cả 8 trang.
 - README: không đổi (không đổi bản game); chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật.
 
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
