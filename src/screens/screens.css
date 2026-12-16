@@ -1522,3 +1522,9 @@
 @media (orientation: landscape) {
   .bs-top { align-self: start; padding-bottom: calc(300 * var(--s)); border-bottom-width: calc(5 * var(--s)); }
 }
+
+/* 0.101.50: hàng máy và hàng nguyên liệu trong màn pha đặt trên kệ gỗ vẽ tay (Phase 97), bỏ khung xám–xanh */
+.brew-full[data-scene] .bs-mach { background: rgba(255, 246, 228, 0.5); border: 0; border-radius: calc(16 * var(--s)); box-shadow: none; padding-bottom: calc(62 * var(--s)); position: relative; }
+.brew-full[data-scene] .bs-mach::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: calc(-26 * var(--s)); height: calc(70 * var(--s)); background: url("/art/ui97/shelf.png") center / 100% 100% no-repeat; filter: drop-shadow(0 calc(8 * var(--s)) calc(6 * var(--s)) rgba(60, 30, 10, 0.35)); pointer-events: none; z-index: 0; }
+.brew-full[data-scene] .bs-back { background: rgba(255, 246, 228, 0.55); border: 0; border-radius: calc(16 * var(--s)); box-shadow: none; padding-bottom: calc(58 * var(--s)); position: relative; }
+.brew-full[data-scene] .bs-back::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: calc(-26 * var(--s)); height: calc(70 * var(--s)); background: url("/art/ui97/shelf.png") center / 100% 100% no-repeat; filter: drop-shadow(0 calc(8 * var(--s)) calc(6 * var(--s)) rgba(60, 30, 10, 0.35)); pointer-events: none; z-index: 0; }
