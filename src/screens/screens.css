@@ -1383,3 +1383,31 @@
 .ci-mark img { width: calc(52 * var(--u)); height: calc(52 * var(--u)); object-fit: contain; }
 .ci-mark.ok { color: transparent; }
 :root[data-contrast="high"] :is(.q-card, .daily-card, .sv-row, .tray, .sum-money, .up-head, .ph, .dc-card, .ci-cell, .rm-item) { background: #fffdf8; border-color: #1a0f0f; box-shadow: none; }
+
+/* Phase 93: từ icon đến màn chính vẽ lại chibi — logo, màn tải, nền màn chính, nút màn chính */
+.screen .logo { width: calc(720 * var(--u)); }
+.splash, .loading { background: #f6ecd8 url("/art/ui/load_bg.jpg") center top / cover no-repeat; justify-content: flex-start; padding-top: calc(var(--safe-t) + 38vh); }
+.loading .logo.small { width: calc(620 * var(--u)); }
+.progress { width: calc(760 * var(--u)); height: calc(109 * var(--u)); margin-top: calc(150 * var(--u)); background: url("/art/ui/load_track.png") center / 100% 100% no-repeat; }
+.progress .track { left: 5.4%; right: 5.4%; top: 25%; bottom: 21%; height: auto; border: 0; border-radius: calc(20 * var(--u)); background: transparent; }
+.progress .track i { background: url("/art/ui/load_fill.png") left center / calc(760 * var(--u) * 0.892) 100% no-repeat; border-radius: calc(20 * var(--u)); }
+.progress .cart { top: calc(-122 * var(--u)); width: calc(132 * var(--u)); height: auto; margin-left: calc(-66 * var(--u)); }
+.progress .cart img { height: auto; }
+.loading .pct { margin-top: calc(18 * var(--u)); color: #4b2e2e; }
+.loading .tip { display: flex; align-items: center; justify-content: center; width: calc(880 * var(--u)); min-height: calc(210 * var(--u)); margin: calc(40 * var(--u)) 0 0; padding: calc(40 * var(--u)) calc(90 * var(--u)); box-sizing: border-box; border: 0; border-radius: 0; background: url("/art/ui/load_tip.png") center / 100% 100% no-repeat; color: #5a3b2a; }
+.loading .tip::before { content: none; }
+.menu { background: linear-gradient(180deg, rgba(255, 246, 228, 0) 0%, rgba(255, 246, 228, 0) 55%, rgba(42, 28, 26, 0.4) 100%), #b9cdd6 url("/art/ui/menu_bg_p.jpg") center 30% / cover no-repeat; }
+.menu .tagline { box-sizing: border-box; width: calc(900 * var(--u)); max-width: 96%; padding: calc(34 * var(--u)) calc(90 * var(--u)); border: 0; border-radius: 0; background: url("/art/hud/mb_ribbon.png") center / 100% 100% no-repeat; box-shadow: none; color: #4b2e2e; font-style: normal; font-weight: 600; font-size: max(var(--fs-min), calc(27 * var(--u))); text-align: center; line-height: 1.1; }
+#screens .menu-buttons .btn { border-width: 0 calc(60 * var(--u)); padding: calc(22 * var(--u)) 0; background: none; box-shadow: none; border-radius: 0; color: var(--ink); border-image: url("/art/hud/mb_cream.png") 0 70 fill / 0 calc(60 * var(--u)) stretch; text-shadow: none; }
+#screens .menu-buttons .btn.primary { color: #fff; border-image: url("/art/hud/mb_red.png") 0 70 fill / 0 calc(60 * var(--u)) stretch; text-shadow: 0 calc(2 * var(--u)) 0 rgba(90, 20, 20, 0.7); }
+#screens .menu-buttons .btn:active:not(:disabled) { border-image-source: url("/art/hud/mb_press.png"); }
+#screens .menu-buttons .btn:disabled { opacity: 1; filter: none; border-image-source: url("/art/hud/mb_off.png"); color: rgba(75, 46, 46, 0.5); }
+#screens .menu-buttons .btn:disabled .sub { color: rgba(75, 46, 46, 0.45); }
+@media (orientation: landscape) {
+  .splash, .loading { padding-top: calc(var(--safe-t) + 6vh); justify-content: center; }
+  .screen .logo { width: min(34vw, calc(620 * var(--u))); }
+  .loading .logo.small { width: min(30vw, calc(520 * var(--u))); }
+  .menu { align-items: flex-start; padding-left: 5vw; padding-right: 5vw; background-image: linear-gradient(180deg, rgba(255, 246, 228, 0) 0%, rgba(255, 246, 228, 0) 55%, rgba(42, 28, 26, 0.3) 100%), url("/art/ui/menu_bg_l.jpg"); background-position: center; }
+  .menu .logo { align-self: flex-start; }
+  .menu-buttons { width: min(36vw, calc(700 * var(--u))); margin-top: auto; }
+}
