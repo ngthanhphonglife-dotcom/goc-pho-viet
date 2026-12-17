@@ -293,13 +293,7 @@ export class BrewPanel extends Modal {
     const now = performance.now();
     if (!force && this.lastCue.name === name && now - this.lastCue.at < 1500) return;
     this.lastCue = { name, at: now };
-    this.cues.push(name);
-    if (!this.fxOn()) return;
-    this.card.querySelectorAll(".brew-hand").forEach((n) => n.remove());
-    const h = img(`${import.meta.env.BASE_URL}art/brew/hand_${name}.png`, `brew-hand hand-${name}`, this.card, "");
-    h.setAttribute("aria-hidden", "true");
-    h.addEventListener("animationend", () => h.remove());
-    window.setTimeout(() => h.remove(), 2200);
+    this.cues.push(name);   // 0.101.60: bỏ bàn tay giả; chỉ ghi lại thao tác (đồ vật tự bay tới chỗ làm, có hiệu ứng riêng)
   }
 
   get state() { return { open: this.isOpen && !!this.resolve, step: this.step, steps: this.recipe?.steps.length ?? 0, score: this.score, pos: this.pos, next: this.next()?.say ?? null, desk: { ...this.desk$ } }; }
@@ -470,6 +464,19 @@ export class BrewPanel extends Modal {
       const id = t.dataset.tool as BrewTool;
       const used = need.has(id) || (id === "beans" && (need.has("grinder") || need.has("beans"))) || (id === "crushed" && need.has("crusher"));
       t.classList.toggle("bd-unused", !used);
+    }
+    // 0.101.60: máy / chỗ để không dùng trong món này thì ẩn hẳn cho bàn gọn (chỉ còn đúng đồ của món, theo thứ tự làm)
+    if (need) {
+      const u = (...t: BrewTool[]) => t.some((x) => need.has(x));
+      const gone = (sel: string, used: boolean) => this.desk.querySelectorAll(sel).forEach((n) => n.classList.toggle("bd-gone", !used));
+      gone('.bs-station[data-mach="grinder"]', u("grinder", "beans"));
+      gone('.bs-station[data-mach="crusher"]', u("crusher", "crushed"));
+      gone('.bs-station[data-mach="sealer"]', u("sealer"));
+      gone('.bs-station[data-mach="espresso"]', u("espresso", "pf", "tamper", "steam"));
+      gone('.bs-station[data-mach="kettle"]', u("kettle"));
+      gone(".bd-rack", u("phin"));
+      gone(".bs-pfrest", u("pf", "tamper", "espresso"));
+      gone(".bs-bubble-none", true);
     }
     this.drawCup();
     this.drawMachines();
@@ -656,7 +663,33 @@ export class BrewPanel extends Modal {
     let sx0 = Infinity, sx1 = -Infinity, swiped = false, lastX = x0, hdir = 0, hrun = 0, hflips = 0, spread = 0;
     let poured = false, warned: BrewSpot | undefined, hoverSp: BrewSpot | undefined, hoverAt = 0;
     const stop = () => { if (this.pouring) { this.pouring.ghost.classList.remove("pouring"); this.pouring = null; this.endStream(); this.render(); } };
+    // 0.101.60: giữ tay yên tại món đang sáng thì đồ tự tới chỗ làm: ấm / sữa / trà tự nghiêng rót tới khi buông, muỗng tự khuấy, bình lắc tự lắc
+    let auto = false, autoTimer = 0;
+    const autoT = window.setTimeout(() => {
+      if (moved || auto || !this.resolve || this.pouring || this.holding) return;
+      const nx = this.next();
+      if (!nx || nx.tool !== t) return;
+      const sp: BrewSpot = nx.to === ("mat" as BrewSpot) ? "cup" : nx.to;
+      const to = this.spotEl(sp);
+      if (!to) return;
+      if (POUR[t] && !(t === "shaker" && sp !== "cup")) {
+        const why = this.can(t, sp);
+        if (why) { sfx.play("error"); this.say(why); return; }
+        auto = true; moved = true; ghost.hidden = false; src.classList.add("lifted");
+        this.beginPour(t, sp, ghost);
+      } else if (t === "spoon" && sp === "cup" && this.can(t, sp) === null) {
+        auto = true; moved = true; ghost.hidden = false; src.classList.add("lifted");
+        const r = to.getBoundingClientRect(); place(r.left + r.width / 2 + 10, r.top + r.height * 0.45);
+        let k = 0;
+        autoTimer = window.setInterval(() => { k++; ghost.style.setProperty("--rot", ((k * 90) % 360) + "deg"); if (this.can("spoon", "cup") === null) this.use("spoon", "cup"); }, 420);
+      } else if (t === "shaker" && sp === ("shake" as BrewSpot) && this.can(t, sp) === null) {
+        auto = true; moved = true; ghost.hidden = false; src.classList.add("lifted"); ghost.classList.add("shaking");
+        const r = this.shakerEl.getBoundingClientRect(); place(r.left + r.width / 2, r.top + r.height / 2);
+        autoTimer = window.setInterval(() => { if (this.can("shaker", "shake") === null) this.use("shaker", "shake"); }, 380);
+      }
+    }, 240);
     const move = (ev: PointerEvent) => {
+      if (auto) return;
       if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) { moved = true; ghost.hidden = false; src.classList.add("lifted"); }
       if (!moved) return;
       place(ev.clientX, ev.clientY);
@@ -670,7 +703,7 @@ export class BrewPanel extends Modal {
         // dừng lại trên chỗ không rót được một lúc thì mới nhắc (đi ngang qua thì thôi)
         if (sp !== hoverSp) { hoverSp = sp; hoverAt = performance.now(); }
         else if (sp && !ok && sp !== "tray" && sp !== warned && performance.now() - hoverAt > 350) { warned = sp; const why = this.can(t, sp); if (why) { sfx.play("error"); this.say(why); } }
-        if (ok && !this.pouring) { poured = true; this.pouring = { t, sp: sp!, ghost }; ghost.classList.add("pouring"); ghost.style.setProperty("--pc", t === "shaker" ? mixColor(this.desk$.shakerVol) : COLOR[t === "kettle" ? "tea" : t] ?? "#fff"); if (t === "kettle") ghost.style.setProperty("--pc", "#d8ecf5"); this.bump(t, sp!, 0, 0); this.startStream(ghost); }
+        if (ok && !this.pouring) { poured = true; this.beginPour(t, sp!, ghost); }
         else if (!ok && this.pouring) stop();
         if (this.pouring && sp && this.pouring.sp !== sp) stop();
         if (this.pouring) this.alignPour();
@@ -712,9 +745,11 @@ export class BrewPanel extends Modal {
     };
     const up = (ev: PointerEvent) => {
       window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
+      window.clearTimeout(autoT); window.clearInterval(autoTimer);
       stop();
       ghost.remove(); src.classList.remove("lifted");
       this.desk.querySelectorAll(".bd-over").forEach((n) => n.classList.remove("bd-over"));
+      if (auto) return;
       if (!moved && performance.now() - t0 < 600) { this.tapTool(t); return; }
       if (POUR[t] && !poured) { let sp = spotAt(ev.clientX, ev.clientY); if (sp === "mat") sp = "cup"; const why = sp && sp !== "tray" ? this.can(t, sp) : null; if (why && !(t === "shaker" && this.desk$.shakes)) { sfx.play("error"); this.say(why); } }
       if (POUR[t] || t === "spoon" || (t === "shaker")) return;   // rót / khuấy / lắc đã làm trong lúc kéo
@@ -731,6 +766,51 @@ export class BrewPanel extends Modal {
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
   }
 
+  /** Bắt đầu rót: đồ rót nghiêng tới chỗ nhận, dòng nước chảy (dùng cho kéo thả và cho giữ tay tại chỗ sáng). */
+  private beginPour(t: BrewTool, sp: BrewSpot, ghost: HTMLElement): void {
+    this.pouring = { t, sp, ghost };
+    ghost.classList.add("pouring");
+    ghost.style.setProperty("--pc", t === "shaker" ? mixColor(this.desk$.shakerVol) : COLOR[t === "kettle" ? "tea" : t] ?? "#fff");
+    if (t === "kettle") ghost.style.setProperty("--pc", "#d8ecf5");
+    this.bump(t, sp, 0, 0);
+    this.startStream(ghost);
+  }
+
+  /** Chỗ nhận (phần tử trên bàn) của một chỗ. */
+  private spotEl(sp: BrewSpot): HTMLElement | null {
+    return this.pourTarget(sp === ("mat" as BrewSpot) ? "cup" : sp);
+  }
+
+  /** 0.101.60: đồ vật bay từ chỗ để tới chỗ làm (chỉ là hình ảnh; thao tác đã được tính ngay). */
+  private fly(src: HTMLElement | null, sp: BrewSpot): void {
+    if (!this.fxOn() || !src) return;
+    const im = src.querySelector("img") as HTMLImageElement | null, to = this.spotEl(sp);
+    if (!im || !to || typeof im.animate !== "function") return;
+    const a = src.getBoundingClientRect(), b = to.getBoundingClientRect();
+    const g = el("div", "bd-fly");
+    g.appendChild(im.cloneNode());
+    g.style.left = a.left + a.width / 2 + "px"; g.style.top = a.top + a.height / 2 + "px";
+    document.body.appendChild(g);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height * 0.3 - (a.top + a.height / 2);
+    const an = g.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${dy * 0.5 - 50}px)) scale(1.18)`, opacity: 1, offset: 0.5 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.7)`, opacity: 0.2 }], { duration: 380, easing: "cubic-bezier(.3,.7,.4,1)" });
+    an.onfinish = () => { g.remove(); this.burst(to, sp === "cup" || sp === "phin" || sp === "shaker" ? "✨" : "•"); };
+    window.setTimeout(() => g.remove(), 900);
+  }
+
+  /** Vài hạt sáng bắn ra quanh một chỗ khi đồ tới nơi. */
+  private burst(to: HTMLElement, mark: string): void {
+    if (!this.fxOn()) return;
+    const r = to.getBoundingClientRect();
+    for (let i = 0; i < 5; i++) {
+      const e = el("i", "bd-burst", document.body, mark);
+      e.style.left = r.left + r.width / 2 + "px"; e.style.top = r.top + r.height * 0.35 + "px";
+      const ang = (i / 5) * Math.PI * 2 - 1.3;
+      e.style.setProperty("--bx", Math.cos(ang) * 46 + "px"); e.style.setProperty("--by", Math.sin(ang) * 40 - 12 + "px");
+      e.addEventListener("animationend", () => e.remove());
+      window.setTimeout(() => e.remove(), 1000);
+    }
+  }
+
   /** Chạm (không kéo): món đếm được thì cho vào chỗ hợp lý; đồ rót, muỗng, bình lắc thì chỉ cách làm. */
   tapTool(t: BrewTool): void {
     if (POUR[t]) { this.say(t === "shaker" ? "Giữ bình lắc kéo lên xuống để lắc; kéo tới ly rồi giữ tay để rót ra." : `Kéo ${TOOLS[t].name.toLowerCase()} tới ${t === "kettle" ? "phin" : "ly hoặc bình lắc"} rồi giữ tay để rót.`); return; }
@@ -738,7 +818,8 @@ export class BrewPanel extends Modal {
     if (t === "knife" && this.food) { this.say("Kéo dao dọc theo ổ bánh trên thớt để xẻ."); return; }
     const nx = this.next();
     const spot = nx && nx.tool === t ? nx.to : TOOLS[t].tap.find((sp) => this.can(t, sp) === null);
-    if (spot) this.use(t, spot); else this.say(this.can(t, TOOLS[t].tap[0] ?? "cup") ?? "Chưa dùng được cái này.");
+    if (spot) { const src = this.desk.querySelector<HTMLElement>(`.bd-tool[data-tool="${t}"]`); const ok = this.use(t, spot); if (ok) this.fly(src, spot); }
+    else this.say(this.can(t, TOOLS[t].tap[0] ?? "cup") ?? "Chưa dùng được cái này.");
   }
 
   /** Làm được không? Trả về lý do nếu không. */
@@ -1036,7 +1117,11 @@ export class BrewPanel extends Modal {
     const prog = this.progress(), mach = this.byMachine;
     let k = 0, i = 0;
     for (const st of this.recipe.steps) { const n = this.stepActs(st).length; if (prog.slice(i, i + n).some((p) => !p.ok)) break; i += n; k++; }
-    if (this.debugPos === null) this.step = Math.min(k, this.recipe.steps.length);
+    if (this.debugPos === null) {
+      const prev = this.step;
+      this.step = Math.min(k, this.recipe.steps.length);
+      if (this.step > prev && this.step < this.recipe.steps.length) { sfx.play("good"); const cur = this.stepsEl.children[this.step - 1] as HTMLElement | undefined; cur?.classList.remove("ding"); void cur?.offsetWidth; cur?.classList.add("ding"); }   // 0.101.60: xong một bước thì "ting" và dòng bước nảy lên
+    }
     [...this.stepsEl.children].forEach((li, j) => {
       const st = this.recipe.steps[j];
       li.textContent = mach && st.altLabel ? st.altLabel : st.label;
@@ -1053,7 +1138,9 @@ export class BrewPanel extends Modal {
       : waitBread ? "Chờ bánh nướng vàng giòn (xem vạch Độ giòn) rồi kéo ra thớt" : waitEgg ? "Chờ trứng chín (xem vạch Độ chín) rồi kéo chảo đổ trứng vào bánh"
       : (nx.tool === "cup" || nx.tool === "bread") && nx.to === "tray" && !this.guest ? (this.food ? "Kéo bánh lên khay pha sẵn" : "Kéo ly lên khay pha sẵn") : nx.say;
     if (this.hintEl) this.hintEl.textContent = !nx ? "" : nx.n && nx.n > 1 ? `Tiếp theo: ${say} (đã ${cur!.have}/${nx.n})` : `Tiếp theo: ${say}`;
-    this.desk?.querySelectorAll(".bd-next").forEach((n) => n.classList.remove("bd-next"));
+    this.desk?.querySelectorAll(".bd-next, .bd-next-to").forEach((n) => n.classList.remove("bd-next", "bd-next-to"));
+    if (this.hintEl) this.hintEl.dataset.n = nx ? String(Math.min(this.step + 1, this.recipe.steps.length)) : "";
+    if (nx && !this.food) this.spotEl(nx.to)?.classList.add("bd-next-to");
     if (nx) {
       const hk = HOLD_OF[nx.tool];
       const target = coldKettle ? this.desk.querySelector(".bs-boil")
