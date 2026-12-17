@@ -462,6 +462,14 @@ Soi từ video quay trên máy anh (17/12 06:15).
 - Kiểm tra: phase4, phase5, phase7, phase8, phase19b, phase41, phase43, phase51, full052, street034, street037 đều qua.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
+## 0.101.55: chủ quán và người phụ nằm gọn dưới mái xe
+Soi từ ảnh chụp trên máy anh (17/12 07:30, khoanh quanh xe).
+- Đầu và mũ của chủ quán và người phụ **đè lên mái vải sọc** của xe (nhìn như xuyên mái): người đứng trong xe nay nhỏ lại 20% và hạ xuống 8 đơn vị (`STALL_K`, `STALL_DY` trong `StaffView.ts`; `Character.kVis`, `Character.dyVis`) nên đầu nằm dưới mái, không còn đè lên sọc. Chủ quán rời quầy thì lớn dần về cỡ thường.
+- Người phụ đầu tiên đứng bên phải chủ quán (chỗ trống), không còn đứng sau máy pha làm máy che mặt; người thứ hai mới đứng bên trái.
+- Chụp lại ảnh App Store và ảnh trang web.
+- Kiểm tra: phase4, phase8, phase41, phase51, street037 qua.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

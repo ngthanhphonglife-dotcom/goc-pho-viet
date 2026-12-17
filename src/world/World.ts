@@ -12,7 +12,7 @@ import { Atmosphere, type Light } from "./Atmosphere";
 import { Customers, type Customer } from "./Customers";
 import { Traffic, type VehicleMeta } from "./Traffic";
 import { Patrol } from "./Patrol";
-import { StaffView, type StaffShown } from "./StaffView";
+import { StaffView, STALL_K, STALL_DY, type StaffShown } from "./StaffView";
 import { Interior, ISO_ITEMS, ISO_HERO, type InteriorView, type IsoMeta } from "./Interior";
 import type { PoseMeta } from "./HeroAI";
 import type { GuestMeta } from "./GuestAI";
@@ -1392,6 +1392,10 @@ export class World {
       this.traffic.update(dt);
       this.patrol.update(dt);
       for (const c of this.canopyTops) { c.top.visible = c.main.visible; c.top.position.copyFrom(c.main.position); }
+      { // chủ quán: đứng sau quầy thì nhỏ lại và hạ xuống như người phụ; rời quầy thì trở về cỡ thường
+        const pc = this.player.c, t = Math.max(0, Math.min(1, 1 - Math.hypot(pc.wx - this.player.home.x, pc.wy - this.player.home.y) / 90));
+        pc.kVis = 1 - (1 - STALL_K) * t; pc.dyVis = STALL_DY * t;
+      }
       this.staffView.update(this.staffShown, this.player.home, dt);
       this.pickupView.update(this.pickupShown, this.player.home, dt);
       if (this.cart2Off !== null) this.cart2View.update(this.cart2Shown, { x: this.homeBase + this.cart2Off, y: this.player.home.y }, dt);
