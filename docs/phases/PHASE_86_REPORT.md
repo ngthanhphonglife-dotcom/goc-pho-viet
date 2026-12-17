@@ -476,6 +476,12 @@ Soi từ ảnh chụp trên máy anh (17/12 07:30, khoanh quanh xe).
 - Chụp lại ảnh App Store và ảnh trang web.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
+## 0.101.57: chặn chỗ đứng dưới bánh xe cà phê
+- Video 08:56 của anh: đi lên xuống gần xe, nhân vật đứng ngay dưới bánh xe nên thân người đè lên bánh và thùng xe, trông như đi xuyên.
+- Thêm một khối chặn dưới bánh xe (`cart.boxes` thứ hai: x 1556–1730, y 1540–1584) nên chân nhân vật luôn cách bánh xe ≥ 45 px; khách xếp hàng (y 1592) và ghế khách không bị ảnh hưởng. Đường đi lên/xuống vẫn qua phía trái xe (hành lang sau quầy giữ nguyên).
+- Test: phase4, 5, 8, 19b, 41, 43, 51, street034, street037, full052 đều qua.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
