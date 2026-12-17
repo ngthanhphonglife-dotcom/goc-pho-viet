@@ -22,7 +22,7 @@ export interface Routine {
 }
 const H = (h: number, m = 0) => h * 60 + m;
 
-const TU = { x: CX + 250, y: 1436, dir: 1 as const };
+const TU = { x: CX + 180, y: 1436, dir: 1 as const };
 const BA = { x: CX + 960, y: 1325, dir: -1 as const };
 const MAI = { x: CX + 470, y: 1641, dir: 1 as const, stall: true };
 const SHELTER_SCRIPT: Script = [["idle", 5], ["talk", 2]];
@@ -45,10 +45,10 @@ export const ROUTINES: Record<string, Routine> = {
   chutu: {
     door: { x: CX + 300, y: 1322 },
     slots: [
-      { from: H(6), to: H(11, 30), what: "Sửa xe", ...TU, script: [["fix", 6], ["sit", 2.2]], shelter: { x: CX + 300, y: 1326, dir: 1 } },
-      { from: H(11, 30), to: H(12, 30), what: "Nghỉ trưa", ...TU, script: [["sit", 5], ["talk", 2]], shelter: { x: CX + 300, y: 1326, dir: 1 } },
-      { from: H(12, 30), to: H(18, 30), what: "Sửa xe", ...TU, script: [["fix", 6], ["sit", 2.2]], shelter: { x: CX + 300, y: 1326, dir: 1 } },
-      { from: H(18, 30), to: H(22), what: "Ngồi hóng mát", ...TU, script: [["sit", 6], ["wave", 1.6]], shelter: { x: CX + 300, y: 1326, dir: 1 } },
+      { from: H(6), to: H(11, 30), what: "Sửa xe", ...TU, script: [["fix", 6], ["sit", 2.2]], shelter: { x: CX + 230, y: 1326, dir: 1 } },
+      { from: H(11, 30), to: H(12, 30), what: "Nghỉ trưa", ...TU, script: [["sit", 5], ["talk", 2]], shelter: { x: CX + 230, y: 1326, dir: 1 } },
+      { from: H(12, 30), to: H(18, 30), what: "Sửa xe", ...TU, script: [["fix", 6], ["sit", 2.2]], shelter: { x: CX + 230, y: 1326, dir: 1 } },
+      { from: H(18, 30), to: H(22), what: "Ngồi hóng mát", ...TU, script: [["sit", 6], ["wave", 1.6]], shelter: { x: CX + 230, y: 1326, dir: 1 } },
       { from: H(22), to: H(30), what: "Về nhà ngủ", ...TU, script: [["idle", 5]], away: true },
     ],
   },

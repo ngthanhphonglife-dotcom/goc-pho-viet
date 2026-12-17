@@ -489,6 +489,13 @@ Soi từ ảnh chụp trên máy anh (17/12 07:30, khoanh quanh xe).
 - Test: phase4, 5, 8, 19b, 25, 27, 29, 43, 51, 61, fix067, street034, street037, full052 qua; `ux0331` (nút Cài đặt cao 39,6 px < 40) lỗi từ trước, không liên quan.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
+## 0.101.59: mở lại lối đi trái, tách xe máy chú Tư khỏi xe cà phê
+- Anh báo (12:20): bản 0.101.58 chặn không đi qua trái được và đi xuống vẫn đè lên xe. Em gỡ khối chặn khe (0.101.58) vì nó nhốt người chơi trong quầy.
+- Gốc lỗi: đuôi xe máy chú Tư (`bike_fix`, ảnh rộng tới x 1532) chạm mép trái xe cà phê (1540), nên chỗ lách qua luôn đè lên xe máy. Dời `bike_fix` sang trái 70 px (x 1310 → 1240), dời chú Tư theo (CX+250 → CX+180, cả `StreetLife.ts` và `schedules.ts`, chỗ trú mưa CX+300 → CX+230).
+- `bike_fix` đổi từ `solid` mỏng sang `boxes` [1278,1345,1436,1412] để người chơi không đi ngay trên bánh xe máy: đi trái từ quầy thì dừng ở đuôi xe máy, bấm xuống là qua khe giữa đuôi xe máy và xe cà phê rồi ra phố (đã chạy thử: trái, xuống, rồi trái dọc phố; `goTo` (1000,1440) cũng tới).
+- Test: phase2, 3, 4, 5, 8, 19b, 29, 32, 41, 43, 51, 59, street034, street037, full052 qua; `phase14` (2 bài) lỗi y hệt ở bản trước, không liên quan.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
