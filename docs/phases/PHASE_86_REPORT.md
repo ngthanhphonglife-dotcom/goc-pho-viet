@@ -470,6 +470,12 @@ Soi từ ảnh chụp trên máy anh (17/12 07:30, khoanh quanh xe).
 - Kiểm tra: phase4, phase8, phase41, phase51, street037 qua.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
+## 0.101.56: bỏ ghế đen cũ cạnh chú Tư
+- Bỏ chiếc ghế đẩu đen kiểu cũ (`stool_tu`, hình vẽ cũ) đặt cạnh chú Tư sửa xe: xoá khỏi `layers.json`, chú Tư vẫn ngồi sửa xe như cũ.
+- Soi lại người đứng trong xe sau 0.101.55: chủ quán và người phụ đứng dưới mái vải, không đè lên sọc mái (ảnh anh gửi 08:09 vẫn là bản trước 0.101.55; kiểm tra số bản ở Menu chính).
+- Chụp lại ảnh App Store và ảnh trang web.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
