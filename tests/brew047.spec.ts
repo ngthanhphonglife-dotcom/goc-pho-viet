@@ -155,6 +155,7 @@ test("0.47: quầy pha có máy — xay, ấm siêu tốc, máy pha espresso, đ
   // --- Cà phê đen bằng máy pha: xay, múc vào tay cầm, nén, gắn vào máy, giữ nút Chiết ---
   await G(page, "(window.__q = null, P.show(b.biz.recipe('den'), { look: 'chutu', name: 'Chú Tư' }).then((q) => window.__q = q), 0)");
   await page.waitForTimeout(500);
+  await page.locator(".brew-desk .bd-mode").click();   // 0.101.61: mặc định chỉ bày phin, bấm nút để dùng máy pha
   await G(page, "(P.use('cup', 'mat'), P.holdExact('grind', 2), 0)");
   await drag(page, T("beans"), S("pf"));
   await drag(page, T("beans"), S("pf"));

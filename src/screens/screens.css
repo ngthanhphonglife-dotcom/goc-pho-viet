@@ -1569,3 +1569,7 @@
 .bd-gone, .bd-tool.bd-unused { display: none !important; }
 .bs-steps li.ding, .brew-steps li.ding { animation: bdDing 0.6s ease-out; }
 @keyframes bdDing { 0% { transform: scale(1); } 35% { transform: scale(1.12); background: #ffe08a; } 100% { transform: scale(1); } }
+
+/* 0.101.61: nút đổi cách pha (phin / máy pha) */
+.brew-desk .bd-mode { position: absolute; top: calc(34 * var(--s)); right: calc(8 * var(--s)); white-space: nowrap; z-index: 6; font: inherit; font-weight: 800; font-size: calc(17 * var(--s)); line-height: 1; padding: calc(7 * var(--s)) calc(14 * var(--s)); color: #5a3a24; background: #fff7e2; border: calc(3 * var(--s)) solid #6b4129; border-radius: calc(16 * var(--s)); box-shadow: 0 calc(3 * var(--s)) 0 #6b4129; cursor: pointer; }
+.brew-desk .bd-mode.bd-lock { opacity: 0.45; }

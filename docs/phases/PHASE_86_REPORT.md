@@ -507,6 +507,16 @@ Anh chê bàn pha cũ xấu, lộn xộn, có bàn tay giả, thiếu trình t�
 - **Chưa làm (bước sau, chờ anh xem bản này):** đổi hẳn bố cục sang một hàng máy cố định kiểu quầy đá hoa của video mẫu, vẽ thêm tranh máy / khay (nếu anh muốn vẽ bằng Gemini em soạn prompt), hiệu ứng hơi nước và âm thanh riêng cho từng máy.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
+## 0.101.61: bàn pha chế làm lại, bước 2 (làm từng bước theo lời anh)
+- **Một cách pha mỗi lần:** món cà phê có hai đường (phin / máy pha) nên bàn trước đây bày cả hai. Giờ mặc định chỉ bày phin (ấm, giá phin, máy xay); nút nhỏ "Đổi sang máy pha" ở góc phải kệ mới hiện tay cầm, cây nén, máy pha và ẩn ấm / giá phin (nút mờ đi và không đổi được khi đã làm dở). Món trà, sinh tố... không có nút.
+- **Đã thử bằng tay thật cả món trà đào, cà phê sữa, bạc xỉu, trà tắc** (chạm hoặc giữ tay vào món đang sáng, không kéo): trà đào pha trọn từ ly tới khách ra "Tuyệt hảo". Sửa 3 chỗ thử ra:
+  - Bình lắc giữ tay không tự lắc (thiếu chỗ nhận) → đã tự lắc.
+  - Chạm lâu hơn 0,6 giây trên món sáng bị báo "Thả vào đúng chỗ" → nay tính là chạm.
+  - Tới bước dập nắp, ly không sáng để đưa vào máy → nay ly sáng, chạm ly là vào máy dập nắp, rồi giữ nút Dập nắp.
+- Test: brew047 (thêm bấm nút đổi sang máy pha trước khi dùng tay cầm), phase4, 5, 7, 8, 9, 12, 19b, 21, 25, 26, 41, 43, 45, 46, 49, 51, 60, 69, fix067, devices0751, devices0751d đều qua.
+- **Chưa làm (bước 3):** hiệu ứng hơi nước, nhỏ giọt, rung máy xay và âm thanh riêng từng máy; màn làm bánh mì chưa đụng tới.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
