@@ -437,6 +437,31 @@ Anh yêu cầu bỏ hết cột điện để vẽ lại liền mạch sau. Gỡ
 - Chụp lại ảnh trang web (10 + 42 ảnh) từ bản này.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh)
 
+## Trang web: menu và chân trang kiểu mới (16/12/2026, không đổi bản game)
+- Menu: thanh giấy kem phẳng, chữ nâu rõ, trang đang xem là viên thuốc san hô, hai cờ ngôn ngữ gộp một nút; bỏ tấm gỗ loang và nút gỗ. Bố cục máy tính không còn tràn phải; menu thu thành nút "Menu" từ 1119px trở xuống.
+- Chân trang: nền nâu cà phê đặc, chữ kem đậm, hai cột (giới thiệu và nút tải bên trái, liên kết và thư góp ý bên phải), dòng bản quyền ngăn bằng đường kẻ.
+- Laptop 14" (1920×~960 ở 100%): tiêu đề, thẻ giấy và nút tải vừa một màn hình đầu trang chủ (cỡ theo chiều cao màn hình).
+- Hướng dẫn chơi: mục lục dính bên trái trên màn hình rộng, thẻ hai cột (thẻ lẻ trải hết hàng), ảnh minh hoạ xếp lưới gọn; nội dung 10 mục rà lại, thấy đủ so với game, không cắt.
+- Cập nhật: dòng thời gian, mục "Bản kế tiếp" chuyển từ ba đoạn dài sang năm gạch đầu dòng ngắn.
+- `site.css` đổi nên chuỗi `?v=` thành `20261216q` ở 8 trang và `tools/wrap-privacy.mjs`. Đã kiểm tra không tràn ngang ở 360–1920px, hai ngôn ngữ, cả 8 trang.
+- README: không đổi (không đổi bản game); chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật.
+
+## 0.101.53: bàn pha chế rót nước thật
+- Rót ấm nước, sữa đặc, sữa tươi, trà, bình lắc: đồ rót tự nghiêng tới đúng miệng ly (hoặc phin, bình lắc, thớt), có **dòng nước thật** nối từ miệng ấm xuống mặt nước, chảy bằng vệt sọc chuyển động, có gợn sóng chỗ rơi; màu dòng theo đồ đang rót (nước sôi trong xanh, sữa trắng, trà vàng).
+- Mực nước **lên dần trong lòng ly** (ly thon xuống đáy, các lớp theo thứ tự đã cho vào), mặt nước gợn khi đang rót.
+- Ly trên thảm đổi từ cọc ly xếp chồng sang **một chiếc ly đơn trong suốt**; phin đặt đúng cỡ trên miệng ly; nắp và đá khớp miệng ly mới.
+- Luật pha, lượng rót, vạch vàng, chấm điểm không đổi (chỉ đổi phần hiển thị).
+- Chụp lại ảnh màn pha chế trên trang web.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh màn pha chế)
+
+## 0.101.54: người ngồi lên ghế, chủ quán không đi xuyên xe
+Soi từ video quay trên máy anh (17/12 06:15).
+- **Khách ngồi ghế đẩu ngồi phía sau ghế** (lơ lửng, ghế vẽ đè lên): người ngồi nay vẽ **trước** ghế/bàn, hông hạ xuống đúng mặt ghế nên ngồi LÊN ghế; áp dụng cả 3 cấp bàn ghế (`Seat.z`, `Character.zFloor`, `Character.seatLower`). Trước đây ghế vẽ đè lên thân người ở mọi cấp, riêng cấp 1 trở lên cả bộ bàn ghế (`seats_1..3`, foot 1690) che luôn người ngồi.
+- **Chủ quán đi xuyên xe cà phê:** vật cản của xe chỉ là một dải mỏng dưới gầm (y 1504–1540), còn thân xe và quầy đi xuyên được. Nay vật cản phủ cả thân xe (`layers.json`: `cart.boxes` = [1540,1418,1905,1540]), phía sau quầy (y 1340–1418) vẫn đi được. Chủ quán rời quầy **bước ra cạnh xe** (bên trái sau quầy rồi đi xuống), quay lại cũng vào bằng đường đó; mọi người đi bộ và khách cũng không cắt qua xe nữa. Người phụ quán đứng cố định cạnh chủ quán nên không đi xuyên.
+- Chụp lại ảnh App Store (iPhone, iPad) và ảnh trên trang web.
+- Kiểm tra: phase4, phase5, phase7, phase8, phase19b, phase41, phase43, phase51, full052, street034, street037 đều qua.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

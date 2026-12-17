@@ -83,6 +83,10 @@ export class Character extends Container {
   umbrella = false;
   /** Cộng thêm vào lớp vẽ (khách ngồi ghế phải nằm trên ghế/bàn phía sau họ). */
   zBias = 0;
+  /** Lớp vẽ tối thiểu (khách ngồi: nằm trước ghế/bàn họ ngồi). 0 = không dùng. */
+  zFloor = 0;
+  /** Hạ thêm người ngồi xuống mặt ghế (đơn vị nhân vật) — hông chạm đúng mặt ghế. */
+  seatLower = 0;
   /** 0.42: ly cầm trên tay — 0 không, 1 ly thường, 2 ly in tên quán. */
   cup = 0;
   private cupG = new Graphics();
@@ -230,7 +234,7 @@ export class Character extends Container {
   place(): void {
     if (!this.tex) return;
     this.position.set(this.wx * this.tex.rs, this.wy * this.tex.rs);
-    this.zIndex = this.wy + this.zBias;
+    this.zIndex = Math.max(this.wy + this.zBias, this.zFloor);
   }
 
   update(dt: number): void {
@@ -356,7 +360,7 @@ export class Character extends Container {
       if (seatCrop) {   // hông chạm ghế: hạ xuống bằng mức ngồi của hình cũ
         const fh = ws.frames[ws.stand].frame.height * k;
         this.walkS.anchor.set(0.5, 1);
-        this.walkS.position.set(0, 3 - fh * (1 - SEAT_KEEP) + drop + (anim === "fix" ? 4 : 0));
+        this.walkS.position.set(0, 3 - fh * (1 - SEAT_KEEP) + drop + (anim === "fix" ? 4 : this.seatLower));
         this.walkS.scale.y = k * (1 + 0.012 * br);
         this.walkS.rotation = anim === "fix" ? this.dir * 0.08 : 0;
       } else

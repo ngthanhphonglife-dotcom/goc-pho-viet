@@ -261,7 +261,8 @@
 .bd-liquid i { display: block; min-height: 0; transition: background 400ms; }
 .bd-cube { position: absolute; width: 11%; height: 9%; z-index: 4; border-radius: 22%; background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(196,230,246,0.7)); border: calc(2 * var(--s)) solid rgba(106, 167, 196, 0.8); pointer-events: none; transform: rotate(12deg); }
 .bd-cube:nth-child(odd) { transform: rotate(-9deg); }
-.bd-glass .bd-tool[data-tool="phin"] { position: absolute; top: calc(-85 * var(--s)); z-index: 5; }
+.bd-glass .bd-tool[data-tool="phin"] { position: absolute; z-index: 5; width: calc(215 * var(--s)); left: 50%; margin-left: calc(-107 * var(--s)); top: calc(-112 * var(--s)); }
+.bd-glass .bd-tool[data-tool="phin"].dripping::after { top: calc(190 * var(--s)); }
 .bd-glass .bd-tool[data-tool="phin"] .bd-name { display: none; }
 .bd-tool[data-tool="phin"].dripping::after { content: ""; position: absolute; top: calc(136 * var(--s)); left: 50%; width: calc(9 * var(--s)); height: calc(15 * var(--s)); margin-left: calc(-4 * var(--s)); border-radius: 50%; background: #3b2418; animation: bdDrip 0.6s linear infinite; }
 @keyframes bdDrip { from { transform: translateY(0); opacity: 1; } to { transform: translateY(calc(90 * var(--s))); opacity: 0; } }
@@ -286,7 +287,18 @@
 .bd-ghost { position: fixed; width: calc(190 * var(--u)); height: calc(190 * var(--u)); margin: calc(-95 * var(--u)) 0 0 calc(-95 * var(--u)); pointer-events: none; z-index: 9999; }
 .bd-ghost img { width: 100%; height: 100%; filter: drop-shadow(0 calc(12 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, 0.35)); transition: transform 160ms; }
 .bd-ghost.pouring img { transform: rotate(-55deg) translate(-10%, -10%); }
-.bd-ghost.pouring::after { content: ""; position: absolute; left: 12%; top: 30%; width: calc(14 * var(--u)); height: calc(170 * var(--u)); border-radius: calc(7 * var(--u)); background: var(--pc, #fff); opacity: 0.9; animation: bdStream 0.25s linear infinite; }
+.bd-ghost.pouring { transition: left 140ms ease-out, top 140ms ease-out; }
+/* 0.101.53: dòng nước thật nối từ miệng ấm xuống mặt nước trong ly, mực nước lên dần, gợn sóng chỗ rơi */
+.bd-stream { position: fixed; z-index: 9998; pointer-events: none; transform-origin: 50% 0; animation: bdStreamIn 150ms ease-out; }
+.bd-stream { filter: drop-shadow(0 0 calc(1.5 * var(--u)) rgba(60, 36, 24, 0.55)); }
+.bd-sflow { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 80% 100%, 20% 100%); background: linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent 32% 58%, rgba(255, 255, 255, 0.45)), repeating-linear-gradient(180deg, transparent 0 calc(16 * var(--u)), rgba(255, 255, 255, 0.35) calc(16 * var(--u)) calc(24 * var(--u))), var(--pc, #fff); background-size: 100% 100%, 100% calc(24 * var(--u)), 100% 100%; animation: bdFlow 0.3s linear infinite; }
+.bd-splash { position: absolute; left: 50%; bottom: calc(-6 * var(--u)); width: calc(70 * var(--u)); height: calc(22 * var(--u)); margin-left: calc(-35 * var(--u)); border-radius: 50%; border: calc(3 * var(--u)) solid var(--pc, #fff); background: radial-gradient(ellipse, rgba(255, 255, 255, 0.7), transparent 70%); animation: bdRipple 0.55s ease-out infinite; }
+@keyframes bdStreamIn { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes bdFlow { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 0, 0 calc(24 * var(--u)), 0 0; } }
+@keyframes bdRipple { from { transform: scale(0.35); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
+.bd-liquid::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9%; z-index: 3; background: rgba(255, 255, 255, 0.3); border-radius: 50%; }
+.bd-glass.filling .bd-liquid::before { animation: bdWave 0.35s ease-in-out infinite alternate; }
+@keyframes bdWave { from { transform: translateY(-12%) scaleX(0.9); } to { transform: translateY(14%) scaleX(1); } }
 @keyframes bdStream { 50% { transform: scaleX(0.75); } }
 .bd-ghost.shaking img { animation: bdShake 0.18s linear infinite; }
 @keyframes bdShake { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
@@ -338,7 +350,7 @@
 .bs-sealslot { position: absolute; left: 50%; top: calc(56 * var(--s)); width: calc(90 * var(--s)); height: calc(100 * var(--s)); margin-left: calc(-45 * var(--s)); border-radius: calc(12 * var(--s)); }
 .bs-sealslot .bd-glass { width: calc(96 * var(--s)); height: calc(112 * var(--s)); margin: calc(-10 * var(--s)) 0 0 0; }
 .bs-sealslot .bd-glass .bd-cube, .bs-sealslot .bd-glass .bd-snow { display: none; }
-.bd-lid { position: absolute; left: 25%; right: 25%; top: 16%; height: 6%; border-radius: 40%; z-index: 6; background: linear-gradient(#ffffffdd, #f6e7c1cc); border: calc(3 * var(--s)) solid #c9b48a; pointer-events: none; }
+.bd-lid { position: absolute; left: 16%; right: 16%; top: 13%; height: 8%; border-radius: 40%; z-index: 6; background: linear-gradient(#ffffffdd, #f6e7c1cc); border: calc(3 * var(--s)) solid #c9b48a; pointer-events: none; }
 .bd-snow { position: absolute; left: 30%; right: 30%; z-index: 4; border-radius: 40% 40% 10% 10%; pointer-events: none; background: radial-gradient(circle at 20% 40%, #fff 0 12%, transparent 13%), radial-gradient(circle at 55% 30%, #fff 0 14%, transparent 15%), radial-gradient(circle at 80% 55%, #eaf6fc 0 12%, transparent 13%), rgba(236, 247, 252, 0.85); }
 /* máy pha espresso ngay trên thảm pha: đầu chiết (gắn tay cầm), nút Chiết, nút Đánh sữa, dòng cà phê chảy xuống ly */
 .bs-center { position: relative; flex: 1; max-width: calc(540 * var(--s)); display: flex; flex-direction: column; align-items: center; }
@@ -1528,3 +1540,12 @@
 .brew-full[data-scene] .bs-mach::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: calc(-26 * var(--s)); height: calc(70 * var(--s)); background: url("/art/ui97/shelf.png") center / 100% 100% no-repeat; filter: drop-shadow(0 calc(8 * var(--s)) calc(6 * var(--s)) rgba(60, 30, 10, 0.35)); pointer-events: none; z-index: 0; }
 .brew-full[data-scene] .bs-back { background: rgba(255, 246, 228, 0.55); border: 0; border-radius: calc(16 * var(--s)); box-shadow: none; padding-bottom: calc(58 * var(--s)); position: relative; }
 .brew-full[data-scene] .bs-back::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: calc(-26 * var(--s)); height: calc(70 * var(--s)); background: url("/art/ui97/shelf.png") center / 100% 100% no-repeat; filter: drop-shadow(0 calc(8 * var(--s)) calc(6 * var(--s)) rgba(60, 30, 10, 0.35)); pointer-events: none; z-index: 0; }
+
+/* 0.101.53: ly đơn trong suốt; lòng ly thon dần xuống đáy, mực chất lỏng lên trong khung này */
+.bd-lq { position: absolute; left: 18%; right: 18%; top: 18%; bottom: 12%; z-index: 2; clip-path: polygon(0 0, 100% 0, 79% 100%, 21% 100%); pointer-events: none; }
+.bd-lq .bd-liquid { left: 0; right: 0; bottom: 0; border-radius: 0; opacity: 0.92; }
+/* 0.101.53: màn thấp (iPhone SE dọc): thu thùng đổ và khoảng cách để bàn pha không tràn */
+@media (max-height: 700px) and (orientation: portrait) {
+  .bs-bin, .bm-desk .bs-bin { height: calc(140 * var(--s)); }
+  .brew-desk { gap: calc(4 * var(--s)); padding-top: calc(8 * var(--s)); padding-bottom: calc(8 * var(--s)); }
+}
