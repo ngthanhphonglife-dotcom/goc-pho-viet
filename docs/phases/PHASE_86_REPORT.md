@@ -496,6 +496,17 @@ Soi từ ảnh chụp trên máy anh (17/12 07:30, khoanh quanh xe).
 - Test: phase2, 3, 4, 5, 8, 19b, 29, 32, 41, 43, 51, 59, street034, street037, full052 qua; `phase14` (2 bài) lỗi y hệt ở bản trước, không liên quan.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
+## 0.101.60: bàn pha chế làm lại, bước 1 (anh gửi 2 video 12:24 và 12:27 làm mẫu)
+Anh chê bàn pha cũ xấu, lộn xộn, có bàn tay giả, thiếu trình tự và hiệu ứng; video mẫu là game quầy cà phê: mỗi máy một chỗ cố định, bước nào cũng có chỗ sáng để chạm, có số bước. Anh chọn: chạm đúng chỗ sáng, giữ bàn gỗ hiện tại xếp lại gọn, dùng tranh chibi có sẵn trước.
+- **Bỏ hẳn bàn tay giả** (`handCue` chỉ còn ghi lại thao tác, không vẽ ảnh `hand_*`; CSS ẩn `.brew-hand`).
+- **Chạm / giữ đúng chỗ sáng:** món đang sáng chạm một cái thì bay tới chỗ làm kèm hạt sáng (`fly`, `burst`). Đồ rót (ấm, sữa đặc, sữa tươi, trà, nước cốt dừa, bình lắc rót) **giữ tay yên** tại món đang sáng 0,24 giây thì tự nghiêng tới ly/phin/bình, dòng nước chảy tới khi buông (vẫn phải buông đúng vạch vàng); muỗng giữ tay thì tự khuấy; bình lắc giữ tay thì tự lắc. Kéo thả bằng tay vẫn dùng được, mọi luật pha và chấm điểm không đổi.
+- **Chỗ nhận cũng sáng** (`bd-next-to`): ly, phin, bình lắc... nhấp nháy vàng cùng món nguồn.
+- **Biểu ngữ số bước** ở đáy: vòng tròn đỏ ghi số bước hiện tại + việc cần làm; xong một bước thì có tiếng "ting" và dòng bước nảy lên.
+- **Bàn gọn hơn:** máy / chỗ để không dùng trong món này (xay đá, dập nắp, giá phin, tay cầm, máy pha...) và đồ không dùng được ẩn hẳn thay vì mờ đi; chỉ còn đồ của món.
+- Test: brew047, phase7, 8, 9, 12, 21, 25, 26, 43, 45, 46, 49 (lỗi một lần, chạy lại qua), 60, 69, fix067, devices0751, devices0751d qua.
+- **Chưa làm (bước sau, chờ anh xem bản này):** đổi hẳn bố cục sang một hàng máy cố định kiểu quầy đá hoa của video mẫu, vẽ thêm tranh máy / khay (nếu anh muốn vẽ bằng Gemini em soạn prompt), hiệu ứng hơi nước và âm thanh riêng cho từng máy.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
