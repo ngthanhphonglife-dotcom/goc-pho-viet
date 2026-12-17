@@ -302,7 +302,7 @@ export class BrewPanel extends Modal {
   show(r: Recipe, guest: BrewGuest | null = null): Promise<number | null> {
     this.recipe = r;
     this.guest = guest;
-    this.step = 0; this.score = 0; this.done = []; this.holding = null;
+    this.step = 0; this.score = 0; this.done = []; this.holding = null; this.espMode = false;
     this.uses = null; this.cues.length = 0; this.lastCue = { name: "", at: 0 };
     this.card.querySelectorAll(".brew-hand").forEach((n) => n.remove());
     document.querySelectorAll(".bd-stream").forEach((n) => n.remove()); this.stream = null;
@@ -465,21 +465,46 @@ export class BrewPanel extends Modal {
       const used = need.has(id) || (id === "beans" && (need.has("grinder") || need.has("beans"))) || (id === "crushed" && need.has("crusher"));
       t.classList.toggle("bd-unused", !used);
     }
-    // 0.101.60: máy / chỗ để không dùng trong món này thì ẩn hẳn cho bàn gọn (chỉ còn đúng đồ của món, theo thứ tự làm)
-    if (need) {
-      const u = (...t: BrewTool[]) => t.some((x) => need.has(x));
-      const gone = (sel: string, used: boolean) => this.desk.querySelectorAll(sel).forEach((n) => n.classList.toggle("bd-gone", !used));
-      gone('.bs-station[data-mach="grinder"]', u("grinder", "beans"));
-      gone('.bs-station[data-mach="crusher"]', u("crusher", "crushed"));
-      gone('.bs-station[data-mach="sealer"]', u("sealer"));
-      gone('.bs-station[data-mach="espresso"]', u("espresso", "pf", "tamper", "steam"));
-      gone('.bs-station[data-mach="kettle"]', u("kettle"));
-      gone(".bd-rack", u("phin"));
-      gone(".bs-pfrest", u("pf", "tamper", "espresso"));
-      gone(".bs-bubble-none", true);
+    // 0.101.61: món cà phê có hai cách (phin / máy pha) → mặc định chỉ bày phin, nút nhỏ để đổi sang máy pha
+    this.espMode = !!need && !need.has("phin") && need.has("pf");
+    if (need && need.has("phin") && need.has("pf")) {
+      const m = el("button", "bd-mode", this.desk);
+      m.type = "button";
+      m.addEventListener("click", () => {
+        if (this.modeLocked()) { sfx.play("error"); return; }
+        this.espMode = !this.espMode; sfx.play("tap"); this.tidy(); this.render();
+      });
     }
+    this.tidy();
     this.drawCup();
     this.drawMachines();
+  }
+
+  private espMode = false;
+  /** Đã làm dở bằng phin hoặc máy pha thì không đổi cách được nữa. */
+  private modeLocked(): boolean {
+    return this.done.some((x) => x.tool === "phin" || x.tool === "kettle" || x.tool === "pf" || x.tool === "tamper" || x.tool === "espresso" || x.to === "phin" || x.to === "pf");
+  }
+  /** Ẩn máy / chỗ để không dùng trong món này, bày đúng cách pha đang chọn (phin hoặc máy pha). */
+  private tidy(): void {
+    const need = this.uses;
+    if (!need || !this.desk) return;
+    const esp = this.espMode || this.byMachine;
+    const u = (...t: BrewTool[]) => t.some((x) => need.has(x));
+    const gone = (sel: string, used: boolean) => this.desk.querySelectorAll(sel).forEach((n) => n.classList.toggle("bd-gone", !used));
+    gone('.bs-station[data-mach="grinder"]', u("grinder", "beans"));
+    gone('.bs-station[data-mach="crusher"]', u("crusher", "crushed"));
+    gone('.bs-station[data-mach="sealer"]', u("sealer"));
+    gone('.bs-station[data-mach="espresso"]', u("steam") || (esp && u("espresso", "pf", "tamper")));
+    gone(".bd-rack", u("phin") && !esp);
+    gone(".bs-pfrest", esp && u("pf", "tamper", "espresso"));
+    for (const t of ["pf", "tamper", "espresso"] as BrewTool[]) gone(`.bd-tool[data-tool="${t}"]`, esp && need.has(t));
+    gone('.bs-station[data-mach="kettle"]', u("kettle") && !esp);
+    const m = this.desk.querySelector<HTMLElement>(".bd-mode");
+    if (m) {
+      m.textContent = esp ? "Đổi sang phin" : "Đổi sang máy pha";
+      m.classList.toggle("bd-lock", this.modeLocked());
+    }
   }
 
   // ---------------------------------------------------------------- Phase 43: bánh mì
@@ -671,7 +696,7 @@ export class BrewPanel extends Modal {
       if (!nx || nx.tool !== t) return;
       const sp: BrewSpot = nx.to === ("mat" as BrewSpot) ? "cup" : nx.to;
       const to = this.spotEl(sp);
-      if (!to) return;
+      if (!to && sp !== ("shake" as BrewSpot)) return;
       if (POUR[t] && !(t === "shaker" && sp !== "cup")) {
         const why = this.can(t, sp);
         if (why) { sfx.play("error"); this.say(why); return; }
@@ -679,7 +704,7 @@ export class BrewPanel extends Modal {
         this.beginPour(t, sp, ghost);
       } else if (t === "spoon" && sp === "cup" && this.can(t, sp) === null) {
         auto = true; moved = true; ghost.hidden = false; src.classList.add("lifted");
-        const r = to.getBoundingClientRect(); place(r.left + r.width / 2 + 10, r.top + r.height * 0.45);
+        const r = to!.getBoundingClientRect(); place(r.left + r.width / 2 + 10, r.top + r.height * 0.45);
         let k = 0;
         autoTimer = window.setInterval(() => { k++; ghost.style.setProperty("--rot", ((k * 90) % 360) + "deg"); if (this.can("spoon", "cup") === null) this.use("spoon", "cup"); }, 420);
       } else if (t === "shaker" && sp === ("shake" as BrewSpot) && this.can(t, sp) === null) {
@@ -750,7 +775,7 @@ export class BrewPanel extends Modal {
       ghost.remove(); src.classList.remove("lifted");
       this.desk.querySelectorAll(".bd-over").forEach((n) => n.classList.remove("bd-over"));
       if (auto) return;
-      if (!moved && performance.now() - t0 < 600) { this.tapTool(t); return; }
+      if (!moved && (performance.now() - t0 < 600 || (src !== this.cupEl && this.next()?.tool === t) || (src === this.cupEl && this.next()?.tool === "sealer"))) { this.tapTool(t); return; }   // chạm lâu một chút trên món đang sáng cũng tính là chạm
       if (POUR[t] && !poured) { let sp = spotAt(ev.clientX, ev.clientY); if (sp === "mat") sp = "cup"; const why = sp && sp !== "tray" ? this.can(t, sp) : null; if (why && !(t === "shaker" && this.desk$.shakes)) { sfx.play("error"); this.say(why); } }
       if (POUR[t] || t === "spoon" || (t === "shaker")) return;   // rót / khuấy / lắc đã làm trong lúc kéo
       let sp = spotAt(ev.clientX, ev.clientY);
@@ -817,6 +842,8 @@ export class BrewPanel extends Modal {
     if (t === "spoon") { this.say("Kéo muỗng vào ly rồi xoay tròn để khuấy."); return; }
     if (t === "knife" && this.food) { this.say("Kéo dao dọc theo ổ bánh trên thớt để xẻ."); return; }
     const nx = this.next();
+    // món đang sáng là máy dập nắp mà ly chưa trong máy → chạm ly để đưa vào máy
+    if (t === "cup" && nx?.tool === "sealer" && !this.desk$.inSealer && this.can("cup", "seal" as BrewSpot) === null) { const ok = this.use("cup", "seal" as BrewSpot); if (ok) this.fly(this.cupEl.querySelector("img") ? this.cupEl : null, "seal" as BrewSpot); return; }
     const spot = nx && nx.tool === t ? nx.to : TOOLS[t].tap.find((sp) => this.can(t, sp) === null);
     if (spot) { const src = this.desk.querySelector<HTMLElement>(`.bd-tool[data-tool="${t}"]`); const ok = this.use(t, spot); if (ok) this.fly(src, spot); }
     else this.say(this.can(t, TOOLS[t].tap[0] ?? "cup") ?? "Chưa dùng được cái này.");
