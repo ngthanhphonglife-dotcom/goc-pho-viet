@@ -430,3 +430,11 @@ body {
 /* 0.101.46: ô uy tín giãn theo số chữ số (hết tràn khi uy tín 3–4 chữ số) */
 .reputation { width: auto; min-width: calc(150 * var(--u)); box-sizing: border-box; padding-right: calc(14 * var(--u)); }
 .reputation .value { flex: none; padding-left: calc(8 * var(--u)); font-size: calc(34 * var(--u)); }
+
+/* 0.101.58: khung hướng dẫn (Hướng dẫn 1/4) đồng bộ chibi — dùng khung giấy dlg_panel, nút btn_cream, nhãn bước btn_red như HUD */
+.tut { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: calc(40 * var(--u)) calc(52 * var(--u)) calc(42 * var(--u)); filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(40, 20, 10, 0.3)); }
+.tut::before { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; pointer-events: none; border: calc(46 * var(--u)) solid transparent; border-image: url("/art/hud/dlg_panel.png") 120 fill / calc(46 * var(--u)) stretch; }
+.tut-step { background: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 0 calc(30 * var(--u)); padding: calc(6 * var(--u)) 0; color: #fff; text-shadow: 0 calc(2 * var(--u)) 0 rgba(90, 20, 20, 0.7); border-image: url("/art/hud/btn_red.png") 0 70 fill / 0 calc(30 * var(--u)) stretch; font-size: calc(24 * var(--u)); }
+.tut-title { color: var(--ink2); font-size: calc(30 * var(--u)); line-height: 1.1; }
+.tut-skip { background: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 0 calc(36 * var(--u)); padding: 0; min-width: calc(150 * var(--u)); min-height: calc(86 * var(--u)); color: #4b2e2e; border-image: url("/art/hud/btn_cream.png") 0 70 fill / 0 calc(44 * var(--u)) stretch; }
+.tut-text { color: #4b2e2e; }
