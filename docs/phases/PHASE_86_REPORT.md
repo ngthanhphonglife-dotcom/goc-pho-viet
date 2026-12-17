@@ -482,6 +482,13 @@ Soi từ ảnh chụp trên máy anh (17/12 07:30, khoanh quanh xe).
 - Test: phase4, 5, 8, 19b, 41, 43, 51, street034, street037, full052 đều qua.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
+## 0.101.58: người phụ, khe cạnh xe chú Tư, khung hướng dẫn chibi
+- Người phụ thứ hai dời khỏi chỗ máy pha (slot trái dx −96 → −158) nên không còn bị máy che mặt.
+- Video 11:33 của anh: người chơi lách qua khe giữa đuôi xe máy chú Tư và xe cà phê rồi bước lên bánh sau xe máy. Thêm khối chặn `cart.boxes` thứ ba (x 1496–1545, y 1340–1420) bịt khe đó; người chơi ra vào quầy bằng lối bên phải (đã chạy thử đi và về); mép phải khối chặn thân xe nới 1905 → 1920 cho xe cấp 3.
+- Khung "Hướng dẫn 1/4" (`.tut`) vẽ lại chibi: nền giấy `hud/dlg_panel`, nhãn bước `btn_red`, nút Bỏ qua `btn_cream`, chữ nâu như HUD.
+- Test: phase4, 5, 8, 19b, 25, 27, 29, 43, 51, 61, fix067, street034, street037, full052 qua; `ux0331` (nút Cài đặt cao 39,6 px < 40) lỗi từ trước, không liên quan.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

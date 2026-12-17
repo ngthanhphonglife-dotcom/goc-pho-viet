@@ -5,7 +5,7 @@ import type { Pt } from "./Nav";
 /** Phase 41: người phụ quán đứng cạnh xe cà phê trong ca — pha (động tác pha), giao ly (đưa ly), rảnh thì đứng chờ. */
 export interface StaffShown { look: string; anim: Anim }
 /** Chỗ đứng so với chỗ người bán: người đầu đứng bên phải (chỗ trống), người thứ hai bên trái (sau máy pha). */
-export const STAFF_SLOTS: { dx: number; dy: number; dir: 1 | -1 }[] = [{ dx: 96, dy: 6, dir: -1 }, { dx: -96, dy: 6, dir: 1 }];
+export const STAFF_SLOTS: { dx: number; dy: number; dir: 1 | -1 }[] = [{ dx: 96, dy: 6, dir: -1 }, { dx: -158, dy: 6, dir: 1 }];
 
 /** Người đứng trong xe: thu nhỏ và hạ xuống để đầu nằm dưới mái vải. */
 export const STALL_K = 0.8, STALL_DY = 8;
