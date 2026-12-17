@@ -47,6 +47,9 @@ export class Character extends Container {
   readonly info: CharInfo;
   /** Tỉ lệ thật trên phố (học sinh nhỏ hơn người lớn). */
   get size(): number { return this.info.scale * CHAR_SCALE; }
+  /** Đứng trong xe cà phê: thu nhỏ chút (kVis) và hạ xuống (dyVis, đơn vị thiết kế) để đầu nằm gọn dưới mái vải, không đè lên mái. */
+  kVis = 1;
+  dyVis = 0;
   /** Vị trí chân trên phố (đơn vị thiết kế). */
   wx = 0;
   wy = 0;
@@ -233,7 +236,9 @@ export class Character extends Container {
 
   place(): void {
     if (!this.tex) return;
-    this.position.set(this.wx * this.tex.rs, this.wy * this.tex.rs);
+    this.position.set(this.wx * this.tex.rs, (this.wy + this.dyVis) * this.tex.rs);
+    const k = this.tex.rs * this.size * this.kVis;
+    if (this.scale.x !== k) this.scale.set(k);
     this.zIndex = Math.max(this.wy + this.zBias, this.zFloor);
   }
 
