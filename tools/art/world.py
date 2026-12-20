@@ -337,7 +337,7 @@ def seats_ai(lv, bb):
     if lv >= 2:
         items = [("parasol", 290, 1604, 215)] + items + [("stool_red", 290, 1666, 66)]
     if lv >= 3:
-        items += [("table_long", 165, 1670, 150), ("stool_red", 115, 1662, 66), ("stool_red", 215, 1682, 66)]
+        items += [("table_long", -85, 1670, 150), ("stool_red", -135, 1662, 66), ("stool_red", -35, 1682, 66)]
     order = sorted(items, key=lambda t: (t[0] != "parasol", t[2]))
     for k, x, y, w in order:
         src = Image.open(os.path.join(sdir, "prop_%s.png" % k)).convert("RGBA")
