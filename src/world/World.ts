@@ -378,7 +378,7 @@ export class World {
     if (!this.shopFx) {
       const g = new Graphics(), front = new Graphics();
       g.label = "shop"; g.zIndex = 1270;          // mặt tiền: sau lưng người đi vỉa hè
-      front.label = "shop-front"; front.zIndex = 1318;   // bàn ghế trước cửa
+      front.label = "shop-front"; front.zIndex = 1318;
       this.actors.addChild(g, front);
       this.shopFx = { g, front, texts: [] };
     }
@@ -387,6 +387,7 @@ export class World {
     this.shopFx.texts = [];
     g.clear(); front.clear();
     g.visible = front.visible = this.shopStage !== "dream";
+    for (const [i, p] of this.meta.props.entries()) if (p.id === "bench_r" && this.propSprites[i]) this.propSprites[i].visible = this.shopStage === "dream";   // 0.101.66: ghế đá không chắn cửa khi đã có giàn giáo / quán
     if (this.shopStage === "dream") return;
     const R = (n: number) => n * rs, O = 0x4b2e2e;
     const label = (text: string, x: number, y: number, w: number, size: number, fill: number, z: number) => {
@@ -398,34 +399,34 @@ export class World {
       this.shopFx!.texts.push(t);
     };
     if (this.shopStage === "signed") {
-      for (const x of [2800, 2880, 2960, 3040, 3112]) g.rect(R(x), R(880), R(10), R(392)).fill(0xc8a46a).stroke({ width: R(2), color: O });
-      for (const y of [960, 1060, 1160]) g.rect(R(2790), R(y), R(334), R(12)).fill(0xb98a5e).stroke({ width: R(2), color: O });
-      g.roundRect(R(2850), R(935), R(220), R(56), R(8)).fill(0xe0a21b).stroke({ width: R(4), color: O });
-      label("ĐANG SỬA SANG", 2960, 963, 200, 30, 0x4b2e2e, 1271);
+      for (const x of [2886, 2966, 3046, 3126, 3198]) g.rect(R(x), R(880), R(10), R(392)).fill(0xc8a46a).stroke({ width: R(2), color: O });
+      for (const y of [960, 1060, 1160]) g.rect(R(2876), R(y), R(334), R(12)).fill(0xb98a5e).stroke({ width: R(2), color: O });
+      g.roundRect(R(2936), R(935), R(220), R(56), R(8)).fill(0xe0a21b).stroke({ width: R(4), color: O });
+      label("ĐANG SỬA SANG", 3046, 963, 200, 30, 0x4b2e2e, 1271);
       return;
     }
-    // quán đã mở: lòng quán ấm áp, cửa kính, đèn treo
-    g.rect(R(2812), R(858), R(300), R(412)).fill(0xf6e3c2);
-    g.rect(R(2812), R(858), R(300), R(412)).stroke({ width: R(4), color: O });
-    for (const x of [2830, 2990]) g.roundRect(R(x), R(1060), R(110), R(150), R(6)).fill(0xbfe3f2).stroke({ width: R(4), color: O });
-    g.rect(R(2944), R(1052), R(42), R(218)).fill(0x8a5a33).stroke({ width: R(4), color: O });
-    g.circle(R(2978), R(1160), R(5)).fill(0xf2b544);
-    for (const x of [2885, 3045]) { g.moveTo(R(x), R(1012)).lineTo(R(x), R(1078)).stroke({ width: R(3), color: O }); g.circle(R(x), R(1088), R(13)).fill(0xffd98a).stroke({ width: R(2), color: O }); }
+    // quán đã mở (0.101.66): không phủ hộp phẳng lên căn nhà chibi nữa; mở cửa cuốn của chính căn nhà, lòng quán ấm có quầy, đèn treo, mái hiên sọc và bảng hiệu nằm đúng giữa cửa
+    const cx = 3042, L = cx - 150, W = 300;
+    // lòng quán sau cửa cuốn đã kéo lên
+    g.rect(R(L + 8), R(1048), R(W - 16), R(224)).fill(0x4a2d1c);
+    g.rect(R(L + 8), R(1048), R(W - 16), R(110)).fill(0x6b4328);
+    g.rect(R(L + 8), R(1158), R(W - 16), R(114)).fill(0x5a3822);
+    g.rect(R(L + 14), R(1218), R(W - 28), R(10)).fill(0x8a5a33);                              // mặt quầy
+    g.rect(R(L + 14), R(1228), R(W - 28), R(44)).fill(0x7a4b2e);                               // thân quầy
+    for (const x of [L + 50, L + 118, L + 186, L + 254]) g.rect(R(x), R(1236), R(2), R(30)).fill({ color: O, alpha: 0.5 });
+    for (const x of [cx - 46, cx + 46]) { g.moveTo(R(x), R(1048)).lineTo(R(x), R(1096)).stroke({ width: R(3), color: O }); g.circle(R(x), R(1106), R(16)).fill(0xffe08a); g.circle(R(x), R(1106), R(34)).fill({ color: 0xffd98a, alpha: 0.22 }); }
+    g.rect(R(L + 30), R(1128), R(70), R(6)).fill(0x8a5a33);                                     // kệ
+    g.rect(R(L + 200), R(1128), R(70), R(6)).fill(0x8a5a33);
+    for (const x of [L + 40, L + 62, L + 84, L + 210, L + 232, L + 254]) g.roundRect(R(x), R(1110), R(14), R(18), R(3)).fill(0xe8d5b0).stroke({ width: R(2), color: O });
+    g.rect(R(L + 4), R(1044), R(W - 8), R(232)).stroke({ width: R(5), color: O });             // khung cửa
     // mái hiên sọc
-    for (let i = 0; i < 10; i++) g.rect(R(2792 + i * 34), R(1000), R(34), R(46)).fill(i % 2 ? 0xfffaf1 : 0xd9463b);
-    g.rect(R(2792), R(1000), R(340), R(46)).stroke({ width: R(4), color: O });
-    for (let i = 0; i < 10; i++) { const cx = 2809 + i * 34; g.moveTo(R(cx + 17), R(1046)).arc(R(cx), R(1046), R(17), 0, Math.PI).closePath().fill(i % 2 ? 0xfffaf1 : 0xd9463b); }
+    for (let i = 0; i < 10; i++) g.rect(R(L - 10 + i * 32), R(1000), R(32), R(46)).fill(i % 2 ? 0xfffaf1 : 0xd9463b);
+    g.rect(R(L - 10), R(1000), R(320), R(46)).stroke({ width: R(4), color: O });
+    for (let i = 0; i < 10; i++) { const x = L - 10 + i * 32 + 16; g.moveTo(R(x + 16), R(1046)).arc(R(x), R(1046), R(16), 0, Math.PI).closePath().fill(i % 2 ? 0xfffaf1 : 0xd9463b); }
     // bảng hiệu
-    g.roundRect(R(2826), R(890), R(272), R(86), R(10)).fill(0x2f4a3a).stroke({ width: R(5), color: O });
-    g.roundRect(R(2836), R(900), R(252), R(66), R(6)).stroke({ width: R(2), color: 0xc8a46a });
-    label((this.shopBrand || "Cà Phê Góc Phố").toUpperCase(), 2962, 933, 236, 34, 0xfff3e0, 1271);
-    // hai bộ bàn ghế trước cửa
-    for (const x of [2858, 3066]) {
-      front.ellipse(R(x), R(1318), R(56), R(8)).fill({ color: 0x2b1a12, alpha: 0.2 });
-      front.rect(R(x - 3), R(1282), R(6), R(34)).fill(O);
-      front.roundRect(R(x - 34), R(1272), R(68), R(12), R(5)).fill(0xa87545).stroke({ width: R(3), color: O });
-      for (const dx of [-46, 46]) front.roundRect(R(x + dx - 12), R(1294), R(24), R(20), R(5)).fill(0xd9463b).stroke({ width: R(2), color: O });
-    }
+    g.roundRect(R(cx - 136), R(890), R(272), R(86), R(10)).fill(0x2f4a3a).stroke({ width: R(5), color: O });
+    g.roundRect(R(cx - 126), R(900), R(252), R(66), R(6)).stroke({ width: R(2), color: 0xc8a46a });
+    label((this.shopBrand || "Cà Phê Góc Phố").toUpperCase(), cx, 933, 236, 34, 0xfff3e0, 1271);
   }
 
   /** Phase 59: phố đổi thay theo năm tháng — hàng cây bên kia đường lớn dần, tạp hoá Cô Ba sửa sang, xe nôi, bảng hiệu mới

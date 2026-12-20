@@ -548,6 +548,13 @@ Từ video 21:13 và các đánh giá / email trên App Store (xem `claude/web-p
 - Test mới `tests/phase86_seatpad.spec.ts`: 3 phút giả lập đám đông, 0 lần chồng lên bàn ghế, khoảng cách tối thiểu ≥ 44 px.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.66: mặt tiền quán ngoài phố
+
+- Ảnh anh gửi 21/12: khi mặt bằng đã thành quán, mặt tiền là hộp kem vẽ bằng mã (cửa kính xanh, cửa nâu) đè lên căn nhà vàng chibi, lệch trái so với cửa cuốn; ghế đá `bench_r` và bàn ghế đỏ trước cửa che chân cửa.
+- `World.placeShop`: bỏ hộp kem; mở luôn cửa cuốn của căn nhà (lòng quán ấm: quầy, kệ, đèn treo), mái hiên sọc và bảng hiệu căn giữa cửa (x 3042); giàn giáo "đang sửa sang" cũng căn lại. Ghế đá `bench_r` ẩn khi mặt bằng đã ký / mở; bỏ bộ bàn ghế trước cửa.
+- Còn lại: trong quán nhìn chéo vẫn là kiểu cũ; anh chọn hướng A (mặt cắt ngang 2D), đang chờ duyệt ảnh mẫu.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
