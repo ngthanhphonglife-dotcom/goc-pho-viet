@@ -521,7 +521,14 @@ Anh chê bàn pha cũ xấu, lộn xộn, có bàn tay giả, thiếu trình t�
 - **Đường / vỉa hè:** gạch vỉa hè, dải gạch gần camera và mặt đường trước bẩn (cỏ dại, nắp cống xám, vết ố). Vẽ lại bằng `tools/gen_pavement.py` (gạch đỏ đất sạch có viền, bờ đá, nhựa đường xám ấm, vạch kẻ đều), ghép lật ngang / dọc vẫn khít. Bỏ các vết bẩn (nứt, rêu, sỏi, lá, vết cà phê, vũng nước) khỏi `layers.json`; giữ cánh hoa, ô nhảy, nắp cống.
 - **Mảnh lơ lửng trên trời:** `congan.png` và `cho.png` có mảnh rời (lốp xe, giỏ trái cây) ở mép trên, hiện giữa trời. Đã xoá vùng alpha rời, chỉ giữ toà nhà.
 - **Người phụ bán:** khi pha chế mà không có dáng riêng thì trước đây hiện hình cũ (đầu tròn không mặt). Nay luôn dùng khung đứng chibi mới, nhún nhẹ theo nhịp tay. Cả hai người phụ đứng trong xe (bỏ chỗ đứng ngoài hè bên trái xe).
-- **Chưa xử lý được (chờ anh nói rõ):** khung tiêu đề Sổ nhiệm vụ, hình xe trong Sổ trật tự khu phố, hai nhóm người đi bộ và bàn khách ngồi anh khoanh.
+- **Xử lý ở 0.101.63:** hình xe trong Sổ trật tự, bàn khách ngồi; vỉa hè bẩn quanh hai nhóm người đi bộ. Khung tiêu đề Sổ nhiệm vụ cùng kiểu chibi với các bảng khác, chờ anh chỉ rõ chỗ cũ.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
+## 0.101.63: đường và vỉa hè vẽ lại như ngoài đời; Sổ trật tự dùng xe chibi; bàn ghế khách không còn đè nhau
+- **Vỉa hè và mặt đường như ngoài đời** (`tools/gen_pavement.py`, bản 0.101.62 sạch nhưng vẫn kiểu hoạt hình): gạch lát vuông terrazzo ấm có hạt đá, khe vữa, bó vỉa bê tông; nhựa đường sẫm có hạt đá, vệt bánh xe, mảng vá và vết nứt mảnh, rãnh bê tông sát vỉa; vạch kẻ giữa đường và vạch qua đường là sơn trắng sạch (đã bỏ vạch rách mép cũ). Gạch gần camera dùng cùng kiểu (3 hàng, lật dọc khớp). Ghép gương ngang vẫn liền mạch.
+- **Sổ trật tự khu phố:** hình xe các lực lượng vẫn là SVG vẽ phẳng cũ; nay dùng ảnh chibi (`LawPanel.ts`).
+- **Bàn ghế khách ngồi (cấp 3):** bàn dài đặt đè lên ghế của bàn tròn nên bốn khách chồng nhau và một người bị cột biển che. Dời bàn dài sang trái cột biển (`seats_3.png`, `layers.json`, vị trí ghế `Boot.seatList`, `tools/art/world.py`).
+- Test: phase4, 5, 8, 12, 19b, 32, 33, 41, 43, 51, 86 qua; `phase82` rớt do kiểm `menu_iso.jpg` (màn chính đã đổi từ 0.101.32, test cũ).
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
 ## Còn kiểu cũ (chờ anh vẽ tiếp)

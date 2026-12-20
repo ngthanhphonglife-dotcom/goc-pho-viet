@@ -3073,7 +3073,7 @@ export class Boot {
     const S = (x: number, y: number, dir: 1 | -1, tx: number, ty: number, z?: number): Seat => ({ x: x + dx, y, dir, tx: tx + dx, ty, z });
     const out = [S(1560, 1640, 1, 1655, 1572, 1641), S(1710, 1690, -1, 1655, 1572, 1691)];
     if (t >= 1) out.push(S(1310, 1612, 1, 1385, 1532, 1691), S(1445, 1636, -1, 1385, 1532, 1691));
-    if (t >= 3) out.push(S(1205, 1660, 1, 1255, 1602, 1691), S(1300, 1684, -1, 1255, 1602, 1691));
+    if (t >= 3) out.push(S(955, 1660, 1, 1005, 1602, 1691), S(1050, 1684, -1, 1005, 1602, 1691));
     if (this.dream.open) for (const tx of [2858, 3066]) out.push({ x: tx - 46, y: 1316, dir: 1, tx, ty: 1272 }, { x: tx + 46, y: 1316, dir: -1, tx, ty: 1272 });
     return out;
   }

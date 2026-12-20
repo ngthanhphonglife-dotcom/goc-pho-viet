@@ -40,7 +40,7 @@ export class LawPanel extends Modal {
         const t = el("div", "force-titles", top);
         el("strong", "", t, f.name);
         el("span", "", t, f.rideName);
-        img(`${ART}vehicles/${f.ride}.svg`, "force-ride", top, f.rideName);
+        img(`${ART}vehicles/${f.ride}.png`, "force-ride", top, f.rideName);
         el("p", "force-duty", c, f.duty);
         const ul = el("ul", "force-tasks", c);
         for (const x of f.tasks) el("li", "", ul, x);
