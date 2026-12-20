@@ -17,6 +17,7 @@
 }
 
 :root {
+  --dvh: 1vh;   /* 0.101.64: iOS < 15.4 không có đơn vị dvh → dùng vh; máy có dvh thì đổi ngay bên dưới */
   --primary: #ae1c3f;
   --cream: #f5ede0;
   --ink: #4b2e2e;
@@ -27,7 +28,7 @@
   --border: rgba(75, 46, 46, 0.38);
   --shadow: 0 calc(8 * var(--u)) calc(18 * var(--u)) rgba(40, 20, 10, 0.28);
   /* khung game: dọc, rộng tối đa = cao × 9/16 (màn rộng như iPad/desktop có viền hai bên) */
-  --app-w: min(100vw, 100dvh * 0.5625);
+  --app-w: min(100vw, calc(var(--dvh) * 100) * 0.5625);
   /* --base-u: đơn vị của bảng, hội thoại, màn hình mở game. --u trong HUD nhân thêm cỡ nút (--hud) do người chơi chọn. */
   --base-u: calc(var(--app-w) / 1080);
   --u: var(--base-u);
@@ -61,7 +62,7 @@ body {
 #app {
   position: relative;
   width: var(--app-w);
-  height: 100dvh;
+  height: calc(var(--dvh) * 100);
   margin: 0 auto;
   overflow: hidden;
   background: #cfe8f3;
@@ -266,7 +267,7 @@ body {
 /* ---------------- Chơi ngang (màn hình rộng ≥ 1,2 lần cao) ----------------
    Khung game phủ kín cửa sổ; đơn vị tính theo chiều cao; HUD nhỏ lại và bám các góc. */
 @media (min-aspect-ratio: 6/5) {
-  :root { --app-w: 100vw; --base-u: calc(100dvh / 1080 * 0.9); }
+  :root { --app-w: 100vw; --base-u: calc(calc(var(--dvh) * 100) / 1080 * 0.9); }
   #ui, #controls { --u: calc(var(--base-u) * var(--hud) * 0.86); }
   .bottom-nav { left: 50%; right: auto; width: calc(1056 * var(--u)); margin-left: calc(-528 * var(--u)); }
   .joystick { bottom: calc(var(--safe-b) + 40 * var(--u)); }
@@ -438,3 +439,5 @@ body {
 .tut-title { color: var(--ink2); font-size: calc(30 * var(--u)); line-height: 1.1; }
 .tut-skip { background: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 0 calc(36 * var(--u)); padding: 0; min-width: calc(150 * var(--u)); min-height: calc(86 * var(--u)); color: #4b2e2e; border-image: url("/art/hud/btn_cream.png") 0 70 fill / 0 calc(44 * var(--u)) stretch; }
 .tut-text { color: #4b2e2e; }
+
+@supports (height: 1dvh) { :root { --dvh: 1dvh; } }

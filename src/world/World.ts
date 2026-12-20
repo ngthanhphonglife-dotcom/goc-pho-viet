@@ -827,9 +827,9 @@ export class World {
     await this.app.init({
       resizeTo: host,
       backgroundColor: 0xcfe8f3,
-      antialias: true,
+      antialias: (window.devicePixelRatio || 1) < 2,   // 0.101.64: màn nét (≥2x) không cần khử răng cưa: đỡ nóng máy
       autoDensity: true,
-      resolution: Math.min(window.devicePixelRatio || 1, 3),
+      resolution: Math.min(window.devicePixelRatio || 1, 2),   // 0.101.64: chất lượng vừa mặc định, setQuality("high") mới nâng tới 3
       preference: "webgl",
       autoStart: false,
     });

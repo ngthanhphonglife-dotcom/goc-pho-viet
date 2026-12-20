@@ -9,6 +9,7 @@ import { EVENTS } from "../data/events";
 import { STOCK_MAX, cleanMoney, cleanReputation } from "../data/economy";
 import { READY_MAX } from "../data/items";
 import type { GameStateData } from "./GameState";
+import { deepClone } from "./clone";
 
 /**
  * Lưu game. Giao diện SaveStore để sau này (app Capacitor) thay localStorage bằng Preferences/Filesystem
@@ -194,7 +195,7 @@ export class SaveService {
   /** Ghi save vào ô đang chơi; bản cũ (nếu hợp lệ) được giữ làm dự phòng. thumb = ảnh thu nhỏ mới (không truyền thì giữ ảnh cũ). Trả về false nếu không ghi được. */
   save(state: GameStateData, thumb?: string | null): boolean {
     const slot = this.slot;
-    const file: SaveFile = { version: SAVE_VERSION, savedAt: new Date().toISOString(), state: structuredClone(state) };
+    const file: SaveFile = { version: SAVE_VERSION, savedAt: new Date().toISOString(), state: deepClone(state) };
     try {
       const prev = this.store.read(keyOf(slot));
       if (prev !== null && this.parse(prev)) this.store.write(bakOf(slot), prev);
@@ -261,7 +262,7 @@ export class SaveService {
   backupDaily(state: GameStateData): boolean {
     const slot = this.slot;
     const list = this.readDaily(slot).filter((f) => f.state.day !== state.day);
-    list.push({ version: SAVE_VERSION, savedAt: new Date().toISOString(), state: structuredClone(state) });
+    list.push({ version: SAVE_VERSION, savedAt: new Date().toISOString(), state: deepClone(state) });
     try { this.store.write(dailyOf(slot), JSON.stringify(list.slice(-DAILY_KEEP))); return true; } catch { return false; }
   }
   /** Các bản sao lưu theo ngày của một ô, mới nhất trước. */

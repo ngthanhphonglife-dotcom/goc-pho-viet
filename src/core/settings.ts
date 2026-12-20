@@ -36,6 +36,8 @@ export interface Settings {
   lite: boolean;
   /** Phase 84: Ra phố dùng phố nhìn chéo (thử nghiệm). Mặc định tắt: Ra phố là phố 2D cũ nhìn ngang. */
   isoStreet: boolean;
+  /** 0.101.64: đã áp mặc định "mát máy" (chất lượng vừa, 30 khung hình) cho người chưa tự chỉnh. */
+  heatV: number;
 }
 export type Quality = "low" | "med" | "high";
 export const TEXT_SCALE = [1, 1.15, 1.3] as const;
@@ -43,8 +45,8 @@ export type HudSize = "s" | "m" | "l";
 export const HUD_SCALE: Record<HudSize, number> = { s: 0.74, m: 0.86, l: 1 };
 
 export const DEFAULT_SETTINGS: Settings = { music: 70, sfx: 80, ambience: 70, vibration: true, voice: "tts", hud: "m",
-  lang: "vi", quality: "high", fps: 60, text: 0, contrast: false,
-  reduceMotion: (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })(), colorblind: false, autoQuality: true, showFps: false, lite: false, isoStreet: (() => { try { return sessionStorage.getItem("gpv.test.iso") === "1"; } catch { return false; } })() }; // mặc định nói tiếng Việt bằng giọng đọc của máy; máy không có thì dùng file giọng nói có sẵn
+  lang: "vi", quality: "med", fps: 30, text: 0, contrast: false,
+  reduceMotion: (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })(), colorblind: false, autoQuality: true, showFps: false, lite: false, heatV: 1, isoStreet: (() => { try { return sessionStorage.getItem("gpv.test.iso") === "1"; } catch { return false; } })() }; // mặc định nói tiếng Việt bằng giọng đọc của máy; máy không có thì dùng file giọng nói có sẵn
 const KEY = "gpv.settings";
 
 function clamp(v: unknown, d: number): number {
@@ -67,8 +69,9 @@ export class SettingsService {
       voice: raw.voice === "off" ? "off" : "tts", // bản cũ lưu "babble" (líu lo, đã bỏ) → Tiếng Việt
       hud: raw.hud === "s" || raw.hud === "l" ? raw.hud : "m",
       lang: raw.lang === "en" ? "en" : "vi",
-      quality: raw.quality === "low" || raw.quality === "med" ? raw.quality : "high",
-      fps: raw.fps === 30 ? 30 : 60,
+      // 0.101.64: máy nóng — mặc định mới là chất lượng vừa + 30 khung hình. Người đã lưu cài đặt cũ (chưa có heatV) mà còn đang ở mức cao nhất / 60 thì hạ một lần; ai tự chỉnh sau đó được giữ nguyên.
+      quality: raw.quality === "low" || raw.quality === "med" ? raw.quality : raw.quality === "high" ? (raw.heatV === 1 ? "high" : "med") : DEFAULT_SETTINGS.quality,
+      fps: raw.fps === 60 ? (raw.heatV === 1 ? 60 : 30) : DEFAULT_SETTINGS.fps,
       text: raw.text === 1 || raw.text === 2 ? raw.text : 0,
       contrast: raw.contrast === true,
       reduceMotion: typeof raw.reduceMotion === "boolean" ? raw.reduceMotion : DEFAULT_SETTINGS.reduceMotion,
@@ -77,6 +80,7 @@ export class SettingsService {
       showFps: raw.showFps === true,
       lite: raw.lite === true,
       isoStreet: typeof raw.isoStreet === "boolean" ? raw.isoStreet : DEFAULT_SETTINGS.isoStreet,
+      heatV: 1,
     };
   }
 
@@ -103,6 +107,7 @@ export class SettingsService {
       showFps: patch.showFps ?? this.data.showFps,
       lite: patch.lite ?? this.data.lite,
       isoStreet: patch.isoStreet ?? this.data.isoStreet,
+      heatV: 1,
     };
     try { this.store.write(KEY, JSON.stringify(this.data)); } catch (e) { console.warn("[Settings] Không lưu được", e); }
     for (const fn of this.listeners) fn(this.data);

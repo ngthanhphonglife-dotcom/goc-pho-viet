@@ -2285,7 +2285,10 @@ export class Boot {
     if (this.screen !== "game" || !this.areas.unlocked(id)) return;
     const z = zone(id);
     sfx.play("open");
-    await this.fader.run(() => { this.world.placePlayer(z.spot ?? undefined); });
+    // 0.101.64: Phố Hiên Nhà không có điểm đến riêng (spot null) nên trước đây "đi tới" = về sau quầy; dời quầy sang công viên rồi bấm về phố thì quầy ở đó nên không nhúc nhích. Nay đứng trước chỗ đặt quầy gốc.
+    const dx = this.areas.stallDX, home = this.world.player.home;
+    const spot = z.spot ?? (dx ? { x: home.x - dx + 60, y: home.y + 170 } : undefined);
+    await this.fader.run(() => { this.world.placePlayer(spot); });
     this.ui.toast(z.name, 1600);
     this.saveNow();
   }
