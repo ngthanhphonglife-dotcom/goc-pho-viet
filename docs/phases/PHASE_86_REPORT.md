@@ -541,6 +541,13 @@ Từ video 21:13 và các đánh giá / email trên App Store (xem `claude/web-p
 - Test sửa theo mặc định mới: phase23, phase27, phase51 (khách "idle" thay "sit"), phase19b.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
+## 0.101.65: người qua đường không đi xuyên bàn ghế
+
+- Video 21/12: người đi phố lướt sát / chồng lên chân bàn ghế dưới phố (bàn tròn + ghế xanh, ghế đỏ + bàn ca-rô). Ô chặn khớp với bàn nhưng phần ghế vẽ nhô xuống dưới ô.
+- `StreetLife.pad`: dải đệm 38 px phía trước (nam) và 30 px hai bên mỗi ô bàn ghế sát làn đi bộ; `steer()` coi dải đó là vật cản (wall / navHit) nên người qua đường đi lệch xa hơn.
+- Test mới `tests/phase86_seatpad.spec.ts`: 3 phút giả lập đám đông, 0 lần chồng lên bàn ghế, khoảng cách tối thiểu ≥ 44 px.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

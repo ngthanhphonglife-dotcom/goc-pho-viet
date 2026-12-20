@@ -117,6 +117,8 @@ export class StreetLife {
   classesOn = true;
   /** 0.35: người đang đứng trên vỉa hè (khách xếp hàng, người đang trò chuyện) — người đi qua phải lách (World cung cấp). */
   obstacles: () => Pt[] = () => [];
+  /** 0.101.65: dải đệm phía trước (phía nam) bàn ghế / đồ đặt dưới phố: người qua đường giữ cách xa thêm, không lướt sát chân bàn ghế trông như đi xuyên. */
+  pad: { x0: number; y0: number; x1: number; y1: number }[] = [];
   /** Người khác trên vỉa hè (khách đang tới / rời quầy) — để tránh, không đi xuyên (0.37.1). */
   others: () => Character[] = () => [];
   private passerId = 0;
@@ -308,7 +310,8 @@ export class StreetLife {
     const inside = (x: number) => x > nav.area.x0 && x < Math.min(nav.area.x1, nav.maxX);
     const obs = this.obstacles().filter((o) => Math.abs(o.x - c.wx) > 0.5 || Math.abs(o.y - c.wy) > 0.5), bodies = this.bodies();   // bỏ chính mình (người đang đi mua đồ cũng nằm trong danh sách)
     // người đứng yên (khách xếp hàng, người trò chuyện) chỉ chắn khi ở phía trước mặt; người đứng sát bên / phía sau không làm mình kẹt (0.37.1)
-    const wall = (x: number, y: number) => (inside(x) && nav.blocked(x, y)) || obs.some((o) => (o.x - c.wx) * c.dir > 12 && Math.abs(o.x - x) < 44 && Math.abs(o.y - y) < 24);
+    const padHit = (x: number, y: number) => this.pad.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
+    const wall = (x: number, y: number) => (inside(x) && (nav.blocked(x, y) || padHit(x, y))) || obs.some((o) => (o.x - c.wx) * c.dir > 12 && Math.abs(o.x - x) < 44 && Math.abs(o.y - y) < 24);
     // người phía trước trên cùng làn (trong khoảng nhìn tới)
     const person = (y: number, from: number, to: number) => bodies.find((b) => b.c !== c && Math.abs(b.y - y) < 20 && (b.x - c.wx) * c.dir > from && (b.x - c.wx) * c.dir < to);
     const blockedAt = (x: number, y: number) => wall(x, y) || !!person(y, 4, look + 10);
@@ -318,7 +321,7 @@ export class StreetLife {
     // 0.37.1: đứng mãi một chỗ (hai người đối mặt, kẹt giữa vật cản và người) quá 4 giây thì đổi ý quay lại, không đứng chôn chân
     if (W._px === undefined || Math.abs(c.wx - W._px) > 10) { W._px = c.wx; W._pt = 0; }
     else if ((W._pt = (W._pt ?? 0) + dt) > 4) { c.dir = c.dir === 1 ? -1 : 1; W._pt = 0; W._wait = 0; W._px = c.wx; return 1; }
-    const navHit = (x: number, y: number) => inside(x) && y >= nav.area.y0 && y <= nav.area.y1 && nav.blocked(x, y);
+    const navHit = (x: number, y: number) => inside(x) && y >= nav.area.y0 && y <= nav.area.y1 && (nav.blocked(x, y) || padHit(x, y));
     if (navHit(c.wx, c.wy)) {                                                 // lỡ đứng lẫn trong vật cản: bước ra làn trống gần nhất
       W._wait = 0;
       for (let k = 1; k <= 6; k++) for (const y of [c.wy + k * 26, c.wy - k * 26]) if (y >= y0 && y <= y1 && !navHit(c.wx, y)) { c.wy += Math.sign(y - c.wy) * Math.min(Math.abs(y - c.wy), 90 * dt); return 0; }
