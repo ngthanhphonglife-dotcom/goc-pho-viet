@@ -1227,6 +1227,8 @@ export class World {
       if (seatAt.some((q) => Math.abs(q.x - s.x) < 70 && Math.abs(q.y - s.y) < 60)) continue;   // NPC ngồi sẵn ở ghế khách (Mai): khách vẫn đi tới được ghế, Mai nhường chỗ (ẩn đi)
       boxes.push({ x0: s.x - 40, y0: s.y - 22, x1: s.x + 40, y1: s.y + 8 });
     }
+    // 0.101.65: bàn ghế / đồ ở sát làn đi bộ: người qua đường chừa thêm một dải phía trước chân chúng (không lướt sát như đi xuyên)
+    if (this.life) this.life.pad = boxes.filter((b) => b.y1 > 1640 && b.y1 < 1720 && b.y0 > 1500).map((b) => ({ x0: b.x0 - 30, x1: b.x1 + 30, y0: b.y1, y1: b.y1 + 38 }));
     return boxes;
   }
 
