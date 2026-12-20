@@ -517,6 +517,13 @@ Anh chê bàn pha cũ xấu, lộn xộn, có bàn tay giả, thiếu trình t�
 - **Chưa làm (bước 3):** hiệu ứng hơi nước, nhỏ giọt, rung máy xay và âm thanh riêng từng máy; màn làm bánh mì chưa đụng tới.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
+## 0.101.62: đường và vỉa hè vẽ lại sạch, bỏ mảnh lơ lửng trên trời, người phụ dùng hình chibi mới
+- **Đường / vỉa hè:** gạch vỉa hè, dải gạch gần camera và mặt đường trước bẩn (cỏ dại, nắp cống xám, vết ố). Vẽ lại bằng `tools/gen_pavement.py` (gạch đỏ đất sạch có viền, bờ đá, nhựa đường xám ấm, vạch kẻ đều), ghép lật ngang / dọc vẫn khít. Bỏ các vết bẩn (nứt, rêu, sỏi, lá, vết cà phê, vũng nước) khỏi `layers.json`; giữ cánh hoa, ô nhảy, nắp cống.
+- **Mảnh lơ lửng trên trời:** `congan.png` và `cho.png` có mảnh rời (lốp xe, giỏ trái cây) ở mép trên, hiện giữa trời. Đã xoá vùng alpha rời, chỉ giữ toà nhà.
+- **Người phụ bán:** khi pha chế mà không có dáng riêng thì trước đây hiện hình cũ (đầu tròn không mặt). Nay luôn dùng khung đứng chibi mới, nhún nhẹ theo nhịp tay. Cả hai người phụ đứng trong xe (bỏ chỗ đứng ngoài hè bên trái xe).
+- **Chưa xử lý được (chờ anh nói rõ):** khung tiêu đề Sổ nhiệm vụ, hình xe trong Sổ trật tự khu phố, hai nhóm người đi bộ và bàn khách ngồi anh khoanh.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

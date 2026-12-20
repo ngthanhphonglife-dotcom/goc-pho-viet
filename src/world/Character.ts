@@ -335,7 +335,7 @@ export class Character extends Container {
     // đi bộ nhìn ngang: dùng khung ảnh AI (không dùng khi che ô / cầm ly / đang nói chuyện / đi quay mặt ra - vào)
     const ws = Character.walkSheets.get(WALK_LOOK[this.info.id] ?? "");
     // đứng yên / nói chuyện cũng dùng ảnh mới (khung đứng) để nhân vật không đổi hình khi dừng lại; vẫy tay, ngồi, pha, bưng, sửa xe vẫn dùng hình dựng sẵn
-    const standing = anim === "idle" || anim === "talk" || (anim === "brew" && !!ws?.poses);   // chủ quầy pha cà phê: đứng khung đứng
+    const standing = anim === "idle" || anim === "talk" || anim === "brew";   // 0.101.62: pha chế luôn dùng khung đứng chibi mới (không còn hiện hình cũ khi người phụ pha)   // chủ quầy pha cà phê: đứng khung đứng
     // 0.102: nếu bảng có dáng riêng (chủ quầy) thì vẫy / ngồi / bưng ly / sửa xe / nói cũng dùng ảnh
     // đang ngồi (kể cả khi vẫy / nói chuyện giữa chừng) thì dùng dáng ngồi; đứng dậy / đi / pha / bưng thì hết ngồi
     if (anim === "sit" || anim === "fix") this.seatedMem = true;
@@ -372,10 +372,11 @@ export class Character extends Container {
       if (anim === "walk") this.walkS.rotation = 0;
       else {
         const talky = anim === "talk" || speaking;
-        const hop = talky ? Math.max(0, Math.sin(t * 6.4)) : waving ? Math.abs(Math.sin(t * 9)) : 0;
+        const working = anim === "brew" && !poseTex;   // người phụ pha: nhún nhẹ theo nhịp tay
+        const hop = talky ? Math.max(0, Math.sin(t * 6.4)) : waving ? Math.abs(Math.sin(t * 9)) : working ? Math.abs(Math.sin(t * 7)) * 0.6 : 0;
         this.walkS.position.set(anim === "idle" ? this.fid.x : 0, 3 - hop * r.height * (waving ? 0.035 : 0.014));
         this.walkS.scale.y = k * (1 + (talky ? 0.03 * Math.sin(t * 6.4) : 0.016 * br));
-        this.walkS.rotation = this.dir * (0.018 * Math.sin(t * 1.15) + (talky ? 0.045 * Math.sin(t * 3.1) + 0.02 : 0) + (waving ? 0.07 * Math.sin(t * 9) : 0)) + (anim === "idle" && !fidgeting ? 0.012 * Math.sin(t * 0.7) : 0);
+        this.walkS.rotation = this.dir * (0.018 * Math.sin(t * 1.15) + (talky ? 0.045 * Math.sin(t * 3.1) + 0.02 : 0) + (waving ? 0.07 * Math.sin(t * 9) : 0) + (working ? 0.035 * Math.sin(t * 7) : 0)) + (anim === "idle" && !fidgeting ? 0.012 * Math.sin(t * 0.7) : 0);
       }
       // ô / ly cầm tay vẽ đè lên ảnh mới
       this.cupHolder.position.set(this.walkS.x + face * r.height * 0.16, r.shoulderY + this.walkS.y - 3);
