@@ -151,7 +151,8 @@ export const isNightForWalkers = (minute: number) => minute >= H(22) || minute <
 
 export type Wx = "sunny" | "cloudy" | "lightRain" | "heavyRain";
 export const isRain = (k: Wx) => k === "lightRain" || k === "heavyRain";
-export const CROWD_MAX = 6;
+/** 0.101.64: bớt người qua đường (6 → 4) cho đỡ rối màn hình và nhẹ máy. */
+export const CROWD_MAX = 4;
 /** Số người qua đường (không tên) nên có trên phố: cao điểm sáng / trưa / chiều, mưa thì vắng. */
 export function crowdTarget(minute: number, kind: Wx): number {
   const h = minute / 60;

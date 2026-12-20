@@ -24,7 +24,20 @@ const SYMBOL = /^[🔒✓♥🏆🎁]\s*/u;
 /** Chỗ trống khớp một đoạn KHÔNG vắt qua ranh giới câu (dấu chấm câu + khoảng trắng + chữ hoa) → mẫu ngắn không nuốt cả đoạn nhiều câu. */
 const HOLE_RE = '((?:(?![.!?…] [\\p{Lu}"“(🏆♥✓🔒]).)+?)';
 /** Dấu ngăn các mảnh của câu ghép, từ mạnh tới yếu: thử tách ở dấu mạnh trước để mẫu có dấu yếu bên trong ("…: {1} tim") vẫn khớp trọn. */
-const TIERS = [/(\n|(?<=[.!?…]) (?=[\p{Lu}"“(🏆♥✓🔒]))/u, /( — | – )/u, /( · )/u, /( (?=\())/u, /(: )/u];
+/** 0.101.64: không dùng lookbehind `(?<=…)` — Safari chỉ hiểu từ iOS 16.4, máy iOS 15 gặp là cả mã game không chạy (màn trắng). Cắt tay ở chỗ "dấu câu + khoảng trắng + chữ hoa" hoặc xuống dòng, trả về cùng dạng như String.split có nhóm bắt: [mảnh, dấu ngăn, mảnh, …]. */
+const SENT_END = /\n|[.!?…] (?=[\p{Lu}"“(🏆♥✓🔒])/gu;
+function splitSentences(s: string): string[] {
+  const out: string[] = [];
+  let last = 0;
+  for (const m of s.matchAll(SENT_END)) {
+    const i = m.index ?? 0;
+    if (m[0] === "\n") { out.push(s.slice(last, i), "\n"); last = i + 1; }
+    else { out.push(s.slice(last, i + 1), " "); last = i + 2; }
+  }
+  out.push(s.slice(last));
+  return out;
+}
+const TIERS: (RegExp | ((s: string) => string[]))[] = [splitSentences, /( — | – )/u, /( · )/u, /( (?=\())/u, /(: )/u];
 
 /** Bỏ khoảng trắng, dấu nối ở đầu và dấu hai chấm ở cuối: mảnh ghép " — xin ở…" và "Kiểu quầy: " tra được như câu đứng riêng. */
 function clean(s: string): string {
@@ -67,7 +80,7 @@ function piece(s: string, depth: number): string {
   const direct = lookup(s, depth);
   if (direct !== null) return keepEdges(s, direct);
   for (const sep of TIERS) {
-    const parts = s.split(sep);
+    const parts = typeof sep === "function" ? sep(s) : s.split(sep);
     if (parts.length > 1) return parts.map((p, i) => (i % 2 ? p : piece(p, depth + 1))).join("");
   }
   return s;

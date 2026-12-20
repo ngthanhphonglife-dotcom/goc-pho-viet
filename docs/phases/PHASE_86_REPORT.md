@@ -531,6 +531,16 @@ Anh chê bàn pha cũ xấu, lộn xộn, có bàn tay giả, thiếu trình t�
 - Test: phase4, 5, 8, 12, 19b, 32, 33, 41, 43, 51, 86 qua; `phase82` rớt do kiểm `menu_iso.jpg` (màn chính đã đổi từ 0.101.32, test cũ).
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
 
+## 0.101.64: khách ngồi đủ người, bớt nóng máy, chạy được iOS 15 cũ, sửa nút về phố, chữ bong bóng rõ hơn
+Từ video 21:13 và các đánh giá / email trên App Store (xem `claude/web-phase86-report-latest.md`).
+- **Khách ngồi bị cụt nửa người:** khách chưa có ảnh ngồi đủ chân nên trước đây chỉ vẽ nửa thân trên đặt lên ghế. Nay khách nhận ly xong **đứng uống cạnh ghế, quay mặt vào bàn**, cầm ly, đủ người (`Customers.ts`, `SEAT_STAND`). Giữ nguyên bàn ghế, số chỗ, gọi thêm, dọn bàn. Khi nào có ảnh ngồi chibi cho khách thì đổi lại ngồi.
+- **Máy nóng (đánh giá "Nóng"):** mặc định mới là chất lượng **Vừa** (tối đa 2 điểm ảnh, thay vì 3) và **30 khung hình**; màn nét (≥2x) tắt khử răng cưa. Người đã lưu cài đặt cũ ở mức Cao / 60 được hạ một lần (cờ `heatV`), ai tự chỉnh sau đó được giữ nguyên. Cài đặt vẫn đổi lại được.
+- **Không vào được game trên iPhone XS iOS 15.1 / iPhone 6s Plus:** gốc là mã dùng tính năng Safari chưa có ở iOS < 15.4 / 16.4: (1) biểu thức chính quy có lookbehind `(?<=…)` ở `i18n/index.ts` (Safari từ iOS 16.4: máy cũ báo lỗi cú pháp, cả mã game không chạy, màn trắng); viết lại cắt câu bằng hàm tay `splitSentences`; (2) `structuredClone` (iOS 15.4+) ở `GameState.ts`, `save.ts`: thay bằng `deepClone` (`core/clone.ts`, dự phòng JSON); (3) đơn vị CSS `dvh` (iOS 15.4+) ở 18 chỗ: đổi sang biến `--dvh` (dùng `dvh` khi có, `vh` khi không, và tự đo `innerHeight` ở `ui/viewport.ts`). Mục tiêu triển khai iOS của app vẫn là 15.0. Chưa thử được trên máy iOS 15 thật: nhờ hai người phản hồi thử lại bản này.
+- **Nút "Đi tới Phố Hiên Nhà" không nhúc nhích khi quầy ở công viên:** phố Hiên Nhà không có điểm đến riêng nên "đi tới" = về sau quầy, mà quầy đã dời. Nay đứng trước chỗ đặt quầy gốc (`Boot.travel`). Test `phase19b` thêm ca này.
+- **Chữ dễ đọc, bớt rối:** chữ trong bong bóng lời thoại to hơn (30 → 36, khách 28 → 34), đậm và đen hơn; tối đa 2 bong bóng người qua đường cùng lúc; số người qua đường tối đa 6 → 4 (`CROWD_MAX`).
+- Test sửa theo mặc định mới: phase23, phase27, phase51 (khách "idle" thay "sit"), phase19b.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

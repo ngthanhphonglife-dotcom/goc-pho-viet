@@ -73,6 +73,12 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   const home1 = await G(page, "({ ...w.player.home })");
   expect([home1.x - home0.x, home1.y - home0.y]).toEqual([3640, 0]);
   expect(await G(page, "w.player.atHome")).toBe(true);
+  // 0.101.64: quầy đang ở chợ mà bấm "Đi tới Phố Hiên Nhà" thì phải thật sự về phố (trước đây vẫn đứng ở quầy)
+  await G(page, "(b.travel('hoasua'), 0)");
+  await page.waitForTimeout(100);
+  await idle(page);
+  expect(await G(page, "[w.player.c.wx < 3240, w.player.atHome]")).toEqual([true, false]);
+  await G(page, "(w.placePlayer(), 0)");
   const cart1 = await G(page, "w.hotspots.find((h) => h.id === 'cart').rect");
   expect(cart1.map((v: number, i: number) => v - cart0[i])).toEqual([3640, 0, 3640, 0]);
   // xe cà phê là vật cản ở chỗ mới, chỗ cũ đi qua được

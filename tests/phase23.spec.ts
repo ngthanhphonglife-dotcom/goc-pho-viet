@@ -34,8 +34,10 @@ test("Phase 23: đồ hoạ, khung hình, cỡ chữ, tương phản, giảm chu
   const panel = page.locator('[data-name="SettingsPanel"]');
   for (const sel of ['[data-quality="low"]', '[data-quality="med"]', '[data-quality="high"]', '[data-fps="30"]', '[data-fps="60"]', '[data-text="0"]', '[data-text="1"]', '[data-text="2"]',
     '[data-setting="contrast"]', '[data-setting="reduceMotion"]', '[data-setting="colorblind"]', '[data-lang="vi"]', '[data-lang="en"]']) await expect(panel.locator(sel)).toHaveCount(1);
-  await expect(panel.locator('[data-quality="high"]')).toHaveClass(/on/);
-  await expect(panel.locator('[data-fps="60"]')).toHaveClass(/on/);
+  await expect(panel.locator('[data-quality="med"]')).toHaveClass(/on/);   // 0.101.64: mặc định mát máy
+  await expect(panel.locator('[data-fps="30"]')).toHaveClass(/on/);
+  await panel.locator('[data-quality="high"]').tap();
+  await panel.locator('[data-fps="60"]').tap();
   await expect(panel.locator('[data-lang="vi"]')).toHaveClass(/on/);
   await fits(page, "SettingsPanel");
   await page.screenshot({ path: shot(info, "caidat_day_du") });

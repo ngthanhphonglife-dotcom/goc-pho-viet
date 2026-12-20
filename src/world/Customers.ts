@@ -55,8 +55,8 @@ export const WAIT_HABITS: Record<CustomerType, { acts: ("look" | "talk" | "wave"
   casual: { acts: ["look", "look", "wave", "talk"], every: [3, 6], lines: ["Quán xinh ghê.", "Nghe mùi cà phê là mê liền.", "Hôm nay trời đẹp nhỉ.", "Để coi nay uống gì nè."], chat: ["Quán mới mở hả bạn?", "Nghe nói ở đây ngon lắm."] },
 };
 /** Phase 51: một chỗ ngồi — ghế (chỗ khách ngồi, hướng mặt) và mặt bàn (chỗ để ly bẩn). */
-/** Hạ người ngồi xuống mặt ghế đẩu (đơn vị nhân vật). */
-const SEAT_SINK = 30;
+/** Khách đứng uống cạnh ghế: lùi ra phía ngoài ghế (xa bàn) bấy nhiêu đơn vị. */
+const SEAT_STAND = 46;
 export interface Seat { x: number; y: number; dir: 1 | -1; tx: number; ty: number; /** lớp vẽ của ghế (khách ngồi vẽ trước ghế) */ z?: number }
 export const SEAT_RULES = { sit: [20, 34] as [number, number], askAt: 12, more: 0.4, wait: 28 };
 /** Phase 45: khách quen sắp ghé (Boot chọn). */
@@ -360,9 +360,7 @@ export class Customers {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const cu = this.list[i];
       const c = cu.c;
-      const sit = cu.state === "seated";
-      const sz = sit ? this.seats()[cu.seat ?? 0]?.z ?? 0 : 0;
-      c.zBias = 0; c.zFloor = sz; c.seatLower = sz ? SEAT_SINK : 0;   // người ngồi LÊN ghế: vẽ trước ghế, hông chạm mặt ghế
+      c.zBias = 0; c.zFloor = 0; c.seatLower = 0;   // khách đứng uống cạnh ghế: vẽ theo chiều sâu bình thường
       // dồn hàng (khách đang ngồi không nằm trong hàng)
       if (cu.state === "arriving" || cu.state === "waiting") {
         const slot = this.queue.indexOf(cu);
@@ -410,7 +408,7 @@ export class Customers {
             // Phase 51: tới ghế thì ngồi xuống, quay mặt vào bàn
             const sp = this.seats()[cu.seat ?? 0];
             cu.state = "seated"; cu.sitT = SEAT_RULES.sit[0] + Math.random() * (SEAT_RULES.sit[1] - SEAT_RULES.sit[0]);
-            c.play("sit"); if (sp) { c.dir = sp.dir; c.wx = sp.x; c.wy = sp.y; }   // ngồi đúng chỗ ghế (lưới đi đã chặn ghế nên khách dừng lệch)
+            c.play("idle"); if (sp) { c.dir = sp.dir; c.wx = sp.x - sp.dir * SEAT_STAND; c.wy = sp.y; } c.cup = 1;   // 0.101.64: chưa có ảnh ngồi đủ chân (nửa thân trông cụt) nên khách đứng uống cạnh ghế, quay mặt vào bàn
             changed = true;
             c.update(dt); this.placeBubble(cu);
             continue;
@@ -426,7 +424,7 @@ export class Customers {
         if (cu.rivalT <= 0) cu.path = [{ x: c.wx + (Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 160), y: 3500 }];   // mua xong đi tiếp về phía cuối phố bên này (ra khỏi khung)
       } else if (cu.state === "seated" && !paused) {
         // Phase 51: ngồi lại; giữa chừng có khi gọi thêm một ly, chờ mang ra bàn
-        if (c.anim !== "sit") c.play("sit");
+        if (c.anim !== "idle") c.play("idle");
         cu.sitT = (cu.sitT ?? 0) - dt;
         if (!cu.asked && !cu.more && (cu.sitT ?? 0) < SEAT_RULES.askAt) {
           cu.asked = true;
@@ -494,7 +492,7 @@ export class Customers {
     const old = b.getChildByLabel("line");
     if (old) { b.removeChild(old); old.destroy({ children: true }); }
     if (!cu.line || cu.state !== "waiting") return;
-    const t = new Text({ text: this.tr(cu.line), style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "600", fontSize: 28, fill: 0x3b2a28, wordWrap: true, wordWrapWidth: 300, align: "center", lineHeight: 34 } });
+    const t = new Text({ text: this.tr(cu.line), style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 34, fill: 0x2a1a18, wordWrap: true, wordWrapWidth: 300, align: "center", lineHeight: 41 } });
     t.anchor.set(0.5, 1);
     const w = t.width + 28, h = t.height + 16;
     const g = new Graphics();

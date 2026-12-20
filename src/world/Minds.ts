@@ -341,6 +341,8 @@ export class Minds {
 
   private think(m: Mind, s: string): void { this.speak(m, s, MIND_RULES.thinkSec, true); }
   speak(m: Mind, s: string, sec: number, think = false): void {
+    // 0.101.64: tối đa 2 bong bóng cùng lúc cho đỡ rối chữ (người đang có bong bóng vẫn được đổi lời)
+    if (m.sayT <= 0 && this.list.filter((o) => o !== m && o.sayT > 0 && o.c.visible).length >= 2) return;
     m.say = s; m.sayT = sec; m.think = think;
     this.drawBubble(m);
   }
@@ -348,7 +350,7 @@ export class Minds {
     if (!m.say) return;
     let b = this.bubbles.get(m);
     if (!b) {
-      const g = new Graphics(), t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "600", fontSize: 30, fill: 0x3b2a28, wordWrap: true, wordWrapWidth: 360, align: "center", lineHeight: 36 } });
+      const g = new Graphics(), t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 36, fill: 0x2a1a18, wordWrap: true, wordWrapWidth: 330, align: "center", lineHeight: 43 } });
       t.anchor.set(0.5, 1);
       this.layer.addChild(g, t);
       b = { g, t };

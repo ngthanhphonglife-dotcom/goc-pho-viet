@@ -10,6 +10,7 @@ import { cleanMoney, cleanReputation } from "../data/economy";
 import type { AreasState } from "./Areas";
 import type { DayRecord, DayStats } from "./DayStats";
 import type { DailyState } from "./Daily";
+import { deepClone } from "./clone";
 import type { DecorState } from "./Decor";
 import type { Relation } from "./Relations";
 import type { Lifetime, Profile } from "./Achievements";
@@ -200,7 +201,7 @@ export class GameState {
   private listeners = new Set<Listener>();
 
   constructor(initial: GameStateData) {
-    this.data = structuredClone(initial);
+    this.data = deepClone(initial);
   }
 
   get value(): Readonly<GameStateData> {
@@ -215,7 +216,7 @@ export class GameState {
 
   /** Thay toàn bộ trạng thái (Chơi mới / Tiếp tục). */
   replace(data: GameStateData): void {
-    this.data = structuredClone(data);
+    this.data = deepClone(data);
     for (const fn of this.listeners) fn(this.data);
   }
 
