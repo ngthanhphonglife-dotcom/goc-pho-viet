@@ -431,46 +431,11 @@
      "h": 128
     },
     {
-     "file": "decal_leaves.png",
-     "x": 700,
-     "y": 1598,
-     "w": 120,
-     "h": 84
-    },
-    {
-     "file": "decal_moss.png",
-     "x": 1110,
-     "y": 1651,
-     "w": 140,
-     "h": 99
-    },
-    {
-     "file": "decal_coffee.png",
-     "x": 1465,
-     "y": 1567,
-     "w": 70,
-     "h": 47
-    },
-    {
-     "file": "decal_crack.png",
-     "x": 2150,
-     "y": 1543,
-     "w": 200,
-     "h": 155
-    },
-    {
      "file": "decal_hopscotch.png",
      "x": 2580,
      "y": 1466,
      "w": 240,
      "h": 189
-    },
-    {
-     "file": "decal_pebbles1.png",
-     "x": 3250,
-     "y": 1661,
-     "w": 100,
-     "h": 59
     },
     {
      "file": "decal_petals.png",
@@ -480,53 +445,11 @@
      "h": 111
     },
     {
-     "file": "decal_leaves.png",
-     "x": 4295,
-     "y": 1622,
-     "w": 110,
-     "h": 77
-    },
-    {
-     "file": "decal_pebbles2.png",
-     "x": 4745,
-     "y": 1547,
-     "w": 110,
-     "h": 67
-    },
-    {
-     "file": "decal_moss.png",
-     "x": 5235,
-     "y": 1664,
-     "w": 130,
-     "h": 92
-    },
-    {
-     "file": "decal_coffee.png",
-     "x": 5865,
-     "y": 1627,
-     "w": 70,
-     "h": 47
-    },
-    {
-     "file": "decal_crack.png",
-     "x": 6355,
-     "y": 1527,
-     "w": 190,
-     "h": 147
-    },
-    {
      "file": "decal_petals.png",
      "x": 6980,
      "y": 1640,
      "w": 140,
      "h": 120
-    },
-    {
-     "file": "decal_leaves.png",
-     "x": 7540,
-     "y": 1528,
-     "w": 120,
-     "h": 84
     },
     {
      "file": "decal_hopscotch.png",
@@ -536,25 +459,11 @@
      "h": 173
     },
     {
-     "file": "decal_puddle.png",
-     "x": 785,
-     "y": 2086,
-     "w": 230,
-     "h": 128
-    },
-    {
      "file": "decal_manhole.png",
      "x": 2910,
      "y": 2015,
      "w": 180,
      "h": 130
-    },
-    {
-     "file": "decal_puddle.png",
-     "x": 5480,
-     "y": 2133,
-     "w": 240,
-     "h": 134
     },
     {
      "file": "decal_manhole.png",
