@@ -683,6 +683,13 @@ Anh gửi video game Tiny Coffee Shop Story và nhờ vẽ lại trong quán v�
 - Test: `tests/phase86_noinside.spec.ts` (không nút, toggleInside không vào, bảng mặt bằng không có nút Vào quán); phase86_sideroom vẫn qua với cờ test.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (Bản kế tiếp, Tính năng)
 
+## 0.101.81: bỏ ảnh cũ ở mặt tiền quán khai trương
+- Anh khoanh đỏ lớp ảnh quầy, đèn treo, kệ lọ trong mặt tiền quán đã mở: đó là tranh trong quán cũ (`public/art/room2`) vẽ đè lên căn nhà ngoài phố, nay trong quán đã gỡ nên bỏ luôn.
+- `World.placeShop`: xoá `shopSprites` (counter_f, counter_b, pendant, shelf) và bảng thực đơn, tường vữa phẳng; thay bằng lòng quán tối ấm (nền nâu, ánh đèn ấm, bóng dưới mái hiên, nền gỗ), hai đèn treo và quầy gỗ vẽ bằng mã. Giữ biển hiệu và mái hiên sọc. Bỏ import `Assets` không dùng.
+- Không đổi dữ liệu người chơi, quyền hay mạng. Chụp lại ảnh App Store (09 là mặt tiền mới) và ảnh trang web.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
