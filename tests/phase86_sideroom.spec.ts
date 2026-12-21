@@ -19,13 +19,18 @@ test("Trong quán nhìn ngang: khách ngồi ghế, bưng món tới các bàn, 
   // chủ quán đứng sau quầy
   const home = await J<{ x: number; y: number }>(`({ ...window.__gpv.world.interior.hp })`);
   expect(home.y).toBeGreaterThan(1850);
-  // khách tự vào, ngồi đúng ghế sau vài giây
+  expect(await J<boolean>(`window.__gpv.boot.floor.counterMode`)).toBe(true);
+  // khách tự vào, đứng ở quầy gọi món (tối đa 3)
   await J(`(() => { const w = window.__gpv.world; for (let i = 0; i < 400; i++) w.step(0.1); })()`);
-  const seated = await J<number>(`(() => { const it = window.__gpv.world.interior, F = window.__gpv.boot.floor; let ok = 0; for (const g of F.guests) { if (g.state !== 'order' && g.state !== 'eat') continue; const c = it.chars.get('g#' + g.uid), sp = it.seatSpot(g.seat); if (c && Math.hypot(c.wx - sp.x, c.wy - sp.y) < 2) ok++; } return ok; })()`);
-  expect(seated).toBeGreaterThanOrEqual(2);
-  // chạm đúng khách gọi món thì ra "guest"
-  const tapped = await J<string>(`(() => { const it = window.__gpv.world.interior, F = window.__gpv.boot.floor; const g = F.guests.find((x) => x.state === 'order'); if (!g) return 'none'; const sp = it.seatSpot(g.seat); const h = it.hit(it.fit.x + sp.x * it.fit.k, it.fit.y + (sp.y - 150) * it.fit.k, F.guests, [...F.dirty]); return h ? h.kind + ':' + (h.uid === g.uid) : 'null'; })()`);
+  const atCounter = await J<number>(`(() => { const F = window.__gpv.boot.floor; return F.guests.filter((g) => g.slot !== undefined && g.state === 'order').length; })()`);
+  expect(atCounter).toBeGreaterThanOrEqual(2);
+  expect(await J<number>(`window.__gpv.boot.floor.guests.filter((g) => g.slot !== undefined).length`)).toBeLessThanOrEqual(3);
+  // chạm đúng khách ở quầy thì ra "guest"
+  const tapped = await J<string>(`(() => { const it = window.__gpv.world.interior, F = window.__gpv.boot.floor; const g = F.guests.find((x) => x.state === 'order' && x.slot !== undefined); if (!g) return 'none'; const sp = it.spotOf(g); const h = it.hit(it.fit.x + sp.x * it.fit.k, it.fit.y + (sp.y - 150) * it.fit.k, F.guests, [...F.dirty]); return h ? h.kind + ':' + (h.uid === g.uid) : 'null'; })()`);
   expect(tapped).toBe("guest:true");
+  // đưa ly: khách tự đi về đúng ghế rồi ngồi
+  const sat = await J<number>(`(() => { const w = window.__gpv.world, it = w.interior, F = window.__gpv.boot.floor; const g = F.guests.find((x) => x.state === 'order' && x.slot !== undefined); F.serve(g.uid, 2); for (let i = 0; i < 60; i++) w.step(0.1); const c = it.chars.get('g#' + g.uid), sp = it.seatSpot(g.seat); return c ? Math.hypot(c.wx - sp.x, c.wy - sp.y) : 9999; })()`);
+  expect(sat).toBeLessThan(3);
   // bưng món tới cả 10 ghế: tới nơi, về quầy, không kẹt
   for (const seat of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
     const r = await J<{ steps: number; y: number }>(`(() => { const w = window.__gpv.world, it = w.interior; it.tripTo(${seat}, 'serve'); let n = 0; while (it.busy && n < 300) { w.step(0.1); n++; } return { steps: n, y: it.hp.y }; })()`);

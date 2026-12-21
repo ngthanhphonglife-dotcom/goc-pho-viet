@@ -24,6 +24,10 @@ export interface FloorGuest {
   party?: boolean;
   /** Phase 70: khách đặc biệt (id) — chờ lâu hơn, ngồi lâu hơn, kể chuyện khi được mang món. */
   special?: string;
+  /** Quán nhìn ngang: ô đứng gọi món ở quầy (0..2) cho tới khi nhận ly; sau đó đi ngồi. */
+  slot?: number;
+  /** Vừa nhận ly ở quầy: ô quầy cũ, để vẽ lúc đi về bàn. */
+  fromSlot?: number;
 }
 
 export const FLOOR = {
@@ -31,6 +35,10 @@ export const FLOOR = {
   tables: 3,
   /** Giây đi từ cửa tới ghế / từ ghế ra cửa. */
   walk: 2.4,
+  /** Quán nhìn ngang: giây đi từ cửa tới quầy. */
+  walkCounter: 4.2,
+  /** Số khách tối đa đứng ở quầy. */
+  slots: 3,
   /** Giây ngồi uống sau khi nhận ly. */
   eat: [14, 24] as [number, number],
   /** Kiên nhẫn chờ món (giây), nhân với hệ số kiên nhẫn của quán. */
@@ -61,6 +69,8 @@ export class ShopFloor {
   /** Khách bỏ về vì chờ lâu. */
   onLost: (g: FloorGuest) => void = () => {};
   rng: () => number = Math.random;
+  /** Khách ra quầy gọi món và nhận ly rồi mới đi ngồi (quán nhìn ngang). */
+  counterMode = false;
 
   get seats(): number { return this.tables() * 2; }
   get waiting(): FloorGuest[] { return this.guests.filter((g) => g.state === "order"); }
@@ -74,8 +84,14 @@ export class ShopFloor {
   spawn(p = this.pick()): FloorGuest | null {
     const seat = this.freeSeat();
     if (seat < 0 || !p) return null;
+    let slot: number | undefined;
+    if (this.counterMode) {
+      const used = new Set(this.guests.filter((x) => x.slot !== undefined).map((x) => x.slot));
+      for (let i = 0; i < FLOOR.slots; i++) if (!used.has(i)) { slot = i; break; }
+      if (slot === undefined) return null;
+    }
     const max = FLOOR.patience * this.patienceMul() * (p.special ? FLOOR.specialMul : 1);
-    const g: FloorGuest = { uid: ++this.uid, look: p.look, type: p.type, seat, recipe: p.recipe, state: "enter", t: 0, patience: max, max, ...(p.party ? { party: true } : {}), ...(p.special ? { special: p.special } : {}) };
+    const g: FloorGuest = { uid: ++this.uid, look: p.look, type: p.type, seat, recipe: p.recipe, state: "enter", t: 0, patience: max, max, ...(slot !== undefined ? { slot } : {}), ...(p.party ? { party: true } : {}), ...(p.special ? { special: p.special } : {}) };
     this.guests.push(g);
     return g;
   }
@@ -92,7 +108,7 @@ export class ShopFloor {
     for (let i = this.guests.length - 1; i >= 0; i--) {
       const g = this.guests[i];
       g.t += dt;
-      if (g.state === "enter" && g.t >= FLOOR.walk) { g.state = "order"; g.t = 0; }
+      if (g.state === "enter" && g.t >= (g.slot !== undefined ? FLOOR.walkCounter : FLOOR.walk)) { g.state = "order"; g.t = 0; }
       else if (g.state === "order" && !paused) {
         g.patience -= dt;
         if (g.patience <= 0) { g.got = 0; this.onLost(g); this.leave(g); }
@@ -116,6 +132,7 @@ export class ShopFloor {
     const g = this.guests.find((x) => x.uid === uid && x.state === "order");
     if (!g) return null;
     g.got = quality; g.state = "eat"; g.t = 0;
+    g.fromSlot = g.slot; g.slot = undefined;
     return g;
   }
 

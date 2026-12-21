@@ -579,6 +579,18 @@ Anh muốn quầy gần màn hình (phía người chơi) thay vì dựa tườn
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chỉ chụp lại ảnh)
 
+## 0.101.70: khách ra quầy gọi món; tiếng và hiệu ứng pha chế
+
+Học từ game Tiny Coffee Shop Story (anh gửi video 21/12): khách đi tới quầy gọi món, nhận ly ở quầy rồi mới đi ngồi.
+- **Luồng quầy (chỉ phòng nhìn ngang):** `ShopFloor.counterMode`; khách mới có `slot` (0..2, tối đa 3 người đứng ở quầy), đi từ cửa theo hành lang phải tới ô quầy, đứng gọi món (bong bóng món + thanh kiên nhẫn như cũ). Chạm khách (hoặc nút "Phục vụ ở quầy") thì đưa ly có sẵn trên khay hoặc pha ngay; nhận xong khách cầm ly tự đi về ghế qua hành lang giữa các bàn (`fromSlot`, `SideRoom.route`). Gọi thêm lần hai vẫn ở bàn, chủ quán bưng ra như cũ. Người phụ phục vụ ngay ở quầy (không đi ra bàn).
+- Chủ quán đứng ở đầu phải quầy (HOME 850,1928), người phụ ở đầu trái và đầu phải để không chắn khách.
+- **Tiếng pha chế mới (`Sfx.ts`, tổng hợp bằng Web Audio):** `grind` (xay hạt), `shot` (chiết espresso), `froth` (đánh sữa), `crush` (xay đá), `seal` (dập nắp, kèm "ting"), `tamp` (nén cà phê), `clink` (đặt ly), `latch` (khoá tay cầm). Thay các tiếng mượn tạm (xay = khuấy, chiết = nhỏ giọt, dập = chạm).
+- **Hiệu ứng:** khi giữ máy (xay, chiết, đánh sữa, xay đá, dập) cứ 0,45 giây có hạt bốc / rơi trên ly; dập nắp xong có sao bắn quanh ly.
+- Test: `phase86_sideroom` viết lại theo luồng quầy; brew047, phase21, 26 (hai ca cuối), 60, 61 qua. `phase26` ca đầu vẫn rớt (giới hạn hạt khói 60 so với 34 do chất lượng mặc định Vừa từ 0.101.64, không liên quan).
+- Còn lại: hộp thoại gọi món có nút trả lời kiểu "Cho tôi một ly… / Được!", bàn ghế kéo thả (bước 2), sân hiên, sự kiện Giáng sinh.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chỉ chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
