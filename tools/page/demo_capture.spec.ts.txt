@@ -3,6 +3,7 @@ import { boot } from "./helpers";
 import * as fs from "fs";
 const SCENE = process.env.SCENE || "street";
 const SECS = Number(process.env.SECS || 14);
+test.use({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: 1 });
 test("demo " + SCENE, async ({ page }) => {
   test.setTimeout(600_000);
   await boot(page, undefined, { noiso: true, fx: true, life: true, traffic: true, crowd: true, customers: true, side: true, dream: true } as any);
