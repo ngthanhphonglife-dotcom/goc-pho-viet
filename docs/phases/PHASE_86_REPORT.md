@@ -573,6 +573,12 @@ Video 21/12 cho thấy khách ngồi quá to, đè lên bàn, bong bóng chồng
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chỉ chụp lại ảnh)
 
+## 0.101.69: quầy trong quán sát đáy màn hình
+
+Anh muốn quầy gần màn hình (phía người chơi) thay vì dựa tường sau. Quầy dời xuống y 1950 (sát đáy phòng, ngay trên thanh menu), chủ quán và người phụ đứng phía sau (trên) quầy, thấy nửa thân trên. 5 bàn xếp lại: hàng trên 3 bàn (x 235 / 560 / 885, y 1535), hàng dưới 2 bàn (x 300 / 820, y 1670). Đường đi mới: hành lang trước quầy (y 1800), hành lang giữa hai hàng (y 1600), lối giữa x 560; khách vào theo làn sau rồi xuống khe giữa bàn 1 và 2. Bỏ vùng cấm sau quầy (không còn tường sau). Bong bóng món so le theo ghế chẵn / lẻ để bớt chồng nhau. Tủ bánh đặt trên quầy; mèo, cây, sân khấu dời cho khỏi hành lang.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chỉ chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

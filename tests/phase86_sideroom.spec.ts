@@ -18,7 +18,7 @@ test("Trong quán nhìn ngang: khách ngồi ghế, bưng món tới các bàn, 
   expect(await J<boolean>(`typeof window.__gpv.world.interior.seatSpot === "function" && window.__gpv.world.interior.root.visible`)).toBe(true);
   // chủ quán đứng sau quầy
   const home = await J<{ x: number; y: number }>(`({ ...window.__gpv.world.interior.hp })`);
-  expect(home.y).toBeLessThan(1450);
+  expect(home.y).toBeGreaterThan(1850);
   // khách tự vào, ngồi đúng ghế sau vài giây
   await J(`(() => { const w = window.__gpv.world; for (let i = 0; i < 400; i++) w.step(0.1); })()`);
   const seated = await J<number>(`(() => { const it = window.__gpv.world.interior, F = window.__gpv.boot.floor; let ok = 0; for (const g of F.guests) { if (g.state !== 'order' && g.state !== 'eat') continue; const c = it.chars.get('g#' + g.uid), sp = it.seatSpot(g.seat); if (c && Math.hypot(c.wx - sp.x, c.wy - sp.y) < 2) ok++; } return ok; })()`);
@@ -31,7 +31,7 @@ test("Trong quán nhìn ngang: khách ngồi ghế, bưng món tới các bàn, 
     const r = await J<{ steps: number; y: number }>(`(() => { const w = window.__gpv.world, it = w.interior; it.tripTo(${seat}, 'serve'); let n = 0; while (it.busy && n < 300) { w.step(0.1); n++; } return { steps: n, y: it.hp.y }; })()`);
     expect(r.steps).toBeLessThan(250);
   }
-  await J(`(() => { const w = window.__gpv.world, it = w.interior; it.free = false; it.hp = { x: 505, y: 1430 }; })()`);
+  await J(`(() => { const w = window.__gpv.world, it = w.interior; it.free = false; it.hp = { x: 530, y: 1912 }; })()`);
   // đi tự do bằng cần điều khiển: không ra ngoài sàn, không xuyên bàn
   const path = await J<{ x: number; y: number }[]>(`(() => { const w = window.__gpv.world, it = w.interior; const out = []; for (const [vx, vy] of [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1]]) { it.roam = { x: vx, y: vy }; for (let i = 0; i < 30; i++) { w.step(0.1); const p = it.hp; if (it.blocked(p.x, p.y) && !it.behindOk) out.push({ x: p.x, y: p.y }); } } it.roam = { x: 0, y: 0 }; return out; })()`);
   expect(path.length).toBe(0);
