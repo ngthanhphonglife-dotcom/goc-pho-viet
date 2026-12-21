@@ -129,6 +129,7 @@ import { trafficRate } from "../world/Traffic";
 import { seasonsOn } from "../data/seasons";
 import { SeasonPanel } from "../screens/SeasonPanel";
 import { XMAS_GIFT, claimXmas, xmasOn } from "../core/Xmas";
+import { insideOn } from "../core/Inside";
 import { MapPanel } from "../screens/MapPanel";
 import { MOVE_MINUTES, SUNSET_REP, zone, zoneAt, type ZoneId } from "../data/zones";
 import { Inspections, OFFICER, type InspectKind, type Outcome } from "../core/Inspections";
@@ -2773,7 +2774,7 @@ export class Boot {
   private syncInsideBtn(): void {
     const b = this.insideBtn;
     if (!b) return;
-    const show = this.screen === "game" && this.dream.open && !this.summarizing;
+    const show = insideOn() && this.screen === "game" && this.dream.open && !this.summarizing;
     if (b.hidden === show) b.hidden = !show;
     const ab = this.arrangeBtn;
     if (ab) {
@@ -2835,6 +2836,7 @@ export class Boot {
   /** Phase 65: vào quán / ra phố (màn hình mờ đi rồi hiện cảnh mới). */
   async toggleInside(on = !this.world.inside): Promise<void> {
     while (this.streetSwitching) await new Promise((r) => setTimeout(r, 40));   // Phase 76: đang tự đổi kiểu màn Ra phố thì đợi xong
+    if (on && !insideOn()) return;   // 0.101.80: đã gỡ Vào quán
     if (this.screen !== "game" || this.fader.busy || on === this.world.inside) return;
     if (on && !this.dream.open) return;
     if (on && this.world.customers.queue.length) { sfx.play("error"); this.ui.toast("Còn khách đang chờ ở xe. Phục vụ xong rồi hãy vào quán."); return; }
