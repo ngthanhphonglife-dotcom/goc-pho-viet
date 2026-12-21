@@ -410,24 +410,31 @@ export class World {
       label("ĐANG SỬA SANG", 3046, 963, 200, 30, 0x4b2e2e, 1271);
       return;
     }
-    // quán đã mở (0.101.66): không phủ hộp phẳng lên căn nhà chibi nữa; mở cửa cuốn của chính căn nhà, lòng quán ấm có quầy, đèn treo, mái hiên sọc và bảng hiệu nằm đúng giữa cửa
-    const cx = 3042, L = cx - 150, W = 300;
+    // quán đã mở (0.101.66, 0.101.76): phủ kín khung cửa cuốn cũ của căn nhà ("CHO THUÊ" vẽ sẵn trong ảnh nhà, rộng cx ± 168, cao y 1100–1343) bằng lòng quán ấm, quầy, bậc thềm và mái hiên sọc
+    const cx = 3042, L = cx - 172, W = 344, B = 1346;
     // lòng quán sau cửa cuốn đã kéo lên
-    g.rect(R(L + 8), R(1048), R(W - 16), R(224)).fill(0x4a2d1c);
-    g.rect(R(L + 8), R(1048), R(W - 16), R(110)).fill(0x6b4328);
-    g.rect(R(L + 8), R(1158), R(W - 16), R(114)).fill(0x5a3822);
-    g.rect(R(L + 14), R(1218), R(W - 28), R(10)).fill(0x8a5a33);                              // mặt quầy
-    g.rect(R(L + 14), R(1228), R(W - 28), R(44)).fill(0x7a4b2e);                               // thân quầy
-    for (const x of [L + 50, L + 118, L + 186, L + 254]) g.rect(R(x), R(1236), R(2), R(30)).fill({ color: O, alpha: 0.5 });
-    for (const x of [cx - 46, cx + 46]) { g.moveTo(R(x), R(1048)).lineTo(R(x), R(1096)).stroke({ width: R(3), color: O }); g.circle(R(x), R(1106), R(16)).fill(0xffe08a); g.circle(R(x), R(1106), R(34)).fill({ color: 0xffd98a, alpha: 0.22 }); }
-    g.rect(R(L + 30), R(1128), R(70), R(6)).fill(0x8a5a33);                                     // kệ
-    g.rect(R(L + 200), R(1128), R(70), R(6)).fill(0x8a5a33);
-    for (const x of [L + 40, L + 62, L + 84, L + 210, L + 232, L + 254]) g.roundRect(R(x), R(1110), R(14), R(18), R(3)).fill(0xe8d5b0).stroke({ width: R(2), color: O });
-    g.rect(R(L + 4), R(1044), R(W - 8), R(232)).stroke({ width: R(5), color: O });             // khung cửa
+    g.rect(R(L + 6), R(1046), R(W - 12), R(B - 1046)).fill(0x4a2d1c);
+    g.rect(R(L + 6), R(1046), R(W - 12), R(120)).fill(0x6b4328);
+    g.rect(R(L + 6), R(1166), R(W - 12), R(96)).fill(0x5a3822);
+    // bảng thực đơn + máy pha trên tường sau
+    g.roundRect(R(L + 26), R(1112), R(84), R(54), R(4)).fill(0x2a3a30).stroke({ width: R(3), color: 0x8a5a33 });
+    for (const y of [1126, 1140, 1154]) g.rect(R(L + 36), R(y), R(46 - (y % 3) * 8), R(3)).fill({ color: 0xf3ead7, alpha: 0.75 });
+    g.roundRect(R(cx - 40), R(1190), R(92), R(64), R(6)).fill(0xb9b3a8).stroke({ width: R(3), color: O });
+    g.rect(R(cx - 30), R(1180), R(72), R(12)).fill(0x8f8a80).stroke({ width: R(2), color: O });
+    g.circle(R(cx - 14), R(1216), R(9)).fill(0x4a4a4a); g.circle(R(cx + 26), R(1216), R(9)).fill(0x4a4a4a);
+    for (const x of [cx - 52, cx + 62]) { g.moveTo(R(x), R(1046)).lineTo(R(x), R(1096)).stroke({ width: R(3), color: O }); g.circle(R(x), R(1106), R(16)).fill(0xffe08a); g.circle(R(x), R(1106), R(8)).fill(0xfff3c4); }
+    g.rect(R(L + 190), R(1170), R(90), R(6)).fill(0x8a5a33);                                     // kệ
+    for (const x of [L + 198, L + 222, L + 246, L + 266]) g.roundRect(R(x), R(1148), R(14), R(22), R(3)).fill(0xe8d5b0).stroke({ width: R(2), color: O });
+    g.rect(R(L + 10), R(1262), R(W - 20), R(10)).fill(0x8a5a33);                                // mặt quầy
+    g.rect(R(L + 10), R(1272), R(W - 20), R(48)).fill(0x7a4b2e);                                 // thân quầy
+    for (let i = 1; i < 5; i++) g.rect(R(L + 10 + i * ((W - 20) / 5)), R(1280), R(2), R(32)).fill({ color: O, alpha: 0.5 });
+    g.rect(R(L - 4), R(1320), R(W + 8), R(B - 1320)).fill(0xcdbfa6).stroke({ width: R(3), color: O });   // bậc thềm đá che chân cửa cuốn cũ
+    g.rect(R(L + 2), R(1044), R(W - 4), R(276)).stroke({ width: R(5), color: O });             // khung cửa
     // mái hiên sọc
-    for (let i = 0; i < 10; i++) g.rect(R(L - 10 + i * 32), R(1000), R(32), R(46)).fill(i % 2 ? 0xfffaf1 : 0xd9463b);
-    g.rect(R(L - 10), R(1000), R(320), R(46)).stroke({ width: R(4), color: O });
-    for (let i = 0; i < 10; i++) { const x = L - 10 + i * 32 + 16; g.moveTo(R(x + 16), R(1046)).arc(R(x), R(1046), R(16), 0, Math.PI).closePath().fill(i % 2 ? 0xfffaf1 : 0xd9463b); }
+    const n = 11, x0 = cx - (n * 32) / 2;
+    for (let i = 0; i < n; i++) g.rect(R(x0 + i * 32), R(1000), R(32), R(46)).fill(i % 2 ? 0xfffaf1 : 0xd9463b);
+    g.rect(R(x0), R(1000), R(n * 32), R(46)).stroke({ width: R(4), color: O });
+    for (let i = 0; i < n; i++) { const x = x0 + i * 32 + 16; g.moveTo(R(x + 16), R(1046)).arc(R(x), R(1046), R(16), 0, Math.PI).closePath().fill(i % 2 ? 0xfffaf1 : 0xd9463b); }
     // bảng hiệu
     g.roundRect(R(cx - 136), R(890), R(272), R(86), R(10)).fill(0x2f4a3a).stroke({ width: R(5), color: O });
     g.roundRect(R(cx - 126), R(900), R(252), R(66), R(6)).stroke({ width: R(2), color: 0xc8a46a });

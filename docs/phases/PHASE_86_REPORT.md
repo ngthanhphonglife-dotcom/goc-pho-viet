@@ -645,6 +645,13 @@ Anh gửi video game Tiny Coffee Shop Story và nhờ vẽ lại trong quán v�
 - Bản 3 còn lại: màn pha chế từng bước (cối xay → tay cầm → nén → máy espresso → nước nóng → đá → rót ly) rồi đặt ly lên khay.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh chụp lại)
 
+## 0.101.76: mặt tiền quán khi khai trương hết dính cái cũ
+
+- Anh báo: ngoài phố, khi khai trương quán mới còn dính phần cũ. Soi ra: ảnh căn nhà có sẵn cửa cuốn đóng và bảng "CHO THUÊ" (rộng cx ± 168, cao y 1100–1343 theo toạ độ phố), còn lòng quán vẽ bằng mã chỉ rộng 284 và cao tới 1272, nên hai bên và dưới vẫn lộ nan cửa cuốn.
+- `World.placeShop` (stage open): vẽ lại phủ kín khung cửa cuốn (344 x 300): lòng quán ấm, bảng thực đơn nhỏ, máy pha, đèn treo, kệ lọ, quầy gỗ, bậc thềm đá che chân cửa; mái hiên sọc 11 sọc căn giữa cửa; bảng hiệu giữ nguyên.
+- Test: phase50 (mặt tiền theo giai đoạn) qua; kiểm bằng ảnh chụp trước / sau ở phố 2D.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh chụp lại)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
