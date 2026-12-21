@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
+import { Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
 import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
 import type { FloorGuest } from "../core/ShopFloor";
 import type { InteriorView, Near } from "./Interior";
@@ -6,12 +6,12 @@ import { loadImage } from "../core/preload";
 
 /**
  * 0.101.67 — Trong quán nhìn ngang (mặt cắt 2D, cùng phong cách chibi với ngoài phố).
- * Nền phòng 1080 x 1977 vẽ có phối cảnh nhẹ; đồ nội thất là sprite rời; người đi bằng bảng đi bộ chibi (Character).
- * Mọi toạ độ ở đây là "px phòng" (1080 rộng). Độ sâu: zIndex = y của chân. Tỉ lệ người / đồ theo y (xa nhỏ, gần to).
+ * Nền phòng 2880 x 1977 (khung ngang, dựng bằng tools/gen_room_wide.py) vẽ có phối cảnh nhẹ; đồ nội thất là sprite rời; người đi bằng bảng đi bộ chibi (Character).
+ * Mọi toạ độ ở đây là "px phòng" (2880 rộng). Độ sâu: zIndex = y của chân. Tỉ lệ người / đồ theo y (xa nhỏ, gần to).
  * Cùng giao diện với Interior (hit / nearby / tripTo / errand / roam / doorPush ...) nên World và Boot dùng chung.
  */
 const BASE = import.meta.env.BASE_URL + "art/room2/";
-export const RW = 1080;
+export const RW = 2880;
 export const RH = 1977;
 const Y0 = 1353;
 /** Tỉ lệ theo độ sâu: sát tường sau 0.62, càng gần người chơi càng to. */
@@ -20,21 +20,23 @@ const sc = (y: number) => 0.64 + (y - Y0) * 0.00108;
 const PH = 255;
 /** Bề rộng sàn: mép trái chạy chéo theo tường trái, mép phải sát khung cửa. */
 const leftB = (y: number) => Math.max(46, 284 - (y - Y0) * 0.99 + 22);
-const RIGHT = 1040;
+const rightB = (y: number) => RW - leftB(y);
 const BACK_Y = 1372, FRONT_Y = 1975;
-const COUNTER = { x0: 250, x1: 810, y: 1950, band: 34 };
-const HOME = { x: 850, y: 1928 };
+const COUNTER = { x0: 1700, x1: 2260, y: 1950, band: 34 };
+const HOME = { x: 2300, y: 1928 };
 /** Ô khách đứng gọi món ở quầy (phía trên mặt quầy). */
-const SLOT_Y = 1892, SLOTS = [{ x: 380 }, { x: 530 }, { x: 680 }];
-const DOOR = { x: 935, y: 1384 };
+const SLOT_Y = 1892, SLOTS = [{ x: 1830 }, { x: 1980 }, { x: 2130 }];
+const DOOR = { x: 2215, y: 1384 };
 const LANE_Y = 1478;
 /** Bàn (chân bàn). Hai cột chừa lối giữa; ghế trái = chẵn, ghế phải = lẻ. */
-const DEFAULT_TABLES = [{ x: 235, y: 1535 }, { x: 560, y: 1535 }, { x: 885, y: 1535 }, { x: 300, y: 1670 }, { x: 820, y: 1670 }];
+const DEFAULT_TABLES = [{ x: 560, y: 1535 }, { x: 1010, y: 1535 }, { x: 1460, y: 1535 }, { x: 790, y: 1670 }, { x: 1240, y: 1670 }];
 const TABLES: { x: number; y: number }[] = DEFAULT_TABLES.map((t) => ({ ...t }));
 const SEAT_DX = 112;
-const STAFF_SPOT = [{ x: 205, y: 1928 }, { x: 935, y: 1928 }];
-const WAITER_SPOT = { x: 110, y: 1850 };
-const STAGE = { x: 110, y: 1790 };
+const STAFF_SPOT = [{ x: 1655, y: 1928 }, { x: 2385, y: 1928 }];
+const WAITER_SPOT = { x: 1590, y: 1880 };
+const STAGE = { x: 470, y: 1850 };
+/** Tủ lạnh sau quầy (vật cản + vùng cấm đặt bàn). */
+const FRIDGE = { x: 1900, y: 1470, x0: 1820, x1: 1980, y0: 1400, y1: 1480 };
 const FURN = 0.86;
 
 type Item = { w: number; h: number };
@@ -97,7 +99,7 @@ export class SideRoom {
   // khung nhìn
   private fit = { k: 1, x: 0, y: 0 };
   private css = { w: 0, h: 0 };
-  private cam = { x: 540 };
+  private cam = { x: RW / 2 };
   private k0 = 1;
   outdoor = false;
 
@@ -117,7 +119,7 @@ export class SideRoom {
     this.loading ??= (async () => {
       const j = await (await fetch(BASE + "room2.json")).json() as { room: [number, number]; items: Record<string, [number, number]> };
       const names = Object.keys(j.items);
-      const room = await loadImage(BASE + "room.jpg");
+      const room = await loadImage(BASE + "room_wide.jpg");
       const imgs = await Promise.all(names.map((n) => loadImage(BASE + n + ".png")));
       this.it.set("room", Texture.from(room));
       names.forEach((n, i) => { this.it.set(n, Texture.from(imgs[i])); this.meta[n] = { w: j.items[n][0], h: j.items[n][1] }; });
@@ -149,7 +151,7 @@ export class SideRoom {
     if (this.ready) this.build();
   }
 
-  setOutdoor(_on: boolean): void { this.outdoor = false; this.trip = null; this.free = false; this.hp = { ...HOME }; this.roam = { x: 0, y: 0 }; this.hv = 0; this.idleT = 0; this.doorPush = 0; this.cam.x = 540; if (this.css.w) this.layout(this.css.w, this.css.h); }
+  setOutdoor(_on: boolean): void { this.outdoor = false; this.trip = null; this.free = false; this.hp = { ...HOME }; this.roam = { x: 0, y: 0 }; this.hv = 0; this.idleT = 0; this.doorPush = 0; this.cam.x = RW / 2; if (this.css.w) this.layout(this.css.w, this.css.h); }
   setGoal(_hot: string | null): void { /* chỉ có ngoài phố */ }
   xeomRide(): void { /* chỉ có ngoài phố */ }
   hitCart(): number | null { return null; }
@@ -159,12 +161,13 @@ export class SideRoom {
   // ------------------------------------------------------------------ khung nhìn
   layout(cssW: number, cssH: number): void {
     this.css = { w: cssW, h: cssH };
-    const wide = cssW > cssH * 1.1;
-    const k = wide ? (cssH * 0.92) / 1500 : Math.max(cssW / RW, (cssH * 0.92) / 2100);
+    // chơi ngang: đáy phòng nằm trên thanh menu dưới (82% chiều cao), cả bề rộng phòng vừa khít màn hình
+    const bottom = cssH * (cssW > cssH * 1.1 ? 0.82 : 0.88);
+    const k = Math.max(cssW / RW, bottom / RH);
     this.k0 = k;
     const vw = cssW / k;
     this.cam.x = vw >= RW ? RW / 2 : Math.max(vw / 2, Math.min(RW - vw / 2, this.cam.x));
-    this.fit = { k, x: cssW / 2 - this.cam.x * k, y: cssH * 0.88 - RH * k };
+    this.fit = { k, x: cssW / 2 - this.cam.x * k, y: bottom - RH * k };
     this.root.scale.set(k / this.rs);
     this.root.position.set(this.fit.x, this.fit.y);
   }
@@ -204,16 +207,21 @@ export class SideRoom {
     const bg = new Graphics(); bg.rect(-3000 * R, -3000 * R, 7000 * R, 7000 * R).fill(0x2b1b1b);
     this.bgC.addChild(bg);
     const room = new Sprite(this.it.get("room")); room.width = RW * R; room.height = RH * R; this.bgC.addChild(room);
+    // dải dưới đáy phòng (sau thanh menu dưới): lật gương phần sàn sát đáy cho liền, khỏi lộ viền đen
+    const rt = this.it.get("room")!, EXT = 420;
+    const ext = new Sprite(new Texture({ source: rt.source, frame: new Rectangle(0, rt.height - EXT, rt.width, EXT) }));
+    ext.width = RW * R; ext.height = -EXT * R; ext.position.set(0, (RH + EXT) * R);
+    this.bgC.addChild(ext);
     // bảng tên quán trên tường (trên cửa sổ)
     this.plaque = new Graphics();
-    this.plaque.roundRect(R * 365, R * 572, R * 350, R * 100, R * 14).fill(0x2e3b33).stroke({ width: 7 * R, color: 0x8a5a33, join: "round" });
+    this.plaque.roundRect(R * 1002, R * 930, R * 336, R * 100, R * 14).fill(0x2e3b33).stroke({ width: 7 * R, color: 0x8a5a33, join: "round" });
     // chữ trên bảng tên: dựng mới mỗi lần (lớp `over` bị huỷ cùng các con khi dựng lại / giải phóng)
     this.brandT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 40, fill: 0xfff3e0 } });
     this.brandT.anchor.set(0.5);
     this.starT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 28, fill: 0xf2c26b } });
     this.starT.anchor.set(0.5);
     this.over.addChild(this.plaque, this.brandT, this.starT);
-    this.brandT.position.set(540 * R, 608 * R); this.starT.position.set(540 * R, 650 * R);
+    this.brandT.position.set(1170 * R, 966 * R); this.starT.position.set(1170 * R, 1008 * R);
     this.brandT.text = ""; this.starT.text = "";
     // quầy dọc tường sau
     const cw = COUNTER.x1 - COUNTER.x0;
@@ -221,16 +229,16 @@ export class SideRoom {
     this.spr("counter_f", cx, COUNTER.y + 4, ck, 0.5, 1, COUNTER.y);
     this.spr("counter_b", cx, COUNTER.y + 4 - 286 * ck + 16 * ck, ck, 0.5, 1, 1000);
     this.pastryS = this.spr("pastry", cx + cw * 0.27, COUNTER.y + 4 - 286 * ck + 36 * ck, 0.5, 0.5, 1, COUNTER.y + 0.5);
-    this.fridgeS = this.dep("fridge", 232, 1470, 0.95, 0.99, 1470);
+    this.fridgeS = this.dep("fridge", FRIDGE.x, FRIDGE.y, 0.95, 0.99, FRIDGE.y);
     // đồ luôn có
-    this.dep("bookshelf", 190, 1408, 0.62, 0.99, 1408);
-    this.dep("palm", 92, 1560, 1.0);
-    this.dep("monstera", 1020, 1620, 0.95, 0.98);
-    this.dep("catbed", 70, 1950, 0.9, 0.9);
-    this.spr("succulent", 470, 1152, 0.5, 0.5, 1, 1152, this.bgC);
-    this.spr("clock", 1010, 618, 0.62, 0.5, 0.5, 0, this.bgC);
-    this.bonsai = this.dep("succulent", 560, 1478, 0.75, 0.98, 1478); this.bonsai.visible = false;
-    this.frameS = this.spr("frame", 890, 628, 0.66, 0.5, 0.5, 0, this.bgC);
+    this.dep("bookshelf", 420, 1408, 0.62, 0.99, 1408);
+    this.dep("palm", 400, 1580, 1.0);
+    this.dep("monstera", 2560, 1640, 0.95, 0.98);
+    this.dep("catbed", 190, 1950, 0.9, 0.9);
+    this.spr("succulent", 700, 1152, 0.5, 0.5, 1, 1152, this.bgC);
+    this.spr("clock", 1170, 1120, 0.62, 0.5, 0.5, 0, this.bgC);
+    this.bonsai = this.dep("succulent", 1235, 1478, 0.75, 0.98, 1478); this.bonsai.visible = false;
+    this.frameS = this.spr("frame", 1920, 1010, 0.66, 0.5, 0.5, 0, this.bgC);
     this.stageS = this.dep("stage", STAGE.x, STAGE.y, 0.95, 0.95); this.stageS.visible = false;
     // bàn + ghế
     TABLES.forEach((t, i) => {
@@ -248,7 +256,7 @@ export class SideRoom {
       this.layer.addChild(c, tx); this.tabNo.push({ g: c, t: tx });
     });
     // đèn lồng treo trần
-    for (const [x, y, k] of [[640, 430, 0.8], [880, 470, 0.7]] as const) { const l = this.spr("lantern", x, y, k, 0.5, 0, 6000, this.over); this.lanterns.push(l); }
+    for (const [x, y, k] of [[1000, 880, 0.8], [1900, 880, 0.7]] as const) { const l = this.spr("lantern", x, y, k, 0.5, 0, 6000, this.over); this.lanterns.push(l); }
     this.drawDecor();
   }
 
@@ -314,12 +322,12 @@ export class SideRoom {
     return [{ x: DOOR.x, y: DOOR.y }, ...this.route({ x: DOOR.x, y: LANE_Y }, { x: SLOTS[slot].x, y: SLOT_Y })];
   }
   private obstacles(): { x0: number; x1: number; y0: number; y1: number }[] {
-    const o = [{ x0: COUNTER.x0 - 10, x1: COUNTER.x1, y0: COUNTER.y - COUNTER.band, y1: COUNTER.y + 6 }, { x0: 150, x1: 262, y0: 1400, y1: 1480 }];
+    const o = [{ x0: COUNTER.x0 - 10, x1: COUNTER.x1, y0: COUNTER.y - COUNTER.band, y1: COUNTER.y + 6 }, { x0: FRIDGE.x0, x1: FRIDGE.x1, y0: FRIDGE.y0, y1: FRIDGE.y1 }];
     for (let i = 0; i < this.lay.tables; i++) { const t = TABLES[i], s = sc(t.y); o.push({ x0: t.x - (SEAT_DX + 50) * s, x1: t.x + (SEAT_DX + 50) * s, y0: t.y - 24 * s, y1: t.y + 16 * s }); }
     return o;
   }
   blocked(x: number, y: number): boolean {
-    if (y < BACK_Y || y > FRONT_Y || x < leftB(y) || x > RIGHT) return true;
+    if (y < BACK_Y || y > FRONT_Y || x < leftB(y) || x > rightB(y)) return true;
     for (const r of this.obstacles()) if (inRect(x, y, r)) return true;
     return false;
   }
@@ -335,7 +343,7 @@ export class SideRoom {
   private static readonly CELL = 20;
   private static readonly GX0 = 40;
   private static readonly GY0 = 1370;
-  private static readonly GW = 52;
+  private static readonly GW = 142;
   private static readonly GH = 32;
   private cellFree(cx: number, cy: number): boolean {
     if (cx < 0 || cy < 0 || cx >= SideRoom.GW || cy >= SideRoom.GH) return false;
@@ -507,7 +515,7 @@ export class SideRoom {
       const d = near(sd);
       if (d < LIM && (!best || d < best.d)) best = { d, r: { kind: "dirty", seat: sd, label: `Dọn bàn ${(sd >> 1) + 1}` } };
     }
-    if (!best && me.y < 1430 && me.x > 840) best = { d: 0, r: { kind: "door", label: "Ra phố" } };
+    if (!best && me.y < 1430 && me.x > DOOR.x - 120) best = { d: 0, r: { kind: "door", label: "Ra phố" } };
     return best ? best.r : null;
   }
 
@@ -542,7 +550,7 @@ export class SideRoom {
         this.free = true; this.idleT = 0;
         if (Math.abs(vx) > 0.08) { this.hdir = vx > 0 ? 1 : -1; }
         dir = this.hdir;
-        const into = this.hp.x > 850 && this.hp.y < 1400 && this.roam.y < -0.45;
+        const into = this.hp.x > DOOR.x - 120 && this.hp.y < 1400 && this.roam.y < -0.45;
         this.doorPush = into ? this.doorPush + dt : 0;
         anim = "walk";
       } else if (this.free) {
@@ -581,8 +589,8 @@ export class SideRoom {
   private canPlace(i: number, x: number, y: number): string {
     const s = sc(y), r = this.tableRect(x, y);
     if (y < 1520 || y > 1860) return "Đặt bàn trong khoảng sàn giữa quán.";
-    if (r.x0 < leftB(y) + 8 || r.x1 > 1005) return "Bàn sát tường quá.";
-    const zones = [{ x0: COUNTER.x0 - 20, x1: COUNTER.x1 + 20, y0: SLOT_Y - 95, y1: COUNTER.y + 10 }, { x0: 150, x1: 262, y0: 1400, y1: 1500 }, { x0: 880, x1: 1040, y0: 1380, y1: 1560 }];
+    if (r.x0 < leftB(y) + 8 || r.x1 > rightB(y) - 30) return "Bàn sát tường quá.";
+    const zones = [{ x0: COUNTER.x0 - 20, x1: COUNTER.x1 + 20, y0: SLOT_Y - 95, y1: COUNTER.y + 10 }, { x0: FRIDGE.x0 - 10, x1: FRIDGE.x1 + 10, y0: 1400, y1: 1500 }, { x0: DOOR.x - 140, x1: DOOR.x + 160, y0: 1380, y1: 1560 }];
     for (const z of zones) if (r.x0 < z.x1 && r.x1 > z.x0 && r.y0 < z.y1 && r.y1 > z.y0) return "Chỗ này vướng quầy hoặc lối ra vào.";
     for (let j = 0; j < this.lay.tables; j++) {
       if (j === i) continue;

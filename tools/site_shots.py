@@ -9,7 +9,8 @@ for i in range(1, 11):
     p = os.path.join(src, f"shot-{i}.png")
     if not os.path.exists(p): continue
     im = Image.open(p).convert("RGB")
-    im = im.resize((420, round(im.height * 420 / im.width)), Image.LANCZOS)
+    W = 840 if im.width > im.height else 420   # từ 0.101.72 chụp ngang
+    im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS)
     im.save(os.path.join(out, f"shot-{i}.jpg"), quality=84, optimize=True, progressive=True)
     im.save(os.path.join(out, f"shot-{i}.webp"), quality=82, method=6)
     print(i, im.size)

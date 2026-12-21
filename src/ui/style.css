@@ -263,6 +263,11 @@ body {
 
 /* ---------------- Xoay dọc ---------------- */
 #rotate { display: none; }
+/* 0.101.72: game chỉ chơi ngang; máy / cửa sổ đang dọc thì nhắc xoay (test đặt gpv.test.norotate) */
+@media (orientation: portrait) {
+  html.need-land #rotate { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; background: #fbe8c8; color: #4b2e2e; font: 700 20px/1.4 "Be Vietnam Pro", sans-serif; text-align: center; }
+  html.need-land #rotate img { border-radius: 22px; }
+}
 
 /* ---------------- Chơi ngang (màn hình rộng ≥ 1,2 lần cao) ----------------
    Khung game phủ kín cửa sổ; đơn vị tính theo chiều cao; HUD nhỏ lại và bám các góc. */
@@ -270,8 +275,8 @@ body {
   :root { --app-w: 100vw; --base-u: calc(calc(var(--dvh) * 100) / 1080 * 0.9); }
   #ui, #controls { --u: calc(var(--base-u) * var(--hud) * 0.86); }
   .bottom-nav { left: 50%; right: auto; width: calc(1056 * var(--u)); margin-left: calc(-528 * var(--u)); }
-  .joystick { bottom: calc(var(--safe-b) + 40 * var(--u)); }
-  .interact { bottom: calc(var(--safe-b) + 60 * var(--u)); }
+  #controls .joystick { bottom: calc(var(--safe-b) + 40 * var(--u)); }
+  #controls .interact { bottom: calc(var(--safe-b) + 60 * var(--u)); right: calc(var(--safe-r) + 230 * var(--u)); }
   .toast { bottom: calc(340 * var(--u)); }
 }
 

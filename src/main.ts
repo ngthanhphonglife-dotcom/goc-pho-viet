@@ -98,3 +98,6 @@ if ("serviceWorker" in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register(import.meta.env.BASE_URL + "sw.js").catch((e) => console.warn("SW:", e));
   });
 }
+
+// 0.101.72: chỉ chơi ngang — máy đang dọc thì hiện lời nhắc xoay (test tắt bằng gpv.test.norotate)
+try { if (sessionStorage.getItem("gpv.test.norotate") !== "1") document.documentElement.classList.add("need-land"); } catch { /* bỏ qua */ }

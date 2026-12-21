@@ -602,6 +602,22 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chỉ chụp lại ảnh)
 
+## 0.101.72: chuyển game sang chỉ chơi màn hình ngang; phòng trong quán rộng
+
+Anh muốn chỉ chơi ngang để có nhiều diện tích làm. Phố, menu, bảng pha chế và các bảng khác vốn đã có bố cục ngang (media query ≥ 6:5), nên việc chính là trong quán và cấu hình xoay máy.
+- **App iOS:** `Info.plist` (nhánh `app-capacitor`) chỉ còn `LandscapeLeft` / `LandscapeRight` cho iPhone và iPad, iPad thêm `UIRequiresFullScreen` (App Store bắt buộc khi không hỗ trợ đủ hướng). Web: `manifest.webmanifest` `"orientation": "landscape"`; màn hình đang dọc hiện lời nhắc "Xoay ngang điện thoại để chơi" (`#rotate`, class `need-land`; test tắt bằng `gpv.test.norotate`).
+- **Phòng trong quán rộng 2880 x 1977** (trước 1080 x 1977): `tools/gen_room_wide.py` dựng từ ảnh phòng cũ (nay là `tools/art/room_src.jpg`, không còn nằm trong `public/`): sàn gạch chiếu lại theo phối cảnh nhẹ hơn, tâm giữa phòng, tường vữa và ván ốp lặp theo chu kỳ, hai đầu tường trái / phải (lật), hai cửa sổ và cửa ra vào dán từ ảnh gốc. Ảnh 1,2 MB. Nếu anh nhờ Gemini vẽ phòng ngang thật thì thay `room_wide.jpg` và chỉnh vị trí đồ.
+- **Bố cục mới:** cả bề rộng phòng vừa khít màn hình (k = bề rộng / 2880), đáy phòng ở 82% chiều cao, trên thanh menu. Quầy ở góc dưới bên phải sát cửa (x 1700–2260), chủ quán ở đầu phải quầy, khách ra quầy chỉ vài bước; 5 bàn xếp rộng ở nửa trái và giữa (x 560–1460), còn nhiều chỗ để kéo bàn; tủ lạnh, giá sách, cây, mèo, sân khấu nhạc dời theo. Bảng tên quán, đồng hồ, tranh dời xuống phần tường thấp vì phần trên của phòng bị cắt trên điện thoại.
+- **Nút:** cần điều khiển và nút "Phục vụ ở quầy" trong chế độ ngang trước đây bị luật CSS sau ghi đè (đè lên cột nút bên phải); nay dùng `#controls .joystick / .interact`: cần điều khiển ở góc dưới trái, nút tương tác dời sang trái cột nút.
+- **Tìm đường:** lưới A* rộng 142 x 32 ô (trước 52 x 32); luật đặt bàn: vùng cấm quanh tủ lạnh và cửa theo toạ độ mới.
+- **Ảnh cửa hàng:** iPhone chụp ngang 2868 x 1320 (`tools/store/playwright.config.ts`, vùng an toàn trái / phải 59), iPad vẫn ngang 2752 x 2064; ảnh 09 đổi thành "trong quán" (thay ảnh cơ quan, đơn vị).
+- Test: `playwright.config.ts` thêm dự án "iPhone 15 ngang (844x390@3)"; `phase86_sideroom`, `phase86_arrange` qua cả dọc lẫn ngang (toạ độ cập nhật); `phase0` manifest đổi sang "landscape".
+- **Trang web giới thiệu:** ảnh game chụp ngang (840 x 388, hướng dẫn 800 x 370), khung điện thoại ngang, `site.css` chỉnh lại lưới và cỡ khung, chuỗi `?v=20261221a`; "Bản kế tiếp" ở `cap-nhat.html` và `tinh-nang.html` ghi quán nhìn ngang, chơi màn hình ngang, kéo thả bàn (vi + en).
+- Test: `phase0` ca "Master UI sắc nét" ở màn dọc rớt vì backing store 780 so với 1170 (rớt cả ở bản trước thay đổi này: mặc định chất lượng Vừa, 2 điểm ảnh, từ 0.101.64), không liên quan.
+- Chưa làm: dọn phòng nhìn chéo cũ (bước 4), sân hiên, sự kiện Giáng sinh.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh ngang, chữ)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

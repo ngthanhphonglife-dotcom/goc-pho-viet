@@ -97,11 +97,27 @@ test("ảnh App Store", async ({ page }, info) => {
   await page.screenshot({ path: out("08_tuyen_truyen") });
   await G(page, "(g.dialogue.close(), 0)");
   await page.waitForTimeout(800);
-  // 09. Cơ quan, đơn vị (0.38): ngân hàng, điện lực, quản lý thị trường, trường học
-  await G(page, "(t.set(6, H(9)), b.officesPanel.show('nganhang'), 0)");
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: out("09_co_quan") });
-  await G(page, "(b.officesPanel.close(), 0)");
+});
+
+/** Ảnh 09: trong quán nhìn ngang (khách ra quầy gọi món, vài khách đã ngồi). */
+test("ảnh App Store: trong quán", async ({ page }, info) => {
+  test.setTimeout(400_000);
+  const out = (n: string) => `docs/store/${info.project.name}/${n}.png`;
+  await boot(page, info.project.metadata?.safe as Safe, { fx: true, life: true, customers: true, zones: true, seasons: true, side: true, dream: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-field="shop"]').fill("Cà Phê Góc Phố");
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.evaluate(`(() => { const g = window.__gpv, w = g.world; w.customers.autoSpawn = false; w.customers.clear(); g.time.set(5, 10 * 60 + 20); g.state.update((d) => { d.reputation = 186; d.repLevel = 4; d.money = 2480000; d.dream = { stage: 'open', signed: 1, opened: 1, paidWeek: 1 }; d.cafe = { ...(d.cafe || {}), owned: ['table4', 'table5', 'pastry', 'tranh', 'denlong', 'caycanh'] }; d.tips = ['Upgrade', 'Decorate', 'Map', 'Offices', 'Ingredients', 'Reputation', 'Bag', 'QuestLog', 'Season', 'Journal', 'Plans']; }); g.boot.ui?.setQuestMode?.('mini'); })()`);
+  await page.waitForTimeout(2500);
+  await page.evaluate(`window.__gpv.boot.toggleInside(true)`);
+  await page.waitForFunction(() => (window as any).__gpv.world.inside === true, undefined, { timeout: 60_000 });
+  // khách vào, hai người ra quầy, vài người đã ngồi
+  await page.evaluate(`(() => { const w = window.__gpv.world, F = window.__gpv.boot.floor; for (let i = 0; i < 700; i++) { w.step(0.1); if (i === 350) { const g = F.guests.filter((x) => x.state === 'order' && x.slot !== undefined); for (const x of g.slice(0, 2)) F.serve(x.uid, 2); } } })()`);
+  await page.waitForTimeout(1800);
+  await page.evaluate(`(() => { const w = window.__gpv.world; for (let i = 0; i < 40; i++) w.step(0.1); })()`);
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: out("09_trong_quan") });
 });
 
 /**
