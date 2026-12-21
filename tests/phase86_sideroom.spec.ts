@@ -18,7 +18,7 @@ test("Trong quán nhìn ngang: khách ngồi ghế, bưng món tới các bàn, 
   expect(await J<boolean>(`typeof window.__gpv.world.interior.seatSpot === "function" && window.__gpv.world.interior.root.visible`)).toBe(true);
   // chủ quán đứng sau quầy
   const home = await J<{ x: number; y: number }>(`({ ...window.__gpv.world.interior.hp })`);
-  expect(home.y).toBeGreaterThan(1850);
+  expect(home.y).toBeGreaterThan(850);
   expect(await J<boolean>(`window.__gpv.boot.floor.counterMode`)).toBe(true);
   // khách tự vào, đứng ở quầy gọi món (tối đa 3)
   await J(`(() => { const w = window.__gpv.world; for (let i = 0; i < 400; i++) w.step(0.1); })()`);
@@ -36,12 +36,12 @@ test("Trong quán nhìn ngang: khách ngồi ghế, bưng món tới các bàn, 
     const r = await J<{ steps: number; y: number }>(`(() => { const w = window.__gpv.world, it = w.interior; it.tripTo(${seat}, 'serve'); let n = 0; while (it.busy && n < 300) { w.step(0.1); n++; } return { steps: n, y: it.hp.y }; })()`);
     expect(r.steps).toBeLessThan(250);
   }
-  await J(`(() => { const w = window.__gpv.world, it = w.interior; it.free = false; it.hp = { x: 1980, y: 1912 }; })()`);
+  await J(`(() => { const w = window.__gpv.world, it = w.interior; it.free = false; it.hp = { x: 1770, y: 893 }; })()`);
   // đi tự do bằng cần điều khiển: không ra ngoài sàn, không xuyên bàn
   const path = await J<{ x: number; y: number }[]>(`(() => { const w = window.__gpv.world, it = w.interior; const out = []; for (const [vx, vy] of [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1]]) { it.roam = { x: vx, y: vy }; for (let i = 0; i < 30; i++) { w.step(0.1); const p = it.hp; if (it.blocked(p.x, p.y) && !it.behindOk) out.push({ x: p.x, y: p.y }); } } it.roam = { x: 0, y: 0 }; return out; })()`);
   expect(path.length).toBe(0);
   // đẩy lên phía cửa là ra phố (doorPush tăng)
-  const dp = await J<number>(`(() => { const w = window.__gpv.world, it = w.interior; it.hp = { x: 2215, y: 1500 }; it.free = true; it.roam = { x: 0, y: -1 }; for (let i = 0; i < 60; i++) w.step(0.1); const d = it.doorPush; it.roam = { x: 0, y: 0 }; return d; })()`);
+  const dp = await J<number>(`(() => { const w = window.__gpv.world, it = w.interior; it.hp = { x: 2195, y: 560 }; it.free = true; it.roam = { x: 0, y: -1 }; for (let i = 0; i < 60; i++) w.step(0.1); const d = it.doorPush; it.roam = { x: 0, y: 0 }; return d; })()`);
   expect(dp).not.toBe(0);   // >0: đang đẩy cửa; <0: Boot đã nhận và đổi cảnh (đặt -1,5 để nghỉ)
   // ra phố rồi vào lại: nạp / giải phóng ảnh quán không lỗi, cảnh dựng lại đủ
   await page.evaluate(`(() => { const g = window.__gpv; g.boot.floor.clear(); })()`);

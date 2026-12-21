@@ -71,14 +71,14 @@ const TILE = 1080;
 const FOCUS_SCREEN = 0.62;
 /** Chơi ngang: tỉ lệ rộng/cao từ mức này trở lên; chiều cao phố nhìn thấy; vị trí đường chân nhân vật trên màn hình. */
 const LANDSCAPE_RATIO = 1.2;
-const LAND_VIEW_H = 1900;
+const LAND_VIEW_H = 1650;
 /** Chơi dọc: bề ngang phố nhìn thấy (trước là 1080 — mọi thứ to, thấy ít nhà). */
 const VIEW_W = 1600;
 /** Dải vỉa hè bên này đường vẽ thêm dưới mép phố, để lùi camera ra mà không hở nền. */
 const EXT = 1500;
 /** Chơi dọc: chiều cao phố nhìn thấy tối thiểu (từ đỉnh trời tới 200 đơn vị dưới mép đường) — màn hình dài phóng to vừa đủ, không còn dải vỉa hè trống phía dưới. */
 const PORTRAIT_SPAN = 3100;
-const LAND_FOCUS = 0.52;
+const LAND_FOCUS = 0.56;
 /** Lớp đạo cụ nằm ngay sau lớp này. */
 const ACTORS_AFTER = "main";
 
