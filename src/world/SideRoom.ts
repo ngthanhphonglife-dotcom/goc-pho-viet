@@ -29,9 +29,8 @@ const SLOT_Y = 1892, SLOTS = [{ x: 380 }, { x: 530 }, { x: 680 }];
 const DOOR = { x: 935, y: 1384 };
 const LANE_Y = 1478;
 /** Bàn (chân bàn). Hai cột chừa lối giữa; ghế trái = chẵn, ghế phải = lẻ. */
-const TABLES = [{ x: 235, y: 1535 }, { x: 560, y: 1535 }, { x: 885, y: 1535 }, { x: 300, y: 1670 }, { x: 820, y: 1670 }];
-/** Đường đi giữa các bàn: hành lang trước quầy (y 1800), hành lang giữa hai hàng bàn (y 1600), lối giữa (x 560). */
-const HUB = { x: 560, y: 1800 }, MID_Y = 1600, GAP_X = 398;
+const DEFAULT_TABLES = [{ x: 235, y: 1535 }, { x: 560, y: 1535 }, { x: 885, y: 1535 }, { x: 300, y: 1670 }, { x: 820, y: 1670 }];
+const TABLES: { x: number; y: number }[] = DEFAULT_TABLES.map((t) => ({ ...t }));
 const SEAT_DX = 112;
 const STAFF_SPOT = [{ x: 205, y: 1928 }, { x: 935, y: 1928 }];
 const WAITER_SPOT = { x: 110, y: 1850 };
@@ -76,6 +75,7 @@ export class SideRoom {
   private pastryS: Sprite | null = null;
   private fridgeS: Sprite | null = null;
   private stageS: Sprite | null = null;
+  private tpKey = "";
   private lay = { tables: 3, decor: [] as string[], pastry: false, kitchen: false };
   private layKey = "";
   private skyKey = "";
@@ -198,6 +198,7 @@ export class SideRoom {
     for (const c of [...this.layer.children]) if (c !== this.marks) c.destroy({ children: true });
     for (const c of [...this.bgC.children, ...this.over.children]) c.destroy({ children: true });
     this.tabS = []; this.stoolS = []; this.tabNo = []; this.lanterns = [];
+    this.pathCache.clear();
     const R = this.rs;
     // nền phòng
     const bg = new Graphics(); bg.rect(-3000 * R, -3000 * R, 7000 * R, 7000 * R).fill(0x2b1b1b);
@@ -310,14 +311,14 @@ export class SideRoom {
   }
   /** Đường đi từ cửa tới ô quầy. */
   private counterPath(slot: number): Pt[] {
-    return [{ x: DOOR.x, y: DOOR.y }, { x: 970, y: LANE_Y }, { x: 970, y: SLOT_Y }, { x: SLOTS[slot].x, y: SLOT_Y }];
+    return [{ x: DOOR.x, y: DOOR.y }, ...this.route({ x: DOOR.x, y: LANE_Y }, { x: SLOTS[slot].x, y: SLOT_Y })];
   }
   private obstacles(): { x0: number; x1: number; y0: number; y1: number }[] {
     const o = [{ x0: COUNTER.x0 - 10, x1: COUNTER.x1, y0: COUNTER.y - COUNTER.band, y1: COUNTER.y + 6 }, { x0: 150, x1: 262, y0: 1400, y1: 1480 }];
     for (let i = 0; i < this.lay.tables; i++) { const t = TABLES[i], s = sc(t.y); o.push({ x0: t.x - (SEAT_DX + 50) * s, x1: t.x + (SEAT_DX + 50) * s, y0: t.y - 24 * s, y1: t.y + 16 * s }); }
     return o;
   }
-  private blocked(x: number, y: number): boolean {
+  blocked(x: number, y: number): boolean {
     if (y < BACK_Y || y > FRONT_Y || x < leftB(y) || x > RIGHT) return true;
     for (const r of this.obstacles()) if (inRect(x, y, r)) return true;
     return false;
@@ -329,21 +330,105 @@ export class SideRoom {
     if (!this.blocked(p.x, p.y + dy)) return { x: p.x, y: p.y + dy };
     return p;
   }
-  /** Đường đi cho chủ quán / người phụ: vòng qua đầu phải của quầy để vào / ra khỏi chỗ sau quầy. */
-  private route(a: Pt, b: Pt): Pt[] {
-    // từ điểm p ra "nút giữa" (HUB) của hành lang trước quầy; hàng bàn trên đi qua hành lang giữa hai hàng
-    const toHub = (p: Pt): Pt[] => p.y < 1600 ? [{ x: p.x, y: MID_Y }, { x: HUB.x, y: MID_Y }, { ...HUB }] : [{ x: p.x, y: HUB.y }];
-    const out: Pt[] = [...toHub(a), ...toHub(b).reverse(), b];
-    return out.filter((q, i) => i === 0 || Math.hypot(q.x - out[i - 1].x, q.y - out[i - 1].y) > 1);
+  // ------------------------------------------------------------------ tìm đường (lưới 20 px, A*)
+  private pathCache = new Map<string, Pt[] | null>();
+  private static readonly CELL = 20;
+  private static readonly GX0 = 40;
+  private static readonly GY0 = 1370;
+  private static readonly GW = 52;
+  private static readonly GH = 32;
+  private cellFree(cx: number, cy: number): boolean {
+    if (cx < 0 || cy < 0 || cx >= SideRoom.GW || cy >= SideRoom.GH) return false;
+    return !this.blocked(SideRoom.GX0 + cx * SideRoom.CELL, SideRoom.GY0 + cy * SideRoom.CELL);
   }
-  /** Đường vào / ra của khách: cửa → làn sau → lối giữa hoặc mép ngoài → ghế. */
-  private guestPath(seat: number): Pt[] {
-    const sp = this.seatSpot(seat), ti = Math.min(TABLES.length - 1, seat >> 1);
-    const pts: Pt[] = [{ x: DOOR.x, y: DOOR.y }, { x: DOOR.x, y: LANE_Y }];
-    if (ti < 3) { pts.push({ x: sp.x, y: LANE_Y }, { x: sp.x, y: sp.y }); return pts; }
-    // hàng bàn dưới: xuống qua khe giữa bàn 1 và 2, đi hành lang giữa, xuống lối giữa rồi tới ghế từ phía trước
-    pts.push({ x: GAP_X, y: LANE_Y }, { x: GAP_X, y: MID_Y }, { x: HUB.x, y: MID_Y }, { x: HUB.x, y: sp.y + 70 }, { x: sp.x, y: sp.y + 70 }, { x: sp.x, y: sp.y });
-    return pts;
+  private toCell(p: Pt): { cx: number; cy: number } | null {
+    const c0 = Math.round((p.x - SideRoom.GX0) / SideRoom.CELL), r0 = Math.round((p.y - SideRoom.GY0) / SideRoom.CELL);
+    if (this.cellFree(c0, r0)) return { cx: c0, cy: r0 };
+    for (let r = 1; r <= 5; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      if (this.cellFree(c0 + dx, r0 + dy)) return { cx: c0 + dx, cy: r0 + dy };
+    }
+    return null;
+  }
+  private lineClear(a: Pt, b: Pt): boolean {
+    const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8);
+    for (let i = 1; i < n; i++) { const f = i / n; if (this.blocked(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f)) return false; }
+    return true;
+  }
+  /** Các ô đi tới được từ điểm xuất phát (để kiểm tra bàn đặt không bít lối). */
+  private reachable(from: Pt): Set<number> | null {
+    const st = this.toCell(from);
+    if (!st) return null;
+    const W = SideRoom.GW, seen = new Set<number>([st.cy * W + st.cx]), q = [st];
+    for (let h = 0; h < q.length; h++) {
+      const c = q[h];
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = c.cx + dx, ny = c.cy + dy, k = ny * W + nx;
+        if (!seen.has(k) && this.cellFree(nx, ny)) { seen.add(k); q.push({ cx: nx, cy: ny }); }
+      }
+    }
+    return seen;
+  }
+  /** Đường đi (không gồm điểm đầu) từ a tới b né bàn ghế và quầy; null nếu không có lối. */
+  private walkPath(a: Pt, b: Pt): Pt[] | null {
+    const key = `${Math.round(a.x / 4)},${Math.round(a.y / 4)}>${Math.round(b.x / 4)},${Math.round(b.y / 4)}`;
+    if (this.pathCache.has(key)) return this.pathCache.get(key)!;
+    const res = this.astar(a, b);
+    if (this.pathCache.size > 400) this.pathCache.clear();
+    this.pathCache.set(key, res);
+    return res;
+  }
+  private astar(a: Pt, b: Pt): Pt[] | null {
+    if (this.lineClear(a, b)) return [b];
+    const sc0 = this.toCell(a), gc = this.toCell(b);
+    if (!sc0 || !gc) return null;
+    const W = SideRoom.GW, N = W * SideRoom.GH, g = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
+    const idx = (c: { cx: number; cy: number }) => c.cy * W + c.cx, gi = idx(gc);
+    const hf = (i: number) => { const dx = Math.abs((i % W) - gc.cx), dy = Math.abs(Math.floor(i / W) - gc.cy); return Math.max(dx, dy) + 0.41 * Math.min(dx, dy); };
+    const open: number[] = [idx(sc0)]; g[idx(sc0)] = 0;
+    const f = new Float32Array(N); f[idx(sc0)] = hf(idx(sc0));
+    while (open.length) {
+      let bi = 0; for (let i = 1; i < open.length; i++) if (f[open[i]] < f[open[bi]]) bi = i;
+      const cur = open.splice(bi, 1)[0];
+      if (cur === gi) break;
+      closed[cur] = 1;
+      const cx = cur % W, cy = Math.floor(cur / W);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const nx = cx + dx, ny = cy + dy;
+        if (!this.cellFree(nx, ny)) continue;
+        if (dx && dy && (!this.cellFree(cx + dx, cy) || !this.cellFree(cx, cy + dy))) continue;
+        const ni = ny * W + nx;
+        if (closed[ni]) continue;
+        const ng = g[cur] + (dx && dy ? 1.41 : 1);
+        if (ng < g[ni]) { g[ni] = ng; from[ni] = cur; f[ni] = ng + hf(ni); if (!open.includes(ni)) open.push(ni); }
+      }
+    }
+    if (from[gi] < 0 && gi !== idx(sc0)) return null;
+    const cells: Pt[] = [];
+    for (let i = gi; i >= 0; i = from[i]) { cells.push({ x: SideRoom.GX0 + (i % W) * SideRoom.CELL, y: SideRoom.GY0 + Math.floor(i / W) * SideRoom.CELL }); if (i === idx(sc0)) break; }
+    cells.reverse();
+    // rút gọn: đi thẳng được tới điểm xa nhất thì bỏ các điểm giữa
+    const pts: Pt[] = [a, ...cells.slice(1), b], out: Pt[] = [];
+    let cur = pts[0], i = 0;
+    while (i < pts.length - 1) {
+      let j = pts.length - 1;
+      while (j > i + 1 && !this.lineClear(cur, pts[j])) j--;
+      out.push(pts[j]); cur = pts[j]; i = j;
+    }
+    return out;
+  }
+  /** Đường đi cho chủ quán / người phụ / khách: không gồm điểm đầu. */
+  private route(a: Pt, b: Pt): Pt[] { return this.walkPath(a, b) ?? [b]; }
+  /** Điểm đứng trước ghế (phía trước bàn) để khách tới rồi ngồi xuống. */
+  private seatApproach(seat: number): Pt {
+    const sp = this.seatSpot(seat);
+    return { x: sp.x, y: sp.y + 30 * sp.s };
+  }
+  /** Đường vào / ra của khách: cửa → (tìm đường né bàn) → ghế. */
+  guestPath(seat: number): Pt[] {
+    const sp = this.seatSpot(seat);
+    return [{ x: DOOR.x, y: DOOR.y }, ...this.route({ x: DOOR.x, y: LANE_Y }, this.seatApproach(seat)), { x: sp.x, y: sp.y }];
   }
   private along(pts: Pt[], u: number): { p: Pt; dir: 1 | -1 } {
     const segs = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y)), tot = segs.reduce((a, b) => a + b, 0) || 1;
@@ -479,6 +564,77 @@ export class SideRoom {
     return this.char("hero", v.me.look);
   }
 
+  // ------------------------------------------------------------------ sắp xếp bàn (kéo thả)
+  arrange = false;
+  onArrange: (pos: Pt[]) => void = () => {};
+  onArrangeFail: (msg: string) => void = () => {};
+  adrag: { i: number; x: number; y: number; ok: boolean; moved: boolean; reason: string } | null = null;
+  private tableRect(x: number, y: number, pad = 0) { const s = sc(y); return { x0: x - (SEAT_DX + 50) * s - pad, x1: x + (SEAT_DX + 50) * s + pad, y0: y - 24 * s - pad, y1: y + 16 * s + pad }; }
+  /** Đặt bàn theo vị trí đã lưu (null / thiếu = vị trí mặc định). */
+  private setTablePos(pos?: ({ x: number; y: number } | null)[]): void {
+    for (let i = 0; i < TABLES.length; i++) { const p = pos?.[i]; TABLES[i] = p ? { x: p.x, y: p.y } : { ...DEFAULT_TABLES[i] }; }
+    this.pathCache.clear();
+    if (this.ready) this.build();
+  }
+  setArrange(on: boolean): void { this.arrange = on; this.adrag = null; if (on) { this.trip = null; this.free = false; this.hp = { ...HOME }; this.npc.clear(); } }
+  /** Kiểm tra một chỗ đặt bàn: trong sàn, không đè bàn khác / quầy / tủ lạnh, không bít lối đi. */
+  private canPlace(i: number, x: number, y: number): string {
+    const s = sc(y), r = this.tableRect(x, y);
+    if (y < 1520 || y > 1860) return "Đặt bàn trong khoảng sàn giữa quán.";
+    if (r.x0 < leftB(y) + 8 || r.x1 > 1005) return "Bàn sát tường quá.";
+    const zones = [{ x0: COUNTER.x0 - 20, x1: COUNTER.x1 + 20, y0: SLOT_Y - 95, y1: COUNTER.y + 10 }, { x0: 150, x1: 262, y0: 1400, y1: 1500 }, { x0: 880, x1: 1040, y0: 1380, y1: 1560 }];
+    for (const z of zones) if (r.x0 < z.x1 && r.x1 > z.x0 && r.y0 < z.y1 && r.y1 > z.y0) return "Chỗ này vướng quầy hoặc lối ra vào.";
+    for (let j = 0; j < this.lay.tables; j++) {
+      if (j === i) continue;
+      const o = this.tableRect(TABLES[j].x, TABLES[j].y, 14);
+      if (r.x0 < o.x1 && r.x1 > o.x0 && r.y0 < o.y1 && r.y1 > o.y0) return "Đè lên bàn khác.";
+    }
+    // thử đặt rồi xem mọi ghế và ô quầy còn tới được từ cửa không
+    const old = TABLES[i]; TABLES[i] = { x, y };
+    let bad = "";
+    try {
+      const reach = this.reachable({ x: DOOR.x, y: LANE_Y }), W = SideRoom.GW;
+      const need: Pt[] = [HOME, ...SLOTS.map((sl) => ({ x: sl.x, y: SLOT_Y }))];
+      for (let t = 0; t < this.lay.tables * 2; t++) need.push(this.seatApproach(t));
+      if (!reach) bad = "Bàn bít lối vào.";
+      else for (const q of need) { const c = this.toCell(q); if (!c || !reach.has(c.cy * W + c.cx)) { bad = "Bàn bít lối đi tới ghế."; break; } }
+    } finally { TABLES[i] = old; }
+    void s;
+    return bad;
+  }
+  arrangeDown(px: number, py: number): boolean {
+    if (!this.arrange || !this.ready) return false;
+    const p = this.toRoom(px, py);
+    let best = -1, bd = 1e9;
+    for (let i = 0; i < this.lay.tables; i++) {
+      const t = TABLES[i], s = sc(t.y);
+      if (Math.abs(p.x - t.x) < (SEAT_DX + 70) * s && p.y > t.y - 140 * s && p.y < t.y + 40 * s) { const d = Math.hypot(p.x - t.x, (p.y - t.y) * 2); if (d < bd) { bd = d; best = i; } }
+    }
+    if (best < 0) return false;
+    this.adrag = { i: best, x: TABLES[best].x, y: TABLES[best].y, ok: true, moved: false, reason: "" };
+    return true;
+  }
+  arrangeMove(px: number, py: number): void {
+    const d = this.adrag;
+    if (!d) return;
+    const p = this.toRoom(px, py);
+    const x = Math.round(p.x / 10) * 10, y = Math.round((p.y + 20) / 10) * 10;
+    if (x === d.x && y === d.y) return;
+    d.x = x; d.y = y; d.moved = true;
+    d.reason = this.canPlace(d.i, x, y); d.ok = !d.reason;
+  }
+  arrangeUp(cancelled: boolean): void {
+    const d = this.adrag;
+    this.adrag = null;
+    if (!d || !d.moved || cancelled) return;
+    if (!d.ok) { this.onArrangeFail(d.reason || "Không đặt được ở đây."); return; }
+    TABLES[d.i] = { x: d.x, y: d.y };
+    this.pathCache.clear();
+    this.trip = null; this.npc.clear();
+    this.build();
+    this.onArrange(TABLES.map((t) => ({ ...t })));
+  }
+
   // ------------------------------------------------------------------ mỗi khung
   update(v: InteriorView, dt: number): void {
     if (!this.root.visible || !this.tex || !this.ready) return;
@@ -486,7 +642,9 @@ export class SideRoom {
     this.dt = dt;
     if (v.layout) {
       const key = `${v.layout.tables}|${v.layout.decor.join(",")}|${v.layout.pastry ? 1 : 0}|${v.layout.kitchen ? 1 : 0}`;
-      if (key !== this.layKey) { this.layKey = key; this.lay = { tables: Math.min(TABLES.length, v.layout.tables), decor: [...v.layout.decor], pastry: v.layout.pastry, kitchen: !!v.layout.kitchen }; this.drawDecor(); }
+      const tpKey = JSON.stringify(v.layout.tablePos ?? null);
+      if (tpKey !== this.tpKey) { this.tpKey = tpKey; this.setTablePos(v.layout.tablePos); }
+      if (key !== this.layKey) { this.layKey = key; this.pathCache.clear(); this.lay = { tables: Math.min(TABLES.length, v.layout.tables), decor: [...v.layout.decor], pastry: v.layout.pastry, kitchen: !!v.layout.kitchen }; this.drawDecor(); }
     }
     this.drawSky(v.minute);
     if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, 320 / Math.max(1, this.brandT.width / this.rs)) * this.rs); }
@@ -555,6 +713,13 @@ export class SideRoom {
     }
     // ghế có khách ngồi thì ghế vẫn hiện (người ngồi đè lên); ly bẩn, đĩa món, bóng bay, nốt nhạc, vòng tiến độ
     const m = this.marks.clear();
+    if (this.arrange) {
+      for (let i = 0; i < this.lay.tables; i++) {
+        const t = this.adrag && this.adrag.i === i ? { x: this.adrag.x, y: this.adrag.y } : TABLES[i], s = sc(t.y), ok = !this.adrag || this.adrag.i !== i || this.adrag.ok, col = ok ? 0x3f8a3a : 0xd9463b;
+        m.ellipse(R(t.x), R(t.y + 6 * s), R((SEAT_DX + 52) * s), R(34 * s)).fill({ color: col, alpha: this.adrag?.i === i ? 0.28 : 0.12 }).stroke({ width: R(4), color: col, alpha: 0.85 });
+        m.circle(R(t.x), R(t.y + 6 * s), R(7)).fill({ color: col, alpha: 0.9 });
+      }
+    }
     const tc = (ti: number) => { const t = TABLES[Math.min(TABLES.length - 1, ti)], s = sc(t.y); return { x: t.x, y: t.y - 90 * s, s }; };
     for (const ti of new Set((v.partySeats ?? []).map((i) => i >> 1))) {
       const c = tc(ti);

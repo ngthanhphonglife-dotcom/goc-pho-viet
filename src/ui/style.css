@@ -363,6 +363,7 @@ body {
 /* Phase 65: nút Vào quán / Ra phố (chỉ hiện khi đã khai trương mặt bằng), dưới menu phải */
 .inside-btn { position: absolute; right: calc(20 * var(--u)); top: calc(970 * var(--u)); width: calc(150 * var(--u)); min-height: calc(96 * var(--u)); padding: calc(8 * var(--u)); background: var(--primary); color: #fff; font-weight: 800; font-size: calc(28 * var(--u)); line-height: 1.15; border: calc(4 * var(--u)) solid var(--cream); border-radius: calc(24 * var(--u)); box-shadow: 0 0 0 calc(3 * var(--u)) var(--ink), var(--shadow); }
 .inside-btn[hidden] { display: none; }
+.arrange-btn { top: calc(1090 * var(--u)); }
 
 /* Phase 73: bảng phiếu món trong quán (mỗi khách chờ món một phiếu; chạm phiếu = đi phục vụ bàn đó) */
 .tickets { position: absolute; pointer-events: auto; touch-action: pan-x; left: calc(20 * var(--u)); top: calc(268 * var(--u)); width: calc(870 * var(--u)); display: flex; gap: calc(12 * var(--u)); overflow-x: auto; padding: calc(6 * var(--u)); scrollbar-width: none; }

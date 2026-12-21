@@ -821,6 +821,7 @@ export class World {
   private viewW = 1080;
   private vel = 0;
   private target: number | null = null;
+  private arrangeId = -1;
   private drag: { id: number; startX: number; startY: number; lastX: number; lastY?: number; lastT: number; t0: number; moved: boolean } | null = null;
   private ring: { x: number; y: number; t: number } | null = null;
   private hotspotHandlers: ((h: Hotspot) => void)[] = [];
@@ -1764,6 +1765,12 @@ export class World {
     el.addEventListener("pointerdown", (e) => {
       if (!this.interactive || this.drag || (e.pointerType === "mouse" && e.button !== 0)) return;
       const p = local(e);
+      if (this.inside && this.useSide && this.side.arrange && this.side.arrangeDown(p.x, p.y)) {   // 0.101.71: kéo bàn trong quán
+        this.arrangeId = e.pointerId;
+        try { el.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
+        this.dirty = true;
+        return;
+      }
       this.drag = { id: e.pointerId, startX: p.x, startY: p.y, lastX: p.x, lastT: performance.now(), t0: performance.now(), moved: false };
       this.decorDrag = null;
       if (this.editMode) {
@@ -1776,6 +1783,7 @@ export class World {
       try { el.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
     });
     el.addEventListener("pointermove", (e) => {
+      if (this.arrangeId === e.pointerId) { const q = local(e); this.side.arrangeMove(q.x, q.y); this.dirty = true; return; }
       const d = this.drag;
       if (!d || d.id !== e.pointerId) return;
       const p = local(e);
@@ -1800,6 +1808,7 @@ export class World {
       d.lastX = p.x;
     });
     const end = (e: PointerEvent, cancelled: boolean) => {
+      if (this.arrangeId === e.pointerId) { this.arrangeId = -1; this.side.arrangeUp(cancelled); this.dirty = true; return; }
       const d = this.drag;
       if (!d || d.id !== e.pointerId) return;
       this.drag = null;
