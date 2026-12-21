@@ -69,6 +69,7 @@ import { weekdayOf } from "../core/GameState";
 import { WeatherPanel } from "../screens/WeatherPanel";
 import { QuestSystem, type QuestDef } from "../core/QuestSystem";
 import { Dialogue } from "../ui/Dialogue";
+import { CounterScene } from "../ui/CounterScene";
 import { dialogueFor } from "../data/dialogues";
 import { QuestDonePanel, QuestLogPanel, QuestOfferPanel } from "../screens/QuestPanels";
 import type { Character } from "../world/Character";
@@ -339,6 +340,11 @@ export class Boot {
   ingredientsPanel!: IngredientsPanel;
   stallPanel!: StallPanel;
   brewPanel!: BrewPanel;
+  /** 0.101.74: cận cảnh khách ở quầy (gọi món / đưa ly). */
+  counterScene!: CounterScene;
+  private orderNo = 0;
+  /** Đang chạy cảnh cận cảnh quầy (chặn chạm khách khác). */
+  private busyScene = false;
   ordersPanel!: OrdersPanel;
   shopPanel!: ShopPanel;
   summaryPanel!: DaySummaryPanel;
@@ -621,6 +627,7 @@ export class Boot {
     this.specialsPanel = new SpecialsPanel(this.hosts.app, this.specials, { tryBrew: (id) => void this.trySpecial(id), changed: () => this.specialsChanged(), toast: (t) => this.ui.toast(t, 3200) });
     this.stallPanel.onSpecials = () => this.specialsPanel.show();
     this.brewPanel = new BrewPanel(this.hosts.app);
+    this.counterScene = new CounterScene(this.hosts.app);
     this.brewPanel.fxOn = () => this.fx.on;
     this.brewPanel.scene = () => {   // 0.102: nền phố theo giờ và thời tiết
       const v = this.state.value, h = v.minuteOfDay / 60, k = v.weather.kind ?? "sunny";
@@ -2835,6 +2842,7 @@ export class Boot {
       this.controls.reset();
       this.floor.clear();
       this.floor.counterMode = on && this.world.useSide;
+      this.orderNo = 0;
       if (on) this.world.customers.clear();
       this.world.setInside(on, !on && this.wantIso());
     });
@@ -2849,13 +2857,25 @@ export class Boot {
 
   /** Phase 65: chạm khách trong quán — khay có món thì mang ra, chưa có thì pha ngay. */
   async floorTap(uid: number): Promise<void> {
+    if (this.busyScene) return;
     const g = this.floor.guests.find((x) => x.uid === uid && x.state === "order");
     if (!g) return;
     if (g.recipe === PASTRY.id) { this.pastrySale(g, false); return; }
     const r = this.biz.recipe(g.recipe);
+    const gname = g.special && isSpecialId(g.special) ? SPECIAL_BY_ID[g.special].name : TYPES[g.type as CustomerType]?.name ?? "Khách";
+    // 0.101.74: khách đứng ở quầy → cận cảnh: chào, khách gọi món, phiếu "Đơn số N"; đưa ly xong khách cảm ơn
+    const cs = this.floor.counterMode && g.slot !== undefined ? { look: g.look, name: gname, say: `Cho một ${unitOf(r)} ${r.name.toLowerCase()} nha!`, icon: r.icon, drink: r.name, no: ++this.orderNo } : null;
     const q = this.biz.takeReady(g.recipe);
-    if (q !== null) { this.floorSale(g, q, false); return; }
-    if (this.biz.canMake(r) < 1) { sfx.play("error"); this.ui.toast(`Hết nguyên liệu pha ${r.name}. Mở Nguyên liệu để mua thêm.`); return; }
+    if (q === null && this.biz.canMake(r) < 1) { sfx.play("error"); this.ui.toast(`Hết nguyên liệu pha ${r.name}. Mở Nguyên liệu để mua thêm.`); return; }
+    if (cs) {
+      this.busyScene = true;
+      try { await this.counterScene.order(cs); } finally { this.busyScene = false; }
+      if (this.abortTalk || this.screen !== "game" || g.state !== "order" || !this.floor.guests.includes(g)) { if (q !== null) this.biz.addReady(r.id, q); return; }
+    }
+    if (q !== null) {
+      if (cs) { this.busyScene = true; try { await this.counterScene.handoff(cs); } finally { this.busyScene = false; } if (g.state !== "order" || !this.floor.guests.includes(g)) { this.biz.addReady(r.id, q); return; } }
+      this.floorSale(g, q, false); return;
+    }
     this.brewingFor = r.id;
     const q1 = await this.brewPanel.show(r, { look: g.look, name: g.special && isSpecialId(g.special) ? SPECIAL_BY_ID[g.special].name : TYPES[g.type as CustomerType]?.name ?? "Khách", say: `Cho một ${unitOf(r)} ${r.name.toLowerCase()} nha!` });
     this.brewingFor = null;
@@ -2863,6 +2883,7 @@ export class Boot {
     const q2 = q1 === null ? null : this.biz.use(r, q1);
     if (q2 === null) return;
     this.healthBrewed();
+    if (cs && g.state === "order" && this.floor.guests.includes(g)) { this.busyScene = true; try { await this.counterScene.handoff(cs); } finally { this.busyScene = false; } }
     if (g.state === "order" && this.floor.guests.includes(g)) this.floorSale(g, q2, false);
     else this.ui.toast(this.biz.addReady(r.id, q2) ? "Khách về mất rồi — ly để lên khay." : "Khách về mất rồi, khay cũng đầy…");
   }

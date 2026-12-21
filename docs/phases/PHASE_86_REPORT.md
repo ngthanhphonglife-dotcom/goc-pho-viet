@@ -637,6 +637,14 @@ Anh gửi video game Tiny Coffee Shop Story và nhờ vẽ lại trong quán v�
 - Test: `phase86_sideroom`, `phase86_arrange` (toạ độ quầy mới) qua cả ngang lẫn dọc.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh chụp lại)
 
+## 0.101.75: cận cảnh khách ở quầy (bản 2/3 dựng lại trong quán)
+
+- **Cảnh mới** (`src/ui/CounterScene.ts`, CSS cuối `style.css`): chạm khách đang đứng ở quầy thì hiện cận cảnh: nền quầy đá cẩm thạch (`art/brew/inside_day_l.jpg`, phủ kín màn hình, mặt quầy luôn trong khung), chân dung khách lớn sau quầy (nhép nhẹ khi nói), khung thoại chữ chạy. Trình tự: "Chào mừng quý khách!" → khách gọi món (câu cũ "Cho một ly … nha!") → nút trả lời ("Được rồi!" / "Có ngay ạ!" / "Dạ, em làm liền!") → phiếu kẹp giấy "Đơn số N" kèm hình ly + tên món → vào pha như cũ. Đưa ly: ly hiện trên quầy, "Mời bạn dùng!" → khách "Cảm ơn!" → khách nhận ly, tính tiền như cũ. Chạm khung để bỏ qua chữ chạy / câu; không có tiếng thoại (anh dặn).
+- `Boot.floorTap`: chỉ dùng cảnh cho khách ở ô quầy (`slot`), kiểm hết nguyên liệu trước khi mở cảnh; khách bỏ đi trong lúc cảnh chạy thì trả ly về khay; `busyScene` chặn chạm khách khác. Số đơn `orderNo` tính lại mỗi lần vào quán.
+- Test: `tests/phase86_counter.spec.ts` (chào, gọi món, trả lời, phiếu, đưa ly, tiền tăng); các test cũ tắt cảnh bằng `gpv.test.nocscene` (`helpers.boot`, bật bằng `cscene: true`). Cũng bổ sung bản dịch tiếng Anh các câu mới và lời nhắc xoay ngang (thiếu từ 0.101.72, làm rớt phase23 English).
+- Bản 3 còn lại: màn pha chế từng bước (cối xay → tay cầm → nén → máy espresso → nước nóng → đá → rót ly) rồi đặt ly lên khay.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh chụp lại)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

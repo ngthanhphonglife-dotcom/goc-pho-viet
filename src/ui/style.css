@@ -447,3 +447,31 @@ body {
 .tut-text { color: #4b2e2e; }
 
 @supports (height: 1dvh) { :root { --dvh: 1dvh; } }
+
+/* 0.101.74 — cận cảnh khách ở quầy (bản 2 dựng lại trong quán) */
+.cscene { position: absolute; inset: 0; z-index: 60; background: #3a2a22; opacity: 0; transition: opacity 160ms ease-out; pointer-events: auto; overflow: hidden; }
+.cscene.open { opacity: 1; }
+.cscene[hidden] { display: none; }
+.cs-stage { position: absolute; background-size: 100% 100%; background-repeat: no-repeat; --s: 1; }
+/* chỉ lộ phần phía trên mặt quầy (y 805 / 1080) */
+.cs-clip { position: absolute; left: 0; top: 0; width: 100%; height: 74.5%; overflow: hidden; }
+.cs-face { position: absolute; left: 36%; bottom: -2%; height: 53%; transform: translateX(-50%); transform-origin: 50% 100%; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 6px 10px rgba(60, 36, 20, 0.28)); animation: cs-in 320ms ease-out both; }
+.cs-face.talk { animation: cs-in 320ms ease-out both, cs-talk 0.42s ease-in-out infinite; }
+@keyframes cs-in { from { opacity: 0; transform: translateX(-50%) translateY(6%); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes cs-talk { 0%, 100% { margin-bottom: 0; } 50% { margin-bottom: 0.9%; } }
+.cs-cup { position: absolute; left: 36%; top: 65%; height: 12%; transform: translateX(-50%); animation: cs-pop 280ms ease-out both; filter: drop-shadow(0 4px 4px rgba(60, 36, 20, 0.3)); }
+.cs-box { position: absolute; left: 50%; top: 77.5%; width: 46%; height: 11.5%; box-sizing: border-box; padding: 1.1% 2% 1%; border-radius: calc(26px * var(--s)); background: rgba(255, 249, 235, 0.96); border: calc(5px * var(--s)) solid #e0a23a; box-shadow: 0 calc(8px * var(--s)) calc(20px * var(--s)) rgba(75, 46, 46, 0.3); color: #4b2e2e; font-family: "Be Vietnam Pro", sans-serif; }
+.cs-box.me { border-color: #7a9a87; background: rgba(243, 250, 244, 0.97); }
+.cs-name { position: absolute; left: 3%; top: 0; transform: translateY(-62%); padding: 0.2% 2.2%; border-radius: calc(16px * var(--s)); background: #AE1C3F; color: #fff; font-weight: 800; font-size: calc(26px * var(--s)); line-height: 1.4; }
+.cs-box.me .cs-name { background: #4d7a5e; }
+.cs-text { margin: 0; padding-top: 1.4%; font-weight: 700; font-size: calc(34px * var(--s)); line-height: 1.25; }
+.cs-choices { position: absolute; left: 50%; top: 62%; width: 46%; display: flex; flex-direction: column; align-items: flex-end; gap: calc(12px * var(--s)); }
+.cs-choice { min-width: 36%; padding: calc(14px * var(--s)) calc(34px * var(--s)); border-radius: calc(26px * var(--s)); border: calc(5px * var(--s)) solid #8a5a33; background: #fff3d6; color: #4b2e2e; font: 800 calc(34px * var(--s)) "Be Vietnam Pro", sans-serif; cursor: pointer; box-shadow: 0 calc(5px * var(--s)) 0 #c98f3e; animation: cs-pop 240ms ease-out both; }
+.cs-choice.pressed { transform: translateY(2px); box-shadow: 0 2px 0 #c98f3e; }
+.cs-ticket { position: absolute; left: 60%; top: 14%; width: calc(300px * var(--s)); height: calc(340px * var(--s)); box-sizing: border-box; padding: calc(110px * var(--s)) calc(30px * var(--s)) calc(30px * var(--s)); background: url("/art/items/p96_ticket1.png") center / 100% 100% no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: calc(6px * var(--s)); color: #4b2e2e; font-family: "Be Vietnam Pro", sans-serif; text-align: center; transform: rotate(3deg); animation: cs-pop 320ms cubic-bezier(.3, 1.5, .5, 1) both; }
+.cs-ticket img { height: calc(84px * var(--s)); }
+.cs-t-no { font-weight: 800; font-size: calc(24px * var(--s)); white-space: nowrap; }
+.cs-t-drink { font-weight: 800; font-size: calc(24px * var(--s)); line-height: 1.15; color: #AE1C3F; }
+@keyframes cs-pop { from { opacity: 0; transform: scale(0.6) translateX(var(--tx, 0)); } to { opacity: 1; transform: scale(1) translateX(var(--tx, 0)); } }
+.cs-cup { --tx: -50%; }
+@media (prefers-reduced-motion: reduce) { .cs-face, .cs-face.talk, .cs-cup, .cs-ticket, .cs-choice { animation: none; } }
