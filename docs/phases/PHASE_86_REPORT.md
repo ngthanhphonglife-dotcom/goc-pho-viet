@@ -555,6 +555,18 @@ Từ video 21:13 và các đánh giá / email trên App Store (xem `claude/web-p
 - Còn lại: trong quán nhìn chéo vẫn là kiểu cũ; anh chọn hướng A (mặt cắt ngang 2D), đang chờ duyệt ảnh mẫu.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.67: trong quán nhìn ngang (mặt cắt 2D), bước 1 + 2 + 3
+
+- Video 21/12: trong quán là phòng nhìn chéo kiểu cũ, nhỏ, lệch phong cách chibi ngoài phố, đồ chồng nhau, người bé, trắng loè khi đổi cảnh. Anh chọn hướng A: mặt cắt ngang 2D. Anh nhờ Gemini vẽ phòng trống, quầy, bộ bàn ghế và bộ đồ trang trí.
+- Ảnh Gemini được cắt nền và tách từng món (29 sprite, `public/art/room2/`, ~2,8 MB). Nền phòng 1080 x 1977 (JPG). Quầy tách làm hai lớp (đồ trên quầy / mặt đá và thân gỗ) để chủ quán và nhân viên đứng **giữa** hai lớp: thấy nửa thân trên sau quầy.
+- `src/world/SideRoom.ts` (mới): cùng giao diện với `Interior` (hit / nearby / tripTo / errand / roam / doorPush / layout / panBy / release / setTextures) nên Boot dùng chung. Người là `Character` chibi (bảng đi bộ, dáng ngồi, nói, vẫy), tỉ lệ theo độ sâu y; zIndex = y của chân.
+- 5 bàn (2 cột chừa lối giữa, bàn 5 ở giữa hàng trước), mỗi bàn 2 ghế; khách vào từ cửa (làn sau, lối giữa hoặc mép ngoài, rồi tới ghế), ngồi bằng dáng ngồi chibi, ra về đi ngược lại. Bong bóng món + thanh kiên nhẫn, ly bẩn, đĩa món, bóng bay tiệc, nốt nhạc, vòng tiến độ giữ như cũ.
+- Chủ quán: đi bằng cần điều khiển (trượt dọc bàn, quầy; vòng qua đầu phải quầy để ra khỏi chỗ sau quầy), bưng món / lau bàn tới cả 10 ghế, về quầy. Đẩy cần lên phía cửa 0,3 giây là ra phố (không còn bước đổi cảnh 1 giây trắng: chỉ còn mờ 0,35 giây).
+- `World`: `isoRoom` (phòng nhìn chéo, còn dùng cho phố nhìn chéo) + `side` (phòng mới); `interior` là getter chọn theo `inside`. Vào quán chỉ nạp ~3 MB ảnh quán mới (không nạp bộ ảnh nhìn chéo ~vài chục MB) nên vào quán nhanh hơn. Quay lại phòng cũ: `localStorage["gpv.room.iso"] = "1"` (bước 4 sẽ xoá hẳn).
+- Test: `tests/phase86_sideroom.spec.ts` (khách ngồi đúng ghế, chạm khách, bưng tới 10 ghế, đi tự do không xuyên bàn, đẩy cửa). Test các phase cũ 65–82 ép dùng phòng cũ (`helpers.boot` đặt `gpv.test.isoroom`), sẽ chuyển dần ở bước 4.
+- Còn lại (bước 4): xoá phòng nhìn chéo trong quán, đổi các test cũ; khách chỉ 5 bộ có dáng ngồi riêng (ban_nam, ban_nu, chutu, mai, ongbay), các bộ khác ngồi bằng nửa thân trên.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

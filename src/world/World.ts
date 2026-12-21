@@ -13,6 +13,7 @@ import { Customers, type Customer } from "./Customers";
 import { Traffic, type VehicleMeta } from "./Traffic";
 import { Patrol } from "./Patrol";
 import { StaffView, STALL_K, STALL_DY, type StaffShown } from "./StaffView";
+import { SideRoom } from "./SideRoom";
 import { Interior, ISO_ITEMS, ISO_HERO, type InteriorView, type IsoMeta } from "./Interior";
 import type { PoseMeta } from "./HeroAI";
 import type { GuestMeta } from "./GuestAI";
@@ -128,7 +129,11 @@ export class World {
   /** Phase 41: người phụ quán đứng cạnh xe; Boot cập nhật danh sách đang trong ca. */
   staffView!: StaffView;
   /** Phase 65: cảnh trong quán (ẩn phố khi đang ở trong). */
-  interior!: Interior;
+  isoRoom!: Interior;
+  /** 0.101.67: trong quán nhìn ngang 2D (cùng phong cách chibi với phố). Đặt localStorage gpv.room.iso = "1" để quay lại phòng nhìn chéo cũ. */
+  side!: SideRoom;
+  private useSide = (() => { try { return localStorage.getItem("gpv.room.iso") !== "1" && sessionStorage.getItem("gpv.test.isoroom") !== "1"; } catch { return true; } })();
+  get interior(): Interior | SideRoom { return this.inside && this.useSide ? this.side : this.isoRoom; }
   /** Phase 65: đang ở trong quán. */
   inside = false;
   /** Phase 76: Ra phố bằng phố nhìn chéo (cảnh quán + phố), chủ quán đứng ở xe cà phê. */
@@ -896,8 +901,9 @@ export class World {
     this.patrol = new Patrol(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.patrol.nav = this.nav;
     this.staffView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors);
-    this.interior = new Interior(this.charMeta.chars, this.charMeta.rig);
-    this.app.stage.addChild(this.interior.root);
+    this.isoRoom = new Interior(this.charMeta.chars, this.charMeta.rig);
+    this.side = new SideRoom(this.charMeta.chars, this.charMeta.rig);
+    this.app.stage.addChild(this.isoRoom.root, this.side.root);
     this.pickupView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 330, dy: 60, dir: -1 }]);
     this.cart2View = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);
     this.rivalKhang = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);   // Phase 56: anh Khang đứng quầy bên kia
@@ -1240,12 +1246,16 @@ export class World {
     this.outIso = !on && iso && this.interiorOn === "yes";
     const show = on || this.outIso;
     this.stage.visible = !show;
+    if (!on) this.side?.release();   // ảnh quán nhìn ngang chỉ giữ khi đang ở trong quán
     if (!show) this.releaseInterior();
-    if (this.interior) {
-      this.interior.root.visible = show;
+    if (this.isoRoom) {
+      const side = on && this.useSide;
+      this.isoRoom.root.visible = show && !side;
+      this.side.root.visible = side && this.side.ready;
       if (show) this.interior.setOutdoor(this.outIso);
       const r = this.app.renderer.screen;
-      this.interior.layout(r.width, r.height);
+      this.isoRoom.layout(r.width, r.height);
+      this.side.layout(r.width, r.height);
     }
     this.vel = 0; this.target = null;
     this.dirty = true;
@@ -1662,7 +1672,7 @@ export class World {
     const v = this.traffic.spawn("moto_xeom", 0, true);
     if (v) { v.x = a.c.wx + 110; v.speed = 60; }
     this.xeom.riding = 70; this.xeom.rides++; this.xeom.next = 80 + Math.random() * 120;
-    if (this.outIso) this.interior.xeomRide();   // Phase 81: phố nhìn chéo cũng thấy xe ôm chở khách đi
+    if (this.outIso) this.isoRoom.xeomRide();   // Phase 81: phố nhìn chéo cũng thấy xe ôm chở khách đi
     a.c.visible = false; a.c.tappable = false;
     return true;
   }
@@ -1896,7 +1906,8 @@ export class World {
     const rs = Math.min(scale * dpr, MAX_TEX / H, Math.sqrt(MAX_MAIN_PX / (this.loadedWidth * H))); // giới hạn texture
     if (rasterize && Math.abs(rs - this.rasterScale) > 0.01) this.rasterize(rs);
     this.stage.scale.set(scale / this.rasterScale);
-    this.interior?.layout(cssW, cssH);
+    this.isoRoom?.layout(cssW, cssH);
+    this.side?.layout(cssW, cssH);
     this.applyCamera();
 
     this.stats = {
@@ -2154,8 +2165,9 @@ export class World {
     this.rivalKhang?.setTextures(tex);
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
-    if (this.interior && this.interiorOn === "yes") this.buildInterior(rs);   // quán chỉ nạp khi đang ở trong quán
-    this.interior?.setTextures(tex, rs);
+    if (this.isoRoom && this.interiorOn === "yes") this.buildInterior(rs);   // quán chỉ nạp khi đang ở trong quán
+    this.isoRoom?.setTextures(tex, rs);
+    this.side?.setTextures(tex, rs);
     this.cart2View.setTextures(tex);
     this.pickupView.setTextures(tex);
     const veh = new Map<string, Texture>();
@@ -2192,7 +2204,8 @@ export class World {
   private interiorLoad: Promise<void> | null = null;
   private interiorKeys: string[] = [];
   private itexRange: [number, number] = [0, 0];
-  loadInterior(): Promise<void> {
+  loadInterior(inside = false): Promise<void> {
+    if (inside && this.useSide) return this.side.load();
     if (this.interiorOn === "yes") return Promise.resolve();
     this.interiorLoad ??= (async () => {
       const get = async (f: string) => (await fetch(ISO + f)).json();
@@ -2215,8 +2228,9 @@ export class World {
 
   /** Rời quán: bỏ sprite, texture và ảnh gốc của quán. */
   releaseInterior(): void {
+    this.side?.release();
     if (this.interiorOn !== "yes") return;
-    this.interior.release();
+    this.isoRoom.release();
     const [a, b] = this.itexRange;
     for (const t of this.textures.splice(a, b - a)) t.destroy(true);
     this.itexRange = [0, 0];   // không cắt lại lần hai (lần trước cắt nhầm texture phố 2D → màn hình trống)
@@ -2237,7 +2251,7 @@ export class World {
       for (const [k, m] of Object.entries(this.propMeta)) ras("oprop:" + k, m.w, m.h, "oprop:" + k);
       const rsS = Math.min(rs, 0.8);   // phố: raster nhỏ hơn để giữ bộ nhớ (iPhone mất khung vẽ nếu nạp quá nhiều)
       for (const k of streetAssets(this.streetMeta)) { const m = this.streetMeta[k], img = this.images.get("st:" + k); if (m && img) it.set("st:" + k, this.makeTexture("st:" + k, Math.ceil(m.w * rsS), Math.ceil(m.h * rsS), (ctx) => ctx.drawImage(img, 0, 0, m.w * rsS, m.h * rsS))); }
-      this.interior.setIso(this.isoMeta, it, rs, this.poseMeta, this.guestMeta, this.propMeta, this.streetMeta);
+      this.isoRoom.setIso(this.isoMeta, it, rs, this.poseMeta, this.guestMeta, this.propMeta, this.streetMeta);
     } finally { this.itexRange = [i0, this.textures.length]; }   // lỗi giữa chừng vẫn nhớ đúng dải texture để giải phóng
   }
 
