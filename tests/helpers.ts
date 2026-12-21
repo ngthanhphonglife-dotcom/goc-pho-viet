@@ -23,6 +23,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   }
   // 0.101.67: trong quán mặc định là phòng nhìn ngang mới; test các phase cũ (65–82) kiểm tra phòng nhìn chéo nên ép về phòng cũ, trừ khi bật side
   await page.addInitScript(() => sessionStorage.setItem("gpv.test.norotate", "1"));
+  // 0.101.74: cận cảnh khách ở quầy kéo dài vài giây → test cũ tắt đi (test mới bật bằng opts.cscene)
+  if (!(opts as any).cscene) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nocscene", "1"));
   if (!(opts as any).side) await page.addInitScript(() => sessionStorage.setItem("gpv.test.isoroom", "1"));
   // thành tựu tự mở + thưởng tiền (Phase 16) làm lệch số tiền các test cũ → mặc định tắt (cả sau khi tải lại trang)
   if (!opts.achievements) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noach", "1"));

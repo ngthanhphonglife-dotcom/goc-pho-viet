@@ -1,6 +1,14 @@
 /** TỰ SINH bởi tools/i18n/build.py — đừng sửa tay. Sửa tools/i18n/en.json / en_extra.txt rồi chạy lại. */
 export const PAIRS: [vi: string, en: string][] = [
   ["Tiếng Việt", "Vietnamese"],
+  ["Xoay ngang điện thoại để chơi Góc Phố Việt", "Turn your phone sideways to play Góc Phố Việt"],
+  ["Đơn số", "Order no."],
+  ["Chào mừng quý khách!", "Welcome in!"],
+  ["Được rồi!", "Got it!"],
+  ["Có ngay ạ!", "Coming right up!"],
+  ["Dạ, em làm liền!", "On it right away!"],
+  ["Mời bạn dùng!", "Here you go!"],
+  ["Cảm ơn!", "Thank you!"],
   ["Đã mua hàng: −{0}", "Bought supplies: −{0}"],
   ["Đã báo khách hết món.", "Told the customer it's sold out."],
   ["Một khách bỏ đi vì chờ lâu…", "A customer left after waiting too long…"],
