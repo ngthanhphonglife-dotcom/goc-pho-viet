@@ -23,18 +23,18 @@ const PH = 235;
 const leftB = (_y: number) => 70;
 const rightB = (y: number) => RW - leftB(y);
 const BACK_Y = 520, FRONT_Y = 985;
-const COUNTER = { x0: 1520, x1: 2020, y: 915, band: 30 };
-const HOME = { x: 2055, y: 893 };
+const COUNTER = { x0: 1100, x1: 1830, y: 915, band: 30 };
+const HOME = { x: 1870, y: 893 };
 /** Ô khách đứng gọi món ở quầy (phía trên mặt quầy). */
-const SLOT_Y = 858, SLOTS = [{ x: 1636 }, { x: 1770 }, { x: 1904 }];
+const SLOT_Y = 790, SLOTS = [{ x: 1224 }, { x: 1465 }, { x: 1706 }];
 const DOOR = { x: 2195, y: 530 };
 const LANE_Y = 590;
 /** Bàn (chân bàn). Hai hàng thoáng ở nửa trái; ghế trái = chẵn, ghế phải = lẻ. */
-const DEFAULT_TABLES = [{ x: 340, y: 650 }, { x: 740, y: 650 }, { x: 1140, y: 650 }, { x: 540, y: 800 }, { x: 940, y: 800 }];
+const DEFAULT_TABLES = [{ x: 300, y: 650 }, { x: 680, y: 650 }, { x: 1060, y: 650 }, { x: 480, y: 800 }, { x: 860, y: 800 }];
 const TABLES: { x: number; y: number }[] = DEFAULT_TABLES.map((t) => ({ ...t }));
 const SEAT_DX = 114;
-const STAFF_SPOT = [{ x: 1470, y: 893 }, { x: 2140, y: 893 }];
-const WAITER_SPOT = { x: 1440, y: 850 };
+const STAFF_SPOT = [{ x: 1060, y: 893 }, { x: 1950, y: 893 }];
+const WAITER_SPOT = { x: 1040, y: 850 };
 const STAGE = { x: 190, y: 830 };
 /** Tủ lạnh sau quầy (vật cản + vùng cấm đặt bàn). */
 const FRIDGE = { x: 1770, y: 585, x0: 1700, x1: 1840, y0: 520, y1: 595 };

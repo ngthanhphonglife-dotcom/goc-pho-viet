@@ -32,7 +32,7 @@ test("Trong quán nhìn ngang: kéo thả bàn, bàn lưu lại, đường đi n
   expect(r2.startsWith("bad:")).toBe(true);
   expect((await J<{ x: number; y: number }>(`(() => { const s = window.__gpv.world.side.seatSpot(6); return { x: s.x, y: s.y }; })()`)).y).toBe(after.y);
   // kéo vào vùng quầy: bị từ chối
-  const r3 = await drag(3, 1700, 860);
+  const r3 = await drag(3, 1500, 860);
   expect(r3.startsWith("bad:")).toBe(true);
   const r4 = await drag(3, 2195, 600);
   expect(r4.startsWith("bad:")).toBe(true);   // sát cửa ra vào

@@ -629,6 +629,14 @@ Video 21/12 (iPhone ngang 2868 x 1320): phố còn nhỏ, vỉa hè trống; tro
 - Chưa làm: bảng nhiệm vụ chính còn che góc trái phố khi chơi ngang (có nút thu gọn).
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh chụp lại)
 
+## 0.101.74: quầy trong quán to hơn, vào giữa sàn (bản 1/3 dựng lại trong quán)
+
+Anh gửi video game Tiny Coffee Shop Story và nhờ vẽ lại trong quán vẫn chibi nhưng theo kiểu đó (quầy, pha chế...). Làm 3 bản: (1) phòng + quầy lớn, khách đứng sau quầy quay mặt ra; (2) cận cảnh khách ở quầy: chân dung lớn, khung thoại, nút trả lời, phiếu món; (3) màn pha chế từng bước rồi đặt ly lên khay.
+- **Bản 1:** quầy rộng 730 px (trước 500), x 1100–1830, dời vào giữa sàn; máy pha, máy tính tiền, tủ bánh thấy rõ hơn. 3 ô khách đứng sau quầy (x 1224 / 1465 / 1706, y 790) nên chỉ lộ đầu và vai như game tham khảo; chủ quán đứng đầu phải quầy; nhân viên / bồi bàn ở hai đầu quầy; 5 bàn xếp lại nửa trái (300/680/1060 hàng trên, 480/860 hàng dưới).
+- Ảnh App Store số 09: chờ thông báo "Vào quán!" tắt hẳn trước khi chụp.
+- Test: `phase86_sideroom`, `phase86_arrange` (toạ độ quầy mới) qua cả ngang lẫn dọc.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh chụp lại)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

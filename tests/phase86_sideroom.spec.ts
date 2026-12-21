@@ -36,7 +36,7 @@ test("Trong quán nhìn ngang: khách ngồi ghế, bưng món tới các bàn, 
     const r = await J<{ steps: number; y: number }>(`(() => { const w = window.__gpv.world, it = w.interior; it.tripTo(${seat}, 'serve'); let n = 0; while (it.busy && n < 300) { w.step(0.1); n++; } return { steps: n, y: it.hp.y }; })()`);
     expect(r.steps).toBeLessThan(250);
   }
-  await J(`(() => { const w = window.__gpv.world, it = w.interior; it.free = false; it.hp = { x: 1770, y: 893 }; })()`);
+  await J(`(() => { const w = window.__gpv.world, it = w.interior; it.free = false; it.hp = { x: 1465, y: 893 }; })()`);
   // đi tự do bằng cần điều khiển: không ra ngoài sàn, không xuyên bàn
   const path = await J<{ x: number; y: number }[]>(`(() => { const w = window.__gpv.world, it = w.interior; const out = []; for (const [vx, vy] of [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1]]) { it.roam = { x: vx, y: vy }; for (let i = 0; i < 30; i++) { w.step(0.1); const p = it.hp; if (it.blocked(p.x, p.y) && !it.behindOk) out.push({ x: p.x, y: p.y }); } } it.roam = { x: 0, y: 0 }; return out; })()`);
   expect(path.length).toBe(0);
