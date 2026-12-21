@@ -23,7 +23,9 @@ const leftB = (y: number) => Math.max(46, 284 - (y - Y0) * 0.99 + 22);
 const RIGHT = 1040;
 const BACK_Y = 1372, FRONT_Y = 1975;
 const COUNTER = { x0: 250, x1: 810, y: 1950, band: 34 };
-const HOME = { x: 530, y: 1912 };
+const HOME = { x: 850, y: 1928 };
+/** Ô khách đứng gọi món ở quầy (phía trên mặt quầy). */
+const SLOT_Y = 1892, SLOTS = [{ x: 380 }, { x: 530 }, { x: 680 }];
 const DOOR = { x: 935, y: 1384 };
 const LANE_Y = 1478;
 /** Bàn (chân bàn). Hai cột chừa lối giữa; ghế trái = chẵn, ghế phải = lẻ. */
@@ -31,8 +33,8 @@ const TABLES = [{ x: 235, y: 1535 }, { x: 560, y: 1535 }, { x: 885, y: 1535 }, {
 /** Đường đi giữa các bàn: hành lang trước quầy (y 1800), hành lang giữa hai hàng bàn (y 1600), lối giữa (x 560). */
 const HUB = { x: 560, y: 1800 }, MID_Y = 1600, GAP_X = 398;
 const SEAT_DX = 112;
-const STAFF_SPOT = [{ x: 380, y: 1912 }, { x: 690, y: 1912 }];
-const WAITER_SPOT = { x: 100, y: 1880 };
+const STAFF_SPOT = [{ x: 205, y: 1928 }, { x: 935, y: 1928 }];
+const WAITER_SPOT = { x: 110, y: 1850 };
 const STAGE = { x: 110, y: 1790 };
 const FURN = 0.86;
 
@@ -222,7 +224,7 @@ export class SideRoom {
     // đồ luôn có
     this.dep("bookshelf", 190, 1408, 0.62, 0.99, 1408);
     this.dep("palm", 92, 1560, 1.0);
-    this.dep("monstera", 1020, 1700, 0.95, 0.98);
+    this.dep("monstera", 1020, 1620, 0.95, 0.98);
     this.dep("catbed", 70, 1950, 0.9, 0.9);
     this.spr("succulent", 470, 1152, 0.5, 0.5, 1, 1152, this.bgC);
     this.spr("clock", 1010, 618, 0.62, 0.5, 0.5, 0, this.bgC);
@@ -297,9 +299,18 @@ export class SideRoom {
   }
 
   // ------------------------------------------------------------------ chỗ ngồi, đường đi
-  private seatSpot(seat: number): { x: number; y: number; dir: 1 | -1; s: number } {
+  seatSpot(seat: number): { x: number; y: number; dir: 1 | -1; s: number } {
     const t = TABLES[Math.min(TABLES.length - 1, seat >> 1)], s = sc(t.y), side = seat % 2 ? 1 : -1;
     return { x: t.x + side * SEAT_DX * s, y: t.y + 4, dir: (side > 0 ? -1 : 1) as 1 | -1, s };
+  }
+  /** Chỗ khách đứng: ô ở quầy (đang gọi / chờ ly) hoặc ghế. */
+  spotOf(gu: FloorGuest): { x: number; y: number; dir: 1 | -1; s: number } {
+    if (gu.slot !== undefined) return { x: SLOTS[gu.slot].x, y: SLOT_Y, dir: 1, s: sc(SLOT_Y) };
+    return this.seatSpot(gu.seat);
+  }
+  /** Đường đi từ cửa tới ô quầy. */
+  private counterPath(slot: number): Pt[] {
+    return [{ x: DOOR.x, y: DOOR.y }, { x: 970, y: LANE_Y }, { x: 970, y: SLOT_Y }, { x: SLOTS[slot].x, y: SLOT_Y }];
   }
   private obstacles(): { x0: number; x1: number; y0: number; y1: number }[] {
     const o = [{ x0: COUNTER.x0 - 10, x1: COUNTER.x1, y0: COUNTER.y - COUNTER.band, y1: COUNTER.y + 6 }, { x0: 150, x1: 262, y0: 1400, y1: 1480 }];
@@ -404,8 +415,8 @@ export class SideRoom {
     const LIM = 190;
     for (const gu of guests) {
       if (gu.state !== "order") continue;
-      const d = near(gu.seat);
-      if (d < LIM && (!best || d < best.d)) best = { d, r: { kind: "guest", uid: gu.uid, label: `Phục vụ bàn ${(gu.seat >> 1) + 1}` } };
+      const d = gu.slot !== undefined ? (me.y > 1840 ? 0 : 999) : near(gu.seat);
+      if (d < LIM && (!best || d < best.d)) best = { d, r: { kind: "guest", uid: gu.uid, label: gu.slot !== undefined ? "Phục vụ ở quầy" : `Phục vụ bàn ${(gu.seat >> 1) + 1}` } };
     }
     for (const sd of dirty) {
       const d = near(sd);
@@ -507,13 +518,30 @@ export class SideRoom {
     for (const gu of v.guests) {
       const key = "g#" + gu.uid, sp = this.seatSpot(gu.seat);
       seen.add(key);
-      const pts = this.guestPath(gu.seat), k = Math.min(1, gu.t / 3.4);
+      const k = Math.min(1, gu.t / (gu.slot !== undefined ? 4.2 : 3.4));
       const mood = gu.state === "eat" ? "drink" : gu.state === "order" ? (gu.patience / Math.max(1, gu.max) < 0.45 ? "wave" : "talk") : "wait";
+      if (gu.slot !== undefined) {
+        // đứng ở quầy gọi món
+        const pts = this.counterPath(gu.slot);
+        if (gu.state === "enter" && k < 1) { const q = this.along(pts, k); this.put(key, gu.look, q.p, q.dir, "walk", 0.5); }
+        else if (gu.state === "leave") { const q = this.along(pts, 1 - Math.min(1, gu.t / 3.4)); this.put(key, gu.look, q.p, (-q.dir) as 1 | -1, "walk", 0.5); }
+        else {
+          const c = this.put(key, gu.look, { x: SLOTS[gu.slot].x, y: SLOT_Y }, 1, mood === "wave" ? "wave" : "idle", 0.5);
+          if (c) { c.cup = 0; c.talkMode = "speak"; }
+        }
+        continue;
+      }
+      const pts = this.guestPath(gu.seat);
       if (gu.state === "enter") {
         if (k >= 1) this.put(key, gu.look, { x: sp.x, y: sp.y }, sp.dir, "sit", 0.6);
         else { const q = this.along(pts, k); this.put(key, gu.look, q.p, q.dir, "walk", 0.5); }
       } else if (gu.state === "leave") {
         const q = this.along(pts, 1 - k); this.put(key, gu.look, q.p, (-q.dir) as 1 | -1, "walk", 0.5);
+      } else if (gu.state === "eat" && gu.fromSlot !== undefined && gu.t < 3.2) {
+        // vừa nhận ly ở quầy: cầm ly đi về bàn
+        const way = this.route({ x: SLOTS[gu.fromSlot].x, y: SLOT_Y }, { x: sp.x, y: sp.y }), q = this.along([{ x: SLOTS[gu.fromSlot].x, y: SLOT_Y }, ...way], gu.t / 3.2);
+        const c = this.put(key, gu.look, q.p, q.dir, "walk", 0.5);
+        if (c) c.cup = 1;
       } else {
         const prev = this.chars.get(key), seatedBefore = !!prev && (prev.anim === "sit" || prev.anim === "wave");
         const c = this.put(key, gu.look, { x: sp.x, y: sp.y }, sp.dir, mood === "wave" && seatedBefore ? "wave" : "sit", 0.6);
@@ -571,11 +599,11 @@ export class SideRoom {
         this.bubbles.addChild(b.g, b.t);
         this.bubbleTexts.set(gu.uid, b);
       }
-      const sp = this.seatSpot(gu.seat), name = v.names[gu.recipe] ?? gu.recipe, ready = v.ready.includes(gu.recipe);
-      const bx = Math.max(100, Math.min(RW - 100, sp.x + (gu.seat % 2 ? 40 : -40))), by = sp.y - PH * 0.82 * sp.s - 56 - (gu.seat % 2 ? 0 : 50), w = 156, hh = 52, p = Math.max(0, gu.patience / Math.max(1, gu.max));
+      const sp = this.spotOf(gu), name = v.names[gu.recipe] ?? gu.recipe, ready = v.ready.includes(gu.recipe);
+      const bx = Math.max(100, Math.min(RW - 100, sp.x + ((gu.slot ?? gu.seat) % 2 ? 40 : -40))), by = sp.y - PH * 0.82 * sp.s - 56 - ((gu.slot ?? gu.seat) % 2 ? 0 : 50), w = 156, hh = 52, p = Math.max(0, gu.patience / Math.max(1, gu.max));
       b.g.clear()
         .roundRect(R(bx - w / 2), R(by - hh / 2), R(w), R(hh), R(16)).fill(ready ? 0xe6f6dc : 0xfffaf1).stroke({ width: R(3), color: ready ? 0x3f8a3a : 0x4b2e2e })
-        .moveTo(R(bx - 9), R(by + hh / 2)).lineTo(R(bx + (gu.seat % 2 ? 22 : -22)), R(by + hh / 2 + 22)).lineTo(R(bx + 9), R(by + hh / 2)).closePath().fill(ready ? 0xe6f6dc : 0xfffaf1)
+        .moveTo(R(bx - 9), R(by + hh / 2)).lineTo(R(bx + ((gu.slot ?? gu.seat) % 2 ? 22 : -22)), R(by + hh / 2 + 22)).lineTo(R(bx + 9), R(by + hh / 2)).closePath().fill(ready ? 0xe6f6dc : 0xfffaf1)
         .roundRect(R(bx - w / 2 + 14), R(by + hh / 2 - 9), R((w - 28) * p), R(5), R(2.5)).fill(p > 0.5 ? 0x3f8a3a : p > 0.25 ? 0xe0a21b : 0xd9463b);
       if (gu.special) {
         const cx = bx - w / 2 + 6, cy = by - hh / 2 + 4, pts: number[] = [];
@@ -594,7 +622,7 @@ export class SideRoom {
     const p = this.toRoom(px, py);
     for (const gu of guests) {
       if (gu.state !== "order") continue;
-      const sp = this.seatSpot(gu.seat);
+      const sp = this.spotOf(gu);
       if (Math.abs(p.x - sp.x) < 120 * sp.s && p.y > sp.y - PH * sp.s - 100 && p.y < sp.y + 30) return { kind: "guest", uid: gu.uid };
     }
     for (const i of dirty) { const t = TABLES[Math.min(TABLES.length - 1, i >> 1)], s = sc(t.y); if (Math.abs(p.x - t.x) < 170 * s && p.y > t.y - 200 * s && p.y < t.y + 20) return { kind: "dirty", seat: i }; }

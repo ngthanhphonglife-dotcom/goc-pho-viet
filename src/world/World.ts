@@ -132,7 +132,7 @@ export class World {
   isoRoom!: Interior;
   /** 0.101.67: trong quán nhìn ngang 2D (cùng phong cách chibi với phố). Đặt localStorage gpv.room.iso = "1" để quay lại phòng nhìn chéo cũ. */
   side!: SideRoom;
-  private useSide = (() => { try { return localStorage.getItem("gpv.room.iso") !== "1" && sessionStorage.getItem("gpv.test.isoroom") !== "1"; } catch { return true; } })();
+  readonly useSide = (() => { try { return localStorage.getItem("gpv.room.iso") !== "1" && sessionStorage.getItem("gpv.test.isoroom") !== "1"; } catch { return true; } })();
   get interior(): Interior | SideRoom { return this.inside && this.useSide ? this.side : this.isoRoom; }
   /** Phase 65: đang ở trong quán. */
   inside = false;

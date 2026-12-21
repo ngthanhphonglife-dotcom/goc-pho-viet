@@ -5,6 +5,8 @@
 export type SfxName = "tap" | "open" | "close" | "coin" | "perfect" | "good" | "miss" | "done" | "arrive" | "lost" | "quest" | "blip" | "newday" | "buy" | "error"
   // Phase 21 — tiếng pha chế và bước chân
   | "pour" | "drip" | "ice" | "stir" | "scoop" | "squeeze" | "steam" | "step"
+  // 0.101.70 — máy pha: xay hạt, chiết espresso, đánh sữa, xay đá, dập nắp, nén cà phê, cụng ly, khoá tay cầm
+  | "grind" | "shot" | "froth" | "crush" | "seal" | "tamp" | "clink" | "latch"
   // 0.33.1 — còi xe ưu tiên (hai tiếng cao – thấp, ngắn và nhỏ để không gây khó chịu)
   | "siren"
   // 0.43 — vỗ tay khi Lan hát xong một bài
@@ -18,6 +20,12 @@ const HISS: Partial<Record<SfxName, Hiss[]>> = {
   steam: [[0, 0.9, "highpass", 4500, 6500, 0.3]],
   squeeze: [[0, 0.18, "bandpass", 1400, 900, 0.3], [0.24, 0.16, "bandpass", 1500, 950, 0.28]],
   step: [[0, 0.045, "lowpass", 420, 260, 1.5]],
+  grind: [[0, 0.46, "bandpass", 380, 620, 0.7], [0.05, 0.05, "highpass", 3000, 4200, 0.35], [0.17, 0.05, "highpass", 2800, 4000, 0.3], [0.3, 0.06, "highpass", 3200, 4400, 0.32]],
+  shot: [[0, 0.5, "lowpass", 700, 380, 0.45], [0.1, 0.3, "bandpass", 1500, 900, 0.18]],
+  froth: [[0, 0.46, "highpass", 3200, 6200, 0.35], [0.06, 0.38, "bandpass", 1300, 1900, 0.22]],
+  crush: [[0, 0.04, "highpass", 2500, 3500, 0.5], [0.07, 0.04, "highpass", 2200, 3200, 0.45], [0.14, 0.05, "highpass", 2600, 3600, 0.5], [0.22, 0.04, "highpass", 2300, 3300, 0.4], [0.3, 0.06, "highpass", 2700, 3700, 0.45]],
+  seal: [[0, 0.09, "lowpass", 520, 240, 1.3]],
+  tamp: [[0, 0.06, "lowpass", 380, 220, 1.1]],
   clap: Array.from({ length: 22 }, (_, i): Hiss => [i * 0.075 + ((i * 37) % 11) * 0.006, 0.05, "bandpass", 1400 + ((i * 53) % 7) * 120, 1100, 0.9 - i * 0.025]),
 };
 
@@ -45,6 +53,14 @@ const SOUNDS: Record<SfxName, Note[]> = {
   ice: [[2400, 0, 0.05, "triangle", 0.3, 2000], [3100, 0.07, 0.05, "triangle", 0.28, 2600], [2700, 0.16, 0.06, "triangle", 0.26, 2200], [3400, 0.24, 0.07, "triangle", 0.22, 2900]],
   stir: [[1900, 0, 0.03, "triangle", 0.22], [2100, 0.11, 0.03, "triangle", 0.22], [1900, 0.22, 0.03, "triangle", 0.22], [2100, 0.33, 0.03, "triangle", 0.22], [1950, 0.44, 0.04, "triangle", 0.2]],
   scoop: [],
+  grind: [[85, 0, 0.45, "sawtooth", 0.1, 70]],
+  shot: [[130, 0, 0.5, "sine", 0.1, 150], [1250, 0.28, 0.04, "sine", 0.18, 700]],
+  froth: [],
+  crush: [[110, 0, 0.12, "triangle", 0.3, 70], [100, 0.2, 0.12, "triangle", 0.25, 65]],
+  seal: [[190, 0, 0.14, "sine", 0.5, 85], [950, 0.13, 0.03, "square", 0.12], [1320, 0.22, 0.2, "sine", 0.3]],
+  tamp: [[125, 0, 0.1, "sine", 0.55, 70]],
+  clink: [[2200, 0, 0.14, "sine", 0.3, 2100], [3300, 0.01, 0.1, "sine", 0.18]],
+  latch: [[720, 0, 0.025, "square", 0.14], [520, 0.05, 0.04, "square", 0.12]],
   squeeze: [[520, 0.02, 0.12, "sine", 0.12, 380]],
   steam: [],
   step: [],

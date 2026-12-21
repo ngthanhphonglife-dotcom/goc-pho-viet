@@ -159,8 +159,8 @@ const HOLD_OF: Partial<Record<BrewTool, HoldKind>> = { grinder: "grind", espress
 const COLOR: Record<string, string> = { condensed: "#F3E6C8", milk: "#FBF7EE", tea: "#C98A3A", coffee: "#3B2418", kumquat: "#F2A23A", peach: "#F0865A",
   xoi: "#FBF7EE", topping: "#F2C14E", orange: "#F5A623", yogurt: "#FFFDF7", redbean: "#8E2F2A", coconut: "#F6F1E6" };
 /** Tiếng của từng thao tác. */
-const SOUND: Partial<Record<BrewTool, SfxName>> = { beans: "scoop", kettle: "pour", condensed: "pour", milk: "pour", tea: "pour", sugar: "scoop", ice: "ice", spoon: "stir", kumquat: "squeeze", peach: "drip", shaker: "pour", phin: "tap", cup: "tap",
-  grinder: "stir", espresso: "drip", steam: "pour", pf: "tap", tamper: "tap", crusher: "ice", crushed: "ice", sealer: "tap",
+const SOUND: Partial<Record<BrewTool, SfxName>> = { beans: "scoop", kettle: "pour", condensed: "pour", milk: "pour", tea: "pour", sugar: "scoop", ice: "ice", spoon: "stir", kumquat: "squeeze", peach: "drip", shaker: "pour", phin: "tap", cup: "clink",
+  grinder: "grind", espresso: "shot", steam: "froth", pf: "latch", tamper: "tamp", crusher: "crush", crushed: "ice", sealer: "seal",
   bread: "tap", knife: "scoop", pate: "scoop", cha: "tap", dochua: "scoop", sauce: "pour", egg: "drip", pan: "pour", paper: "tap",
   xoi: "scoop", topping: "scoop", orange: "squeeze", yogurt: "drip", redbean: "scoop", coconut: "pour" };
 /** Đồ rót (giữ tay để rót): tốc độ rót, phần ly mỗi giây. */
@@ -327,7 +327,7 @@ export class BrewPanel extends Modal {
         const dt = Math.min(0.1, (now - last) / 1000); last = now;
         const d = this.desk$;
         if (this.pouring) { this.pourTick(this.pouring.t, this.pouring.sp, dt); this.alignPour(); tick += dt; if (tick > 0.45) { tick = 0; sfx.play(SOUND[this.pouring.t] ?? "pour"); } }
-        if (this.holding) { this.holdTick(this.holding, dt); tick += dt; if (this.holding && tick > 0.45) { tick = 0; sfx.play(SOUND[HOLD[this.holding].tool] ?? "pour"); } }
+        if (this.holding) { this.holdTick(this.holding, dt); tick += dt; if (this.holding && tick > 0.45) { tick = 0; sfx.play(SOUND[HOLD[this.holding].tool] ?? "pour"); this.splash(this.holding === "crush" ? "đá" : this.holding === "grind" || this.holding === "seal" ? "giọt" : "nóng", 0); } }
         if (d.water > 0 && d.beans > 0 && d.phin === "cup" && d.drip < 1) {
           d.drip = Math.min(1, d.drip + dt * this.ease() / DRIP);
           this.flowCoffee();
@@ -1015,7 +1015,8 @@ export class BrewPanel extends Modal {
       if (d.sealT >= 1) {
         d.sealed = true; d.inSealer = false;
         this.bump("sealer", "seal", 1, 0);
-        sfx.play("tap");
+        sfx.play("seal");
+        this.splash("giọt", 2);   // dập xong: sao bắn quanh ly
         this.stopHold();
         this.drawCup();
         return;

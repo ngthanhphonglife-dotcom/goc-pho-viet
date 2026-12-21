@@ -2805,10 +2805,11 @@ export class Boot {
       this.endEdit();
       this.controls.reset();
       this.floor.clear();
+      this.floor.counterMode = on && this.world.useSide;
       if (on) this.world.customers.clear();
       this.world.setInside(on, !on && this.wantIso());
     });
-    if (on) this.ui.toast("Vào quán! Khách ngồi bàn gọi món: chạm vào khách để mang ra (khay có sẵn) hoặc pha ngay. Ly để lại trên bàn thì chạm để dọn.", 4200);
+    if (on) this.ui.toast(this.floor.counterMode ? "Vào quán! Khách ra quầy gọi món: chạm vào khách để đưa ly (khay có sẵn) hoặc pha ngay, khách nhận rồi tự đi ngồi. Ly để lại trên bàn thì chạm để dọn." : "Vào quán! Khách ngồi bàn gọi món: chạm vào khách để mang ra (khay có sẵn) hoặc pha ngay. Ly để lại trên bàn thì chạm để dọn.", 4200);
     if (on) {
       const paid = this.cafe.payWaiter(this.state.value.day);
       if (paid > 0) this.ui.toast(`${WAITER.name} phục vụ bàn đến làm: trả công hôm nay −${formatMoney(paid)}.`, 3000);
@@ -2845,7 +2846,8 @@ export class Boot {
     const music = this.cafe.musicOn(this.state.value.day, this.state.value.minuteOfDay) ? MUSIC.tipMul : 1;
     if (sale.tip && staffTip * this.cafe.tipMul * music !== 1) sale.tip = Math.round((sale.tip * staffTip * this.cafe.tipMul * music) / 1000) * 1000;
     if (!this.floor.serve(g.uid, q)) { this.biz.addReady(r.id, q); return; }
-    if (!byStaff) this.world.interior?.tripTo(g.seat, "serve");   // Phase 72: chủ quán bưng ly ra bàn
+    if (g.fromSlot !== undefined) { /* nhận ly ngay ở quầy rồi khách tự đi về bàn */ }
+    else if (!byStaff) this.world.interior?.tripTo(g.seat, "serve");   // Phase 72: chủ quán bưng ly ra bàn
     else if (typeof byStaff === "string") this.world.interior?.errand(byStaff, g.seat, "serve");   // Phase 73: người phụ / phục vụ đi ra bàn
     if (g.again) this.state.update((s) => { const fl = (this.today(s).floor ??= { served: 0, cleaned: 0 }); fl.again = (fl.again ?? 0) + 1; });
     this.brand.onSale(sale.mood);
@@ -2888,7 +2890,7 @@ export class Boot {
       const fl = (t.floor ??= { served: 0, cleaned: 0 }); fl.pastry = (fl.pastry ?? 0) + 1;
     });
     this.achievements.bump({ revenue: price });
-    if (typeof byStaff === "string") this.world.interior?.errand(byStaff, g.seat, "serve");
+    if (typeof byStaff === "string" && g.fromSlot === undefined) this.world.interior?.errand(byStaff, g.seat, "serve");
     sfx.play("coin");
     this.ui.toast(`${byStaff ? "Người phụ mang bánh ra" : "Mang bánh ra"}: +${formatMoney(price)}`, 2000);
     for (const d of this.daily.count("revenue", price)) this.ui.toast(`Xong việc hằng ngày: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
