@@ -21,18 +21,19 @@ const PH = 255;
 /** Bề rộng sàn: mép trái chạy chéo theo tường trái, mép phải sát khung cửa. */
 const leftB = (y: number) => Math.max(46, 284 - (y - Y0) * 0.99 + 22);
 const RIGHT = 1040;
-const BACK_Y = 1372, FRONT_Y = 1915;
-const COUNTER = { x0: 285, x1: 792, y: 1458, band: 34 };
-const HOME = { x: 505, y: 1430 };
+const BACK_Y = 1372, FRONT_Y = 1975;
+const COUNTER = { x0: 250, x1: 810, y: 1950, band: 34 };
+const HOME = { x: 530, y: 1912 };
 const DOOR = { x: 935, y: 1384 };
 const LANE_Y = 1478;
 /** Bàn (chân bàn). Hai cột chừa lối giữa; ghế trái = chẵn, ghế phải = lẻ. */
-const TABLES = [{ x: 300, y: 1575 }, { x: 790, y: 1585 }, { x: 300, y: 1725 }, { x: 790, y: 1735 }, { x: 545, y: 1870 }];
+const TABLES = [{ x: 235, y: 1535 }, { x: 560, y: 1535 }, { x: 885, y: 1535 }, { x: 300, y: 1670 }, { x: 820, y: 1670 }];
+/** Đường đi giữa các bàn: hành lang trước quầy (y 1800), hành lang giữa hai hàng bàn (y 1600), lối giữa (x 560). */
+const HUB = { x: 560, y: 1800 }, MID_Y = 1600, GAP_X = 398;
 const SEAT_DX = 112;
-const AISLE_X = 560;
-const STAFF_SPOT = [{ x: 390, y: 1428 }, { x: 650, y: 1428 }];
-const WAITER_SPOT = { x: 880, y: 1470 };
-const STAGE = { x: 930, y: 1850 };
+const STAFF_SPOT = [{ x: 380, y: 1912 }, { x: 690, y: 1912 }];
+const WAITER_SPOT = { x: 100, y: 1880 };
+const STAGE = { x: 110, y: 1790 };
 const FURN = 0.86;
 
 type Item = { w: number; h: number };
@@ -216,13 +217,13 @@ export class SideRoom {
     const ck = cw / this.meta.counter_f.w, cx = (COUNTER.x0 + COUNTER.x1) / 2;
     this.spr("counter_f", cx, COUNTER.y + 4, ck, 0.5, 1, COUNTER.y);
     this.spr("counter_b", cx, COUNTER.y + 4 - 286 * ck + 16 * ck, ck, 0.5, 1, 1000);
-    this.pastryS = this.spr("pastry", 705, 1392, 0.62, 0.5, 1, COUNTER.y + 0.5);
+    this.pastryS = this.spr("pastry", cx + cw * 0.27, COUNTER.y + 4 - 286 * ck + 36 * ck, 0.5, 0.5, 1, COUNTER.y + 0.5);
     this.fridgeS = this.dep("fridge", 232, 1470, 0.95, 0.99, 1470);
     // đồ luôn có
     this.dep("bookshelf", 190, 1408, 0.62, 0.99, 1408);
     this.dep("palm", 92, 1560, 1.0);
-    this.dep("monstera", 1018, 1900, 1.05, 0.98);
-    this.dep("catbed", 70, 1800, 0.9, 0.9);
+    this.dep("monstera", 1020, 1700, 0.95, 0.98);
+    this.dep("catbed", 70, 1950, 0.9, 0.9);
     this.spr("succulent", 470, 1152, 0.5, 0.5, 1, 1152, this.bgC);
     this.spr("clock", 1010, 618, 0.62, 0.5, 0.5, 0, this.bgC);
     this.bonsai = this.dep("succulent", 560, 1478, 0.75, 0.98, 1478); this.bonsai.visible = false;
@@ -285,7 +286,7 @@ export class SideRoom {
   private put(key: string, look: string, p: Pt, dir: 1 | -1, anim: Anim, zAdd = 0.5, scaleBias = 1): Character | null {
     const c = this.char(key, look);
     if (!c) return null;
-    const s = sc(p.y) * (1 + 0.32 * Math.max(0, Math.min(1, (1478 - p.y) / 46)));   // sau quầy: người to hơn một chút để thấy nửa thân trên
+    const s = sc(p.y);
     c.visible = true;
     c.wx = p.x; c.wy = p.y; c.dir = dir; c.front = false; c.back = false;
     if (c.anim !== anim) c.play(anim);
@@ -307,14 +308,10 @@ export class SideRoom {
   }
   private blocked(x: number, y: number): boolean {
     if (y < BACK_Y || y > FRONT_Y || x < leftB(y) || x > RIGHT) return true;
-    if (y < COUNTER.y + 8 && x < COUNTER.x1 + 4 && y > BACK_Y + 50 && x > COUNTER.x0 - 8) {
-      // sau quầy: chỉ chủ quán / nhân viên (vào từ lối đầu phải của quầy)
-      return !this.behindOk;
-    }
     for (const r of this.obstacles()) if (inRect(x, y, r)) return true;
     return false;
   }
-  private behindOk = false;
+  private behindOk = false; protected _b(): boolean { return this.behindOk; }
   private slideTo(p: Pt, dx: number, dy: number): Pt {
     if (!this.blocked(p.x + dx, p.y + dy)) return { x: p.x + dx, y: p.y + dy };
     if (!this.blocked(p.x + dx, p.y)) return { x: p.x + dx, y: p.y };
@@ -323,24 +320,18 @@ export class SideRoom {
   }
   /** Đường đi cho chủ quán / người phụ: vòng qua đầu phải của quầy để vào / ra khỏi chỗ sau quầy. */
   private route(a: Pt, b: Pt): Pt[] {
-    const behind = (p: Pt) => p.y < COUNTER.y - 8 && p.x < COUNTER.x1 + 4 && p.x > COUNTER.x0 - 10;
-    const pts: Pt[] = [];
-    if (behind(a)) pts.push({ x: a.x, y: 1432 }, { x: COUNTER.x1 + 26, y: 1432 }, { x: COUNTER.x1 + 26, y: LANE_Y + 14 });
-    if (behind(b)) { pts.push({ x: COUNTER.x1 + 26, y: LANE_Y + 14 }, { x: COUNTER.x1 + 26, y: 1432 }, { x: b.x, y: 1432 }); }
-    else pts.push(b);
-    return pts;
+    // từ điểm p ra "nút giữa" (HUB) của hành lang trước quầy; hàng bàn trên đi qua hành lang giữa hai hàng
+    const toHub = (p: Pt): Pt[] => p.y < 1600 ? [{ x: p.x, y: MID_Y }, { x: HUB.x, y: MID_Y }, { ...HUB }] : [{ x: p.x, y: HUB.y }];
+    const out: Pt[] = [...toHub(a), ...toHub(b).reverse(), b];
+    return out.filter((q, i) => i === 0 || Math.hypot(q.x - out[i - 1].x, q.y - out[i - 1].y) > 1);
   }
   /** Đường vào / ra của khách: cửa → làn sau → lối giữa hoặc mép ngoài → ghế. */
   private guestPath(seat: number): Pt[] {
-    const sp = this.seatSpot(seat), ti = Math.min(TABLES.length - 1, seat >> 1), t = TABLES[ti], right = seat % 2 === 1, rightCol = t.x > AISLE_X;
+    const sp = this.seatSpot(seat), ti = Math.min(TABLES.length - 1, seat >> 1);
     const pts: Pt[] = [{ x: DOOR.x, y: DOOR.y }, { x: DOOR.x, y: LANE_Y }];
-    if (ti === 4) { pts.push({ x: AISLE_X, y: LANE_Y }, { x: AISLE_X, y: sp.y + 40 * sp.s }, { x: sp.x, y: sp.y + 40 * sp.s }, { x: sp.x, y: sp.y }); return pts; }
-    const outerX = right ? (rightCol ? RIGHT - 30 : AISLE_X - 5) : (rightCol ? AISLE_X + 5 : Math.max(leftB(sp.y) + 24, 140));
-    // ghế phía lối giữa: vào từ lối giữa; ghế phía ngoài: vào từ mép ngoài
-    const viaAisle = rightCol ? !right : right;
-    if (viaAisle) pts.push({ x: AISLE_X, y: LANE_Y }, { x: AISLE_X, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y });
-    else if (rightCol) pts.push({ x: outerX, y: LANE_Y }, { x: outerX, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y });
-    else pts.push({ x: leftB(LANE_Y) + 30, y: LANE_Y }, { x: outerX, y: LANE_Y + 14 }, { x: outerX, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y });
+    if (ti < 3) { pts.push({ x: sp.x, y: LANE_Y }, { x: sp.x, y: sp.y }); return pts; }
+    // hàng bàn dưới: xuống qua khe giữa bàn 1 và 2, đi hành lang giữa, xuống lối giữa rồi tới ghế từ phía trước
+    pts.push({ x: GAP_X, y: LANE_Y }, { x: GAP_X, y: MID_Y }, { x: HUB.x, y: MID_Y }, { x: HUB.x, y: sp.y + 70 }, { x: sp.x, y: sp.y + 70 }, { x: sp.x, y: sp.y });
     return pts;
   }
   private along(pts: Pt[], u: number): { p: Pt; dir: 1 | -1 } {
@@ -447,7 +438,7 @@ export class SideRoom {
       if (this.hv <= 0.05) this.doorPush = 0;
       if (this.hv > 0.05) {
         // ra khỏi chỗ sau quầy thì phải đi qua đầu phải của quầy
-        const wasBehind = this.hp.y < COUNTER.y - 8 && this.hp.x < COUNTER.x1 + 4;
+        const wasBehind = false;
         this.behindOk = wasBehind;
         const m = 330 * sc(this.hp.y) * dt * this.hv, vx = this.roam.x / Math.max(1, mag) * Math.min(1, mag), vy = this.roam.y / Math.max(1, mag) * Math.min(1, mag);
         this.hp = this.slideTo(this.hp, vx * m, vy * m * 0.62);
@@ -467,7 +458,7 @@ export class SideRoom {
         }
       } else this.hp = { ...HOME };
     }
-    if (!this.trip && this.hv <= 0.05) this.behindOk = this.hp.y < COUNTER.y - 8 && this.hp.x < COUNTER.x1 + 4;
+    
     h.cup = carry ? 1 : 0;
     this.put("hero", v.me!.look, this.hp, dir, anim, 0.5);
   }
@@ -581,7 +572,7 @@ export class SideRoom {
         this.bubbleTexts.set(gu.uid, b);
       }
       const sp = this.seatSpot(gu.seat), name = v.names[gu.recipe] ?? gu.recipe, ready = v.ready.includes(gu.recipe);
-      const bx = Math.max(100, Math.min(RW - 100, sp.x + (gu.seat % 2 ? 40 : -40))), by = sp.y - PH * 0.82 * sp.s - 56, w = 156, hh = 52, p = Math.max(0, gu.patience / Math.max(1, gu.max));
+      const bx = Math.max(100, Math.min(RW - 100, sp.x + (gu.seat % 2 ? 40 : -40))), by = sp.y - PH * 0.82 * sp.s - 56 - (gu.seat % 2 ? 0 : 50), w = 156, hh = 52, p = Math.max(0, gu.patience / Math.max(1, gu.max));
       b.g.clear()
         .roundRect(R(bx - w / 2), R(by - hh / 2), R(w), R(hh), R(16)).fill(ready ? 0xe6f6dc : 0xfffaf1).stroke({ width: R(3), color: ready ? 0x3f8a3a : 0x4b2e2e })
         .moveTo(R(bx - 9), R(by + hh / 2)).lineTo(R(bx + (gu.seat % 2 ? 22 : -22)), R(by + hh / 2 + 22)).lineTo(R(bx + 9), R(by + hh / 2)).closePath().fill(ready ? 0xe6f6dc : 0xfffaf1)
@@ -607,7 +598,7 @@ export class SideRoom {
       if (Math.abs(p.x - sp.x) < 120 * sp.s && p.y > sp.y - PH * sp.s - 100 && p.y < sp.y + 30) return { kind: "guest", uid: gu.uid };
     }
     for (const i of dirty) { const t = TABLES[Math.min(TABLES.length - 1, i >> 1)], s = sc(t.y); if (Math.abs(p.x - t.x) < 170 * s && p.y > t.y - 200 * s && p.y < t.y + 20) return { kind: "dirty", seat: i }; }
-    if (p.x >= COUNTER.x0 - 10 && p.x <= COUNTER.x1 + 10 && p.y >= 1180 && p.y <= COUNTER.y + 10) return { kind: "counter" };
+    if (p.x >= COUNTER.x0 - 10 && p.x <= COUNTER.x1 + 10 && p.y >= COUNTER.y - 330 && p.y <= COUNTER.y + 10) return { kind: "counter" };
     return null;
   }
 }
