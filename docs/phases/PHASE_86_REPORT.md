@@ -673,6 +673,16 @@ Anh gửi video game Tiny Coffee Shop Story và nhờ vẽ lại trong quán v�
 - Cũng gửi anh bộ prompt Gemini vẽ lại toàn bộ trong quán, mô tả khớp phố ngoài (`claude/gemini-trong-quan-v2.md`).
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.80: gỡ Vào quán
+
+- Anh yêu cầu "bỏ phần trong quán luôn" (chọn mức: bỏ hết, nút Vào quán cũng bỏ). `src/core/Inside.ts` (`insideOn()`, mặc định tắt): `Boot.toggleInside` không vào được, nút "Vào quán" / "Sắp xếp" luôn ẩn, bảng Mặt bằng (`DreamPanel`) và bảng Nâng cấp quán (`CafePanel`) không còn nút / dòng hướng dẫn "Vào quán". Ngoài phố vẫn có mặt tiền quán khai trương (0.101.79). Người chơi đã khai trương vẫn giữ bonus khách và tiền thuê như cũ; bán ở xe cà phê.
+- **Mã giữ lại, không ai vào được:** `SideRoom`, `ShopFloor`, `CounterScene`, phòng nhìn chéo `Interior`, các test phase 65–86 (bật lại bằng `sessionStorage gpv.test.inside = "1"`, đã đặt mặc định trong `tests/helpers.ts`; `noinside: true` để thử bản thật). Dev bật bằng `localStorage["gpv.inside"] = "1"`. Có thể xoá hẳn sau khi có tranh Gemini mới (bước 4).
+- Ảnh App Store số 09 (`tools/store/shots.spec.ts`) đổi thành mặt tiền quán đã khai trương ngoài phố (giữ tên tệp 09_trong_quan).
+- Tài liệu: What's new (`docs/store/whats-new.json`, khoá `default`), "Bản kế tiếp" ở `cap-nhat.html`, `tinh-nang.html` (vi + en) bỏ phần quán trong nhà. `huong-dan.html` vẫn mô tả bản 1.14 đang phát hành (có Vào quán).
+- Lưu ý: người dùng bản 1.14 đã mở quán sẽ không còn bán trong nhà ở bản này; các thứ mua cho quán (bàn, tủ bánh, bếp nhỏ, phục vụ bàn, đêm nhạc, tiệc) chưa có chỗ hiển thị.
+- Test: `tests/phase86_noinside.spec.ts` (không nút, toggleInside không vào, bảng mặt bằng không có nút Vào quán); phase86_sideroom vẫn qua với cờ test.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (Bản kế tiếp, Tính năng)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

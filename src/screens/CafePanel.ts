@@ -3,6 +3,7 @@ import { formatMoney } from "../core/GameState";
 import { SPECIALS, type SpecialGuests } from "../core/SpecialGuests";
 import { button, el } from "./dom";
 import { Modal } from "./screens";
+import { insideOn } from "../core/Inside";
 
 const KIND: Record<string, string> = { table: "Bàn ghế", kitchen: "Quầy bánh và bếp", decor: "Trang trí", expand: "Mở rộng quán" };
 
@@ -78,7 +79,7 @@ export class CafePanel extends Modal {
       }
     }
     const row = el("div", "modal-actions", this.body);
-    if (this.act.enter && !this.act.inside()) button("primary", row, "Vào quán", () => { this.close(); this.act.enter!(); }).dataset.panel = "enter";
+    if (insideOn() && this.act.enter && !this.act.inside()) button("primary", row, "Vào quán", () => { this.close(); this.act.enter!(); }).dataset.panel = "enter";
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";
     this.open();
   }
