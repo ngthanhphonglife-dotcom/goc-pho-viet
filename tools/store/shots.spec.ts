@@ -116,7 +116,7 @@ test("ảnh App Store: trong quán", async ({ page }, info) => {
   await page.evaluate(`(() => { const w = window.__gpv.world, F = window.__gpv.boot.floor; for (let i = 0; i < 700; i++) { w.step(0.1); if (i === 350) { const g = F.guests.filter((x) => x.state === 'order' && x.slot !== undefined); for (const x of g.slice(0, 2)) F.serve(x.uid, 2); } } })()`);
   await page.waitForTimeout(1800);
   await page.evaluate(`(() => { const w = window.__gpv.world; for (let i = 0; i < 40; i++) w.step(0.1); })()`);
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(3200);   // thông báo "Vào quán!" (4,2 s) phải tắt hẳn
   await page.screenshot({ path: out("09_trong_quan") });
 });
 
