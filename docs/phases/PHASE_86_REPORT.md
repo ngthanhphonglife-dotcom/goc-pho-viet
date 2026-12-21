@@ -567,6 +567,12 @@ Từ video 21:13 và các đánh giá / email trên App Store (xem `claude/web-p
 - Còn lại (bước 4): xoá phòng nhìn chéo trong quán, đổi các test cũ; khách chỉ 5 bộ có dáng ngồi riêng (ban_nam, ban_nu, chutu, mai, ongbay), các bộ khác ngồi bằng nửa thân trên.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.68: trong quán nhìn ngang chỉnh tỉ lệ
+
+Video 21/12 cho thấy khách ngồi quá to, đè lên bàn, bong bóng chồng nhau. Thu nhỏ người (PH 340→255), đồ nội thất (FURN 1.2→0.86), dời lại 5 bàn và chỗ ngồi (SEAT_DX 112), tăng vùng sàn phía trước; chủ quán và người phụ đứng sau quầy to thêm tối đa 32% để thấy nửa thân trên. Test phase86_sideroom và phase84 qua.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chỉ chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

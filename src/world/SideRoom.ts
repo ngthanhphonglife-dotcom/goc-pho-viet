@@ -17,23 +17,23 @@ const Y0 = 1353;
 /** Tỉ lệ theo độ sâu: sát tường sau 0.62, càng gần người chơi càng to. */
 const sc = (y: number) => 0.64 + (y - Y0) * 0.00108;
 /** Cao người (px phòng) ở tỉ lệ 1. */
-const PH = 340;
+const PH = 255;
 /** Bề rộng sàn: mép trái chạy chéo theo tường trái, mép phải sát khung cửa. */
 const leftB = (y: number) => Math.max(46, 284 - (y - Y0) * 0.99 + 22);
 const RIGHT = 1040;
-const BACK_Y = 1372, FRONT_Y = 1900;
+const BACK_Y = 1372, FRONT_Y = 1915;
 const COUNTER = { x0: 285, x1: 792, y: 1458, band: 34 };
 const HOME = { x: 505, y: 1430 };
 const DOOR = { x: 935, y: 1384 };
 const LANE_Y = 1478;
 /** Bàn (chân bàn). Hai cột chừa lối giữa; ghế trái = chẵn, ghế phải = lẻ. */
-const TABLES = [{ x: 290, y: 1585 }, { x: 830, y: 1600 }, { x: 290, y: 1735 }, { x: 830, y: 1750 }, { x: 560, y: 1850 }];
-const SEAT_DX = 150;
+const TABLES = [{ x: 300, y: 1575 }, { x: 790, y: 1585 }, { x: 300, y: 1725 }, { x: 790, y: 1735 }, { x: 545, y: 1870 }];
+const SEAT_DX = 112;
 const AISLE_X = 560;
 const STAFF_SPOT = [{ x: 390, y: 1428 }, { x: 650, y: 1428 }];
 const WAITER_SPOT = { x: 880, y: 1470 };
 const STAGE = { x: 930, y: 1850 };
-const FURN = 1.2;
+const FURN = 0.86;
 
 type Item = { w: number; h: number };
 type Pt = { x: number; y: number };
@@ -236,9 +236,9 @@ export class SideRoom {
       }
       this.tabS.push(this.dep(tableKeys[i], t.x, t.y, FURN, 0.97, t.y + 0.2));
       const s = sc(t.y), c = new Graphics(), tx = new Text({ text: String(i + 1), style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 26 * R, fill: 0x4b2e2e } });
-      c.circle(0, 0, 17 * R * s).fill(0xfff3e0).stroke({ width: 2.5 * R, color: 0x4b2e2e });
+      c.circle(0, 0, 15 * R * s).fill(0xfff3e0).stroke({ width: 2.5 * R, color: 0x4b2e2e });
       tx.anchor.set(0.5); tx.scale.set(s);
-      const nx = t.x * R, ny = (t.y - 112 * s) * R;
+      const nx = t.x * R, ny = (t.y - 92 * s) * R;
       c.position.set(nx, ny); tx.position.set(nx, ny + 1);
       c.zIndex = t.y + 0.3; tx.zIndex = t.y + 0.31;
       this.layer.addChild(c, tx); this.tabNo.push({ g: c, t: tx });
@@ -285,7 +285,7 @@ export class SideRoom {
   private put(key: string, look: string, p: Pt, dir: 1 | -1, anim: Anim, zAdd = 0.5, scaleBias = 1): Character | null {
     const c = this.char(key, look);
     if (!c) return null;
-    const s = sc(p.y);
+    const s = sc(p.y) * (1 + 0.32 * Math.max(0, Math.min(1, (1478 - p.y) / 46)));   // sau quầy: người to hơn một chút để thấy nửa thân trên
     c.visible = true;
     c.wx = p.x; c.wy = p.y; c.dir = dir; c.front = false; c.back = false;
     if (c.anim !== anim) c.play(anim);
@@ -356,7 +356,7 @@ export class SideRoom {
   }
   private standSpot(seat: number, wide = 0): Pt {
     const t = TABLES[Math.min(TABLES.length - 1, seat >> 1)], s = sc(t.y), side = seat % 2 ? 1 : -1;
-    return { x: t.x + side * (66 + wide) * s, y: t.y + 36 * s };
+    return { x: t.x + side * (50 + wide) * s, y: t.y + 30 * s };
   }
   private mkTrip(from: Pt, seat: number, act: "serve" | "fix", stay: boolean, wide = 0): Trip {
     const stand = this.standSpot(seat, wide), side = seat % 2 ? 1 : -1;
@@ -536,7 +536,7 @@ export class SideRoom {
     }
     // ghế có khách ngồi thì ghế vẫn hiện (người ngồi đè lên); ly bẩn, đĩa món, bóng bay, nốt nhạc, vòng tiến độ
     const m = this.marks.clear();
-    const tc = (ti: number) => { const t = TABLES[Math.min(TABLES.length - 1, ti)], s = sc(t.y); return { x: t.x, y: t.y - 108 * s, s }; };
+    const tc = (ti: number) => { const t = TABLES[Math.min(TABLES.length - 1, ti)], s = sc(t.y); return { x: t.x, y: t.y - 90 * s, s }; };
     for (const ti of new Set((v.partySeats ?? []).map((i) => i >> 1))) {
       const c = tc(ti);
       for (const side of [-1, 1]) {
