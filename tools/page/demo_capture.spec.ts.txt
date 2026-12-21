@@ -25,7 +25,9 @@ test("demo " + SCENE, async ({ page }) => {
   const cdp = await page.context().newCDPSession(page); const ts: number[] = []; let n = 0;
   cdp.on("Page.screencastFrame", async (f: any) => { const i = n++; fs.writeFileSync(`${dir}/${String(i).padStart(5, "0")}.jpg`, Buffer.from(f.data, "base64")); ts.push(f.metadata.timestamp); await cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {}); });
   await cdp.send("Page.startScreencast", { format: "jpeg", quality: 90, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
+  await page.evaluate(`(() => { const w = window.__gpv.world; window.__kn = window.__kn || 0; window.__trk = []; window.__t0 = performance.now(); window.__iv = setInterval(() => { const all = [...w.life.agents.map(a => a.c), ...w.life.crowd.map(p => p.c)]; window.__trk.push({ t: performance.now() - window.__t0, p: all.filter(c => c.visible).map(c => [String(c.__k || (c.__k = ++window.__kn)), Math.round(c.wx), c.anim, String(c.info && c.info.id)]) }); }, 100); })()`);
   await page.waitForTimeout(SECS * 1000);
+  const trk = await page.evaluate(`window.__trk`) as any[]; fs.writeFileSync(dir + "/trk.json", JSON.stringify(trk));
   await cdp.send("Page.stopScreencast");
   fs.writeFileSync(dir + "/ts.json", JSON.stringify(ts));
   console.log("FRAMES", n);
