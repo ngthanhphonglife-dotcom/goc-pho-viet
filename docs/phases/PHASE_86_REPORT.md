@@ -666,6 +666,13 @@ Anh gửi video game Tiny Coffee Shop Story và nhờ vẽ lại trong quán v�
 - Kiểm bằng ảnh chụp trong quán (quầy giữa sàn): đèn, vòng, sao không đè cửa sổ, đồng hồ, bảng tên quán.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi
 
+## 0.101.79: mặt tiền quán khai trương dùng tranh chibi
+
+- Anh gửi ảnh phố: mặt tiền quán đã khai trương vẫn là hộp nâu phẳng vẽ bằng mã, lệch với tranh chibi xung quanh. `World.placeShop` (stage open) nay dựng lòng quán bằng tường vữa ấm + ván ốp, bảng thực đơn, và các tranh chibi có sẵn của trong quán (`art/room2`: `counter_f`, `counter_b`, `pendant`, `shelf`): quầy gỗ mặt đá, máy pha, máy xay, tủ kệ, máy tính tiền, chuông, hai đèn treo, kệ lọ. Tải bằng `Assets.load` (dùng lại ảnh quán, không thêm tệp); dựng lại / huỷ khi đổi giai đoạn mặt bằng (`shopSprTok`).
+- Test: phase50 qua; kiểm bằng ảnh chụp phố 2D (phóng to).
+- Cũng gửi anh bộ prompt Gemini vẽ lại toàn bộ trong quán, mô tả khớp phố ngoài (`claude/gemini-trong-quan-v2.md`).
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
