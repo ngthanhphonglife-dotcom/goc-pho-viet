@@ -183,6 +183,15 @@ export class Boot {
   private waiterRun = { t: 0, serveT: 0 };
   /** Phase 65: nút Vào quán / Ra phố. */
   private insideBtn: HTMLButtonElement | null = null;
+  private arrangeBtn: HTMLButtonElement | null = null;
+  /** 0.101.71: bật / tắt sắp xếp bàn (kéo thả) trong quán nhìn ngang. */
+  toggleArrange(): void {
+    if (!this.world.inside || !this.world.useSide || this.fader.busy) return;
+    const on = !this.world.side.arrange;
+    this.world.side.setArrange(on);
+    sfx.play(on ? "open" : "close");
+    this.ui.toast(on ? "Sắp xếp quán: kéo bàn tới chỗ mới (khách tạm nghỉ). Bấm Xong khi sắp xếp xong." : "Quán mở lại.", 2600);
+  }
   /** Phase 73: bảng phiếu món phía trên cảnh quán (mỗi khách chờ món / bàn cần dọn là một phiếu). */
   private ticketBar: HTMLElement | null = null;
   private ticketKey = "";
@@ -555,7 +564,7 @@ export class Boot {
       this.regulars.arrived(d.id, day);
       return { id: d.id, look: d.look, type: d.type, recipe: d.fav, usual: this.regulars.known(d.id) };
     };
-    this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
+    this.world.isPaused = () => this.fader.busy || this.world.editMode || (this.world.inside && this.world.useSide && this.world.side.arrange) || !!document.querySelector(".overlay.open, .dialogue.open");
     cs.rate = () => this.tutorial.holdCustomers || this.world.inside ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.fair.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.dream.rateMul(this.state.value.day) * this.ch2.rateMul());   // Phase 57: mở chuỗi thì cái tên quán được biết nhiều hơn   // Phase 47 / 48: hội chợ đông khách; Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
     cs.patienceMul = () => this.upgrades.patienceMul * this.dream.patienceMul * this.ch2.patienceMul() * (cs.dirty.size ? 0.9 : 1);   // Phase 51: bàn bẩn thì khách ngại   // Phase 50: quán có chỗ ngồi, khách chờ được lâu hơn
     cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay) * this.big.drainMul(this.state.value.day, this.state.value.minuteOfDay);
@@ -2630,7 +2639,7 @@ export class Boot {
         me: { look: this.world.player.c.info.id, anim: this.brewingFor ? "brew" : "idle" },
         brand: brandLabel(this.achievements.profile.shop), minute, ready: [...this.biz.ready.map((c) => c.recipe), ...(this.cafe.pastry ? [PASTRY.id] : [])],
         names: { ...Object.fromEntries(this.biz.menu.map((r) => [r.id, tr(r.name)])), [PASTRY.id]: tr(PASTRY.name) },
-        layout: { tables: this.cafe.tables, decor: this.cafe.decor, pastry: this.cafe.pastry, kitchen: this.cafe.kitchen },
+        layout: { tables: this.cafe.tables, decor: this.cafe.decor, pastry: this.cafe.pastry, kitchen: this.cafe.kitchen, tablePos: this.cafe.tablePos },
         stars: this.cafe.rating,
         music: this.cafe.musicOn(this.state.value.day, minute),
         waiter: this.cafe.waiterOn(this.state.value.day) ? { look: WAITER.look, anim: this.waiterRun.serveT > 0 ? "serve" as const : "idle" as const } : null,
@@ -2646,6 +2655,7 @@ export class Boot {
         if (uid !== null) this.world.tapCustomer(uid);
         return;
       }
+      if (this.world.inside && this.world.useSide && this.world.side.arrange) return;   // đang sắp xếp bàn: chạm không mở gì
       const hit = this.world.interior.hit(px, py, F.guests, [...F.dirty]);
       if (!hit) return;
       if (hit.kind === "guest") void this.floorTap(hit.uid);
@@ -2661,6 +2671,16 @@ export class Boot {
     b.addEventListener("click", () => void this.toggleInside());
     this.ui.root.appendChild(b);
     this.insideBtn = b;
+    const ab = document.createElement("button");
+    ab.type = "button";
+    ab.className = "btn inside-btn arrange-btn";
+    ab.dataset.action = "arrange";
+    ab.hidden = true;
+    ab.addEventListener("click", () => this.toggleArrange());
+    this.ui.root.appendChild(ab);
+    this.arrangeBtn = ab;
+    this.world.side.onArrange = (pos) => { this.cafe.setTablePos(pos); this.saveNow(); sfx.play("buy"); this.ui.toast("Đã dời bàn.", 1400); };
+    this.world.side.onArrangeFail = (msg) => { sfx.play("error"); this.ui.toast(msg, 2200); };
     const tb = document.createElement("div");
     tb.className = "tickets";
     tb.dataset.name = "Tickets";
@@ -2689,7 +2709,7 @@ export class Boot {
       for (const g of gs) {
         const b = document.createElement("button");
         b.type = "button"; b.className = "ticket"; b.dataset.uid = String(g.uid);
-        const no = document.createElement("b"); no.textContent = `Bàn ${(g.seat >> 1) + 1}`;
+        const no = document.createElement("b"); no.textContent = g.slot !== undefined ? "Quầy" : `Bàn ${(g.seat >> 1) + 1}`;
         const nm = document.createElement("span"); nm.textContent = g.recipe === PASTRY.id ? tr(PASTRY.name) : tr(this.biz.recipe(g.recipe).name);
         const bar = document.createElement("i"); bar.className = "bar"; bar.appendChild(document.createElement("u"));
         b.append(no, nm, bar);
@@ -2741,6 +2761,15 @@ export class Boot {
     if (!b) return;
     const show = this.screen === "game" && this.dream.open && !this.summarizing;
     if (b.hidden === show) b.hidden = !show;
+    const ab = this.arrangeBtn;
+    if (ab) {
+      const showA = show && this.world.inside && this.world.useSide && !this.fader.busy;
+      if (ab.hidden === showA) ab.hidden = !showA;
+      const la = this.world.side.arrange ? "Xong" : "Sắp xếp";
+      if (ab.textContent !== la) ab.textContent = la;
+      b.disabled = this.world.side.arrange && this.world.inside;
+    }
+    if (!this.world.inside && this.world.side.arrange) this.world.side.setArrange(false);
     // Phase 76: quán vừa khai trương / đổi cài đặt "Dùng phố nhìn chéo" → đổi kiểu màn Ra phố (mờ dần rồi đổi)
     if (this.screen === "game" && !this.fader.busy && !this.summarizing && !this.talking && !this.streetSwitching && !this.world.inside && this.wantIso() !== this.world.outIso) {
       this.streetSwitching = true;

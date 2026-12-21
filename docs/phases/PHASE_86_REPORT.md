@@ -591,6 +591,17 @@ Học từ game Tiny Coffee Shop Story (anh gửi video 21/12): khách đi tới
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chỉ chụp lại ảnh)
 
+## 0.101.71: sắp xếp bàn trong quán bằng kéo thả
+
+- **Nút "Sắp xếp"** (dưới nút Ra phố, chỉ trong quán nhìn ngang) bật chế độ sắp xếp: khách tạm nghỉ, mỗi bàn có vòng xanh; kéo bàn tới chỗ mới (lưới 10 px, bàn đổi cỡ theo độ sâu), thả là lưu. Bấm "Xong" để mở quán lại.
+- **Luật đặt bàn (`SideRoom.canPlace`):** trong khoảng sàn y 1520–1860, không sát tường, không đè bàn khác, không vướng quầy / chỗ khách đứng ở quầy / tủ lạnh / lối ra vào, và **mọi ghế, mọi ô quầy, chỗ chủ quán vẫn tới được từ cửa** (BFS trên lưới). Vi phạm thì vòng đỏ và báo lý do; thả vào chỗ sai thì bàn về chỗ cũ.
+- **Lưu:** `CafeState.tablePos` (5 vị trí), áp lại mỗi lần vào quán; chưa kéo thì dùng vị trí mặc định.
+- **Tìm đường A* (lưới 20 px, rút gọn đường):** thay các đường đi cố định (hành lang giữa, khe giữa bàn) bằng tìm đường tự động cho khách vào / ra, khách từ quầy đi về ghế, chủ quán và người phụ bưng / dọn; có bộ nhớ đệm, xoá khi bàn đổi.
+- Phiếu món ghi "Quầy" cho khách đang đứng ở quầy.
+- Test: `tests/phase86_arrange.spec.ts` (kéo bàn, lưu, từ chối đè bàn / vào quầy, bưng tới cả 10 ghế, đường khách không xuyên bàn); phase86_sideroom qua.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chỉ chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

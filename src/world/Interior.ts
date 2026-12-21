@@ -51,7 +51,7 @@ export interface IsoMeta { items: Record<string, { w: number; h: number }>; hero
 
 export interface InteriorView { guests: FloorGuest[]; dirty: number[]; staff: { look: string; anim: Anim }[]; me: { look: string; anim: Anim } | null; brand: string; minute: number; ready: string[]; names: Record<string, string>;
   /** Phase 66: số bàn, đồ trang trí, tủ bánh — đổi thì vẽ lại phòng. */
-  layout?: { tables: number; decor: string[]; pastry: boolean; kitchen?: boolean };
+  layout?: { tables: number; decor: string[]; pastry: boolean; kitchen?: boolean; tablePos?: ({ x: number; y: number } | null)[] };
   /** Phase 67: điểm đánh giá, đêm nhạc, phục vụ bàn, ghế của nhóm tiệc (vẽ bóng bay). */
   stars?: number; music?: boolean; waiter?: { look: string; anim: Anim } | null; partySeats?: number[];
   /** Phase 76: Ra phố bằng phố chéo — khách xếp hàng ở xe cà phê. */

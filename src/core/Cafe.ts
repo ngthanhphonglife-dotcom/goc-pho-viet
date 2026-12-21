@@ -45,6 +45,8 @@ export interface CafeState {
   music?: number;
   /** Phase 67: tiệc sinh nhật được đặt (lời mời của ngày hôm nay). */
   party?: CafeParty;
+  /** 0.101.71: vị trí 5 bàn do người chơi kéo thả (quán nhìn ngang); null / thiếu = mặc định. */
+  tablePos?: ({ x: number; y: number } | null)[];
 }
 
 export class Cafe {
@@ -54,6 +56,8 @@ export class Cafe {
   has(id: CafeItemId): boolean { return this.owned.includes(id); }
   /** Số bàn trong quán: 3 bàn có sẵn + bàn mua thêm. */
   get tables(): number { return 3 + (this.has("table4") ? 1 : 0) + (this.has("table5") ? 1 : 0); }
+  get tablePos(): ({ x: number; y: number } | null)[] | undefined { return this.state.value.cafe?.tablePos; }
+  setTablePos(pos: { x: number; y: number }[]): void { this.state.update((s) => { (s.cafe ??= { owned: [] }).tablePos = pos.map((p) => ({ x: p.x, y: p.y })); }); }
   get pastry(): boolean { return this.has("pastry"); }
   /** Phase 69: có bếp nhỏ — bán món ăn ngồi tại bàn. */
   get kitchen(): boolean { return this.has("kitchen"); }
