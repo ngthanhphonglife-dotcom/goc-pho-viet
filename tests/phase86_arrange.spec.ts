@@ -21,20 +21,20 @@ test("Trong quán nhìn ngang: kéo thả bàn, bàn lưu lại, đường đi n
   expect(await J<boolean>(`window.__gpv.world.side.arrange`)).toBe(true);
   const drag = (i: number, x: number, y: number) => J<string>(`(() => { const it = window.__gpv.world.side, f = it.fit, t = it.seatSpot(${i} * 2); const sx = f.x + (t.x - 0) * f.k, sy = f.y + (t.y - 30) * f.k; const ok = it.arrangeDown(sx, sy); if (!ok) return 'nodown'; it.arrangeMove(f.x + ${x} * f.k, f.y + ${y} * f.k); const r = it.adrag ? (it.adrag.ok ? 'ok' : 'bad:' + it.adrag.reason) : 'none'; let got = ''; it.onArrangeFail = (m) => { got = m; }; it.arrangeUp(false); return r + '|' + got; })()`);
   const before = await J<{ x: number; y: number }>(`(() => { const s = window.__gpv.world.side.seatSpot(6); return { x: s.x, y: s.y }; })()`);
-  // seatSpot(6) = ghế trái của bàn chỉ số 3 (x 790 - SEAT_DX)
-  const r1 = await drag(3, 700, 1760);
+  // seatSpot(6) = ghế trái của bàn chỉ số 3 (x 540 - SEAT_DX)
+  const r1 = await drag(3, 380, 860);
   expect(r1).toMatch(/^ok/);
   const after = await J<{ x: number; y: number }>(`(() => { const s = window.__gpv.world.side.seatSpot(6); return { x: s.x, y: s.y }; })()`);
   expect(after.y).toBeGreaterThan(before.y + 40);
-  expect(await J<number>(`window.__gpv.boot.cafe.tablePos?.[3]?.y ?? 0`)).toBeGreaterThan(1700);
+  expect(await J<number>(`window.__gpv.boot.cafe.tablePos?.[3]?.y ?? 0`)).toBeGreaterThan(840);
   // kéo đè lên bàn khác: bị từ chối, vị trí giữ nguyên
-  const r2 = await drag(3, 1010, 1535);
+  const r2 = await drag(3, 740, 650);
   expect(r2.startsWith("bad:")).toBe(true);
   expect((await J<{ x: number; y: number }>(`(() => { const s = window.__gpv.world.side.seatSpot(6); return { x: s.x, y: s.y }; })()`)).y).toBe(after.y);
   // kéo vào vùng quầy: bị từ chối
-  const r3 = await drag(3, 1900, 1840);
+  const r3 = await drag(3, 1700, 860);
   expect(r3.startsWith("bad:")).toBe(true);
-  const r4 = await drag(3, 2215, 1500);
+  const r4 = await drag(3, 2195, 600);
   expect(r4.startsWith("bad:")).toBe(true);   // sát cửa ra vào
   // tắt sắp xếp; khách vào, chủ quán vẫn bưng tới cả 10 ghế với bàn mới
   await J(`window.__gpv.boot.toggleArrange()`);

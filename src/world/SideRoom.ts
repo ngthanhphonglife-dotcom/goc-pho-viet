@@ -6,38 +6,41 @@ import { loadImage } from "../core/preload";
 
 /**
  * 0.101.67 — Trong quán nhìn ngang (mặt cắt 2D, cùng phong cách chibi với ngoài phố).
- * Nền phòng 2880 x 1977 (khung ngang, dựng bằng tools/gen_room_wide.py) vẽ có phối cảnh nhẹ; đồ nội thất là sprite rời; người đi bằng bảng đi bộ chibi (Character).
- * Mọi toạ độ ở đây là "px phòng" (2880 rộng). Độ sâu: zIndex = y của chân. Tỉ lệ người / đồ theo y (xa nhỏ, gần to).
+ * Nền phòng 2400 x 1000 (khung ngang đúng tỉ lệ màn hình, dựng bằng tools/gen_room_land.py): tường + cửa sổ + cửa phía trên, sàn gạch phối cảnh phía dưới; đồ nội thất là sprite rời; người đi bằng bảng đi bộ chibi (Character).
+ * Mọi toạ độ ở đây là "px phòng" (2400 rộng). Độ sâu: zIndex = y của chân. Tỉ lệ người / đồ theo y (xa nhỏ, gần to).
  * Cùng giao diện với Interior (hit / nearby / tripTo / errand / roam / doorPush ...) nên World và Boot dùng chung.
  */
 const BASE = import.meta.env.BASE_URL + "art/room2/";
-export const RW = 2880;
-export const RH = 1977;
-const Y0 = 1353;
-/** Tỉ lệ theo độ sâu: sát tường sau 0.62, càng gần người chơi càng to. */
-const sc = (y: number) => 0.64 + (y - Y0) * 0.00108;
+export const RW = 2400;
+export const RH = 1000;
+/** Hàng đầu của sàn (chân tường). */
+const Y0 = 500;
+/** Tỉ lệ theo độ sâu: sát tường sau 0.80, càng gần người chơi càng to (1.0 ở giữa sàn). */
+const sc = (y: number) => 0.80 + (y - Y0) * 0.0008;
 /** Cao người (px phòng) ở tỉ lệ 1. */
-const PH = 255;
-/** Bề rộng sàn: mép trái chạy chéo theo tường trái, mép phải sát khung cửa. */
-const leftB = (y: number) => Math.max(46, 284 - (y - Y0) * 0.99 + 22);
+const PH = 235;
+/** Bề rộng sàn: hai đầu phòng là hai mép màn hình, chừa một dải sát tường. */
+const leftB = (_y: number) => 70;
 const rightB = (y: number) => RW - leftB(y);
-const BACK_Y = 1372, FRONT_Y = 1975;
-const COUNTER = { x0: 1700, x1: 2260, y: 1950, band: 34 };
-const HOME = { x: 2300, y: 1928 };
+const BACK_Y = 520, FRONT_Y = 985;
+const COUNTER = { x0: 1520, x1: 2020, y: 915, band: 30 };
+const HOME = { x: 2055, y: 893 };
 /** Ô khách đứng gọi món ở quầy (phía trên mặt quầy). */
-const SLOT_Y = 1892, SLOTS = [{ x: 1830 }, { x: 1980 }, { x: 2130 }];
-const DOOR = { x: 2215, y: 1384 };
-const LANE_Y = 1478;
-/** Bàn (chân bàn). Hai cột chừa lối giữa; ghế trái = chẵn, ghế phải = lẻ. */
-const DEFAULT_TABLES = [{ x: 560, y: 1535 }, { x: 1010, y: 1535 }, { x: 1460, y: 1535 }, { x: 790, y: 1670 }, { x: 1240, y: 1670 }];
+const SLOT_Y = 858, SLOTS = [{ x: 1636 }, { x: 1770 }, { x: 1904 }];
+const DOOR = { x: 2195, y: 530 };
+const LANE_Y = 590;
+/** Bàn (chân bàn). Hai hàng thoáng ở nửa trái; ghế trái = chẵn, ghế phải = lẻ. */
+const DEFAULT_TABLES = [{ x: 340, y: 650 }, { x: 740, y: 650 }, { x: 1140, y: 650 }, { x: 540, y: 800 }, { x: 940, y: 800 }];
 const TABLES: { x: number; y: number }[] = DEFAULT_TABLES.map((t) => ({ ...t }));
-const SEAT_DX = 112;
-const STAFF_SPOT = [{ x: 1655, y: 1928 }, { x: 2385, y: 1928 }];
-const WAITER_SPOT = { x: 1590, y: 1880 };
-const STAGE = { x: 470, y: 1850 };
+const SEAT_DX = 114;
+const STAFF_SPOT = [{ x: 1470, y: 893 }, { x: 2140, y: 893 }];
+const WAITER_SPOT = { x: 1440, y: 850 };
+const STAGE = { x: 190, y: 830 };
 /** Tủ lạnh sau quầy (vật cản + vùng cấm đặt bàn). */
-const FRIDGE = { x: 1900, y: 1470, x0: 1820, x1: 1980, y0: 1400, y1: 1480 };
-const FURN = 0.86;
+const FRIDGE = { x: 1770, y: 585, x0: 1700, x1: 1840, y0: 520, y1: 595 };
+const FURN = 0.90;
+/** Tốc độ đi (px phòng / giây ở tỉ lệ 1). */
+const SPEED = 290;
 
 type Item = { w: number; h: number };
 type Pt = { x: number; y: number };
@@ -119,7 +122,7 @@ export class SideRoom {
     this.loading ??= (async () => {
       const j = await (await fetch(BASE + "room2.json")).json() as { room: [number, number]; items: Record<string, [number, number]> };
       const names = Object.keys(j.items);
-      const room = await loadImage(BASE + "room_wide.jpg");
+      const room = await loadImage(BASE + "room_land.jpg");
       const imgs = await Promise.all(names.map((n) => loadImage(BASE + n + ".png")));
       this.it.set("room", Texture.from(room));
       names.forEach((n, i) => { this.it.set(n, Texture.from(imgs[i])); this.meta[n] = { w: j.items[n][0], h: j.items[n][1] }; });
@@ -161,8 +164,8 @@ export class SideRoom {
   // ------------------------------------------------------------------ khung nhìn
   layout(cssW: number, cssH: number): void {
     this.css = { w: cssW, h: cssH };
-    // chơi ngang: đáy phòng nằm trên thanh menu dưới (82% chiều cao), cả bề rộng phòng vừa khít màn hình
-    const bottom = cssH * (cssW > cssH * 1.1 ? 0.82 : 0.88);
+    // chơi ngang: đáy phòng nằm trên thanh menu dưới (86% chiều cao), cả bề rộng phòng vừa khít màn hình (màn vuông hơn thì cuộn ngang)
+    const bottom = cssH * (cssW > cssH * 1.1 ? 0.86 : 0.88);
     const k = Math.max(cssW / RW, bottom / RH);
     this.k0 = k;
     const vw = cssW / k;
@@ -208,37 +211,37 @@ export class SideRoom {
     this.bgC.addChild(bg);
     const room = new Sprite(this.it.get("room")); room.width = RW * R; room.height = RH * R; this.bgC.addChild(room);
     // dải dưới đáy phòng (sau thanh menu dưới): lật gương phần sàn sát đáy cho liền, khỏi lộ viền đen
-    const rt = this.it.get("room")!, EXT = 420;
+    const rt = this.it.get("room")!, EXT = 260;
     const ext = new Sprite(new Texture({ source: rt.source, frame: new Rectangle(0, rt.height - EXT, rt.width, EXT) }));
     ext.width = RW * R; ext.height = -EXT * R; ext.position.set(0, (RH + EXT) * R);
     this.bgC.addChild(ext);
     // bảng tên quán trên tường (trên cửa sổ)
     this.plaque = new Graphics();
-    this.plaque.roundRect(R * 1002, R * 930, R * 336, R * 100, R * 14).fill(0x2e3b33).stroke({ width: 7 * R, color: 0x8a5a33, join: "round" });
+    this.plaque.roundRect(R * 1670, R * 150, R * 250, R * 76, R * 12).fill(0x2e3b33).stroke({ width: 5 * R, color: 0x8a5a33, join: "round" });
     // chữ trên bảng tên: dựng mới mỗi lần (lớp `over` bị huỷ cùng các con khi dựng lại / giải phóng)
-    this.brandT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 40, fill: 0xfff3e0 } });
+    this.brandT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 30, fill: 0xfff3e0 } });
     this.brandT.anchor.set(0.5);
-    this.starT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 28, fill: 0xf2c26b } });
+    this.starT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 21, fill: 0xf2c26b } });
     this.starT.anchor.set(0.5);
     this.over.addChild(this.plaque, this.brandT, this.starT);
-    this.brandT.position.set(1170 * R, 966 * R); this.starT.position.set(1170 * R, 1008 * R);
+    this.brandT.position.set(1795 * R, 177 * R); this.starT.position.set(1795 * R, 208 * R);
     this.brandT.text = ""; this.starT.text = "";
     // quầy dọc tường sau
     const cw = COUNTER.x1 - COUNTER.x0;
     const ck = cw / this.meta.counter_f.w, cx = (COUNTER.x0 + COUNTER.x1) / 2;
     this.spr("counter_f", cx, COUNTER.y + 4, ck, 0.5, 1, COUNTER.y);
-    this.spr("counter_b", cx, COUNTER.y + 4 - 286 * ck + 16 * ck, ck, 0.5, 1, 1000);
+    this.spr("counter_b", cx, COUNTER.y + 4 - 286 * ck + 16 * ck, ck, 0.5, 1, 9000);
     this.pastryS = this.spr("pastry", cx + cw * 0.27, COUNTER.y + 4 - 286 * ck + 36 * ck, 0.5, 0.5, 1, COUNTER.y + 0.5);
-    this.fridgeS = this.dep("fridge", FRIDGE.x, FRIDGE.y, 0.95, 0.99, FRIDGE.y);
+    this.fridgeS = this.dep("fridge", FRIDGE.x, FRIDGE.y, 0.9, 0.99, FRIDGE.y);
     // đồ luôn có
-    this.dep("bookshelf", 420, 1408, 0.62, 0.99, 1408);
-    this.dep("palm", 400, 1580, 1.0);
-    this.dep("monstera", 2560, 1640, 0.95, 0.98);
-    this.dep("catbed", 190, 1950, 0.9, 0.9);
-    this.spr("succulent", 700, 1152, 0.5, 0.5, 1, 1152, this.bgC);
-    this.spr("clock", 1170, 1120, 0.62, 0.5, 0.5, 0, this.bgC);
-    this.bonsai = this.dep("succulent", 1235, 1478, 0.75, 0.98, 1478); this.bonsai.visible = false;
-    this.frameS = this.spr("frame", 1920, 1010, 0.66, 0.5, 0.5, 0, this.bgC);
+    this.dep("bookshelf", 1565, 556, 0.62, 0.99, 556);
+    this.dep("palm", 80, 640, 0.8);
+    this.dep("monstera", 2330, 800, 0.8, 0.98);
+    this.dep("catbed", 70, 960, 0.8, 0.9);
+    this.spr("succulent", 855, 407, 0.3, 0.5, 1, 407, this.bgC);
+    this.spr("clock", 605, 265, 0.42, 0.5, 0.5, 0, this.bgC);
+    this.bonsai = this.dep("succulent", 1330, 640, 0.6, 0.98, 640); this.bonsai.visible = false;
+    this.frameS = this.spr("frame", 1105, 262, 0.46, 0.5, 0.5, 0, this.bgC);
     this.stageS = this.dep("stage", STAGE.x, STAGE.y, 0.95, 0.95); this.stageS.visible = false;
     // bàn + ghế
     TABLES.forEach((t, i) => {
@@ -247,16 +250,16 @@ export class SideRoom {
         this.stoolS.push(this.dep(stoolKeys[i * 2 + side], sx, t.y + 4, 0.78 * FURN, 0.97, t.y + 4));
       }
       this.tabS.push(this.dep(tableKeys[i], t.x, t.y, FURN, 0.97, t.y + 0.2));
-      const s = sc(t.y), c = new Graphics(), tx = new Text({ text: String(i + 1), style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 26 * R, fill: 0x4b2e2e } });
-      c.circle(0, 0, 15 * R * s).fill(0xfff3e0).stroke({ width: 2.5 * R, color: 0x4b2e2e });
+      const s = sc(t.y), c = new Graphics(), tx = new Text({ text: String(i + 1), style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 30 * R, fill: 0x4b2e2e } });
+      c.circle(0, 0, 17 * R * s).fill(0xfff3e0).stroke({ width: 2.5 * R, color: 0x4b2e2e });
       tx.anchor.set(0.5); tx.scale.set(s);
-      const nx = t.x * R, ny = (t.y - 92 * s) * R;
+      const nx = t.x * R, ny = (t.y - 86 * s) * R;
       c.position.set(nx, ny); tx.position.set(nx, ny + 1);
       c.zIndex = t.y + 0.3; tx.zIndex = t.y + 0.31;
       this.layer.addChild(c, tx); this.tabNo.push({ g: c, t: tx });
     });
     // đèn lồng treo trần
-    for (const [x, y, k] of [[1000, 880, 0.8], [1900, 880, 0.7]] as const) { const l = this.spr("lantern", x, y, k, 0.5, 0, 6000, this.over); this.lanterns.push(l); }
+    for (const [x, y, k] of [[480, 96, 0.55], [1230, 96, 0.55]] as const) { const l = this.spr("lantern", x, y, k, 0.5, 0, 6000, this.over); this.lanterns.push(l); }
     this.drawDecor();
   }
 
@@ -342,9 +345,9 @@ export class SideRoom {
   private pathCache = new Map<string, Pt[] | null>();
   private static readonly CELL = 20;
   private static readonly GX0 = 40;
-  private static readonly GY0 = 1370;
-  private static readonly GW = 142;
-  private static readonly GH = 32;
+  private static readonly GY0 = 500;
+  private static readonly GW = 116;
+  private static readonly GH = 25;
   private cellFree(cx: number, cy: number): boolean {
     if (cx < 0 || cy < 0 || cx >= SideRoom.GW || cy >= SideRoom.GH) return false;
     return !this.blocked(SideRoom.GX0 + cx * SideRoom.CELL, SideRoom.GY0 + cy * SideRoom.CELL);
@@ -487,7 +490,7 @@ export class SideRoom {
       const list = tr.phase === 0 ? tr.pts : tr.back, tgt = list[tr.i];
       if (!tgt) { if (tr.phase === 0) tr.phase = 1; else done = true; }
       else {
-        const dx = tgt.x - pos.x, dy = tgt.y - pos.y, d = Math.hypot(dx, dy), m = 330 * sc(pos.y) * dt;
+        const dx = tgt.x - pos.x, dy = tgt.y - pos.y, d = Math.hypot(dx, dy), m = SPEED * sc(pos.y) * dt;
         if (d <= m) { pos = { x: tgt.x, y: tgt.y }; tr.i++; } else pos = { x: pos.x + dx / d * m, y: pos.y + dy / d * m };
         if (Math.abs(dx) > 2) dir = dx > 0 ? 1 : -1;
         walking = true; carry = tr.phase === 0 && tr.carry;
@@ -508,14 +511,14 @@ export class SideRoom {
     const LIM = 190;
     for (const gu of guests) {
       if (gu.state !== "order") continue;
-      const d = gu.slot !== undefined ? (me.y > 1840 ? 0 : 999) : near(gu.seat);
+      const d = gu.slot !== undefined ? (me.y > 800 ? 0 : 999) : near(gu.seat);
       if (d < LIM && (!best || d < best.d)) best = { d, r: { kind: "guest", uid: gu.uid, label: gu.slot !== undefined ? "Phục vụ ở quầy" : `Phục vụ bàn ${(gu.seat >> 1) + 1}` } };
     }
     for (const sd of dirty) {
       const d = near(sd);
       if (d < LIM && (!best || d < best.d)) best = { d, r: { kind: "dirty", seat: sd, label: `Dọn bàn ${(sd >> 1) + 1}` } };
     }
-    if (!best && me.y < 1430 && me.x > DOOR.x - 120) best = { d: 0, r: { kind: "door", label: "Ra phố" } };
+    if (!best && me.y < 570 && me.x > DOOR.x - 120) best = { d: 0, r: { kind: "door", label: "Ra phố" } };
     return best ? best.r : null;
   }
 
@@ -544,13 +547,13 @@ export class SideRoom {
         // ra khỏi chỗ sau quầy thì phải đi qua đầu phải của quầy
         const wasBehind = false;
         this.behindOk = wasBehind;
-        const m = 330 * sc(this.hp.y) * dt * this.hv, vx = this.roam.x / Math.max(1, mag) * Math.min(1, mag), vy = this.roam.y / Math.max(1, mag) * Math.min(1, mag);
+        const m = SPEED * sc(this.hp.y) * dt * this.hv, vx = this.roam.x / Math.max(1, mag) * Math.min(1, mag), vy = this.roam.y / Math.max(1, mag) * Math.min(1, mag);
         this.hp = this.slideTo(this.hp, vx * m, vy * m * 0.62);
         if (wasBehind && this.hp.y > COUNTER.y - 6) this.hp = { x: this.hp.x, y: COUNTER.y - 8 };
         this.free = true; this.idleT = 0;
         if (Math.abs(vx) > 0.08) { this.hdir = vx > 0 ? 1 : -1; }
         dir = this.hdir;
-        const into = this.hp.x > DOOR.x - 120 && this.hp.y < 1400 && this.roam.y < -0.45;
+        const into = this.hp.x > DOOR.x - 120 && this.hp.y < 560 && this.roam.y < -0.45;
         this.doorPush = into ? this.doorPush + dt : 0;
         anim = "walk";
       } else if (this.free) {
@@ -588,9 +591,9 @@ export class SideRoom {
   /** Kiểm tra một chỗ đặt bàn: trong sàn, không đè bàn khác / quầy / tủ lạnh, không bít lối đi. */
   private canPlace(i: number, x: number, y: number): string {
     const s = sc(y), r = this.tableRect(x, y);
-    if (y < 1520 || y > 1860) return "Đặt bàn trong khoảng sàn giữa quán.";
+    if (y < 600 || y > 880) return "Đặt bàn trong khoảng sàn giữa quán.";
     if (r.x0 < leftB(y) + 8 || r.x1 > rightB(y) - 30) return "Bàn sát tường quá.";
-    const zones = [{ x0: COUNTER.x0 - 20, x1: COUNTER.x1 + 20, y0: SLOT_Y - 95, y1: COUNTER.y + 10 }, { x0: FRIDGE.x0 - 10, x1: FRIDGE.x1 + 10, y0: 1400, y1: 1500 }, { x0: DOOR.x - 140, x1: DOOR.x + 160, y0: 1380, y1: 1560 }];
+    const zones = [{ x0: COUNTER.x0 - 20, x1: COUNTER.x1 + 20, y0: SLOT_Y - 95, y1: COUNTER.y + 10 }, { x0: FRIDGE.x0 - 10, x1: FRIDGE.x1 + 10, y0: 520, y1: 640 }, { x0: DOOR.x - 140, x1: DOOR.x + 160, y0: 500, y1: 700 }];
     for (const z of zones) if (r.x0 < z.x1 && r.x1 > z.x0 && r.y0 < z.y1 && r.y1 > z.y0) return "Chỗ này vướng quầy hoặc lối ra vào.";
     for (let j = 0; j < this.lay.tables; j++) {
       if (j === i) continue;
@@ -655,7 +658,7 @@ export class SideRoom {
       if (key !== this.layKey) { this.layKey = key; this.pathCache.clear(); this.lay = { tables: Math.min(TABLES.length, v.layout.tables), decor: [...v.layout.decor], pastry: v.layout.pastry, kitchen: !!v.layout.kitchen }; this.drawDecor(); }
     }
     this.drawSky(v.minute);
-    if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, 320 / Math.max(1, this.brandT.width / this.rs)) * this.rs); }
+    if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, 236 / Math.max(1, this.brandT.width / this.rs)) * this.rs); }
     if (v.stars !== undefined) {
       const st = `${"★".repeat(Math.round(v.stars))}${"☆".repeat(5 - Math.round(v.stars))} ${v.stars.toFixed(1).replace(".", ",")}`;
       if (this.starT.text !== st) this.starT.text = st;
@@ -766,14 +769,14 @@ export class SideRoom {
       want.add(gu.uid);
       let b = this.bubbleTexts.get(gu.uid);
       if (!b) {
-        const t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 25, fill: 0x4b2e2e } });
+        const t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 31, fill: 0x4b2e2e } });
         t.anchor.set(0.5);
         b = { g: new Graphics(), t };
         this.bubbles.addChild(b.g, b.t);
         this.bubbleTexts.set(gu.uid, b);
       }
       const sp = this.spotOf(gu), name = v.names[gu.recipe] ?? gu.recipe, ready = v.ready.includes(gu.recipe);
-      const bx = Math.max(100, Math.min(RW - 100, sp.x + ((gu.slot ?? gu.seat) % 2 ? 40 : -40))), by = sp.y - PH * 0.82 * sp.s - 56 - ((gu.slot ?? gu.seat) % 2 ? 0 : 50), w = 156, hh = 52, p = Math.max(0, gu.patience / Math.max(1, gu.max));
+      const bx = Math.max(110, Math.min(RW - 110, sp.x + ((gu.slot ?? gu.seat) % 2 ? 40 : -40))), by = sp.y - PH * 0.82 * sp.s - 62 - ((gu.slot ?? gu.seat) % 2 ? 0 : 62), w = 190, hh = 62, p = Math.max(0, gu.patience / Math.max(1, gu.max));
       b.g.clear()
         .roundRect(R(bx - w / 2), R(by - hh / 2), R(w), R(hh), R(16)).fill(ready ? 0xe6f6dc : 0xfffaf1).stroke({ width: R(3), color: ready ? 0x3f8a3a : 0x4b2e2e })
         .moveTo(R(bx - 9), R(by + hh / 2)).lineTo(R(bx + ((gu.slot ?? gu.seat) % 2 ? 22 : -22)), R(by + hh / 2 + 22)).lineTo(R(bx + 9), R(by + hh / 2)).closePath().fill(ready ? 0xe6f6dc : 0xfffaf1)

@@ -618,6 +618,17 @@ Anh muốn chỉ chơi ngang để có nhiều diện tích làm. Phố, menu, b
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh ngang, chữ)
 
+## 0.101.73: phố ngang gần hơn; phòng trong quán dựng lại đúng khổ ngang
+
+Video 21/12 (iPhone ngang 2868 x 1320): phố còn nhỏ, vỉa hè trống; trong quán sàn gạch quá to, trần bị cắt, bàn ghế bé. Anh nhờ tối ưu phố cho màn ngang và vẽ lại trong quán cho màn ngang.
+- **Phố ngang:** `LAND_VIEW_H` 1900 → 1650, `LAND_FOCUS` 0.52 → 0.56: nhân vật, xe, biển hiệu to hơn khoảng 15%, bớt dải vỉa hè và mặt đường trống.
+- **Phòng mới 2400 x 1000** (`tools/gen_room_land.py` → `public/art/room2/room_land.jpg`, thay `room_wide.jpg`): mặt cắt ngang đúng tỉ lệ màn hình. Trần gỗ + xà, thanh gờ, tường vữa, ván ốp, 3 cửa sổ, cửa ra vào (dán từ ảnh gốc thu 1/2), sàn gạch hoa dựng mới bằng mã (kem, teal, đất nung, nhạt hơn) chiếu phối cảnh thật, gạch nhỏ ~28 px trên điện thoại. Thấy trọn tường và sàn, không còn cắt trần.
+- **Bố cục:** quầy góc dưới phải (x 1520–2020), 3 ô khách đứng gọi món, chủ quán đầu phải; 5 bàn xếp thoáng nửa trái (hàng trên y 650, hàng dưới y 800), bàn ghế to hơn (FURN 0.9), người cao 235 px phòng (PH); bảng tên quán, đồng hồ, tranh, đèn lồng treo giữa các cửa sổ; tủ lạnh sau quầy; cây, mèo, sân khấu ở bên trái. Bong bóng món to hơn (190 x 62, chữ 31).
+- **Luật / đường đi theo toạ độ mới:** sàn đi được y 520–985, lưới A* 116 x 25, vùng đặt bàn y 600–880, cửa ở (2195, 530), tốc độ `SPEED` 290.
+- Test: `phase86_sideroom`, `phase86_arrange` qua cả dọc lẫn ngang (toạ độ cập nhật).
+- Chưa làm: bảng nhiệm vụ chính còn che góc trái phố khi chơi ngang (có nút thu gọn).
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh chụp lại)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
