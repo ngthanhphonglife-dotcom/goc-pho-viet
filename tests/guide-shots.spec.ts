@@ -21,7 +21,7 @@ const snap = async (page: Page, n: string) => { await page.waitForTimeout(700); 
 
 test("Ảnh hướng dẫn: quán trong nhà, điểm danh, lên cấp", async ({ page }, info) => {
   test.setTimeout(900_000);
-  await boot(page, info.project.metadata?.safe as Safe, { life: true, checkin: true, dream: true } as object);
+  await boot(page, info.project.metadata?.safe as Safe, { life: true, checkin: true, dream: true, side: true } as object);
   await newGame(page);
   await G(page, "(w.customers.autoSpawn = false, w.customers.clear(), t.set(1, H(9, 30)), 0)");
   await G(page, `(st.update((d) => { d.reputation = 90; d.repLevel = 3; d.money = 12_000_000; d.dream = { stage: 'open', signed: 1, opened: 1, paidWeek: 1 }; d.cafe = { owned: [], party: { day: 1, minute: 0, accepted: false, done: 'none' } };

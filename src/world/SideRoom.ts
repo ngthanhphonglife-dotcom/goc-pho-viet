@@ -1,0 +1,613 @@
+import { Container, Graphics, Sprite, Text, Texture } from "pixi.js";
+import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
+import type { FloorGuest } from "../core/ShopFloor";
+import type { InteriorView, Near } from "./Interior";
+import { loadImage } from "../core/preload";
+
+/**
+ * 0.101.67 — Trong quán nhìn ngang (mặt cắt 2D, cùng phong cách chibi với ngoài phố).
+ * Nền phòng 1080 x 1977 vẽ có phối cảnh nhẹ; đồ nội thất là sprite rời; người đi bằng bảng đi bộ chibi (Character).
+ * Mọi toạ độ ở đây là "px phòng" (1080 rộng). Độ sâu: zIndex = y của chân. Tỉ lệ người / đồ theo y (xa nhỏ, gần to).
+ * Cùng giao diện với Interior (hit / nearby / tripTo / errand / roam / doorPush ...) nên World và Boot dùng chung.
+ */
+const BASE = import.meta.env.BASE_URL + "art/room2/";
+export const RW = 1080;
+export const RH = 1977;
+const Y0 = 1353;
+/** Tỉ lệ theo độ sâu: sát tường sau 0.62, càng gần người chơi càng to. */
+const sc = (y: number) => 0.64 + (y - Y0) * 0.00108;
+/** Cao người (px phòng) ở tỉ lệ 1. */
+const PH = 340;
+/** Bề rộng sàn: mép trái chạy chéo theo tường trái, mép phải sát khung cửa. */
+const leftB = (y: number) => Math.max(46, 284 - (y - Y0) * 0.99 + 22);
+const RIGHT = 1040;
+const BACK_Y = 1372, FRONT_Y = 1900;
+const COUNTER = { x0: 285, x1: 792, y: 1458, band: 34 };
+const HOME = { x: 505, y: 1430 };
+const DOOR = { x: 935, y: 1384 };
+const LANE_Y = 1478;
+/** Bàn (chân bàn). Hai cột chừa lối giữa; ghế trái = chẵn, ghế phải = lẻ. */
+const TABLES = [{ x: 290, y: 1585 }, { x: 830, y: 1600 }, { x: 290, y: 1735 }, { x: 830, y: 1750 }, { x: 560, y: 1850 }];
+const SEAT_DX = 150;
+const AISLE_X = 560;
+const STAFF_SPOT = [{ x: 390, y: 1428 }, { x: 650, y: 1428 }];
+const WAITER_SPOT = { x: 880, y: 1470 };
+const STAGE = { x: 930, y: 1850 };
+const FURN = 1.2;
+
+type Item = { w: number; h: number };
+type Pt = { x: number; y: number };
+interface Trip { pts: Pt[]; i: number; phase: 0 | 1 | 2; act: Anim; hold: number; hold0: number; carry: boolean; dir: 1 | -1; seat: number; stay?: boolean; back: Pt[]; t: number }
+
+const stoolKeys = ["stool_red", "stool_blue", "stool_cushion", "stool_red", "stool_blue", "stool_cushion", "stool_red", "stool_blue", "stool_cushion", "stool_red"];
+const tableKeys = ["table_round", "table_check", "table_round", "table_check", "table_tea"];
+
+function inRect(x: number, y: number, r: { x0: number; x1: number; y0: number; y1: number }): boolean { return x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1; }
+
+export class SideRoom {
+  readonly root = new Container();
+  private bgC = new Container();
+  private layer = new Container();
+  private over = new Container();
+  private marks = new Graphics();
+  private bubbles = new Container();
+  private shade = new Graphics();
+  private plaque = new Graphics();
+  private brandT!: Text;
+  private starT!: Text;
+  private tex: Map<string, CharTextures> | null = null;
+  private byId: Map<string, CharInfo>;
+  private chars = new Map<string, Character>();
+  private rs = 1;
+  private it = new Map<string, Texture>();
+  private meta: Record<string, Item> = {};
+  ready = false;
+  private loading: Promise<void> | null = null;
+  // vật dựng sẵn
+  private tabS: Sprite[] = [];
+  private stoolS: Sprite[] = [];
+  private tabNo: { g: Graphics; t: Text }[] = [];
+  private lanterns: Sprite[] = [];
+  private bonsai: Sprite | null = null;
+  private frameS: Sprite | null = null;
+  private pastryS: Sprite | null = null;
+  private fridgeS: Sprite | null = null;
+  private stageS: Sprite | null = null;
+  private lay = { tables: 3, decor: [] as string[], pastry: false, kitchen: false };
+  private layKey = "";
+  private skyKey = "";
+  private fx = 0;
+  private dt = 0;
+  private bubbleTexts = new Map<number, { g: Graphics; t: Text }>();
+  // hero
+  private hp: Pt = { ...HOME };
+  private hdir: 1 | -1 = -1;
+  private free = false;
+  private hv = 0;
+  private idleT = 0;
+  roam = { x: 0, y: 0 };
+  doorPush = 0;
+  private trip: Trip | null = null;
+  private ring: { seat: number; p: number; clean: boolean } | null = null;
+  private npc = new Map<string, { pos: Pt; tr: Trip }>();
+  private npcHome = new Map<string, Pt>();
+  // khung nhìn
+  private fit = { k: 1, x: 0, y: 0 };
+  private css = { w: 0, h: 0 };
+  private cam = { x: 540 };
+  private k0 = 1;
+  outdoor = false;
+
+  constructor(infos: CharInfo[], private rig: Rig) {
+    this.byId = new Map(infos.map((c) => [c.id, c]));
+    this.root.label = "sideroom";
+    this.root.visible = false;
+    this.layer.sortableChildren = true;
+    this.marks.zIndex = 4000;
+    this.layer.addChild(this.marks);
+    this.root.addChild(this.bgC, this.layer, this.over, this.shade, this.bubbles);
+  }
+
+  /** Nạp ảnh nền + đồ nội thất (một lần; giữ trong bộ nhớ khi còn ở quán, giải phóng khi rời). */
+  load(): Promise<void> {
+    if (this.ready) return Promise.resolve();
+    this.loading ??= (async () => {
+      const j = await (await fetch(BASE + "room2.json")).json() as { room: [number, number]; items: Record<string, [number, number]> };
+      const names = Object.keys(j.items);
+      const room = await loadImage(BASE + "room.jpg");
+      const imgs = await Promise.all(names.map((n) => loadImage(BASE + n + ".png")));
+      this.it.set("room", Texture.from(room));
+      names.forEach((n, i) => { this.it.set(n, Texture.from(imgs[i])); this.meta[n] = { w: j.items[n][0], h: j.items[n][1] }; });
+      this.ready = true;
+      this.build();
+    })().finally(() => { this.loading = null; });
+    return this.loading;
+  }
+
+  release(): void {
+    for (const c of this.chars.values()) c.destroy({ children: true });
+    this.chars.clear();
+    for (const c of [...this.layer.children]) if (c !== this.marks) c.destroy({ children: true });
+    for (const c of [...this.bgC.children, ...this.over.children]) c.destroy({ children: true });
+    for (const b of this.bubbleTexts.values()) { b.g.destroy(); b.t.destroy(); }
+    this.bubbleTexts.clear();
+    for (const t of this.it.values()) t.destroy(true);
+    this.it.clear(); this.meta = {};
+    this.tabS = []; this.stoolS = []; this.tabNo = []; this.lanterns = [];
+    this.bonsai = null; this.frameS = null; this.pastryS = null; this.fridgeS = null; this.stageS = null;
+    this.ready = false; this.layKey = ""; this.skyKey = "";
+    this.trip = null; this.free = false; this.hp = { ...HOME }; this.roam = { x: 0, y: 0 }; this.npc.clear(); this.npcHome.clear(); this.hv = 0; this.idleT = 0; this.doorPush = 0;
+  }
+
+  setTextures(tex: Map<string, CharTextures>, rs: number): void {
+    this.tex = tex;
+    this.rs = rs;
+    for (const c of this.chars.values()) { const t = tex.get(c.info.id); if (t) c.setTextures(t); }
+    if (this.ready) this.build();
+  }
+
+  setOutdoor(_on: boolean): void { this.outdoor = false; this.trip = null; this.free = false; this.hp = { ...HOME }; this.roam = { x: 0, y: 0 }; this.hv = 0; this.idleT = 0; this.doorPush = 0; this.cam.x = 540; if (this.css.w) this.layout(this.css.w, this.css.h); }
+  setGoal(_hot: string | null): void { /* chỉ có ngoài phố */ }
+  xeomRide(): void { /* chỉ có ngoài phố */ }
+  hitCart(): number | null { return null; }
+  get heroAt(): Pt { return { ...this.hp }; }
+  get busy(): boolean { return !!this.trip; }
+
+  // ------------------------------------------------------------------ khung nhìn
+  layout(cssW: number, cssH: number): void {
+    this.css = { w: cssW, h: cssH };
+    const wide = cssW > cssH * 1.1;
+    const k = wide ? (cssH * 0.92) / 1500 : Math.max(cssW / RW, (cssH * 0.92) / 2100);
+    this.k0 = k;
+    const vw = cssW / k;
+    this.cam.x = vw >= RW ? RW / 2 : Math.max(vw / 2, Math.min(RW - vw / 2, this.cam.x));
+    this.fit = { k, x: cssW / 2 - this.cam.x * k, y: cssH * 0.88 - RH * k };
+    this.root.scale.set(k / this.rs);
+    this.root.position.set(this.fit.x, this.fit.y);
+  }
+  panBy(dxPx: number, _dyPx: number): void { this.cam.x -= dxPx / this.k0; this.layout(this.css.w, this.css.h); }
+  toRoom(px: number, py: number): Pt { return { x: (px - this.fit.x) / this.fit.k, y: (py - this.fit.y) / this.fit.k }; }
+  private follow(dt: number): void {
+    if (!this.css.w) return;
+    const vw = this.css.w / this.k0;
+    if (vw >= RW) return;
+    const e = this.hp.x - this.cam.x, lim = vw * 0.18;
+    if (Math.abs(e) > lim) { this.cam.x += (e - Math.sign(e) * lim) * Math.min(1, dt * 4); this.layout(this.css.w, this.css.h); }
+  }
+
+  // ------------------------------------------------------------------ dựng cảnh
+  private spr(key: string, x: number, y: number, k = 1, ax = 0.5, ay = 1, z = y, into: Container = this.layer): Sprite {
+    const R = this.rs, m = this.meta[key], s = new Sprite(this.it.get(key));
+    s.width = m.w * k * R; s.height = m.h * k * R;
+    s.anchor.set(ax, ay);
+    s.position.set(x * R, y * R);
+    s.zIndex = z;
+    into.addChild(s);
+    return s;
+  }
+  /** Đồ đặt theo độ sâu: kích thước nhân tỉ lệ theo y. */
+  private dep(key: string, x: number, y: number, k = FURN, ay = 0.97, z = y): Sprite { return this.spr(key, x, y, k * sc(y), 0.5, ay, z); }
+
+  private build(): void {
+    if (!this.ready) return;
+    this.chars.clear();   // nhân vật nằm trong `layer` nên bị huỷ cùng lớp; dựng lại khi cần
+    this.npc.clear();
+    for (const c of [...this.layer.children]) if (c !== this.marks) c.destroy({ children: true });
+    for (const c of [...this.bgC.children, ...this.over.children]) c.destroy({ children: true });
+    this.tabS = []; this.stoolS = []; this.tabNo = []; this.lanterns = [];
+    const R = this.rs;
+    // nền phòng
+    const bg = new Graphics(); bg.rect(-3000 * R, -3000 * R, 7000 * R, 7000 * R).fill(0x2b1b1b);
+    this.bgC.addChild(bg);
+    const room = new Sprite(this.it.get("room")); room.width = RW * R; room.height = RH * R; this.bgC.addChild(room);
+    // bảng tên quán trên tường (trên cửa sổ)
+    this.plaque = new Graphics();
+    this.plaque.roundRect(R * 365, R * 572, R * 350, R * 100, R * 14).fill(0x2e3b33).stroke({ width: 7 * R, color: 0x8a5a33, join: "round" });
+    // chữ trên bảng tên: dựng mới mỗi lần (lớp `over` bị huỷ cùng các con khi dựng lại / giải phóng)
+    this.brandT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 40, fill: 0xfff3e0 } });
+    this.brandT.anchor.set(0.5);
+    this.starT = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 28, fill: 0xf2c26b } });
+    this.starT.anchor.set(0.5);
+    this.over.addChild(this.plaque, this.brandT, this.starT);
+    this.brandT.position.set(540 * R, 608 * R); this.starT.position.set(540 * R, 650 * R);
+    this.brandT.text = ""; this.starT.text = "";
+    // quầy dọc tường sau
+    const cw = COUNTER.x1 - COUNTER.x0;
+    const ck = cw / this.meta.counter_f.w, cx = (COUNTER.x0 + COUNTER.x1) / 2;
+    this.spr("counter_f", cx, COUNTER.y + 4, ck, 0.5, 1, COUNTER.y);
+    this.spr("counter_b", cx, COUNTER.y + 4 - 286 * ck + 16 * ck, ck, 0.5, 1, 1000);
+    this.pastryS = this.spr("pastry", 705, 1392, 0.62, 0.5, 1, COUNTER.y + 0.5);
+    this.fridgeS = this.dep("fridge", 232, 1470, 0.95, 0.99, 1470);
+    // đồ luôn có
+    this.dep("bookshelf", 190, 1408, 0.62, 0.99, 1408);
+    this.dep("palm", 92, 1560, 1.0);
+    this.dep("monstera", 1018, 1900, 1.05, 0.98);
+    this.dep("catbed", 70, 1800, 0.9, 0.9);
+    this.spr("succulent", 470, 1152, 0.5, 0.5, 1, 1152, this.bgC);
+    this.spr("clock", 1010, 618, 0.62, 0.5, 0.5, 0, this.bgC);
+    this.bonsai = this.dep("succulent", 560, 1478, 0.75, 0.98, 1478); this.bonsai.visible = false;
+    this.frameS = this.spr("frame", 890, 628, 0.66, 0.5, 0.5, 0, this.bgC);
+    this.stageS = this.dep("stage", STAGE.x, STAGE.y, 0.95, 0.95); this.stageS.visible = false;
+    // bàn + ghế
+    TABLES.forEach((t, i) => {
+      for (let side = 0; side < 2; side++) {
+        const sx = t.x + (side ? 1 : -1) * SEAT_DX * sc(t.y);
+        this.stoolS.push(this.dep(stoolKeys[i * 2 + side], sx, t.y + 4, 0.78 * FURN, 0.97, t.y + 4));
+      }
+      this.tabS.push(this.dep(tableKeys[i], t.x, t.y, FURN, 0.97, t.y + 0.2));
+      const s = sc(t.y), c = new Graphics(), tx = new Text({ text: String(i + 1), style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "800", fontSize: 26 * R, fill: 0x4b2e2e } });
+      c.circle(0, 0, 17 * R * s).fill(0xfff3e0).stroke({ width: 2.5 * R, color: 0x4b2e2e });
+      tx.anchor.set(0.5); tx.scale.set(s);
+      const nx = t.x * R, ny = (t.y - 112 * s) * R;
+      c.position.set(nx, ny); tx.position.set(nx, ny + 1);
+      c.zIndex = t.y + 0.3; tx.zIndex = t.y + 0.31;
+      this.layer.addChild(c, tx); this.tabNo.push({ g: c, t: tx });
+    });
+    // đèn lồng treo trần
+    for (const [x, y, k] of [[640, 430, 0.8], [880, 470, 0.7]] as const) { const l = this.spr("lantern", x, y, k, 0.5, 0, 6000, this.over); this.lanterns.push(l); }
+    this.drawDecor();
+  }
+
+  private drawDecor(): void {
+    this.lanterns.forEach((l) => { l.visible = this.lay.decor.includes("denlong"); });
+    if (this.bonsai) this.bonsai.visible = this.lay.decor.includes("caycanh");
+    if (this.frameS) this.frameS.visible = this.lay.decor.includes("tranh");
+    this.tabS.forEach((s, i) => { s.visible = i < this.lay.tables; this.stoolS[i * 2].visible = i < this.lay.tables; this.stoolS[i * 2 + 1].visible = i < this.lay.tables; });
+    this.tabNo.forEach((n, i) => { n.g.visible = n.t.visible = i < this.lay.tables; });
+    if (this.pastryS) this.pastryS.visible = this.lay.pastry;
+    if (this.fridgeS) this.fridgeS.visible = this.lay.kitchen;
+  }
+
+  private drawSky(minute: number): void {
+    const h = minute / 60, key = h < 6 || h >= 19 ? "night" : h >= 17 ? "dusk" : "day";
+    if (key === this.skyKey) return;
+    this.skyKey = key;
+    const R = this.rs, g = this.shade.clear();
+    if (key === "day") return;
+    g.rect(-3000 * R, -3000 * R, 7000 * R, 7000 * R).fill({ color: key === "night" ? 0x1c2b5a : 0xf2a05a, alpha: key === "night" ? 0.3 : 0.14 });
+  }
+
+  // ------------------------------------------------------------------ nhân vật
+  private char(key: string, look: string): Character | null {
+    let c = this.chars.get(key);
+    if (c) return c;
+    const info = this.byId.get(look) ?? this.byId.get("kh_dl1");
+    if (!info) return null;
+    c = new Character(info, this.rig);
+    c.label = "room-char";
+    c.tappable = false;
+    const t = this.tex?.get(info.id);
+    if (t) c.setTextures(t);
+    this.layer.addChild(c);
+    this.chars.set(key, c);
+    return c;
+  }
+  private put(key: string, look: string, p: Pt, dir: 1 | -1, anim: Anim, zAdd = 0.5, scaleBias = 1): Character | null {
+    const c = this.char(key, look);
+    if (!c) return null;
+    const s = sc(p.y);
+    c.visible = true;
+    c.wx = p.x; c.wy = p.y; c.dir = dir; c.front = false; c.back = false;
+    if (c.anim !== anim) c.play(anim);
+    c.update(this.dt);
+    c.scale.set(this.rs * s * scaleBias * PH / this.rig.height);
+    c.zIndex = p.y + zAdd;
+    return c;
+  }
+
+  // ------------------------------------------------------------------ chỗ ngồi, đường đi
+  private seatSpot(seat: number): { x: number; y: number; dir: 1 | -1; s: number } {
+    const t = TABLES[Math.min(TABLES.length - 1, seat >> 1)], s = sc(t.y), side = seat % 2 ? 1 : -1;
+    return { x: t.x + side * SEAT_DX * s, y: t.y + 4, dir: (side > 0 ? -1 : 1) as 1 | -1, s };
+  }
+  private obstacles(): { x0: number; x1: number; y0: number; y1: number }[] {
+    const o = [{ x0: COUNTER.x0 - 10, x1: COUNTER.x1, y0: COUNTER.y - COUNTER.band, y1: COUNTER.y + 6 }, { x0: 150, x1: 262, y0: 1400, y1: 1480 }];
+    for (let i = 0; i < this.lay.tables; i++) { const t = TABLES[i], s = sc(t.y); o.push({ x0: t.x - (SEAT_DX + 50) * s, x1: t.x + (SEAT_DX + 50) * s, y0: t.y - 24 * s, y1: t.y + 16 * s }); }
+    return o;
+  }
+  private blocked(x: number, y: number): boolean {
+    if (y < BACK_Y || y > FRONT_Y || x < leftB(y) || x > RIGHT) return true;
+    if (y < COUNTER.y + 8 && x < COUNTER.x1 + 4 && y > BACK_Y + 50 && x > COUNTER.x0 - 8) {
+      // sau quầy: chỉ chủ quán / nhân viên (vào từ lối đầu phải của quầy)
+      return !this.behindOk;
+    }
+    for (const r of this.obstacles()) if (inRect(x, y, r)) return true;
+    return false;
+  }
+  private behindOk = false;
+  private slideTo(p: Pt, dx: number, dy: number): Pt {
+    if (!this.blocked(p.x + dx, p.y + dy)) return { x: p.x + dx, y: p.y + dy };
+    if (!this.blocked(p.x + dx, p.y)) return { x: p.x + dx, y: p.y };
+    if (!this.blocked(p.x, p.y + dy)) return { x: p.x, y: p.y + dy };
+    return p;
+  }
+  /** Đường đi cho chủ quán / người phụ: vòng qua đầu phải của quầy để vào / ra khỏi chỗ sau quầy. */
+  private route(a: Pt, b: Pt): Pt[] {
+    const behind = (p: Pt) => p.y < COUNTER.y - 8 && p.x < COUNTER.x1 + 4 && p.x > COUNTER.x0 - 10;
+    const pts: Pt[] = [];
+    if (behind(a)) pts.push({ x: a.x, y: 1432 }, { x: COUNTER.x1 + 26, y: 1432 }, { x: COUNTER.x1 + 26, y: LANE_Y + 14 });
+    if (behind(b)) { pts.push({ x: COUNTER.x1 + 26, y: LANE_Y + 14 }, { x: COUNTER.x1 + 26, y: 1432 }, { x: b.x, y: 1432 }); }
+    else pts.push(b);
+    return pts;
+  }
+  /** Đường vào / ra của khách: cửa → làn sau → lối giữa hoặc mép ngoài → ghế. */
+  private guestPath(seat: number): Pt[] {
+    const sp = this.seatSpot(seat), ti = Math.min(TABLES.length - 1, seat >> 1), t = TABLES[ti], right = seat % 2 === 1, rightCol = t.x > AISLE_X;
+    const pts: Pt[] = [{ x: DOOR.x, y: DOOR.y }, { x: DOOR.x, y: LANE_Y }];
+    if (ti === 4) { pts.push({ x: AISLE_X, y: LANE_Y }, { x: AISLE_X, y: sp.y + 40 * sp.s }, { x: sp.x, y: sp.y + 40 * sp.s }, { x: sp.x, y: sp.y }); return pts; }
+    const outerX = right ? (rightCol ? RIGHT - 30 : AISLE_X - 5) : (rightCol ? AISLE_X + 5 : Math.max(leftB(sp.y) + 24, 140));
+    // ghế phía lối giữa: vào từ lối giữa; ghế phía ngoài: vào từ mép ngoài
+    const viaAisle = rightCol ? !right : right;
+    if (viaAisle) pts.push({ x: AISLE_X, y: LANE_Y }, { x: AISLE_X, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y });
+    else if (rightCol) pts.push({ x: outerX, y: LANE_Y }, { x: outerX, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y });
+    else pts.push({ x: leftB(LANE_Y) + 30, y: LANE_Y }, { x: outerX, y: LANE_Y + 14 }, { x: outerX, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y + 36 * sp.s }, { x: sp.x, y: sp.y });
+    return pts;
+  }
+  private along(pts: Pt[], u: number): { p: Pt; dir: 1 | -1 } {
+    const segs = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y)), tot = segs.reduce((a, b) => a + b, 0) || 1;
+    let d = u * tot, dir: 1 | -1 = 1;
+    for (let i = 0; i < segs.length; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (Math.abs(b.x - a.x) > 1) dir = b.x > a.x ? 1 : -1;
+      if (d <= segs[i] || i === segs.length - 1) { const f = segs[i] ? Math.min(1, d / segs[i]) : 1; return { p: { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f }, dir }; }
+      d -= segs[i];
+    }
+    return { p: pts[pts.length - 1], dir };
+  }
+  private standSpot(seat: number, wide = 0): Pt {
+    const t = TABLES[Math.min(TABLES.length - 1, seat >> 1)], s = sc(t.y), side = seat % 2 ? 1 : -1;
+    return { x: t.x + side * (66 + wide) * s, y: t.y + 36 * s };
+  }
+  private mkTrip(from: Pt, seat: number, act: "serve" | "fix", stay: boolean, wide = 0): Trip {
+    const stand = this.standSpot(seat, wide), side = seat % 2 ? 1 : -1;
+    const hold = act === "serve" ? 1.1 : 1.6;
+    return { pts: this.route(from, stand), back: [], i: 0, phase: 0, act, hold, hold0: hold, carry: act === "serve", dir: side as 1 | -1, seat, stay, t: 0 };
+  }
+
+  // ------------------------------------------------------------------ chủ quán đi lại
+  tripTo(seat: number, act: "serve" | "fix"): void {
+    if (this.trip || !this.ready) return;
+    const tr = this.mkTrip(this.hp, seat, act, this.free);
+    const home = this.route(this.standSpot(seat), HOME);
+    tr.back = tr.stay ? [] : home;
+    this.trip = tr;
+  }
+  private goHome(): void {
+    if (this.trip) return;
+    this.trip = { pts: [], back: this.route(this.hp, HOME), i: 0, phase: 2, act: "serve", hold: 0, hold0: 1, carry: false, dir: 1, seat: -1, t: 0 };
+  }
+  errand(key: string, seat: number, act: "serve" | "fix"): void {
+    const home = this.npcHome.get(key);
+    if (!home || this.npc.has(key) || !this.root.visible) return;
+    const tr = this.mkTrip(home, seat, act, false, 24);
+    tr.back = this.route(this.standSpot(seat, 24), home);
+    tr.hold = act === "serve" ? 1.0 : 1.4; tr.hold0 = tr.hold;
+    this.npc.set(key, { pos: { ...home }, tr });
+  }
+  private stepTrip(tr: Trip, pos: Pt, dt: number): { pos: Pt; dir: 1 | -1; carry: boolean; hold: boolean; walking: boolean; done: boolean } {
+    let dir = tr.dir, carry = false, hold = false, walking = false, done = false;
+    tr.t += dt;
+    if (tr.phase === 1) { tr.hold -= dt; hold = true; carry = tr.carry; if (tr.hold <= 0) { tr.phase = 2; tr.i = 0; } }
+    else {
+      const list = tr.phase === 0 ? tr.pts : tr.back, tgt = list[tr.i];
+      if (!tgt) { if (tr.phase === 0) tr.phase = 1; else done = true; }
+      else {
+        const dx = tgt.x - pos.x, dy = tgt.y - pos.y, d = Math.hypot(dx, dy), m = 330 * sc(pos.y) * dt;
+        if (d <= m) { pos = { x: tgt.x, y: tgt.y }; tr.i++; } else pos = { x: pos.x + dx / d * m, y: pos.y + dy / d * m };
+        if (Math.abs(dx) > 2) dir = dx > 0 ? 1 : -1;
+        walking = true; carry = tr.phase === 0 && tr.carry;
+      }
+    }
+    if (tr.t > 14) done = true;   // phòng hờ kẹt
+    return { pos, dir, carry, hold, walking, done };
+  }
+
+  nearby(guests: FloorGuest[], dirty: number[], _minute = 720): Near | null {
+    if (!this.ready || this.trip || !this.root.visible) return null;
+    const me = this.hp;
+    let best: { d: number; r: Near } | null = null;
+    const near = (seat: number) => {
+      const t = TABLES[Math.min(TABLES.length - 1, seat >> 1)], s = sc(t.y);
+      return Math.hypot((me.x - t.x) / s, (me.y - (t.y + 30 * s)) * 1.6 / s) / 1.0;
+    };
+    const LIM = 190;
+    for (const gu of guests) {
+      if (gu.state !== "order") continue;
+      const d = near(gu.seat);
+      if (d < LIM && (!best || d < best.d)) best = { d, r: { kind: "guest", uid: gu.uid, label: `Phục vụ bàn ${(gu.seat >> 1) + 1}` } };
+    }
+    for (const sd of dirty) {
+      const d = near(sd);
+      if (d < LIM && (!best || d < best.d)) best = { d, r: { kind: "dirty", seat: sd, label: `Dọn bàn ${(sd >> 1) + 1}` } };
+    }
+    if (!best && me.y < 1430 && me.x > 840) best = { d: 0, r: { kind: "door", label: "Ra phố" } };
+    return best ? best.r : null;
+  }
+
+  private updateHero(v: InteriorView, dt: number): void {
+    const h = this.hero(v);
+    if (!h) return;
+    const tr = this.trip;
+    this.ring = null;
+    let anim: Anim = v.me?.anim ?? "idle", dir = this.hdir;
+    let carry = false;
+    if (tr) {
+      this.behindOk = true;
+      const r = this.stepTrip(tr, this.hp, dt);
+      this.hp = r.pos; dir = r.dir; carry = r.carry; this.hv = 0; this.idleT = 0;
+      if (r.hold) { this.ring = { seat: tr.seat, p: Math.min(1, Math.max(0, 1 - tr.hold / tr.hold0)), clean: tr.act === "fix" }; anim = tr.act; }
+      else if (r.walking) anim = "walk";
+      if (r.done) {
+        if (tr.stay) { this.trip = null; this.free = true; this.hdir = tr.dir; }
+        else { this.trip = null; this.hp = { ...HOME }; this.free = false; }
+      }
+    } else {
+      const mag = Math.hypot(this.roam.x, this.roam.y);
+      this.hv += ((mag > 0.12 ? 1 : 0) - this.hv) * Math.min(1, dt * 12);
+      if (this.hv <= 0.05) this.doorPush = 0;
+      if (this.hv > 0.05) {
+        // ra khỏi chỗ sau quầy thì phải đi qua đầu phải của quầy
+        const wasBehind = this.hp.y < COUNTER.y - 8 && this.hp.x < COUNTER.x1 + 4;
+        this.behindOk = wasBehind;
+        const m = 330 * sc(this.hp.y) * dt * this.hv, vx = this.roam.x / Math.max(1, mag) * Math.min(1, mag), vy = this.roam.y / Math.max(1, mag) * Math.min(1, mag);
+        this.hp = this.slideTo(this.hp, vx * m, vy * m * 0.62);
+        if (wasBehind && this.hp.y > COUNTER.y - 6) this.hp = { x: this.hp.x, y: COUNTER.y - 8 };
+        this.free = true; this.idleT = 0;
+        if (Math.abs(vx) > 0.08) { this.hdir = vx > 0 ? 1 : -1; }
+        dir = this.hdir;
+        const into = this.hp.x > 850 && this.hp.y < 1400 && this.roam.y < -0.45;
+        this.doorPush = into ? this.doorPush + dt : 0;
+        anim = "walk";
+      } else if (this.free) {
+        if (v.me?.anim === "brew") this.goHome();
+        else {
+          this.idleT += dt;
+          const ph = this.idleT % 16;
+          anim = ph > 4 && ph < 5.6 ? "wave" : ph > 9 && ph < 10.8 ? "talk" : "idle";
+        }
+      } else this.hp = { ...HOME };
+    }
+    if (!this.trip && this.hv <= 0.05) this.behindOk = this.hp.y < COUNTER.y - 8 && this.hp.x < COUNTER.x1 + 4;
+    h.cup = carry ? 1 : 0;
+    this.put("hero", v.me!.look, this.hp, dir, anim, 0.5);
+  }
+  private hero(v: InteriorView): Character | null {
+    const c = this.chars.get("hero");
+    if (!v.me) { if (c) c.visible = false; return null; }
+    return this.char("hero", v.me.look);
+  }
+
+  // ------------------------------------------------------------------ mỗi khung
+  update(v: InteriorView, dt: number): void {
+    if (!this.root.visible || !this.tex || !this.ready) return;
+    const R = (n: number) => n * this.rs;
+    this.dt = dt;
+    if (v.layout) {
+      const key = `${v.layout.tables}|${v.layout.decor.join(",")}|${v.layout.pastry ? 1 : 0}|${v.layout.kitchen ? 1 : 0}`;
+      if (key !== this.layKey) { this.layKey = key; this.lay = { tables: Math.min(TABLES.length, v.layout.tables), decor: [...v.layout.decor], pastry: v.layout.pastry, kitchen: !!v.layout.kitchen }; this.drawDecor(); }
+    }
+    this.drawSky(v.minute);
+    if (this.brandT.text !== v.brand) { this.brandT.text = v.brand; this.brandT.scale.set(1); this.brandT.scale.set(Math.min(1, 320 / Math.max(1, this.brandT.width / this.rs)) * this.rs); }
+    if (v.stars !== undefined) {
+      const st = `${"★".repeat(Math.round(v.stars))}${"☆".repeat(5 - Math.round(v.stars))} ${v.stars.toFixed(1).replace(".", ",")}`;
+      if (this.starT.text !== st) this.starT.text = st;
+      this.starT.scale.set(this.rs); this.starT.visible = true;
+    } else this.starT.visible = false;
+    const seen = new Set<string>(["hero"]);
+    this.updateHero(v, dt);
+    this.follow(dt);
+    const putNpc = (key: string, look: string, home: Pt, dir0: 1 | -1, anim: Anim) => {
+      this.npcHome.set(key, home);
+      seen.add(key);
+      const n = this.npc.get(key);
+      if (!n) { this.put(key, look, home, dir0, anim, 0.5); return; }
+      const r = this.stepTrip(n.tr, n.pos, dt);
+      n.pos = r.pos;
+      if (r.done) { this.npc.delete(key); this.put(key, look, home, dir0, anim, 0.5); return; }
+      const c = this.put(key, look, n.pos, r.dir, r.hold ? (n.tr.act === "fix" ? "fix" : "serve") : r.walking ? "walk" : "idle", 0.5);
+      if (c) c.cup = r.carry ? 1 : 0;
+    };
+    v.staff.slice(0, 2).forEach((s, i) => putNpc("staff#" + s.look, s.look, STAFF_SPOT[i], i ? -1 : 1, s.anim));
+    if (v.waiter) putNpc("waiter", v.waiter.look, WAITER_SPOT, -1, v.waiter.anim);
+    if (this.stageS) this.stageS.visible = !!v.music;
+    if (v.music) { seen.add("musician"); this.put("musician", "kh_dl2", { x: STAGE.x - 10, y: STAGE.y - 6 }, -1, "sit", 0.6); }
+    this.fx += dt;
+    // khách
+    for (const gu of v.guests) {
+      const key = "g#" + gu.uid, sp = this.seatSpot(gu.seat);
+      seen.add(key);
+      const pts = this.guestPath(gu.seat), k = Math.min(1, gu.t / 3.4);
+      const mood = gu.state === "eat" ? "drink" : gu.state === "order" ? (gu.patience / Math.max(1, gu.max) < 0.45 ? "wave" : "talk") : "wait";
+      if (gu.state === "enter") {
+        if (k >= 1) this.put(key, gu.look, { x: sp.x, y: sp.y }, sp.dir, "sit", 0.6);
+        else { const q = this.along(pts, k); this.put(key, gu.look, q.p, q.dir, "walk", 0.5); }
+      } else if (gu.state === "leave") {
+        const q = this.along(pts, 1 - k); this.put(key, gu.look, q.p, (-q.dir) as 1 | -1, "walk", 0.5);
+      } else {
+        const prev = this.chars.get(key), seatedBefore = !!prev && (prev.anim === "sit" || prev.anim === "wave");
+        const c = this.put(key, gu.look, { x: sp.x, y: sp.y }, sp.dir, mood === "wave" && seatedBefore ? "wave" : "sit", 0.6);
+        if (c) { c.cup = 0; c.talkMode = mood === "talk" || mood === "wave" ? "speak" : null; }
+      }
+    }
+    for (const [key, c] of this.chars) {
+      if (seen.has(key)) continue;
+      if (key.startsWith("g#")) { this.layer.removeChild(c); c.destroy({ children: true }); this.chars.delete(key); }
+      else c.visible = false;
+    }
+    // ghế có khách ngồi thì ghế vẫn hiện (người ngồi đè lên); ly bẩn, đĩa món, bóng bay, nốt nhạc, vòng tiến độ
+    const m = this.marks.clear();
+    const tc = (ti: number) => { const t = TABLES[Math.min(TABLES.length - 1, ti)], s = sc(t.y); return { x: t.x, y: t.y - 108 * s, s }; };
+    for (const ti of new Set((v.partySeats ?? []).map((i) => i >> 1))) {
+      const c = tc(ti);
+      for (const side of [-1, 1]) {
+        const bx = c.x + side * 110 * c.s, bob = Math.sin(this.fx * 2 + ti + side) * 5;
+        for (const [dx, dy, col] of [[-14, 0, 0xe58fb0], [12, -10, 0xf2c26b], [0, -30, 0x8fc1d4]] as const) {
+          m.moveTo(R(bx), R(c.y + 30)).lineTo(R(bx + dx * c.s), R(c.y - 150 * c.s + dy * c.s + bob)).stroke({ width: R(1.5), color: 0x4b2e2e });
+          m.ellipse(R(bx + dx * c.s), R(c.y - 166 * c.s + dy * c.s + bob), R(13 * c.s), R(17 * c.s)).fill(col).stroke({ width: R(2), color: 0x4b2e2e });
+        }
+      }
+    }
+    if (v.music) for (let k = 0; k < 3; k++) {
+      const ph = (this.fx * 0.6 + k / 3) % 1, nx = STAGE.x - 50 + k * 34 + Math.sin((this.fx + k) * 2) * 12, ny = STAGE.y - 260 - ph * 160;
+      m.circle(R(nx), R(ny), R(10)).fill({ color: 0x4b2e2e, alpha: 1 - ph });
+      m.rect(R(nx + 7), R(ny - 38), R(4), R(38)).fill({ color: 0x4b2e2e, alpha: 1 - ph });
+    }
+    for (const i of v.dirty) {
+      const c = tc(i >> 1), x = c.x + (i % 2 ? 34 : -34) * c.s, y = c.y + 2, z = c.s;
+      m.roundRect(R(x - 10 * z), R(y - 26 * z), R(20 * z), R(26 * z), R(4)).fill(0xfffaf1).stroke({ width: R(2), color: 0x4b2e2e }); m.rect(R(x - 7 * z), R(y - 19 * z), R(14 * z), R(9 * z)).fill(0x6b3f22);
+    }
+    for (const gu of v.guests) {
+      if (gu.state !== "eat") continue;
+      const c = tc(gu.seat >> 1), x = c.x + (gu.seat % 2 ? 40 : -40) * c.s, y = c.y + 8 * c.s, z = c.s;
+      m.ellipse(R(x), R(y), R(30 * z), R(10 * z)).fill(0xfffaf1).stroke({ width: R(2.5), color: 0x4b2e2e });
+      m.ellipse(R(x), R(y - 3 * z), R(18 * z), R(6 * z)).fill(gu.recipe.startsWith("banh") ? 0xe3a857 : 0x6b3f22);
+    }
+    if (this.ring) {
+      const c = tc(this.ring.seat >> 1), x = c.x + (this.ring.seat % 2 ? 40 : -40) * c.s, y = c.y - 150 * c.s, r = 28;
+      m.circle(R(x), R(y), R(r)).fill({ color: 0xfffaf1, alpha: 0.92 }).stroke({ width: R(3), color: 0x4b2e2e });
+      m.moveTo(R(x), R(y)).arc(R(x), R(y), R(r - 5), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * this.ring.p).closePath().fill(this.ring.clean ? 0x5c9ac4 : 0x3f8a3a);
+    }
+    // bong bóng món
+    const want = new Set<number>();
+    for (const gu of v.guests) {
+      if (gu.state !== "order") continue;
+      want.add(gu.uid);
+      let b = this.bubbleTexts.get(gu.uid);
+      if (!b) {
+        const t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 25, fill: 0x4b2e2e } });
+        t.anchor.set(0.5);
+        b = { g: new Graphics(), t };
+        this.bubbles.addChild(b.g, b.t);
+        this.bubbleTexts.set(gu.uid, b);
+      }
+      const sp = this.seatSpot(gu.seat), name = v.names[gu.recipe] ?? gu.recipe, ready = v.ready.includes(gu.recipe);
+      const bx = Math.max(100, Math.min(RW - 100, sp.x + (gu.seat % 2 ? 40 : -40))), by = sp.y - PH * 0.82 * sp.s - 56, w = 156, hh = 52, p = Math.max(0, gu.patience / Math.max(1, gu.max));
+      b.g.clear()
+        .roundRect(R(bx - w / 2), R(by - hh / 2), R(w), R(hh), R(16)).fill(ready ? 0xe6f6dc : 0xfffaf1).stroke({ width: R(3), color: ready ? 0x3f8a3a : 0x4b2e2e })
+        .moveTo(R(bx - 9), R(by + hh / 2)).lineTo(R(bx + (gu.seat % 2 ? 22 : -22)), R(by + hh / 2 + 22)).lineTo(R(bx + 9), R(by + hh / 2)).closePath().fill(ready ? 0xe6f6dc : 0xfffaf1)
+        .roundRect(R(bx - w / 2 + 14), R(by + hh / 2 - 9), R((w - 28) * p), R(5), R(2.5)).fill(p > 0.5 ? 0x3f8a3a : p > 0.25 ? 0xe0a21b : 0xd9463b);
+      if (gu.special) {
+        const cx = bx - w / 2 + 6, cy = by - hh / 2 + 4, pts: number[] = [];
+        for (let k = 0; k < 10; k++) { const ang = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? 9 : 19; pts.push(R(cx + rr * Math.cos(ang)), R(cy + rr * Math.sin(ang))); }
+        b.g.poly(pts).fill(0xe6b325).stroke({ width: R(2.5), color: 0x4b2e2e });
+      }
+      if (b.t.text !== name) b.t.text = name;
+      b.t.scale.set(1); b.t.scale.set(Math.min(1, (w - 24) / Math.max(1, b.t.width)) * this.rs);
+      b.t.position.set(R(bx), R(by - 4));
+    }
+    for (const [uid, b] of this.bubbleTexts) if (!want.has(uid)) { b.g.destroy(); b.t.destroy(); this.bubbleTexts.delete(uid); }
+  }
+
+  /** Chạm vào phòng: khách đang gọi món, ly bẩn trên bàn, hoặc quầy. */
+  hit(px: number, py: number, guests: FloorGuest[], dirty: number[]): { kind: "guest"; uid: number } | { kind: "dirty"; seat: number } | { kind: "counter" } | null {
+    const p = this.toRoom(px, py);
+    for (const gu of guests) {
+      if (gu.state !== "order") continue;
+      const sp = this.seatSpot(gu.seat);
+      if (Math.abs(p.x - sp.x) < 120 * sp.s && p.y > sp.y - PH * sp.s - 100 && p.y < sp.y + 30) return { kind: "guest", uid: gu.uid };
+    }
+    for (const i of dirty) { const t = TABLES[Math.min(TABLES.length - 1, i >> 1)], s = sc(t.y); if (Math.abs(p.x - t.x) < 170 * s && p.y > t.y - 200 * s && p.y < t.y + 20) return { kind: "dirty", seat: i }; }
+    if (p.x >= COUNTER.x0 - 10 && p.x <= COUNTER.x1 + 10 && p.y >= 1180 && p.y <= COUNTER.y + 10) return { kind: "counter" };
+    return null;
+  }
+}
