@@ -3,6 +3,7 @@ import { Character, type Anim, type CharInfo, type CharTextures, type Rig } from
 import type { FloorGuest } from "../core/ShopFloor";
 import type { InteriorView, Near } from "./Interior";
 import { loadImage } from "../core/preload";
+import { xmasOn } from "../core/Xmas";
 
 /**
  * 0.101.67 — Trong quán nhìn ngang (mặt cắt 2D, cùng phong cách chibi với ngoài phố).
@@ -260,7 +261,40 @@ export class SideRoom {
     });
     // đèn lồng treo trần
     for (const [x, y, k] of [[480, 96, 0.55], [1230, 96, 0.55]] as const) { const l = this.spr("lantern", x, y, k, 0.5, 0, 6000, this.over); this.lanterns.push(l); }
+    if (xmasOn()) this.drawXmas(R);
     this.drawDecor();
+  }
+
+  /** Giáng sinh (20/12 → 01/01 theo ngày thật): dây đèn dọc tường trên, vòng thông giữa các cửa sổ, ngôi sao treo. */
+  private drawXmas(R: number): void {
+    const g = new Graphics(), cols = [0xe0392f, 0xf2c14e, 0x3f8f6b, 0xffffff];
+    const SPAN = 400, Y = 40, SAG = 46;
+    for (let x0 = -20, n = 0; x0 < RW; x0 += SPAN) {
+      const at = (t: number) => ({ x: x0 + SPAN * t, y: Y + SAG * 4 * t * (1 - t) });
+      g.moveTo(x0 * R, Y * R);
+      for (let i = 1; i <= 10; i++) { const p = at(i / 10); g.lineTo(p.x * R, p.y * R); }
+      g.stroke({ width: 3.5 * R, color: 0x3a2a22 });
+      for (let i = 1; i <= 9; i++, n++) {
+        const p = at(i / 10), c = cols[n % 4];
+        g.circle(p.x * R, (p.y + 12) * R, 15 * R).fill({ color: c, alpha: 0.22 });
+        g.circle(p.x * R, (p.y + 12) * R, 8 * R).fill(c).stroke({ width: 2 * R, color: 0x3a2a22 });
+        g.circle((p.x - 2.5) * R, (p.y + 9) * R, 2.4 * R).fill({ color: 0xffffff, alpha: 0.75 });
+      }
+    }
+    for (const x of [700, 1560, 2030]) {       // vòng thông + nơ
+      const y = 232;
+      g.circle(x * R, y * R, 38 * R).fill(0x2f7d4f).stroke({ width: 4 * R, color: 0x1e5236 });
+      g.circle(x * R, y * R, 19 * R).fill(0x2a6a45);
+      for (const a of [0.5, 2.0, 3.6, 5.2]) g.circle((x + 28 * Math.cos(a)) * R, (y + 28 * Math.sin(a)) * R, 5 * R).fill(0xe0392f);
+      g.poly([x - 20, y + 30, x, y + 42, x + 20, y + 30, x + 17, y + 56, x, y + 42, x - 17, y + 56].map((v) => v * R)).fill(0xe0392f).stroke({ width: 2.5 * R, color: 0x8f1f18 });
+    }
+    for (const [x, y] of [[560, 140], [1180, 130]] as const) {   // ngôi sao vàng treo
+      const pts: number[] = [];
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 11 : 26; pts.push((x + r * Math.cos(a)) * R, (y + r * Math.sin(a)) * R); }
+      g.moveTo(x * R, 70 * R).lineTo(x * R, (y - 26) * R).stroke({ width: 2.5 * R, color: 0x3a2a22 });
+      g.poly(pts).fill(0xf2c14e).stroke({ width: 3 * R, color: 0xb8862a, join: "round" });
+    }
+    this.over.addChild(g);
   }
 
   private drawDecor(): void {

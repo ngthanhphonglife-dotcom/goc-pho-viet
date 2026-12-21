@@ -660,6 +660,12 @@ Anh gửi video game Tiny Coffee Shop Story và nhờ vẽ lại trong quán v�
 - Test: `tests/phase86_xmas.spec.ts` (giả ngày 24/12: có đèn + tuyết + quà một lần; giả ngày 20/11: không có). Không thêm dữ liệu rời máy nên chính sách riêng tư không đổi.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (mục "Giáng sinh" ở Bản kế tiếp, vi + en)
 
+## 0.101.78: Giáng sinh cả trong quán
+
+- Anh hỏi "còn mở quán thì sao": từ 20/12 đến 01/01 trong quán cũng có không khí lễ. `SideRoom.drawXmas`: dây đèn nhiều màu chạy dọc tường trên, ba vòng thông có nơ đỏ ở khoảng tường giữa các cửa sổ, hai ngôi sao vàng treo. Cùng điều kiện ngày thật với phố (`xmasOn`); test tắt mặc định (`gpv.test.noxmas`) nên ảnh App Store và ảnh trang web không đổi.
+- Kiểm bằng ảnh chụp trong quán (quầy giữa sàn): đèn, vòng, sao không đè cửa sổ, đồng hồ, bảng tên quán.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
