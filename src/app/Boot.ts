@@ -128,6 +128,7 @@ import type { WeatherKind } from "../core/weather";
 import { trafficRate } from "../world/Traffic";
 import { seasonsOn } from "../data/seasons";
 import { SeasonPanel } from "../screens/SeasonPanel";
+import { XMAS_GIFT, claimXmas, xmasOn } from "../core/Xmas";
 import { MapPanel } from "../screens/MapPanel";
 import { MOVE_MINUTES, SUNSET_REP, zone, zoneAt, type ZoneId } from "../data/zones";
 import { Inspections, OFFICER, type InspectKind, type Outcome } from "../core/Inspections";
@@ -2254,7 +2255,13 @@ export class Boot {
   /** Đổi vẻ ngoài của phố theo mùa và sự kiện hôm nay. */
   applySeason(): void {
     const s = this.seasons.season, e = this.seasons.event;
-    this.world.setSeason({ tint: s.tint[0], alpha: s.tint[1], petals: seasonsOn() ? s.petals : null, deco: e?.deco ?? null });
+    const xmas = xmasOn();   // ngày thật 20/12 → 01/01: đèn dây + tuyết (sự kiện của mùa trong game được ưu tiên về trang trí)
+    this.world.setSeason({ tint: s.tint[0], alpha: s.tint[1], petals: xmas ? 0xffffff : seasonsOn() ? s.petals : null, deco: e?.deco ?? (xmas ? "xmas" : null) });
+    if (xmas && !this.tutorial.active && claimXmas(this.state)) {
+      sfx.play("quest");
+      this.ui.toast(`Giáng sinh vui vẻ! Nhận ${XMAS_GIFT.text}`, 3400);
+      this.saveNow();
+    }
   }
 
   /** Nhận quà của sự kiện đang diễn ra (mỗi năm một lần). */

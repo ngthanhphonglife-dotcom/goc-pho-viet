@@ -95,7 +95,7 @@ export interface WorldStats {
 /** Vẻ ngoài theo mùa / sự kiện (Phase 20). */
 /** Đồ trang trí có đèn: quầng sáng nằm ở tỉ lệ `at` chiều cao tính từ trên xuống, bán kính r. */
 const DECOR_LIGHTS: Record<string, { at: number; r: number }> = { lantern_stand: { at: 0.3, r: 170 }, light_pole: { at: 0.22, r: 230 }, star_lantern: { at: 0.35, r: 180 }, mini_stage: { at: 0.2, r: 240 } };
-export interface SeasonLook { tint: number; alpha: number; petals: number | null; deco: "flags" | "lanterns" | "tet" | null }
+export interface SeasonLook { tint: number; alpha: number; petals: number | null; deco: "flags" | "lanterns" | "tet" | "xmas" | null }
 
 /** Phase 42: xe thứ hai là bản đơn giản của xe gốc: thân xe, mái che, máy pha, bảng phấn. */
 /** Hàng ảnh (đơn vị thiết kế) nơi mái vải kết thúc ở mỗi kiểu mái xe canopy_0..3; z của mái vải: sau lưng người bán đứng ở y~1395. */
@@ -1188,6 +1188,25 @@ export class World {
       g.stroke({ width: 4 * rs, color: 0x4b2e2e });
       for (let i = 1; i <= 7; i++, n++) {
         const p = at(x0, i / 8), x = p.x * rs, y = p.y * rs;
+        if (kind === "xmas") {
+          const cols = [0xe0392f, 0xf2c14e, 0x3f8f6b, 0xffffff];
+          for (const t of [-0.5, 0, 0.5]) {         // bóng đèn nhỏ giữa các điểm treo
+            const q = at(x0, (i + t) / 8);
+            g.circle(q.x * rs, (q.y + 9) * rs, 5 * rs).fill({ color: cols[(n + (t > 0 ? 1 : 2)) % 4], alpha: 0.95 });
+          }
+          if (n % 3 === 0) {                         // vòng thông + nơ đỏ
+            g.moveTo(x, y).lineTo(x, y + 8 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });
+            g.circle(x, y + 36 * rs, 26 * rs).fill(0x2f7d4f).stroke({ width: 3 * rs, color: 0x1e5236 });
+            g.circle(x, y + 36 * rs, 13 * rs).fill(0x2a6a45);
+            g.poly([x - 14 * rs, y + 14 * rs, x, y + 22 * rs, x + 14 * rs, y + 14 * rs, x + 12 * rs, y + 28 * rs, x, y + 22 * rs, x - 12 * rs, y + 28 * rs]).fill(0xe0392f).stroke({ width: 2 * rs, color: 0x8f1f18 });
+            for (const a of [0.4, 2.2, 4.1]) g.circle(x + 19 * rs * Math.cos(a), y + (36 + 19 * Math.sin(a)) * rs, 4 * rs).fill(0xe0392f);
+          } else {
+            g.moveTo(x, y).lineTo(x, y + 12 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });
+            g.circle(x, y + 24 * rs, 11 * rs).fill(cols[n % 3]).stroke({ width: 2.5 * rs, color: 0x4b2e2e });
+            g.circle(x - 4 * rs, y + 20 * rs, 3 * rs).fill({ color: 0xffffff, alpha: 0.7 });
+          }
+          continue;
+        }
         if (kind === "flags") {
           g.poly([x - 26 * rs, y, x + 26 * rs, y, x, y + 58 * rs]).fill(FLAGS[n % FLAGS.length]).stroke({ width: 3 * rs, color: 0x4b2e2e });
         } else {

@@ -652,6 +652,14 @@ Anh gửi video game Tiny Coffee Shop Story và nhờ vẽ lại trong quán v�
 - Test: phase50 (mặt tiền theo giai đoạn) qua; kiểm bằng ảnh chụp trước / sau ở phố 2D.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh chụp lại)
 
+## 0.101.77: sự kiện Giáng sinh (theo ngày thật của máy)
+
+- **Thời gian:** 20/12 đến 01/01 theo ngày thật (không theo ngày trong game, vì Giáng sinh không nằm trong năm 28 ngày của game). `src/core/Xmas.ts` (`xmasOn`, `claimXmas`); test tắt bằng `gpv.test.noxmas` (`helpers.boot`, bật bằng `xmas: true`).
+- **Phố:** dây đèn nhỏ nhiều màu, vòng thông có nơ đỏ và quả cầu treo dọc phố (`World.drawDeco`, kiểu `xmas`), tuyết trắng rơi (dùng lại hạt cánh hoa, số hạt theo chất lượng). Sự kiện của mùa trong game (Tết, Trung Thu, Lễ hội) vẫn được ưu tiên về trang trí.
+- **Quà:** mỗi mùa lễ nhận một lần 50.000đ và +3 uy tín, tự nhận khi vào game kèm thông báo "Giáng sinh vui vẻ!". Lưu trong `seasons.claimed` ("xmas-2026"; 01/01 vẫn tính mùa của năm trước). Không nhận khi đang hướng dẫn đầu game.
+- Test: `tests/phase86_xmas.spec.ts` (giả ngày 24/12: có đèn + tuyết + quà một lần; giả ngày 20/11: không có). Không thêm dữ liệu rời máy nên chính sách riêng tư không đổi.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (mục "Giáng sinh" ở Bản kế tiếp, vi + en)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

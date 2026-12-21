@@ -33,6 +33,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!opts.zones) await page.addInitScript(() => sessionStorage.setItem("gpv.test.street", "1"));
   // Phase 20: mùa đổi thời tiết, lượng khách, thực đơn theo số ngày → test các phase cũ tắt mùa (luôn là mùa thu, không sự kiện)
   if (!opts.seasons) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noseason", "1"));
+  // 0.101.77: sự kiện Giáng sinh theo ngày thật (20/12 → 01/01) → test cũ tắt đi, bật bằng opts.xmas
+  if (!(opts as any).xmas) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noxmas", "1"));
   // Phase 63: nhắc điểm danh + chấm đỏ trên nút Nhiệm vụ → test các phase cũ tắt đi
   if (!(opts as any).checkin) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nocheckin", "1"));
   // Phase 25: hướng dẫn ngày đầu tự mở hội thoại và giữ khách lại → test các phase cũ tắt đi
