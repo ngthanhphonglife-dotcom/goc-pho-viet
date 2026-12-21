@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-export type Safe = { top: number; bottom: number } | undefined;
+export type Safe = { top: number; bottom: number; left?: number; right?: number } | undefined;
 
 /** Mở trang, gom mọi lỗi console/mạng, chờ boot xong (đang ở Menu chính). */
 export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; life?: boolean; customers?: boolean; crowd?: boolean; achievements?: boolean; traffic?: boolean; patrol?: boolean; hud?: boolean; zones?: boolean; tutorial?: boolean; fx?: boolean; auto?: boolean; prologue?: boolean; seasons?: boolean; debt?: boolean; events?: boolean; arcs?: boolean; law?: boolean; lights?: boolean; forces?: boolean } = {}) {
@@ -12,14 +12,17 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   page.on("response", (r) => { if (r.status() >= 400) errors.push(r.status() + " " + r.url()); });
   if (safe) {
     // Chromium không giả lập được env(safe-area-inset-*): đặt thẳng biến CSS như máy có tai thỏ.
-    await page.addInitScript(([t, b]) => {
+    await page.addInitScript(([t, b, l, r]) => {
       document.addEventListener("DOMContentLoaded", () => {
         document.documentElement.style.setProperty("--safe-t", t + "px");
         document.documentElement.style.setProperty("--safe-b", b + "px");
+        if (l) document.documentElement.style.setProperty("--safe-l", l + "px");
+        if (r) document.documentElement.style.setProperty("--safe-r", r + "px");
       });
-    }, [safe.top, safe.bottom]);
+    }, [safe.top, safe.bottom, safe.left ?? 0, safe.right ?? 0]);
   }
   // 0.101.67: trong quán mặc định là phòng nhìn ngang mới; test các phase cũ (65–82) kiểm tra phòng nhìn chéo nên ép về phòng cũ, trừ khi bật side
+  await page.addInitScript(() => sessionStorage.setItem("gpv.test.norotate", "1"));
   if (!(opts as any).side) await page.addInitScript(() => sessionStorage.setItem("gpv.test.isoroom", "1"));
   // thành tựu tự mở + thưởng tiền (Phase 16) làm lệch số tiền các test cũ → mặc định tắt (cả sau khi tải lại trang)
   if (!opts.achievements) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noach", "1"));
