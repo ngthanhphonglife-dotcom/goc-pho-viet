@@ -3,7 +3,7 @@ import { brandLines } from "../core/Story";
 import { itemSrc } from "../data/itemIcons";
 import { Perf } from "../core/Perf";
 import { Vfx } from "./Vfx";
-import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
 import { Character, type CharInfo, type CharTextures, type PartCell, type Rig } from "./Character";
 import { StreetLife } from "./StreetLife";
 import { NavGrid, type Box } from "./Nav";
@@ -377,6 +377,32 @@ export class World {
     this.dirty = true;
   }
   get shopShown() { return { stage: this.shopStage, visible: !!this.shopFx?.g.visible, texts: this.shopFx?.texts.map((t) => t.text) ?? [] }; }
+  /** Đồ trong lòng quán mặt tiền: dùng tranh chibi của trong quán (public/art/room2) cho khớp với phố. */
+  private shopSpr: Sprite[] = [];
+  private shopSprTok = 0;
+  private shopSprites(R: (n: number) => number, W: number, cx: number): void {
+    for (const sp of this.shopSpr) { sp.parent?.removeChild(sp); sp.destroy(); }
+    this.shopSpr = [];
+    const tok = ++this.shopSprTok, rs = this.rasterScale;
+    const base = import.meta.env.BASE_URL + "art/room2/";
+    const names = ["counter_f", "counter_b", "pendant", "shelf"];
+    void Promise.all(names.map((n) => Assets.load<Texture>(base + n + ".png").catch(() => null))).then(([cf, cb, pe, sh]) => {
+      if (tok !== this.shopSprTok || !this.shopFx || !cf || !cb || !pe || !sh) return;
+      const add = (t: Texture, x: number, y: number, k: number, ax = 0.5, ay = 1): void => {
+        const sp = new Sprite(t); sp.anchor.set(ax, ay); sp.position.set(R(x), R(y)); sp.scale.set(k * rs); sp.zIndex = 1270.5;
+        this.actors.addChild(sp); this.shopSpr.push(sp);
+      };
+      const ck = (W - 20) / cf.width, top = 1320 - cf.height * ck;
+      add(sh, cx + 88, 1194, 0.7);
+      for (const x of [cx - 62, cx - 6]) {                                                      // đèn treo
+        const g = this.shopFx.g; g.moveTo(R(x), R(1046)).lineTo(R(x), R(1068)).stroke({ width: R(2.5), color: 0x4b2e2e });
+        add(pe, x, 1124, 0.5, 0.5, 1);
+      }
+      add(cf, cx, 1320, ck);
+      add(cb, cx, top + 16 * ck, ck);
+    });
+  }
+
   private placeShop(): void {
     const rs = this.rasterScale;
     if (!rs) return;
@@ -391,6 +417,9 @@ export class World {
     for (const t of this.shopFx.texts) t.destroy();
     this.shopFx.texts = [];
     g.clear(); front.clear();
+    this.shopSprTok++;
+    for (const sp of this.shopSpr) { sp.parent?.removeChild(sp); sp.destroy(); }
+    this.shopSpr = [];
     g.visible = front.visible = this.shopStage !== "dream";
     for (const [i, p] of this.meta.props.entries()) if (p.id === "bench_r" && this.propSprites[i]) this.propSprites[i].visible = this.shopStage === "dream";   // 0.101.66: ghế đá không chắn cửa khi đã có giàn giáo / quán
     if (this.shopStage === "dream") return;
@@ -412,22 +441,14 @@ export class World {
     }
     // quán đã mở (0.101.66, 0.101.76): phủ kín khung cửa cuốn cũ của căn nhà ("CHO THUÊ" vẽ sẵn trong ảnh nhà, rộng cx ± 168, cao y 1100–1343) bằng lòng quán ấm, quầy, bậc thềm và mái hiên sọc
     const cx = 3042, L = cx - 172, W = 344, B = 1346;
-    // lòng quán sau cửa cuốn đã kéo lên
-    g.rect(R(L + 6), R(1046), R(W - 12), R(B - 1046)).fill(0x4a2d1c);
-    g.rect(R(L + 6), R(1046), R(W - 12), R(120)).fill(0x6b4328);
-    g.rect(R(L + 6), R(1166), R(W - 12), R(96)).fill(0x5a3822);
-    // bảng thực đơn + máy pha trên tường sau
-    g.roundRect(R(L + 26), R(1112), R(84), R(54), R(4)).fill(0x2a3a30).stroke({ width: R(3), color: 0x8a5a33 });
-    for (const y of [1126, 1140, 1154]) g.rect(R(L + 36), R(y), R(46 - (y % 3) * 8), R(3)).fill({ color: 0xf3ead7, alpha: 0.75 });
-    g.roundRect(R(cx - 40), R(1190), R(92), R(64), R(6)).fill(0xb9b3a8).stroke({ width: R(3), color: O });
-    g.rect(R(cx - 30), R(1180), R(72), R(12)).fill(0x8f8a80).stroke({ width: R(2), color: O });
-    g.circle(R(cx - 14), R(1216), R(9)).fill(0x4a4a4a); g.circle(R(cx + 26), R(1216), R(9)).fill(0x4a4a4a);
-    for (const x of [cx - 52, cx + 62]) { g.moveTo(R(x), R(1046)).lineTo(R(x), R(1096)).stroke({ width: R(3), color: O }); g.circle(R(x), R(1106), R(16)).fill(0xffe08a); g.circle(R(x), R(1106), R(8)).fill(0xfff3c4); }
-    g.rect(R(L + 190), R(1170), R(90), R(6)).fill(0x8a5a33);                                     // kệ
-    for (const x of [L + 198, L + 222, L + 246, L + 266]) g.roundRect(R(x), R(1148), R(14), R(22), R(3)).fill(0xe8d5b0).stroke({ width: R(2), color: O });
-    g.rect(R(L + 10), R(1262), R(W - 20), R(10)).fill(0x8a5a33);                                // mặt quầy
-    g.rect(R(L + 10), R(1272), R(W - 20), R(48)).fill(0x7a4b2e);                                 // thân quầy
-    for (let i = 1; i < 5; i++) g.rect(R(L + 10 + i * ((W - 20) / 5)), R(1280), R(2), R(32)).fill({ color: O, alpha: 0.5 });
+    // lòng quán sau cửa cuốn đã kéo lên: tường vữa ấm + ván ốp, đồ bằng tranh chibi trong quán (quầy, máy pha, tủ bánh, đèn, kệ)
+    g.rect(R(L + 6), R(1046), R(W - 12), R(B - 1046)).fill(0xe2c48a);
+    g.rect(R(L + 6), R(1046), R(W - 12), R(26)).fill({ color: 0x4b2e2e, alpha: 0.2 });          // bóng dưới mái hiên
+    g.rect(R(L + 6), R(1214), R(W - 12), R(106)).fill(0x7a4b2e);                                 // ván ốp
+    g.rect(R(L + 6), R(1210), R(W - 12), R(5)).fill(0x5a3822);
+    g.roundRect(R(L + 20), R(1100), R(84), R(54), R(4)).fill(0x2a3a30).stroke({ width: R(3), color: 0x8a5a33 });   // bảng thực đơn
+    for (const y of [1114, 1128, 1142]) g.rect(R(L + 30), R(y), R(46 - (y % 3) * 8), R(3)).fill({ color: 0xf3ead7, alpha: 0.75 });
+    this.shopSprites(R, W, cx);
     g.rect(R(L - 4), R(1320), R(W + 8), R(B - 1320)).fill(0xcdbfa6).stroke({ width: R(3), color: O });   // bậc thềm đá che chân cửa cuốn cũ
     g.rect(R(L + 2), R(1044), R(W - 4), R(276)).stroke({ width: R(5), color: O });             // khung cửa
     // mái hiên sọc
