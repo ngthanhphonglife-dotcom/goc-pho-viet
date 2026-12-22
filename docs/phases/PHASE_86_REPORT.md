@@ -700,6 +700,17 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.83: gọn thêm sáu bảng dài ở màn ngang
+- Anh chọn làm tiếp các bảng còn phải kéo ở 0.101.82. Đo lại bằng `tests/audit_scroll.spec.ts` ở 844x390: Quầy hàng, Nhập sỉ, Sổ thu chi, Trang trí, Nhân sự, Phòng trọ nay hiện đủ, không phải kéo (cả 6 trước đó dài hơn khung 98 đến 214 px).
+- **Quầy hàng:** thẻ món xếp lưới (tên + giá / nguyên liệu / vốn lãi), nút Pha chế ở giữa với dòng "Còn pha được" ngay dưới; khay pha sẵn và nút "Đóng quầy, xem tổng kết ngày" chung một hàng.
+- **Nhập sỉ:** dòng giờ chợ và tiền của bạn chung một hàng. **Sổ thu chi:** khung đầu bảng và nút "Người làm ăn với quán" thấp hơn, các nút số tiền vay nằm một hàng (nút tiền giữ đủ 40px để bấm chắc).
+- **Trang trí:** mỗi món là thẻ ngang (hình bên trái), nút giá và Đặt cùng hàng; ba kiểu quầy một hàng thấp. **Nhân sự:** tên và điểm mạnh chung một hàng, bốn nút ca chung một hàng (viền nút gọn hơn nên nhãn chỉ hai dòng). **Phòng trọ:** ảnh phòng nhỏ lại, đồ nội thất 4 cột.
+- **Chung:** nút trong bảng ở màn ngang tối thiểu 34px (trước 40px; nút tiền vay giữ 40px); khi tự thu cỡ, nút xuống tới 30px. `Modal.fit` thu cỡ tối đa 26% (trước 22%, chữ vẫn không dưới 9px), thử tới mức thu tối đa trước khi bỏ cuộc, lặp tối đa 6 lần.
+- Còn kéo (nội dung vốn dài): Nhật ký, Văn phòng, Cài đặt, Bản đồ, Kế hoạch, Vai trò, Sổ nhiệm vụ.
+- Test: phase8, 9, 24, 29, 30 (cả dọc), 60, 62, landscape082 qua. Không đổi dữ liệu người chơi, quyền hay mạng.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
