@@ -784,6 +784,14 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 - **Trang web:** ảnh dọc chụp lại ở khung iPhone 17 Pro Max (440x956, ảnh 420x913 và 480x1043); bỏ hai ảnh "trong quán" vì game không còn cảnh vào quán. Thêm dự án Playwright "iPhone 17 Pro Max".
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh dọc khung 17 Pro Max, bỏ ảnh trong quán).
 
+## 0.101.92: bỏ hẳn cảnh công viên và sông dựng lên
+
+- Video 23/12: bản 0.101.91 vẫn nhìn như hình dán ban đêm: lối đi thành "tam giác xám" như quả núi, mặt nước là khối có mép cong lòi ra giữa nền. Anh bảo xoá.
+- `tools/art/world.py` (`zone_park`, `zone_river`): bỏ bãi cỏ, lối đi, cây xa, hồ, cầu, bờ cỏ. Công viên chỉ còn hàng bụi thấp, bảng thông báo (điểm chạm dán tờ rơi), hai cột đèn; bờ sông chỉ còn kè đá thấp, điểm chạm "Lan can bờ sông", hai cột đèn. Phố nối liền với các dãy nhà phía sau, hết mảng dựng. Các khu, điểm chạm và trò chill vẫn hoạt động như cũ. Chỉ lấy `main_3.svg`, `main_4.svg`, `congvien.png`, `bosong.png`.
+- **Bánh xe quay nhìn thấy được:** video 23/12 anh báo bánh chưa xoay. Soi từng khung hình 60 fps: bánh có quay (`Traffic.ts`, góc = quãng đường / bán kính) nhưng mâm xe hơi, buýt, xe tải gần đối xứng và lốp trơn nên mắt không thấy. `tools/art/vehicle_wheels_marks.py` vẽ thêm gai lốp (20 khối, 4 khối dài) và một chấm vàng lệch tâm lên cả 42 ảnh bánh (`wheels_marked.json` để không vẽ chồng).
+- Ảnh App Store và ảnh trang web chụp lại.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (bản kế tiếp, chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

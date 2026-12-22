@@ -1119,72 +1119,16 @@ def zone_market():
     return "\n".join(b)
 
 
-def _tree_deep(b, rnd, tx, base, s, hz):
-    """Cây công viên có chiều sâu: bóng đổ mềm, thân, tán 3 lớp (tối→sáng), pha sương theo độ xa (hz 0 gần … 1 xa)."""
-    def mix(c):
-        c = c.lstrip("#")
-        r, g, bl = int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16)
-        r, g, bl = (int(v + (t - v) * hz * 0.7) for v, t in ((r, 196), (g, 218), (bl, 214)))
-        return "#%02X%02X%02X" % (r, g, bl)
-    b.append('<ellipse cx="%.0f" cy="%.0f" rx="%.0f" ry="%.0f" fill="#2B4A2A" opacity="%.2f" filter="url(#gpvSoft)"/>' % (tx + 18 * s, base, 130 * s, 22 * s, 0.30 * (1 - hz * 0.6)))
-    b.append(rect(tx - 9 * s, base - 150 * s, 18 * s, 150 * s, mix("#7B5235")))
-    b.append(rect(tx + 1 * s, base - 150 * s, 8 * s, 150 * s, mix("#5C3C25"), 'opacity="0.5"'))
-    for layer, col in [(0, mix(GREEN_DD)), (1, mix(GREEN_D)), (2, mix(GREEN)), (3, mix(GREEN_L))]:
-        for _ in range(4 if layer < 3 else 3):
-            ox = rnd.uniform(-70, 70) * s * (1 - layer * 0.14)
-            oy = base - (215 - layer * 22) * s + rnd.uniform(-34, 34) * s
-            b.append(blob(tx + ox - layer * 5 * s, oy, rnd.uniform(52, 76) * s, rnd.uniform(40, 54) * s, 10, rnd, col))
-
-
 def zone_park():
-    """Công viên (0.101.91): có chiều sâu — hàng cây xa mờ sương, bãi cỏ chuyển màu xa→gần, lối đi thu nhỏ về xa, cây giữa + cây gần,
-    bóng đổ mềm, hàng bụi thấp thay hàng rào đen."""
+    """Công viên (0.101.92): bỏ hết tranh phong cảnh dựng lên (bãi cỏ, lối đi, cây, hồ). Chỉ còn hàng bụi thấp, bảng thông báo, hai cột đèn."""
     rnd = random.Random(193)
     X0, X1 = Z_PARK
     b = []
-    HZ = 930                                                                    # đường chân trời của bãi cỏ
-    # lớp xa nhất: dãy cây mờ sương (xanh xám nhạt), hai lớp chồng nhau
-    for row, (yb, col, op) in enumerate([(HZ - 4, "#C2D9C0", 1.0), (HZ + 22, "#AECCA6", 1.0)]):
-        x = X0 - 40
-        while x < X1 + 60:
-            b.append(blob(x, yb - rnd.uniform(10, 44), rnd.uniform(70, 110), rnd.uniform(40, 66 - row * 12), 10, rnd, col))
-            x += rnd.uniform(70, 120)
-    b.append(rect(X0, HZ + 10, X1 - X0, 40, "#AECCA6"))
-    # bãi cỏ: nền gradient xa (nhạt, nhiều sương) → gần (đậm, bão hoà)
-    b.append(path("M%d,1296 L%d,%d C%d,%d %d,%d %d,%d C%d,%d %d,%d %d,%d L%d,1296 Z" % (
-        X0, X0, HZ + 30, X0 + 300, HZ + 4, X0 + 620, HZ + 36, X0 + 860, HZ + 20, X0 + 1060, HZ + 6, X0 + 1220, HZ + 40, X1, HZ + 22, X1), "url(#lawn)"))
-    # vệt cắt cỏ theo phối cảnh (hội tụ về chân trời giữa)
-    vx = X0 + 760
-    for k in range(-9, 10):
-        xb = vx + k * 150
-        if k % 2:
-            b.append(poly([(xb, 1296), (xb + 150, 1296), (vx + k * 14 + 14, HZ + 40), (vx + k * 14, HZ + 40)], "#FFFFFF", 'opacity="0.07"'))
-    # lối đi sỏi uốn từ gần ra xa, thu nhỏ dần
-    b.append(path("M%d,1296 C%d,1200 %d,1110 %d,1040 C%d,1000 %d,985 %d,%d L%d,%d C%d,990 %d,1005 %d,1048 C%d,1120 %d,1210 %d,1296 Z" % (
-        X0 + 640, X0 + 660, X0 + 760, X0 + 800, X0 + 820, X0 + 835, X0 + 842, HZ + 50, X0 + 872, HZ + 50, X0 + 880, X0 + 900, X0 + 910,
-        X0 + 960, X0 + 1020, X0 + 1130), "#E7DCC4"))
-    b.append(stroke("M%d,1296 C%d,1200 %d,1110 %d,1040 C%d,1000 %d,985 %d,%d" % (X0 + 640, X0 + 660, X0 + 760, X0 + 800, X0 + 820, X0 + 835, X0 + 842, HZ + 50), "#CDBF9E", 3, 'opacity="0.8"'))
-    # cây: xa (nhỏ, mờ) → giữa → gần (to, đậm). Xếp từ xa tới gần để cây gần che cây xa.
-    for tx, base, s, hz in [(X0 + 150, 990, 0.5, 0.7), (X0 + 420, 985, 0.46, 0.75), (X0 + 1000, 988, 0.5, 0.7), (X0 + 1290, 992, 0.52, 0.65),
-                            (X0 + 300, 1060, 0.78, 0.4), (X0 + 1130, 1064, 0.8, 0.4), (X0 + 560, 1058, 0.72, 0.45),
-                            (X0 + 80, 1170, 1.02, 0.0), (X0 + 1370, 1176, 1.0, 0.0)]:
-        _tree_deep(b, rnd, tx, base, s, hz)
-    # hoa điểm xuyên bãi cỏ (nhỏ dần về xa)
-    for _ in range(46):
-        fy = rnd.uniform(1010, 1250)
-        sc = 0.4 + (fy - 1010) / 240 * 0.9
-        fx = rnd.uniform(X0 + 20, X1 - 20)
-        if X0 + 600 < fx < X0 + 920 and fy < 1200:
-            continue
-        b.append(circle(fx, fy, 4.5 * sc, rnd.choice(["#FFFDF4", "#F7D23A", "#F3A6B8", "#FFFFFF"]), 'opacity="0.9"'))
-    # hàng bụi thấp ngay vỉa hè (thay rào sắt đen) + bóng tiếp đất
     b.append('<rect x="%d" y="1262" width="%d" height="40" fill="#2B4A2A" opacity="0.22" filter="url(#gpvSoft)"/>' % (X0, X1 - X0))
     x = X0 - 20
     while x < X1 + 40:
-        if abs(x - (X0 + 1280)) > 0:
-            b.append(blob(x, rnd.uniform(1262, 1286), rnd.uniform(46, 70), rnd.uniform(26, 36), 9, rnd, rnd.choice([GREEN_D, GREEN, GREEN_L]), 'stroke="%s" stroke-width="2.5"' % GREEN_DD))
+        b.append(blob(x, rnd.uniform(1262, 1286), rnd.uniform(46, 70), rnd.uniform(26, 36), 9, rnd, rnd.choice([GREEN_D, GREEN, GREEN_L]), 'stroke="%s" stroke-width="2.5"' % GREEN_DD))
         x += rnd.uniform(60, 90)
-    # bảng thông báo
     bx = X0 + 1180
     b.append(ellipse(bx + 100, 1318, 110, 12, "#2B1A12", 'opacity="0.2" filter="url(#gpvSoft)"'))
     b.append(outlined([rect(bx + 20, 1130, 14, 190, WOOD_D), rect(bx + 166, 1130, 14, 190, WOOD_D)], 3))
@@ -1200,63 +1144,14 @@ def zone_park():
     return "\n".join(b)
 
 
-RIVER_DEFS = ('<linearGradient id="river" x1="0" y1="0" x2="0" y2="1">'
-              '<stop offset="0" stop-color="#C4E2EE"/><stop offset="0.35" stop-color="#8FC3DC"/><stop offset="1" stop-color="#4F93B8"/></linearGradient>'
-              '<linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1">'
-              '<stop offset="0" stop-color="#B9D9A2"/><stop offset="0.3" stop-color="#9BC981"/><stop offset="1" stop-color="#6BA356"/></linearGradient>'
-              '<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">'
-              '<stop offset="0" stop-color="#D9D2C3"/><stop offset="1" stop-color="#A89F8E"/></linearGradient>'
-              '<linearGradient id="reflect" x1="0" y1="0" x2="0" y2="1">'
-              '<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>')
+RIVER_DEFS = ('<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">'
+              '<stop offset="0" stop-color="#D9D2C3"/><stop offset="1" stop-color="#A89F8E"/></linearGradient>')
 
 
 def zone_river():
-    """Bờ sông (0.101.91): bờ xa cây mờ sương, mặt nước chuyển màu + gợn sóng theo phối cảnh, bờ trái cong mềm (không cắt toạ nhà),
-    kè đá có mặt trước + mép trên, đèn đứng trên kè (không đứng dưới nước), cầu có bóng/phản chiếu."""
-    rnd = random.Random(194)
+    """Bờ sông (0.101.92): bỏ mặt nước, cầu, cây, bãi cỏ dựng lên. Chỉ còn kè đá thấp, điểm chạm "Lan can bờ sông" và hai cột đèn."""
     X0, X1 = Z_RIVER
-    WY = 742                                                                   # mép nước phía xa
     b = []
-    # bờ xa: dãy cây mờ sương + dải cỏ
-    for row, (yb, col) in enumerate([(WY - 4, "#C2D9C0"), (WY + 8, "#A8C8A0")]):
-        x = X0 - 40
-        while x < X1 + 60:
-            b.append(blob(x, yb - rnd.uniform(8, 36), rnd.uniform(60, 100), rnd.uniform(30, 50 - row * 8), 10, rnd, col))
-            x += rnd.uniform(70, 120)
-    b.append(rect(X0, WY - 6, X1 - X0, 30, "#A8C8A0"))
-    # bờ trái: cỏ liền với công viên, mép nước cong mềm
-    water = ("M%d,%d C%d,%d %d,%d %d,%d L%d,%d L%d,1196 L%d,1196 C%d,1130 %d,1010 %d,900 C%d,820 %d,770 %d,%d Z"
-             % (X0 + 230, WY + 20, X0 + 330, WY, X0 + 420, WY + 6, X0 + 600, WY, X1, WY, X1, X0 - 10, X0 + 60, X0 + 70, X0 + 120, X0 + 130, X0 + 190, X0 + 230, WY + 20))
-    b.append(path(water, "url(#river)"))
-    # bãi cỏ + sậy bên bờ trái
-    b.append(path("M%d,1200 C%d,1130 %d,1010 %d,900 C%d,820 %d,770 %d,%d L%d,%d L%d,1200 Z" % (X0 - 10, X0 + 60, X0 + 70, X0 + 120, X0 + 130, X0 + 190, X0 + 230, WY + 20, X0 - 20, WY + 20, X0 - 20), "url(#lawn)"))
-    b.append(stroke("M%d,1200 C%d,1130 %d,1010 %d,900 C%d,820 %d,770 %d,%d" % (X0 - 10, X0 + 60, X0 + 70, X0 + 120, X0 + 130, X0 + 190, X0 + 230, WY + 20), "#6E9E5A", 6, 'opacity="0.55"'))
-    for k in range(14):
-        ry = rnd.uniform(790, 1150)
-        rx = X0 + 62 + (1196 - ry) * 0.0 + rnd.uniform(-8, 40) + (900 - ry) * 0.0
-        for q in range(3):
-            b.append(stroke("M%.0f,%.0f q%.0f,-%.0f %.0f,-%.0f" % (rx + q * 7, ry, rnd.uniform(-8, 8), rnd.uniform(26, 44), rnd.uniform(-12, 12), rnd.uniform(40, 62)), "#5F8F4C", 3, 'opacity="0.85"'))
-    # phản chiếu bờ xa + vệt sáng dưới mép nước xa
-    # gợn sóng theo phối cảnh: xa thì ngắn/mảnh/dày, gần thì dài/thưa
-    for _ in range(90):
-        wy = rnd.uniform(WY + 30, 1180)
-        t = (wy - WY) / (1180 - WY)
-        wx = rnd.uniform(X0 + 250, X1 - 120)
-        ln = 16 + 54 * t
-        b.append(stroke("M%.0f,%.0f q%.0f,%.0f %.0f,0 q%.0f,%.0f %.0f,0" % (wx, wy, ln / 4, -3 - 5 * t, ln / 2, ln / 4, 3 + 5 * t, ln / 2), "#FFFFFF", 1.5 + 3 * t, 'opacity="%.2f"' % rnd.uniform(0.2, 0.55)))
-    # cầu qua sông (bên phải) + bóng/phản chiếu
-    bx0 = X0 + 860
-    for px in range(bx0 + 60, X1 + 40, 190):
-        b.append(ellipse(px + 17 + 20, 826, 60, 9, "#2B4A5A", 'opacity="0.28" filter="url(#gpvSoft)"'))
-        b.append(outlined([rect(px, 716, 34, 96, "#C9C2B2", 4)], 3))
-        b.append(ellipse(px + 17, 812, 44, 8, "#FFFFFF", 'opacity="0.45"'))
-    b.append(rect(bx0, 722, X1 - bx0 + 40, 40, "#2B4A5A", 'opacity="0.18" filter="url(#gpvSoft)"'))
-    b.append(outlined([rect(bx0, 690, X1 - bx0 + 40, 32, "#D9D2C3", 6)], 4))
-    b.append(line(bx0 + 10, 660, X1 + 20, 660, "#8E8A82", 6))
-    for px in range(bx0 + 16, X1 + 20, 44):
-        b.append(line(px, 660, px, 690, "#8E8A82", 5))
-    # kè đá: bóng đổ xuống nước, mặt trước có mạch đá, mép trên sáng
-    b.append(rect(X0, 1150, X1 - X0, 60, "#2B4A5A", 'opacity="0.18" filter="url(#gpvSoft)"'))
     b.append(rect(X0 - 10, 1196, X1 - X0 + 20, 100, "url(#wall)"))
     b.append(rect(X0 - 10, 1182, X1 - X0 + 20, 20, "#E6E0D2", 3))
     b.append(rect(X0 - 10, 1198, X1 - X0 + 20, 5, "#2B1A12", 'opacity="0.18"'))
