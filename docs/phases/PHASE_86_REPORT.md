@@ -729,6 +729,16 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.86: bố cục lại Cài đặt và Nhật ký hàng xóm cho màn ngang
+- Anh nhờ làm như nhà thiết kế giao diện game: thông tin chính thấy ngay, không phải kéo, nút đủ lớn, mỗi bảng có một trọng tâm. Bản này bố cục lại hai bảng (đổi cấu trúc, không chỉ ép chữ).
+- **Cài đặt (bản cơ bản mà người chơi thấy):** hai cột. Trái: ba thanh âm lượng và Rung. Phải: Ngôn ngữ (kèm lời giải thích), ba nút liên kết Trang web / Hỗ trợ / Riêng tư. Các nút hành động (Lưu game, Xem lại hướng dẫn, Về Menu, Đóng) chung một hàng ở đáy. Khung thấp hơn, không phải kéo. Cuối `screens.css`, chỉ khi `min-aspect-ratio: 6/5` và `[data-basic]`; thêm class `set-l`, `set-lang`, `set-h-lang`, `set-h-about` ở `SettingsPanel`.
+- **Nhật ký hàng xóm:** hàng ảnh + tên bảy nhân vật ở trên để chọn (`FriendPanels.ts`, `.fr-tabs`); bên dưới chỉ hiện một người: ảnh, tim, thanh điểm, việc hôm nay, sở thích ở bên trái; bốn chương truyện ở bên phải. Màn dọc giữ danh sách cũ (hàng chọn ẩn). Luật CSS gắn với `.fr-tabs + .fr-list` để không ảnh hưởng bảng Tuyến truyện dài (cũng dùng `.fr-card`). Mở bảng thì chọn người đầu tiên. Thẻ ẩn vẫn nằm trong DOM nên test đếm / đọc chữ vẫn chạy.
+- **Chưa đổi:** bảng Cơ quan (nhiều test bấm nút ở nhiều cơ quan cùng lúc, hiện một cơ quan mỗi lần sẽ làm vỡ các test đó, cần sửa test kèm theo). Cài đặt đầy đủ (chế độ thử nghiệm, `gpv.test.fullset`) không đổi.
+- `tests/audit_scroll.spec.ts` thêm `AUDIT_BASIC=1` để đo bảng Cài đặt cơ bản đúng như người chơi thấy (trước đó đo bản đầy đủ nên báo dài hơn thật).
+- Test: phase15, phase38 qua ở màn ngang (lần đầu rớt vì thẻ ẩn và thuộc tính `data-friend` trùng, đã sửa); phase0 và phase23 ca đầu rớt sẵn như các bản trước. Không đổi dữ liệu người chơi, quyền hay mạng.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

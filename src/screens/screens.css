@@ -1753,3 +1753,31 @@
   .modal .q-card { padding: calc(10 * var(--u)) calc(14 * var(--u)); margin-bottom: 0; }
   .modal .ci-cell { padding-top: calc(4 * var(--u)); padding-bottom: calc(4 * var(--u)); }
 }
+@media (min-aspect-ratio: 6/5) {
+  /* Cài đặt (bản cơ bản): cột trái là âm thanh và rung, cột phải là ngôn ngữ và liên kết, nút hành động nằm một hàng ở đáy */
+  .modal-body[data-basic] { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: calc(56 * var(--u)); align-content: start; }
+  .modal-body[data-basic] > * { min-width: 0; }
+  .modal-body[data-basic] > .set-l { grid-column: 1; }
+  .modal-body[data-basic] > .set-h-lang { grid-column: 2; grid-row: 1; margin-top: 0; }
+  .modal-body[data-basic] > .set-lang { grid-column: 2; grid-row: 2; }
+  .modal-body[data-basic] > .set-lang + .set-hint { grid-column: 2; grid-row: 3; text-align: left; margin: 0; }
+  .modal-body[data-basic] > .set-h-about { grid-column: 2; grid-row: 4; }
+  .modal-body[data-basic] > .set-links { grid-column: 2; grid-row: 5; }
+  .modal-body[data-basic] > .modal-actions:not(.set-links) { grid-column: 1 / -1; grid-row: 6; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .modal-body[data-basic] .set-l .range { min-width: 0; }
+  .modal-body[data-basic] .set-lang .set-label { flex: 0 0 auto; }
+}
+.fr-tabs { display: none; }
+@media (min-aspect-ratio: 6/5) {
+  /* Nhật ký hàng xóm: hàng ảnh nhân vật để chọn, bên dưới chỉ hiện một người, chương truyện xếp hai cột */
+  .modal .fr-tabs { display: flex; gap: calc(8 * var(--u)); margin: calc(4 * var(--u)) 0 calc(8 * var(--u)); }
+  .modal .fr-tab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u)); padding: calc(6 * var(--u)) calc(2 * var(--u)); border-radius: calc(16 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); background: #fffaf1; color: var(--ink); font: inherit; cursor: pointer; }
+  .modal .fr-tab.on { border-color: var(--primary); background: #fde9e4; }
+  .modal .fr-tab .pframe { width: calc(64 * var(--u)); height: calc(64 * var(--u)); margin: calc(8 * var(--u)) calc(10 * var(--u)) calc(22 * var(--u)) calc(10 * var(--u)); }
+  .modal .fr-tab-name { font-size: max(var(--fs-min), calc(22 * var(--u))); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .modal .fr-tabs + .fr-list { display: block; max-height: none; overflow: visible; padding-right: 0; }
+  .modal .fr-tabs + .fr-list > .fr-card:not(.sel) { display: none; }
+  .modal .fr-tabs + .fr-list > .fr-card.sel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); column-gap: calc(24 * var(--u)); align-items: start; }
+  .modal .fr-tabs + .fr-list > .fr-card.sel > .fr-head, .modal .fr-tabs + .fr-list > .fr-card.sel > .fr-today, .modal .fr-tabs + .fr-list > .fr-card.sel > .fr-taste { grid-column: 1; }
+  .modal .fr-tabs + .fr-list > .fr-card.sel > .fr-chapters { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+}

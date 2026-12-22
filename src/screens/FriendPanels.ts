@@ -26,7 +26,22 @@ export class JournalPanel extends Modal {
     this.body.replaceChildren();
     const [seen, total] = this.rel.storyCount;
     el("p", "intro", this.body, `Đã nghe ${seen}/${total} câu chuyện. Trò chuyện mỗi ngày và tặng nước để thân hơn.`).dataset.journal = "count";
+    // 0.101.86: màn ngang chọn từng người ở hàng trên, chỉ hiện chi tiết một người (màn dọc vẫn hiện cả danh sách)
+    const tabs = el("div", "fr-tabs", this.body);
     const list = el("div", "fr-list", this.body);
+    const pick = (id: string): void => {
+      for (const c of list.querySelectorAll<HTMLElement>(".fr-card")) c.classList.toggle("sel", c.dataset.friend === id);
+      for (const b of tabs.querySelectorAll<HTMLElement>(".fr-tab")) b.classList.toggle("on", b.dataset.tab === id);
+      this.scheduleFit();
+    };
+    for (const f of FRIENDS) {
+      const tab = el("button", "fr-tab", tabs);
+      tab.type = "button";
+      tab.dataset.tab = f.id;
+      framedPortrait(CHARS + portraitFile(f.id), "fr-portrait", tab, f.name);
+      el("span", "fr-tab-name", tab, f.name);
+      tab.addEventListener("click", () => pick(f.id));
+    }
     for (const f of FRIENDS) {
       const r = this.rel.get(f.id), h = this.rel.hearts(f.id), p = this.rel.progress(f.id);
       const c = el("div", "fr-card", list);
@@ -55,6 +70,7 @@ export class JournalPanel extends Modal {
         else if (h >= chp.hearts) el("span", "new", li, "Có chuyện mới — tới trò chuyện để nghe");
       });
     }
+    pick(FRIENDS[0].id);
     const row = el("div", "modal-actions", this.body);
     if (this.onArcs) button("", row, "Tuyến truyện dài", () => this.onArcs!()).dataset.panel = "arcs";   // Phase 38
     button("primary", row, "Đóng", () => this.close()).dataset.panel = "close";
