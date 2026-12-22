@@ -1,5 +1,5 @@
 import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
-import { Character, type CharInfo, type CharTextures, type Rig } from "./Character";
+import { Character, WALK_LOOK, type CharInfo, type CharTextures, type Rig } from "./Character";
 import type { NavGrid, Pt } from "./Nav";
 
 /**
@@ -56,7 +56,9 @@ export const WAIT_HABITS: Record<CustomerType, { acts: ("look" | "talk" | "wave"
 };
 /** Phase 51: một chỗ ngồi — ghế (chỗ khách ngồi, hướng mặt) và mặt bàn (chỗ để ly bẩn). */
 /** Khách đứng uống cạnh ghế: lùi ra phía ngoài ghế (xa bàn) bấy nhiêu đơn vị. */
-const SEAT_STAND = 46;
+export const SEAT_STAND = 46;
+/** Hạ người ngồi xuống mặt ghế đẩu (đơn vị nhân vật). */
+const SEAT_SINK = 30;
 export interface Seat { x: number; y: number; dir: 1 | -1; tx: number; ty: number; /** lớp vẽ của ghế (khách ngồi vẽ trước ghế) */ z?: number }
 export const SEAT_RULES = { sit: [20, 34] as [number, number], askAt: 12, more: 0.4, wait: 28 };
 /** Phase 45: khách quen sắp ghé (Boot chọn). */
@@ -138,7 +140,15 @@ export class Customers {
     const pool = this.types();
     const t = type ?? pool[Math.floor(Math.random() * pool.length)];
     const def = TYPES[t];
-    const look = opts.look && this.chars.some((c) => c.id === opts.look) ? opts.look : def.looks[Math.floor(Math.random() * def.looks.length)];
+    // 0.101.91: không lấy hình trùng với người đang có mặt trên phố (cùng bảng ảnh đi bộ cũng tính là trùng); hết hình khác thì đành dùng lại
+    let look = opts.look && this.chars.some((c) => c.id === opts.look) ? opts.look : def.looks[Math.floor(Math.random() * def.looks.length)];
+    if (!opts.look) {
+      const same = (a: string, b: string) => a === b || (WALK_LOOK[a] !== undefined && WALK_LOOK[a] === WALK_LOOK[b]);
+      const seen: string[] = [];
+      for (const ch of this.layer.children) if (ch instanceof Character && ch.visible) seen.push(ch.info.id);
+      const fresh = def.looks.filter((l) => !seen.some((o) => same(o, l)));
+      if (fresh.length) look = fresh[Math.floor(Math.random() * fresh.length)];
+    }
     const info = this.chars.find((c) => c.id === look)!;
     const c = new Character(info, this.rig);
     c.label = "customer";
@@ -360,7 +370,9 @@ export class Customers {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const cu = this.list[i];
       const c = cu.c;
-      c.zBias = 0; c.zFloor = 0; c.seatLower = 0;   // khách đứng uống cạnh ghế: vẽ theo chiều sâu bình thường
+      const sit = cu.state === "seated";
+      const sz = sit ? this.seats()[cu.seat ?? 0]?.z ?? 0 : 0;
+      c.zBias = 0; c.zFloor = sz; c.seatLower = sz ? SEAT_SINK : 0;   // người ngồi LÊN ghế: vẽ trước ghế, hông chạm mặt ghế
       // dồn hàng (khách đang ngồi không nằm trong hàng)
       if (cu.state === "arriving" || cu.state === "waiting") {
         const slot = this.queue.indexOf(cu);
@@ -408,7 +420,7 @@ export class Customers {
             // Phase 51: tới ghế thì ngồi xuống, quay mặt vào bàn
             const sp = this.seats()[cu.seat ?? 0];
             cu.state = "seated"; cu.sitT = SEAT_RULES.sit[0] + Math.random() * (SEAT_RULES.sit[1] - SEAT_RULES.sit[0]);
-            c.play("idle"); if (sp) { c.dir = sp.dir; c.wx = sp.x - sp.dir * SEAT_STAND; c.wy = sp.y; } c.cup = 1;   // 0.101.64: chưa có ảnh ngồi đủ chân (nửa thân trông cụt) nên khách đứng uống cạnh ghế, quay mặt vào bàn
+            c.play("sit"); if (sp) { c.dir = sp.dir; c.wx = sp.x; c.wy = sp.y; } c.cup = 1;   // 0.101.64: chưa có ảnh ngồi đủ chân (nửa thân trông cụt) nên khách đứng uống cạnh ghế, quay mặt vào bàn
             changed = true;
             c.update(dt); this.placeBubble(cu);
             continue;
@@ -424,7 +436,7 @@ export class Customers {
         if (cu.rivalT <= 0) cu.path = [{ x: c.wx + (Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 160), y: 3500 }];   // mua xong đi tiếp về phía cuối phố bên này (ra khỏi khung)
       } else if (cu.state === "seated" && !paused) {
         // Phase 51: ngồi lại; giữa chừng có khi gọi thêm một ly, chờ mang ra bàn
-        if (c.anim !== "idle") c.play("idle");
+        if (c.anim !== "sit") c.play("sit");
         cu.sitT = (cu.sitT ?? 0) - dt;
         if (!cu.asked && !cu.more && (cu.sitT ?? 0) < SEAT_RULES.askAt) {
           cu.asked = true;

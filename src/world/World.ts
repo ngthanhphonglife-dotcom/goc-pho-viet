@@ -4,7 +4,7 @@ import { itemSrc } from "../data/itemIcons";
 import { Perf } from "../core/Perf";
 import { Vfx } from "./Vfx";
 import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
-import { Character, type CharInfo, type CharTextures, type PartCell, type Rig } from "./Character";
+import { Character, type CharInfo, type CharTextures, type PartCell, type Rig, type WalkSheet } from "./Character";
 import { StreetLife } from "./StreetLife";
 import { NavGrid, type Box } from "./Nav";
 import { PlayerController } from "./Player";
@@ -2160,7 +2160,20 @@ export class World {
         poses = {};
         pm.order.forEach((k, i) => { const t = new Texture({ source: pb.source, frame: new Rectangle(i * pm.w, 0, pm.w, pm.h) }); this.charSubTextures.push(t); poses![k] = t; });
       }
-      Character.walkSheets.set(id, { frames, body: m.body, stand: m.stand ?? 0, poses });
+      // 0.101.91: màu đùi / cẳng chân / giày của khung đứng, để vẽ chân gập cho khách ngồi (chưa có ảnh ngồi đủ chân)
+      let legs: WalkSheet["legs"];
+      try {
+        const sw = m.w, st = m.stand ?? 0, cv = document.createElement("canvas"); cv.width = sw; cv.height = m.h;
+        const cx = cv.getContext("2d", { willReadFrequently: true })!; cx.drawImage(im, st * sw, 0, sw, m.h, 0, 0, sw, m.h);
+        const avg = (y0: number, y1: number, fb: number): number => {
+          const d = cx.getImageData(0, Math.round(m.h * y0), sw, Math.max(1, Math.round(m.h * (y1 - y0)))).data;
+          let r = 0, g = 0, b = 0, n = 0;
+          for (let i = 0; i < d.length; i += 4) { const lum = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; if (d[i + 3] > 220 && lum > 55 && lum < 245) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } }
+          return n > 40 ? ((Math.round(r / n) << 16) | (Math.round(g / n) << 8) | Math.round(b / n)) : fb;
+        };
+        legs = { thigh: avg(0.64, 0.74, 0x3a4a6a), shin: avg(0.80, 0.90, 0x3a4a6a), shoe: avg(0.945, 0.99, 0x5a3a2a) };
+      } catch { legs = undefined; }
+      Character.walkSheets.set(id, { frames, body: m.body, stand: m.stand ?? 0, poses, legs });
     }
     this.life.setTextures(tex);
     this.placeBrand();

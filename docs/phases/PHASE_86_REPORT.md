@@ -775,6 +775,15 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật
 
+## 0.101.91: khách ngồi có chân, hết trùng nhân vật, bánh sau xe quay, công viên và sông có chiều sâu
+
+- **Khách ngồi ghế:** khách chưa có dáng ngồi riêng không còn đứng cạnh ghế: nhân vật hạ thấp xuống ghế, vẽ thêm đùi (lấy màu quần từ ảnh đứng) và cẳng chân, giày cắt từ nửa dưới ảnh đứng, chân chạm đất. Trạng thái ngồi dùng lại hoạt ảnh "sit" (phase51 sửa cho khớp).
+- **Trùng nhân vật:** người qua đường và khách chọn dáng chưa có ai đang hiện trên phố (so theo id và bảng dáng đi); cặp đi cùng nhau cũng khác dáng; hết dáng khác thì không sinh thêm.
+- **Bánh xe:** xe tay ga bé gái (`moto_girl`) và xe mẹ chở con (`moto_mom`) trước đây chỉ có bánh trước nên bánh sau đứng yên. Thêm bánh sau vẽ bằng mã + lớp che (ống pô, thân xe) bằng `tools/art/vehicle_wheels_rear.py`; chỉ chạy lại bánh và `vehicles.json`.
+- **Công viên và sông:** vẽ lại `zone_park()`, `zone_river()` trong `tools/art/world.py`: hàng cây xa mờ sương, bãi cỏ chuyển màu xa gần với vệt cắt cỏ theo phối cảnh, lối đi thu nhỏ về xa, cây xa/giữa/gần có bóng, bụi thấp thay hàng rào đen; sông có bờ xa mờ sương, nước chuyển màu, gợn sóng theo phối cảnh, bờ trái cong mềm (không cắt toà nhà), kè đá có mặt trước và mép trên, đèn đứng trên kè thay vì dưới nước, cầu có bóng. Chỉ lấy `main_3.svg`, `main_4.svg` và hai ảnh khu (`congvien.png`, `bosong.png`).
+- **Trang web:** ảnh dọc chụp lại ở khung iPhone 17 Pro Max (440x956, ảnh 420x913 và 480x1043); bỏ hai ảnh "trong quán" vì game không còn cảnh vào quán. Thêm dự án Playwright "iPhone 17 Pro Max".
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh dọc khung 17 Pro Max, bỏ ảnh trong quán).
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
