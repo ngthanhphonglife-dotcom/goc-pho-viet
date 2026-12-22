@@ -690,6 +690,16 @@ Anh gửi video game Tiny Coffee Shop Story và nhờ vẽ lại trong quán v�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.82: bảng và hộp thoại màn ngang hiện đủ, bớt phải kéo
+- Anh yêu cầu tối ưu các bảng hub, hộp thoại, bảng hiện lên khi bấm mục ở màn ngang để hiện đầy đủ, tránh phải kéo. Đo bằng công cụ mới `tests/audit_scroll.spec.ts` (mở từng bảng ở 844x390, 667x375, 932x430, 1180x820, báo bảng nào còn cuộn dọc và cuộn bao nhiêu px). Trước khi sửa: ở 844x390 hầu như bảng nào cũng cuộn (khung chỉ rộng 1180 đơn vị, khoảng 45% bề ngang, tiêu đề cao).
+- **CSS (cuối `screens.css`, chỉ khi `min-aspect-ratio: 6/5`):** khung bảng rộng `min(100vw - 28px, 2400u)`, tiêu đề và nút X mỏng hơn, nút Đóng ở đáy thấp hơn (vẫn ≥ 32px để chạm); danh sách chia cột (hàng hoá 3 cột, thực đơn / nhân sự / kế hoạch / bản đồ / nâng cấp / nhật ký 2 cột, đồ trang trí 5 cột, túi đồ 6 cột), bỏ khung cuộn lồng nhau; ảnh lớn ở Phòng trọ / Giấc mơ / Đối thủ nằm bên trái, chữ và nút bên phải; tab ở một hàng.
+- **Tự thu cỡ (`Modal.fit` ở `screens.ts`):** nếu nội dung còn dài hơn khung một chút, đặt `--u` và `--fs-min` của thân bảng nhỏ lại tối đa 22% (chữ không dưới 9px) cho vừa khung; dài hơn nữa thì giữ cỡ thường và cho cuộn. Chạy lại khi nội dung đổi (MutationObserver) và khi đổi cỡ cửa sổ. Màn dọc không đổi.
+- Kết quả ở 844x390: từ 27 bảng phải kéo còn khoảng 13; hết kéo ở Túi đồ, Cửa hàng (Tạp hoá), Nâng cấp, Thương hiệu, Giỏ hàng, Chill, Giấc mơ, Đối thủ, Hội chợ, Khách quen, Lưu, Mùa, Luật... Còn kéo (nội dung vốn dài): Quầy hàng, Nhập sỉ, Sổ thu chi, Trang trí, Bản đồ, Kế hoạch, Vai trò, Phòng trọ, Nhân sự, Nhật ký, Văn phòng, Sổ nhiệm vụ, Cài đặt.
+- Test: phase9, phase30, landscape082, phase8, phase24, phase29, phase60, phase62, phase86, phase87 qua. Rớt sẵn trên bản trước (kiểm bằng cách tạm bỏ thay đổi): phase1 ca đầu (nút Menu thấp hơn 44px), phase2 hai ca, phase21 ca đầu.
+- Không đổi dữ liệu người chơi, quyền hay mạng.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
