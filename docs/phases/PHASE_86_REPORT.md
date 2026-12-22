@@ -711,6 +711,13 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.84: mặt tiền quán khai trương bỏ hộp nâu tối
+- Anh khoanh đỏ lại mặt tiền quán đã mở: hộp nâu tối có hai đèn treo và quầy gỗ (vẽ bằng mã từ 0.101.81) vẫn trông như ảnh cũ, nên bỏ luôn.
+- `World.placeShop` (giai đoạn open): thay bằng cửa kính sáng như các tiệm bên cạnh: cửa sổ kính lớn (có thanh chia, vệt sáng chéo, ánh đèn ấm hắt phía dưới, chân gỗ) và cửa ra vào gỗ có ô kính bên phải; vẫn phủ kín khung cửa cuốn cũ của căn nhà. Giữ mái hiên sọc, bảng hiệu và bậc thềm. Không thêm chữ nào ngoài tên quán (test phase50 kiểm danh sách chữ).
+- Test: phase50 (mặt tiền theo giai đoạn) qua. Chụp lại ảnh App Store (09 là mặt tiền mới) và ảnh trang web. Không đổi dữ liệu người chơi, quyền hay mạng.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

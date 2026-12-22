@@ -412,19 +412,21 @@ export class World {
     }
     // quán đã mở (0.101.66, 0.101.76): phủ kín khung cửa cuốn cũ của căn nhà ("CHO THUÊ" vẽ sẵn trong ảnh nhà, rộng cx ± 168, cao y 1100–1343) bằng lòng quán ấm, quầy, bậc thềm và mái hiên sọc
     const cx = 3042, L = cx - 172, W = 344, B = 1346;
-    // 0.101.81: bỏ hết ảnh cũ trong lòng quán (quầy, đèn, kệ lấy từ tranh trong quán). Lòng quán là khung cửa tối ấm như các tiệm bên cạnh.
-    g.rect(R(L + 6), R(1046), R(W - 12), R(B - 1046)).fill(0x4a3426);
-    g.rect(R(L + 6), R(1046), R(W - 12), R(274)).fill({ color: 0xffc46b, alpha: 0.16 });         // ánh đèn ấm
-    g.rect(R(L + 6), R(1046), R(W - 12), R(30)).fill({ color: 0x000000, alpha: 0.28 });          // bóng dưới mái hiên
-    g.rect(R(L + 6), R(1296), R(W - 12), R(24)).fill(0x6b4a30);                                  // nền gỗ
-    for (const x of [cx - 70, cx + 70]) {                                                         // đèn treo: dây + bóng + vầng sáng
-      g.moveTo(R(x), R(1046)).lineTo(R(x), R(1100)).stroke({ width: R(2.5), color: O });
-      for (const [r, a] of [[46, 0.10], [30, 0.16], [18, 0.28]] as const) g.circle(R(x), R(1112), R(r)).fill({ color: 0xffd27a, alpha: a });
-      g.circle(R(x), R(1108), R(9)).fill(0xfff0b8).stroke({ width: R(2), color: O });
-    }
-    g.roundRect(R(L + 18), R(1236), R(W - 36), R(84), R(4)).fill(0x8a5a33).stroke({ width: R(3), color: O });   // quầy gỗ
-    g.rect(R(L + 12), R(1226), R(W - 24), R(16)).fill(0xc8a46a).stroke({ width: R(3), color: O });
-    for (let i = 0; i < 4; i++) g.rect(R(L + 34 + i * 74), R(1258), R(58), R(48)).stroke({ width: R(2), color: 0x5a3822 });   // ô ván quầy
+    // 0.101.84: bỏ hộp nâu tối (đèn treo, quầy gỗ vẽ bằng mã): mặt tiền là cửa kính sáng như các tiệm bên cạnh (cửa sổ lớn + cửa ra vào), phủ kín khung cửa cuốn cũ
+    const gx = L + 8, gw = W - 16, gy = 1050, gh = 266, split = gx + Math.round(gw * 0.64);   // cửa sổ kính bên trái, cửa ra vào bên phải
+    g.rect(R(gx), R(gy), R(gw), R(gh)).fill(0xcfe5e8);                                            // kính
+    g.rect(R(gx), R(gy + 150), R(gw), R(gh - 150)).fill({ color: 0xffe2b0, alpha: 0.38 });        // ánh đèn ấm trong quán, hắt lên kính phía dưới
+    g.rect(R(gx), R(gy), R(gw), R(34)).fill({ color: 0x5f7f86, alpha: 0.30 });                    // bóng dưới mái hiên
+    g.poly([R(gx + 24), R(gy + 36), R(gx + 70), R(gy + 36), R(gx + 18), R(gy + gh - 8), R(gx - 28), R(gy + gh - 8)]).fill({ color: 0xffffff, alpha: 0.34 });   // vệt sáng chéo
+    g.poly([R(gx + 96), R(gy + 36), R(gx + 112), R(gy + 36), R(gx + 60), R(gy + gh - 8), R(gx + 44), R(gy + gh - 8)]).fill({ color: 0xffffff, alpha: 0.26 });
+    g.rect(R(split), R(gy), R(gx + gw - split), R(gh)).fill(0xb9824f);                            // cánh cửa gỗ
+    g.rect(R(split + 14), R(gy + 18), R(gx + gw - split - 28), R(150)).fill(0xcfe5e8).stroke({ width: R(3), color: O });   // ô kính của cửa
+    g.rect(R(split + 14), R(gy + 18 + 70), R(gx + gw - split - 28), R(80)).fill({ color: 0xffe2b0, alpha: 0.38 });
+    g.rect(R(split + 14), R(gy + 190), R(gx + gw - split - 28), R(60)).stroke({ width: R(3), color: 0x7a4b2e });             // ô ván chân cửa
+    g.circle(R(split + 26), R(gy + 150), R(6)).fill(0xe0a21b).stroke({ width: R(2), color: O });                           // tay nắm
+    g.rect(R(split - 5), R(gy), R(10), R(gh)).fill(0x8a5a33).stroke({ width: R(3), color: O });                           // khung giữa cửa sổ và cửa
+    g.rect(R(gx + Math.round((split - gx) / 2) - 3), R(gy), R(6), R(gh - 44)).fill(0xf3ead8).stroke({ width: R(2), color: O });   // thanh chia kính
+    g.rect(R(gx), R(gy + gh - 44), R(split - gx), R(44)).fill(0x8a5a33).stroke({ width: R(3), color: O });                // chân cửa sổ bằng gỗ
     g.rect(R(L - 4), R(1320), R(W + 8), R(B - 1320)).fill(0xcdbfa6).stroke({ width: R(3), color: O });   // bậc thềm đá che chân cửa cuốn cũ
     g.rect(R(L + 2), R(1044), R(W - 4), R(276)).stroke({ width: R(5), color: O });             // khung cửa
     // mái hiên sọc
