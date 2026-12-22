@@ -99,5 +99,4 @@ if ("serviceWorker" in navigator && import.meta.env.PROD && import.meta.env.MODE
   });
 }
 
-// 0.101.72: chỉ chơi ngang — máy đang dọc thì hiện lời nhắc xoay (test tắt bằng gpv.test.norotate)
-try { if (sessionStorage.getItem("gpv.test.norotate") !== "1") document.documentElement.classList.add("need-land"); } catch { /* bỏ qua */ }
+// 0.101.90: chơi lại được cả màn dọc (0.101.72–0.101.89 chỉ chơi ngang và nhắc xoay máy); lớp "need-land" không còn được đặt
