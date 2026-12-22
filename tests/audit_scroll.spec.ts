@@ -51,11 +51,13 @@ test("Đo bảng phải cuộn ở màn ngang", async ({ page }, info) => {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(1000);
     for (const [name, call] of PANELS) {
+      if (process.env.AUDIT_ONLY && !process.env.AUDIT_ONLY.split(',').includes(name)) continue;
       try {
         await G(page, `(${call}, 0)`);
         await page.waitForTimeout(600);
         const res = (await page.evaluate(MEASURE)) as any[];
         if (process.env.AUDIT_DOM) { const dom = await page.evaluate(`(() => { const ov = Array.from(document.querySelectorAll('.overlay.open')).pop(); const mb = ov && ov.querySelector('.modal-body'); if (!mb) return ''; return (ov.dataset.name || '') + ' u=' + mb.style.getPropertyValue('--u') + ' fs=' + mb.style.getPropertyValue('--fs-min') + ' sh=' + mb.scrollHeight + ' ch=' + mb.clientHeight + ' | ' + Array.from(mb.children).map((c) => c.tagName.toLowerCase() + '.' + String(c.className).split(' ')[0] + ':' + Math.round(c.getBoundingClientRect().height)).join('  '); })()`); console.log('DOM', name, dom); }
+        if (process.env.AUDIT_SHOTS) await page.screenshot({ path: `${OUT}/${size}-${name}.png` });
         const bad = res.filter((r) => r.kind !== 'không có lớp phủ mở');
         if (bad.length) { all[`${size} ${name}`] = bad; await page.screenshot({ path: `${OUT}/${size}-${name}.png` }); }
       } catch (e) { all[`${size} ${name}`] = [{ kind: "lỗi mở", text: String(e).slice(0, 100) }]; }
