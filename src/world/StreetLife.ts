@@ -383,9 +383,12 @@ export class StreetLife {
     const same = (a: string, b: string) => a === b || (WALK_LOOK[a] !== undefined && WALK_LOOK[a] === WALK_LOOK[b]);
     let look = pool[Math.floor(Math.random() * pool.length)];
     // 0.101.11: tránh trùng cả với dân có tên / khách xếp hàng đang hiện trên cùng lớp (không chỉ người qua đường)
+    // 0.101.91: chọn thẳng trong các hình chưa có mặt (không bốc ngẫu nhiên 10 lần); cặp đi chung cũng phải khác hình nhau; hết hình khác thì không thêm người
     const seen: Character[] = [];
     for (const ch of this.layer.children) if (ch instanceof Character && ch.visible) seen.push(ch);
-    for (let k = 0; k < 10 && !buddyOf && seen.some((o) => same(o.info.id, look)); k++) look = pool[Math.floor(Math.random() * pool.length)];
+    const fresh = pool.filter((l) => !seen.some((o) => same(o.info.id, l)) && !(buddyOf && same(buddyOf.c.info.id, l)));
+    if (fresh.length) look = fresh[Math.floor(Math.random() * fresh.length)];
+    else if (!clsId) return null;   // người được gọi đích danh (khách du lịch, đồng nát…) vẫn được sinh dù hết hình khác
     const c = new Character(this.byId.get(look)!, this.rig);
     c.tappable = false;
     c.dir = fromLeft ? 1 : -1;

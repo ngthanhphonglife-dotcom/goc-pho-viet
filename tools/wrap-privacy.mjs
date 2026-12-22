@@ -26,8 +26,8 @@ const out = `<!doctype html>
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="preload" href="./fonts/BeVietnamPro-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/BeVietnamPro-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./site.css?v=20261221a">
-<script src="./theme.js?v=20261221a" defer></script>
+<link rel="stylesheet" href="./site.css?v=20261222a">
+<script src="./theme.js?v=20261222a" defer></script>
 ${lang}
 </head>
 <body>

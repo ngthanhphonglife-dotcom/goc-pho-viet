@@ -768,11 +768,21 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 - Anh chọn "Cho chơi lại cả dọc". Từ 0.101.72 đến 0.101.89 game chỉ chơi ngang và hiện nhắc xoay máy; giờ bỏ hạn chế đó.
 - `src/main.ts`: không còn đặt lớp `need-land` nên không còn hiện nhắc xoay máy (phần `#rotate` trong `index.html` và CSS giữ lại, không bao giờ hiện). `public/manifest.webmanifest`: `orientation` về `any`. Giao diện dọc là bố cục dọc cũ trong CSS; kiểm tra tay màn menu, phố và bảng Bản đồ ở 390x844 đều ổn.
 - iOS (nhánh `app-capacitor`, `ios/App/App/Info.plist`): thêm lại Portrait cho iPhone, cả bốn hướng cho iPad, bỏ `UIRequiresFullScreen`. Thực chất là hoàn tác commit d22ae135.
+- Ảnh trang web chụp lại ở màn dọc (390x844, rộng 420 / hướng dẫn 480) và khôi phục khung điện thoại dọc: hoàn tác phần `web-only/*.html`, `site.css` của 0.101.72, `tools/site_shots.py`, `tools/guide_shots.py` về cỡ dọc; chuỗi `?v=20261222a`.
 - Trang web giới thiệu và `docs/store/whats-new.json`: sửa dòng "chơi màn hình ngang" thành chơi được cả dọc lẫn ngang; bỏ luôn câu tả mặt tiền quán (mái hiên, quầy gỗ) vì mặt tiền đã gỡ từ 0.101.87–88.
 - Test: `phase0` kiểm manifest `any`; hồi quy chạy ở dự án dọc (phase0, 8, 9, 24, 29, 30, ui-layout) chỉ rớt "Master UI sắc nét" như cũ (backing store 780 so với 1170 ở màn dọc). Ảnh App Store vẫn chụp ngang.
 - 0.101.89 không có bản TestFlight riêng (CI bị huỷ khi xếp hàng); mã của nó nằm trong 0.101.90.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật
+
+## 0.101.91: khách ngồi có chân, hết trùng nhân vật, bánh sau xe quay, công viên và sông có chiều sâu
+
+- **Khách ngồi ghế:** khách chưa có dáng ngồi riêng không còn đứng cạnh ghế: nhân vật hạ thấp xuống ghế, vẽ thêm đùi (lấy màu quần từ ảnh đứng) và cẳng chân, giày cắt từ nửa dưới ảnh đứng, chân chạm đất. Trạng thái ngồi dùng lại hoạt ảnh "sit" (phase51 sửa cho khớp).
+- **Trùng nhân vật:** người qua đường và khách chọn dáng chưa có ai đang hiện trên phố (so theo id và bảng dáng đi); cặp đi cùng nhau cũng khác dáng; hết dáng khác thì không sinh thêm.
+- **Bánh xe:** xe tay ga bé gái (`moto_girl`) và xe mẹ chở con (`moto_mom`) trước đây chỉ có bánh trước nên bánh sau đứng yên. Thêm bánh sau vẽ bằng mã + lớp che (ống pô, thân xe) bằng `tools/art/vehicle_wheels_rear.py`; chỉ chạy lại bánh và `vehicles.json`.
+- **Công viên và sông:** vẽ lại `zone_park()`, `zone_river()` trong `tools/art/world.py`: hàng cây xa mờ sương, bãi cỏ chuyển màu xa gần với vệt cắt cỏ theo phối cảnh, lối đi thu nhỏ về xa, cây xa/giữa/gần có bóng, bụi thấp thay hàng rào đen; sông có bờ xa mờ sương, nước chuyển màu, gợn sóng theo phối cảnh, bờ trái cong mềm (không cắt toà nhà), kè đá có mặt trước và mép trên, đèn đứng trên kè thay vì dưới nước, cầu có bóng. Chỉ lấy `main_3.svg`, `main_4.svg` và hai ảnh khu (`congvien.png`, `bosong.png`).
+- **Trang web:** ảnh dọc chụp lại ở khung iPhone 17 Pro Max (440x956, ảnh 420x913 và 480x1043); bỏ hai ảnh "trong quán" vì game không còn cảnh vào quán. Thêm dự án Playwright "iPhone 17 Pro Max".
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh dọc khung 17 Pro Max, bỏ ảnh trong quán).
 
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.

@@ -3,6 +3,15 @@ import { Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
 /** Ảnh mới chưa có dáng ngồi: cắt nửa thân trên của khung đứng để ngồi (không phải vẽ lại hình vector cũ). Cache theo texture. */
 const SEAT_CROP = new WeakMap<Texture, Texture>();
 const SEAT_KEEP = 0.62;
+const SHIN_CROP = new Map<Texture, Map<number, Texture>>();
+/** Phần dưới (cẳng chân + giày) của khung đứng, dùng cho dáng ngồi. */
+function sitShinTexture(t: Texture, frac: number): Texture {
+  let m = SHIN_CROP.get(t);
+  if (!m) { m = new Map(); SHIN_CROP.set(t, m); }
+  let c = m.get(frac);
+  if (!c) { const f = t.frame, h = Math.round(f.height * frac); c = new Texture({ source: t.source, frame: new Rectangle(f.x, f.y + f.height - h, f.width, h) }); m.set(frac, c); }
+  return c;
+}
 function seatTexture(t: Texture): Texture {
   let c = SEAT_CROP.get(t);
   if (!c) { const f = t.frame; c = new Texture({ source: t.source, frame: new Rectangle(f.x, f.y, f.width, Math.round(f.height * SEAT_KEEP)) }); SEAT_CROP.set(t, c); }
@@ -20,7 +29,7 @@ export interface CharInfo { id: string; name: string; role: string; file: string
 export interface CharTextures { parts: Record<string, Texture>; faces: Record<string, Texture>; faceCells: Record<string, PartCell>; rs: number }
 
 /** Đi bộ nhìn ngang bằng ảnh AI (Phase 87): dải 6 khung; body = chiều cao thân trong khung (px). */
-export interface WalkSheet { frames: Texture[]; body: number; /** khung chân khép nhất: dùng làm dáng đứng khi đứng yên / nói chuyện */ stand: number; /** dáng riêng (nói, vẫy, ngồi, bưng ly, sửa xe) cùng tỉ lệ với khung đi bộ */ poses?: Record<string, Texture> }
+export interface WalkSheet { frames: Texture[]; body: number; /** khung chân khép nhất: dùng làm dáng đứng khi đứng yên / nói chuyện */ stand: number; /** dáng riêng (nói, vẫy, ngồi, bưng ly, sửa xe) cùng tỉ lệ với khung đi bộ */ poses?: Record<string, Texture>; /** màu đùi / cẳng chân / giày lấy từ khung đứng (vẽ chân gập khi ngồi) */ legs?: { thigh: number; shin: number; shoe: number } }
 /** Nhân vật (id) → bảng đi bộ ảnh. */
 export const WALK_LOOK: Record<string, string> = {
   player: "ban_nam", player_f: "ban_nu", mai: "mai", khang: "khang", xeom: "xeom", cosau: "cosau", ongbay: "ongbay", bena: "bena", anhphong: "anhphong", dienluc: "dienluc", pccc: "pccc", kh_dl1: "dulich", chunam: "chunam", dongnat: "dongnat", chutu: "chutu", coba: "coba", cn1: "worker", cn2: "worker_b", nam: "boy", kh_hs1: "boy_b", lan: "girl", kh_hs2: "girl_b", sv1: "boy_b", sv2: "girl_b",
@@ -38,6 +47,10 @@ export class Character extends Container {
   /** Bảng đi bộ ảnh theo tên bảng (World nạp lại mỗi lần raster). */
   static walkSheets = new Map<string, WalkSheet>();
   private walkS = new Sprite();
+  /** 0.101.91: chân gập (đùi ngang, cẳng chân thẳng xuống, giày) vẽ dưới nửa thân trên khi ngồi. */
+  private sitLegs = new Graphics();
+  private sitKey = "";
+  private sitShin = new Sprite();
   /** 0.101.11: ô và ly cầm tay vẽ đè lên ảnh đi bộ (trước đây có ô / ly là đổi sang hình cũ → nhấp nháy cũ-mới). */
   private overHolder = new Container();
   private cupHolder = new Container();
@@ -122,7 +135,8 @@ export class Character extends Container {
     this.shadow.ellipse(0, 0, 60, 11).fill({ color: 0x000000, alpha: 0.16 });
     this.addChild(this.shadow, this.body);
     this.walkS.visible = false;
-    this.addChild(this.walkS);
+    this.addChild(this.sitShin, this.sitLegs, this.walkS);
+    this.sitLegs.visible = false; this.sitShin.visible = false;
     this.addChild(this.overHolder, this.cupHolder);
     // thứ tự vẽ: đồ đeo lưng, tay sau → chân sau, chân trước → thân, đầu, mặt, kính → tay trước (+ đồ cầm)
     this.body.addChild(this.upperBack, this.legB, this.legF, this.upperFront);
@@ -272,6 +286,28 @@ export class Character extends Container {
     }
   }
 
+  /** 0.101.91: chân gập khi ngồi: đùi ngang (màu quần lấy từ khung đứng) ra phía bàn, cẳng chân + giày cắt từ chính khung đứng đặt thẳng xuống đất. */
+  private drawSitLegs(ws: WalkSheet, fh: number, hipY: number, face: number, k: number): void {
+    const g = this.sitLegs, sp = this.sitShin;
+    const legs = ws.legs, src = ws.frames[ws.stand];
+    if (!legs) { g.visible = false; sp.visible = false; return; }
+    const f = face < 0 ? -1 : 1, ground = 3, line = 0x3b2a28, lw = Math.max(1.6, fh * 0.011);
+    const H = Math.max(fh * 0.14, ground - hipY);
+    const frac = Math.round(Math.max(0.16, Math.min(0.3, H / fh)) * 50) / 50;   // phần dưới của khung dùng làm cẳng chân + giày
+    sp.texture = sitShinTexture(src, frac);
+    sp.anchor.set(0.5, 1);
+    const x0 = -fh * 0.05 * f, x1 = fh * 0.19 * f;
+    sp.position.set(x1, ground); sp.scale.set(k * f, k);
+    sp.visible = true;
+    const th = Math.min(fh * 0.115, H * 0.38);
+    const key = `${legs.thigh}|${Math.round(fh)}|${Math.round(hipY)}|${f}`;
+    g.visible = true;
+    if (key === this.sitKey) return;
+    this.sitKey = key;
+    g.clear();
+    g.roundRect(Math.min(x0, x1 + fh * 0.05 * f), hipY - fh * 0.012, Math.abs(x1 + fh * 0.05 * f - x0), th + fh * 0.012, th * 0.4).fill(legs.thigh).stroke({ color: line, width: lw * 0.7 });
+  }
+
   private applyPose(t: number): void {
     const r = this.rig;
     const reacting = this.reacting > 0;
@@ -354,6 +390,7 @@ export class Character extends Container {
     const useWalk = !!ws && (!!poseTex || anim === "walk" || standing || waving || seatCrop || anim === "serve" || anim === "fix") && !this.front && !this.back;
     this.body.visible = !useWalk;
     this.walkS.visible = useWalk;
+    if (!(useWalk && seatCrop)) { this.sitLegs.visible = false; this.sitShin.visible = false; }
     if (useWalk && ws) {
       const k = r.height / ws.body;
       const fidgeting = this.fid.t > 0 && anim === "idle";
@@ -368,6 +405,7 @@ export class Character extends Container {
         this.walkS.position.set(0, 3 - fh * (1 - SEAT_KEEP) + drop + (anim === "fix" ? 4 : this.seatLower));
         this.walkS.scale.y = k * (1 + 0.012 * br);
         this.walkS.rotation = anim === "fix" ? this.dir * 0.08 : 0;
+        this.drawSitLegs(ws, fh, this.walkS.y, face, k);
       } else
       if (anim === "walk") this.walkS.rotation = 0;
       else {

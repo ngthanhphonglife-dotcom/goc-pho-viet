@@ -35,7 +35,7 @@ test("Phase 51: quán có bàn ghế — ngồi lại, gọi thêm, mang ra bàn
   await G(page, `(() => { for (let i = 0; i < 400 && cs.seated[0]?.state !== "seated"; i++) w.step(0.1); return 0; })()`);   // tua nhanh: máy test chậm thì khách đi rất lâu
   expect(await G(page, "cs.seated[0]?.state")).toBe("seated");
   const snap = await G(page, `cs.snapshot().find((c) => c.uid === ${uid})`);
-  expect([snap.state, snap.seat, snap.anim]).toEqual(["seated", 0, "idle"]);
+  expect([snap.state, snap.seat, snap.anim]).toEqual(["seated", 0, "sit"]);
   expect(await G(page, "[cs.queue.length, cs.freeSeat(), s.today.tables.sat]")).toEqual([0, 1, 1]);
   await page.waitForTimeout(2500);
   await page.screenshot({ path: shot(info, "khach_ngoi_ban") });
