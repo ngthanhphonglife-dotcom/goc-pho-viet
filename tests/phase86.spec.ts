@@ -34,7 +34,9 @@ test("Phase 86: phố 2D dùng ảnh AI — mảnh ghép tải được, vùng c
   expect(r2.bad).toEqual([]);
   expect(r2.nProps).toBeGreaterThanOrEqual(25);
   expect(r2.nVeh).toBeGreaterThanOrEqual(12);
-  for (const id of ["tree_street", "park_gate", "park_fountain", "river_water", "river_rail0"]) expect(r2.tops, id).toContain(id);
+  for (const id of ["tree_street"]) expect(r2.tops, id).toContain(id);
+  // 0.101.89: bỏ ảnh AI dán ở công viên và sông (cây công viên, cổng, đài phun nước, sông, đồi, lan can)
+  for (const id of ["park_gate", "park_fountain", "river_water", "river_hills", "river_rail0", "tree_park0"]) expect(r2.tops, id).not.toContain(id);
   // vùng chạm của từng toà nhà nằm trong ảnh nhà tương ứng; chỗ đứng nằm trong vùng chạm theo bề ngang
   const map: Record<string, string> = { home: "h1", chutu: "h7", nganhang: "h2", forrent: "h6", ubnd: "ubnd", yte: "yte", congan: "congan", sapcho: "cho", qltt: "h5" };
   for (const [hid, bid] of Object.entries(map)) {

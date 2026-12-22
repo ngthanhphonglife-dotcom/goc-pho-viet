@@ -1619,17 +1619,7 @@ def scenery_sprites():
     # 0.101.11: bỏ cây nhỏ ở 2930 (che biển CHO THUÊ)
     for i, tx in enumerate(ZONE_TREES):
         put(["tree_p2", "tree_p4"][i % 2], tx, 1348, 1.0, sid="tree_zone%d" % i)
-    X0, X1 = Z_PARK
-    for i, (dx, key, sc_) in enumerate([(250, "tree_g1", 0.95), (560, "tree_g2", 0.95), (1010, "tree_g3", 0.9), (1290, "tree_g1", 0.85)]):
-        put(key, X0 + dx, 1124, sc_, sid="tree_park%d" % i)
-    put("gate", X0 + 150 + 180, 1294, 1.15, sid="park_gate")
-    put("fountain", X0 + 790, 1266, 1.0, sid="park_fountain")
-    R0, R1 = Z_RIVER
-    put("hills", 0, 748, x=R0, wid=R1 - R0, sid="river_hills")
-    put("river", 0, 1161, x=R0, wid=R1 - R0, sid="river_water")
-    half = (R1 - R0) // 2
-    put("balus", 0, 1297, x=R0 - 10, wid=half + 14, sid="river_rail0")
-    put("balus", 0, 1297, x=R0 + half, wid=R1 - R0 - half + 10, sid="river_rail1")
+    # 0.101.89: bỏ ảnh AI dán ở công viên và sông (cây công viên, cổng, đài phun nước, sông, đồi, lan can); giữ nền phố vẽ sẵn
     return out
 
 
