@@ -36,7 +36,7 @@ const SIZES: [number, number][] = process.env.AUDIT_SIZE ? [process.env.AUDIT_SI
 test("Đo bảng phải cuộn ở màn ngang", async ({ page }, info) => {
   test.setTimeout(1_200_000);
   mkdirSync(OUT!, { recursive: true });
-  await boot(page, info.project.metadata?.safe as Safe, { life: true, checkin: true, dream: true, noiso: true, tutorial: false, customers: true } as object);
+  await boot(page, info.project.metadata?.safe as Safe, { life: true, checkin: true, dream: true, noiso: true, tutorial: false, customers: true, ...(process.env.AUDIT_BASIC ? { basicSettings: true } : {}) } as object);
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
