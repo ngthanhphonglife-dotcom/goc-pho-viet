@@ -768,6 +768,7 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 - Anh chọn "Cho chơi lại cả dọc". Từ 0.101.72 đến 0.101.89 game chỉ chơi ngang và hiện nhắc xoay máy; giờ bỏ hạn chế đó.
 - `src/main.ts`: không còn đặt lớp `need-land` nên không còn hiện nhắc xoay máy (phần `#rotate` trong `index.html` và CSS giữ lại, không bao giờ hiện). `public/manifest.webmanifest`: `orientation` về `any`. Giao diện dọc là bố cục dọc cũ trong CSS; kiểm tra tay màn menu, phố và bảng Bản đồ ở 390x844 đều ổn.
 - iOS (nhánh `app-capacitor`, `ios/App/App/Info.plist`): thêm lại Portrait cho iPhone, cả bốn hướng cho iPad, bỏ `UIRequiresFullScreen`. Thực chất là hoàn tác commit d22ae135.
+- Ảnh trang web chụp lại ở màn dọc (390x844, rộng 420 / hướng dẫn 480) và khôi phục khung điện thoại dọc: hoàn tác phần `web-only/*.html`, `site.css` của 0.101.72, `tools/site_shots.py`, `tools/guide_shots.py` về cỡ dọc; chuỗi `?v=20261222a`.
 - Trang web giới thiệu và `docs/store/whats-new.json`: sửa dòng "chơi màn hình ngang" thành chơi được cả dọc lẫn ngang; bỏ luôn câu tả mặt tiền quán (mái hiên, quầy gỗ) vì mặt tiền đã gỡ từ 0.101.87–88.
 - Test: `phase0` kiểm manifest `any`; hồi quy chạy ở dự án dọc (phase0, 8, 9, 24, 29, 30, ui-layout) chỉ rớt "Master UI sắc nét" như cũ (backing store 780 so với 1170 ở màn dọc). Ảnh App Store vẫn chụp ngang.
 - 0.101.89 không có bản TestFlight riêng (CI bị huỷ khi xếp hàng); mã của nó nằm trong 0.101.90.

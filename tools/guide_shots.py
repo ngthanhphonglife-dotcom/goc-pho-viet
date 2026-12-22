@@ -36,7 +36,7 @@ for f in sorted(glob.glob(os.path.join(src, "g-*.png"))):
         badge(im, *at("bag", 0.0, 0.2), 4); badge(im, *at("map", 0.0, 0.2), 5); badge(im, *at("quests", 0.0, 0.2), 6)
     if name == "g-main_sell" and r: ring(im, [v * S for v in r["sell"]])
     if name == "g-main_shop" and r: ring(im, [v * S for v in r["shop"]])
-    W = 800 if im.width > im.height else 480   # từ 0.101.72 chụp ngang
+    W = 480
     k = W / im.width
     im = im.resize((W, round(im.height * k)), Image.LANCZOS)
     im.save(os.path.join(out, name + ".webp"), "WEBP", quality=82)
