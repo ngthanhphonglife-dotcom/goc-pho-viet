@@ -764,6 +764,16 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.90: chơi lại được cả màn hình dọc
+- Anh chọn "Cho chơi lại cả dọc". Từ 0.101.72 đến 0.101.89 game chỉ chơi ngang và hiện nhắc xoay máy; giờ bỏ hạn chế đó.
+- `src/main.ts`: không còn đặt lớp `need-land` nên không còn hiện nhắc xoay máy (phần `#rotate` trong `index.html` và CSS giữ lại, không bao giờ hiện). `public/manifest.webmanifest`: `orientation` về `any`. Giao diện dọc là bố cục dọc cũ trong CSS; kiểm tra tay màn menu, phố và bảng Bản đồ ở 390x844 đều ổn.
+- iOS (nhánh `app-capacitor`, `ios/App/App/Info.plist`): thêm lại Portrait cho iPhone, cả bốn hướng cho iPad, bỏ `UIRequiresFullScreen`. Thực chất là hoàn tác commit d22ae135.
+- Trang web giới thiệu và `docs/store/whats-new.json`: sửa dòng "chơi màn hình ngang" thành chơi được cả dọc lẫn ngang; bỏ luôn câu tả mặt tiền quán (mái hiên, quầy gỗ) vì mặt tiền đã gỡ từ 0.101.87–88.
+- Test: `phase0` kiểm manifest `any`; hồi quy chạy ở dự án dọc (phase0, 8, 9, 24, 29, 30, ui-layout) chỉ rớt "Master UI sắc nét" như cũ (backing store 780 so với 1170 ở màn dọc). Ảnh App Store vẫn chụp ngang.
+- 0.101.89 không có bản TestFlight riêng (CI bị huỷ khi xếp hàng); mã của nó nằm trong 0.101.90.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
