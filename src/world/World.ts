@@ -410,12 +410,8 @@ export class World {
       label("ĐANG SỬA SANG", 3046, 963, 200, 30, 0x4b2e2e, 1271);
       return;
     }
-    // quán đã mở: 0.101.87 bỏ hẳn mặt tiền vẽ bằng mã (cửa kính, cửa gỗ, bậc thềm, mái hiên sọc); chỉ còn bảng hiệu trên căn nhà
-    const cx = 3042;
-    // bảng hiệu
-    g.roundRect(R(cx - 136), R(890), R(272), R(86), R(10)).fill(0x2f4a3a).stroke({ width: R(5), color: O });
-    g.roundRect(R(cx - 126), R(900), R(252), R(66), R(6)).stroke({ width: R(2), color: 0xc8a46a });
-    label((this.shopBrand || "Cà Phê Góc Phố").toUpperCase(), cx, 933, 236, 34, 0xfff3e0, 1271);
+    // quán đã mở: 0.101.87 bỏ hẳn mặt tiền vẽ bằng mã (cửa kính, cửa gỗ, bậc thềm, mái hiên), 0.101.88 bỏ cả bảng hiệu: không vẽ gì thêm lên căn nhà
+    g.visible = front.visible = false;
   }
 
   /** Phase 59: phố đổi thay theo năm tháng — hàng cây bên kia đường lớn dần, tạp hoá Cô Ba sửa sang, xe nôi, bảng hiệu mới

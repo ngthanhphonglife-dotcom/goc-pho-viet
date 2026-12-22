@@ -748,6 +748,14 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.88: bỏ luôn bảng hiệu quán đã mở
+- Sau 0.101.87 còn bảng hiệu "CÀ PHÊ GÓC PHỐ" nằm trên căn nhà còn cửa cuốn và "CHO THUÊ" trong ảnh. Anh bảo bỏ luôn bảng hiệu.
+- `World.placeShop` (giai đoạn open): không vẽ gì nữa (lớp `shop` và `shop-front` ẩn). Giai đoạn "đang sửa sang" không đổi. `tests/phase50.spec.ts`: quán đã mở không còn chữ nào và lớp vẽ ẩn.
+- Căn nhà hiện đúng như ảnh gốc (cửa cuốn đóng, "CHO THUÊ"). Phần mở quán đang tạm dừng theo lời anh; muốn gọn hẳn thì cần sửa ảnh nhà hoặc chờ tranh mới.
+- Test: phase50 qua. Không đổi dữ liệu người chơi, quyền hay mạng.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
