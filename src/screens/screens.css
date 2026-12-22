@@ -1702,3 +1702,54 @@
   /* nút vay / trả nợ là nút tiền: giữ đủ 40px để bấm chắc */
   .modal .debt-amounts, .modal .debt-btns { --tap-min: 40px; }
 }
+@media (min-aspect-ratio: 6/5) {
+  /* Bản đồ: dải đường thấp hơn, bỏ dòng mô tả phụ, ba cột, thẻ gọn (hình nhỏ, nút xếp ngang) */
+  .modal .map-strip { height: calc(120 * var(--u)); padding-bottom: calc(26 * var(--u)); margin-bottom: calc(6 * var(--u)); }
+  .modal .map-chill-row { margin: calc(4 * var(--u)) 0 calc(6 * var(--u)); }
+  .modal .map-chill-row .btn { min-height: calc(56 * var(--u)); }
+  .modal .map-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .modal .map-blurb { display: none; }
+  .modal .map-card { flex-wrap: nowrap; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)); }
+  .modal .map-thumb { width: calc(110 * var(--u)); height: calc(92 * var(--u)); }
+  .modal .map-info { flex: 1 1 0; }
+  .modal .map-act { width: calc(170 * var(--u)); gap: calc(6 * var(--u)); }
+  .modal .map-act .btn { min-height: calc(60 * var(--u)); }
+  /* Kế hoạch lớn: mục người phụ / xe / giấc mơ / nhờ Mai thành lưới hai cột */
+  .modal .plan-card .btn { min-width: calc(190 * var(--u)); }
+  .overlay[data-name="Plans"] .modal-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(8 * var(--u)); align-content: start; }
+  .overlay[data-name="Plans"] .modal-body > .up-head, .overlay[data-name="Plans"] .modal-body > h3, .overlay[data-name="Plans"] .modal-body > .note, .overlay[data-name="Plans"] .modal-body > .plan-list, .overlay[data-name="Plans"] .modal-body > .modal-actions { grid-column: 1 / -1; }
+  .overlay[data-name="Plans"] .modal-body > h3 { margin: calc(2 * var(--u)) 0 0; }
+  /* Vai trò: thẻ gọn hơn, ba cột */
+  .modal .role-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(8 * var(--u)); }
+  .modal .role-card { padding: calc(8 * var(--u)) calc(10 * var(--u)); }
+  .modal .role-bar { margin: calc(4 * var(--u)) 0 calc(2 * var(--u)); }
+  .modal .role-about { line-height: 1.25; }
+}
+@media (min-aspect-ratio: 6/5) {
+  .modal .role-face { width: 34px; height: 34px; }
+  .modal .role-top { gap: 6px; }
+  .modal .role-effect { max-width: 58%; font-size: 0.78em; padding: 3px 6px; line-height: 1.15; }
+  .modal .role-about { font-size: 0.8em; }
+  .modal .role-bar i { width: 16px; height: 8px; }
+  .modal .map-thumb { width: calc(90 * var(--u)); height: calc(76 * var(--u)); }
+  .modal .map-act { width: calc(200 * var(--u)); }
+  .modal .map-act .btn { font-size: max(var(--fs-min), calc(23 * var(--u))); min-height: calc(54 * var(--u)); }
+}
+@media (min-aspect-ratio: 6/5) {
+  .modal .role-top { flex-wrap: wrap; }
+  .modal .role-names { flex: 1 1 0; }
+  .modal .role-effect { flex: 0 0 100%; max-width: none; text-align: left; order: 3; }
+}
+@media (min-aspect-ratio: 6/5) {
+  .modal .map-act { width: calc(270 * var(--u)); }
+  .modal .map-thumb { width: calc(80 * var(--u)); height: calc(68 * var(--u)); }
+  .modal .map-act .btn { padding: calc(4 * var(--u)) calc(6 * var(--u)); }
+}
+@media (min-aspect-ratio: 6/5) {
+  /* Sổ nhiệm vụ: nhiệm vụ chia hai cột, ô điểm danh thấp hơn, không cuộn lồng */
+  .modal .q-list { max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(8 * var(--u)); padding-right: 0; align-items: start; }
+  .modal .q-list > * { min-width: 0; margin-bottom: 0; }
+  .modal .q-list > .checkin, .modal .q-list > h3, .modal .q-list > p, .modal .q-list > .note { grid-column: 1 / -1; }
+  .modal .q-card { padding: calc(10 * var(--u)) calc(14 * var(--u)); margin-bottom: 0; }
+  .modal .ci-cell { padding-top: calc(4 * var(--u)); padding-bottom: calc(4 * var(--u)); }
+}

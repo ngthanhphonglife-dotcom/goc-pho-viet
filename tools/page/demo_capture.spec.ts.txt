@@ -11,7 +11,7 @@ test("demo " + SCENE, async ({ page }) => {
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await page.addStyleTag({ content: "#app > :not(#world){display:none!important}" });
-  await page.evaluate(`(() => { const g = window.__gpv, w = g.world; w.customers.autoSpawn = true; g.time.set(1, 12 * 60); g.state.update((d) => { d.reputation = 90; d.repLevel = 4; d.money = 9000000; d.dream = { stage: 'open', signed: 1, opened: 1, paidWeek: 1 }; d.cafe = { ...(d.cafe || {}), tables: 5 }; }); })()`);
+  await page.evaluate(`(() => { const g = window.__gpv, w = g.world; w.customers.autoSpawn = true; g.time.set(1, ${Number(process.env.HOUR || 12) * 60}); g.state.update((d) => { d.reputation = 90; d.repLevel = 4; d.money = 9000000; d.dream = { stage: 'open', signed: 1, opened: 1, paidWeek: 1 }; d.cafe = { ...(d.cafe || {}), tables: 5 }; }); })()`);
   await page.waitForTimeout(2500);
   if (SCENE === "inside") {
     await page.evaluate(`window.__gpv.boot.toggleInside(true)`);

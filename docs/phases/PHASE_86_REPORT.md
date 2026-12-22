@@ -718,6 +718,17 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
 
+## 0.101.85: gọn thêm bốn bảng ở màn ngang
+- Anh bảo làm nốt các bảng còn phải kéo. Đo bằng `tests/audit_scroll.spec.ts` ở 844x390 (đã thêm `AUDIT_ONLY` để đo vài bảng và `AUDIT_SHOTS` để chụp ảnh mọi bảng): Bản đồ, Kế hoạch lớn, Vai trò, Sổ nhiệm vụ trước đó thiếu 125 đến 143 px, nay hiện đủ, không phải kéo.
+- **Bản đồ khu phố:** dải đường thấp hơn, bỏ dòng mô tả phụ, thẻ khu chia ba cột (hình nhỏ, nút xếp dọc, chữ nút hai dòng).
+- **Kế hoạch lớn:** bốn mục người phụ / xe / giấc mơ / nhờ Mai thành lưới hai cột; tiêu đề và dòng giải thích giữ cả hàng.
+- **Vai trò:** thẻ chia ba cột, ảnh nhỏ, dòng ảnh hưởng nằm riêng một dòng dưới tên (thử để chung dòng thì tên bị bóp thành nhiều dòng nên bỏ).
+- **Sổ nhiệm vụ:** danh sách nhiệm vụ chia hai cột, bỏ khung cuộn lồng, ô điểm danh thấp hơn.
+- **Không đổi:** Nhật ký hàng xóm (8 nhân vật, mỗi người 4 chương), Cơ quan, Cài đặt vẫn phải kéo vì nội dung vốn dài. Đã thử chia cột Nhật ký và Cài đặt nhưng chữ bị bóp và dòng chồng nhau nên bỏ. Máy nhỏ 667x375 vẫn còn kéo ở Kế hoạch, Vai trò, Nhân sự, Nhập sỉ, Sổ nhiệm vụ (thiếu 66 đến 155 px).
+- Test: phase28, 34, 41, 42, 71, ui-layout, devices0760 qua ở màn ngang; phase59 lúc qua lúc rớt khi chạy lại (thứ tự sự kiện ngẫu nhiên, chờ "g-tai" nhưng gặp "role-landlord-gate"; chỉ đổi CSS nên không liên quan, chưa tìm ra vì sao bản trước ít rớt hơn). Không đổi dữ liệu người chơi, quyền hay mạng.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
