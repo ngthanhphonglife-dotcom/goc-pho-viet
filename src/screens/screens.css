@@ -1573,3 +1573,42 @@
 /* 0.101.61: nút đổi cách pha (phin / máy pha) */
 .brew-desk .bd-mode { position: absolute; top: calc(34 * var(--s)); right: calc(8 * var(--s)); white-space: nowrap; z-index: 6; font: inherit; font-weight: 800; font-size: calc(17 * var(--s)); line-height: 1; padding: calc(7 * var(--s)) calc(14 * var(--s)); color: #5a3a24; background: #fff7e2; border: calc(3 * var(--s)) solid #6b4129; border-radius: calc(16 * var(--s)); box-shadow: 0 calc(3 * var(--s)) 0 #6b4129; cursor: pointer; }
 .brew-desk .bd-mode.bd-lock { opacity: 0.45; }
+
+/* ===== 0.101.82: chơi ngang — bảng rộng gần hết bề ngang, tiêu đề mỏng, danh sách chia cột để hiện đủ, khỏi kéo ===== */
+@media (min-aspect-ratio: 6/5) {
+  .modal:not(.brew-full) .card { width: min(calc(100vw - var(--safe-l) - var(--safe-r) - 28px), calc(2400 * var(--u))); min-height: 0; padding-top: calc(44 * var(--u)); padding-bottom: calc(26 * var(--u)); }
+  .modal:not(.brew-full) .card .head { height: calc(100 * var(--u)); margin-top: calc(-30 * var(--u)); margin-bottom: calc(4 * var(--u)); font-size: calc(40 * var(--u)); }
+  .modal:not(.brew-full) .card .head .x { width: calc(70 * var(--u)); height: calc(70 * var(--u)); margin-top: calc(-35 * var(--u)); }
+  .modal:not(.brew-full) .modal-body { padding-top: calc(10 * var(--u)); padding-bottom: 0; }
+  .modal:not(.brew-full) .modal-actions { margin-top: calc(14 * var(--u)); }
+  /* danh sách: hai cột, bỏ khung cuộn lồng nhau (chỉ còn thân bảng cuộn nếu thật sự dài) */
+  .modal .shop-list, .modal .menu-list, .modal .fr-list, .modal .of-list, .modal .qz-list, .modal .pp-list, .modal .bag-page { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; overflow: visible; padding-right: 0; }
+  .modal .dc-list { grid-template-columns: repeat(5, minmax(0, 1fr)); max-height: none; overflow: visible; padding-right: 0; }
+  .modal .staff-list, .modal .plan-list, .modal .role-list, .modal .up-list, .modal .map-list, .modal .sv-slots, .modal .ss-list, .modal .law-list, .modal .law-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(10 * var(--u)); max-height: none; overflow: visible; margin-top: calc(8 * var(--u)); }
+  .modal .staff-list > *, .modal .plan-list > *, .modal .map-list > *, .modal .up-list > * { min-width: 0; }
+  /* ảnh lớn (phòng trọ, giấc mơ, đối thủ) nằm bên trái, chữ và nút bên phải */
+  .modal .dr-pic, .modal .rm-pic { float: left; width: 38%; margin: 0 calc(24 * var(--u)) calc(8 * var(--u)) 0; }
+  .modal .dr-pic ~ *, .modal .rm-pic ~ * { overflow: hidden; }
+  .modal .dr-pic ~ .modal-actions, .modal .rm-pic ~ .modal-actions { overflow: visible; clear: both; }
+  /* nút Đóng ở đáy bảng chỉ còn một nút thấp (đã có dấu X ở tiêu đề) */
+  .modal:not(.brew-full) .modal-actions .btn { min-height: max(32px, calc(76 * var(--u))); padding-top: calc(8 * var(--u)); padding-bottom: calc(8 * var(--u)); }
+  /* hàng hàng hoá gọn hơn */
+  .modal .shop-row { padding-top: calc(4 * var(--u)); padding-bottom: calc(4 * var(--u)); }
+  .modal .shop-qty .btn { width: max(32px, calc(84 * var(--u))); height: max(32px, calc(84 * var(--u))); font-size: calc(44 * var(--u)); }
+  .modal .seg { flex-wrap: nowrap; }
+  .modal .seg-btn { min-width: 0; min-height: max(32px, calc(64 * var(--u))); flex: 1 1 0; }
+  .modal .inv-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: calc(10 * var(--u)); }
+  .modal .inv-icon, .modal .bag-page .inv-icon { width: calc(76 * var(--u)); height: calc(76 * var(--u)); }
+  .modal .inv-cell { padding-top: calc(8 * var(--u)); padding-bottom: calc(8 * var(--u)); }
+  .modal .shop-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(8 * var(--u)); }
+  .modal .shop-list .shop-row { gap: calc(8 * var(--u)); padding-left: calc(8 * var(--u)); padding-right: calc(8 * var(--u)); }
+  .modal .shop-list .shop-qty { gap: calc(4 * var(--u)); }
+  .modal .q-section { margin: calc(8 * var(--u)) 0 calc(6 * var(--u)); }
+  .modal .rm-items, .modal .rm-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modal .modal-body > .note, .modal .modal-body > .intro { margin-top: calc(8 * var(--u)); margin-bottom: 0; }
+  .modal .dc-list .btn { min-height: max(32px, calc(70 * var(--u))); }
+  .modal .dc-list > * { padding-top: calc(6 * var(--u)); padding-bottom: calc(6 * var(--u)); }
+  .modal .menu-card { padding-top: calc(6 * var(--u)); padding-bottom: calc(6 * var(--u)); gap: calc(10 * var(--u)); }
+  .modal .menu-card .btn { min-height: max(32px, calc(70 * var(--u))); }
+  .modal .menu-list { gap: calc(8 * var(--u)); }
+}

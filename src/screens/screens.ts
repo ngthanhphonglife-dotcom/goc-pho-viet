@@ -220,6 +220,30 @@ export abstract class Modal {
     x.setAttribute("aria-label", "Đóng");
     x.addEventListener("click", () => this.close());
     this.body = el("div", "modal-body", this.card);
+    // 0.101.82: chơi ngang, nội dung hơi dài hơn khung thì thu nhỏ vừa đủ để hiện đủ, khỏi kéo
+    new MutationObserver(() => this.scheduleFit()).observe(this.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  private fitRaf = 0;
+  private onResizeFit = () => this.scheduleFit();
+  protected scheduleFit(): void {
+    if (this.fitRaf || this.el.hidden) return;
+    this.fitRaf = requestAnimationFrame(() => { this.fitRaf = 0; this.fit(); });
+  }
+  /** Màn ngang thấp: thu cỡ (qua biến --u của thân bảng) tới tối đa 22% nếu như vậy là hết phải kéo; dài hơn nữa thì giữ cỡ thường và cho cuộn. */
+  fit(): void {
+    const b = this.body;
+    b.style.removeProperty("--u"); b.style.removeProperty("--fs-min");
+    if (this.el.hidden || this.el.classList.contains("brew-full") || !window.matchMedia("(min-aspect-ratio: 6/5)").matches) return;
+    let f = 1;
+    for (let i = 0; i < 3; i++) {
+      if (b.scrollHeight - b.clientHeight <= 2) break;
+      const r = b.clientHeight / b.scrollHeight;
+      if (f * r < 0.78) { b.style.removeProperty("--u"); b.style.removeProperty("--fs-min"); return; }
+      f = Math.max(0.78, f * r * 0.99);
+      b.style.setProperty("--u", `calc(var(--base-u) * ${f.toFixed(3)})`);
+      b.style.setProperty("--fs-min", `${Math.max(9, 11 * f).toFixed(1)}px`);
+    }
   }
 
   get isOpen(): boolean {
@@ -250,7 +274,8 @@ export abstract class Modal {
     }
     this.el.hidden = false;
     document.addEventListener("keydown", this.keyHandler);
-    requestAnimationFrame(() => this.el.classList.add("open"));
+    window.addEventListener("resize", this.onResizeFit);
+    requestAnimationFrame(() => { this.el.classList.add("open"); this.scheduleFit(); });
   }
 
   /** Gọi khi bảng bị đóng bằng nút X / Esc / chạm nền. */
@@ -263,6 +288,7 @@ export abstract class Modal {
     cb?.();
     if (this.el.hidden) return;
     document.removeEventListener("keydown", this.keyHandler);
+    window.removeEventListener("resize", this.onResizeFit);
     if (this.el.classList.contains("open")) sfx.play("close");
     this.el.classList.remove("open");
     if (this.hideTimer !== null) clearTimeout(this.hideTimer);
