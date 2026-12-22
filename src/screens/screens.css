@@ -1612,3 +1612,93 @@
   .modal .menu-card .btn { min-height: max(32px, calc(70 * var(--u))); }
   .modal .menu-list { gap: calc(8 * var(--u)); }
 }
+
+/* ===== 0.101.83: màn ngang — gọn thêm Quầy hàng, Nhập sỉ, Sổ thu chi, Trang trí, Nhân sự, Phòng trọ ===== */
+@media (min-aspect-ratio: 6/5) {
+  /* khung đầu bảng (Sức hút, Đang nợ...): các dòng nằm ngang một hàng */
+  .modal .up-head { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: calc(2 * var(--u)) calc(24 * var(--u)); padding-top: calc(8 * var(--u)); padding-bottom: calc(8 * var(--u)); }
+  .modal .up-head > * { display: inline-block; }
+  /* Quầy hàng: thẻ món gom dòng vốn + còn pha được, khay và nút đóng quầy chung một hàng */
+  .modal .menu-icon, .modal .menu-card .menu-icon { width: calc(76 * var(--u)); height: calc(76 * var(--u)); }
+  .modal .menu-info { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: calc(14 * var(--u)); row-gap: 0; }
+  .modal .menu-info > .menu-head, .modal .menu-info > .menu-needs, .modal .menu-info > .menu-lock { flex: 0 0 100%; }
+  .modal .btn.sp-open { margin-bottom: calc(8 * var(--u)); min-height: max(30px, calc(64 * var(--u))); padding-top: calc(4 * var(--u)); padding-bottom: calc(4 * var(--u)); }
+  .overlay[data-name="Stall"] .modal-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr); column-gap: calc(16 * var(--u)); align-items: center; }
+  .overlay[data-name="Stall"] .modal-body > * { grid-column: 1 / -1; }
+  .overlay[data-name="Stall"] .modal-body > .tray { grid-column: 1; margin-top: calc(10 * var(--u)); }
+  .overlay[data-name="Stall"] .modal-body > .end-day { grid-column: 2; margin-top: calc(10 * var(--u)); }
+  .overlay[data-name="Stall"] .modal-body > .end-day .btn { min-height: max(32px, calc(76 * var(--u))); }
+  /* Nhập sỉ: dòng giờ + tiền một hàng */
+  .modal .wh-time, .modal .shop-money { display: inline-block; margin: 0 calc(10 * var(--u)) calc(6 * var(--u)); }
+  .overlay[data-name="Wholesale"] .modal-body { text-align: center; }
+  .overlay[data-name="Wholesale"] .shop-foot { margin-top: calc(8 * var(--u)); }
+  /* Sổ thu chi: nút làm ăn thấp, các khoản vay nằm hàng ngang, nút số tiền một hàng */
+  .modal .debt-roles { margin: 0 0 calc(4 * var(--u)); min-height: max(30px, calc(64 * var(--u))); padding-top: calc(4 * var(--u)); padding-bottom: calc(4 * var(--u)); }
+  .modal .debt-amounts { flex-wrap: nowrap; gap: calc(6 * var(--u)); margin-top: calc(4 * var(--u)); }
+  .modal .debt-amounts .btn { flex: 1 1 0; min-width: 0; min-height: max(32px, calc(76 * var(--u))); padding: 0 calc(4 * var(--u)); }
+  .modal .debt-btns .btn { min-height: max(32px, calc(76 * var(--u))); min-width: calc(190 * var(--u)); }
+  .modal .debt-offer .plan-face, .modal .debt-card .plan-face { width: calc(84 * var(--u)); height: calc(84 * var(--u)); }
+  .modal .plan-card { padding-top: calc(8 * var(--u)); padding-bottom: calc(8 * var(--u)); }
+  .modal .sum-money { padding-top: calc(8 * var(--u)); padding-bottom: calc(8 * var(--u)); }
+  /* Trang trí: mỗi món một thẻ ngang (hình bên trái), nút giá + Đặt cùng hàng; kiểu quầy một hàng */
+  .modal .btn.dc-style { flex-direction: row; justify-content: center; min-height: max(32px, calc(76 * var(--u))); gap: calc(10 * var(--u)); padding-top: calc(4 * var(--u)); padding-bottom: calc(4 * var(--u)); }
+  .modal .dc-card { display: grid; grid-template-columns: calc(150 * var(--u)) minmax(0, 1fr); column-gap: calc(8 * var(--u)); align-items: center; text-align: left; }
+  .modal .dc-card > .dc-pic { grid-column: 1; grid-row: 1 / span 4; height: calc(150 * var(--u)); }
+  .modal .dc-card > .dc-pic img { max-width: calc(150 * var(--u)); max-height: calc(150 * var(--u)); }
+  .modal .dc-card > strong, .modal .dc-card > .dc-meta, .modal .dc-card > .dc-own, .modal .dc-card > .dc-limited { grid-column: 2; }
+  .modal .dc-card > .dc-row { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; margin-top: calc(4 * var(--u)); }
+  /* Nhân sự: giải thích gọn, thẻ nhân viên cho bốn ca chung một hàng */
+  .overlay[data-name="Staff"] .modal-body > .note { margin-top: calc(4 * var(--u)); line-height: 1.2; }
+  .modal .staff-card { gap: calc(4 * var(--u)); padding-top: calc(8 * var(--u)); padding-bottom: calc(8 * var(--u)); }
+  .modal .staff-shifts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(6 * var(--u)); }
+  .modal .staff-shifts .btn { min-height: max(32px, calc(76 * var(--u))); padding-left: calc(4 * var(--u)); padding-right: calc(4 * var(--u)); }
+  .modal .staff-top .plan-face { width: calc(90 * var(--u)); height: calc(90 * var(--u)); }
+  /* Phòng trọ: ảnh nhỏ bên trái cùng thanh sức khoẻ và nút nghỉ; hàng đồ nội thất 4 cột nằm dưới */
+  .modal .rm-pic { width: 30%; }
+  .modal .rm-pic ~ .q-section, .modal .rm-pic ~ .note, .modal .rm-pic ~ .rm-items { clear: both; overflow: visible; }
+  .modal .rm-items { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .modal .rm-item { flex-wrap: wrap; justify-content: center; text-align: center; gap: calc(4 * var(--u)); padding-top: calc(6 * var(--u)); padding-bottom: calc(6 * var(--u)); }
+  .modal .rm-item .rm-thumb { width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
+  .modal .rm-item .rm-txt { flex: 1 1 calc(200 * var(--u)); }
+  .modal .rm-item .btn { min-height: max(30px, calc(64 * var(--u))); min-width: 0; width: 100%; }
+}
+@media (min-aspect-ratio: 6/5) {
+  /* Quầy hàng: thẻ món chia lưới ba cột-dòng: tên + giá / nguyên liệu / vốn lãi; nút nằm giữa, "còn pha được" dưới nút */
+  .modal .menu-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(12 * var(--u)); row-gap: 0; align-items: center; }
+  .modal .menu-card .menu-info { display: contents; }
+  .modal .menu-card .menu-icon { grid-column: 1; grid-row: 1 / span 3; align-self: center; }
+  .modal .menu-card .menu-head { grid-column: 2 / 4; grid-row: 1; }
+  .modal .menu-card .menu-needs { grid-column: 2; grid-row: 2; }
+  .modal .menu-card .menu-cost { grid-column: 2; grid-row: 3; }
+  .modal .menu-card .menu-lock { grid-column: 2 / 4; grid-row: 3; }
+  .modal .menu-card .btn { grid-column: 3; grid-row: 2; justify-self: center; }
+  .modal .menu-card .menu-can { grid-column: 3; grid-row: 3; text-align: center; white-space: nowrap; }
+  .modal .btn.sp-open { min-height: max(30px, calc(64 * var(--u))); height: auto; }
+  /* Nhân sự: nút ca gọn viền để nhãn chỉ còn hai dòng; đặc điểm và điểm mạnh chung một hàng */
+  .modal .staff-shifts .btn:not(.primary), .modal .staff-shifts .btn.primary { border-width: 0 calc(14 * var(--u)); border-image-width: 0 calc(14 * var(--u)); font-size: max(10px, calc(var(--fs-min) * 0.92)); }
+  .modal .staff-top .up-info { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: calc(14 * var(--u)); }
+  .modal .staff-top .up-info > .staff-head { flex: 0 0 100%; }
+}
+@media (min-aspect-ratio: 6/5) {
+  /* màn ngang thấp: nút trong bảng tối thiểu 34px (đủ chạm, vì nút rộng) để bảng đỡ cao */
+  .modal:not(.brew-full) { --tap-min: 34px; }
+  .modal .menu-card .btn { grid-row: 1 / span 2; align-self: center; }
+  .modal .menu-card .menu-head { grid-column: 2; }
+}
+@media (min-aspect-ratio: 6/5) {
+  /* Nhân sự: tên và điểm mạnh chung một hàng, đặc điểm hàng dưới; lời giải thích nhỏ hơn một chút */
+  .modal .staff-top .up-info > .staff-head { flex: 0 1 auto; order: 0; }
+  .modal .staff-top .up-info > .staff-strength { flex: 1 1 0; order: 1; min-width: 0; }
+  .modal .staff-top .up-info > .up-tier { flex: 0 0 100%; order: 2; }
+  .overlay[data-name="Staff"] .modal-body > .note { font-size: max(10px, calc(var(--fs-min) * 0.92)); }
+  /* Phòng trọ: ảnh nhỏ hơn để phần chữ bên phải cân với ảnh, đồ nội thất bên dưới */
+  .modal .rm-pic { width: 24%; }
+}
+@media (min-aspect-ratio: 6/5) {
+  .modal .rm-pic { width: 20%; }
+  .modal .rm-item .rm-thumb { width: calc(52 * var(--u)); height: calc(52 * var(--u)); }
+}
+@media (min-aspect-ratio: 6/5) {
+  /* nút vay / trả nợ là nút tiền: giữ đủ 40px để bấm chắc */
+  .modal .debt-amounts, .modal .debt-btns { --tap-min: 40px; }
+}

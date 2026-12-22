@@ -233,17 +233,19 @@ export abstract class Modal {
   /** Màn ngang thấp: thu cỡ (qua biến --u của thân bảng) tới tối đa 22% nếu như vậy là hết phải kéo; dài hơn nữa thì giữ cỡ thường và cho cuộn. */
   fit(): void {
     const b = this.body;
-    b.style.removeProperty("--u"); b.style.removeProperty("--fs-min");
+    const reset = () => { b.style.removeProperty("--u"); b.style.removeProperty("--fs-min"); b.style.removeProperty("--tap-min"); };
+    reset();
     if (this.el.hidden || this.el.classList.contains("brew-full") || !window.matchMedia("(min-aspect-ratio: 6/5)").matches) return;
     let f = 1;
-    for (let i = 0; i < 3; i++) {
-      if (b.scrollHeight - b.clientHeight <= 2) break;
-      const r = b.clientHeight / b.scrollHeight;
-      if (f * r < 0.78) { b.style.removeProperty("--u"); b.style.removeProperty("--fs-min"); return; }
-      f = Math.max(0.78, f * r * 0.99);
+    for (let i = 0; i < 6; i++) {
+      if (b.scrollHeight - b.clientHeight <= 2) return;
+      if (f <= 0.741) { reset(); return; }   // đã thu hết mức mà vẫn dài: giữ cỡ thường, cho cuộn
+      f = Math.max(0.74, f * (b.clientHeight / b.scrollHeight) * 0.99);
       b.style.setProperty("--u", `calc(var(--base-u) * ${f.toFixed(3)})`);
       b.style.setProperty("--fs-min", `${Math.max(9, 11 * f).toFixed(1)}px`);
+      b.style.setProperty("--tap-min", `${Math.max(30, 34 * f).toFixed(1)}px`);
     }
+    if (b.scrollHeight - b.clientHeight > 2) reset();
   }
 
   get isOpen(): boolean {
