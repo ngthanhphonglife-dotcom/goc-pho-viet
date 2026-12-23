@@ -49,7 +49,7 @@ const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 const HUD_BASE = import.meta.env.BASE_URL + "art/hud/";
 const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";
 /** 0.101.95: ảnh chibi đồ trên phố (bảng hiệu, gian hội chợ, xe bánh mì, bằng lăng). */
-const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "lanterns", "scaff_a", "scaff_b", "pastry", "stage"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
+const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "deco_xmas", "deco_flags", "deco_lanterns", "deco_tet", "flower_cart", "scaff_a", "scaff_b", "pastry", "stage"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
 
 interface NearItem { file: string; kind: string; x: number; foot: number; w: number; h: number }
 interface WorldMeta { near?: NearItem[]; width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
@@ -186,13 +186,19 @@ export class World {
     }
     return best;
   }
+  /** Quầng sáng ban đêm: đèn trang trí người chơi đặt và dây đèn ngày lễ. */
+  private lightGlows(): void {
+    const at = this.decorItems.filter((i) => DECOR_LIGHTS[i.id] && this.decorMeta[i.id]).map((i) => {
+      const m = this.decorMeta[i.id], L = DECOR_LIGHTS[i.id];
+      return { x: i.x + (i.flip ? -1 : 1) * (0.5 - m.ax) * m.w, y: i.y - m.h * m.ay + m.h * L.at, r: L.r };
+    });
+    if (this.seasonLook.deco && this.seasonLook.deco !== "flags") for (const x of this.decoXs()) for (const dx of [-150, 0, 150]) at.push({ x: x + dx, y: World.DECO.foot - (dx ? 315 : 300), r: 190 });
+    this.vfx.setGlows(at);
+  }
   private buildDecor(): void {
     this.refreshNav();
     // đèn trang trí phát sáng ban đêm: tâm quầng sáng nằm ở phần trên của món đồ
-    this.vfx.setGlows(this.decorItems.filter((i) => DECOR_LIGHTS[i.id] && this.decorMeta[i.id]).map((i) => {
-      const m = this.decorMeta[i.id], L = DECOR_LIGHTS[i.id];
-      return { x: i.x + (i.flip ? -1 : 1) * (0.5 - m.ax) * m.w, y: i.y - m.h * m.ay + m.h * L.at, r: L.r };
-    }));
+    this.lightGlows();
     for (const sp of this.decorSprites.values()) { this.actors.removeChild(sp); sp.destroy(); }
     this.decorSprites.clear();
     const rs = this.rasterScale;
@@ -559,20 +565,9 @@ export class World {
     }
     // xe hoa chị Hồng bên kia đường
     if (v.flowers) {
-      const g = layer(2640), x = 3060, b = 2640;
-      g.ellipse(R(x), R(b + 6), R(110), R(12)).fill({ color: 0x2b1a12, alpha: 0.18 });
-      g.moveTo(R(x), R(b - 120)).lineTo(R(x), R(b - 230)).stroke({ width: R(5), color: O });
-      g.moveTo(R(x - 110), R(b - 230)).quadraticCurveTo(R(x), R(b - 300), R(x + 110), R(b - 230)).closePath().fill(0xf4a6b6).stroke({ width: R(3), color: O });
-      g.roundRect(R(x - 90), R(b - 110), R(180), R(80), R(8)).fill(0x8a5a33).stroke({ width: R(3), color: O });
-      for (const dx of [-60, 60]) g.circle(R(x + dx), R(b - 18), R(16)).fill(0x3a2c28).stroke({ width: R(2), color: O });
-      const cols = [0xe2483d, 0xf2c14e, 0xe57b8a, 0xfffaf1, 0x9b59b6];
-      for (let i = 0; i < 6; i++) {
-        const bx = x - 75 + i * 30;
-        g.rect(R(bx - 11), R(b - 136), R(22), R(28)).fill(0x5d8aa8).stroke({ width: R(2), color: O });
-        for (let k = 0; k < 3; k++) g.circle(R(bx - 7 + k * 7), R(b - 144 - (k % 2) * 8), R(7)).fill(cols[(i + k) % cols.length]).stroke({ width: R(1.5), color: O });
-      }
-      g.roundRect(R(x - 52), R(b - 92), R(104), R(34), R(5)).fill(0xfffaf1).stroke({ width: R(2), color: O });
-      label("HOA TƯƠI", x, b - 75, 92, 22, 0xc8362e, 2641);
+      const x = 3060, b = 2640;
+      this.syncSprite("flower_cart", x, b + 4, 310, 2640, "growth");   // 0.101.104: xe hoa chibi vẽ tay thay hình vẽ bằng mã
+      label("HOA TƯƠI", x - 14, b - 84, 62, 20, 0xfff3e0, 2641);
     }
     // tiệm bánh bên kia đường
     if (v.bakery) {
@@ -1232,7 +1227,6 @@ export class World {
   private seasonLook: SeasonLook = { tint: 0xffffff, alpha: 0, petals: null, deco: null };
   private seasonFx = new Graphics();
   private petalFx = new Graphics();
-  private decoFx = new Graphics();
   private decoSpr: Sprite[] = [];
   private petals: { x: number; y: number; vx: number; vy: number; r: number; a: number; w: number }[] = [];
   get season(): SeasonLook { return { ...this.seasonLook }; }
@@ -1244,7 +1238,7 @@ export class World {
     this.seasonLook = { ...look };
     this.refillPetals();
     this.drawSeason();
-    if (this.rasterScale) this.drawDeco(this.rasterScale);
+    if (this.rasterScale) { this.drawDeco(); this.refreshNav(); }
     this.dirty = true;
   }
 
@@ -1269,51 +1263,20 @@ export class World {
     for (const p of this.petals) g.ellipse(p.x * r.width, p.y * r.height, p.r * k * (0.55 + 0.45 * Math.abs(Math.cos(p.a))), p.r * k * 0.62).fill({ color: col, alpha: 0.9 });
   }
 
-  /** Dây trang trí treo ngang phố trong các dịp lễ (vẽ trong lớp phố chính nên sáng tối theo giờ như cảnh). */
-  private drawDeco(rs: number): void {
-    const g = this.decoFx.clear(), kind = this.seasonLook.deco;
+  /** 0.101.104: dây đèn Noel, dây cờ, dây lồng đèn ngày lễ là tranh vẽ tay có hai cột gỗ đứng trên vỉa hè (trước đây dây vẽ bằng mã, treo lơ lửng). Một bộ ôm ngay sau xe cà phê. */
+  static readonly DECO = { x0: 822, step: 900, w: 580, foot: 1455 };   // đứng lùi ra trước nhà: đầu cột nằm dưới bảng hiệu, không che chữ
+  private decoXs(): number[] {
+    const { x0, step, w } = World.DECO, out: number[] = [];
+    if (this.seasonLook.deco) for (let x = x0; x + w / 2 < this.meta.width; x += step) out.push(x);
+    return out;
+  }
+  private drawDeco(): void {
     for (const sp of this.decoSpr) sp.destroy();
     this.decoSpr = [];
-    this.layerBoxes.get("main")!.addChild(g);
-    if (!kind || kind === "xmas") return;   // 0.101.103: dây Noel vẽ bằng mã treo lơ lửng trên trời: bỏ, chờ tranh có cột đỡ (chỉ còn tuyết rơi)
-    const SPAN = 540, Y = 668, SAG = 74;
-    const lanImg = kind === "lanterns" ? this.images.get("sync:lanterns") : undefined;
-    if (lanImg) {                                   // 0.101.96: dây đèn lồng chibi vẽ tay thay hình vẽ bằng mã
-      const w = SPAN + 8, h = w * lanImg.height / lanImg.width;
-      const tex = this.makeTexture("sync:lanterns@deco", Math.ceil(w * rs), Math.ceil(h * rs), (ctx) => ctx.drawImage(lanImg, 0, 0, w * rs, h * rs));
-      for (let x0 = 0; x0 < this.meta.width; x0 += SPAN) {
-        const sp = new Sprite(tex);
-        sp.position.set((x0 - 4) * rs, (Y - 0.14 * h) * rs); sp.label = "deco-lanterns";
-        this.layerBoxes.get("main")!.addChild(sp);
-        this.decoSpr.push(sp);
-      }
-      return;
-    }
-    const FLAGS = [0xd7342b, 0xf2c14e, 0x3f8f6b, 0x2f65a7, 0xe8756a];
-    const at = (x0: number, t: number) => ({ x: x0 + SPAN * t, y: Y + SAG * 4 * t * (1 - t) });
-    for (let x0 = 0, n = 0; x0 < this.meta.width; x0 += SPAN) {
-      g.moveTo(x0 * rs, Y * rs);
-      for (let i = 1; i <= 12; i++) { const p = at(x0, i / 12); g.lineTo(p.x * rs, p.y * rs); }
-      g.stroke({ width: 4 * rs, color: 0x4b2e2e });
-      for (let i = 1; i <= 7; i++, n++) {
-        const p = at(x0, i / 8), x = p.x * rs, y = p.y * rs;
-        if (kind === "flags") {
-          g.poly([x - 26 * rs, y, x + 26 * rs, y, x, y + 58 * rs]).fill(FLAGS[n % FLAGS.length]).stroke({ width: 3 * rs, color: 0x4b2e2e });
-        } else {
-          const red = kind === "tet" || n % 3 !== 1, body = red ? 0xe0392f : n % 3 === 1 ? 0xf2c14e : 0x3f8f6b;
-          if (kind === "tet" && n % 2 === 1) {
-            for (let k = 0; k < 5; k++) { const a = (k * 72 * Math.PI) / 180; g.circle(x + 12 * rs * Math.cos(a), y + (16 + 12 * Math.sin(a)) * rs, 9 * rs).fill(0xf7a8bd).stroke({ width: 2 * rs, color: 0xd9728f }); }
-            g.circle(x, y + 16 * rs, 5 * rs).fill(0xf2c14e);
-            continue;
-          }
-          g.moveTo(x, y).lineTo(x, y + 10 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });
-          g.roundRect(x - 13 * rs, y + 8 * rs, 26 * rs, 8 * rs, 3 * rs).fill(0xf2c14e).stroke({ width: 2.5 * rs, color: 0x4b2e2e });
-          g.ellipse(x, y + 44 * rs, 26 * rs, 30 * rs).fill(body).stroke({ width: 3 * rs, color: 0x4b2e2e });
-          g.roundRect(x - 13 * rs, y + 72 * rs, 26 * rs, 8 * rs, 3 * rs).fill(0xf2c14e).stroke({ width: 2.5 * rs, color: 0x4b2e2e });
-          g.moveTo(x, y + 80 * rs).lineTo(x, y + 104 * rs).stroke({ width: 4 * rs, color: 0xf2c14e });
-        }
-      }
-    }
+    const kind = this.seasonLook.deco, { w, foot } = World.DECO;
+    for (const x of this.decoXs()) { const sp = this.syncSprite("deco_" + kind, x, foot, w, foot, "deco-" + kind); if (sp) this.decoSpr.push(sp); }
+    this.lightGlows();
+    this.dirty = true;
   }
 
   // ------------------------------------------------------------------ dời quầy (Phase 19)
@@ -1340,6 +1303,8 @@ export class World {
       const half = Math.max(18, m.w * 0.3);
       boxes.push({ x0: it.x - half, y0: it.y - 22, x1: it.x + half, y1: it.y + 6 });
     }
+    // chân cột dây trang trí ngày lễ
+    for (const x of this.decoXs()) for (const dx of [-225, 225]) boxes.push({ x0: x + dx - 26, y0: World.DECO.foot - 26, x1: x + dx + 26, y1: World.DECO.foot + 4 });
     if (this.cart2Off !== null) for (const p of this.meta.props) {
       if (!CART2_PROPS.includes(p.id)) continue;
       const d = this.cart2Off;
@@ -2180,7 +2145,7 @@ export class World {
       }
     }
     this.drawNearSide(rs);
-    this.drawDeco(rs);
+    this.drawDeco();
     for (const p of this.meta.props) {
       const img = this.images.get("prop:" + p.id)!;
       const pw = Math.ceil(p.w * rs), ph = Math.ceil(p.h * rs);

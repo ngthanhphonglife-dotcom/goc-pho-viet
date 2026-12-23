@@ -64,3 +64,17 @@ test("0.101.103: ly đang pha nằm gọn trong lòng ly; xong mọi bước th�
   await expect(page.locator('[data-name="Brew"]')).toBeHidden({ timeout: 5000 });
   expect(errors, errors.join("\n")).toEqual([]);
 });
+
+test("0.101.104: dây đèn Noel, dây cờ, lồng đèn có cột đứng trên vỉa hè; xe hoa chibi", async ({ page }, info) => {
+  const errors = await start(page, info);
+  for (const kind of ["xmas", "flags", "lanterns", "tet"]) {
+    const r = await G(page, `(w.setSeason({ tint: 0xffffff, alpha: 0, petals: null, deco: "${kind}" }), w.actors.children.filter((c) => c.label === "deco-${kind}").map((c) => [Math.round(c.position.y / w.rasterScale), c.zIndex]))`);
+    expect(r.length, kind).toBeGreaterThan(5);
+    for (const [foot, z] of r) { expect(foot).toBeGreaterThan(1300); expect(foot).toBeLessThan(1684); expect(z).toBe(foot); }
+    // vẫn đi lại được từ đầu phố tới sau xe
+    expect(await G(page, "w.nav.findPath({ x: 300, y: 1500 }, { x: 2400, y: 1500 }).length")).toBeGreaterThan(0);
+  }
+  await G(page, "(w.setSeason({ tint: 0xffffff, alpha: 0, petals: null, deco: null }), 0)");
+  expect(await G(page, "w.actors.children.filter((c) => /^deco-/.test(c.label || '')).length")).toBe(0);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
