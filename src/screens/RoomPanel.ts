@@ -10,26 +10,20 @@ export interface RoomHooks {
   buy(id: string): void;
 }
 
-const ROOM_ART = import.meta.env.BASE_URL + "art/room/";
-/** Phase 92: vị trí từng món trong tranh phòng (toạ độ trên ảnh 1400x933: giữa, chân, rộng). */
-const ROOM_SPOT: Record<string, [number, number, number]> = {
-  nem: [420, 770, 340], ke: [690, 655, 190], tranh: [350, 430, 170], den: [925, 628, 62],
-  rem: [985, 575, 270], quat: [760, 905, 120], cay: [1110, 900, 150],
-};
-/** Tranh phòng trọ vẽ tay: căn phòng trống + các món đã sắm xếp chồng lên (ban đêm tối đi, đèn ngủ toả sáng). */
+const ROOM_ART = import.meta.env.BASE_URL + "art/room/";   // hình nhỏ từng món ở danh sách sắm đồ
+const SYNC_ART = import.meta.env.BASE_URL + "art/sync/";
+/** 0.101.93: tranh phòng trọ chibi có 4 bậc: trống, tạm đủ, ấm cúng, đầy đủ (theo tổng tiện nghi 0 · 1–9 · 10–19 · 20+). */
+export function roomStage(comfort: number): number { return comfort >= 20 ? 3 : comfort >= 10 ? 2 : comfort >= 1 ? 1 : 0; }
+/** Tranh phòng trọ vẽ tay: càng sắm nhiều đồ phòng càng đầy đủ (ban đêm tối đi, đèn ngủ toả sáng). */
 export function roomPic(host: HTMLElement, has: (id: string) => boolean, night: boolean): void {
   host.classList.toggle("night", night);
-  const base = img(ROOM_ART + "room.jpg", "rm-base", host, "Phòng trọ");
+  const stage = roomStage(ROOM_ITEMS.filter((i) => has(i.id)).reduce((n, i) => n + i.comfort, 0));
+  host.dataset.stage = String(stage);
+  const base = img(SYNC_ART + "room" + stage + ".png", "rm-base", host, "Phòng trọ");
   base.draggable = false;
-  const spots = Object.entries(ROOM_SPOT).filter(([id]) => has(id)).sort((x, y) => x[1][1] - y[1][1]);
-  for (const [id, [cx, by, w]] of spots) {
-    const m = img(ROOM_ART + id + ".png", "rm-it", host, "");
-    m.dataset.roomItem = id; m.draggable = false;
-    m.style.left = (cx / 14) + "%"; m.style.top = (by / 9.33) + "%"; m.style.width = (w / 14) + "%";
-  }
   if (night && has("den")) {
     const g = el("i", "rm-glow", host);
-    g.style.left = (925 / 14) + "%"; g.style.top = (590 / 9.33) + "%";
+    g.style.left = "50%"; g.style.top = "26%";
   }
 }
 

@@ -26,29 +26,18 @@ export interface DreamHooks {
   cafe?(): void;
 }
 
-/** Mặt tiền mặt bằng vẽ bằng mã: cửa cuốn "CHO THUÊ", giàn giáo đang sửa, hoặc quán đã mở có bảng hiệu. */
+const SYNC = import.meta.env.BASE_URL + "art/sync/";
+const SHOP_IMG = { dream: ["shop_rent", 376], signed: ["shop_work", 409], open: ["shop_open", 396] } as const;   // [tệp, rộng px] — cao 588 px
+/** 0.101.93: mặt tiền mặt bằng bằng tranh chibi vẽ tay (cho thuê, đang sửa sang, đã khai trương); chữ trên băng-rôn và bảng hiệu do game chèn (ảnh gốc viết sai chính tả). */
 export function shopSvg(stage: "dream" | "signed" | "open", brand: string): string {
-  const O = "#4b2e2e";
-  const p: string[] = [`<rect width="320" height="220" fill="#cfe6f2"/>`, `<rect x="30" y="20" width="260" height="190" fill="#efd9b0" stroke="${O}" stroke-width="4"/>`, `<rect y="196" width="320" height="24" fill="#d8c19a"/>`];
-  if (stage === "open") {
-    p.push(`<rect x="52" y="96" width="216" height="100" fill="#f6e3c2" stroke="${O}" stroke-width="3"/>`);
-    p.push(`<rect x="62" y="110" width="80" height="60" fill="#bfe3f2" stroke="${O}" stroke-width="3"/><rect x="178" y="110" width="80" height="60" fill="#bfe3f2" stroke="${O}" stroke-width="3"/><rect x="146" y="112" width="28" height="84" fill="#8a5a33" stroke="${O}" stroke-width="3"/>`);
-    for (const x of [92, 228]) p.push(`<circle cx="${x}" cy="124" r="7" fill="#ffd98a"/><line x1="${x}" y1="110" x2="${x}" y2="117" stroke="${O}" stroke-width="2"/>`);
-    for (let i = 0; i < 9; i++) p.push(`<rect x="${40 + i * 27}" y="74" width="27" height="20" fill="${i % 2 ? "#fffaf1" : "#d9463b"}"/>`);
-    p.push(`<rect x="40" y="74" width="243" height="20" fill="none" stroke="${O}" stroke-width="3"/>`);
-    p.push(`<rect x="56" y="30" width="208" height="38" rx="6" fill="#2f4a3a" stroke="${O}" stroke-width="3"/>`);
-    p.push(`<text x="160" y="56" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="17" fill="#fff3e0" data-notr="1">${brand.toUpperCase().replace(/[<>&"]/g, "")}</text>`);
-    for (const x of [70, 250]) p.push(`<rect x="${x - 18}" y="182" width="36" height="6" rx="3" fill="#a87545" stroke="${O}" stroke-width="2"/><rect x="${x - 2}" y="186" width="4" height="12" fill="${O}"/><circle cx="${x - 26}" cy="194" r="5" fill="#d9463b" stroke="${O}" stroke-width="2"/><circle cx="${x + 26}" cy="194" r="5" fill="#d9463b" stroke="${O}" stroke-width="2"/>`);
-  } else {
-    p.push(`<rect x="52" y="60" width="216" height="136" fill="#b9b2a8" stroke="${O}" stroke-width="3"/>`);
-    for (let i = 0; i < 12; i++) p.push(`<line x1="52" y1="${70 + i * 11}" x2="268" y2="${70 + i * 11}" stroke="#9a938a" stroke-width="2"/>`);
-    p.push(`<rect x="96" y="92" width="128" height="52" rx="6" fill="#fffaf1" stroke="${O}" stroke-width="3"/><text x="160" y="113" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="12" fill="${O}">MẶT BẰNG</text><text x="160" y="134" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="16" fill="#d9463b">CHO THUÊ</text>`);
-    if (stage === "signed") {
-      for (const x of [44, 104, 164, 224, 276]) p.push(`<rect x="${x}" y="24" width="6" height="176" fill="#c8a46a" stroke="${O}" stroke-width="1.5"/>`);
-      for (const y of [60, 110, 160]) p.push(`<rect x="40" y="${y}" width="244" height="6" fill="#c8a46a" stroke="${O}" stroke-width="1.5"/>`);
-      p.push(`<rect x="80" y="26" width="160" height="28" rx="4" fill="#e0a21b" stroke="${O}" stroke-width="3"/><text x="160" y="45" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="13" fill="${O}">ĐANG SỬA SANG</text>`);
-    }
-  }
+  const [file, iw] = SHOP_IMG[stage], H = 214, w = iw * H / 588, x = (320 - w) / 2, y = 3;
+  const p: string[] = [`<rect width="320" height="220" fill="#cfe6f2"/>`, `<rect y="204" width="320" height="16" fill="#d8c19a"/>`, `<image href="${SYNC}${file}.png" x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${H}"/>`];
+  const txt = (t: string, cx: number, cy: number, bw: number, color: string) => {
+    const fs = Math.max(4.5, Math.min(8, bw / (t.length * 0.62)));
+    p.push(`<text x="${(x + cx * w).toFixed(1)}" y="${(y + cy * H + fs * 0.35).toFixed(1)}" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="${fs.toFixed(1)}" fill="${color}" data-notr="1">${t}</text>`);
+  };
+  if (stage === "signed") txt("SẮP KHAI TRƯƠNG", 0.513, 0.638, 0.38 * w, "#a63a35");
+  if (stage === "open") txt(brand.toUpperCase().replace(/[<>&"]/g, ""), 0.487, 0.51, 0.4 * w, "#fff3e0");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-label="Mặt bằng">${p.join("")}</svg>`;
 }
 

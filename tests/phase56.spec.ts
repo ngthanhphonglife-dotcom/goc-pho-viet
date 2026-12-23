@@ -41,7 +41,7 @@ test("Phase 56: quán đối diện — dựng ki-ốt, khai trương, khách sa
   await answer(page, "rival-coming", 0);
   expect(await G(page, "[R.stage, R.daysLeft(10), b.events.flag('rival-greeted')]")).toEqual(["coming", 2, true]);
   await G(page, "step(2)");
-  expect(await G(page, "w.rivalShown")).toMatchObject({ stage: "coming", visible: true, texts: ["SẮP KHAI TRƯƠNG"], hotspot: true, khang: [] });
+  expect(await G(page, "w.rivalShown")).toMatchObject({ stage: "coming", visible: true, texts: [], hotspot: true, khang: [] });
   await G(page, "(b.rivalPanel.show(), 0)");
   const panel = page.locator('[data-name="Rival"]');
   await expect(panel.locator('[data-rival="status"]')).toContainText("Còn 2 ngày nữa khai trương");
@@ -54,7 +54,7 @@ test("Phase 56: quán đối diện — dựng ki-ốt, khai trương, khách sa
   await G(page, "step(3)");
   const shown = await G(page, "w.rivalShown");
   expect(shown.stage).toBe("open");
-  expect(shown.texts).toEqual(["PHỐ MỚI COFFEE", "KHAI TRƯƠNG · MUA 1 TẶNG 1"]);
+  expect(shown.texts).toEqual(["KHAI TRƯƠNG · MUA 1 TẶNG 1"]);   // 0.101.93: tên quán đã vẽ sẵn trên tranh ki-ốt
   expect(shown.khang.map((k: any) => k.look)).toEqual(["khang"]);
   expect(await G(page, "[R.promo(12), Math.round(R.pull(12) * 100)]")).toEqual(["opening", 32]);
 

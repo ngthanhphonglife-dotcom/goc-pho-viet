@@ -792,6 +792,18 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 - Ảnh App Store và ảnh trang web chụp lại.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (bản kế tiếp, chụp lại ảnh)
 
+## 0.101.93: bốn bảng ảnh chibi mới vào game
+
+Anh vẽ xong 4 bảng ảnh Gemini theo prompt `docs/art/PHASE_86_PROMPTS_DONG_BO.md` (mục 1–4). Tách nền và cắt bằng `tools/art/chibi_sync_pack.py` (nguồn trong `tools/art/chibi_sync_src/`), ghi ra `public/art/sync/`.
+
+- **Mặt tiền quán, bảng "Giấc mơ có mặt bằng"** (`shopSvg`, dùng cả ở màn kết chương 2 và Album): 3 tranh cho thuê / đang sửa sang / đã khai trương thay hộp vẽ bằng mã. Ảnh gốc viết sai chính tả ("SẬP KHÁI TRƯỜNG", "CÀ PHÊ GÓC PHỞ") nên chữ trên băng-rôn và bảng hiệu được xoá (inpaint) và game chèn chữ đúng: "SẮP KHAI TRƯƠNG", và tên quán của người chơi.
+- **Ki-ốt "Phố Mới Coffee"**: bảng Quán đối diện (`kioskSvg`) dùng 3 tranh sắp mở / đang bán / bắt tay; băng-rôn chương trình ("MUA 1 TẶNG 1", "ĐỒNG GIÁ 15K", "TRÀ SỮA NHÀ LÀM") do game chèn lên mặt quầy. Trên phố (`World.placeRival`) ki-ốt là hai sprite: thân ở sau anh Khang, từ mặt quầy trở xuống ở trước anh; bỏ phần vẽ bằng `Graphics`. Tên quán đã có trên tranh nên bỏ nhãn chữ "PHỐ MỚI COFFEE", "SẮP KHAI TRƯƠNG" (test phase56 sửa theo).
+- **Màn Rang cà phê**: máy rang chibi có khói khi đang rang, đồng hồ nhiệt (mặt đồng hồ đã xoá kim, kim do CSS quay theo độ chín), hạt 5 mức (xanh → cháy) chồng mờ dần theo vị trí kim, bao hạt, muỗng; thang màu nằm trong khung gỗ (`border-image` bar.png). Bỏ hạt bầu dục vẽ bằng CSS.
+- **Phòng trọ**: tranh 4 bậc theo tổng tiện nghi (0 · 1–9 · 10–19 · 20+) thay cho căn phòng 3D cũ chồng từng món (`roomStage`). Hình nhỏ từng món ở danh sách sắm đồ vẫn là ảnh cũ.
+- Còn lại chưa thay: giàn giáo "ĐANG SỬA SANG" trên phố (vẽ bằng mã), ki-ốt trong bản đồ iso cũ; 5 mục prompt chưa vẽ (bánh mì, kiểu quầy, banner, đồ trên phố, đèn đường) chờ anh gửi ảnh.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh chụp mới, nhật ký "Bản kế tiếp").
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
