@@ -37,7 +37,7 @@ test("Phase 50: giấc mơ có mặt bằng — ký thuê, sửa sang, khai trư
   await expect(panel.locator('[data-dream="build"]')).toContainText("Còn 2 ngày nữa là xong");
   await expect(panel.locator('[data-dream="open"]')).toBeDisabled();
   await G(page, "step(3)");
-  expect(await G(page, "w.shopShown")).toEqual({ stage: "signed", visible: true, texts: ["ĐANG SỬA SANG"] });
+  expect(await G(page, "w.shopShown")).toEqual({ stage: "signed", visible: true, texts: [] });
   await panel.locator('[data-panel="close"]').tap();
 
   // --- Kế hoạch lớn cũng có thẻ giấc mơ ---

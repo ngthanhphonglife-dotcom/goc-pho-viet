@@ -53,7 +53,7 @@ const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 const HUD_BASE = import.meta.env.BASE_URL + "art/hud/";
 const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";
 /** 0.101.95: ảnh chibi đồ trên phố (bảng hiệu, gian hội chợ, xe bánh mì, bằng lăng). */
-const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "lanterns"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
+const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "lanterns", "scaff_a", "scaff_b"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
 
 interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
 
@@ -390,6 +390,7 @@ export class World {
   private shopStage: "dream" | "signed" | "open" = "dream";
   private shopBrand = "";
   private shopFx: { g: Graphics; front: Graphics; texts: Text[] } | null = null;
+  private shopSpr: Sprite[] = [];
   setShop(stage: "dream" | "signed" | "open", brand: string): void {
     if (stage === this.shopStage && brand === this.shopBrand) return;
     this.shopStage = stage; this.shopBrand = brand;
@@ -410,6 +411,8 @@ export class World {
     const { g, front } = this.shopFx;
     for (const t of this.shopFx.texts) t.destroy();
     this.shopFx.texts = [];
+    for (const sp of this.shopSpr) sp.destroy();
+    this.shopSpr = [];
     g.clear(); front.clear();
     g.visible = front.visible = this.shopStage !== "dream";
     for (const [i, p] of this.meta.props.entries()) if (p.id === "bench_r" && this.propSprites[i]) this.propSprites[i].visible = this.shopStage === "dream";   // 0.101.66: ghế đá không chắn cửa khi đã có giàn giáo / quán
@@ -424,6 +427,8 @@ export class World {
       this.shopFx!.texts.push(t);
     };
     if (this.shopStage === "signed") {
+      const sc = this.syncSprite("scaff_a", 3046, 1282, 420, 1271, "shop-scaff");   // 0.101.97: giàn giáo chibi (đã có bảng "ĐANG SỬA SANG" trên tranh)
+      if (sc) { this.shopSpr.push(sc); return; }
       for (const x of [2886, 2966, 3046, 3126, 3198]) g.rect(R(x), R(880), R(10), R(392)).fill(0xc8a46a).stroke({ width: R(2), color: O });
       for (const y of [960, 1060, 1160]) g.rect(R(2876), R(y), R(334), R(12)).fill(0xb98a5e).stroke({ width: R(2), color: O });
       g.roundRect(R(2936), R(935), R(220), R(56), R(8)).fill(0xe0a21b).stroke({ width: R(4), color: O });
@@ -491,7 +496,9 @@ export class World {
       }
     }
     // tạp hoá Cô Ba: giàn giáo khi đang sửa; mái hiên mới, đèn dây, chậu hoa khi đã sửa
-    if (v.coba === "fixing") {
+    if (v.coba === "fixing" && this.syncSprite("scaff_b", 2030, 1285, 390, 1286, "growth")) {
+      /* 0.101.97: giàn giáo chibi thay hình vẽ bằng mã */
+    } else if (v.coba === "fixing") {
       const g = layer(1286);
       for (const x of [1880, 1955, 2030, 2105, 2180]) g.rect(R(x - 4), R(800), R(8), R(485)).fill(0xc8a46a).stroke({ width: R(2), color: O });
       for (const y of [905, 1010, 1120, 1225]) g.rect(R(1870), R(y), R(320), R(10)).fill(0xb98a5e).stroke({ width: R(2), color: O });

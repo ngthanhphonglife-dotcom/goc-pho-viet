@@ -47,7 +47,7 @@ test("Phase 59: phố đổi thay — cây lớn dần, sửa nhà, chuyện ng�
   // --- ngày 36: Cô Ba sửa tạp hoá (giàn giáo), cây non thành cây lớn ---
   await G(page, "(t.set(36, H(9)), b.growthTick(), b.growthTick(), 0)");
   await expect(page.locator(".toast")).toContainText("Phố đổi thay: Cô Ba bắt đầu sửa sang tạp hoá");
-  expect(await G(page, "[w.growthShown.coba, w.growthShown.trees, w.growthShown.texts]")).toEqual(["fixing", 2, ["ĐANG SỬA SANG"]]);
+  expect(await G(page, "[w.growthShown.coba, w.growthShown.trees, w.growthShown.texts]")).toEqual(["fixing", 2, []]);
   await G(page, "(w.step(1), 0)");
   await page.waitForTimeout(300);
   await page.screenshot({ path: shot(info, "co_ba_sua_nha") });
