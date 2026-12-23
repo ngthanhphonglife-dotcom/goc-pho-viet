@@ -34,73 +34,22 @@ def tile_surface(tw, th, tone, rng):
     return t
 
 
-def sidewalk_img(W=1200, H=530, CURB=34):
-    rng = np.random.default_rng(21)
-    img = np.empty((H, W, 3), np.float32)
-    grout = np.array([118, 110, 100], np.float32)
-    img[:] = grout
-    rows = 11
-    th_f = (H - CURB) / rows
+GROUT = np.array([118, 110, 100], np.float32)
+HAZE = np.array([206, 201, 192], np.float32)
+
+
+def lay_rows(img, ys, seed, fade):
+    """Lát gạch theo các hàng cao thấp khác nhau (ys = mép các hàng). fade(y) 0–1: hàng càng xa càng nhạt, khe càng mảnh và mờ."""
+    W = img.shape[1]
     tw = W / COLS
-    for i in range(rows):
-        y0 = int(round(i * th_f))
-        y1 = int(round((i + 1) * th_f))
+    for i in range(len(ys) - 1):
+        y0, y1 = int(round(ys[i])), int(round(ys[i + 1]))
+        f = fade((y0 + y1) / 2)
+        g = 2 if y1 - y0 > 34 else 1                                  # khe vữa
+        img[y0:y1] = GROUT * (1 - 0.45 * f) + HAZE * 0.45 * f
         for j in range(COLS):
             jj = min(j, COLS - 1 - j)                               # khớp màu khi lật gương
-            r2 = np.random.default_rng(1000 + i * 31 + jj)
-            tone = 0.93 + 0.12 * r2.random()
-            x0 = int(round(j * tw))
-            x1 = int(round((j + 1) * tw))
-            tile = tile_surface(x1 - x0, y1 - y0, tone, r2)
-            h, w = tile.shape[:2]
-            g = 2                                                     # khe vữa
-            # viền vát: cạnh trên - trái sáng, dưới - phải tối
-            yy, xx = np.mgrid[0:h, 0:w]
-            edge = np.minimum.reduce([yy, h - 1 - yy, xx, w - 1 - xx]).astype(np.float32)
-            bev = np.clip(1.0 - edge / 4.0, 0, 1)
-            lit = ((yy < h / 2).astype(np.float32) * 0.5 + (xx < w / 2).astype(np.float32) * 0.5) * 2 - 1  # -1..1
-            tile += (bev * lit * 7.0)[..., None]
-            # mờ góc: bụi ở khe
-            tile *= (1 - 0.06 * np.clip(1.0 - edge / 10.0, 0, 1))[..., None]
-            img[y0 + g:y1 - g + 1, x0 + g:x1 - g + 1] = tile[g:h - g + 1, g:w - g + 1]
-    # bẩn nhẹ ở khe (đối xứng ngang)
-    dirt = noise(H, W, 6, rng, 1.0)
-    dirt = (dirt + dirt[:, ::-1]) / 2
-    img[:H - CURB] += (dirt * 2.2)[:H - CURB, :, None]
-    # bó vỉa bê tông: mặt trên sáng, mặt đứng tối, khe mỗi 100px
-    cy = H - CURB
-    top = int(CURB * 0.40)
-    for y in range(CURB):
-        yy = cy + y
-        if y < top:
-            col = np.array([206, 200, 190], np.float32) - 6 * (y / top)
-        else:
-            k = (y - top) / max(CURB - top - 1, 1)
-            col = np.array([150, 144, 136], np.float32) - 26 * k
-        img[yy, :] = col
-    img[cy:cy + 2] = [128, 122, 114]                                  # mép sát gạch
-    img[cy + top - 1:cy + top + 1] = [226, 221, 212]                  # cạnh sáng chỗ mép bó
-    for j in range(COLS + 1):
-        x = int(round(j * tw))
-        img[cy:H, max(x - 1, 0):x + 1] = [92, 86, 80]
-    img[cy:H] += noise(CURB, W, 0.8, rng, 2.2)[..., None]
-    # bóng đổ của nhà ở mép trên, bóng dưới chân bó vỉa
-    sh = np.linspace(0.82, 1.0, 46, dtype=np.float32)[:, None, None]
-    img[:46] *= sh
-    return np.clip(img, 0, 255).astype(np.uint8)
-
-
-def brick_near_img(W=1200, H=135):
-    """Phần vỉa hè gần camera, lật dọc mỗi hàng: 3 hàng gạch 45 px, mép trên / dưới nằm đúng khe vữa nên ghép gương liền."""
-    rng = np.random.default_rng(33)
-    img = np.empty((H, W, 3), np.float32)
-    img[:] = [118, 110, 100]
-    tw, th = W / COLS, H / 3
-    for i in range(3):
-        y0, y1 = int(round(i * th)), int(round((i + 1) * th))
-        for j in range(COLS):
-            jj = min(j, COLS - 1 - j)
-            r2 = np.random.default_rng(5000 + i * 31 + jj)
+            r2 = np.random.default_rng(seed + i * 31 + jj)
             tone = 0.93 + 0.12 * r2.random()
             x0, x1 = int(round(j * tw)), int(round((j + 1) * tw))
             tile = tile_surface(x1 - x0, y1 - y0, tone, r2)
@@ -108,14 +57,116 @@ def brick_near_img(W=1200, H=135):
             yy, xx = np.mgrid[0:h, 0:w]
             edge = np.minimum.reduce([yy, h - 1 - yy, xx, w - 1 - xx]).astype(np.float32)
             bev = np.clip(1.0 - edge / 4.0, 0, 1)
-            lit = ((xx < w / 2).astype(np.float32)) * 2 - 1           # chỉ sáng trái / tối phải: lật dọc vẫn khớp
-            tile += (bev * lit * 7.0)[..., None]
+            lit = ((yy < h / 2).astype(np.float32) * 0.5 + (xx < w / 2).astype(np.float32) * 0.5) * 2 - 1
+            tile += (bev * lit * 7.0 * (1 - f))[..., None]
             tile *= (1 - 0.06 * np.clip(1.0 - edge / 10.0, 0, 1))[..., None]
-            g = 2
+            tile = tile * (1 - 0.30 * f) + HAZE * 0.30 * f          # sương nhẹ ở phía xa
             img[y0 + g:y1 - g + 1, x0 + g:x1 - g + 1] = tile[g:h - g + 1, g:w - g + 1]
+
+
+def rows_from(y0, total, first, last, n):
+    """n hàng cao dần đều theo cấp số nhân từ first tới last, co cho vừa total."""
+    h = first * (last / first) ** (np.arange(n) / (n - 1))
+    h *= total / h.sum()
+    return np.concatenate([[y0], y0 + np.cumsum(h)])
+
+
+def curb(img, cy, CURB, rng):
+    """bó vỉa bê tông: mặt trên sáng, mặt đứng tối, khe mỗi ô"""
+    H, W = img.shape[:2]
+    top = int(CURB * 0.40)
+    for y in range(CURB):
+        if y < top:
+            col = np.array([206, 200, 190], np.float32) - 6 * (y / top)
+        else:
+            col = np.array([150, 144, 136], np.float32) - 26 * (y - top) / max(CURB - top - 1, 1)
+        img[cy + y, :] = col
+    img[cy:cy + 2] = [128, 122, 114]                                  # mép sát gạch
+    img[cy + top - 1:cy + top + 1] = [226, 221, 212]                  # cạnh sáng chỗ mép bó
+    for j in range(COLS + 1):
+        x = int(round(j * W / COLS))
+        img[cy:cy + CURB, max(x - 1, 0):x + 1] = [92, 86, 80]
+    img[cy:cy + CURB] += noise(CURB, W, 0.8, rng, 2.2)[..., None]
+
+
+LIP = 11      # viền đá ở mép trong vỉa hè (giáp đường nhỏ phía sau)
+
+
+def sidewalk_img(W=1200, H=530, CURB=34):
+    """0.101.102: gạch theo phối cảnh, hàng xa thấp và nhạt, hàng gần cao và rõ, để vỉa hè nằm xuống chứ không dựng đứng như bức tường."""
+    rng = np.random.default_rng(21)
+    img = np.empty((H, W, 3), np.float32)
+    ys = rows_from(LIP, H - CURB - LIP, 21, 66, 12)
+    lay_rows(img, ys, 1000, lambda y: float(np.clip(1 - y / 330, 0, 1)))
     dirt = noise(H, W, 6, rng, 1.0)
-    img += (dirt * 2.2)[..., None]
+    dirt = (dirt + dirt[:, ::-1]) / 2
+    img[:H - CURB] += (dirt * 2.2)[:H - CURB, :, None]
+    img[:LIP] = np.array([198, 193, 184], np.float32)                 # viền đá phía trong
+    img[LIP - 3:LIP] = [150, 144, 135]
+    for j in range(COLS // 2 + 1):
+        x = int(round(j * W / COLS * 2)); img[:LIP, max(x - 1, 0):x + 1] = [140, 134, 126]
+    curb(img, H - CURB, CURB, rng)
     return np.clip(img, 0, 255).astype(np.uint8)
+
+
+def near_img(W=1200, H=530, CURB=34):
+    """Vỉa hè bên này đường: bó vỉa ở mép trên, gạch gần mắt nên to (cao 60 → 75)."""
+    rng = np.random.default_rng(22)
+    img = np.empty((H, W, 3), np.float32)
+    lay_rows(img, rows_from(CURB, H - CURB, 66, 75, 7), 7000, lambda y: 0.0)
+    band = np.empty((CURB, W, 3), np.float32)
+    curb(band, 0, CURB, rng)
+    img[:CURB] = band[::-1]
+    dirt = noise(H, W, 6, rng, 1.0)
+    img[CURB:] += (((dirt + dirt[:, ::-1]) / 2) * 2.2)[CURB:, :, None]
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
+def brick_near_img(W=1200, H=225):
+    """Phần tiếp theo của vỉa hè gần, lật dọc mỗi lượt: 3 hàng gạch 75 px, mép trên / dưới đúng khe vữa nên ghép gương liền."""
+    rng = np.random.default_rng(33)
+    img = np.empty((H, W, 3), np.float32)
+    lay_rows(img, np.linspace(0, H, 4), 5000, lambda y: 0.0)
+    dirt = noise(H, W, 6, rng, 1.0)
+    img += (((dirt + dirt[:, ::-1]) / 2) * 2.2)[..., None]
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
+LANE_H = 78
+
+
+def lane_img(W=1200, H=LANE_H):
+    """Con đường nhỏ phía sau vỉa hè, trước dãy nhà xa: vỉa hè bên kia mỏng, bó vỉa, mặt nhựa nhạt dần. Cho thấy nhà phía sau cách mình một con đường."""
+    rng = np.random.default_rng(44)
+    img = np.empty((H, W, 3), np.float32)
+    far, cb = 15, 5
+    img[:far] = np.array([196, 189, 178], np.float32)                 # vỉa hè bên kia
+    for y in (0, 6): img[y:y + 1] = [168, 162, 153]
+    for j in range(COLS * 2 + 1):
+        x = int(round(j * W / COLS / 2)); img[:far, max(x - 1, 0):x] = [172, 166, 157]
+    img[:7] *= np.linspace(0.72, 0.97, 7, dtype=np.float32)[:, None, None]   # bóng chân nhà
+    img[far:far + 2] = [219, 214, 206]; img[far + 2:far + cb] = [141, 137, 132]
+    n = H - far - cb
+    k = np.linspace(0, 1, n, dtype=np.float32)[:, None, None]
+    img[far + cb:] = np.array([150, 150, 152], np.float32) * (1 - k) + np.array([124, 123, 123], np.float32) * k
+    img[far + cb:] += noise(n, W, 0.8, rng, 2.4)[..., None]
+    low = noise(n, W, 30, rng, 1.0); img[far + cb:] += (((low + low[:, ::-1]) / 2) * 2.4)[..., None]
+    img[far + cb:far + cb + 4] *= 0.88
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
+def shadow_png(name, W, H, kind):
+    """Bóng tiếp đất: 'wall' = dải dưới chân nhà (đậm ở trên, tan xuống dưới), 'oval' = bóng tròn dưới gốc cây, cột."""
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    if kind == "wall":
+        a = np.clip(1 - yy / H, 0, 1) ** 1.5 * np.clip(np.minimum(xx, W - 1 - xx) / 26, 0, 1) * 0.50
+    else:
+        r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
+        a = np.clip(1 - r, 0, 1) ** 0.9 * 0.55
+    out = np.zeros((H, W, 4), np.uint8)
+    out[..., :3] = (28, 32, 46)                                         # BGR nâu sẫm
+    out[..., 3] = (a * 255).astype(np.uint8)
+    cv2.imwrite(OUT + name, out)
 
 
 def paint_mask(shape_fn, W, H, rng, wear):
@@ -203,6 +254,9 @@ def zebra_png():
 
 if __name__ == "__main__":
     cv2.imwrite(OUT + "sidewalk.jpg", cv2.cvtColor(sidewalk_img(), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 94])
+    cv2.imwrite(OUT + "near.jpg", cv2.cvtColor(near_img(), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 94])
+    cv2.imwrite(OUT + "lane.jpg", cv2.cvtColor(lane_img(), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 94])
+    shadow_png("sh_wall.png", 320, 64, "wall"); shadow_png("sh_oval.png", 240, 60, "oval")
     cv2.imwrite(OUT + "brick.jpg", cv2.cvtColor(brick_near_img(), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 94])
     cv2.imwrite(OUT + "road.jpg", cv2.cvtColor(road_img(), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 94])
     zebra_png()

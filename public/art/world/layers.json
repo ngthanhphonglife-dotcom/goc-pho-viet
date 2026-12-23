@@ -131,7 +131,7 @@
     {
      "file": "bk_site.png",
      "x": -60,
-     "y": 615,
+     "y": 515,
      "w": 609,
      "h": 725,
      "flip": true,
@@ -140,7 +140,7 @@
     {
      "file": "bk_h11.png",
      "x": 530,
-     "y": 740,
+     "y": 640,
      "w": 398,
      "h": 600,
      "flip": true,
@@ -149,7 +149,7 @@
     {
      "file": "bk_conv.png",
      "x": 909,
-     "y": 714,
+     "y": 614,
      "w": 561,
      "h": 626,
      "flip": true,
@@ -158,7 +158,7 @@
     {
      "file": "bk_h12.png",
      "x": 1455,
-     "y": 643,
+     "y": 543,
      "w": 454,
      "h": 697,
      "flip": false,
@@ -167,7 +167,7 @@
     {
      "file": "bk_h4.png",
      "x": 1886,
-     "y": 895,
+     "y": 795,
      "w": 323,
      "h": 445,
      "flip": true,
@@ -176,7 +176,7 @@
     {
      "file": "bk_church.png",
      "x": 2207,
-     "y": 778,
+     "y": 678,
      "w": 485,
      "h": 562,
      "flip": false,
@@ -185,7 +185,7 @@
     {
      "file": "bk_villa.png",
      "x": 2699,
-     "y": 748,
+     "y": 648,
      "w": 515,
      "h": 592,
      "flip": false,
@@ -194,7 +194,7 @@
     {
      "file": "bk_h3.png",
      "x": 3223,
-     "y": 902,
+     "y": 802,
      "w": 330,
      "h": 438,
      "flip": false,
@@ -203,7 +203,7 @@
     {
      "file": "bk_h10.png",
      "x": 3536,
-     "y": 744,
+     "y": 644,
      "w": 414,
      "h": 596,
      "flip": false,
@@ -212,7 +212,7 @@
     {
      "file": "bk_h14.png",
      "x": 3967,
-     "y": 850,
+     "y": 750,
      "w": 398,
      "h": 490,
      "flip": false,
@@ -221,7 +221,7 @@
     {
      "file": "bk_church.png",
      "x": 4342,
-     "y": 722,
+     "y": 622,
      "w": 534,
      "h": 618,
      "flip": true,
@@ -230,11 +230,51 @@
     {
      "file": "bk_h3.png",
      "x": 4869,
-     "y": 886,
+     "y": 786,
      "w": 342,
      "h": 454,
      "flip": true,
      "id": "h3"
+    },
+    {
+     "file": "lane.jpg",
+     "x": 0,
+     "y": 1200,
+     "w": 1200,
+     "h": 78,
+     "flip": false
+    },
+    {
+     "file": "lane.jpg",
+     "x": 1200,
+     "y": 1200,
+     "w": 1200,
+     "h": 78,
+     "flip": true
+    },
+    {
+     "file": "lane.jpg",
+     "x": 2400,
+     "y": 1200,
+     "w": 1200,
+     "h": 78,
+     "flip": false
+    },
+    {
+     "file": "lane.jpg",
+     "x": 3600,
+     "y": 1200,
+     "w": 1200,
+     "h": 78,
+     "flip": true
+    },
+    {
+     "file": "lane.jpg",
+     "x": 4800,
+     "y": 1200,
+     "w": 1200,
+     "h": 78,
+     "flip": false
     }
    ]
   },
@@ -473,6 +513,14 @@
      "h": 130
     },
     {
+     "file": "sh_wall.png",
+     "x": -65,
+     "y": 1336,
+     "w": 451,
+     "h": 56,
+     "flip": false
+    },
+    {
      "file": "h1.png",
      "x": -120,
      "y": 560,
@@ -480,6 +528,14 @@
      "h": 786,
      "flip": false,
      "id": "h1"
+    },
+    {
+     "file": "sh_wall.png",
+     "x": 426,
+     "y": 1282,
+     "w": 483,
+     "h": 56,
+     "flip": false
     },
     {
      "file": "h9.png",
@@ -491,6 +547,14 @@
      "id": "h9"
     },
     {
+     "file": "sh_wall.png",
+     "x": 930,
+     "y": 1280,
+     "w": 506,
+     "h": 56,
+     "flip": false
+    },
+    {
      "file": "h13.png",
      "x": 892,
      "y": 341,
@@ -498,6 +562,14 @@
      "h": 950,
      "flip": false,
      "id": "h13"
+    },
+    {
+     "file": "sh_wall.png",
+     "x": 1294,
+     "y": 1355,
+     "w": 629,
+     "h": 56,
+     "flip": false
     },
     {
      "file": "h7.png",
@@ -509,6 +581,14 @@
      "id": "h7"
     },
     {
+     "file": "sh_wall.png",
+     "x": 1801,
+     "y": 1281,
+     "w": 576,
+     "h": 56,
+     "flip": false
+    },
+    {
      "file": "h8.png",
      "x": 1815,
      "y": 587,
@@ -516,6 +596,14 @@
      "h": 704,
      "flip": false,
      "id": "h8"
+    },
+    {
+     "file": "sh_wall.png",
+     "x": 2284,
+     "y": 1281,
+     "w": 527,
+     "h": 56,
+     "flip": false
     },
     {
      "file": "h2.png",
@@ -527,6 +615,14 @@
      "id": "h2"
     },
     {
+     "file": "sh_wall.png",
+     "x": 2799,
+     "y": 1327,
+     "w": 504,
+     "h": 56,
+     "flip": false
+    },
+    {
      "file": "h6.png",
      "x": 2788,
      "y": 574,
@@ -534,6 +630,14 @@
      "h": 761,
      "flip": false,
      "id": "h6"
+    },
+    {
+     "file": "sh_wall.png",
+     "x": 3258,
+     "y": 1281,
+     "w": 715,
+     "h": 56,
+     "flip": false
     },
     {
      "file": "ubnd.png",
@@ -545,6 +649,14 @@
      "id": "ubnd"
     },
     {
+     "file": "sh_wall.png",
+     "x": 3900,
+     "y": 1281,
+     "w": 532,
+     "h": 56,
+     "flip": false
+    },
+    {
      "file": "yte.png",
      "x": 3892,
      "y": 659,
@@ -552,6 +664,14 @@
      "h": 632,
      "flip": false,
      "id": "yte"
+    },
+    {
+     "file": "sh_wall.png",
+     "x": 4384,
+     "y": 1312,
+     "w": 516,
+     "h": 56,
+     "flip": false
     },
     {
      "file": "congan.png",
@@ -563,6 +683,14 @@
      "id": "congan"
     },
     {
+     "file": "sh_wall.png",
+     "x": 4822,
+     "y": 1307,
+     "w": 673,
+     "h": 56,
+     "flip": false
+    },
+    {
      "file": "cho.png",
      "x": 4816,
      "y": 668,
@@ -570,6 +698,14 @@
      "h": 649,
      "flip": false,
      "id": "cho"
+    },
+    {
+     "file": "sh_wall.png",
+     "x": 5443,
+     "y": 1332,
+     "w": 394,
+     "h": 56,
+     "flip": false
     },
     {
      "file": "h5.png",
@@ -587,6 +723,96 @@
      "w": 170,
      "h": 240,
      "id": "board"
+    },
+    {
+     "file": "sh_oval.png",
+     "x": 877,
+     "y": 1328,
+     "w": 150,
+     "h": 32,
+     "flip": false,
+     "top": true
+    },
+    {
+     "file": "sh_oval.png",
+     "x": 5897,
+     "y": 1319,
+     "w": 230,
+     "h": 46,
+     "flip": false,
+     "top": true
+    },
+    {
+     "file": "sh_oval.png",
+     "x": 7182,
+     "y": 1319,
+     "w": 230,
+     "h": 46,
+     "flip": false,
+     "top": true
+    },
+    {
+     "file": "sh_oval.png",
+     "x": 7498,
+     "y": 1319,
+     "w": 230,
+     "h": 46,
+     "flip": false,
+     "top": true
+    },
+    {
+     "file": "sh_oval.png",
+     "x": 8576,
+     "y": 1319,
+     "w": 230,
+     "h": 46,
+     "flip": false,
+     "top": true
+    },
+    {
+     "file": "sh_oval.png",
+     "x": 6647,
+     "y": 1297,
+     "w": 290,
+     "h": 40,
+     "flip": false,
+     "top": true
+    },
+    {
+     "file": "sh_oval.png",
+     "x": 6422,
+     "y": 1311,
+     "w": 120,
+     "h": 30,
+     "flip": false,
+     "top": true
+    },
+    {
+     "file": "sh_oval.png",
+     "x": 6952,
+     "y": 1311,
+     "w": 120,
+     "h": 30,
+     "flip": false,
+     "top": true
+    },
+    {
+     "file": "sh_oval.png",
+     "x": 7772,
+     "y": 1311,
+     "w": 120,
+     "h": 30,
+     "flip": false,
+     "top": true
+    },
+    {
+     "file": "sh_oval.png",
+     "x": 8112,
+     "y": 1311,
+     "w": 120,
+     "h": 30,
+     "flip": false,
+     "top": true
     },
     {
      "file": "sc_tree_p1.png",
@@ -608,19 +834,19 @@
     },
     {
      "file": "sc_tree_p4.png",
-     "x": 7060,
-     "y": 888,
-     "w": 519,
-     "h": 460,
+     "x": 7052,
+     "y": 934,
+     "w": 467,
+     "h": 414,
      "top": true,
      "id": "tree_zone1"
     },
     {
      "file": "sc_tree_p2.png",
-     "x": 7274,
-     "y": 928,
-     "w": 472,
-     "h": 420,
+     "x": 7388,
+     "y": 970,
+     "w": 425,
+     "h": 378,
      "top": true,
      "id": "tree_zone2"
     },
@@ -635,12 +861,12 @@
     },
     {
      "file": "fx_notice.png",
-     "x": 7081,
+     "x": 6641,
      "y": 1060,
      "w": 278,
      "h": 262,
      "top": true,
-     "id": "fx_notice_7220"
+     "id": "fx_notice_6780"
     },
     {
      "file": "fx_lamp1.png",
@@ -653,12 +879,12 @@
     },
     {
      "file": "fx_lamp1.png",
-     "x": 7002,
+     "x": 6932,
      "y": 890,
      "w": 135,
      "h": 440,
      "top": true,
-     "id": "fx_lamp1_7070"
+     "id": "fx_lamp1_7000"
     },
     {
      "file": "fx_lamp2.png",
@@ -680,7 +906,8 @@
     }
    ],
    "near": "brick.jpg",
-   "nearRow": 135
+   "nearRow": 225,
+   "nearTop": "near.jpg"
   },
   {
    "name": "front",
@@ -1515,13 +1742,13 @@
    "id": "flyer",
    "name": "Bảng thông báo công viên — dán tờ rơi của quán",
    "rect": [
-    7110,
+    6660,
     1030,
-    7330,
+    6900,
     1320
    ],
    "stand": [
-    7220,
+    6780,
     1356
    ],
    "action": "flyer"
@@ -1694,18 +1921,6 @@
    1348
   ],
   [
-   7298,
-   1300,
-   7344,
-   1348
-  ],
-  [
-   7488,
-   1300,
-   7534,
-   1348
-  ],
-  [
    8658,
    1300,
    8704,
@@ -1718,9 +1933,9 @@
    1334
   ],
   [
-   7054,
+   6984,
    1300,
-   7086,
+   7016,
    1334
   ],
   [
@@ -1734,6 +1949,18 @@
    1300,
    8176,
    1334
+  ],
+  [
+   7263,
+   1300,
+   7309,
+   1348
+  ],
+  [
+   7578,
+   1300,
+   7624,
+   1348
   ]
  ],
  "lights": [
@@ -1951,14 +2178,14 @@
   },
   {
    "t": "glow",
-   "x": 7070,
+   "x": 7000,
    "y": 930,
    "r": 300,
    "a": 0.8
   },
   {
    "t": "glow",
-   "x": 7070,
+   "x": 7000,
    "y": 1420,
    "r": 280,
    "ry": 90,

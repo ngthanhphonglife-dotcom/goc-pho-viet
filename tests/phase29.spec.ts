@@ -169,8 +169,8 @@ test("Phase 29: nam + xe cũ, bỏ qua mở đầu, thoát giữa chừng, tên 
   expect(await G(page, "[g.brandLabel('Cà Phê Góc Phố'), g.brandLabel('  cafe   sáng  '), g.brandLabel('Coffee Mây'), g.brandLabel('Cà phê'), g.brandLabel(''), g.brandLabel('Quán Của Một Người Rất Dài Dòng')]"))
     .toEqual(["CÀ PHÊ GÓC PHỐ", "CAFE SÁNG", "COFFEE MÂY", "CÀ PHÊ", "CÀ PHÊ GÓC PHỐ", "QUÁN CỦA MỘT NGƯỜI RẤT D"]);
   expect(await G(page, "[g.brandLines('KAIRO CAFE'), g.brandLines('CÀ PHÊ GÓC PHỐ'), g.brandLines('XE CÀ PHÊ ÔNG BA'), g.brandLines('MÂY')]")).toEqual([["KAIRO CAFE"], ["CÀ PHÊ", "GÓC PHỐ"], ["XE CÀ PHÊ", "ÔNG BA"], ["MÂY"]]);
-  // đổi kiểu quầy thì màu chữ đổi theo (chữ kem trên xe đỏ)
-  expect(await G(page, "(st.update((d) => { d.money = 500_000; }), D.pickStyle(2), b.applyLook(), w.brand.color)")).toBe(0xfff3e0);
+  // đổi kiểu quầy thì màu chữ đổi theo (0.101.102: chữ nâu đỏ trên biển kem của xe đỏ)
+  expect(await G(page, "(st.update((d) => { d.money = 500_000; }), D.pickStyle(2), b.applyLook(), w.brand.color)")).toBe(0x8c2a1c);
 
   // --- bỏ qua mở đầu: dùng mặc định (xe cũ, 1.000.000đ), giữ tên đã đặt ---
   await G(page, "b.backToMenu()");

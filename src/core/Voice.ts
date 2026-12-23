@@ -24,7 +24,7 @@ export const VOICES: Record<string, VoiceProfile> = {
   nam: P(320, "triangle", 1.15, 1.6, 1.1),
   minh: P(190, "square", 1.3, 1, 1.25),          // gọn, nhanh
   hoang: P(150, "triangle", 1, 0.8, 1),
-  kh_vp1: P(145, "triangle", 1.05, 0.8, 1.05), kh_vp2: P(250, "sine", 1.05, 1.3, 1.05),
+  kh_vp1: P(145, "triangle", 1.05, 0.8, 1.05), kh_vp2: P(250, "sine", 1.05, 1.3, 1.05), hanh: P(250, "sine", 1.05, 1.3, 1.05),
   kh_hs1: P(330, "triangle", 1.2, 1.6, 1.15), kh_hs2: P(375, "sine", 1.2, 1.8, 1.15),
   kh_ship1: P(180, "square", 1.3, 0.95, 1.25), kh_ship2: P(200, "square", 1.3, 1.05, 1.25),
   kh_dl1: P(270, "sine", 1, 1.35, 1), kh_dl2: P(125, "sawtooth", 0.85, 0.6, 0.9), kh_dl3: P(230, "triangle", 0.9, 1.2, 0.92),
