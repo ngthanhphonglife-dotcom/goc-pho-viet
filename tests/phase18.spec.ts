@@ -50,7 +50,7 @@ test("Phase 18: kiểm tra vỉa hè và an toàn thực phẩm — nhắc trư�
   expect(await G(page, "[P.data.checks, s.money, s.reputation]")).toEqual([1, 1_000_000, 0]);
 
   // --- bày bàn ghế mà chưa có giấy phép: lần đầu nhắc nhở, lần sau phạt 150.000đ và −3 uy tín ---
-  await G(page, "st.update({ upgrades: { seats: 1 }, reputation: 10 })");
+  await G(page, "(b.decor.grant('pot_small'), b.decor.place('pot_small', { x: 1020, y: 1545 }), st.update({ reputation: 10 }))");
   expect(await G(page, "[I.usingSidewalk, I.preview('sidewalk').result]")).toEqual([true, "warn"]);
   r = await inspect(page, "sidewalk");
   expect([r.out.result, r.out.fine, r.out.missing]).toEqual(["warn", 0, ["Giấy phép sử dụng tạm thời vỉa hè còn hạn"]]);
@@ -164,7 +164,7 @@ test("Phase 18: xe cộ trên đường, xe buýt theo giờ, cảnh sát giao t
   expect(pass.maxX).toBeGreaterThan(W);
 
   // --- trật tự đô thị 10:00: đi tới trước quầy, kiểm tra (đang bày bàn ghế, chưa có giấy phép → nhắc nhở), xong thì rời đi ---
-  await G(page, "(st.update({ upgrades: { seats: 1 } }), b.showStall(), t.set(1, H(9, 59)), w.step(0.3), w.step(2))");
+  await G(page, "(b.decor.grant('pot_small'), b.decor.place('pot_small', { x: 1020, y: 1545 }), b.showStall(), t.set(1, H(9, 59)), w.step(0.3), w.step(2))");
   expect(await G(page, "of('tratu').mode")).toBe("toStall");
   await G(page, "(() => { for (let i = 0; i < 200 && of('tratu').mode !== 'inspect'; i++) w.step(0.25); })()");
   expect(await G(page, "[of('tratu').mode, Math.round(of('tratu').x), Math.round(of('tratu').y)]")).toEqual(["inspect", 1640, 1724]);

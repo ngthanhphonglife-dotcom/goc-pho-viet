@@ -23,7 +23,7 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
   // người đi lang thang ngẫu nhiên (Hoàng, Lan, Nam, Minh) có thể đứng đúng chỗ Mai ngồi: ẩn họ đi trước khi kiểm tra "chạm được" (bước sau tự hiện lại)
   const park = () => G(page, `["hoang", "lan", "nam", "minh"].forEach((id) => { const c = L.get(id); if (c) c.visible = false; })`);
   // --- 06:00 ván mới: ai ở chỗ nấy như trước giờ ---
-  expect(await at(6)).toEqual([["Sửa xe", false, CX + 250, 1436], ["Bán tạp hoá", false, CX + 960, 1325], ["Ngồi cà phê", false, CX + 470, 1641]]);
+  expect(await at(6)).toEqual([["Sửa xe", false, CX + 250, 1436], ["Bán tạp hoá", false, CX + 960, 1325], ["Đứng uống cà phê", false, CX + 10, 1606]]);
   expect(await G(page, "L.snapshot().length")).toBe(14); // + Dì Chín bán trái cây (0.32) · 8 người phố Hiên Nhà + 5 người ở các khu mới (Phase 19)
 
   // --- theo giờ ---
@@ -33,11 +33,11 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
   expect(["sit", "talk"]).toContain(await G(page, "of('chutu').anim"));
   // vắng mặt: không hiện, không chạm được
   await park();
-  expect(await G(page, `[L.get("mai").visible, L.characterAt(${CX + 470}, 1600)?.info.id ?? null]`)).toEqual([false, null]);
+  expect(await G(page, `[L.get("mai").visible, L.characterAt(${CX + 10}, 1560)?.info.id ?? null]`)).toEqual([false, null]);
   r = await at(16);
-  expect(r[2]).toEqual(["Ngồi cà phê", false, CX + 470, 1641]);
+  expect(r[2]).toEqual(["Đứng uống cà phê", false, CX + 10, 1606]);
   await park();
-  expect(await G(page, `[L.get("mai").visible, L.characterAt(${CX + 470}, 1600)?.info.id ?? null]`)).toEqual([true, "mai"]);
+  expect(await G(page, `[L.get("mai").visible, L.characterAt(${CX + 10}, 1560)?.info.id ?? null]`)).toEqual([true, "mai"]);
   r = await at(21, 30);
   expect(r.map((x: any) => x[0])).toEqual(["Ngồi hóng mát", "Dọn hàng", "Về nhà"]);
   expect(r.map((x: any) => x[1])).toEqual([false, false, true]);
@@ -59,10 +59,10 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
 
   // --- đổi chỗ bằng đi bộ: 11:00 Mai đứng dậy đi làm, đường đi không xuyên vật cản ---
   await G(page, "(t.set(1, H(10, 58)), w.step(0.3))");
-  expect(await G(page, "[of('mai').what, of('mai').moving]")).toEqual(["Ngồi cà phê", false]);
+  expect(await G(page, "[of('mai').what, of('mai').moving]")).toEqual(["Đứng uống cà phê", false]);
   const walk = await G(page, `(() => { const out = []; let started = false, bad = 0;
     for (let i = 0; i < 400; i++) { w.step(0.25); const a = of("mai"); if (a.moving) { started = true; out.push([a.x, a.y, a.anim]);
-      if (Math.hypot(a.x - ${CX + 470}, a.y - 1641) > 170 && a.x > 60 && w.nav.blocked(a.x, a.y)) bad++; } if (started && a.away) break; }
+      if (Math.hypot(a.x - ${CX + 10}, a.y - 1606) > 170 && a.x > 60 && w.nav.blocked(a.x, a.y)) bad++; } if (started && a.away) break; }
     const a = of("mai"); return { n: out.length, bad, anim: out[2]?.[2], away: a.away, what: a.what, minX: Math.min(...out.map((p) => p[0])) }; })()`);
   expect(walk.n, "Mai không đi bộ khi tới giờ").toBeGreaterThan(10);
   expect(walk.anim).toBe("walk");
@@ -73,7 +73,7 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
   await G(page, "(t.set(1, H(14, 58)), w.step(0.3))");
   const back = await G(page, `(() => { let seenWalking = false; for (let i = 0; i < 400; i++) { w.step(0.25); const a = of("mai"); if (a.moving && !a.away) seenWalking = true; if (seenWalking && !a.moving) break; }
     const a = of("mai"); return [seenWalking, a.away, Math.round(a.x), Math.round(a.y), a.anim === "sit" || a.anim === "talk"]; })()`);
-  expect(back).toEqual([true, false, CX + 470, 1641, true]);
+  expect(back).toEqual([true, false, CX + 10, 1606, true]);
 
   // --- mưa: Chú Tư và Mai vào mái hiên trú (đi bộ, có che ô), Cô Ba ở yên; tạnh thì quay lại ---
   await G(page, "(t.set(1, H(16)), w.step(0.3), t.forced = 'heavyRain', w.step(0.6))");
@@ -90,7 +90,7 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
   await G(page, "(t.forced = 'sunny', w.step(0.6))");
   expect(await G(page, "[of('chutu').what, of('chutu').moving]")).toEqual(["Sửa xe", true]);
   await G(page, "w.step(25)");
-  expect(await G(page, "['chutu', 'mai'].map((id) => { const a = of(id); return [a.what, a.moving, Math.round(a.x), Math.round(a.y)]; })")).toEqual([["Sửa xe", false, CX + 250, 1436], ["Ngồi cà phê", false, CX + 470, 1641]]);
+  expect(await G(page, "['chutu', 'mai'].map((id) => { const a = of(id); return [a.what, a.moving, Math.round(a.x), Math.round(a.y)]; })")).toEqual([["Sửa xe", false, CX + 250, 1436], ["Đứng uống cà phê", false, CX + 10, 1606]]);
   expect(await G(page, "cs.raining")).toBe(false);
   // nhảy giờ khi đang mưa → đặt thẳng vào chỗ trú
   await G(page, "(t.forced = 'lightRain', t.set(1, H(8)), w.step(0.3))");

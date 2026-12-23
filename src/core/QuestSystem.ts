@@ -75,7 +75,7 @@ export const QUESTS: Record<string, QuestDef> = {
   "walk-street": {
     id: "walk-street", title: "Dạo một vòng phố Hiên Nhà", giver: "coba", giverName: "Cô Ba",
     desc: "Cô Ba dặn đi cho biết phố: ghé nhà mình, ra trạm xe buýt, rồi coi lối ra bờ sông.",
-    steps: [{ kind: "visit", id: "home", label: "Ghé Nhà của bạn" }, { kind: "visit", id: "bus", label: "Ra Trạm xe buýt" }, { kind: "visit", id: "river", label: "Xem biển Bờ sông" }],
+    steps: [{ kind: "visit", id: "home", label: "Ghé Nhà trọ Bà Tám" }, { kind: "visit", id: "bus", label: "Ra Trạm xe buýt" }, { kind: "visit", id: "river", label: "Xem biển Bờ sông" }],
     reward: { money: 40_000, reputation: 4 },
   },
 };

@@ -68,10 +68,9 @@ test("Dịch vụ quán: mở từ Nâng cấp, thuê phục vụ bàn, tủ bá
   expect(await G(page, `[s.money - ${m0}, s.today.cakes, s.today.service, C.payWaiter(12)]`)).toEqual([18_000 - 80_000, 1, 80_000, 0]);
   // xong việc thì về chỗ đứng cạnh xe
   expect(await G(page, "run(20, () => !w.waiter.busy && Math.hypot(w.waiter.c.wx - w.waiter.home.x, w.waiter.c.wy - w.waiter.home.y) < 60)")).toBe(true);
-  // bàn bẩn: Tâm ra dọn
+  // 0.101.103: không còn bàn nên uống xong khách cầm ly đi, không có ly bẩn phải dọn
   await G(page, "(cs.seated[0].sitT = 0.05, 0)");
-  expect(await G(page, "run(5, () => cs.dirty.size === 1)")).toBe(true);
-  expect(await G(page, "run(20, () => cs.dirty.size === 0)")).toBe(true);
+  expect(await G(page, "run(5, () => cs.seated.length === 0) && cs.dirty.size === 0")).toBe(true);
   // tổng kết ngày có tiền phục vụ bàn và bánh
   await G(page, "(cs.clear(), t.set(12, 23 * 60 + 58), w.step(4))");
   const sum = page.locator('[data-name="DaySummary"]');
@@ -84,8 +83,8 @@ test("Tiệc sinh nhật: nhận ở bảng Đơn hàng, bốn người ra ngồ
   test.setTimeout(300_000);
   const errors = await start(page, info);
   // mời đặt tiệc: đủ ghế và uy tín mới có, giờ hẹn cách hiện tại ít nhất một tiếng
-  expect(await G(page, "(st.update((d) => { d.cafe.party = undefined; d.upgrades.seats = 0; }), C.offerParty(12, H(9), () => 0))")).toBeNull();
-  const offer = await G(page, "(st.update((d) => { d.cafe.party = undefined; d.upgrades.seats = 3; }), C.offerParty(12, H(14, 30), () => 0))");
+  expect(await G(page, "(st.update((d) => { d.cafe.party = undefined; d.repLevel = 1; d.reputation = 5; }), C.offerParty(12, H(9), () => 0))")).toBeNull();
+  const offer = await G(page, "(st.update((d) => { d.cafe.party = undefined; d.repLevel = 5; d.reputation = 400; }), C.offerParty(12, H(14, 30), () => 0))");
   expect(offer.minute).toBe(16 * 60);
   await G(page, "(t.set(12, H(15)), b.ordersPanel.show(), 0)");
   await page.locator('[data-party="accept"]').tap();
@@ -102,9 +101,9 @@ test("Tiệc sinh nhật: nhận ở bảng Đơn hàng, bốn người ra ngồ
   await G(page, "(() => { for (const c of cs.party) { biz.addReady(c.more, 3); b.serveTable(c.uid); } })()");
   expect(await G(page, "C.party.done")).toBe("ok");
   expect(await G(page, `s.money - ${m0} >= 150000 && s.reputation - ${r0} >= 3`)).toBe(true);
-  // ngồi thêm một lúc rồi cả nhóm về, bàn bẩn
+  // đứng chơi thêm một lúc rồi cả nhóm về
   expect(await G(page, "run(40, () => cs.party.length === 0)")).toBe(true);
-  expect(await G(page, "cs.dirty.size")).toBe(4);
+  expect(await G(page, "cs.dirty.size")).toBe(0);
   // ngày khác: chờ lâu quá thì tiệc hỏng, không thưởng
   await G(page, "(cs.clear(), t.set(13, H(14)), st.update((d) => { d.cafe.party = { day: 13, minute: H(14), accepted: true }; }), 0)");
   expect(await G(page, "run(60, () => cs.party.length === 4 && cs.party.every((c) => c.state === 'seated'))")).toBe(true);

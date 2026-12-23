@@ -65,7 +65,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
   const T = { ...TUNING, ...tune };
   const P = STYLES_OF_PLAY[style];
   let money = T.startMoney, rep = 0, repLevel = 1;
-  const tier: Record<UpgradeId, number> = { canopy: 0, machine: 0, menu: 0, seats: 0 };
+  const tier: Record<UpgradeId, number> = { canopy: 0, machine: 0, menu: 0 };
   const owned: Record<string, number> = {};
   const styles = new Set<number>([0]);
   const paper = { biz: 0 /* ngày có hiệu lực, 0 = chưa có */, sidewalkUntil: 0, healthUntil: 0, food: false, fire: false, power: false };
@@ -161,12 +161,12 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
       for (const it of CAFE_ITEMS) if (!cafe.has(it.id) && repLevel >= it.rep && money >= it.cost + 600_000 && P.smart) { pay(it.cost); cafe.add(it.id); }
       const music = P.smart && repLevel >= MUSIC.rep && day % 7 === 5 && money >= MUSIC.cost + 300_000;
       if (music) pay(MUSIC.cost);
-      const waiter = P.smart && repLevel >= 3 && tier.seats >= 1;
+      const waiter = P.smart && repLevel >= 3;
       if (waiter) pay(Math.min(WAITER.wage, Math.max(0, money)));
       cafeMul = music ? 1 + (MUSIC.rateMul - 1) * 3 / 16 : 1;
       cafeCap = waiter ? 1.06 : 1;   // chủ quán khỏi mang ly, dọn bàn nên pha được nhiều hơn một chút
       cafeExtra = cafe.has("pastry") ? 0.45 * (0.4 + PASTRY.more) * PASTRY.share * PASTRY.price : 0;
-      if (P.smart && repLevel >= PARTY.rep && tier.seats >= 1) { gain(Math.round(PARTY.chance * 0.7 * PARTY.bonus)); rep += PARTY.chance * 0.7 * PARTY.reputation; }
+      if (P.smart && repLevel >= PARTY.rep) { gain(Math.round(PARTY.chance * 0.7 * PARTY.bonus)); rep += PARTY.chance * 0.7 * PARTY.reputation; }
       if (cafe.size === CAFE_ITEMS.length) ms.cafeFull ??= day;
     }
     // khách vãng lai khoảng 3/4 lượng khách; khách quen không sang bên kia
@@ -175,7 +175,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     const r4Mul = T.r4 ? (dreamDay && day >= dreamDay ? DREAM.rate : 1) * (day >= FAIR.firstDay && day % 7 === 0 ? 1 + (FAIR.rateReg - 1) * 6 / 16 : 1) : 1;
     const modernMul = (T.r4 ? r4Mul : 1) * ch2Mul * cafeMul * (T.modern ? brandMul() * arcMul * (P.smart ? 1 + QR_BONUS : 1) : 1);
     const fee = (id: string) => PAPERS.find((p) => p.id === id)!.fee;
-    const wantDecor = Object.keys(owned).length > 0 || tier.seats > 0;
+    const wantDecor = Object.keys(owned).length > 0 || tier.menu > 0;
     if (wantDecor && paper.sidewalkUntil < day && money >= fee("sidewalk")) { pay(fee("sidewalk")); paper.sidewalkUntil = day + 6; }
     if (P.smart && paper.healthUntil && paper.healthUntil < day && money >= fee("health")) { pay(fee("health")); paper.healthUntil = day + 29; }
 
@@ -190,7 +190,6 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
         if (t + 1 >= 2 && !paper.biz) { extra += fee("biz"); pre.push(() => { paper.biz = day + 1; }); }
         if (u.id === "machine" && t + 1 >= 2 && !paper.fire) { extra += fee("fire"); pre.push(() => { paper.fire = true; }); }
         if (u.id === "machine" && t + 1 >= 2 && !paper.power) { extra += fee("power"); pre.push(() => { paper.power = true; }); }   // Phase 36
-        if (u.id === "seats" && paper.sidewalkUntil < day) { extra += fee("sidewalk"); pre.push(() => { paper.sidewalkUntil = day + 6; }); }
         if (t + 1 >= 2 && paper.biz > day) continue; // hồ sơ đang chờ trả kết quả
         options.push({ cost: u.cost[t] + extra, run: () => { for (const f of pre) f(); tier[u.id] = t + 1; } });
       }
@@ -262,7 +261,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
         cups += served;
         const sl = bySlot[slotAt(m)]; rev += served * sl.price; cst += served * sl.cost;
         gone += rivalMul < 1 ? arrive / rivalMul - arrive : 0;
-        lost += Math.max(0, arrive - cap) * 0.3 / (1 + tier.seats * 0.15); // hàng đầy thì khách mới không vào; một phần khách chờ lâu bỏ đi
+        lost += Math.max(0, arrive - cap) * 0.3 / (1 + tier.canopy * 0.15); // hàng đầy thì khách mới không vào; một phần khách chờ lâu bỏ đi
       }
       return { cups, lost, rev, cst, gone };
     };

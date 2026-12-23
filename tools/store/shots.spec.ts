@@ -71,10 +71,10 @@ test("ảnh App Store", async ({ page }, info) => {
   await scene(6, 9, 5, "sunny", 2);
   await G(page, "(() => { const p = b.brewPanel; void b.brew(biz.recipe('bacxiu')); p.debugPos = 0.5; })()");
   await page.waitForTimeout(900);
-  await G(page, "(() => { const p = b.brewPanel; p.hit(); p.hit(); p.debugPos = 0.47; })()");
+  await G(page, "(() => { const p = b.brewPanel; p.hit(); p.hit(); p.debugPos = 0.47; Object.assign(p.desk$, { cup: true, phin: 'cup', beans: 1, water: 1, drip: 0.55, cupIn: ['condensed', 'milk', 'coffee'], vol: { condensed: 0.15, milk: 0.35, coffee: 0.12 } }); p.drawCup(); p.render(); })()");
   await page.waitForTimeout(700);
   await page.screenshot({ path: out("06_pha_che") });
-  await G(page, "(() => { const p = b.brewPanel; p.debugPos = 0.5; p.hit(); p.hit(); p.debugPos = null; })()");
+  await G(page, "(() => { const p = b.brewPanel; Object.assign(p.desk$, { phin: 'rack', drip: 1 }); p.debugPos = 0.5; p.hit(); p.hit(); p.debugPos = null; })()");
   await page.waitForTimeout(1500);
   await G(page, "(b.stallPanel.close(), 0)");
   // 07. Thương hiệu quán (0.39)

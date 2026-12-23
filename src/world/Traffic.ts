@@ -25,6 +25,24 @@ const SCALE = 0.86;
 const MARGIN = 620;
 const KINDS: [string, number, number][] = [["moto_red", 3, 300], ["moto_blue", 3, 320], ["moto_grey", 1.5, 280], ["moto_ship", 1.5, 290], ["moto_girl", 1.5, 300], ["moto_office", 1.5, 320], ["moto_worker", 1.2, 310], ["moto_mom", 1.2, 310], ["cyclo", 0.35, 120], ["car_white", 1.2, 250], ["car_blue", 1.2, 240], ["taxi", 1, 250]];
 
+/** Bánh xe: sprite con (lật theo xe), đặt đúng tâm bánh trong ảnh; quay theo quãng đường. Dùng chung cho xe trên phố và xe của các lực lượng (StreetLaw). */
+export function dressWheels(box: { wheels?: Sprite[]; overs?: Sprite[] }, sp: Sprite, id: string, m: VehicleMeta, tex: Map<string, Texture>, rs: number): void {
+  if (!m.wheels?.length) return;
+  const pw = m.pw ?? m.w, ph = m.ph ?? m.h, W = Math.ceil(m.w * SCALE * rs), Hh = Math.ceil(m.h * SCALE * rs);
+  if (!box.wheels) {
+    box.wheels = m.wheels.map(() => { const s = new Sprite(); s.anchor.set(0.5); sp.addChild(s); return s; });
+    box.overs = m.wheels.map((w) => { const s = new Sprite(); s.anchor.set(0.5); s.visible = !!w.over; sp.addChild(s); return s; });
+  }
+  m.wheels.forEach((w, i) => {
+    const t = tex.get(id + ":w" + i), s = box.wheels![i];
+    if (t) s.texture = t;
+    s.position.set((w.x / pw - m.ax) * W, (w.y / ph - m.ay) * Hh);
+    const o = box.overs?.[i], to = w.over ? tex.get(id + ":o" + i) : undefined;
+    if (o && to) { o.texture = to; o.visible = true; o.position.copyFrom(s.position); } else if (o) o.visible = false;
+  });
+}
+export function wheelRadius(m: VehicleMeta, i: number): number { const w = m.wheels![i]; return Math.max(8, w.R / (m.pw ?? m.w) * m.w * SCALE); }
+
 /** Số xe mỗi giây trên một làn. */
 export function trafficRate(minute: number, kind: Wx): number {
   const h = minute / 60;
@@ -96,25 +114,8 @@ export class Traffic {
     this.placeWheels(v);
   }
 
-  /** Bánh xe: sprite con (lật theo xe), đặt đúng tâm bánh trong ảnh; quay theo quãng đường (xem update). */
-  private placeWheels(v: Vehicle): void {
-    const m = this.meta[v.id];
-    if (!m.wheels?.length) return;
-    const pw = m.pw ?? m.w, ph = m.ph ?? m.h, W = Math.ceil(m.w * 0.86 * this.rs), Hh = Math.ceil(m.h * 0.86 * this.rs);
-    if (!v.wheels) {
-      v.wheels = m.wheels.map(() => { const s = new Sprite(); s.anchor.set(0.5); v.sp.addChild(s); return s; });
-      v.overs = m.wheels.map((w) => { const s = new Sprite(); s.anchor.set(0.5); s.visible = !!w.over; v.sp.addChild(s); return s; });
-    }
-    m.wheels.forEach((w, i) => {
-      const t = this.tex.get(v.id + ":w" + i);
-      const s = v.wheels![i];
-      if (t) s.texture = t;
-      s.position.set((w.x / pw - m.ax) * W, (w.y / ph - m.ay) * Hh);
-      const o = v.overs?.[i], to = w.over ? this.tex.get(v.id + ":o" + i) : undefined;
-      if (o && to) { o.texture = to; o.visible = true; o.position.copyFrom(s.position); } else if (o) o.visible = false;
-    });
-  }
-  private wheelRadius(v: Vehicle, i: number): number { const m = this.meta[v.id], w = m.wheels![i]; return Math.max(8, w.R / (m.pw ?? m.w) * m.w * 0.86); }
+  private placeWheels(v: Vehicle): void { dressWheels(v, v.sp, v.id, this.meta[v.id], this.tex, this.rs); }
+  private wheelRadius(v: Vehicle, i: number): number { return wheelRadius(this.meta[v.id], i); }
   /** Chân xả khói (toạ độ phố) tương đối so với đuôi xe. */
   exhaust(v: Vehicle): { x: number; y: number } {
     const big = v.id === "bus" || v.id.startsWith("car") || v.id === "taxi" || v.id.includes("car");

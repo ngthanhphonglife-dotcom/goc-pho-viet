@@ -15,7 +15,7 @@ export class UpgradePanel extends Modal {
     const head = el("div", "up-head", this.body);
     head.dataset.up = "stall";
     el("strong", "up-stall", head, `Quầy Lv.${lv} — ${STALL_NAMES[lv]}`);
-    el("span", "up-hint", head, lv >= 4 ? "Quầy đã ở cấp cao nhất!" : `Nâng cả 4 hạng mục lên mức ${lv} để quầy lên Lv.${lv + 1}`);
+    el("span", "up-hint", head, lv >= 4 ? "Quầy đã ở cấp cao nhất!" : `Nâng cả 3 hạng mục lên mức ${lv} để quầy lên Lv.${lv + 1}`);
     el("span", "up-money", head, "Đang có: " + formatMoney(this.money())).dataset.up = "money";
     const list = el("div", "up-list", this.body);
     for (const u of UPGRADES) {
@@ -39,7 +39,7 @@ export class UpgradePanel extends Modal {
         b.disabled = why !== null;
       }
     }
-    const cafe = button("", this.body, "Dịch vụ quán: phục vụ bàn, tủ bánh, đêm nhạc, đặt tiệc ›", () => { this.close(); this.onCafe(); });
+    const cafe = button("", this.body, "Dịch vụ quán: phục vụ, tủ bánh, đêm nhạc, đặt tiệc ›", () => { this.close(); this.onCafe(); });
     cafe.dataset.panel = "cafe";
     cafe.classList.add("up-plans");
     const plans = button("", this.body, "Kế hoạch lớn: người phụ bán, góp sức cho phố ›", () => { this.close(); this.onPlans(); });

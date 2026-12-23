@@ -75,6 +75,8 @@ test("Ảnh trang giới thiệu", async ({ page }, info) => {
   await page.keyboard.press("Escape"); await page.waitForTimeout(700);
   // 2) quầy pha toàn màn hình
   await G(page, "(b.brewPanel.show(b.biz.recipe('sua'), { look: 'chunam', name: 'Chú Năm' }), 0)");
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(1200);
+  await G(page, "(() => { const p = b.brewPanel; Object.assign(p.desk$, { cup: true, phin: 'cup', beans: 2, water: 1, drip: 0.6, cupIn: ['condensed', 'coffee'], vol: { condensed: 0.15, coffee: 0.2 } }); p.drawCup(); p.render(); })()");
+  await page.waitForTimeout(500);
   await snap(page, 2);
 });

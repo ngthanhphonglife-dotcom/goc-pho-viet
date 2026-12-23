@@ -1,3 +1,4 @@
+import { STAND_SPOTS } from "../world/stall";
 import { Roles } from "../core/Roles";
 import { Brand } from "../core/Brand";
 import { BrandPanel } from "../screens/BrandPanel";
@@ -552,7 +553,7 @@ export class Boot {
     };
     this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
     cs.rate = () => this.tutorial.holdCustomers ? 0 : Math.min(RATE_MAX, finalRate(customerRate(this.state.value.minuteOfDay, this.time.kind, this.state.value.reputation, this.upgrades.shelter), this.rateParts()) * this.big.rateMul(this.state.value.day, this.state.value.minuteOfDay) * this.fair.rateMul(this.state.value.day, this.state.value.minuteOfDay) * (this.musicNow ? MUSIC.rateMul : 1) * this.dream.rateMul(this.state.value.day) * this.ch2.rateMul());   // Phase 57: mở chuỗi thì cái tên quán được biết nhiều hơn   // Phase 47 / 48: hội chợ đông khách; Phase 47: bão, ngập vắng khách; nắng gắt có dù quạt thì đông hơn
-    cs.patienceMul = () => this.upgrades.patienceMul * this.dream.patienceMul * this.ch2.patienceMul() * (cs.dirty.size ? 0.9 : 1);   // Phase 51: bàn bẩn thì khách ngại   // Phase 50: quán có chỗ ngồi, khách chờ được lâu hơn
+    cs.patienceMul = () => this.upgrades.patienceMul * this.dream.patienceMul * this.ch2.patienceMul();   // Phase 50: quán có chỗ ngồi, khách chờ được lâu hơn
     cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay) * this.big.drainMul(this.state.value.day, this.state.value.minuteOfDay);
     cs.pick = (type) => this.pickRecipe(type);
     cs.iconOf = (id) => this.biz.recipe(id).icon;
@@ -711,7 +712,8 @@ export class Boot {
     this.lawPanel.showForces = () => this.forcesOn;
     this.events.onService = (force, label, stay, extra) => this.callForce(force, label, undefined, stay, extra);
     // 0.33.1: xe công vụ dừng đèn đỏ; khói, nốt nhạc, còi xe ưu tiên
-    this.world.law.stops = () => (this.world.signals.enabled ? [{ x: JUNCTION.stopNear, red: this.world.signals.main !== "green" }, ...(this.world.crossing.enabled ? [{ x: CROSSING.stopNear, red: this.world.crossing.main !== "green" }] : [])] : []);
+    this.world.law.stops = () => this.world.playerStops.concat(this.world.signals.enabled ? [{ x: JUNCTION.stopNear, red: this.world.signals.main !== "green" }, ...(this.world.crossing.enabled ? [{ x: CROSSING.stopNear, red: this.world.crossing.main !== "green" }] : [])] : []);
+    this.world.onKerb = () => { if (this.screen === "game") this.ui.toast("Muốn sang bên kia thì đi ở vạch kẻ trắng nhé.", 2200); };
     this.world.law.onFx = (kind, x, y) => this.world.vfx.emit(kind, x, y, kind === "smoke" ? 2 : 5);
     this.world.law.onSiren = () => { this.sirens++; if (this.screen === "game") sfx.play("siren"); };
     this.world.traffic.onRunner = (v) => this.caughtRunner(v.uid, v.id);
@@ -840,7 +842,7 @@ export class Boot {
     this.world.customers.seats = () => this.seatList();
     this.world.customers.sitChance = () => (this.seatsOn && !this.cafe.partySoon(this.state.value.day, this.state.value.minuteOfDay) ? 0.45 : 0);   // 0.101.100: sắp có tiệc thì chừa bàn
     this.world.customers.onSit = () => this.tableStat((t) => { t.sat++; });
-    this.ordersPanel.tables = { seats: () => this.seatList(), serve: (uid) => this.serveTable(uid), brew: (uid) => void this.brewTable(uid), clean: (i) => this.cleanTable(i) };
+    this.ordersPanel.tables = { seats: () => this.seatList(), serve: (uid) => this.serveTable(uid), brew: (uid) => void this.brewTable(uid) };
     this.world.onTick(() => { if (this.screen === "game" && this.dream.enabled) this.world.setShop(this.dream.stage, this.achievements.profile.shop); });
     this.setupCafe();
     // Phase 56: quán đối diện — ki-ốt bên kia đường kéo bớt khách vãng lai
@@ -1048,6 +1050,9 @@ export class Boot {
       // save cũ chưa có cấp uy tín → lấy theo điểm hiện có, không hiện bảng lên cấp dồn
       if (this.state.value.repLevel === undefined) this.state.patchQuiet({ repLevel: levelOf(this.state.value.reputation) });
       this.quests.setCount("rep", this.state.value.reputation);
+      const seatBack = this.upgrades.refundSeats();   // 0.101.103: bỏ bàn ghế quanh xe, hoàn tiền đã mua
+      if (seatBack) window.setTimeout(() => this.ui.toast(`Quán không kê bàn ghế quanh xe nữa: hoàn lại ${formatMoney(seatBack)} tiền bàn ghế đã mua.`, 4600), 1800);
+      this.clearCartSpot();
       this.showStall();
       this.showDecor();
       this.applyLook();
@@ -1167,7 +1172,7 @@ export class Boot {
     const c2 = this.cart2Tick(dt, minute);
     this.world.setSpecials(this.specials.onMenu.map((r) => ({ name: r.name, price: r.price })));   // Phase 46: tấm giấy món của quán trên bảng phấn
     const hidden = this.world.life?.hidden;
-    if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai") || c2 === "mai" || this.seatsOn) hidden.add("mai"); }   // Mai ngồi sẵn ở ghế số 0: khi quán có bàn ghế cho khách thì nhường chỗ (ẩn hẳn, không lúc ẩn lúc hiện)
+    if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai") || c2 === "mai" ) hidden.add("mai"); }   // Mai đang phụ quán (ẩn hẳn, không lúc ẩn lúc hiện)
     if (!duty.length || this.summarizing || this.talking) return;
     const cs = this.world.customers;
     for (const d of duty) {
@@ -1195,7 +1200,6 @@ export class Boot {
       if (!this.world.waiter.shown && run.t >= this.staff.deliverEvery(d.id)) {
         const ask = cs.seated.find((c) => c.more && (c.more === PASTRY.id || this.biz.ready.some((x) => x.recipe === c.more)));
         if (ask) { run.t = 0; run.serveT = 0.8; this.staffWorked(d.id, 0.5); this.serveTable(ask.uid, true); continue; }
-        if (cs.dirty.size) { run.t = 0; run.serveT = 0.8; this.cleanTable([...cs.dirty][0], true); continue; }
       }
       const want = this.staffNeed() ?? this.staffStock(d.id);   // Phase 63: không có đơn thì pha sẵn món bán chạy
       if (want) { run.brewing = want.id; run.left = this.staff.brewTime(d.id, this.upgrades.brewEase); continue; }
@@ -2093,10 +2097,20 @@ export class Boot {
 
   // ---------------------------------------------------------------- nâng cấp quầy (Phase 12)
 
+  /** 0.101.103: xe cà phê dời xuống gần đường: đồ trang trí đang đặt đúng chỗ đó (hoặc chỗ khách đứng uống) thì dạt sang hai bên. */
+  private clearCartSpot(): void {
+    let side = 0;
+    for (const p of this.decor.placed.filter((q) => q.y > 1530 && q.x > 1230 && q.x < 1990)) {
+      const left = p.x < 1610;
+      this.decor.move(p.uid, left ? 1010 - (side % 3) * 90 : 2230 + (side % 4) * 100, left ? 1600 : 1600);
+      side++;
+    }
+  }
+
   /** Đổi hình quầy trên phố theo mức nâng cấp hiện có. */
   showStall(): void {
     const l = this.upgrades.levels;
-    this.world.setVariants({ canopy: l.canopy, machine: l.machine, menu: l.menu, seats: l.seats, stall: this.upgrades.stallLevel, style: this.decor.style });
+    this.world.setVariants({ canopy: l.canopy, machine: l.machine, menu: l.menu, stall: this.upgrades.stallLevel, style: this.decor.style });
   }
 
   // ---------------------------------------------------------------- trang trí (Phase 13)
@@ -2325,7 +2339,7 @@ export class Boot {
     const lv = currentLevel(this.state.value), why = this.brand.signBlocked(lv), n = this.brand.nextSign();
     if (why || !n || !this.brand.buySign(lv)) { sfx.play("error"); this.ui.toast(why ?? "Chưa mua được."); return; }
     sfx.play("buy");
-    this.ui.toast(`Đã treo ${n.name} — người đi ngang nhớ tên quán hơn`, 2800);
+    this.ui.toast(`Xong rồi: ${n.name}. Người đi ngang nhớ tên quán hơn`, 2800);
     this.world.setBrandSign(this.brand.data.sign);
     this.saveNow();
     this.brandPanel.show();
@@ -2623,7 +2637,7 @@ export class Boot {
       else C.patchParty((q) => { q.started = false; q.served = 0; });
       return;
     }
-    if (late) { this.partyFail("Không còn đủ bàn trống, nhóm tiệc sinh nhật đi nơi khác rồi."); return; }
+    if (late) { this.partyFail("Quanh xe không còn đủ chỗ đứng, nhóm tiệc sinh nhật đi nơi khác rồi."); return; }
     const guests = cs.spawnParty(PARTY.size);
     if (!guests) return;
     C.patchParty((q) => { q.started = true; q.served = 0; });
@@ -2668,15 +2682,13 @@ export class Boot {
     this.waiterT += dt;
     if (this.waiterT < WAITER.every) return;
     const ask = cs.seated.find((c) => c.state === "seated" && c.more && (c.more === PASTRY.id || this.biz.ready.some((x) => x.recipe === c.more)));
-    const dirty = ask ? undefined : [...cs.dirty].find((i) => cs.seats()[i]);
-    if (!ask && dirty === undefined) return;
+    if (!ask) return;
     this.waiterT = 0;
     const day = this.state.value.day, paid = this.cafe.payWaiter(day);
     if (paid < 0) { this.waiterOff = day; this.ui.toast(`Không đủ tiền trả công ${WAITER.name} hôm nay, cậu ấy nghỉ.`, 3000); return; }
-    if (paid) { this.serviceCost(paid); this.ui.toast(`${WAITER.name} phục vụ bàn đến làm: trả công hôm nay −${formatMoney(paid)}.`, 2600); this.saveNow(); }
+    if (paid) { this.serviceCost(paid); this.ui.toast(`${WAITER.name} phục vụ đến làm: trả công hôm nay −${formatMoney(paid)}.`, 2600); this.saveNow(); }
     const at = (i: number) => { const s = cs.seats()[i]; return { x: s.x + (s.dir === 1 ? -58 : 58), y: s.y + 14 }; };
-    if (ask) W.go(at(ask.seat ?? 0), () => this.serveTable(ask.uid, true), ask.more !== PASTRY.id);
-    else W.go(at(dirty!), () => this.cleanTable(dirty!, true), false);
+    W.go(at(ask.seat ?? 0), () => this.serveTable(ask.uid, true), ask.more !== PASTRY.id);
   }
 
   /** Phase 71: lý do chưa đi chơi được (null = được). */
@@ -2755,7 +2767,7 @@ export class Boot {
     if (a === "hire") {
       if (!this.cafe.setWaiter(true)) { sfx.play("error"); this.ui.toast(this.cafe.waiterBlocked ?? "Chưa thuê được."); return; }
       this.waiterOff = 0;
-      this.ui.toast(`Đã thuê ${WAITER.name} phục vụ bàn: ${formatMoney(WAITER.wage)} mỗi ngày có làm.`);
+      this.ui.toast(`Đã thuê ${WAITER.name} phục vụ: ${formatMoney(WAITER.wage)} mỗi ngày có làm.`);
     } else if (a === "fire") { this.cafe.setWaiter(false); this.ui.toast(`${WAITER.name} nghỉ làm từ hôm nay.`); }
     else if (a === "music") {
       if (!this.cafe.bookMusic(s.day, s.minuteOfDay)) { sfx.play("error"); this.ui.toast(this.cafe.musicBlocked(s.day, s.minuteOfDay) ?? "Chưa đặt được."); return; }
@@ -2764,7 +2776,7 @@ export class Boot {
     } else {
       if (!this.cafe.partyOffer(s.day, s.minuteOfDay)) return;
       this.cafe.acceptParty();
-      this.ui.toast(`Đã nhận đặt tiệc lúc ${Math.floor(this.cafe.party!.minute / 60)}:00. Nhớ dọn bàn và pha sẵn vài ly nhé.`, 3200);
+      this.ui.toast(`Đã nhận đặt tiệc lúc ${Math.floor(this.cafe.party!.minute / 60)}:00. Nhớ pha sẵn vài ly nhé.`, 3200);
     }
     sfx.play("buy");
     this.saveNow();
@@ -2792,7 +2804,7 @@ export class Boot {
     this.state.update((s) => { const t = this.today(s); s.money += price; t.revenue += price; t.cakes = (t.cakes ?? 0) + 1; });
     this.achievements.bump({ revenue: price });
     sfx.play("coin");
-    this.ui.toast(`${byStaff ? "Người phụ mang bánh ra" : "Mang bánh ra"}: +${formatMoney(price)}`, 2000);
+    this.ui.toast(`${byStaff ? "Người phụ đưa bánh" : "Đưa bánh"}: +${formatMoney(price)}`, 2000);
     for (const d of this.daily.count("revenue", price)) this.ui.toast(`Xong việc hằng ngày: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
     for (const d of this.eventq.count("revenue", price)) this.ui.toast(`Xong nhiệm vụ sự kiện: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
     if (party) this.partyServed();
@@ -2800,16 +2812,11 @@ export class Boot {
     this.ordersPanel.render();
   }
 
-  /** Phase 51: các chỗ ngồi theo bàn ghế đã nâng cấp (dời theo quầy) và quán có mặt bằng. */
+  /** 0.101.103: bốn chỗ khách đứng lại uống cạnh xe (trước là bàn ghế — Phase 51). */
   seatList(): Seat[] {
     if (!this.seatsOn) return [];
-    const dx = this.world.customers.dx, t = this.upgrades.tier("seats");
-    const S = (x: number, y: number, dir: 1 | -1, tx: number, ty: number, z?: number): Seat => ({ x: x + dx, y, dir, tx: tx + dx, ty, z });
-    const out = [S(1560, 1640, 1, 1655, 1572, 1641), S(1710, 1690, -1, 1655, 1572, 1691)];
-    if (t >= 1) out.push(S(1310, 1612, 1, 1385, 1532, 1691), S(1445, 1636, -1, 1385, 1532, 1691));
-    if (t >= 3) out.push(S(955, 1660, 1, 1005, 1602, 1691), S(1050, 1684, -1, 1005, 1602, 1691));
-    if (this.dream.open) for (const tx of [2858, 3066]) out.push({ x: tx - 46, y: 1316, dir: 1, tx, ty: 1272 }, { x: tx + 46, y: 1316, dir: -1, tx, ty: 1272 });
-    return out;
+    const dx = this.world.customers.dx;
+    return STAND_SPOTS.map((q) => ({ x: q.x + dx, y: q.y, dir: q.dir, tx: q.x + dx, ty: q.y }));
   }
   private tableStat(fn: (t: { sat: number; served: number; cleaned: number }) => void): void {
     this.state.update((s) => { const d = this.today(s); fn((d.tables ??= { sat: 0, served: 0, cleaned: 0 })); });
@@ -2820,7 +2827,7 @@ export class Boot {
     if (!cu?.more) return;
     if (cu.more === PASTRY.id) { this.pastrySale(cu, byStaff); return; }
     const q = this.biz.takeReady(cu.more);
-    if (q === null) { if (!byStaff) { sfx.play("error"); this.ui.toast("Khay chưa có ly này. Pha cho bàn trước nhé."); } return; }
+    if (q === null) { if (!byStaff) { sfx.play("error"); this.ui.toast("Khay chưa có ly này. Pha ly này trước nhé."); } return; }
     this.tableSale(cu, q, byStaff);
   }
   /** Phase 51: pha ngay cho khách ngồi bàn. */
@@ -2830,7 +2837,7 @@ export class Boot {
     const r = this.biz.recipe(cu.more);
     if (this.biz.canMake(r) < 1) return;
     this.ordersPanel.close();
-    const q = await this.brewPanel.show(r, { look: cu.look, name: "Khách ngồi bàn", say: `Cho thêm một ${unitOf(r)} ${r.name.toLowerCase()} nha!` });
+    const q = await this.brewPanel.show(r, { look: cu.look, name: "Khách đứng uống", say: `Cho thêm một ${unitOf(r)} ${r.name.toLowerCase()} nha!` });
     if (this.abortTalk || this.screen !== "game") return;
     const q2 = q === null ? null : this.biz.use(r, q);
     if (q2 !== null) {
@@ -2857,21 +2864,11 @@ export class Boot {
     this.tableStat((t) => { t.served++; });
     this.achievements.bump({ cups: 1, revenue: sale.price, tips: sale.tip, happy: sale.mood === "happy" ? 1 : 0, perfect: q === 3 ? 1 : 0 });
     sfx.play("coin");
-    this.ui.toast(`${byStaff ? "Người phụ mang ra bàn" : "Mang ra bàn"}: +${formatMoney(sale.price)}${sale.tip ? ` (tip +${formatMoney(sale.tip)})` : ""}`, 2200);
+    this.ui.toast(`${byStaff ? "Người phụ đưa thêm ly" : "Đưa thêm ly"}: +${formatMoney(sale.price)}${sale.tip ? ` (tip +${formatMoney(sale.tip)})` : ""}`, 2200);
     if (cu.party) this.partyServed();
     this.saveNow();
     this.ordersPanel.render();
   }
-  /** Phase 51: dọn bàn (người chơi tốn chút sức; người phụ dọn giúp thì không). */
-  cleanTable(i: number, byStaff = false): void {
-    if (!this.world.customers.clean(i)) return;
-    if (!byStaff && this.health.enabled && this.state.value.health) this.health.add(-0.3, this.state.value.day);
-    this.tableStat((t) => { t.cleaned++; });
-    sfx.play("tap");
-    if (!byStaff) this.ui.toast("Đã dọn bàn, sạch sẽ đón khách mới.", 1800);
-    this.ordersPanel.render();
-  }
-
   /** Phase 59: vẽ phố theo năm tháng; tới ngày thì kể chuyện người quen hoặc báo đổi thay. */
   growthTick(): void {
     const inGame = this.screen === "game", s = this.state.value, day = s.day, G = this.growth;

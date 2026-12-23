@@ -21,10 +21,10 @@ export const OFFICER: Record<InspectKind, { id: string; name: string }> = {
 export class Inspections {
   constructor(private state: GameState, private papers: Papers) {}
 
-  /** Quán có đang dùng thêm vỉa hè không (bàn ghế thêm hoặc đồ trang trí). */
+  /** Quán có đang dùng thêm vỉa hè không (đồ trang trí). */
   get usingSidewalk(): boolean {
     const s = this.state.value;
-    return (s.upgrades?.seats ?? 0) > 0 || (s.decor?.placed.length ?? 0) > 0;
+    return (s.decor?.placed.length ?? 0) > 0;
   }
   warnings(kind: InspectKind): number { return this.papers.data.warn?.[kind] ?? 0; }
 
@@ -45,7 +45,7 @@ export class Inspections {
     if (!missing.length) {
       const bonus = this.papers.data.lastOk?.[kind] === day ? 0 : REP_OK[kind];
       const ok = kind === "sidewalk"
-        ? `Giấy phép còn hạn tới hết Ngày ${this.papers.doc("sidewalk")!.until}, bàn ghế xếp gọn, có chừa lối đi. Cảm ơn chủ quán đã chấp hành.`
+        ? `Giấy phép còn hạn tới hết Ngày ${this.papers.doc("sidewalk")!.until}, đồ đạc xếp gọn, có chừa lối đi. Cảm ơn chủ quán đã chấp hành.`
         : "Giấy khám sức khoẻ còn hạn, đã ký cam kết, đá và ly được che đậy sạch sẽ. Quầy đạt yêu cầu, cảm ơn chủ quán.";
       return { kind, result: "ok", fine: 0, reputation: bonus, missing, lines: [intro, ok] };
     }
@@ -53,7 +53,7 @@ export class Inspections {
     const where = kind === "sidewalk" ? "Uỷ ban phường" : "trạm y tế phường";
     if (this.warnings(kind) < 1) {
       return { kind, result: "warn", fine: 0, reputation: 0, missing, lines: [intro,
-        kind === "sidewalk" ? `Quán đang bày bàn ghế, đồ trang trí trên vỉa hè mà chưa có ${what}. Lần này tôi nhắc nhở.` : `Quầy còn thiếu: ${what}. Lần này tôi nhắc nhở và hướng dẫn.`,
+        kind === "sidewalk" ? `Quán đang bày đồ trang trí trên vỉa hè mà chưa có ${what}. Lần này tôi nhắc nhở.` : `Quầy còn thiếu: ${what}. Lần này tôi nhắc nhở và hướng dẫn.`,
         `Chủ quán ra ${where} làm cho đủ nhé. Lần kiểm tra sau còn thiếu là phải lập biên bản.`] };
     }
     const fine = Math.min(FINE[kind], Math.max(0, this.state.value.money));

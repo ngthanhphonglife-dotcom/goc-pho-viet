@@ -21,7 +21,7 @@ test("Phase 12: nâng cấp quầy — mua, điều kiện, tác dụng, đổi 
   const shown = () => G(page, "w.shownVariants.slice().sort()");
 
   // --- ván mới: quầy Lv.1, hình như cũ (mức 0 của từng món, không có trang hoàng) ---
-  expect(await G(page, "[up.stallLevel, up.levels]")).toEqual([1, { canopy: 0, machine: 0, menu: 0, seats: 0 }]);
+  expect(await G(page, "[up.stallLevel, up.levels]")).toEqual([1, { canopy: 0, machine: 0, menu: 0 }]);
   expect(await shown()).toEqual(["canopy_0", "chalkboard", "machine_0"]);
   expect(await G(page, "[up.shelter, up.brewEase, up.rateMul, up.patienceMul]")).toEqual([0, 1, 1, 1]);
   await page.screenshot({ path: shot(info, "stall_lv1") });
@@ -30,7 +30,7 @@ test("Phase 12: nâng cấp quầy — mua, điều kiện, tác dụng, đổi 
   await page.locator('[data-action="upgrade"]').tap();
   await expect(panel).toBeVisible();
   await expect(panel.locator('[data-up="stall"]')).toContainText("Quầy Lv.1 — Xe cà phê nhỏ");
-  await expect(panel.locator(".up-card")).toHaveCount(4);
+  await expect(panel.locator(".up-card")).toHaveCount(3);
   await expect(panel.locator('[data-buy="canopy"]')).toContainText("150.000đ");
   await expect(panel.locator(".up-card .btn:disabled")).toHaveCount(0); // 1.000.000đ đủ mua mức 1 của món nào cũng được
   const vp = page.viewportSize()!;
@@ -55,12 +55,12 @@ test("Phase 12: nâng cấp quầy — mua, điều kiện, tác dụng, đổi 
   await G(page, "st.update({ money: 50_000 })");
   expect(await G(page, "[up.blocked('menu'), up.buy('menu'), s.money, up.tier('menu')]")).toEqual(["money", 0, 50_000, 0]);
 
-  // --- mua đủ 4 món mức 1 → quầy lên Lv.2, có dây cờ ---
-  await G(page, "(st.update({ money: 1_000_000 }), b.buyUpgrade('machine'), b.buyUpgrade('menu'))");
+  // --- mua đủ 3 món mức 1 → quầy lên Lv.2, có dây cờ ---
+  await G(page, "(st.update({ money: 1_000_000 }), b.buyUpgrade('machine'))");
   expect(await G(page, "up.stallLevel")).toBe(1);
-  await G(page, "b.buyUpgrade('seats')");
-  expect(await G(page, "[up.stallLevel, s.money]")).toEqual([2, 1_000_000 - 250_000 - 100_000 - 120_000]);
-  expect(await shown()).toEqual(["canopy_1", "cart_deco_2", "chalkboard_1", "machine_1", "seats_1"]);
+  await G(page, "b.buyUpgrade('menu')");
+  expect(await G(page, "[up.stallLevel, s.money]")).toEqual([2, 1_000_000 - 250_000 - 100_000]);
+  expect(await shown()).toEqual(["canopy_1", "cart_deco_2", "chalkboard_1", "machine_1"]);
   await expect(panel.locator('[data-up="stall"]')).toContainText("Quầy Lv.2 — Xe cà phê khang trang");
   await expect(page.locator(".toast")).toContainText("Quầy lên Lv.2");
 
@@ -78,11 +78,11 @@ test("Phase 12: nâng cấp quầy — mua, điều kiện, tác dụng, đổi 
 
   // --- lên tối đa: uy tín đủ cấp (mức 3 cần Lv.3, nay cần nhiều điểm hơn), đủ giấy tờ và tiền → mỗi món 3 mức, quầy Lv.4, không mua thêm được ---
   await G(page, "(st.update({ money: 20_000_000, reputation: 300, repLevel: 5 }), b.papers.grantAll(), void 0)");
-  await G(page, "(() => { for (const id of ['canopy', 'machine', 'menu', 'seats']) { b.buyUpgrade(id); b.buyUpgrade(id); b.buyUpgrade(id); } })()");
-  expect(await G(page, "[up.stallLevel, up.levels, up.blocked('canopy'), up.nextCost('canopy')]")).toEqual([4, { canopy: 3, machine: 3, menu: 3, seats: 3 }, "max", null]);
-  expect(await G(page, "s.money")).toBe(20_000_000 - (900_000 + 2_800_000) - (1_500_000 + 4_500_000) - (700_000 + 2_200_000) - (800_000 + 2_500_000));
-  expect(await shown()).toEqual(["canopy_3", "cart_deco_4", "chalkboard_3", "machine_3", "seats_3"]);
-  await expect(panel.locator(".up-card.max")).toHaveCount(4);
+  await G(page, "(() => { for (const id of ['canopy', 'machine', 'menu']) { b.buyUpgrade(id); b.buyUpgrade(id); b.buyUpgrade(id); } })()");
+  expect(await G(page, "[up.stallLevel, up.levels, up.blocked('canopy'), up.nextCost('canopy')]")).toEqual([4, { canopy: 3, machine: 3, menu: 3 }, "max", null]);
+  expect(await G(page, "s.money")).toBe(20_000_000 - (900_000 + 2_800_000) - (1_500_000 + 4_500_000) - (700_000 + 2_200_000));
+  expect(await shown()).toEqual(["canopy_3", "cart_deco_4", "chalkboard_3", "machine_3"]);
+  await expect(panel.locator(".up-card.max")).toHaveCount(3);
   await expect(panel.locator(".up-card .btn")).toHaveCount(0);
   await expect(panel.locator('[data-up="stall"]')).toContainText("Quầy Lv.4 — Quán cà phê góc phố");
   card = (await panel.locator(".card").boundingBox())!;
@@ -101,8 +101,8 @@ test("Phase 12: nâng cấp quầy — mua, điều kiện, tác dụng, đổi 
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await page.waitForTimeout(600);
-  expect(await G(page, "[up.stallLevel, up.levels]")).toEqual([4, { canopy: 3, machine: 3, menu: 3, seats: 3 }]);
-  expect(await shown()).toEqual(["canopy_3", "cart_deco_4", "chalkboard_3", "machine_3", "seats_3"]);
+  expect(await G(page, "[up.stallLevel, up.levels]")).toEqual([4, { canopy: 3, machine: 3, menu: 3 }]);
+  expect(await shown()).toEqual(["canopy_3", "cart_deco_4", "chalkboard_3", "machine_3"]);
 
   // --- save cũ (chưa có nâng cấp): hình quầy về ban đầu ---
   await G(page, "g.demo()");

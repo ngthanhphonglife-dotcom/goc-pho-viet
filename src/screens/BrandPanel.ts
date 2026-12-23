@@ -36,7 +36,7 @@ export class BrandPanel extends Modal {
     const sg = el("div", "pp-card valid", this.body);
     sg.dataset.brand = "sign";
     const hs = el("div", "pp-head", sg);
-    el("strong", "", hs, "Bảng hiệu");
+    el("strong", "", hs, "Biển tên trên xe");
     el("span", "pp-chip " + (d.sign ? "valid" : "none"), hs, d.sign ? SIGNS[d.sign - 1].name : "Chưa có");
     const n = b.nextSign();
     if (n) {
@@ -48,7 +48,7 @@ export class BrandPanel extends Modal {
       const btn = button("primary", row, formatMoney(n.price), this.act.sign);
       btn.dataset.brand = "buy-sign";
       btn.disabled = why !== null;
-    } else el("span", "pp-why", sg, "Đã có hộp đèn tên quán, sáng cả buổi tối.");
+    } else el("span", "pp-why", sg, "Biển tên trên xe đã sơn nổi và có đèn rọi, sáng cả buổi tối.");
     // ly in tên
     const cu = el("div", "pp-card valid", this.body);
     cu.dataset.brand = "cups";

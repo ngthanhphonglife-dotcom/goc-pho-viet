@@ -6,7 +6,7 @@ import { boot, enterDemo, type Safe } from "./helpers";
 const W = (page: Page, fn: string) => page.evaluate(`(() => { const w = window.__gpv.world; return ${fn}; })()`) as Promise<any>;
 const me = (page: Page) => W(page, "({ ...w.player.pos, moving: w.player.moving, anim: w.player.c.anim, dir: w.player.c.dir, home: w.player.atHome })");
 const step = (page: Page, s: number) => W(page, `w.step(${s})`);
-const HOME = { x: 1742, y: 1395 };
+const HOME = { x: 1742, y: 1545 };
 
 /** Toạ độ trang của một điểm trên phố (đã đưa vào giữa màn hình, kiểm tra không bị UI che). */
 async function screenOf(page: Page, wx: number, wy: number, center = true) {
@@ -73,7 +73,8 @@ test("Phase 4: chạm để đi, tìm đường, tương tác khi tới nơi", a
   expect(m.moving).toBe(false);
   expect(m.anim).toBe("idle");
   const cam = await W(page, "w.camera");
-  expect(Math.abs(cam.center - m.x), "Camera không theo nhân vật").toBeLessThan(60);
+  const seen = Math.min(cam.worldWidth - cam.viewWidth / 2, Math.max(cam.viewWidth / 2, m.x));   // màn ngang thấy trọn khu đầu thì máy quay đứng yên
+  expect(Math.abs(cam.center - seen), "Camera không theo nhân vật").toBeLessThan(60);
   // suốt đường đi không xuyên vật cản
   expect(await W(page, `w.nav.blocked(${m.x}, ${m.y})`)).toBe(false);
 
@@ -101,7 +102,7 @@ test("Phase 4: chạm để đi, tìm đường, tương tác khi tới nơi", a
   await page.evaluate(() => (window as any).__gpv.dialogue.close());
 
   // chạm xe cà phê → vòng ra sau quầy rồi mới mở Quầy hàng
-  const cart = await screenOf(page, 1700, 1420);
+  const cart = await screenOf(page, 1700, 1570);
   expect(cart.ok).toBe(true);
   await page.mouse.click(cart.x, cart.y);
   await step(page, 0.3);
@@ -141,13 +142,14 @@ test("Phase 4: joystick, bàn phím, vật cản, biên phố, lưu vị trí", 
   expect((await me(page)).dir).toBe(-1);
 
   // không xuyên xe cà phê: đứng trước xe, đẩy lên
-  await W(page, "w.player.setPos(1742, 1600)");
+  await W(page, "w.player.setPos(1742, 1750)");
   await stick(page, 0, -0.4, 3);
   b = await me(page);
-  expect(b.y, "Đi xuyên xe cà phê").toBeGreaterThan(1535);
-  // không xuống lòng đường, không ra khỏi phố
+  expect(b.y, "Đi xuyên xe cà phê").toBeGreaterThan(1680);
+  // ngoài vạch sang đường thì không xuống lòng đường (0.101.103: trên vạch thì băng qua được); không ra khỏi phố
+  await W(page, "w.player.setPos(2700, 1740)");
   await stick(page, 0, 0.4, 3);
-  expect((await me(page)).y).toBeLessThanOrEqual(1772);
+  expect((await me(page)).y).toBeLessThanOrEqual(1792);
   await W(page, "w.player.setPos(120, 1740)");
   await stick(page, -0.4, 0, 3);
   expect((await me(page)).x).toBeGreaterThanOrEqual(40);
@@ -170,7 +172,7 @@ test("Phase 4: joystick, bàn phím, vật cản, biên phố, lưu vị trí", 
   expect((await me(page)).y).toBeLessThan(b.y - 40);
 
   // tìm đường: từ trước xe cà phê ra sau quầy phải đi vòng, không điểm nào nằm trong vật cản
-  const path = await W(page, "w.nav.findPath({ x: 1742, y: 1620 }, { x: 1742, y: 1395 })");
+  const path = await W(page, "w.nav.findPath({ x: 1742, y: 1750 }, { x: 1742, y: 1545 })");
   expect(path.length).toBeGreaterThan(1);
   for (const p of path) expect(await W(page, `w.nav.blocked(${p.x}, ${p.y})`)).toBe(false);
 

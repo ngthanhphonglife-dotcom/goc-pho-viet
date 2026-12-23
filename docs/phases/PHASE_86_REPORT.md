@@ -909,6 +909,23 @@ Bốn điểm anh góp ý (23/12, 20:00):
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký bản kế tiếp, ảnh chụp lại)
 
+## 0.101.103: xuống được vỉa hè dưới, bỏ bàn ghế, ly pha thật hơn, nhà có tên
+
+Các điểm anh góp ý (23/12, 22:01 đến 22:16):
+
+- **Ảnh cắt chưa sạch.** Rà toàn bộ ảnh phố bằng `tools/art/white_holes.py`, cắt lại bằng `tools/art/clean_cutout.py`: nền trắng kẹt sau dây phơi đồ, song sắt, ban công, tán cây, quai phin. Đồ vốn màu trắng (vải, hoa, ly nhựa, vạch phấn) giữ nguyên.
+- **Dây trang trí Noel** treo lơ lửng trên trời: đã gỡ, dịp Giáng sinh còn tuyết rơi và phần quà. Chờ tranh mới có cột đỡ.
+- **Xe công an và các xe chuyên dụng** có mâm xe năm chấu, bánh quay theo quãng đường, chạy đúng làn, đèn chớp nằm trên nóc xe.
+- **Bỏ khu bàn ghế.** Hết cảnh khách ngồi bị cắt ngang người. Xe cà phê dời xuống gần đường, khách nhận ly đứng uống quanh xe (4 chỗ), không còn ly bẩn phải dọn. Mục nâng cấp Bàn ghế bỏ: save cũ được hoàn đủ tiền đã mua, tác dụng "khách chịu chờ lâu hơn" chuyển sang Mái che. Bộ bàn xanh và cây dù ở đầu phố cũng gỡ.
+- **Đi xuống vỉa hè dưới** qua vạch sang đường (mỗi khu một vạch), xe dừng nhường, máy quay đi theo; ngoài vạch thì không băng qua đường. Cây và ghế bên dưới là tranh chibi.
+- **Nhà có tên:** Nhà trọ Bà Tám (phòng của bạn), Nhà văn hoá khu phố, Nha khoa Nụ Cười, Siêu thị mini, Tiệm bánh Hoa Sữa, Điện nước Minh Phát, Photo in ấn An Khang (`tools/art/signs_pack.py`).
+- **Ly khi pha** (`src/screens/cup.ts`): vẽ theo đúng dáng ly, lớp nào vào trước nằm dưới, chỗ giáp nhau loang nhẹ, mặt nước bầu dục, đá nổi và đá chìm; màu lấy theo tranh món. Xong mọi bước thì ly đổi sang tranh thành phẩm của món. Dòng rót chạm đúng mặt nước. Phin tách khỏi chiếc ly thuỷ tinh vẽ kèm, đĩa phin gác lên vành ly.
+- **Tấm bảng trên mái xe** (mua ở Thương hiệu) bị dư vì thân xe đã có biển: đã gỡ. Món này đổi thành "Sơn lại biển tên trên xe" và "Đèn rọi biển tên", ai đã mua vẫn giữ tác dụng.
+- Cánh hoa rơi ép theo mặt đất, nằm dưới gốc cây.
+- Test mới: `tests/phase90_street103.spec.ts`; các test cũ cập nhật theo vị trí xe và cách uống mới.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký bản kế tiếp, hướng dẫn, ảnh chụp lại)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

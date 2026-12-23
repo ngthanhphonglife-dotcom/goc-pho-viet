@@ -1,3 +1,4 @@
+import { CART_DY, ROAD } from "./stall";
 import { Minds } from "./Minds";
 import { brandLines } from "../core/Story";
 import { itemSrc } from "../data/itemIcons";
@@ -50,7 +51,8 @@ const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";
 /** 0.101.95: ảnh chibi đồ trên phố (bảng hiệu, gian hội chợ, xe bánh mì, bằng lăng). */
 const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "lanterns", "scaff_a", "scaff_b", "pastry", "stage"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
 
-interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
+interface NearItem { file: string; kind: string; x: number; foot: number; w: number; h: number }
+interface WorldMeta { near?: NearItem[]; width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
 
 interface CharMeta { rig: Rig; faces: { file: string; w: number; h: number; parts: Record<string, PartCell> }; chars: CharInfo[] }
 
@@ -74,7 +76,7 @@ const VIEW_W = 1600;
 const EXT = 1500;
 /** Chơi dọc: chiều cao phố nhìn thấy tối thiểu (từ đỉnh trời tới 200 đơn vị dưới mép đường) — màn hình dài phóng to vừa đủ, không còn dải vỉa hè trống phía dưới. */
 const PORTRAIT_SPAN = 3100;
-const LAND_FOCUS = 0.56;
+const LAND_FOCUS = 0.45;   // 0.101.103: xe cà phê đứng thấp hơn nên khung nhìn hạ xuống, nút Bán hàng không che chân khách
 /** Lớp đạo cụ nằm ngay sau lớp này. */
 const ACTORS_AFTER = "main";
 
@@ -96,7 +98,7 @@ export interface SeasonLook { tint: number; alpha: number; petals: number | null
 /** Phase 42: xe thứ hai là bản đơn giản của xe gốc: thân xe, mái che, máy pha, bảng phấn. */
 /** Hàng ảnh (đơn vị thiết kế) nơi mái vải kết thúc ở mỗi kiểu mái xe canopy_0..3; z của mái vải: sau lưng người bán đứng ở y~1395. */
 const CANOPY_CUT = [94, 96, 98, 122];
-const CANOPY_TOP_Z = 1380;
+const CANOPY_TOP_Z = 1380 + CART_DY;
 /** 0.101.102: ảnh xe theo kiểu quầy (tools/art/cart_styles.py): canopy_<cấp>_s<kiểu>. */
 const CART_STYLES = ["canopy_0_s1", "canopy_0_s2", "canopy_1_s0", "canopy_1_s1", "canopy_1_s2", "canopy_2_s0", "canopy_2_s1", "canopy_2_s2", "canopy_3_s0", "canopy_3_s2"];
 const CART2_PROPS = ["cart", "canopy_0", "machine_0", "chalkboard"];
@@ -242,7 +244,7 @@ export class World {
     this.variants = { ...this.variants, ...v };
     if (style !== this.variants.style) this.paintCarts();
     this.applyVariants();
-    this.placeBrand(); this.placeBrandSign();
+    this.placeBrand();
   }
   /** 0.101.102: kiểu quầy (Trang trí): ảnh xe theo màu đang chọn, cấp nào không có ảnh riêng thì dùng ảnh gốc. */
   private cartImage(id: string): HTMLImageElement { return this.images.get(`prop:${id}_s${this.variants.style}`) ?? this.images.get("prop:" + id)!; }
@@ -270,7 +272,57 @@ export class World {
     this.dirty = true;
   }
   /** Tính lại vật cản cho người đi (khi đổi bàn ghế, đặt / dời đồ trang trí). */
-  private refreshNav(): void { if (this.nav) this.nav.setObstacles(this.navBoxes()); }
+  private refreshNav(): void { this.syncNav(); }
+  // ---------------- 0.101.103: người chơi qua đường ở vạch kẻ, đi được trên vỉa hè bên này
+  /** Lưới đi lại riêng của người chơi: vỉa hè trên + các vạch qua đường + vỉa hè dưới (người qua đường, khách, cư dân vẫn dùng `nav`). */
+  walkNav!: NavGrid;
+  /** Các vạch qua đường (mép trái, mép phải). */
+  get zebras(): { x0: number; x1: number }[] { return (this.zebraList ??= (this.meta.layers.find((l) => l.name === "main")?.sprites ?? []).filter((q) => q.file === "zebra.png").map((q) => ({ x0: q.x, x1: q.x + q.w })).sort((p, q) => p.x0 - q.x0)); }
+  private zebraList: { x0: number; x1: number }[] | null = null;
+  private syncNav(): void {
+    if (!this.nav) return;
+    const base = this.navBoxes();
+    this.nav.setObstacles(base);
+    if (!this.walkNav) return;
+    let x = -200;
+    for (const z of [...this.zebras, { x0: this.meta.width + 400, x1: 0 }]) { base.push({ x0: x, y0: ROAD.y0 + 4, x1: z.x0, y1: ROAD.y1 - 4 }); x = z.x1; }   // lòng đường ngoài vạch: không đi được
+    if (this.rivalStage !== "none") base.push({ x0: World.RIVAL.x - 160, y0: World.RIVAL.base - 40, x1: World.RIVAL.x + 170, y1: World.RIVAL.base + 6 });
+    const v = this.growthView;
+    if (v.trees) for (const t of World.TREES) base.push({ x0: t - 24, y0: 2622, x1: t + 24, y1: 2654 });
+    if (v.flowers) base.push({ x0: 2966, y0: 2612, x1: 3154, y1: 2644 });
+    if (v.bakery) base.push({ x0: 838, y0: 2606, x1: 1122, y1: 2646 });
+    this.walkNav.setObstacles(base);
+  }
+  /** Vạch mà người chơi đang qua hoặc sắp bước xuống (-1 = không): xe hai chiều dừng trước vạch đó. */
+  private crossAt = -1;
+  get playerCrossing(): number { return this.crossAt; }
+  /** Chỗ dừng cho xe của các lực lượng khi người chơi qua đường. */
+  get playerStops(): { x: number; red: boolean }[] { return this.zebras.map((z, i) => ({ x: z.x0 - 20, red: i === this.crossAt })); }
+  onKerb: () => void = () => {};
+  private kerbT = 0;
+  private watchCrossing(dt: number): void {
+    const p = this.player, x = p.c.wx, y = p.c.wy, road = y > ROAD.y0 && y < ROAD.y1;
+    const nx = p.next, vy = nx ? nx.y - y : (p.stick.y + p.keys.y) * 100;
+    const at = this.zebras.findIndex((z) => x > z.x0 - 40 && x < z.x1 + 40);
+    const near = (y > ROAD.y0 - 90 && y <= ROAD.y0 && vy > 20) || (y < ROAD.y1 + 90 && y >= ROAD.y1 && vy < -20);
+    this.crossAt = at >= 0 && (road || near) ? at : -1;
+    // đẩy cần xuống ở mép đường mà không phải chỗ có vạch: nhắc một câu
+    if (p.bumpY && Math.abs(y - (p.bumpY > 0 ? ROAD.y0 : ROAD.y1)) < 40) { this.kerbT += dt; if (this.kerbT > 0.5) { this.kerbT = -9; this.onKerb(); } } else if (this.kerbT > 0) this.kerbT = 0;
+    if (this.kerbT < 0) this.kerbT = Math.min(0, this.kerbT + dt);
+  }
+  /** Bước xuống (x, y) có bị xe đang chạy đụng không. */
+  private carNear(x: number, y: number): boolean {
+    if (y <= ROAD.y0 + 6 || y >= ROAD.y1 - 6) return false;
+    const hit = (vx: number, vy: number, len: number, dir: number, speed: number) => {
+      if (speed < 14 || y < vy - 150 || y > vy + 70) return false;          // xe đã dừng thì đi qua được
+      const d = (x - vx) * dir;                                              // > 0: người ở phía trước đầu xe
+      return d > -len / 2 - 40 && d < len / 2 + 60 + speed * 0.7;
+    };
+    // đang đứng giữa đường mà xe tới sát thì cứ đi tiếp cho thoát, không đứng chôn chân
+    if (this.traffic.vehicles.some((v) => hit(v.x, v.y, v.len, v.dir, v.speed) && !hit(this.player.c.wx, this.player.c.wy, v.len, v.dir, v.speed) ? true : false)) return true;
+    const m = this.law.moving;
+    return !!m && hit(m.x, m.y, m.len, 1, 200);
+  }
   /** Đạo cụ đang hiện của các nhóm nâng cấp (cho test). */
   get shownVariants(): string[] { return this.meta.props.filter((p, i) => p.group && this.propSprites[i]?.visible).map((p) => p.id); }
   private charMeta!: CharMeta;
@@ -305,7 +357,7 @@ export class World {
   private brandText: Text | null = null;
   private brand = { label: "GÓC PHỐ", color: 0x4a2e22 };
   /** Viết tên thương hiệu lên thân xe (dòng thứ hai, dưới chữ CÀ PHÊ). */
-  setBrand(label: string, color = 0x4a2e22): void { this.brand = { label, color }; this.placeBrand(); this.placeBrandSign(); this.dirty = true; }
+  setBrand(label: string, color = 0x4a2e22): void { this.brand = { label, color }; this.placeBrand(); this.dirty = true; }
   get brandShown() { const t = this.brandText; return { label: this.brand.label, x: t ? t.x / (this.rasterScale || 1) : 0, y: t ? t.y / (this.rasterScale || 1) : 0, width: t ? t.width / (this.rasterScale || 1) : 0, visible: !!t?.visible }; }
   private placeBrand(): void {
     const rs = this.rasterScale;
@@ -319,6 +371,8 @@ export class World {
     const t = this.brandText;
     t.text = brandLines(this.brand.label).join("\n");
     t.style.fill = this.brand.color;
+    t.style.stroke = this.signTier ? { color: 0xfff6df, width: 9, join: "round" } : { color: 0xfff6df, width: 0 };
+    t.style.dropShadow = this.signTier >= 2 ? { color: 0xffc94a, alpha: 0.95, blur: 12, distance: 0, angle: 0 } : false;
     t.scale.set(1);
     const k = Math.min(1, 226 / Math.max(1, t.width), 88 / Math.max(1, t.height)); // vừa khung trên thân xe: rộng 226, cao 88 (chừa chỗ cho nhành lá bên trái)
     t.scale.set(k * rs);
@@ -328,61 +382,13 @@ export class World {
       const k2 = Math.min(1, (sb.w - 26) / Math.max(1, t.width), (sb.h - 18) / Math.max(1, t.height));
       t.scale.set(k2 * rs);
       t.position.set((this.player.home.x + sb.dx) * rs, sb.y * rs);
-    } else t.position.set((this.player.home.x - 28) * rs, 1421 * rs);
-    t.zIndex = 1535;                                           // ngay trên thân xe (xe xếp lớp ở y 1534), dưới khách đứng trước xe
+    } else t.position.set((this.player.home.x - 28) * rs, (1421 + CART_DY) * rs);
+    t.zIndex = 1535 + CART_DY;                                           // ngay trên thân xe (xe xếp lớp ở y 1534), dưới khách đứng trước xe
   }
-  /** Phase 37: bảng hiệu tên quán treo trên mái che — 0 chưa có, 1 bảng gỗ sơn, 2 hộp đèn (ban đêm sáng). */
-  private brandSign: { g: Graphics; t: Text; spr?: Sprite | null } | null = null;
+  /** Phase 37: bảng hiệu tên quán. 0.101.103: không treo thêm tấm nào trên mái nữa (thân xe đã có biển tên), chỉ làm chữ trên biển đó nổi hơn: 1 viền kem, 2 thêm đèn rọi. */
   private signTier = 0;
-  setBrandSign(tier: number): void { this.signTier = tier; this.placeBrandSign(); this.dirty = true; }
-  get brandSignShown() { return { tier: this.signTier, visible: !!this.brandSign?.g.visible, label: this.brandSign?.t.text ?? "" }; }
-  private placeBrandSign(): void {
-    const rs = this.rasterScale;
-    if (!rs || !this.player) return;
-    if (!this.brandSign) {
-      const g = new Graphics(), t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 40, fill: 0xfff3e0, align: "center" } });
-      g.label = "brand-sign"; t.anchor.set(0.5);
-      g.zIndex = 1536; t.zIndex = 1537;                         // 0.101.102: chữ nằm trên tấm gỗ (trước bị tấm gỗ che, bảng trống trơn)
-      this.actors.addChild(g, t);
-      this.brandSign = { g, t };
-    }
-    const bs = this.brandSign, { g, t } = bs, on = this.signTier > 0;
-    if (bs.spr) { this.actors.removeChild(bs.spr); bs.spr.destroy(); bs.spr = null; }
-    g.visible = t.visible = on;
-    if (!on) return;
-    const sbr = this.meta.stallBrand?.[Math.min(3, this.variants.canopy)];
-    const cx = this.player.home.x + (sbr ? sbr.cx : -52), cy = sbr ? sbr.top - 40 : 1012, w = 250, h = 50;
-    const light = this.signTier >= 2;
-    g.clear();
-    // 0.101.95: tấm gỗ chibi (tier 1 nhỏ, tier 2 to có quầng sáng); chưa nạp ảnh thì vẽ kiểu cũ
-    const bw = light ? 290 : 236, bh = bw * (light ? 126 / 256 : 97 / 202), foot = cy + 36;
-    bs.spr = this.syncSprite(light ? "sign_mb" : "sign_sb", cx - bw * 0.062, foot, bw, 1536, "brand-sign-art");
-    if (bs.spr) {
-      g.ellipse((cx + 8) * rs, (foot + 2) * rs, (bw / 2) * rs, 9 * rs).fill({ color: 0x2b1a12, alpha: 0.25 });
-      g.rect((cx - 50) * rs, foot * rs, 6 * rs, 16 * rs).fill(0x4b2e2e);
-      g.rect((cx + 44) * rs, foot * rs, 6 * rs, 16 * rs).fill(0x4b2e2e);
-      if (light) g.ellipse(cx * rs, (foot - bh / 2) * rs, (bw / 2 + 26) * rs, (bh / 2 + 24) * rs).fill({ color: 0xffe08a, alpha: 0.2 });
-      t.text = brandLines(this.brand.label).join("\n");
-      t.style.fill = 0x4b2e2e;
-      t.scale.set(1);
-      const k2 = Math.min(1, (bw * 0.66) / Math.max(1, t.width), (bh * 0.6) / Math.max(1, t.height));
-      t.scale.set(k2 * rs);
-      t.position.set(cx * rs, (foot - bh * 0.46) * rs);
-      return;
-    }
-    g.roundRect((cx - w / 2 + 10) * rs, (cy - h / 2 + 10) * rs, w * rs, h * rs, 10 * rs).fill({ color: 0x2b1a12, alpha: 0.3 });             // bóng đổ
-    g.roundRect((cx - w / 2) * rs, (cy - h / 2) * rs, w * rs, h * rs, 10 * rs).fill(light ? 0x1f3a4a : 0x7a4b2e).stroke({ width: 5 * rs, color: 0x4b2e2e });
-    g.roundRect((cx - w / 2 + 8) * rs, (cy - h / 2 + 8) * rs, (w - 16) * rs, (h - 16) * rs, 6 * rs).stroke({ width: 3 * rs, color: light ? 0xffe08a : 0xc8a46a });
-    g.rect((cx - 50) * rs, (cy + h / 2) * rs, 6 * rs, 18 * rs).fill(0x4b2e2e);
-    g.rect((cx + 44) * rs, (cy + h / 2) * rs, 6 * rs, 18 * rs).fill(0x4b2e2e);
-    if (light) g.roundRect((cx - w / 2 - 14) * rs, (cy - h / 2 - 14) * rs, (w + 28) * rs, (h + 28) * rs, 18 * rs).fill({ color: 0xffe08a, alpha: 0.18 });
-    t.text = this.brand.label;
-    t.style.fill = light ? 0xfff3b0 : 0xfff3e0;
-    t.scale.set(1);
-    const k = Math.min(1, (w - 30) / Math.max(1, t.width), (h - 14) / Math.max(1, t.height));
-    t.scale.set(k * rs);
-    t.position.set(cx * rs, cy * rs);
-  }
+  setBrandSign(tier: number): void { this.signTier = tier; this.placeBrand(); this.dirty = true; }
+  get brandSignShown() { return { tier: this.signTier, visible: this.signTier > 0 && !!this.brandText?.visible, label: this.brandText?.text ?? "" }; }
   /** Phase 50: mặt bằng cho thuê — giàn giáo khi đang sửa, quán có bảng hiệu và bàn ghế khi đã khai trương. */
   private shopStage: "dream" | "signed" | "open" = "dream";
   private shopBrand = "";
@@ -448,9 +454,26 @@ export class World {
     this.growthKey = key;
     this.growthView = v;
     this.placeGrowth();
+    this.syncNav();
     this.dirty = true;
   }
   get growthShown() { return { ...this.growthView, visible: !!this.growthFx?.g.visible, texts: this.growthFx?.texts.map((t) => t.text) ?? [] }; }
+  /** 0.101.103: chậu cây, ghế gỗ chibi trên vỉa hè bên này (thay bụi hoa vẽ bằng mã). */
+  private nearSpr: Sprite[] = [];
+  private placeNear(): void {
+    const rs = this.rasterScale, tex = new Map<string, Texture>();
+    for (const q of this.nearSpr) { this.actors.removeChild(q); q.destroy(); }
+    this.nearSpr = [];
+    for (const n of this.meta.near ?? []) {
+      const img = this.images.get("spr:" + n.file), key = n.file + n.w;
+      if (!img) continue;
+      let t = tex.get(key);
+      if (!t) { t = this.makeTexture("near:" + key, Math.ceil(n.w * rs), Math.ceil(n.h * rs), (ctx) => ctx.drawImage(img, 0, 0, n.w * rs, n.h * rs)); tex.set(key, t); }
+      const q = new Sprite(t);
+      q.anchor.set(0.5, 1); q.position.set(n.x * rs, n.foot * rs); q.zIndex = n.foot; q.label = "near:" + n.kind;
+      this.actors.addChild(q); this.nearSpr.push(q);
+    }
+  }
   private placeGrowth(): void {
     const rs = this.rasterScale;
     if (!rs) return;
@@ -476,7 +499,7 @@ export class World {
       const b = 2650, g = layer(b);
       g.ellipse(R(x), R(b + 4), R(v.trees === 3 ? 120 : v.trees === 2 ? 70 : 30), R(12)).fill({ color: 0x2b1a12, alpha: 0.16 });
       // 0.101.95: bằng lăng chibi theo độ lớn (cây con → vừa → nở hoa)
-      if (this.syncSprite("lilac" + (v.trees - 1), x, b + 6, [80, 170, 320][v.trees - 1], b, "growth")) continue;
+      if (this.syncSprite(["lilac1", "lilac2", "lilac2"][v.trees - 1], x, b + 6, [165, 236, 330][v.trees - 1], b, "growth")) continue;   // 0.101.103: bỏ cây con ốm trong chậu, năm đầu đã là cây có hoa
       if (v.trees === 1) {
         g.rect(R(x - 4), R(b - 96), R(8), R(96)).fill(0x8a5a33).stroke({ width: R(2), color: O });
         for (const [dx, dy, r] of [[-14, -100, 16], [12, -108, 18], [0, -122, 16]]) g.circle(R(x + dx), R(b + dy), R(r)).fill(0x7fbf6a).stroke({ width: R(2), color: O });
@@ -594,7 +617,7 @@ export class World {
   }
   // ---------------- 0.101.100: Dịch vụ quán ngoài phố: tủ bánh cạnh xe, bục hát đêm nhạc, phục vụ bàn
   /** Chỗ đặt so với chỗ người bán: tủ bánh sát đầu xe bên phải, bục hát kế đó (sau lưng hàng chờ), phục vụ bàn đứng bên trái xe, gần bàn ghế. */
-  static readonly EXTRAS = { pastry: { dx: 318, foot: 1462, w: 160 }, stage: { dx: 548, foot: 1512, w: 200 }, waiter: { dx: -238, y: 1566 } };
+  static readonly EXTRAS = { pastry: { dx: 318, foot: 1462 + CART_DY, w: 160 }, stage: { dx: 548, foot: 1512 + CART_DY, w: 200 }, waiter: { dx: -292, y: 1580 } };
   private extrasOn = { pastry: false, stage: false };
   private extrasSpr: Sprite[] = [];
   waiter!: Waiter;
@@ -605,7 +628,7 @@ export class World {
     if (pastry === this.extrasOn.pastry && stage === this.extrasOn.stage) return;
     this.extrasOn = { pastry, stage };
     this.placeExtras();
-    if (this.nav) this.nav.setObstacles(this.navBoxes());
+    this.syncNav();
     this.dirty = true;
   }
   get extrasShown() { return { ...this.extrasOn, sprites: this.extrasSpr.length, singer: this.singerView.shown, waiter: this.waiter.shown ? { x: this.waiter.c.wx, y: this.waiter.c.wy, anim: this.waiter.c.anim, busy: this.waiter.busy } : null }; }
@@ -629,6 +652,7 @@ export class World {
     if (stage === this.rivalStage && promo === this.rivalPromo) return;
     this.rivalStage = stage; this.rivalPromo = promo;
     this.placeRival();
+    this.syncNav();
     this.dirty = true;
   }
   get rivalShown() { return { stage: this.rivalStage, promo: this.rivalPromo, visible: !!this.rivalFx?.g.visible, texts: this.rivalFx?.texts.map((t) => t.text) ?? [], hotspot: this.meta.hotspots.some((h) => h.id === "rival"), khang: this.rivalKhang?.shown ?? [] }; }
@@ -637,7 +661,7 @@ export class World {
   private placeRival(): void {
     this.meta.hotspots = this.meta.hotspots.filter((h) => h.id !== "rival");
     const K = World.RIVAL;
-    if (this.rivalStage !== "none") this.meta.hotspots.push({ id: "rival", name: "Phố Mới Coffee — quán đối diện", rect: [K.x - 150, K.base - 430, K.x + 170, K.base + 20], stand: [CROSSING.top.x, 1765] });
+    if (this.rivalStage !== "none") this.meta.hotspots.push({ id: "rival", name: "Phố Mới Coffee — quán đối diện", rect: [K.x - 150, K.base - 430, K.x + 170, K.base + 20], stand: [K.x - 40, 2690] });   // 0.101.103: đi xuống tận nơi
     const rs = this.rasterScale;
     if (!rs) return;
     if (!this.rivalFx) {
@@ -722,7 +746,7 @@ export class World {
     if (!this.fairFx) {
       const g = new Graphics(), cart = new Graphics();
       g.label = "fair"; g.zIndex = 1925;
-      cart.label = "fair-cart"; cart.zIndex = 1541;   // đồ trang trí trên quầy mình: ngay trước xe, sau lưng khách
+      cart.label = "fair-cart"; cart.zIndex = 1541 + CART_DY;   // đồ trang trí trên quầy mình: ngay trước xe, sau lưng khách
       this.actors.addChild(g, cart);
       this.fairFx = { g, cart, texts: [], spr: [] };
     }
@@ -788,19 +812,19 @@ export class World {
     }
     // quầy mình có gian riêng: dây cờ trước mái che và tấm bảng "GIAN HỘI CHỢ"
     if (this.fairReg) {
-      const ax = home - 230, bx = home + 160, y = 1150, n = 7;
+      const ax = home - 230, bx = home + 160, y = 1150 + CART_DY, n = 7;
       for (let k = 0; k < n; k++) {
         const x0 = ax + ((bx - ax) * k) / n, x1 = ax + ((bx - ax) * (k + 1)) / n, y0 = y + Math.sin((k / n) * Math.PI) * 26, y1 = y + Math.sin(((k + 1) / n) * Math.PI) * 26;
         cart.moveTo(R(x0), R(y0)).lineTo(R(x1), R(y1)).stroke({ width: R(2), color: 0x4b2e2e });
         cart.poly([R(x0 + 5), R(y0 + 2), R(x1 - 5), R(y1 + 2), R((x0 + x1) / 2), R((y0 + y1) / 2 + 28)]).fill(flag[k % flag.length]);
       }
       // biển "GIAN HỘI CHỢ" cắm cạnh xe
-      cart.rect(R(home - 314), R(1478), R(6), R(57)).fill(0x5a3b2a);
-      cart.roundRect(R(home - 381), R(1436), R(140), R(44), R(8)).fill(0xd9463b).stroke({ width: R(3), color: 0x4b2e2e });
+      cart.rect(R(home - 314), R(1478 + CART_DY), R(6), R(57)).fill(0x5a3b2a);
+      cart.roundRect(R(home - 381), R(1436 + CART_DY), R(140), R(44), R(8)).fill(0xd9463b).stroke({ width: R(3), color: 0x4b2e2e });
       const t = new Text({ text: "GIAN HỘI CHỢ", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 24, fill: 0xfff3e0 } });
-      t.anchor.set(0.5); t.zIndex = 1542;
+      t.anchor.set(0.5); t.zIndex = 1542 + CART_DY;
       t.scale.set(Math.min(1, 124 / Math.max(1, t.width)) * rs);
-      t.position.set(R(home - 311), R(1458));
+      t.position.set(R(home - 311), R(1458 + CART_DY));
       this.actors.addChild(t);
       this.fairFx.texts.push(t);
     }
@@ -832,7 +856,7 @@ export class World {
     if (!this.specialBoard) {
       const g = new Graphics(), t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 30, fill: 0x4b2e2e, align: "center", lineHeight: 36 } });
       g.label = "special-board"; t.anchor.set(0.5);
-      g.zIndex = t.zIndex = 1641;   // ngay trước bảng phấn (chân 1640)
+      g.zIndex = t.zIndex = 1701;   // ngay trước bảng phấn (chân 1700)
       this.actors.addChild(g, t);
       this.specialBoard = { g, t };
     }
@@ -911,7 +935,7 @@ export class World {
     for (const l of this.meta.lights) l.bx = l.x;
     // lớp chia khúc: lúc đầu chỉ tải phố Hiên Nhà + khu hành chính (luôn mở); các khu khác tải khi mở tới
     const layerFiles = this.meta.layers.flatMap((l) => l.chunks ? l.chunks.slice(0, 2).map((c) => [l.name + "#" + c.file, BASE + c.file + ".svg"]) : [[l.name, BASE + l.name + ".svg"]]);
-    const sprFiles = [...new Set(this.meta.layers.flatMap((l) => [...(l.sprites ?? []).map((sp) => sp.file), ...(l.near ? [l.near] : []), ...(l.nearTop ? [l.nearTop] : [])]))].map((f) => ["spr:" + f, STREET2D + f]);
+    const sprFiles = [...new Set(this.meta.layers.flatMap((l) => [...(l.sprites ?? []).map((sp) => sp.file), ...(l.near ? [l.near] : []), ...(l.nearTop ? [l.nearTop] : [])]).concat((this.meta.near ?? []).map((q) => q.file)))].map((f) => ["spr:" + f, STREET2D + f]);
     const files = [...layerFiles, ...sprFiles, ...CART_STYLES.map((k) => ["prop:" + k, BASE + "props/" + k + ".png"]), ...this.meta.props.map((p) => ["prop:" + p.id, BASE + (p.file ?? "props/" + p.id + ".svg")]),
       ...RECIPES.map((r) => ["item:" + r.id, itemSrc(r.icon)]),
       ["item:" + PASTRY.id, itemSrc(PASTRY.icon)],
@@ -978,8 +1002,11 @@ export class World {
     this.life.gate = (x, dir) => this.signals.enabled && this.signals.side !== "red" && (dir === 1 ? x > JUNCTION.x0 - 70 && x < JUNCTION.x0 - 14 : x < JUNCTION.x1 + 70 && x > JUNCTION.x1 + 14);
     this.signals.onRed = () => { this.traffic.pickRunner(); };
     const me = this.life.agent("player")!;
-    this.player = new PlayerController(me.c, this.nav, { x: me.c.wx, y: me.c.wy });
+    this.walkNav = new NavGrid({ x0: wx0, y0: wy0, x1: wx1, y1: ROAD.nearY1 }, []);
+    this.syncNav();
+    this.player = new PlayerController(me.c, this.walkNav, { x: me.c.wx, y: me.c.wy });
     this.homeBase = me.c.wx;
+    this.player.wait = (x, y) => this.carNear(x, y);
     me.hold = () => !this.player.idleAtHome;
     this.customers = new Customers(this.charMeta.chars, this.charMeta.rig, this.actors, this.nav, this.meta.width);
     this.customers.rivalWay = () => this.rivalWay;   // Phase 56
@@ -1035,6 +1062,17 @@ export class World {
   /** Đang ở bố cục ngang. */
   landscape = false;
   private frontDrop = 0;
+  /** 0.101.103: khung nhìn trượt xuống khi người chơi sang vỉa hè bên này (đơn vị phố). */
+  private camY = 0;
+  private stageY0 = 0;
+  private followY(dt: number): boolean {
+    const h = this.app.renderer.screen.height, bar = this.landscape ? 112 : 150, wy = this.player.c.wy;
+    const want = wy > ROAD.y0 - 40 ? Math.max(0, Math.min(1100, wy + 60 - (h - bar - this.stageY0) / this.scale)) : 0;
+    if (Math.abs(want - this.camY) < 0.5) { if (this.camY === want) return false; this.camY = want; } else this.camY += (want - this.camY) * Math.min(1, dt * 4);
+    this.stageY = this.stageY0 - this.camY * this.scale;
+    this.stage.position.y = this.stageY;
+    return true;
+  }
   private nearSide = new Graphics();
   /** Cần vẽ lại ở khung hình tới. */
   private dirty = true;
@@ -1057,6 +1095,7 @@ export class World {
     if (x === this.limit) return;
     this.limit = x;
     this.nav.maxX = x - 40;
+    if (this.walkNav) this.walkNav.maxX = x - 40;
     this.life.worldWidth = x;
     this.life.crowdScale = x / 3240;
     this.traffic.worldWidth = x;
@@ -1223,6 +1262,10 @@ export class World {
     const g = this.petalFx.clear(), col = this.seasonLook.petals;
     if (col === null) return;
     const r = this.app.renderer.screen, k = Math.max(0.6, r.height / 844);
+    if (this.seasonLook.deco === "xmas") {               // bông tuyết: chấm tròn mềm, mờ dần ra mép (không phải mảng trắng dẹt)
+      for (const p of this.petals) for (const [m, a] of [[1, 0.16], [0.72, 0.28], [0.44, 0.75]]) g.circle(p.x * r.width, p.y * r.height, p.r * k * 0.62 * m).fill({ color: col, alpha: a });
+      return;
+    }
     for (const p of this.petals) g.ellipse(p.x * r.width, p.y * r.height, p.r * k * (0.55 + 0.45 * Math.abs(Math.cos(p.a))), p.r * k * 0.62).fill({ color: col, alpha: 0.9 });
   }
 
@@ -1232,7 +1275,7 @@ export class World {
     for (const sp of this.decoSpr) sp.destroy();
     this.decoSpr = [];
     this.layerBoxes.get("main")!.addChild(g);
-    if (!kind) return;
+    if (!kind || kind === "xmas") return;   // 0.101.103: dây Noel vẽ bằng mã treo lơ lửng trên trời: bỏ, chờ tranh có cột đỡ (chỉ còn tuyết rơi)
     const SPAN = 540, Y = 668, SAG = 74;
     const lanImg = kind === "lanterns" ? this.images.get("sync:lanterns") : undefined;
     if (lanImg) {                                   // 0.101.96: dây đèn lồng chibi vẽ tay thay hình vẽ bằng mã
@@ -1254,25 +1297,6 @@ export class World {
       g.stroke({ width: 4 * rs, color: 0x4b2e2e });
       for (let i = 1; i <= 7; i++, n++) {
         const p = at(x0, i / 8), x = p.x * rs, y = p.y * rs;
-        if (kind === "xmas") {
-          const cols = [0xe0392f, 0xf2c14e, 0x3f8f6b, 0xffffff];
-          for (const t of [-0.5, 0, 0.5]) {         // bóng đèn nhỏ giữa các điểm treo
-            const q = at(x0, (i + t) / 8);
-            g.circle(q.x * rs, (q.y + 9) * rs, 5 * rs).fill({ color: cols[(n + (t > 0 ? 1 : 2)) % 4], alpha: 0.95 });
-          }
-          if (n % 3 === 0) {                         // vòng thông + nơ đỏ
-            g.moveTo(x, y).lineTo(x, y + 8 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });
-            g.circle(x, y + 36 * rs, 26 * rs).fill(0x2f7d4f).stroke({ width: 3 * rs, color: 0x1e5236 });
-            g.circle(x, y + 36 * rs, 13 * rs).fill(0x2a6a45);
-            g.poly([x - 14 * rs, y + 14 * rs, x, y + 22 * rs, x + 14 * rs, y + 14 * rs, x + 12 * rs, y + 28 * rs, x, y + 22 * rs, x - 12 * rs, y + 28 * rs]).fill(0xe0392f).stroke({ width: 2 * rs, color: 0x8f1f18 });
-            for (const a of [0.4, 2.2, 4.1]) g.circle(x + 19 * rs * Math.cos(a), y + (36 + 19 * Math.sin(a)) * rs, 4 * rs).fill(0xe0392f);
-          } else {
-            g.moveTo(x, y).lineTo(x, y + 12 * rs).stroke({ width: 3 * rs, color: 0x4b2e2e });
-            g.circle(x, y + 24 * rs, 11 * rs).fill(cols[n % 3]).stroke({ width: 2.5 * rs, color: 0x4b2e2e });
-            g.circle(x - 4 * rs, y + 20 * rs, 3 * rs).fill({ color: 0xffffff, alpha: 0.7 });
-          }
-          continue;
-        }
         if (kind === "flags") {
           g.poly([x - 26 * rs, y, x + 26 * rs, y, x, y + 58 * rs]).fill(FLAGS[n % FLAGS.length]).stroke({ width: 3 * rs, color: 0x4b2e2e });
         } else {
@@ -1341,7 +1365,7 @@ export class World {
     for (const l of this.meta.lights) if (l.stall) l.x = (l.bx ?? l.x) + dx;
     this.player.home.x = this.homeBase + dx;
     this.placeBrand();
-    this.placeBrandSign();
+   
     this.placeSpecialBoard();
     this.placeFair();
     this.placeRival();
@@ -1349,7 +1373,7 @@ export class World {
     this.patrol.stallDX = dx;
     this.placeExtras();
     this.life.setStall(dx);
-    this.nav.setObstacles(this.navBoxes());
+    this.syncNav();
     this.placeProps();
     if (this.rasterScale) this.atmo.rebuild(this.rasterScale);
     this.dirty = true;
@@ -1360,7 +1384,7 @@ export class World {
     if (dx === this.cart2Off) return;
     this.cart2Off = dx;
     this.placeCart2();
-    if (this.nav) this.nav.setObstacles(this.navBoxes());
+    this.syncNav();
     this.dirty = true;
   }
   get cart2DX(): number | null { return this.cart2Off; }
@@ -1453,7 +1477,9 @@ export class World {
     }
     if (this.lifeEnabled && !document.hidden) {
       if (this.interactive && !this.editMode) {
+        this.watchCrossing(dt);
         if (this.player.update(dt)) this.follow = true;
+        if (this.followY(dt)) moved = true;
         this.edgeCool -= dt;
         if (this.edgeCool <= 0 && this.limit < this.meta.width && this.player.c.wx > this.limit - 150) { this.edgeCool = 8; this.onEdge(); }
         if (this.follow && !this.drag && this.target === null) {
@@ -1491,12 +1517,12 @@ export class World {
       this.customers.update(dt, !this.interactive || this.isPaused());
       // Phase 26: khói ở quầy, lá rơi, quầng sáng đèn trang trí theo độ tối
       this.vfx.stall.x = this.player.home.x - 96;
-      this.vfx.stall.y = 1078;   // cố định theo mái che (0.37: chỗ đứng người bán dời ra trước)
+      this.vfx.stall.y = 1078 + CART_DY;   // cố định theo mái che (0.37: chỗ đứng người bán dời ra trước)
       this.vfx.night = this.atmo.lights.visible ? Math.min(1, this.atmo.lights.alpha / 0.55) : 0;
       // Phase 27: mưa — vòng nước loang trong khung nhìn, nước nhỏ giọt ở mép mái che, xe chạy làm nước bắn lên
       this.vfx.view.x0 = this.camX; this.vfx.view.x1 = this.camX + this.viewW;
       this.vfx.rain = this.atmo.rain;
-      this.vfx.eave.x0 = this.player.home.x - 330; this.vfx.eave.x1 = this.player.home.x + 80; this.vfx.eave.y = 1113;
+      this.vfx.eave.x0 = this.player.home.x - 330; this.vfx.eave.x1 = this.player.home.x + 80; this.vfx.eave.y = 1113 + CART_DY;
       this.exhaustT -= dt;
       if (this.exhaustT <= 0) {
         this.exhaustT = this.vfx.quality === "low" ? 0.34 : 0.17;
@@ -1647,8 +1673,8 @@ export class World {
     if (n.kind === "char") {
       const side = this.player.c.wx >= n.c.wx ? 1 : -1;
       const gap = n.c.anim === "sit" || n.c.anim === "fix" ? 140 : 105; // người đang ngồi chiếm chỗ rộng hơn
-      const a = this.nav.free({ x: n.c.wx + side * gap, y: n.c.wy + 10 });
-      const b = this.nav.free({ x: n.c.wx - side * gap, y: n.c.wy + 10 });
+      const a = this.walkNav.free({ x: n.c.wx + side * gap, y: n.c.wy + 10 });
+      const b = this.walkNav.free({ x: n.c.wx - side * gap, y: n.c.wy + 10 });
       const far = (q: { x: number; y: number }) => Math.hypot(q.x - n.c.wx, q.y - n.c.wy);
       ({ x, y } = far(a) <= far(b) + 40 ? a : b);
     } else [x, y] = n.h.stand;
@@ -1699,7 +1725,8 @@ export class World {
   }
   /** Các chỗ xe phải dừng đèn đỏ trên phố chính: ngã ba và vạch người đi bộ. */
   private applyStops(): void {
-    this.traffic.stops = this.signals.enabled ? [{ near: JUNCTION.stopNear, far: JUNCTION.stopFar, light: () => this.signals.main }, ...(this.crossing.enabled ? [{ near: CROSSING.stopNear, far: CROSSING.stopFar, light: () => this.crossing.main }] : [])] : [];
+    const lights = this.signals.enabled ? [{ near: JUNCTION.stopNear, far: JUNCTION.stopFar, light: () => this.signals.main }, ...(this.crossing.enabled ? [{ near: CROSSING.stopNear, far: CROSSING.stopFar, light: () => this.crossing.main }] : [])] : [];
+    this.traffic.stops = [...lights, ...this.zebras.map((z, i) => ({ near: z.x0 - 30, far: z.x1 + 30, light: () => (i === this.crossAt ? "red" as const : "green" as const) }))];
   }
   /** Chú Bảy xe ôm: xe đậu sát lề bên phải chú; có khách thì chú đứng dậy, chở khách chạy đi theo làn xe, 70 giây sau quay lại. */
   private updateXeom(dt: number): void {
@@ -1904,7 +1931,7 @@ export class World {
       const [, wy0, , wy1] = this.meta.walk;
       if (c) this.interact({ kind: "char", c, name: c.info.name });
       else if (h) this.interact({ kind: "hotspot", h, name: this.shortName(h) });
-      else if (this.lifeEnabled && w.y > wy0 - 60 && w.y < wy1 + 90) { this.follow = true; this.player.goTo(w.x, w.y); }   // chạm vỉa hè → đi tới
+      else if (this.lifeEnabled && w.y > wy0 - 60 && w.y < Math.max(wy1 + 90, ROAD.nearY1 + 60)) { this.follow = true; this.player.goTo(w.x, w.y); }   // chạm vỉa hè → đi tới
       else return;
       this.ring = { x: w.x, y: w.y, t: 0 };
     };
@@ -1963,7 +1990,8 @@ export class World {
     this.scale = scale;
     this.viewW = cssW / scale;
     this.camX = this.clamp(center - this.viewW / 2);
-    this.stageY = Math.min(0, Math.max(cssH - (H + EXT) * scale, cssH * (landscape ? LAND_FOCUS : FOCUS_SCREEN) - focusY * scale));
+    this.stageY0 = Math.min(0, Math.max(cssH - (H + EXT) * scale, cssH * (landscape ? LAND_FOCUS : FOCUS_SCREEN) - focusY * scale));
+    this.stageY = this.stageY0 - this.camY * scale;
     this.stage.position.set(0, this.stageY);
     this.drawSeason();
     // phần nhìn thấy bên dưới mép phố (đơn vị thiết kế) → đẩy cụm hoa tiền cảnh xuống sát đáy màn hình
@@ -2239,12 +2267,14 @@ export class World {
     }
     this.life.setTextures(tex);
     this.placeBrand();
-    this.placeBrandSign();
+   
     this.placeSpecialBoard();
     this.placeFair();
     this.placeShop();
     this.placeRival();
     this.placeGrowth();
+    this.placeNear();
+    this.syncNav();
     this.placeExtras();
     this.waiter?.setTextures(tex);
     this.singerView?.setTextures(tex);

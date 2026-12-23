@@ -41,7 +41,7 @@ export const PAPERS: PaperDef[] = [
   { id: "biz", name: "Đăng ký hộ kinh doanh", office: "ubnd", fee: 100_000, wait: 1, valid: 0,
     why: "Xe đẩy nhỏ bán rong chưa cần đăng ký. Muốn nâng bất kỳ hạng mục nào của quầy lên mức 2 trở lên thì phải có; có rồi thì nộp thuế hằng tuần." },
   { id: "sidewalk", name: "Giấy phép sử dụng tạm thời vỉa hè", office: "ubnd", fee: 50_000, wait: 0, valid: 7,
-    why: "Cần để bày thêm bàn ghế và đặt đồ trang trí trên vỉa hè. Mỗi lần cấp dùng được 7 ngày, hết hạn phải gia hạn." },
+    why: "Cần để đặt đồ trang trí trên vỉa hè. Mỗi lần cấp dùng được 7 ngày, hết hạn phải gia hạn." },
   { id: "health", name: "Giấy khám sức khoẻ", office: "yte", fee: 80_000, wait: 0, valid: 30,
     why: "Người pha chế phải đủ sức khoẻ. Có hạn 30 ngày." },
   { id: "food", name: "Xác nhận kiến thức & cam kết an toàn thực phẩm", office: "yte", fee: 0, wait: 0, valid: 0,
@@ -78,7 +78,7 @@ export const DONATE = { amount: 100_000, rep: 2 };
 /** Nội quy bán hàng ở phố Hiên Nhà (hiện trong thẻ Giấy tờ). */
 export const RULES: string[] = [
   "Xe đẩy nhỏ được bán trong ô vỉa hè đã kẻ vạch; không lấn xuống lòng đường, chừa lối cho người đi bộ.",
-  "Bày thêm bàn ghế, đồ trang trí trên vỉa hè phải có Giấy phép sử dụng tạm thời vỉa hè còn hạn.",
+  "Bày đồ trang trí trên vỉa hè phải có Giấy phép sử dụng tạm thời vỉa hè còn hạn.",
   "Nâng quầy lên mức 2 trở lên phải Đăng ký hộ kinh doanh; có đăng ký thì nộp thuế mỗi tuần.",
   "Người pha chế có Giấy khám sức khoẻ còn hạn và đã ký Cam kết an toàn thực phẩm.",
   "Dùng máy pha chạy điện phải có bình chữa cháy và biên bản kiểm tra phòng cháy.",

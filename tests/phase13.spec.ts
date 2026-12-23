@@ -51,7 +51,7 @@ test("Phase 13: trang trí — mua, đặt, sắp xếp (dời/xoay/cất), sứ
   await expect(bar).toContainText("Chậu hoa");
   let snap = await G(page, "w.decorSnapshot");
   expect(snap.length).toBe(1);
-  expect([snap[0].id, snap[0].x, snap[0].y, snap[0].shown, snap[0].flipped]).toEqual(["pot_flower", 1380, 1620, true, false]);
+  expect([snap[0].id, snap[0].x, snap[0].y, snap[0].shown, snap[0].flipped]).toEqual(["pot_flower", 1020, 1545, true, false]);
   const uid = snap[0].uid;
   expect(await G(page, "[w.editMode, w.selectedDecor, dc.inStock('pot_flower'), dc.charm, dc.rateMul]")).toEqual([true, uid, 0, 2, 1.02]);
   expect(await G(page, "(t.forced = 'sunny', t.set(s.day, 7 * 60), cs.rate())")).toBeCloseTo(3.2 * 1.02 * 1.05 * 1.03, 5); // ×1,05: đủ giấy khám + cam kết ATTP (Phase 17); ×1,03: tài khoản ngân hàng (Phase 36)
@@ -60,14 +60,14 @@ test("Phase 13: trang trí — mua, đặt, sắp xếp (dời/xoay/cất), sứ
   // --- sắp xếp: đồng hồ dừng, chạm vỉa hè = dời món đang chọn (chủ quầy không đi) ---
   const before = await G(page, "[s.minuteOfDay, w.player.c.wx, w.player.c.wy]");
   const barTop = (await bar.boundingBox())!.y;
-  const to = await screenOf(page, 1560, 1470);
+  const to = await screenOf(page, 760, 1660);
   expect(to.y, "Điểm thử nằm dưới thanh sắp xếp").toBeLessThan(barTop - 10);
   await page.mouse.click(to.x, to.y);
   await G(page, "w.step(3)");
   expect(await G(page, "[s.minuteOfDay, w.player.c.wx, w.player.c.wy]")).toEqual(before);
   let p = await G(page, "dc.placed[0]");
-  expect(Math.abs(p.x - 1560)).toBeLessThanOrEqual(2);
-  expect(Math.abs(p.y - 1470)).toBeLessThanOrEqual(2);
+  expect(Math.abs(p.x - 760)).toBeLessThanOrEqual(2);
+  expect(Math.abs(p.y - 1660)).toBeLessThanOrEqual(2);
   snap = await G(page, "w.decorSnapshot");
   expect([snap[0].x, snap[0].y, snap[0].z]).toEqual([p.x, p.y, p.y]);
 

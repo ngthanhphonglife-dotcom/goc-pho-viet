@@ -12,7 +12,7 @@ test("Ảnh nhỏ các khu cho Bản đồ", async ({ page }) => {
   for (const [id, x] of [["hoasua", 1760], ["admin", 3800], ["cho", 5120], ["congvien", 7010], ["bosong", 7680]] as const) {
     await page.evaluate((x) => { const w = (window as any).__gpv.world; w.step(0.05); w.setCamera(x - w.camera.viewWidth / 2); }, x);
     await page.waitForTimeout(1200);
-    const p = await page.evaluate((x) => { const w = (window as any).__gpv.world, a = w.toScreen(x - 450, 690), b = w.toScreen(x + 450, 1440); return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y }; }, x);
+    const p = await page.evaluate(([x, dy]) => { const w = (window as any).__gpv.world, a = w.toScreen(x - 450, 690 + dy), b = w.toScreen(x + 450, 1440 + dy); return { x: a.x, y: a.y, width: b.x - a.x, height: b.y - a.y }; }, [x, id === "hoasua" ? 260 : 0] as const);
     await page.screenshot({ path: `${OUT}/${id}.png`, clip: p });
   }
 });

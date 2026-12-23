@@ -17,7 +17,7 @@ test("0.34: phố thoáng, chỉ còn cụm đèn ở ngã ba, không còn ngư�
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
   await page.waitForFunction(() => !(window as any).__gpv.boot.fader.busy, null, { timeout: 60_000 });
   // --- đèn: ngã ba có đèn; vạch trước quầy không còn đèn, không còn người băng qua, xe không dừng ở đó nữa ---
-  expect(await G(page, "[SG.enabled, w.crossing.enabled, w.crossing.state.visible, w.crossers.enabled, w.crossers.list.length, T.stops.length, T.stops[0].near === J.stopNear, w.law.stops().length]")).toEqual([true, false, false, false, 0, 1, true, 1]);
+  expect(await G(page, "[SG.enabled, w.crossing.enabled, w.crossing.state.visible, w.crossers.enabled, w.crossers.list.length, T.stops.length - w.playerStops.length, T.stops[0].near === J.stopNear, w.law.stops().length - w.playerStops.length]")).toEqual([true, false, false, false, 0, 1, true, 1]);
   // --- độ đông: xe còn 60%, người qua đường còn khoảng hai phần ba ---
   expect(await G(page, "[T.density, w.life.calm, w.law.walkIn]")).toEqual([0.6, 0.67, true]);
   await G(page, "(g.time.set(1, 8 * 60), 0)");

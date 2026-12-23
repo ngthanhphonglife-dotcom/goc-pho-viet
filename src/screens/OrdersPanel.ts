@@ -15,7 +15,7 @@ export interface OrderActions { ready(uid: number): void; brew(uid: number): voi
 export interface DeliveryHooks { delivery: Delivery; now: () => number; text: (items: string[]) => string; join(): void; accept(id: number): void; decline(id: number): void }
 
 /** Phase 51: bàn ghế — khách ngồi lại, gọi thêm, mang ra bàn, dọn bàn. */
-export interface TableHooks { seats(): Seat[]; serve(uid: number): void; brew(uid: number): void; clean(i: number): void }
+export interface TableHooks { seats(): Seat[]; serve(uid: number): void; brew(uid: number): void; }
 
 /** Phase 45: khách quen — tên, mốc thân, chọn món "như mọi khi", mở Sổ tay khách quen. */
 export interface RegularHooks { name(id: string): string; tier(id: string): string; guess(uid: number, recipe: string): void; notebook(): void }
@@ -47,7 +47,7 @@ export class OrdersPanel extends Modal {
     const q = this.customers.queue;
     const front = this.customers.front;
     const D = this.delivery;
-    const T = this.tables, seats = T?.seats() ?? [];
+    const T = this.tables, seats = T && this.customers.seated.length ? T.seats() : [];   // 0.101.103: không ai đứng lại thì khỏi hiện mục này
     const tsig = seats.length ? seats.map((_, i) => { const c = this.customers.takenBy(i); return this.customers.dirty.has(i) ? "d" : c ? c.state + (c.more ?? "") : "-"; }).join("") : "";
     const offer = this.party?.offer() ?? null;
     const sig = (offer ? "p" : "") + tsig + "#" + q.map((c) => c.uid + c.state + (c.guessed ? "g" : "")).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
@@ -65,7 +65,7 @@ export class OrdersPanel extends Modal {
       const box = el("div", "dl-box", this.body);
       box.dataset.party = "offer";
       el("strong", "dl-app", el("div", "dl-head", box), `Tiệc sinh nhật ${PARTY.size} người lúc ${Math.floor(offer.minute / 60)}:00`);
-      el("p", "dl-note", box, `Nhóm bạn muốn đặt bàn cạnh xe hôm nay. Phục vụ đủ ${PARTY.size} người thì được thêm ${formatMoney(PARTY.bonus)} và ${PARTY.reputation} uy tín.`);
+      el("p", "dl-note", box, `Nhóm bạn muốn mở tiệc nhỏ cạnh xe hôm nay. Phục vụ đủ ${PARTY.size} người thì được thêm ${formatMoney(PARTY.bonus)} và ${PARTY.reputation} uy tín.`);
       button("primary", box, "Nhận đặt tiệc", () => this.party!.accept()).dataset.party = "accept";
     }
     if (D) this.renderDelivery(D);
@@ -128,18 +128,15 @@ export class OrdersPanel extends Modal {
 
   /** Phase 51: bàn ghế — mỗi chỗ ngồi: trống, có khách, khách gọi thêm, hoặc còn ly bẩn. */
   private renderTables(T: TableHooks, seats: Seat[]): void {
-    el("h3", "q-section", this.body, "Bàn ghế");
+    el("h3", "q-section", this.body, "Khách đứng uống cạnh xe");
     const list = el("div", "tb-list", this.body);
     seats.forEach((_, i) => {
-      const cu = this.customers.takenBy(i), dirty = this.customers.dirty.has(i);
-      const row = el("div", "tb-row" + (cu?.more ? " ask" : dirty ? " dirty" : cu ? " busy" : ""), list);
+      const cu = this.customers.takenBy(i);
+      if (!cu) return;
+      const row = el("div", "tb-row" + (cu.more ? " ask" : " busy"), list);
       row.dataset.seat = String(i);
-      el("strong", "tb-no", row, `Ghế ${i + 1}`);
-      if (dirty) {
-        el("span", "tb-txt", row, "Còn ly bẩn, phải dọn mới có người ngồi");
-        const b = button("", row, "Dọn bàn", () => T.clean(i));
-        b.dataset.table = "clean";
-      } else if (cu?.more) {
+      el("strong", "tb-no", row, `Khách ${i + 1}`);
+      if (cu.more) {
         const r = this.biz.recipe(cu.more);
         const info = el("div", "tb-txt", row);
         info.dataset.tablecu = String(cu.uid);
@@ -149,14 +146,14 @@ export class OrdersPanel extends Modal {
         const bar = el("div", "ord-bar", info);
         el("i", "", bar).style.width = Math.max(0, (cu.patience / cu.max) * 100).toFixed(0) + "%";
         const acts = el("div", "tb-acts", row), cake = cu.more === PASTRY.id;
-        const b1 = button("primary", acts, cake ? "Mang bánh ra" : "Mang ra bàn", () => T.serve(cu.uid));
+        const b1 = button("primary", acts, cake ? "Đưa bánh" : "Đưa ly", () => T.serve(cu.uid));
         b1.dataset.table = "serve";
         b1.disabled = !cake && !this.biz.ready.some((x) => x.recipe === cu.more);
         if (cake) return;   // bánh có sẵn trong tủ, không phải pha
         const b2 = button("", acts, "Pha", () => T.brew(cu.uid));
         b2.dataset.table = "brew";
         b2.disabled = this.biz.canMake(r) < 1;
-      } else el("span", "tb-txt", row, cu ? (cu.state === "toSeat" ? "Khách đang tới ngồi" : "Khách đang ngồi uống") : "Trống");
+      } else el("span", "tb-txt", row, cu.state === "toSeat" ? "Khách đang bước sang một bên" : "Khách đang đứng uống");
     });
   }
 
