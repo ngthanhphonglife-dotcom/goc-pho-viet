@@ -878,7 +878,7 @@ Anh bảo "cái nào phù hợp với phố thì đem ra". Bảng Nâng cấp qu
   - **Bếp gas mini (2 triệu, Lv.3):** bán bánh mì thập cẩm cho mọi khách, bánh mì chảo chỉ khách ngồi bàn gọi.
   - **Đêm nhạc acoustic (300.000đ một tối, đặt trước 18:00, Lv.2):** bục hát chibi dựng cạnh xe 18:00–21:00, có người hát, tiếng hát và nốt nhạc; khách đông hơn 40%, tip hơn 20%. Mưa thì tạm nghỉ, mưa cả tối thì trả lại tiền. Tối đó Lan nghỉ hát ở sân khấu nhỏ.
   - **Tiệc sinh nhật 4 người (Lv.2, cần 4 ghế quanh xe, 35% số ngày):** nhận ngay ở bảng Đơn hàng hoặc Dịch vụ quán; 25 phút trước giờ hẹn thì chừa bàn; cả nhóm ra ngồi rồi gọi món, đủ 4 phần thì thêm 150.000đ và 3 uy tín; một người chờ lâu bỏ về thì tiệc không trọn vẹn.
-- **Bỏ hẳn:** thêm bàn 4 và 5 (đã có Nâng cấp › Bàn ghế), tranh, dây đèn lồng, chậu cây (đã có Trang trí), gian phụ, tầng lầu, sân thượng, điểm đánh giá quán. Save cũ vẫn mở được, đồ cũ nằm yên trong save, **chưa hoàn tiền** (chờ anh quyết).
+- **Bỏ hẳn:** thêm bàn 4 và 5 (đã có Nâng cấp › Bàn ghế), tranh, dây đèn lồng, chậu cây (đã có Trang trí), gian phụ, tầng lầu, sân thượng, điểm đánh giá quán. Save cũ vẫn mở được, đồ cũ nằm yên trong save. **Không hoàn tiền** (anh chốt 23/12): bản App Store 1.14 (web 0.78.0) chưa có bảng Nâng cấp quán (có từ 0.79.0), nên người chơi chưa ai mua các món này.
 - **Khách đặc biệt:** bảng Dịch vụ quán hiện lại chương và việc nhờ của ba người. Bổ sung tiếng Anh cho 28 câu kể bị thiếu từ 0.101.99.
 - **Tổng kết ngày:** thêm dòng "Phục vụ bàn, đêm nhạc" (trừ vào lợi nhuận) và số phần bánh ngọt.
 - **Dọn mã:** xoá `ShopFloor.ts` và phần quán trong nhà còn sót trong `Boot.ts`.
