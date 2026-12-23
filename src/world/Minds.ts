@@ -46,6 +46,9 @@ export interface Mind {
   last: string;
   /** false = người đứng làm việc tại chỗ theo lịch (Chú Tư, Cô Ba…): có nhu cầu và suy nghĩ nhưng không tự đi đâu */
   roam: boolean;
+  /** 0.101.99: người đứng cố định đi ghé xe thì nhớ chỗ cũ để về lại. */
+  home?: { x: number; y: number; dir: 1 | -1 };
+  homeAt?: number;
   /** việc đang làm theo lịch (người đứng tại chỗ) */
   doing?: () => string;
 }
@@ -64,6 +67,8 @@ export class Minds {
   shop: () => string = () => "quán";
   /** Quầy đang mở bán và còn chỗ xếp hàng không. */
   stallOpen: () => boolean = () => false;
+  /** 0.101.99: món ruột của người có tên khi ghé xe (khách đặc biệt gọi đúng món của mình). */
+  recipeFor: (id: string) => string | undefined = () => undefined;
   /** Cho một cư dân vào hàng chờ của quầy; trả về true nếu vào được. */
   order: (m: Mind) => boolean = () => false;
   /** Chỗ đứng trước tạp hoá Cô Ba (null = không có). */
@@ -113,12 +118,30 @@ export class Minds {
     this.dropBubble(m);
     this.list.splice(i, 1);
   }
+  /**
+   * 0.101.99: mời một cư dân có tên ghé xe cà phê ngay (khách đặc biệt tới giờ kể chuyện). Người đứng cố định tại chỗ
+   * (Ông Bảy, Cô Sáu, Anh Phong) được ẩn đi, khách thay thế xếp hàng; xong thì về lại đúng chỗ cũ.
+   */
+  invite(id: string, minute: number): boolean {
+    const m = this.get(id);
+    if (!m || m.plan || !m.c.visible || m.c.reacting > 0 || m.coffees >= 3) return false;
+    const home = { x: m.c.wx, y: m.c.wy, dir: m.c.dir };
+    if (!this.order(m)) return false;
+    m.plan = { kind: "coffee", t: 0 };
+    m.coffees++; this.orders++;
+    m.c.visible = false; m.c.tappable = false;
+    m.last = "Ghé xe cà phê.";
+    if (!m.roam) { m.home = home; m.homeAt = minute; }
+    return true;
+  }
   get(id: string): Mind | undefined { return this.list.find((m) => m.id === id && m.named); }
   of(c: Character): Mind | undefined { return this.list.find((m) => m.c === c); }
 
   /** Sang phút mới: nhu cầu tăng; sáng mới thì đặt lại số lần ghé quán. */
   tick(minute: number): void {
     const dm = minute - this.minute;
+    // người đứng cố định ghé xe mà khách bị dọn (sang ngày, về menu) thì sau 90 phút trong game cho về chỗ cũ
+    for (const m of this.list) if (m.home && m.homeAt !== undefined && (dm < 0 || minute - m.homeAt > 90)) this.release(m.id, m.c.wx, m.c.wy, m.c.dir);
     if (dm < 0 || dm > 90) { this.minute = minute; if (dm < 0) for (const m of this.list) { m.coffees = 0; m.needs.tired = r(0, 15); m.needs.hunger = r(10, 40); } return; }
     this.minute = minute;
     const morning = minute >= 6 * 60 && minute < 10 * 60 ? 1.8 : 1;
@@ -305,6 +328,7 @@ export class Minds {
     const m = this.get(id);
     if (!m) return;
     m.plan = null;
+    if (m.home) { x = m.home.x; y = m.home.y; dir = m.home.dir; m.home = undefined; m.homeAt = undefined; m.c.wx = x; m.c.wy = y; m.c.dir = dir; m.c.visible = true; m.c.tappable = true; return; }
     m.c.wx = x; m.c.wy = Math.min(1772, Math.max(1690, y)); m.c.dir = dir;
     m.c.visible = true; m.c.tappable = true;
     if (m.opinion >= 2) this.think(m, "Cà phê ngon thiệt, mai ghé nữa.");

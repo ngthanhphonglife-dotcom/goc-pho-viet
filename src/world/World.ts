@@ -938,7 +938,7 @@ export class World {
     // người đứng làm việc tại chỗ: có nhu cầu, có suy nghĩ, nhớ quán, nhưng không tự bỏ chỗ đi
     for (const id of ["chutu", "coba", "mai", "cosau", "chunam", "ongbay", "bena", "anhphong", "xeom"]) { const a = this.life.agent(id); if (a) this.minds.add(id, a.c, true, undefined, () => a.what ?? ""); }
     this.minds.grocery = () => { const a = this.life.agent("coba"); return a && !a.away ? a.c.wx : null; };
-    this.minds.order = (m) => !!this.customers.spawn("casual", undefined, false, { look: m.id, x: m.c.wx, y: m.c.wy, who: m.id });
+    this.minds.order = (m) => !!this.customers.spawn("casual", this.minds.recipeFor(m.id), false, { look: m.id, x: m.c.wx, y: m.c.wy, who: m.id });
     this.customers.onMood = (cu) => { if (cu.who) this.minds.served(cu.who, cu.mood); };
     this.life.obstacles = () => [...this.customers.list.filter((c) => c.state !== "leaving").map((c) => ({ x: c.c.wx, y: c.c.wy })), ...this.minds.list.filter((m) => m.plan?.kind === "chat" || m.plan?.kind === "errand").map((m) => ({ x: m.c.wx, y: m.c.wy }))];
     this.life.others = () => this.customers.list.filter((c) => c.c.visible).map((c) => c.c);

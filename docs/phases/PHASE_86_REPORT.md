@@ -856,6 +856,18 @@ Vào quán đã gỡ khỏi game từ 0.101.80 nhưng mã và ảnh vẫn nằm 
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký bản kế tiếp, bỏ phần hướng dẫn quán trong nhà và khách đặc biệt)
 
+## 0.101.99: khách đặc biệt ra xe cà phê ngoài phố
+
+Anh chọn "Chuyển ra phố" cho khách đặc biệt, tiệc sinh nhật và phục vụ bàn (trước chỉ xảy ra trong quán). Bản này làm phần **khách đặc biệt**:
+
+- **Cách ghé:** Ông Bảy, Cô Sáu, Anh Phong là ba người đứng cố định ngoài phố. Tới giờ quen (Ông Bảy 7–10 giờ và 15–17:30, Cô Sáu 10:30–13:30, Anh Phong 17:30–20:30), chưa kể hôm nay, đủ việc nhờ và từ ngày 3, `Minds.invite` ẩn người đó đi và cho một khách thay thế xếp hàng ở xe, gọi đúng món ruột (cà phê đen / trà tắc / cà phê sữa). Phục vụ xong, khách kể một chương (`Boot.specialStory`, hộp thoại như cũ), nhận thưởng; người đó trở về đúng chỗ cũ (`Mind.home`), không bị nhân đôi. Nếu khách bị dọn (sang ngày, về menu) thì sau 90 phút trong game tự trả về chỗ cũ.
+- **Việc nhờ đổi cho làm được ngoài phố** (mua tranh, bếp, đêm nhạc, đèn lồng gắn với đồ trong quán nên bỏ): kiểu `own` / `rating` / `music` thành `rep` (mốc uy tín); lời kể và dòng nhắc sửa theo. Ông Bảy: bán 3 rồi 5 ly cà phê đen trong ngày. Cô Sáu: uy tín Lv.3 (90) rồi Lv.4 (180). Anh Phong: bán 4 rồi 6 ly cà phê sữa trong ngày. Phần thưởng và kỷ niệm trong Sổ ảnh giữ nguyên.
+- **Test:** `tests/phase87_specials_street.spec.ts` (tới giờ thì được mời, gọi đúng món, phục vụ thì kể chương 1, về lại chỗ cũ, chương 2 chỉ mở khi bán đủ 3 ly); `tsc`, build qua.
+- **Chưa làm:** tiệc sinh nhật và phục vụ bàn. Hai thứ này đều gắn với bảng Nâng cấp quán (thuê phục vụ, đặt tiệc, đêm nhạc), bảng đó đang ẩn vì đồ trong đó chỉ dùng được trong quán. Cần quyết định đưa bảng đó ra phố (đồ nào còn có nghĩa ở xe) hay bỏ hẳn.
+- Trang web: hướng dẫn "Khách đặc biệt" (vi + en) và ảnh viết lại theo cách ghé xe; nhật ký "Bản kế tiếp" ghi lại khách đặc biệt.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (hướng dẫn, nhật ký, ảnh chụp lại)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
