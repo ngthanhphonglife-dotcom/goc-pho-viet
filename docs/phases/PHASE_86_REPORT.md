@@ -878,7 +878,7 @@ Anh bảo "cái nào phù hợp với phố thì đem ra". Bảng Nâng cấp qu
   - **Bếp gas mini (2 triệu, Lv.3):** bán bánh mì thập cẩm cho mọi khách, bánh mì chảo chỉ khách ngồi bàn gọi.
   - **Đêm nhạc acoustic (300.000đ một tối, đặt trước 18:00, Lv.2):** bục hát chibi dựng cạnh xe 18:00–21:00, có người hát, tiếng hát và nốt nhạc; khách đông hơn 40%, tip hơn 20%. Mưa thì tạm nghỉ, mưa cả tối thì trả lại tiền. Tối đó Lan nghỉ hát ở sân khấu nhỏ.
   - **Tiệc sinh nhật 4 người (Lv.2, cần 4 ghế quanh xe, 35% số ngày):** nhận ngay ở bảng Đơn hàng hoặc Dịch vụ quán; 25 phút trước giờ hẹn thì chừa bàn; cả nhóm ra ngồi rồi gọi món, đủ 4 phần thì thêm 150.000đ và 3 uy tín; một người chờ lâu bỏ về thì tiệc không trọn vẹn.
-- **Bỏ hẳn:** thêm bàn 4 và 5 (đã có Nâng cấp › Bàn ghế), tranh, dây đèn lồng, chậu cây (đã có Trang trí), gian phụ, tầng lầu, sân thượng, điểm đánh giá quán. Save cũ vẫn mở được, đồ cũ nằm yên trong save, **chưa hoàn tiền** (chờ anh quyết).
+- **Bỏ hẳn:** thêm bàn 4 và 5 (đã có Nâng cấp › Bàn ghế), tranh, dây đèn lồng, chậu cây (đã có Trang trí), gian phụ, tầng lầu, sân thượng, điểm đánh giá quán. Save cũ vẫn mở được, đồ cũ nằm yên trong save. **Không hoàn tiền** (anh chốt 23/12): bản App Store 1.14 (web 0.78.0) chưa có bảng Nâng cấp quán (có từ 0.79.0), nên người chơi chưa ai mua các món này.
 - **Khách đặc biệt:** bảng Dịch vụ quán hiện lại chương và việc nhờ của ba người. Bổ sung tiếng Anh cho 28 câu kể bị thiếu từ 0.101.99.
 - **Tổng kết ngày:** thêm dòng "Phục vụ bàn, đêm nhạc" (trừ vào lợi nhuận) và số phần bánh ngọt.
 - **Dọn mã:** xoá `ShopFloor.ts` và phần quán trong nhà còn sót trong `Boot.ts`.
@@ -886,6 +886,14 @@ Anh bảo "cái nào phù hợp với phố thì đem ra". Bảng Nâng cấp qu
 - **Test:** `tests/phase88_services_street.spec.ts` (5 ca: mua và phục vụ bàn, tiệc, đêm nhạc và mưa, tiếng Anh và save cũ, lời kể khách đặc biệt có tiếng Anh).
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (hướng dẫn, tính năng, nhật ký, ảnh chụp lại)
+
+## 0.101.101: bỏ hàng bụi công viên và tường đá bờ sông
+
+- Anh khoanh đỏ (ảnh và video 23/12, 18:41) hàng bụi xanh ở công viên và dải tường đá ở bờ sông: hai phần cuối cùng còn vẽ bằng mã ở hai khu này, trông lạc với phố chibi. Đã bỏ (`tools/art/world.py`, `zone_park`, `zone_river`; chỉ lấy `main_3.svg`, `main_4.svg`). Vỉa hè nối liền chân dãy nhà phía sau. Cột đèn, bảng thông báo, ghế, cây giữ nguyên.
+- Điểm chạm dán tờ rơi và ngắm hoàng hôn vẫn hoạt động như cũ; tên "Lan can bờ sông" đổi thành "Bờ sông", lời tả hai khu trong Bản đồ viết lại cho đúng cảnh (bỏ bãi cỏ, đài phun nước, lan can, thuyền).
+- Ảnh nhỏ năm khu trong Bản đồ và Xe thứ hai (`public/art/world/zones/*.png`) chụp lại từ game thật (`tests/zone-thumbs.spec.ts`, chạy với `ZONE_THUMBS`): ảnh cũ còn vỉa hè cũ, ảnh Chợ có mảnh vỡ lơ lửng. Lưu ý: chạy lại `world.py` sẽ ghi đè các ảnh này, phải chụp lại sau đó.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi nội dung (chụp lại ảnh)
 
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.

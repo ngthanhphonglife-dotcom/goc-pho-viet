@@ -1,26 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1448" height="2340" viewBox="7372 0 1448 2340">
 <title>main 4 — Góc Phố Việt (original vector art)</title>
-<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9D2C3"/><stop offset="1" stop-color="#A89F8E"/></linearGradient><linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A8C92"/><stop offset="1" stop-color="#6E7077"/></linearGradient></defs>
-<rect x="7370.0" y="1196.0" width="1460.0" height="100.0" rx="0.0" fill="url(#wall)"/>
-<rect x="7370.0" y="1182.0" width="1460.0" height="20.0" rx="3.0" fill="#E6E0D2"/>
-<rect x="7370.0" y="1198.0" width="1460.0" height="5.0" rx="0.0" fill="#2B1A12" opacity="0.18"/>
-<line x1="7390.0" y1="1204.0" x2="7390.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="7486.0" y1="1204.0" x2="7486.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="7582.0" y1="1204.0" x2="7582.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="7678.0" y1="1204.0" x2="7678.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="7774.0" y1="1204.0" x2="7774.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="7870.0" y1="1204.0" x2="7870.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="7966.0" y1="1204.0" x2="7966.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="8062.0" y1="1204.0" x2="8062.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="8158.0" y1="1204.0" x2="8158.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="8254.0" y1="1204.0" x2="8254.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="8350.0" y1="1204.0" x2="8350.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="8446.0" y1="1204.0" x2="8446.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="8542.0" y1="1204.0" x2="8542.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="8638.0" y1="1204.0" x2="8638.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="8734.0" y1="1204.0" x2="8734.0" y2="1292.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.55"/>
-<line x1="7370.0" y1="1232.0" x2="8830.0" y2="1232.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.45"/>
-<line x1="7370.0" y1="1264.0" x2="8830.0" y2="1264.0" stroke="#8E8576" stroke-width="2.0" stroke-linecap="round" opacity="0.45"/>
+<defs><linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A8C92"/><stop offset="1" stop-color="#6E7077"/></linearGradient></defs>
 
 
 </svg>

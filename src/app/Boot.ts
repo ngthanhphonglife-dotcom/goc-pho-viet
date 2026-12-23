@@ -2344,7 +2344,7 @@ export class Boot {
     else this.ui.toast("Hôm nay bạn đã dán tờ rơi rồi. Mai quay lại nhé.");
   }
 
-  /** Ngắm hoàng hôn ở lan can bờ sông. */
+  /** Ngắm hoàng hôn ở bờ sông. */
   async watchSunset(): Promise<void> {
     const got = this.areas.sunset();
     if (got) { sfx.play("perfect"); this.ui.toast(`Hoàng hôn trên sông đẹp quá… lòng nhẹ hẳn. +${SUNSET_REP} uy tín`, 3000); this.saveNow(); await this.progress(); }
