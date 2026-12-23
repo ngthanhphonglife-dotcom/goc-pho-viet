@@ -33,10 +33,10 @@ export const ZONES: ZoneDef[] = [
     blurb: "Chợ sáng đông vui, hàng tươi mỗi ngày.", perk: "Sạp sỉ bán nguyên liệu rẻ hơn 15% (06:00–11:00).",
     stall: { dx: 3640, note: "Bán ở đây: sáng rất đông (+35%), sau 11:00 vắng (−20%)", rate: (m) => (m >= H(6) && m < H(11) ? 1.35 : 0.8) } },
   { id: "congvien", name: "Công viên Hiên Nhà", x0: 5940, x1: 7380, level: 3, spot: { x: 6400, y: 1470 },
-    blurb: "Bãi cỏ, đài phun nước, người đi dạo.", perk: "Khách ghé quầy +10%. Dán tờ rơi: hôm đó thêm +15% khách.",
+    blurb: "Bảng thông báo mái ngói, hàng bằng lăng, người đi dạo.", perk: "Khách ghé quầy +10%. Dán tờ rơi: hôm đó thêm +15% khách.",
     stall: { dx: 5060, note: "Bán ở đây: chiều 15:00–19:00 đông (+30%), sáng sớm +15%, giờ khác vắng (−10%)", rate: (m) => (m >= H(15) && m < H(19) ? 1.3 : m >= H(6) && m < H(8) ? 1.15 : 0.9) } },
   { id: "bosong", name: "Bờ sông", x0: 7380, x1: 8820, level: 4, spot: { x: 7760, y: 1470 },
-    blurb: "Lan can đá, thuyền qua lại, gió mát.", perk: "Buổi chiều tối khách +10%. Ngắm hoàng hôn: +2 uy tín mỗi ngày.",
+    blurb: "Đèn phố đôi, ghế gỗ dưới tán bằng lăng, gió mát.", perk: "Buổi chiều tối khách +10%. Ngắm hoàng hôn: +2 uy tín mỗi ngày.",
     stall: { dx: 6510, note: "Bán ở đây: 17:00–21:00 rất đông (+40%), ban ngày vắng (−25%)", rate: (m) => (m >= H(17) && m < H(21) ? 1.4 : 0.75) } },
 ];
 

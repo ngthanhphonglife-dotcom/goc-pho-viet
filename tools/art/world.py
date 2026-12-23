@@ -1117,47 +1117,22 @@ def zone_market():
 
 
 def zone_park():
-    """Công viên (0.101.92): bỏ hết tranh phong cảnh dựng lên (bãi cỏ, lối đi, cây, hồ). Chỉ còn hàng bụi thấp, bảng thông báo, hai cột đèn."""
-    rnd = random.Random(193)
+    """Công viên (0.101.101): bỏ luôn hàng bụi thấp vẽ bằng mã. Chỉ còn bảng thông báo và hai cột đèn (ảnh chibi), vỉa hè nối liền."""
     X0, X1 = Z_PARK
-    b = []
-    b.append('<rect x="%d" y="1262" width="%d" height="40" fill="#2B4A2A" opacity="0.22" filter="url(#gpvSoft)"/>' % (X0, X1 - X0))
-    x = X0 - 20
-    while x < X1 + 40:
-        b.append(blob(x, rnd.uniform(1262, 1286), rnd.uniform(46, 70), rnd.uniform(26, 36), 9, rnd, rnd.choice([GREEN_D, GREEN, GREEN_L]), 'stroke="%s" stroke-width="2.5"' % GREEN_DD))
-        x += rnd.uniform(60, 90)
     bx = X0 + 1180
     LAMP_SPOTS.append(("fx_notice", bx + 100, 1322))   # 0.101.95: bảng thông báo là ảnh chibi
     hotspot("flyer", "Bảng thông báo công viên — dán tờ rơi của quán", bx - 10, 1030, bx + 210, 1320, "flyer")
-    b.append(lamp_post(X0 + 530))
-    b.append(lamp_post(X0 + 1130))
-    return "\n".join(b)
-
-
-RIVER_DEFS = ('<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">'
-              '<stop offset="0" stop-color="#D9D2C3"/><stop offset="1" stop-color="#A89F8E"/></linearGradient>')
+    return "\n".join([lamp_post(X0 + 530), lamp_post(X0 + 1130)])
 
 
 def zone_river():
-    """Bờ sông (0.101.92): bỏ mặt nước, cầu, cây, bãi cỏ dựng lên. Chỉ còn kè đá thấp, điểm chạm "Lan can bờ sông" và hai cột đèn."""
+    """Bờ sông (0.101.101): bỏ luôn kè đá thấp vẽ bằng mã. Chỉ còn điểm chạm ngắm hoàng hôn và hai cột đèn (ảnh chibi)."""
     X0, X1 = Z_RIVER
-    b = []
-    b.append(rect(X0 - 10, 1196, X1 - X0 + 20, 100, "url(#wall)"))
-    b.append(rect(X0 - 10, 1182, X1 - X0 + 20, 20, "#E6E0D2", 3))
-    b.append(rect(X0 - 10, 1198, X1 - X0 + 20, 5, "#2B1A12", 'opacity="0.18"'))
-    k = X0 + 10
-    while k < X1:
-        b.append(line(k, 1204, k, 1292, "#8E8576", 2, 'opacity="0.55"'))
-        k += 96
-    for row in (1232, 1264):
-        b.append(line(X0 - 10, row, X1 + 10, row, "#8E8576", 2, 'opacity="0.45"'))
-    hotspot("sunset", "Lan can bờ sông — ngắm hoàng hôn", X0 + 180, 1100, X0 + 430, 1300, "sunset")
-    b.append(lamp_post(X0 + 440, kind="fx_lamp2"))
-    b.append(lamp_post(X0 + 780, kind="fx_lamp2"))
-    return "\n".join(b)
+    hotspot("sunset", "Bờ sông — ngắm hoàng hôn", X0 + 180, 1100, X0 + 430, 1300, "sunset")
+    return "\n".join([lamp_post(X0 + 440, kind="fx_lamp2"), lamp_post(X0 + 780, kind="fx_lamp2")])
 
 
-ROAD_DEFS = (RIVER_DEFS + '<linearGradient id="road" x1="0" y1="0" x2="0" y2="1">'
+ROAD_DEFS = ('<linearGradient id="road" x1="0" y1="0" x2="0" y2="1">'
              '<stop offset="0" stop-color="#8A8C92"/><stop offset="1" stop-color="#6E7077"/></linearGradient>')
 
 

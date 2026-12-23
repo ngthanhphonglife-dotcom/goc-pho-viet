@@ -887,6 +887,14 @@ Anh bảo "cái nào phù hợp với phố thì đem ra". Bảng Nâng cấp qu
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (hướng dẫn, tính năng, nhật ký, ảnh chụp lại)
 
+## 0.101.101: bỏ hàng bụi công viên và tường đá bờ sông
+
+- Anh khoanh đỏ (ảnh và video 23/12, 18:41) hàng bụi xanh ở công viên và dải tường đá ở bờ sông: hai phần cuối cùng còn vẽ bằng mã ở hai khu này, trông lạc với phố chibi. Đã bỏ (`tools/art/world.py`, `zone_park`, `zone_river`; chỉ lấy `main_3.svg`, `main_4.svg`). Vỉa hè nối liền chân dãy nhà phía sau. Cột đèn, bảng thông báo, ghế, cây giữ nguyên.
+- Điểm chạm dán tờ rơi và ngắm hoàng hôn vẫn hoạt động như cũ; tên "Lan can bờ sông" đổi thành "Bờ sông", lời tả hai khu trong Bản đồ viết lại cho đúng cảnh (bỏ bãi cỏ, đài phun nước, lan can, thuyền).
+- Ảnh nhỏ năm khu trong Bản đồ và Xe thứ hai (`public/art/world/zones/*.png`) chụp lại từ game thật (`tests/zone-thumbs.spec.ts`, chạy với `ZONE_THUMBS`): ảnh cũ còn vỉa hè cũ, ảnh Chợ có mảnh vỡ lơ lửng. Lưu ý: chạy lại `world.py` sẽ ghi đè các ảnh này, phải chụp lại sau đó.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi nội dung (chụp lại ảnh)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
