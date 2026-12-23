@@ -51,6 +51,7 @@ const DECOR_BASE = import.meta.env.BASE_URL + "art/decor/";
 const VEH_BASE = import.meta.env.BASE_URL + "art/vehicles/";
 const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 const HUD_BASE = import.meta.env.BASE_URL + "art/hud/";
+const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
 
 interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
 
@@ -545,7 +546,8 @@ export class World {
   static readonly RIVAL = { x: 2020, base: 2615, spot: { x: 2175, y: 2680 } };   // giữa hai bồn cây, ngay đầu vạch qua đường
   private rivalStage: "none" | "coming" | "open" | "friends" = "none";
   private rivalPromo = "";
-  private rivalFx: { g: Graphics; front: Graphics; texts: Text[] } | null = null;
+  private rivalFx: { g: Graphics; front: Graphics; texts: Text[]; spr: Sprite[] } | null = null;
+  private rivalTex = new Map<string, Texture>();
   /** anh Khang đang pha (giây) — có khách tới mua thì pha một lúc */
   rivalBusy = 0;
   rivalKhang: StaffView | null = null;
@@ -569,15 +571,17 @@ export class World {
       g.label = "rival"; g.zIndex = K.base - 120;          // thân ki-ốt: sau lưng anh Khang
       front.label = "rival-front"; front.zIndex = K.base + 5;   // mặt quầy: trước anh Khang, sau lưng khách đứng mua
       this.actors.addChild(g, front);
-      this.rivalFx = { g, front, texts: [] };
+      this.rivalFx = { g, front, texts: [], spr: [] };
     }
     const { g, front } = this.rivalFx;
     for (const t of this.rivalFx.texts) t.destroy();
     this.rivalFx.texts = [];
+    for (const sp of this.rivalFx.spr) { this.actors.removeChild(sp); sp.destroy(); }
+    this.rivalFx.spr = [];
     g.clear(); front.clear();
     g.visible = front.visible = this.rivalStage !== "none";
     if (this.rivalStage === "none") return;
-    const R = (n: number) => n * rs, O = 0x4b2e2e, x0 = K.x - 140, x1 = K.x + 140, b = K.base;
+    const R = (n: number) => n * rs, O = 0x4b2e2e, b = K.base;
     const label = (text: string, x: number, y: number, w: number, size: number, fill: number, z: number) => {
       const t = new Text({ text, style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: size, fill } });
       t.anchor.set(0.5); t.zIndex = z;
@@ -587,42 +591,31 @@ export class World {
       this.rivalFx!.texts.push(t);
     };
     g.ellipse(R(K.x), R(b + 6), R(170), R(16)).fill({ color: 0x2b1a12, alpha: 0.18 });
-    if (this.rivalStage === "coming") {
-      // khung ki-ốt đang dựng, phủ bạt, bảng "sắp khai trương"
-      g.rect(R(x0), R(b - 300), R(280), R(300)).fill(0x9fb7b3).stroke({ width: R(4), color: O });
-      for (let i = 0; i < 6; i++) g.moveTo(R(x0 + 20 + i * 48), R(b - 300)).lineTo(R(x0 + 6 + i * 48), R(b)).stroke({ width: R(2), color: 0x7e9692 });
-      for (const x of [x0 - 10, x1 + 2]) g.rect(R(x), R(b - 340), R(10), R(340)).fill(0xc8a46a).stroke({ width: R(2), color: O });
-      g.rect(R(x0 - 14), R(b - 344), R(300), R(10)).fill(0xc8a46a).stroke({ width: R(2), color: O });
-      g.roundRect(R(K.x - 120), R(b - 230), R(240), R(64), R(8)).fill(0xfffaf1).stroke({ width: R(4), color: O });
-      label("SẮP KHAI TRƯƠNG", K.x, b - 198, 220, 30, 0x2a9d8f, K.base - 119);
-      return;
+    // 0.101.93: ki-ốt là tranh chibi vẽ tay (đã có chữ "SẮP MỞ CỬA", "PHỐ MỚI COFFEE" trên tranh): thân ở sau anh Khang, mặt quầy trở xuống ở trước anh
+    const KS = 0.856, KW = 397, KH = 437, KBASE = 405, KCOUNTER = 288;   // tỉ lệ, cỡ ảnh gốc, hàng chân thân, hàng mặt quầy trên ảnh
+    const key = "rival:" + this.rivalStage, img = this.images.get(key);
+    if (img) {
+      const tex = this.rivalTex.get(key) ?? this.makeTexture(key, Math.ceil(KW * KS * rs), Math.ceil(KH * KS * rs), (ctx) => ctx.drawImage(img, 0, 0, KW * KS * rs, KH * KS * rs));
+      this.rivalTex.set(key, tex);
+      const topY = b - KBASE * KS, cutY = KCOUNTER * KS;
+      const back = new Sprite(tex); back.label = "rival-art"; back.zIndex = K.base - 119;
+      back.anchor.set(0.5, 0); back.position.set(R(K.x), R(topY)); back.width = R(KW * KS); back.height = R(KH * KS);
+      const frTex = this.rivalTex.get(key + ":front") ?? new Texture({ source: tex.source, frame: new Rectangle(0, Math.floor(cutY * rs), tex.width, tex.height - Math.floor(cutY * rs)) });
+      this.rivalTex.set(key + ":front", frTex);
+      const fr = new Sprite(frTex);
+      fr.label = "rival-art-front"; fr.zIndex = K.base + 5;
+      fr.anchor.set(0.5, 0); fr.position.set(R(K.x), R(topY + cutY)); fr.width = R(KW * KS); fr.height = R(KH * KS - cutY);
+      this.actors.addChild(back, fr);
+      this.rivalFx.spr.push(back, fr);
     }
-    // ki-ốt: thân xanh ngọc, ô cửa bán hàng, mái hiên sọc, bảng hiệu trên nóc
-    const teal = 0x2a9d8f, tealD = 0x1f7a6f;
-    g.rect(R(x0), R(b - 300), R(280), R(300)).fill(teal).stroke({ width: R(4), color: O });
-    g.rect(R(x0 + 24), R(b - 240), R(232), R(150)).fill(0x3a2c28).stroke({ width: R(3), color: O });   // ô cửa (trong tối)
-    g.rect(R(x0 + 34), R(b - 230), R(70), R(40)).fill(0xc9b48a);   // kệ ly phía sau
-    for (let i = 0; i < 4; i++) g.roundRect(R(x0 + 40 + i * 16), R(b - 226), R(12), R(28), R(3)).fill(0xfffaf1);
-    g.roundRect(R(x1 - 96), R(b - 232), R(60), R(54), R(6)).fill(0xb8bdc2).stroke({ width: R(3), color: O });   // máy pha
-    g.circle(R(x1 - 66), R(b - 206), R(9)).fill(0x2e2b2b);
-    for (let i = 0; i < 8; i++) g.rect(R(x0 - 10 + i * 37.5), R(b - 300), R(37.5), R(40)).fill(i % 2 ? 0xfffaf1 : this.rivalStage === "friends" ? 0xe57b8a : teal);
-    g.rect(R(x0 - 10), R(b - 300), R(300), R(40)).stroke({ width: R(4), color: O });
-    g.roundRect(R(K.x - 130), R(b - 392), R(260), R(80), R(12)).fill(0x203a44).stroke({ width: R(5), color: O });
-    g.roundRect(R(K.x - 120), R(b - 382), R(240), R(60), R(8)).stroke({ width: R(2), color: 0x7ff0e0 });
-    g.rect(R(K.x - 60), R(b - 312), R(8), R(14)).fill(O); g.rect(R(K.x + 52), R(b - 312), R(8), R(14)).fill(O);
-    label("PHỐ MỚI COFFEE", K.x, b - 352, 220, 34, 0xbff7ef, K.base - 119);
-    // mặt quầy + băng-rôn chương trình (trước anh Khang)
-    front.rect(R(x0 + 10), R(b - 92), R(260), R(92)).fill(tealD).stroke({ width: R(4), color: O });
-    front.rect(R(x0 + 4), R(b - 100), R(272), R(14)).fill(0xc9b48a).stroke({ width: R(3), color: O });
+    if (this.rivalStage === "coming") return;
+    // băng-rôn chương trình trên mặt quầy (trước anh Khang)
+    const teal = 0x2a9d8f;
     const banner = this.rivalStage === "friends" ? "TRÀ SỮA NHÀ LÀM" : this.rivalPromo === "opening" ? "KHAI TRƯƠNG · MUA 1 TẶNG 1" : this.rivalPromo === "war" ? "ĐỒNG GIÁ 15K" : "";
     if (banner) {
-      front.roundRect(R(x0 + 22), R(b - 74), R(236), R(48), R(6)).fill(this.rivalStage === "friends" ? 0xfffaf1 : 0xf2c14e).stroke({ width: R(3), color: O });
-      label(banner, K.x, b - 50, 220, 26, this.rivalStage === "friends" ? teal : 0xb5473f, K.base + 6);
+      front.roundRect(R(K.x - 100), R(b - 70), R(200), R(44), R(6)).fill(this.rivalStage === "friends" ? 0xfffaf1 : 0xf2c14e).stroke({ width: R(3), color: O });
+      label(banner, K.x, b - 48, 184, 24, this.rivalStage === "friends" ? teal : 0xb5473f, K.base + 6);
     }
-    // bảng menu đứng bên cạnh
-    front.rect(R(x1 + 20), R(b - 120), R(6), R(120)).fill(O);
-    front.roundRect(R(x1 + 2), R(b - 170), R(44), R(70), R(6)).fill(0x2e2b2b).stroke({ width: R(3), color: O });
-    for (let i = 0; i < 3; i++) front.rect(R(x1 + 10), R(b - 158 + i * 18), R(28), R(5)).fill(0xfffaf1);
   }
 
   /** Phase 48: hội chợ cuối tuần — gian hàng dưới lòng đường (phố đi bộ), dây cờ, gian trò chơi chạm được. */
@@ -845,6 +838,7 @@ export class World {
       ...Object.entries(this.vehMeta).flatMap(([id, m]) => (m.wheels ?? []).flatMap((w, i) => [["veh:" + id + ":w" + i, VEH_BASE + w.file], ...(w.over ? [["veh:" + id + ":o" + i, VEH_BASE + w.over]] : [])])),   // 0.101: bánh xe tròn để quay
       ...Object.entries(this.walkMeta).flatMap(([id, m]) => [["walk:" + id, WALK_BASE + m.file], ...(m.poses ? [["walkp:" + id, WALK_BASE + m.poses.file]] : [])]),   // 0.102: bảng dáng (nói, vẫy, ngồi, bưng ly, sửa xe)
       ["ui:bub0", HUD_BASE + "bub_cream.png"], ["ui:bub1", HUD_BASE + "bub_yellow.png"],
+      ...["coming", "open", "friends"].map((k) => ["rival:" + k, SYNC_BASE + "kiosk_" + k + ".png"]),
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
       name: "world/" + key,

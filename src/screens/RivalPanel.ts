@@ -12,21 +12,16 @@ export interface RivalHooks {
   cookie(): void;
 }
 
-/** Ki-ốt "Phố Mới Coffee" vẽ bằng mã (cho bảng). */
+const SYNC = import.meta.env.BASE_URL + "art/sync/";
+const KIOSK_IMG: Record<string, [string, number]> = { coming: ["kiosk_coming", 406], open: ["kiosk_open", 397], friends: ["kiosk_friends", 398] };   // [tệp, rộng px] — cao ~436 px
+/** 0.101.93: ki-ốt "Phố Mới Coffee" bằng tranh chibi vẽ tay (sắp mở, đang bán, hai quán bắt tay); băng-rôn chương trình do game chèn lên mặt quầy. */
 export function kioskSvg(stage: string, promo: string | null): string {
-  const O = "#4b2e2e", T = "#2a9d8f";
-  const p: string[] = [`<rect width="320" height="200" fill="#cfe6f2"/>`, `<rect y="168" width="320" height="32" fill="#d8c6a5"/>`];
-  if (stage === "coming") {
-    p.push(`<rect x="90" y="70" width="140" height="100" fill="#9fb7b3" stroke="${O}" stroke-width="3"/>`);
-    for (const x of [84, 230]) p.push(`<rect x="${x}" y="54" width="6" height="116" fill="#c8a46a" stroke="${O}" stroke-width="1.5"/>`);
-    p.push(`<rect x="100" y="98" width="120" height="30" rx="4" fill="#fffaf1" stroke="${O}" stroke-width="2"/><text x="160" y="118" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="12" fill="${T}">SẮP KHAI TRƯƠNG</text>`);
-  } else {
-    p.push(`<rect x="90" y="70" width="140" height="100" fill="${T}" stroke="${O}" stroke-width="3"/><rect x="102" y="90" width="116" height="48" fill="#3a2c28" stroke="${O}" stroke-width="2"/>`);
-    for (let i = 0; i < 8; i++) p.push(`<rect x="${85 + i * 18.75}" y="62" width="18.75" height="14" fill="${i % 2 ? "#fffaf1" : stage === "friends" ? "#e57b8a" : T}"/>`);
-    p.push(`<rect x="70" y="20" width="180" height="36" rx="6" fill="#203a44" stroke="${O}" stroke-width="3"/><text x="160" y="44" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="15" fill="#bff7ef">PHỐ MỚI COFFEE</text>`);
-    p.push(`<rect x="94" y="138" width="132" height="32" fill="#1f7a6f" stroke="${O}" stroke-width="3"/>`);
-    const banner = stage === "friends" ? "TRÀ SỮA NHÀ LÀM" : promo === "opening" ? "MUA 1 TẶNG 1" : promo === "war" ? "ĐỒNG GIÁ 15K" : "";
-    if (banner) p.push(`<rect x="102" y="143" width="116" height="22" rx="3" fill="${stage === "friends" ? "#fffaf1" : "#f2c14e"}" stroke="${O}" stroke-width="2"/><text x="160" y="159" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="11" fill="${stage === "friends" ? T : "#b5473f"}">${banner}</text>`);
+  const [file, iw] = KIOSK_IMG[stage] ?? KIOSK_IMG.open, H = 196, w = iw * H / 436, x = (320 - w) / 2;
+  const p: string[] = [`<rect width="320" height="200" fill="#cfe6f2"/>`, `<rect y="186" width="320" height="14" fill="#d8c6a5"/>`, `<image href="${SYNC}${file}.png" x="${x.toFixed(1)}" y="2" width="${w.toFixed(1)}" height="${H}"/>`];
+  const banner = stage === "friends" ? "TRÀ SỮA NHÀ LÀM" : promo === "opening" ? "MUA 1 TẶNG 1" : promo === "war" ? "ĐỒNG GIÁ 15K" : "";
+  if (banner && stage !== "coming") {
+    const bx = x + 0.25 * w, bw = 0.46 * w, by = 2 + 0.74 * H, bh = 0.12 * H, fs = Math.min(6.5, (bw - 6) / (banner.length * 0.62));
+    p.push(`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${stage === "friends" ? "#fffaf1" : "#f2c14e"}" stroke="#4b2e2e" stroke-width="1.2"/><text x="${(bx + bw / 2).toFixed(1)}" y="${(by + bh / 2 + fs * 0.35).toFixed(1)}" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-weight="700" font-size="${fs.toFixed(1)}" fill="${stage === "friends" ? "#2a9d8f" : "#b5473f"}">${banner}</text>`);
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="Quán đối diện">${p.join("")}</svg>`;
 }

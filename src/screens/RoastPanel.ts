@@ -1,19 +1,16 @@
 import { formatMoney, type GameState } from "../core/GameState";
 import { BATCH_G, BATCH_MAX, BATCH_MIN, ROAST_SEC, ZONES, type Level, type Result, type Roast } from "../core/Roast";
 import { DAY_START } from "../core/TimeSystem";
-import { button, el } from "./dom";
+import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
 const clock = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-/** Màu hạt theo độ rang: xanh → vàng nâu → nâu → đen. */
-const BEAN = ["#9db36a", "#c9b45e", "#a8743f", "#6b3f22", "#2e1a10"];
-function beanColor(p: number): string {
-  const x = Math.max(0, Math.min(1, p)) * (BEAN.length - 1), i = Math.min(BEAN.length - 2, Math.floor(x)), f = x - i;
-  const a = BEAN[i], b = BEAN[i + 1];
-  const mix = (k: number) => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - f) + parseInt(b.slice(k, k + 2), 16) * f);
-  return `rgb(${mix(1)},${mix(3)},${mix(5)})`;
-}
+const SYNC = import.meta.env.BASE_URL + "art/sync/";
+/** 0.101.93: hạt cà phê vẽ tay 5 độ chín (xanh → nhạt → vừa → đậm → cháy): hiện lần lượt theo vị trí kim (chồng mờ dần). */
+const beanOpacity = (p: number, i: number): number => Math.max(0, 1 - Math.abs(Math.max(0, Math.min(1, p)) * 4 - i));
+/** Kim đồng hồ nhiệt quay từ -125° (nguội) tới +105° (cháy). */
+const dialAngle = (p: number): number => -125 + Math.max(0, Math.min(1, p)) * 230;
 
 const SAY: Record<Result, string> = {
   perfect: "Hoàn hảo! Hạt chín đều, thơm lừng. Mẻ này pha ly nào cũng ngon hơn.",
@@ -36,6 +33,7 @@ export class RoastPanel extends Modal {
   debugPos: number | null = null;
   private fillEl: HTMLElement | null = null;
   private beanEl: HTMLElement | null = null;
+  private dialEl: HTMLElement | null = null;
   private resolve: ((minutes: number) => void) | null = null;
 
   constructor(host: HTMLElement, private state: GameState, private roast: Roast, private onRoasted: () => void) {
@@ -89,8 +87,22 @@ export class RoastPanel extends Modal {
     zone(z.burn, 1, "rs-zb");
     this.fillEl = el("b", "rs-needle", bar);
     this.fillEl.style.left = this.last * 100 + "%";
-    this.beanEl = el("div", "rs-bean", this.body);
-    this.beanEl.style.background = beanColor(this.last);
+    // sân khấu: máy rang chibi (có khói khi đang rang), đồng hồ nhiệt, hạt đổi màu theo độ chín, bao hạt và muỗng
+    const stage = el("div", "rs-stage" + (this.running ? " on" : ""), this.body);
+    stage.dataset.rs = "stage";
+    img(SYNC + "roaster.png", "rs-machine", stage, "Máy rang").draggable = false;
+    img(SYNC + "smoke.png", "rs-smoke", stage, "").draggable = false;
+    const dial = el("div", "rs-dial", stage);
+    img(SYNC + "dial_face.png", "", dial, "Đồng hồ nhiệt").draggable = false;
+    this.dialEl = el("i", "rs-hand", dial);
+    this.dialEl.style.transform = `rotate(${dialAngle(this.last)}deg)`;
+    el("b", "rs-hub", dial);
+    this.beanEl = el("div", "rs-bean", stage);
+    this.beanEl.dataset.rs = "bean";
+    for (let i = 0; i < 5; i++) img(SYNC + "bean" + i + ".png", "", this.beanEl, "").draggable = false;
+    this.setBean(this.last);
+    img(SYNC + "sack.png", "rs-sack", stage, "").draggable = false;
+    img(SYNC + "scoop.png", "rs-scoop", stage, "").draggable = false;
     if (this.msg) el("p", "wh-msg" + (this.result ? " rs-" + this.result : ""), this.body, this.msg).dataset.rs = "msg";
     const row = el("div", "modal-actions", this.body);
     const can = !this.running && n < BATCH_MAX && s.money >= price;
@@ -106,6 +118,12 @@ export class RoastPanel extends Modal {
     home.dataset.panel = "home";
   }
 
+  /** Hạt hiện đúng màu theo độ rang và kim đồng hồ nhiệt chạy theo. */
+  private setBean(p: number): void {
+    if (this.beanEl) [...this.beanEl.children].forEach((c, i) => { (c as HTMLElement).style.opacity = String(beanOpacity(p, i)); });
+    if (this.dialEl) this.dialEl.style.transform = `rotate(${dialAngle(p)}deg)`;
+  }
+
   private start(): void {
     if (this.running || this.roast.batches >= BATCH_MAX || this.state.value.money < this.roast.price()) return;
     this.msg = ""; this.result = null; this.last = 0;
@@ -115,7 +133,7 @@ export class RoastPanel extends Modal {
       if (!this.running) return;
       const p = this.pos();
       if (this.fillEl) this.fillEl.style.left = p * 100 + "%";
-      if (this.beanEl) this.beanEl.style.background = beanColor(p);
+      this.setBean(p);
       if (p >= 1 && this.debugPos === null) { this.drop(); return; }
       this.raf = requestAnimationFrame(tick);
     };
