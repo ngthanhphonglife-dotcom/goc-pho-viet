@@ -824,6 +824,15 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 - Kiểm tra: build OK; chạy lại phase13, 33, 37, 43, 48, 50, 56, 34, 28, 15, 86, ui-layout (dọc và ngang) đều pass.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi.
 
+## 0.101.96: nốt phần đồng bộ chibi còn lại, gỡ hai biển cũ
+
+- **Gỡ hai biển cũ:** anh khoanh đỏ biển xanh "TRƯỜNG TIỂU HỌC HIÊN NHÀ" và biển đỏ "ĐIỆN LỰC HIÊN NHÀ" trên nhà phía sau công viên và bờ sông (vẽ bằng mã, nằm trong `back.svg`). `tools/art/world.py` (`layer_back`) không vẽ chúng nữa; chỉ thay `public/art/world/back.svg`.
+- **Dây đèn lồng (mùa Trung Thu):** `World.drawDeco` dùng ảnh dây đèn chibi (`art/sync/lanterns.png`, mỗi đoạn 540 đơn vị) thay đèn vẽ bằng mã; cờ, Tết, Giáng sinh giữ nguyên.
+- **Nút tương tác:** icon bong bóng thoại SVG đổi thành mặt Cô Ba chibi (`art/sync/coba_btn.png`); nhãn vẫn đổi theo đối tượng ở gần.
+- **Giữ nguyên chủ ý:** cần điều khiển (đã là ảnh chibi kem + núm di chuyển được, ảnh "cần gạt" của Gemini không dùng được làm nền); đèn người đi bộ (game không có đèn riêng cho người đi bộ); giàn giáo "ĐANG SỬA SANG", ki-ốt bản đồ iso, ảnh nhỏ đồ trong phòng: cần ảnh mới.
+- Test: phase6, 7, 12, 16, 17, 20, 86, 86_xmas, 19b, 36, street037, story042, ui-layout... qua.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

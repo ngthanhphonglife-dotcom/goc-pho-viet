@@ -53,7 +53,7 @@ const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 const HUD_BASE = import.meta.env.BASE_URL + "art/hud/";
 const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";
 /** 0.101.95: ảnh chibi đồ trên phố (bảng hiệu, gian hội chợ, xe bánh mì, bằng lăng). */
-const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
+const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "lanterns"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
 
 interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
 
@@ -1160,6 +1160,7 @@ export class World {
   private seasonFx = new Graphics();
   private petalFx = new Graphics();
   private decoFx = new Graphics();
+  private decoSpr: Sprite[] = [];
   private petals: { x: number; y: number; vx: number; vy: number; r: number; a: number; w: number }[] = [];
   get season(): SeasonLook { return { ...this.seasonLook }; }
 
@@ -1194,9 +1195,23 @@ export class World {
   /** Dây trang trí treo ngang phố trong các dịp lễ (vẽ trong lớp phố chính nên sáng tối theo giờ như cảnh). */
   private drawDeco(rs: number): void {
     const g = this.decoFx.clear(), kind = this.seasonLook.deco;
+    for (const sp of this.decoSpr) sp.destroy();
+    this.decoSpr = [];
     this.layerBoxes.get("main")!.addChild(g);
     if (!kind) return;
     const SPAN = 540, Y = 668, SAG = 74;
+    const lanImg = kind === "lanterns" ? this.images.get("sync:lanterns") : undefined;
+    if (lanImg) {                                   // 0.101.96: dây đèn lồng chibi vẽ tay thay hình vẽ bằng mã
+      const w = SPAN + 8, h = w * lanImg.height / lanImg.width;
+      const tex = this.makeTexture("sync:lanterns@deco", Math.ceil(w * rs), Math.ceil(h * rs), (ctx) => ctx.drawImage(lanImg, 0, 0, w * rs, h * rs));
+      for (let x0 = 0; x0 < this.meta.width; x0 += SPAN) {
+        const sp = new Sprite(tex);
+        sp.position.set((x0 - 4) * rs, (Y - 0.14 * h) * rs); sp.label = "deco-lanterns";
+        this.layerBoxes.get("main")!.addChild(sp);
+        this.decoSpr.push(sp);
+      }
+      return;
+    }
     const FLAGS = [0xd7342b, 0xf2c14e, 0x3f8f6b, 0x2f65a7, 0xe8756a];
     const at = (x0: number, t: number) => ({ x: x0 + SPAN * t, y: Y + SAG * 4 * t * (1 - t) });
     for (let x0 = 0, n = 0; x0 < this.meta.width; x0 += SPAN) {
