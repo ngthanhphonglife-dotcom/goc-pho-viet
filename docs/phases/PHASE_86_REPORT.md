@@ -804,6 +804,14 @@ Anh vẽ xong 4 bảng ảnh Gemini theo prompt `docs/art/PHASE_86_PROMPTS_DONG_
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (ảnh chụp mới, nhật ký "Bản kế tiếp").
 
+## 0.101.94: sửa lỗi vào game thấy phố trống
+
+- **Lỗi:** bản 0.101.93, bấm Tiếp tục với save có ki-ốt Phố Mới (Ngày 11) thì HUD hiện nhưng phố trống trơn, chỉ còn nền xanh.
+- **Nguyên nhân:** `World.rasterize()` huỷ toàn bộ `this.textures` mỗi lần dựng lại phố (đổi cỡ vẽ), mà ảnh ki-ốt trong `rivalTex` vẫn được giữ lại → `placeRival` dùng texture đã huỷ (`source` rỗng) → Pixi báo `alphaMode of null` ở mỗi khung hình, cả phố ngừng vẽ. Test cũ không bắt được vì chỉ dựng phố một lần.
+- **Sửa:** `rasterize()` xoá `rivalTex` (và huỷ phần cắt mặt quầy) trước khi huỷ texture, `placeRival` dựng lại.
+- **Test mới:** `tests/phase86_continue_rival.spec.ts` (dựng save Ngày 11 có ki-ốt và quán, tải lại, bấm Tiếp tục, không được có lỗi vẽ); chạy trên bản cũ thì fail, bản mới pass.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
