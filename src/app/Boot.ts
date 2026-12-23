@@ -1076,7 +1076,7 @@ export class Boot {
   applyLook(): void {
     this.world.setPlayerLook(this.story.look);
     this.dialogue.playerLook = this.story.look;
-    this.world.setBrand(brandLabel(this.achievements.profile.shop), [0x4a2e22, 0x1f5c4a, 0xfff3e0][this.decor.style] ?? 0x4a2e22);
+    this.world.setBrand(brandLabel(this.achievements.profile.shop), [0x4a2e22, 0x1f5c4a, 0x8c2a1c][this.decor.style] ?? 0x4a2e22);
     this.world.setBrandSign(this.brand.data.sign);   // Phase 37
   }
 

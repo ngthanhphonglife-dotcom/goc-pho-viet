@@ -35,7 +35,7 @@ import { loadImage, type LoadTask } from "../core/preload";
 interface Chunk { file: string; x0: number; x1: number; zone: [number, number] }
 /** Phase 86: mảnh ảnh AI (nhà, vỉa hè, đường) vẽ dưới các khúc SVG của lớp phố chính. */
 interface SpriteInfo { file: string; x: number; y: number; w: number; h: number; flip?: boolean; /** vẽ đè lên khúc SVG (cây, cổng, đài phun nước...) thay vì dưới */ top?: boolean }
-interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number]; chunks?: Chunk[]; sprites?: SpriteInfo[]; near?: string; nearRow?: number }
+interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number]; chunks?: Chunk[]; sprites?: SpriteInfo[]; near?: string; nearTop?: string; nearRow?: number }
 interface PropInfo { id: string; /** ảnh PNG (vẽ bằng AI) thay cho props/<id>.svg */ file?: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number; stall?: boolean; boxes?: [number, number, number, number][] }
 export interface Hotspot { id: string; name: string; rect: [number, number, number, number]; stand: [number, number]; action?: string; stall?: boolean }
 export type Nearby = { kind: "char"; c: Character; name: string } | { kind: "hotspot"; h: Hotspot; name: string };
@@ -97,6 +97,8 @@ export interface SeasonLook { tint: number; alpha: number; petals: number | null
 /** Hàng ảnh (đơn vị thiết kế) nơi mái vải kết thúc ở mỗi kiểu mái xe canopy_0..3; z của mái vải: sau lưng người bán đứng ở y~1395. */
 const CANOPY_CUT = [94, 96, 98, 122];
 const CANOPY_TOP_Z = 1380;
+/** 0.101.102: ảnh xe theo kiểu quầy (tools/art/cart_styles.py): canopy_<cấp>_s<kiểu>. */
+const CART_STYLES = ["canopy_0_s1", "canopy_0_s2", "canopy_1_s0", "canopy_1_s1", "canopy_1_s2", "canopy_2_s0", "canopy_2_s1", "canopy_2_s2", "canopy_3_s0", "canopy_3_s2"];
 const CART2_PROPS = ["cart", "canopy_0", "machine_0", "chalkboard"];
 /** Phase 46: hình ly của món riêng (theo nền). */
 const SPECIAL_ICONS = ["drink_rieng_cf", "drink_rieng_sua", "drink_rieng_tra"];
@@ -236,12 +238,34 @@ export class World {
 
   /** Đổi hình quầy theo mức nâng cấp. */
   setVariants(v: Record<string, number>): void {
+    const style = this.variants.style;
     this.variants = { ...this.variants, ...v };
+    if (style !== this.variants.style) this.paintCarts();
     this.applyVariants();
     this.placeBrand(); this.placeBrandSign();
   }
+  /** 0.101.102: kiểu quầy (Trang trí): ảnh xe theo màu đang chọn, cấp nào không có ảnh riêng thì dùng ảnh gốc. */
+  private cartImage(id: string): HTMLImageElement { return this.images.get(`prop:${id}_s${this.variants.style}`) ?? this.images.get("prop:" + id)!; }
+  /** Vẽ lại ảnh xe (thân và mái vải) khi đổi kiểu quầy, không dựng lại cả phố. */
+  private paintCarts(): void {
+    const rs = this.rasterScale;
+    if (!rs) return;
+    this.meta.props.forEach((p, i) => {
+      const cm = /^canopy_(\d)$/.exec(p.id), sp = this.propSprites[i];
+      if (!cm || !sp) return;
+      const img = this.cartImage(p.id), pw = Math.ceil(p.w * rs), ph = Math.ceil(p.h * rs), cut = Math.round(CANOPY_CUT[Number(cm[1])] * rs);
+      const top = this.canopyTops.find((c) => c.main === sp)?.top;
+      const swap = (s: Sprite, tex: Texture) => { const old = s.texture; s.texture = tex; this.textures = this.textures.filter((t) => t !== old); old.destroy(true); };
+      swap(sp, this.makeTexture("prop:" + p.id + ":low", pw, ph, (ctx) => { ctx.drawImage(img, 0, 0, pw, ph); ctx.clearRect(0, 0, pw, cut); }));
+      if (top) swap(top, this.makeTexture("prop:" + p.id + ":top", pw, cut, (ctx) => ctx.drawImage(img, 0, 0, pw, ph)));
+    });
+    this.dirty = true;
+  }
+  /** Ảnh xe đang dùng (cho test): tên tệp theo cấp mái và kiểu. */
+  get cartShown(): string { return this.cartImage("canopy_" + Math.min(3, this.variants.canopy)).src.split("/").pop()!; }
   private applyVariants(): void {
     this.meta.props.forEach((p, i) => { const sp = this.propSprites[i]; if (sp && p.group) sp.visible = this.variants[p.group] === p.lv; });
+    for (const c of this.canopyTops) c.top.visible = c.main.visible;   // mái đổi cùng lúc với thân xe
     this.refreshNav();
     this.dirty = true;
   }
@@ -318,7 +342,7 @@ export class World {
     if (!this.brandSign) {
       const g = new Graphics(), t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 40, fill: 0xfff3e0, align: "center" } });
       g.label = "brand-sign"; t.anchor.set(0.5);
-      g.zIndex = t.zIndex = 1536;
+      g.zIndex = 1536; t.zIndex = 1537;                         // 0.101.102: chữ nằm trên tấm gỗ (trước bị tấm gỗ che, bảng trống trơn)
       this.actors.addChild(g, t);
       this.brandSign = { g, t };
     }
@@ -332,16 +356,16 @@ export class World {
     g.clear();
     // 0.101.95: tấm gỗ chibi (tier 1 nhỏ, tier 2 to có quầng sáng); chưa nạp ảnh thì vẽ kiểu cũ
     const bw = light ? 290 : 236, bh = bw * (light ? 126 / 256 : 97 / 202), foot = cy + 36;
-    bs.spr = this.syncSprite(light ? "sign_mb" : "sign_sb", cx, foot, bw, 1536, "brand-sign-art");
+    bs.spr = this.syncSprite(light ? "sign_mb" : "sign_sb", cx - bw * 0.062, foot, bw, 1536, "brand-sign-art");
     if (bs.spr) {
       g.ellipse((cx + 8) * rs, (foot + 2) * rs, (bw / 2) * rs, 9 * rs).fill({ color: 0x2b1a12, alpha: 0.25 });
       g.rect((cx - 50) * rs, foot * rs, 6 * rs, 16 * rs).fill(0x4b2e2e);
       g.rect((cx + 44) * rs, foot * rs, 6 * rs, 16 * rs).fill(0x4b2e2e);
       if (light) g.ellipse(cx * rs, (foot - bh / 2) * rs, (bw / 2 + 26) * rs, (bh / 2 + 24) * rs).fill({ color: 0xffe08a, alpha: 0.2 });
-      t.text = this.brand.label;
+      t.text = brandLines(this.brand.label).join("\n");
       t.style.fill = 0x4b2e2e;
       t.scale.set(1);
-      const k2 = Math.min(1, (bw * 0.68) / Math.max(1, t.width), (bh * 0.4) / Math.max(1, t.height));
+      const k2 = Math.min(1, (bw * 0.66) / Math.max(1, t.width), (bh * 0.6) / Math.max(1, t.height));
       t.scale.set(k2 * rs);
       t.position.set(cx * rs, (foot - bh * 0.46) * rs);
       return;
@@ -887,8 +911,8 @@ export class World {
     for (const l of this.meta.lights) l.bx = l.x;
     // lớp chia khúc: lúc đầu chỉ tải phố Hiên Nhà + khu hành chính (luôn mở); các khu khác tải khi mở tới
     const layerFiles = this.meta.layers.flatMap((l) => l.chunks ? l.chunks.slice(0, 2).map((c) => [l.name + "#" + c.file, BASE + c.file + ".svg"]) : [[l.name, BASE + l.name + ".svg"]]);
-    const sprFiles = [...new Set(this.meta.layers.flatMap((l) => [...(l.sprites ?? []).map((sp) => sp.file), ...(l.near ? [l.near] : [])]))].map((f) => ["spr:" + f, STREET2D + f]);
-    const files = [...layerFiles, ...sprFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + (p.file ?? "props/" + p.id + ".svg")]),
+    const sprFiles = [...new Set(this.meta.layers.flatMap((l) => [...(l.sprites ?? []).map((sp) => sp.file), ...(l.near ? [l.near] : []), ...(l.nearTop ? [l.nearTop] : [])]))].map((f) => ["spr:" + f, STREET2D + f]);
+    const files = [...layerFiles, ...sprFiles, ...CART_STYLES.map((k) => ["prop:" + k, BASE + "props/" + k + ".png"]), ...this.meta.props.map((p) => ["prop:" + p.id, BASE + (p.file ?? "props/" + p.id + ".svg")]),
       ...RECIPES.map((r) => ["item:" + r.id, itemSrc(r.icon)]),
       ["item:" + PASTRY.id, itemSrc(PASTRY.icon)],
       ...SPECIAL_ICONS.map((ic) => ["item:" + ic, itemSrc(ic)]),   // Phase 46: món của riêng quán
@@ -1982,7 +2006,7 @@ export class World {
     if (brick && sidewalk.length) {
       // Phase 86: vỉa hè bên này đường cũng là ảnh AI — bó vỉa ở mép trên, rồi gạch kéo dài (lật gương nối liền)
       const tilePx = Math.round(TILE * rs), end = Math.ceil(this.meta.width * rs), top = sidewalk[0].h, bh = main?.nearRow ?? Math.round(top * 294 / 368);
-      const sImg = this.images.get("spr:sidewalk.jpg")!;
+      const nImg = main?.nearTop ? this.images.get("spr:" + main.nearTop) : undefined, sImg = nImg ?? this.images.get("spr:sidewalk.jpg")!;   // 0.101.102: vỉa hè bên này có ảnh riêng (gạch gần mắt nên to)
       for (let px = 0; px < end; px += tilePx) {
         const pw = Math.min(tilePx, end - px), ph = Math.ceil(EXT * rs);
         const tex = this.makeTexture("nearside", pw, ph, (ctx) => {
@@ -1997,7 +2021,7 @@ export class World {
               ctx.drawImage(img, 0, 0, w, h);
               ctx.restore();
             };
-            draw(sImg, 0, Math.ceil(top * rs), true);                       // bó vỉa ở trên (lật dọc)
+            draw(sImg, 0, Math.ceil(top * rs), !nImg);                       // bó vỉa ở trên (lật dọc)
             for (let k = 0, y = Math.floor(top * rs); y < ph; k++, y += Math.ceil(bh * rs)) draw(brick, y, Math.ceil(bh * rs), k % 2 === 0);
           }
         });
@@ -2135,7 +2159,8 @@ export class World {
       const cm = /^canopy_(\d)$/.exec(p.id), cutPx = cm ? Math.round(CANOPY_CUT[Number(cm[1])] * rs) : 0;
       const fullTex = this.makeTexture("prop:" + p.id, pw, ph, (ctx) => ctx.drawImage(img, 0, 0, pw, ph));
       // xe cà phê: mái vải tách riêng, xếp sau lưng người bán (thân quầy + cột vẫn che chân họ)
-      const tex = cutPx ? this.makeTexture("prop:" + p.id + ":low", pw, ph, (ctx) => { ctx.drawImage(img, 0, 0, pw, ph); ctx.clearRect(0, 0, pw, cutPx); }) : fullTex;
+      const cImg = cm ? this.cartImage(p.id) : img;
+      const tex = cutPx ? this.makeTexture("prop:" + p.id + ":low", pw, ph, (ctx) => { ctx.drawImage(cImg, 0, 0, pw, ph); ctx.clearRect(0, 0, pw, cutPx); }) : fullTex;
       const sp = new Sprite(tex);
       sp.label = p.id;
       sp.position.set(Math.round((p.x + (p.stall ? this.stallOff : 0)) * rs), Math.round(p.y * rs));
@@ -2143,7 +2168,7 @@ export class World {
       this.actors.addChild(sp);
       this.propSprites.push(sp);
       if (cutPx) {
-        const top = new Sprite(this.makeTexture("prop:" + p.id + ":top", pw, cutPx, (ctx) => ctx.drawImage(img, 0, 0, pw, ph)));
+        const top = new Sprite(this.makeTexture("prop:" + p.id + ":top", pw, cutPx, (ctx) => ctx.drawImage(cImg, 0, 0, pw, ph)));
         top.label = p.id + ":top"; top.zIndex = CANOPY_TOP_Z;
         top.position.copyFrom(sp.position); top.visible = sp.visible;
         this.actors.addChild(top);

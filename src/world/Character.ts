@@ -32,7 +32,7 @@ export interface CharTextures { parts: Record<string, Texture>; faces: Record<st
 export interface WalkSheet { frames: Texture[]; body: number; /** khung chân khép nhất: dùng làm dáng đứng khi đứng yên / nói chuyện */ stand: number; /** dáng riêng (nói, vẫy, ngồi, bưng ly, sửa xe) cùng tỉ lệ với khung đi bộ */ poses?: Record<string, Texture>; /** màu đùi / cẳng chân / giày lấy từ khung đứng (vẽ chân gập khi ngồi) */ legs?: { thigh: number; shin: number; shoe: number } }
 /** Nhân vật (id) → bảng đi bộ ảnh. */
 export const WALK_LOOK: Record<string, string> = {
-  tam: "tam", player: "ban_nam", player_f: "ban_nu", mai: "mai", khang: "khang", xeom: "xeom", cosau: "cosau", ongbay: "ongbay", bena: "bena", anhphong: "anhphong", dienluc: "dienluc", pccc: "pccc", kh_dl1: "dulich", chunam: "chunam", dongnat: "dongnat", chutu: "chutu", coba: "coba", cn1: "worker", cn2: "worker_b", nam: "boy", kh_hs1: "boy_b", lan: "girl", kh_hs2: "girl_b", sv1: "boy_b", sv2: "girl_b",
+  tam: "tam", hanh: "hanh", player: "ban_nam", player_f: "ban_nu", mai: "mai", khang: "khang", xeom: "xeom", cosau: "cosau", ongbay: "ongbay", bena: "bena", anhphong: "anhphong", dienluc: "dienluc", pccc: "pccc", kh_dl1: "dulich", chunam: "chunam", dongnat: "dongnat", chutu: "chutu", coba: "coba", cn1: "worker", cn2: "worker_b", nam: "boy", kh_hs1: "boy_b", lan: "girl", kh_hs2: "girl_b", sv1: "boy_b", sv2: "girl_b",
   minh: "shipper", kh_ship1: "shipper_o", kh_ship2: "shipper_b", hoang: "office", kh_vp1: "office_b", kh_vp2: "office", doanhnhan: "office_b", dichin: "fruit",
   kh_dl2: "chutu_b", csgt: "csgt", congan: "police", tratu: "inspector", qltt: "inspector", yte: "doctor", banxoi: "granny", kh_dl3: "mother", chutam: "chutam", comuoi: "comuoi", conam: "conam",
 };
@@ -63,6 +63,11 @@ export class Character extends Container {
   /** Đứng trong xe cà phê: thu nhỏ chút (kVis) và hạ xuống (dyVis, đơn vị thiết kế) để đầu nằm gọn dưới mái vải, không đè lên mái. */
   kVis = 1;
   dyVis = 0;
+  /** 0.101.102: xa thì nhỏ, gần thì to (sát chân nhà 0,92 → mép đường 1,06). Người đứng trong xe / ki-ốt (kVis 0,8) giữ nguyên cỡ. */
+  get depthK(): number {
+    const y = Math.max(1320, Math.min(1800, this.wy)), d = y < 1560 ? 0.92 + (y - 1320) / 240 * 0.08 : 1 + (y - 1560) / 240 * 0.06;
+    return 1 + (d - 1) * Math.max(0, Math.min(1, (this.kVis - 0.8) / 0.2));
+  }
   /** Vị trí chân trên phố (đơn vị thiết kế). */
   wx = 0;
   wy = 0;
@@ -251,7 +256,7 @@ export class Character extends Container {
   place(): void {
     if (!this.tex) return;
     this.position.set(this.wx * this.tex.rs, (this.wy + this.dyVis) * this.tex.rs);
-    const k = this.tex.rs * this.size * this.kVis;
+    const k = this.tex.rs * this.size * this.kVis * this.depthK;
     if (this.scale.x !== k) this.scale.set(k);
     this.zIndex = Math.max(this.wy + this.zBias, this.zFloor);
   }

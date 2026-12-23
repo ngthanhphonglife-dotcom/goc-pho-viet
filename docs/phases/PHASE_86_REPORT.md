@@ -895,6 +895,20 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi nội dung (chụp lại ảnh)
 
+## 0.101.102: phố có chiều sâu xa gần, đổi kiểu quầy, chị Hạnh, cây và bảng
+
+Bốn điểm anh góp ý (23/12, 20:00):
+
+- **Chiều sâu phố.** Trước đây vỉa hè lát gạch cao đều từ chân nhà tới mép đường nên nhìn như một bức tường, dãy nhà sau bị vỉa hè cắt ngang chân. Nay: gạch theo phối cảnh (hàng xa thấp và nhạt, hàng gần cao và rõ), dãy nhà sau nhích lên và cách phố mình một con đường nhỏ có vỉa hè riêng (`lane.jpg`), có bóng tiếp đất dưới chân nhà, gốc cây, cột đèn, bảng thông báo; người đi sát nhà nhỏ hơn người đi sát mép đường (0,92 đến 1,06). Vỉa hè bên này đường có ảnh riêng, gạch to hơn vì gần mắt. Công cụ: `tools/gen_pavement.py` (vẽ mặt đất) rồi `tools/art/depth_layout.py` (xếp lại `layers.json`; chạy lại `world.py` thì phải chạy lại file này).
+- **Đổi xe không được.** Từ khi xe vẽ lại bằng chibi, các lớp màu cũ là ảnh trống nên chọn Xanh bạc hà hay Đỏ gạch ở Trang trí không thấy gì đổi. Nay có ảnh xe riêng cho từng kiểu ở cả bốn cấp (`tools/art/cart_styles.py`), đổi là thấy ngay, chỉ giữ ảnh đang dùng trong bộ nhớ hình. Chữ tên quán trên xe đỏ đổi sang nâu đỏ (trước là màu kem trên nền kem, không đọc được).
+- **Chị Hạnh (phụ quán)** đang dùng nhầm dáng nam văn phòng. Nay có chân dung và bảng đi bộ riêng: tóc ngang vai, áo hoa xanh (`tools/art/hanh_pack.py`).
+- **Cây và bảng thông báo công viên** không còn dính nhau: bảng dời sang trái, đèn và hai cây bằng lăng giãn ra; điểm chạm dán tờ rơi, vật cản và ánh đèn đi theo.
+- **Bảng hiệu tên quán trên mái xe** (mua ở Thương hiệu) bị trống chữ vì chữ nằm dưới tấm gỗ: đã đưa chữ lên trên.
+- Mái xe đổi cùng lúc với thân xe khi nâng cấp (trước có thể trễ một nhịp). Ảnh nhỏ năm khu trong Bản đồ chụp lại.
+- Test mới: `tests/phase89_depth_style.spec.ts` (đổi kiểu ở 4 cấp, xoay máy vẫn giữ kiểu, bố cục cây / đèn / bảng, đường nhỏ trước dãy nhà sau).
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký bản kế tiếp, ảnh chụp lại)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

@@ -71,7 +71,7 @@ test("Phase 41: người phụ quán — xếp ca, pha phụ, giao ly, giữ kh�
 
   // --- hết ca sáng: Tú, Ngân về; chị Hạnh vào ca chiều ---
   await G(page, "(t.set(1, H(14, 30)), (() => { for (let i = 0; i < 4; i++) w.step(0.1); })(), 0)");
-  expect(await G(page, "w.staffView.shown.map((x) => x.look)")).toEqual(["kh_vp2"]);
+  expect(await G(page, "w.staffView.shown.map((x) => x.look)")).toEqual(["hanh"]);
   expect(await G(page, "cs.drainMul()")).toBe(1);
 
   // --- tổng kết cuối ngày: dòng tiền công người phụ = tổng công những người có làm ---

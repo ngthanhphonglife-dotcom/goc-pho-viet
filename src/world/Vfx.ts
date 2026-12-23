@@ -12,7 +12,7 @@ const LEAF_COLORS = [0x7fae5a, 0x9bbf5e, 0xd9b548, 0xc98a3c];
 /** Tán cây thả lá: tâm x, nửa bề rộng, độ cao tán. */
 const TREES = [{ x: 1250, w: 260, y: 560 }, { x: 2705, w: 120, y: 780 },
   // cây ở công viên và bờ sông (khớp ZONE_TREES trong tools/art/world.py)
-  { x: 6000, w: 120, y: 780 }, { x: 7320, w: 120, y: 780 }, { x: 7510, w: 120, y: 780 }, { x: 8680, w: 120, y: 780 }];
+  { x: 6000, w: 120, y: 780 }, { x: 7285, w: 120, y: 780 }, { x: 7600, w: 120, y: 780 }, { x: 8680, w: 120, y: 780 }];
 const MAX = { low: 16, med: 34, high: 60 };
 
 export class Vfx {
