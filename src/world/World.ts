@@ -1999,6 +1999,9 @@ export class World {
     this.cart2Sprites = [];
     for (const t of this.charSubTextures) t.destroy(false);
     this.charSubTextures = [];
+    // 0.101.94: ảnh ki-ốt nằm trong this.textures nên bị huỷ cùng lúc → bỏ bản nhớ cũ, placeRival dựng lại (trước đây còn giữ texture đã huỷ → lỗi vẽ, phố trống)
+    for (const [k, t] of this.rivalTex) if (k.endsWith(":front")) t.destroy(false);
+    this.rivalTex.clear();
     for (const t of this.textures) t.destroy(true);
     this.textures = [];
     this.rasterScale = rs;

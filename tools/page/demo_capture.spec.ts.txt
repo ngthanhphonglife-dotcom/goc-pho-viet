@@ -6,7 +6,7 @@ const SECS = Number(process.env.SECS || 14);
 test.use({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: 1 });
 test("demo " + SCENE, async ({ page }) => {
   test.setTimeout(600_000);
-  await boot(page, undefined, { noiso: true, fx: true, life: true, traffic: true, crowd: true, customers: true, side: true, dream: true } as any);
+  await boot(page, undefined, { noiso: true, fx: true, life: true, traffic: true, crowd: true, customers: true, side: true, dream: true, xmas: true } as any);
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-panel="start"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
