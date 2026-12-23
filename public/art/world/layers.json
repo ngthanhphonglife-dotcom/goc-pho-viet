@@ -632,6 +632,51 @@
      "h": 460,
      "top": true,
      "id": "tree_zone3"
+    },
+    {
+     "file": "fx_notice.png",
+     "x": 7081,
+     "y": 1060,
+     "w": 278,
+     "h": 262,
+     "top": true,
+     "id": "fx_notice_7220"
+    },
+    {
+     "file": "fx_lamp1.png",
+     "x": 6402,
+     "y": 890,
+     "w": 135,
+     "h": 440,
+     "top": true,
+     "id": "fx_lamp1_6470"
+    },
+    {
+     "file": "fx_lamp1.png",
+     "x": 7002,
+     "y": 890,
+     "w": 135,
+     "h": 440,
+     "top": true,
+     "id": "fx_lamp1_7070"
+    },
+    {
+     "file": "fx_lamp2.png",
+     "x": 7708,
+     "y": 890,
+     "w": 223,
+     "h": 440,
+     "top": true,
+     "id": "fx_lamp2_7820"
+    },
+    {
+     "file": "fx_lamp2.png",
+     "x": 8048,
+     "y": 890,
+     "w": 223,
+     "h": 440,
+     "top": true,
+     "id": "fx_lamp2_8160"
     }
    ],
    "near": "brick.jpg",

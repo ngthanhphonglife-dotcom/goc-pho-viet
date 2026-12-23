@@ -199,6 +199,9 @@ export class MainMenu {
 
 // ---------------------------------------------------------------- Modal panels
 
+/** 0.101.95: tên bảng → tranh banner đầu bảng (public/art/sync). */
+const MODAL_BANNER: Record<string, string> = { Chill: "ban_chill", Fair: "ban_fair", Law: "ban_law", Plans: "ban_plan", Offices: "ban_office", Season: "ban_season", Mentor: "ban_mentor", Arcs: "ban_story" };
+
 export abstract class Modal {
   readonly el: HTMLElement;
   protected card: HTMLElement;
@@ -219,6 +222,9 @@ export abstract class Modal {
     x.type = "button";
     x.setAttribute("aria-label", "Đóng");
     x.addEventListener("click", () => this.close());
+    // 0.101.95: tranh banner chibi đầu bảng (chỉ màn dọc; màn ngang ẩn để khỏi tốn chỗ)
+    const ban = MODAL_BANNER[name];
+    if (ban) { const im = el("img", "modal-banner", this.card) as HTMLImageElement; im.src = import.meta.env.BASE_URL + "art/sync/" + ban + ".png"; im.alt = ""; im.draggable = false; }
     this.body = el("div", "modal-body", this.card);
     // 0.101.82: chơi ngang, nội dung hơi dài hơn khung thì thu nhỏ vừa đủ để hiện đủ, khỏi kéo
     new MutationObserver(() => this.scheduleFit()).observe(this.body, { childList: true, subtree: true, characterData: true });

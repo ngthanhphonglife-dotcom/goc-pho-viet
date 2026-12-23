@@ -7,6 +7,7 @@ import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { sfx, brewSound, type SfxName } from "../core/Sfx";
 import { portraitFile } from "../data/portraitIds";
+const SYNC = import.meta.env.BASE_URL + "art/sync/";
 
 const ing = (id: string) => INGREDIENTS.find((i) => i.id === id)!;
 
@@ -543,7 +544,7 @@ export class BrewPanel extends Modal {
     // ổ bánh đang làm: kéo được (từ lò ra thớt, từ thớt đưa khách / bỏ thùng)
     this.breadEl = el("div", "bd-tool bm-loaf", this.boardEl);
     this.breadEl.dataset.tool = "bread";
-    img(itemSrc("tool_loaf"), "", this.breadEl, "Ổ bánh");
+    img(SYNC + "bm_loaf0.png", "bm-loafimg", this.breadEl, "Ổ bánh");   // 0.101.95: ổ bánh chibi (nguyên → xẻ)
     this.breadEl.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (this.desk$.bread !== "none") this.drag(e, "bread", this.breadEl); });
     this.gauge = el("div", "bs-gauge", this.boardEl);
     this.matEl = this.boardEl;
@@ -611,6 +612,11 @@ export class BrewPanel extends Modal {
     const tl = d.bread === "oven" ? d.toast : d.toastAt < 0 ? 0 : d.toastAt;
     b.style.setProperty("--toast", Math.min(1.6, tl).toFixed(2));
     b.classList.toggle("burnt", tl > TOAST_OK[1]);
+    const li = b.querySelector<HTMLImageElement>(".bm-loafimg");
+    if (li) { const filled = d.bread === "board" && d.sliced && (d.pate > 0 || d.cha > 0 || d.dochua > 0 || d.sauce > 0.02);
+      const want = SYNC + (filled ? "bm_loaf2.png" : d.sliced && d.bread === "board" ? "bm_loaf1.png" : "bm_loaf0.png"); if (!li.src.endsWith(want.slice(want.lastIndexOf("/")))) li.src = want; }
+    b.classList.toggle("is-split", !!d.sliced && d.bread === "board");
+    b.classList.toggle("is-filled", d.bread === "board" && !!d.sliced && (d.pate > 0 || d.cha > 0 || d.dochua > 0 || d.sauce > 0.02));
     b.querySelectorAll(".bm-fill").forEach((n) => n.remove());
     const fill = (cls: string, src?: string) => { const f = el("span", "bm-fill " + cls, b); if (src) img(itemSrc(src), "", f); return f; };
     if (d.sliced) fill("bm-slit");

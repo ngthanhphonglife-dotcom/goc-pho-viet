@@ -812,6 +812,18 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 - **Test mới:** `tests/phase86_continue_rival.spec.ts` (dựng save Ngày 11 có ki-ốt và quán, tải lại, bấm Tiếp tục, không được có lỗi vẽ); chạy trên bản cũ thì fail, bản mới pass.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi.
 
+## 0.101.95: năm bảng ảnh chibi cuối của đợt đồng bộ
+
+- **Bánh mì (bảng 5):** thớt, thùng rác, tấm gỗ nút "Tiếp theo", ổ bánh mì 3 trạng thái (nguyên, bổ đôi, đã nhồi pa-tê/chả/đồ chua/sốt) thay hình CSS cũ.
+- **Xe cà phê (bảng 6):** ô chọn kiểu quầy trong Trang trí dùng ảnh 3 kiểu xe chibi.
+- **Biển tiêu đề (bảng 7):** 8 biển (Chill, Hội chợ, Luật, Kế hoạch, Văn phòng, Mùa, Cố vấn, Chuyện phố) hiện đầu các bảng tương ứng; ẩn khi xoay ngang để không chiếm chỗ.
+- **Đồ bên đường (bảng 8):** bảng hiệu thương hiệu (tấm gỗ nhỏ/vừa), gian hội chợ (đỏ/xanh ngọc), cây bằng lăng 3 cỡ ở đoạn phố mới trồng, xe bánh mì khi mở bán, đèn giao thông (3 trạng thái, vẫn đổi đèn theo chu kỳ).
+- **Đồ đạc phố (bảng 9):** cột đèn công viên/ven sông và bảng thông báo là sprite thay hình SVG cũ (vùng chạm bảng thông báo giữ nguyên).
+- **Chưa thay (chủ ý):** cần điều khiển (cần có núm di chuyển được), nút Cô Ba (nhãn thay đổi theo ngữ cảnh), dây đèn lồng, giàn giáo "ĐANG SỬA SANG", ki-ốt bản đồ iso, ảnh nhỏ đồ trong phòng. Đã cắt sẵn `lanterns`, `ped_*`, `bm_tray`, `bm_knife`, `bm_brush`, `bm_oven`, `joy_base`, `coba_btn` trong `public/art/sync/` cho đợt sau.
+- Công cụ: `tools/art/chibi_sync_pack2.py` (cắt bảng, đục lỗ trắng kín, cắt tấm gỗ biển); `tools/art/world.py` xuất cột đèn/bảng thông báo thành sprite `fx_*` trong `layers.json`.
+- Kiểm tra: build OK; chạy lại phase13, 33, 37, 43, 48, 50, 56, 34, 28, 15, 86, ui-layout (dọc và ngang) đều pass.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

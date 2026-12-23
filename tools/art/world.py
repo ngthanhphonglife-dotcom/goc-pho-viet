@@ -948,10 +948,12 @@ def sign_board(x, y, w, h, bg, lines, fg="#FFE9A8", r=8):
     return "\n".join(b)
 
 
-def lamp_post(x, base=1330):
-    return "\n".join([oshadow(x - 22, base, 40, 26, 0.3), obox(x - 20, base, 36, 18, 22, "#4A5560"),outlined([rect(x - 7, base - 420, 14, 420, "#4A5560", 4), rect(x - 16, base - 16, 32, 16, "#4A5560", 4)], 3),
-                      outlined([path("M%d,%d q26,-46 52,0 Z" % (x - 26, base - 420), "#FFF2B0")], 3),
-                      outlined([rect(x - 30, base - 424, 60, 10, "#4A5560", 4)], 3)])
+LAMP_SPOTS = []   # 0.101.95: cột đèn và bảng thông báo là ảnh chibi (sprite), ghi lại ở đây rồi scenery_sprites() đặt lên
+
+
+def lamp_post(x, base=1330, kind="fx_lamp1"):
+    LAMP_SPOTS.append((kind, x, base))
+    return ""
 
 
 def awning(x, y, w, c1, c2, n=6, drop=58):
@@ -1130,14 +1132,7 @@ def zone_park():
         b.append(blob(x, rnd.uniform(1262, 1286), rnd.uniform(46, 70), rnd.uniform(26, 36), 9, rnd, rnd.choice([GREEN_D, GREEN, GREEN_L]), 'stroke="%s" stroke-width="2.5"' % GREEN_DD))
         x += rnd.uniform(60, 90)
     bx = X0 + 1180
-    b.append(ellipse(bx + 100, 1318, 110, 12, "#2B1A12", 'opacity="0.2" filter="url(#gpvSoft)"'))
-    b.append(outlined([rect(bx + 20, 1130, 14, 190, WOOD_D), rect(bx + 166, 1130, 14, 190, WOOD_D)], 3))
-    b.append(obox(bx, 1220, 200, 180, 14, WOOD, 4))
-    b.append(rect(bx + 12, 1082, 176, 126, "#DDBE8E", 4))
-    b.append(text("THÔNG BÁO", bx + 100, 1072, 22, "#FFF8EC", "Bold"))
-    for (px, py, pw, ph, c) in [(18, 1090, 70, 54, "#FFFDF4"), (96, 1092, 84, 44, "#F7E08A"), (22, 1150, 60, 50, "#BFE0F2"), (92, 1144, 88, 58, "#FFFDF4")]:
-        b.append(rect(bx + px, py, pw, ph, c, 2, 'stroke="%s" stroke-width="1.5"' % O))
-        b.append(line(bx + px + 8, py + 16, bx + px + pw - 8, py + 16, "#9A8F80", 3))
+    LAMP_SPOTS.append(("fx_notice", bx + 100, 1322))   # 0.101.95: bảng thông báo là ảnh chibi
     hotspot("flyer", "Bảng thông báo công viên — dán tờ rơi của quán", bx - 10, 1030, bx + 210, 1320, "flyer")
     b.append(lamp_post(X0 + 530))
     b.append(lamp_post(X0 + 1130))
@@ -1162,8 +1157,8 @@ def zone_river():
     for row in (1232, 1264):
         b.append(line(X0 - 10, row, X1 + 10, row, "#8E8576", 2, 'opacity="0.45"'))
     hotspot("sunset", "Lan can bờ sông — ngắm hoàng hôn", X0 + 180, 1100, X0 + 430, 1300, "sunset")
-    b.append(lamp_post(X0 + 440))
-    b.append(lamp_post(X0 + 780))
+    b.append(lamp_post(X0 + 440, kind="fx_lamp2"))
+    b.append(lamp_post(X0 + 780, kind="fx_lamp2"))
     return "\n".join(b)
 
 
@@ -1556,6 +1551,14 @@ def scenery_sprites():
     # 0.101.11: bỏ cây nhỏ ở 2930 (che biển CHO THUÊ)
     for i, tx in enumerate(ZONE_TREES):
         put(["tree_p2", "tree_p4"][i % 2], tx, 1348, 1.0, sid="tree_zone%d" % i)
+    # 0.101.95: cột đèn (1 bóng ở công viên, 2 bóng ở bờ sông) và bảng thông báo công viên: ảnh chibi
+    from PIL import Image as _I
+    for kind, cx, base in LAMP_SPOTS:
+        f = kind + ".png"
+        iw, ih = _I.open(os.path.join(HERE, "..", "..", "public", "art", "street2d", f)).size
+        h = 262 if kind == "fx_notice" else 440
+        w = round(iw * h / ih)
+        out.append({"file": f, "x": round(cx - w / 2), "y": round(base - h), "w": w, "h": h, "top": True, "id": kind + "_%d" % cx})
     # 0.101.89: bỏ ảnh AI dán ở công viên và sông (cây công viên, cổng, đài phun nước, sông, đồi, lan can); giữ nền phố vẽ sẵn
     return out
 
