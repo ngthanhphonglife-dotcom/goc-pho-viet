@@ -469,7 +469,7 @@ export class SettingsPanel extends Modal {
       settings.subscribe((s) => bs.forEach(([b, v]) => b.classList.toggle("on", s[key] === v)));
       if (hint) el("p", "note set-hint", this.body, hint);
     };
-    const toggle = (label: string, key: "contrast" | "reduceMotion" | "colorblind" | "autoQuality" | "showFps" | "lite" | "isoStreet", hint: string) => {
+    const toggle = (label: string, key: "contrast" | "reduceMotion" | "colorblind" | "autoQuality" | "showFps" | "lite", hint: string) => {
       const row = el("label", "set-row", this.body);
       el("span", "set-label", row, label);
       const sw = el("input", "switch", row);
@@ -487,7 +487,6 @@ export class SettingsPanel extends Modal {
     toggle("Tự chỉnh theo máy", "autoQuality", "Khi game chạy giật, tự hạ chất lượng hình một bậc cho mượt.");
     for (const b of this.body.querySelectorAll<HTMLElement>("[data-quality]")) b.addEventListener("click", () => settings.set({ autoQuality: false }));
     toggle("Chế độ nhẹ", "lite", "Cho máy yếu: phố bớt người, bớt xe, không có cánh hoa bay.");   // Phase 61
-    toggle("Dùng phố nhìn chéo (thử nghiệm)", "isoStreet", "Màn Ra phố dùng phố nhìn chéo từ trên xuống thay cho phố 2D nhìn ngang. Phố nhìn chéo nặng hơn, tắt nếu máy giật hoặc nóng.");   // Phase 76
     toggle("Hiện số khung hình", "showFps", "Hiện số khung hình mỗi giây ở góc màn hình.");
     this.benchBtn = button("", this.body, "Đo hiệu năng máy này", () => { this.close(); this.onBench?.(); });
     this.benchBtn.dataset.panel = "benchmark";

@@ -3,13 +3,12 @@ import { formatMoney } from "../core/GameState";
 import { SPECIALS, type SpecialGuests } from "../core/SpecialGuests";
 import { button, el } from "./dom";
 import { Modal } from "./screens";
-import { insideOn } from "../core/Inside";
 
 const KIND: Record<string, string> = { table: "Bàn ghế", kitchen: "Quầy bánh và bếp", decor: "Trang trí", expand: "Mở rộng quán" };
 
 /** Phase 66: bảng Nâng cấp quán — thêm bàn, tủ bánh, đồ trang trí (chỉ có tác dụng trong quán). */
 export class CafePanel extends Modal {
-  constructor(host: HTMLElement, private cafe: Cafe, private act: { buy: (id: CafeItemId) => void; enter?: () => void; inside: () => boolean; act: (a: "hire" | "fire" | "music" | "party") => void; day: () => number; minute: () => number; specials?: SpecialGuests }) { super(host, "Nâng cấp quán", "Cafe"); }
+  constructor(host: HTMLElement, private cafe: Cafe, private act: { buy: (id: CafeItemId) => void; act: (a: "hire" | "fire" | "music" | "party") => void; day: () => number; minute: () => number; specials?: SpecialGuests }) { super(host, "Nâng cấp quán", "Cafe"); }
 
   show(): void {
     this.body.replaceChildren();
@@ -79,7 +78,6 @@ export class CafePanel extends Modal {
       }
     }
     const row = el("div", "modal-actions", this.body);
-    if (insideOn() && this.act.enter && !this.act.inside()) button("primary", row, "Vào quán", () => { this.close(); this.act.enter!(); }).dataset.panel = "enter";
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";
     this.open();
   }

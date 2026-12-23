@@ -23,9 +23,6 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   }
   // 0.101.67: trong quán mặc định là phòng nhìn ngang mới; test các phase cũ (65–82) kiểm tra phòng nhìn chéo nên ép về phòng cũ, trừ khi bật side
   await page.addInitScript(() => sessionStorage.setItem("gpv.test.norotate", "1"));
-  // 0.101.74: cận cảnh khách ở quầy kéo dài vài giây → test cũ tắt đi (test mới bật bằng opts.cscene)
-  if (!(opts as any).cscene) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nocscene", "1"));
-  if (!(opts as any).side) await page.addInitScript(() => sessionStorage.setItem("gpv.test.isoroom", "1"));
   // thành tựu tự mở + thưởng tiền (Phase 16) làm lệch số tiền các test cũ → mặc định tắt (cả sau khi tải lại trang)
   if (!opts.achievements) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noach", "1"));
   // cỡ nút mặc định giờ là "Vừa"; test các phase cũ kiểm tra bố cục gốc của Master UI nên ép cỡ "Lớn"
@@ -35,8 +32,6 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!opts.seasons) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noseason", "1"));
   // 0.101.77: sự kiện Giáng sinh theo ngày thật (20/12 → 01/01) → test cũ tắt đi, bật bằng opts.xmas
   if (!(opts as any).xmas) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noxmas", "1"));
-  // 0.101.80: đã gỡ Vào quán → các test kiểm trong quán bật lại bằng cờ này (opts.noinside để thử bản thật)
-  if (!(opts as any).noinside) await page.addInitScript(() => sessionStorage.setItem("gpv.test.inside", "1"));
   // Phase 63: nhắc điểm danh + chấm đỏ trên nút Nhiệm vụ → test các phase cũ tắt đi
   if (!(opts as any).checkin) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nocheckin", "1"));
   // Phase 25: hướng dẫn ngày đầu tự mở hội thoại và giữ khách lại → test các phase cũ tắt đi
@@ -72,9 +67,7 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   // Phase 49: sức khoẻ hao theo giờ, mệt thì pha chậm → test các phase cũ tắt đi
   if (!(opts as any).health) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nohealth", "1"));
   // Phase 84: Ra phố mặc định là phố 2D cũ; các test của phố nhìn chéo bật nó bằng cờ này (trừ khi truyền noiso)
-  if (!(opts as any).noiso) await page.addInitScript(() => sessionStorage.setItem("gpv.test.iso", "1"));
   // Phase 78: phố nhìn chéo cả lúc chưa có quán → test các phase cũ tắt đi (phố 2D)
-  if (!(opts as any).preiso) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nopreiso", "1"));
   // Phase 50: mặt bằng cho thuê thành bảng Giấc mơ, thêm thẻ trong Kế hoạch lớn → test các phase cũ tắt đi
   if (!(opts as any).dream) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nodream", "1"));
   // Phase 51: khách nhận ly xong có khi ngồi lại bàn → test các phase cũ tắt đi
