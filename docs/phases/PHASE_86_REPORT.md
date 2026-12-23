@@ -833,6 +833,15 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 - Test: phase6, 7, 12, 16, 17, 20, 86, 86_xmas, 19b, 36, street037, story042, ui-layout... qua.
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi.
 
+## 0.101.97: giàn giáo và đồ phòng trọ vẽ chibi
+
+- Anh gửi bảng Gemini (2 giàn giáo + 7 đồ phòng), nguồn `tools/art/chibi_sync_src/scaff.png`, cắt bằng `tools/art/chibi_sync_pack3.py`.
+- **Giàn giáo trên phố:** mặt bằng cho thuê khi "đang sửa" (`World.placeShop`, `scaff_a`) và tạp hoá Cô Ba khi sửa sang (`placeGrowth`, `scaff_b`) là sprite chibi (đã có bảng "ĐANG SỬA SANG" trên tranh, ruột rỗng để thấy nhà). Bỏ phần vẽ bằng `Graphics` và chữ; `World.shopShown.texts` và `growthShown.texts` không còn "ĐANG SỬA SANG" nên `phase50`, `phase59` sửa theo.
+- **Phòng trọ:** hình nhỏ 7 món sắm đồ (nệm, quạt, rèm, đèn ngủ, tranh, chậu cây, kệ sách) thay `public/art/room/*.png` (ảnh nhỏ hơn ảnh cũ, khoảng 150 px).
+- Ghi chú: biển ghi "ĐANG SỬA SANG" do Gemini vẽ; đã soi, đúng chính tả.
+- Test: phase50, phase86, phase49 qua; `phase59` rớt ở dòng 67 như các bản trước (thứ tự sự kiện ngẫu nhiên, sau dòng kiểm giàn giáo đã qua).
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi.
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
