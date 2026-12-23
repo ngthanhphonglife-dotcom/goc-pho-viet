@@ -26,7 +26,7 @@ import { CH2, Chapter2, PATH_NAME, endingLines, type Path } from "../core/Chapte
 import { Chapter2Panel } from "../screens/Chapter2Panel";
 import { Chill, CHILL_BY_ID, type ChillId } from "../core/Chill";
 import { ChillPanel } from "../screens/ChillPanel";
-import { SpecialGuests, SPECIAL_BY_ID, type NeedCtx, type SpecialId } from "../core/SpecialGuests";
+import { SpecialGuests, SPECIAL_BY_ID, isSpecialId, type NeedCtx, type SpecialId } from "../core/SpecialGuests";
 import { Album, MOMENTS, SHOTS_MAX as SHOTS_MAX_UI, type MomentKind } from "../core/Album";
 import { AlbumPanel, renderAlbum } from "../screens/AlbumPanel";
 import { Growth } from "../core/Growth";
@@ -689,7 +689,25 @@ export class Boot {
         this.state.update((d) => { d.reputation = Math.max(0, d.reputation + sign); d.minds = M.save(); });
         if (!this.gossip.told && this.screen === "game") { this.gossip.told = true; this.ui.toast(sign > 0 ? "Có người khen quán bạn với hàng xóm: +1 uy tín" : "Có người chê quán bạn với hàng xóm: −1 uy tín"); }
       };
-      this.world.customers.onMood = (cu) => { if (cu.who) { M.served(cu.who, cu.mood); this.state.patchQuiet({ minds: M.save() }); } };
+      this.world.customers.onMood = (cu) => {
+        if (!cu.who) return;
+        M.served(cu.who, cu.mood);
+        this.state.patchQuiet({ minds: M.save() });
+        // 0.101.99: khách đặc biệt nhận món ở xe rồi kể chuyện (không kể nếu bỏ về vì chờ lâu)
+        if (isSpecialId(cu.who) && cu.mood !== "angry") void this.specialStory(cu.who);
+      };
+      M.recipeFor = (id) => (isSpecialId(id) && this.specialDue().includes(id) ? SPECIAL_BY_ID[id].recipe : undefined);
+      // tới giờ quen thì mời khách đặc biệt ghé xe (mỗi 4 giây thật xét một lần)
+      let invT = 0;
+      this.world.onTick((dt) => {
+        invT += dt;
+        if (invT < 4) return;
+        invT = 0;
+        for (const id of this.specialDue()) {
+          if (this.world.customers.list.some((c) => c.who === id)) continue;
+          M.invite(id, this.state.value.minuteOfDay);
+        }
+      });
     }
     this.lawPanel.showForces = () => this.forcesOn;
     this.events.onService = (force, label, stay, extra) => this.callForce(force, label, undefined, stay, extra);
@@ -2638,23 +2656,21 @@ export class Boot {
   /** Phase 70: điều kiện để khách đặc biệt ghé (việc nhờ đã xong chưa). */
   specialCtx(): NeedCtx {
     const s = this.state.value;
-    return { day: s.day, minute: s.minuteOfDay, owns: (id) => this.cafe.has(id), sold: (r) => s.today?.byRecipe?.[r] ?? 0, rating: this.cafe.rating, musicOn: this.cafe.musicOn(s.day, s.minuteOfDay) };
+    return { day: s.day, minute: s.minuteOfDay, sold: (r) => s.today?.byRecipe?.[r] ?? 0, rep: s.reputation };
   }
 
-  /** Đưa một khách đặc biệt vào quán (test gọi thẳng được). */
-  spawnSpecial(id: SpecialId): boolean {
-    const sp = SPECIAL_BY_ID[id];
-    const g = this.floor.spawn({ recipe: sp.recipe, look: sp.look, type: "office", special: id });
-    if (!g) return false;
-    sfx.play("quest");
-    this.ui.toast(`${sp.name} vào quán, gọi ${this.biz.recipe(sp.recipe).name.toLowerCase()}. Mang món ra để nghe chuyện.`, 3200);
-    return true;
+  /** 0.101.99: khách đặc biệt nào đang tới giờ ghé xe (đủ việc nhờ, hôm nay chưa kể, đúng giờ quen). */
+  private specialDue(): SpecialId[] {
+    const s = this.state.value;
+    if (this.screen !== "game" || this.tutorial.active || s.day < 3) return [];
+    return this.vips.due(this.specialCtx()).map((x) => x.id);
   }
+
   /** Phase 70: khách đặc biệt nhận món rồi kể một chương; xong cả ba chương thì có kỷ niệm trong Sổ ảnh. */
   async specialStory(id: SpecialId): Promise<void> {
     if (this.specialTelling) return;
     const chapter = this.vips.next(id);
-    if (!chapter) return;
+    if (!chapter || !this.specialDue().includes(id)) return;
     this.specialTelling = true;
     try {
       await new Promise((r) => window.setTimeout(r, 900));
