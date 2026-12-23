@@ -926,6 +926,17 @@ Các điểm anh góp ý (23/12, 22:01 đến 22:16):
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký bản kế tiếp, hướng dẫn, ảnh chụp lại)
 
+## 0.101.104: dây trang trí ngày lễ có cột đỡ, xe hoa chibi, hai món nóng vẽ lại
+
+Gắn tấm 6 hình anh vẽ bằng Gemini (nền hồng, cắt bằng `tools/art/noel_pack.py`):
+
+- **Dây đèn Noel, dây cờ, dây lồng đèn** có hai cột gỗ đứng trên vỉa hè, thay hẳn dây vẽ bằng mã treo lơ lửng. Một bộ ôm ngay sau xe cà phê; đầu cột nằm dưới bảng hiệu nên không che tên tiệm. Người đi trước, sau cột đúng thứ tự và tránh chân cột. Dây đèn và lồng đèn có quầng sáng ban đêm.
+- Tết dùng dây lồng đèn có cành hoa đào; Trung thu dùng cùng dây nhưng bỏ hoa đào.
+- **Xe hoa của chị Hồng** (ngày 50, vỉa hè dưới) là tranh chibi.
+- **Cacao nóng, trà mứt tắc** là ly giấy và ly quai có khói, hết cảnh món nóng mà có đá.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký bản kế tiếp, ảnh chụp lại)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
