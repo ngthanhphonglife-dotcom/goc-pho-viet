@@ -6,6 +6,7 @@ import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { APP, type Delivery } from "../core/Delivery";
 import { portraitFile } from "../data/portraitIds";
+import { PARTY, PASTRY, type CafeParty } from "../core/Cafe";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 
@@ -27,6 +28,8 @@ export class OrdersPanel extends Modal {
   delivery: DeliveryHooks | null = null;
   regulars: RegularHooks | null = null;
   tables: TableHooks | null = null;
+  /** 0.101.100: lời đặt tiệc sinh nhật đang chờ trả lời. */
+  party: { offer(): CafeParty | null; accept(): void } | null = null;
   constructor(host: HTMLElement, private customers: Customers, private biz: Business, private actions: OrderActions) {
     super(host, "Đơn hàng", "Orders");
   }
@@ -46,7 +49,8 @@ export class OrdersPanel extends Modal {
     const D = this.delivery;
     const T = this.tables, seats = T?.seats() ?? [];
     const tsig = seats.length ? seats.map((_, i) => { const c = this.customers.takenBy(i); return this.customers.dirty.has(i) ? "d" : c ? c.state + (c.more ?? "") : "-"; }).join("") : "";
-    const sig = tsig + "#" + q.map((c) => c.uid + c.state + (c.guessed ? "g" : "")).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
+    const offer = this.party?.offer() ?? null;
+    const sig = (offer ? "p" : "") + tsig + "#" + q.map((c) => c.uid + c.state + (c.guessed ? "g" : "")).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
       + "|" + (D ? `${D.delivery.on}${D.delivery.joinBlocked ?? ""}${D.delivery.open.map((o) => o.id + o.state).join(",")}${D.now()}` : "");
     if (sig === this.sig) {
       for (const c of [...q, ...this.customers.seated]) {
@@ -57,6 +61,13 @@ export class OrdersPanel extends Modal {
     }
     this.sig = sig;
     this.body.replaceChildren();
+    if (offer) {
+      const box = el("div", "dl-box", this.body);
+      box.dataset.party = "offer";
+      el("strong", "dl-app", el("div", "dl-head", box), `Tiệc sinh nhật ${PARTY.size} người lúc ${Math.floor(offer.minute / 60)}:00`);
+      el("p", "dl-note", box, `Nhóm bạn muốn đặt bàn cạnh xe hôm nay. Phục vụ đủ ${PARTY.size} người thì được thêm ${formatMoney(PARTY.bonus)} và ${PARTY.reputation} uy tín.`);
+      button("primary", box, "Nhận đặt tiệc", () => this.party!.accept()).dataset.party = "accept";
+    }
     if (D) this.renderDelivery(D);
     el("p", "ord-count", this.body, q.length ? `${q.length} khách đang ghé quán` : "Chưa có khách. Pha sẵn vài ly trong lúc chờ nhé!");
     const list = el("div", "ord-list", this.body);
@@ -134,13 +145,14 @@ export class OrdersPanel extends Modal {
         info.dataset.tablecu = String(cu.uid);
         const d = el("span", "ord-drink", info);
         img(itemSrc(r.icon), "", d);
-        el("span", "", d, `Gọi thêm: ${r.name}`);
+        el("span", "", d, cu.party ? `Tiệc sinh nhật: ${r.name}` : `Gọi thêm: ${r.name}`);
         const bar = el("div", "ord-bar", info);
         el("i", "", bar).style.width = Math.max(0, (cu.patience / cu.max) * 100).toFixed(0) + "%";
-        const acts = el("div", "tb-acts", row);
-        const b1 = button("primary", acts, "Mang ra bàn", () => T.serve(cu.uid));
+        const acts = el("div", "tb-acts", row), cake = cu.more === PASTRY.id;
+        const b1 = button("primary", acts, cake ? "Mang bánh ra" : "Mang ra bàn", () => T.serve(cu.uid));
         b1.dataset.table = "serve";
-        b1.disabled = !this.biz.ready.some((x) => x.recipe === cu.more);
+        b1.disabled = !cake && !this.biz.ready.some((x) => x.recipe === cu.more);
+        if (cake) return;   // bánh có sẵn trong tủ, không phải pha
         const b2 = button("", acts, "Pha", () => T.brew(cu.uid));
         b2.dataset.table = "brew";
         b2.disabled = this.biz.canMake(r) < 1;

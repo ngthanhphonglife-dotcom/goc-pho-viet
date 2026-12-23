@@ -95,7 +95,7 @@ export interface Recipe {
   kind?: "food";
   /** Phase 46: món của riêng quán (người chơi tự phối). */
   custom?: true;
-  /** Phase 69: món của bếp trong quán — chỉ khách ngồi trong quán gọi, cần mua Bếp nhỏ. */
+  /** Phase 69: món của bếp — cần mua Bếp gas mini (Dịch vụ quán). */
   cafe?: true;
   /** Phase 60: món theo buổi — khách chỉ gọi trong buổi này, bảng phấn ghi theo buổi. */
   slot?: Slot;
@@ -176,7 +176,7 @@ RECIPES.push(
       { label: "Cho trứng vào bánh", acts: [A.eggOut] }, { label: "Đồ chua, tương ớt, gói giấy", acts: [A.dochua(1), A.sauce, A.wrap, A.serveFood] }] },
 );
 
-/** Phase 69: bếp trong quán — món ăn ngồi tại bàn (chỉ khách trong quán gọi, cần mua Bếp nhỏ). Dùng chung đồ nghề bánh mì. */
+/** Phase 69: món của bếp gas mini trên xe (bánh mì chảo chỉ khách ngồi bàn gọi). Dùng chung đồ nghề bánh mì. */
 RECIPES.push(
   { id: "banhmichao", name: "Bánh mì chảo", price: 45_000, icon: "food_banhmichao", kind: "food", cafe: true, needs: { bread: 1, egg: 2, pate: 20, cha: 40, dochua: 20 },
     steps: [{ label: "Nướng bánh, ốp la trứng", acts: [A.breadIn, A.eggIn, A.breadOut] }, { label: "Xẻ bánh, quệt pa-tê", acts: [A.slice, A.pate(2)] },

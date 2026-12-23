@@ -44,6 +44,8 @@ export interface Customer {
   seat?: number; sitT?: number; more?: string | null; asked?: boolean;
   /** Phase 56: khách vãng lai sang quán đối diện (băng qua đường, đứng mua bên đó rồi đi) */
   rival?: boolean; rivalT?: number;
+  /** 0.101.100: khách trong nhóm tiệc sinh nhật đặt trước (đi thẳng tới bàn, gọi món ngay, chờ lâu hơn). */
+  party?: boolean;
   /** 0.101.10: việc làm lúc đứng chờ (mỗi loại khách một kiểu) — đếm ngược tới việc kế, việc đang làm, câu đang nói */
   idleT?: number; act?: { kind: "look" | "talk" | "wave" | "watch" | "phone"; t: number }; line?: string; lineT?: number;
 }
@@ -60,7 +62,7 @@ export const SEAT_STAND = 46;
 /** Hạ người ngồi xuống mặt ghế đẩu (đơn vị nhân vật). */
 const SEAT_SINK = 30;
 export interface Seat { x: number; y: number; dir: 1 | -1; tx: number; ty: number; /** lớp vẽ của ghế (khách ngồi vẽ trước ghế) */ z?: number }
-export const SEAT_RULES = { sit: [20, 34] as [number, number], askAt: 12, more: 0.4, wait: 28 };
+export const SEAT_RULES = { sit: [20, 34] as [number, number], askAt: 12, more: 0.4, wait: 28, party: 2.2, partyStay: 14 };
 /** Phase 45: khách quen sắp ghé (Boot chọn). */
 export interface RegularVisit { id: string; look: string; type: CustomerType; recipe: string; usual: boolean }
 
@@ -96,6 +98,11 @@ export class Customers {
   /** Phase 51: ghế bẩn (khách vừa đi, còn ly) — phải dọn mới có người ngồi. */
   readonly dirty = new Set<number>();
   onSit: (c: Customer) => void = () => {};
+  /** 0.101.100: khách ngồi bàn gọi thêm món gì (Boot thêm bánh ngọt, bánh mì chảo), và khả năng gọi thêm. */
+  pickMore: (type: CustomerType) => string = (t) => this.pick(t);
+  moreChance: () => number = () => SEAT_RULES.more;
+  /** 0.101.100: khách ngồi bàn chờ lâu quá nên đứng dậy (để biết tiệc hỏng). */
+  onGiveUp: (c: Customer) => void = () => {};
   private taken = new Map<number, number>();
   private dirtyG: Graphics | null = null;
   private dirtyKey = "";
@@ -140,15 +147,7 @@ export class Customers {
     const pool = this.types();
     const t = type ?? pool[Math.floor(Math.random() * pool.length)];
     const def = TYPES[t];
-    // 0.101.91: không lấy hình trùng với người đang có mặt trên phố (cùng bảng ảnh đi bộ cũng tính là trùng); hết hình khác thì đành dùng lại
-    let look = opts.look && this.chars.some((c) => c.id === opts.look) ? opts.look : def.looks[Math.floor(Math.random() * def.looks.length)];
-    if (!opts.look) {
-      const same = (a: string, b: string) => a === b || (WALK_LOOK[a] !== undefined && WALK_LOOK[a] === WALK_LOOK[b]);
-      const seen: string[] = [];
-      for (const ch of this.layer.children) if (ch instanceof Character && ch.visible) seen.push(ch.info.id);
-      const fresh = def.looks.filter((l) => !seen.some((o) => same(o, l)));
-      if (fresh.length) look = fresh[Math.floor(Math.random() * fresh.length)];
-    }
+    const look = opts.look && this.chars.some((c) => c.id === opts.look) ? opts.look : this.freshLook(def.looks);
     const info = this.chars.find((c) => c.id === look)!;
     const c = new Character(info, this.rig);
     c.label = "customer";
@@ -173,6 +172,48 @@ export class Customers {
     this.onChange();
     return cu;
   }
+
+  /** 0.101.91: không lấy hình trùng với người đang có mặt trên phố (cùng bảng ảnh đi bộ cũng tính là trùng); hết hình khác thì đành dùng lại. */
+  private freshLook(looks: string[]): string {
+    const same = (a: string, b: string) => a === b || (WALK_LOOK[a] !== undefined && WALK_LOOK[a] === WALK_LOOK[b]);
+    const seen: string[] = [];
+    for (const ch of this.layer.children) if (ch instanceof Character && ch.visible) seen.push(ch.info.id);
+    const fresh = looks.filter((l) => !seen.some((o) => same(o, l))), from = fresh.length ? fresh : looks;
+    return from[Math.floor(Math.random() * from.length)];
+  }
+
+  /** 0.101.100: số ghế trống và sạch. */
+  get freeSeats(): number[] { const out: number[] = []; this.seats().forEach((_, i) => { if (!this.taken.has(i) && !this.dirty.has(i)) out.push(i); }); return out; }
+  /** 0.101.100: nhóm tiệc sinh nhật tới: mỗi người đi thẳng ra một ghế, ngồi xuống là gọi món. Thiếu ghế thì trả về null (chưa vào). */
+  spawnParty(n: number): Customer[] | null {
+    const seats = this.freeSeats;
+    if (seats.length < n || !this.tex) return null;
+    const left = Math.random() < 0.5, kinds: CustomerType[] = ["student", "casual", "office", "student"], out: Customer[] = [];
+    for (let i = 0; i < n; i++) {
+      const type = kinds[i % kinds.length], look = this.freshLook(TYPES[type].looks);
+      const c = new Character(this.chars.find((x) => x.id === look)!, this.rig);
+      c.label = "customer";
+      c.wx = left ? -140 - i * 70 : this.worldW + 140 + i * 70; c.wy = 1736 - (i % 2) * 26;
+      c.setTextures(this.tex.get(look)!);
+      c.play("walk");
+      this.layer.addChild(c);
+      const bubble = new Container();
+      bubble.zIndex = 9000; bubble.visible = false;
+      this.layer.addChild(bubble);
+      const cu: Customer = { uid: ++this.uid, type, look, recipe: "", c, state: "toSeat", slot: -1, path: [], patience: 1, max: 1, mood: null, bubble, moodT: 0, seat: seats[i], asked: true, more: null, party: true };
+      this.list.push(cu);
+      this.taken.set(seats[i], cu.uid);
+      const sp = this.seats()[seats[i]];
+      this.go(cu, { x: sp.x, y: sp.y });
+      this.onSit(cu);
+      out.push(cu);
+    }
+    this.onChange();
+    return out;
+  }
+  get party(): Customer[] { return this.list.filter((c) => c.party && (c.state === "seated" || c.state === "toSeat")); }
+  /** Tiệc xong: cả nhóm ngồi thêm một lúc rồi cùng về. */
+  endParty(): void { for (const c of this.party) if (!c.more) c.sitT = SEAT_RULES.partyStay; }
 
   /** Phase 45: cho một khách quen vào hàng. */
   spawnRegular(v: RegularVisit, fromLeft = Math.random() < 0.5): Customer | null {
@@ -421,6 +462,9 @@ export class Customers {
             const sp = this.seats()[cu.seat ?? 0];
             cu.state = "seated"; cu.sitT = SEAT_RULES.sit[0] + Math.random() * (SEAT_RULES.sit[1] - SEAT_RULES.sit[0]);
             c.play("sit"); if (sp) { c.dir = sp.dir; c.wx = sp.x; c.wy = sp.y; } c.cup = 1;   // 0.101.64: chưa có ảnh ngồi đủ chân (nửa thân trông cụt) nên khách đứng uống cạnh ghế, quay mặt vào bàn
+            if (cu.party) {   // 0.101.100: nhóm tiệc ngồi xuống là gọi món
+              cu.sitT = 1e6; cu.more = this.pickMore(cu.type); cu.recipe = cu.more; cu.max = cu.patience = SEAT_RULES.wait * SEAT_RULES.party * this.patienceMul(); this.drawBubble(cu);
+            }
             changed = true;
             c.update(dt); this.placeBubble(cu);
             continue;
@@ -440,11 +484,11 @@ export class Customers {
         cu.sitT = (cu.sitT ?? 0) - dt;
         if (!cu.asked && !cu.more && (cu.sitT ?? 0) < SEAT_RULES.askAt) {
           cu.asked = true;
-          if (Math.random() < SEAT_RULES.more) { cu.more = this.pick(cu.type); cu.recipe = cu.more; cu.mood = null; cu.max = cu.patience = SEAT_RULES.wait * this.patienceMul(); cu.usual = false; this.drawBubble(cu); changed = true; }
+          if (Math.random() < this.moreChance()) { cu.more = this.pickMore(cu.type); cu.recipe = cu.more; cu.mood = null; cu.max = cu.patience = SEAT_RULES.wait * this.patienceMul(); cu.usual = false; this.drawBubble(cu); changed = true; }
         }
         if (cu.more) {
           cu.patience -= dt * 0.5 * this.drainMul();
-          if (cu.patience <= 0) { this.standUp(cu, "meh"); changed = false; }
+          if (cu.patience <= 0) { this.onGiveUp(cu); this.standUp(cu, "meh"); changed = false; }
         } else if ((cu.sitT ?? 0) <= 0) { this.standUp(cu, cu.mood === "happy" ? "happy" : "ok"); changed = false; }
       } else if (cu.state === "waiting" && !paused) {
         this.waitHabit(cu, dt);
