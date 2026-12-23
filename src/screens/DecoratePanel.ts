@@ -5,6 +5,7 @@ import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
 const ART = import.meta.env.BASE_URL + "art/decor/";
+const SYNC = import.meta.env.BASE_URL + "art/sync/";
 
 export interface DecorateActions { buy: (id: string) => void; place: (id: string) => void; style: (id: number) => void; arrange: () => void }
 
@@ -27,7 +28,7 @@ export class DecoratePanel extends Modal {
       const b = el("button", "btn dc-style" + (on ? " on" : ""), styles);
       b.type = "button";
       b.dataset.style = String(st.id);
-      el("i", "dc-swatch", b).style.background = st.color;
+      img(SYNC + "cart" + st.id + ".png", "dc-swatch", b, st.name);   // 0.101.95: tranh xe chibi theo kiểu sơn
       el("span", "t", b, st.name);
       el("span", "sub", b, on ? "Đang dùng" : has ? "Đã có" : formatMoney(st.price));
       b.disabled = on || (!has && this.money() < st.price);

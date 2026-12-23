@@ -1797,3 +1797,25 @@
   .modal .fr-tabs + .fr-list > .fr-card.sel > .fr-head, .modal .fr-tabs + .fr-list > .fr-card.sel > .fr-today, .modal .fr-tabs + .fr-list > .fr-card.sel > .fr-taste { grid-column: 1; }
   .modal .fr-tabs + .fr-list > .fr-card.sel > .fr-chapters { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
 }
+
+/* ===== 0.101.95: ô chọn kiểu quầy dùng tranh xe chibi ===== */
+.modal .btn.dc-style img.dc-swatch { width: auto; height: calc(150 * var(--u)); max-width: 100%; object-fit: contain; border: 0; border-radius: 0; box-shadow: none; background: none; filter: drop-shadow(0 calc(3 * var(--u)) 0 rgba(75, 46, 46, 0.25)); }
+.modal .btn.dc-style:disabled img.dc-swatch { filter: grayscale(0.4) drop-shadow(0 calc(3 * var(--u)) 0 rgba(75, 46, 46, 0.2)); }
+@media (min-aspect-ratio: 6/5) { .modal .btn.dc-style img.dc-swatch { height: calc(100 * var(--u)); } }
+
+/* ===== 0.101.95: banner chibi đầu bảng ===== */
+.modal-banner { display: block; flex: none; width: calc(100% - 80 * var(--u)); height: auto; aspect-ratio: 3 / 1; object-fit: cover; margin: calc(14 * var(--u)) auto 0; border-radius: calc(26 * var(--u)); border: calc(4 * var(--u)) solid #8a5a34; box-shadow: 0 calc(5 * var(--u)) 0 rgba(75, 46, 46, 0.28); pointer-events: none; }
+@media (min-aspect-ratio: 6/5) { .modal-banner { display: none; } }
+
+/* ===== 0.101.95: màn làm bánh mì dùng tranh chibi (thớt, thùng, ổ bánh, tấm gỗ "Tiếp theo") ===== */
+.bm-board { background: url("/art/sync/bm_board.png") center / 100% 100% no-repeat !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; filter: drop-shadow(0 calc(10 * var(--s)) calc(8 * var(--s)) rgba(60, 30, 10, 0.3)); }
+.bm-board::before { display: none !important; }
+.bm-loaf > img.bm-loafimg { aspect-ratio: auto; margin: 0; filter: brightness(calc(1.12 - var(--toast, 0) * 0.3)) saturate(calc(0.8 + var(--toast, 0) * 0.6)) drop-shadow(0 calc(6 * var(--s)) calc(5 * var(--s)) rgba(60, 30, 10, 0.35)); }
+.bm-loaf.burnt > img.bm-loafimg { filter: brightness(0.5) saturate(0.7) sepia(0.7); }
+.bm-loaf.is-split .bm-slit { display: none; }
+.bs-bin { background: url("/art/sync/bm_bin.png") center bottom / contain no-repeat !important; border: 0 !important; box-shadow: none !important; border-radius: 0 !important; filter: drop-shadow(0 calc(8 * var(--s)) calc(6 * var(--s)) rgba(60, 30, 10, 0.3)); }
+.bs-bin .bd-label { color: #fff3dc; text-shadow: 0 calc(2 * var(--s)) 0 rgba(60, 30, 10, 0.8); background: rgba(75, 46, 46, 0.55); padding: 0 calc(10 * var(--s)); border-radius: calc(10 * var(--s)); }
+.brew-hint { background: url("/art/sync/bm_plank.png") center / 100% 100% no-repeat !important; border: 0 !important; border-radius: calc(28 * var(--s)); box-shadow: none !important; color: #3a2416; text-shadow: 0 calc(1.5 * var(--s)) 0 rgba(255, 236, 190, 0.55); padding-left: calc(46 * var(--s)); padding-right: calc(46 * var(--s)); }
+.brew-hint[data-mode="stop"] { box-shadow: inset 0 0 0 999px rgba(120, 220, 110, 0.38) !important; }
+.brew-hint[data-mode="over"] { box-shadow: inset 0 0 0 999px rgba(255, 90, 70, 0.4) !important; }
+.bm-loaf.is-filled :is(.bm-pate, .bm-cha, .bm-dochua, .bm-sauce) { display: none; }   /* ổ bánh đủ nhân đã có sẵn trong tranh */

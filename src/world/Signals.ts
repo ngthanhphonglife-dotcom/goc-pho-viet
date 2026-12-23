@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js";
+import { Assets, Container, Graphics, Sprite, type Texture } from "pixi.js";
 
 /**
  * Ngã ba có đèn giao thông (Phase 33): đường nhánh nằm giữa "Mặt bằng cho thuê" và UBND phường (x 3160–3340, khớp tools/art/world.py).
@@ -19,7 +19,9 @@ export class Signals {
   /** Số lần phố chính chuyển sang đỏ (cho test và để chọn xe vượt đèn). */
   reds = 0;
   onRed: () => void = () => {};
-  private poles: { g: Graphics; side: boolean; x: number; y: number }[] = [];
+  private poles: { g: Graphics; spr: Sprite; side: boolean; x: number; y: number }[] = [];
+  /** 0.101.95: ảnh chibi 3 pha (đỏ / vàng / xanh), nạp xong thì thay hình vẽ bằng mã. */
+  private tex: Partial<Record<Light, Texture>> = {};
   private rs = 1;
   private last = "";
 
@@ -31,7 +33,13 @@ export class Signals {
       g.label = side ? "signal:side" : "signal:main";
       g.zIndex = y;
       layer.addChild(g);
-      this.poles.push({ g, side, x, y });
+      const spr = new Sprite(); spr.anchor.set(0.5, 1); spr.zIndex = y; spr.visible = false; spr.label = g.label + "-art";
+      layer.addChild(spr);
+      this.poles.push({ g, spr, side, x, y });
+    }
+    const base = import.meta.env.BASE_URL + "art/sync/";
+    for (const [c, f] of [["red", "tl_red"], ["yellow", "tl_yellow"], ["green", "tl_green"]] as [Light, string][]) {
+      Assets.load<Texture>(base + f + ".png").then((t) => { this.tex[c] = t; if (this.tex.red && this.tex.yellow && this.tex.green) { this.last = ""; this.draw(); } }).catch(() => {});
     }
   }
 
@@ -64,6 +72,17 @@ export class Signals {
       const g = p.g, on = p.side ? this.side : this.main, s = p.side ? 0.72 : 1;
       g.visible = this.enabled;
       g.clear();
+      const t = this.tex[on];
+      if (t && this.tex.red && this.tex.yellow && this.tex.green) {
+        // ảnh chibi: cột + đèn cao 470 (như bản vẽ cũ), chân đứng ở (x, y)
+        p.spr.texture = t; p.spr.visible = this.enabled;
+        p.spr.scale.set((470 * s * rs) / t.height);
+        p.spr.position.set(p.x * rs, p.y * rs);
+        g.ellipse(0, 0, 26 * rs * s, 7 * rs * s).fill({ color: 0x000000, alpha: 0.18 });
+        g.position.set(p.x * rs, p.y * rs);
+        continue;
+      }
+      p.spr.visible = false;
       g.position.set(p.x * rs, p.y * rs);
       const u = rs * s;
       g.ellipse(0, 0, 26 * u, 7 * u).fill({ color: 0x000000, alpha: 0.18 });

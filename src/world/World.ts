@@ -51,7 +51,9 @@ const DECOR_BASE = import.meta.env.BASE_URL + "art/decor/";
 const VEH_BASE = import.meta.env.BASE_URL + "art/vehicles/";
 const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 const HUD_BASE = import.meta.env.BASE_URL + "art/hud/";
-const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
+const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";
+/** 0.101.95: ảnh chibi đồ trên phố (bảng hiệu, gian hội chợ, xe bánh mì, bằng lăng). */
+const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
 
 interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
 
@@ -333,7 +335,7 @@ export class World {
     t.zIndex = 1535;                                           // ngay trên thân xe (xe xếp lớp ở y 1534), dưới khách đứng trước xe
   }
   /** Phase 37: bảng hiệu tên quán treo trên mái che — 0 chưa có, 1 bảng gỗ sơn, 2 hộp đèn (ban đêm sáng). */
-  private brandSign: { g: Graphics; t: Text } | null = null;
+  private brandSign: { g: Graphics; t: Text; spr?: Sprite | null } | null = null;
   private signTier = 0;
   setBrandSign(tier: number): void { this.signTier = tier; this.placeBrandSign(); this.dirty = true; }
   get brandSignShown() { return { tier: this.signTier, visible: !!this.brandSign?.g.visible, label: this.brandSign?.t.text ?? "" }; }
@@ -347,13 +349,30 @@ export class World {
       this.actors.addChild(g, t);
       this.brandSign = { g, t };
     }
-    const { g, t } = this.brandSign, on = this.signTier > 0;
+    const bs = this.brandSign, { g, t } = bs, on = this.signTier > 0;
+    if (bs.spr) { this.actors.removeChild(bs.spr); bs.spr.destroy(); bs.spr = null; }
     g.visible = t.visible = on;
     if (!on) return;
     const sbr = this.meta.stallBrand?.[Math.min(3, this.variants.canopy)];
     const cx = this.player.home.x + (sbr ? sbr.cx : -52), cy = sbr ? sbr.top - 40 : 1012, w = 250, h = 50;
     const light = this.signTier >= 2;
     g.clear();
+    // 0.101.95: tấm gỗ chibi (tier 1 nhỏ, tier 2 to có quầng sáng); chưa nạp ảnh thì vẽ kiểu cũ
+    const bw = light ? 290 : 236, bh = bw * (light ? 126 / 256 : 97 / 202), foot = cy + 36;
+    bs.spr = this.syncSprite(light ? "sign_mb" : "sign_sb", cx, foot, bw, 1536, "brand-sign-art");
+    if (bs.spr) {
+      g.ellipse((cx + 8) * rs, (foot + 2) * rs, (bw / 2) * rs, 9 * rs).fill({ color: 0x2b1a12, alpha: 0.25 });
+      g.rect((cx - 50) * rs, foot * rs, 6 * rs, 16 * rs).fill(0x4b2e2e);
+      g.rect((cx + 44) * rs, foot * rs, 6 * rs, 16 * rs).fill(0x4b2e2e);
+      if (light) g.ellipse(cx * rs, (foot - bh / 2) * rs, (bw / 2 + 26) * rs, (bh / 2 + 24) * rs).fill({ color: 0xffe08a, alpha: 0.2 });
+      t.text = this.brand.label;
+      t.style.fill = 0x4b2e2e;
+      t.scale.set(1);
+      const k2 = Math.min(1, (bw * 0.68) / Math.max(1, t.width), (bh * 0.4) / Math.max(1, t.height));
+      t.scale.set(k2 * rs);
+      t.position.set(cx * rs, (foot - bh * 0.46) * rs);
+      return;
+    }
     g.roundRect((cx - w / 2 + 10) * rs, (cy - h / 2 + 10) * rs, w * rs, h * rs, 10 * rs).fill({ color: 0x2b1a12, alpha: 0.3 });             // bóng đổ
     g.roundRect((cx - w / 2) * rs, (cy - h / 2) * rs, w * rs, h * rs, 10 * rs).fill(light ? 0x1f3a4a : 0x7a4b2e).stroke({ width: 5 * rs, color: 0x4b2e2e });
     g.roundRect((cx - w / 2 + 8) * rs, (cy - h / 2 + 8) * rs, (w - 16) * rs, (h - 16) * rs, 6 * rs).stroke({ width: 3 * rs, color: light ? 0xffe08a : 0xc8a46a });
@@ -454,6 +473,8 @@ export class World {
     if (v.trees) for (const x of World.TREES) {
       const b = 2650, g = layer(b);
       g.ellipse(R(x), R(b + 4), R(v.trees === 3 ? 120 : v.trees === 2 ? 70 : 30), R(12)).fill({ color: 0x2b1a12, alpha: 0.16 });
+      // 0.101.95: bằng lăng chibi theo độ lớn (cây con → vừa → nở hoa)
+      if (this.syncSprite("lilac" + (v.trees - 1), x, b + 6, [80, 170, 320][v.trees - 1], b, "growth")) continue;
       if (v.trees === 1) {
         g.rect(R(x - 4), R(b - 96), R(8), R(96)).fill(0x8a5a33).stroke({ width: R(2), color: O });
         for (const [dx, dy, r] of [[-14, -100, 16], [12, -108, 18], [0, -122, 16]]) g.circle(R(x + dx), R(b + dy), R(r)).fill(0x7fbf6a).stroke({ width: R(2), color: O });
@@ -530,6 +551,10 @@ export class World {
     if (v.bakery) {
       const g = layer(2640), x = 980, b = 2640;
       g.ellipse(R(x), R(b + 6), R(150), R(14)).fill({ color: 0x2b1a12, alpha: 0.18 });
+      // 0.101.95: xe bánh mì chibi có tủ kính; chưa nạp ảnh thì vẽ kiểu cũ
+      const bm = this.syncSprite("bm_stand", x, b + 4, 290, 2640, "growth");
+      if (bm) { label(v.bakery.toUpperCase(), x - 6, b + 4 - bm.height / rs + 24, 150, 26, 0x4b2e2e, 2641); }
+      else {
       g.rect(R(x - 120), R(b - 250), R(240), R(250)).fill(0xfbe3d3).stroke({ width: R(4), color: O });
       for (let i = 0; i < 8; i++) g.rect(R(x - 130 + i * 32.5), R(b - 256), R(32.5), R(36)).fill(i % 2 ? 0xfffaf1 : 0xe57b8a);
       g.rect(R(x - 130), R(b - 256), R(260), R(36)).stroke({ width: R(3), color: O });
@@ -539,6 +564,7 @@ export class World {
       for (let i = 0; i < 4; i++) g.circle(R(x - 54 + i * 36), R(b - 166), R(11)).fill(0xf2c14e).stroke({ width: R(2), color: O });
       g.rect(R(x - 110), R(b - 92), R(220), R(92)).fill(0xe8c39e).stroke({ width: R(3), color: O });
       label(v.bakery.toUpperCase(), x, b - 298, 184, 30, 0xfff3e0, 2641);
+      }
     }
   }
 
@@ -548,6 +574,20 @@ export class World {
   private rivalPromo = "";
   private rivalFx: { g: Graphics; front: Graphics; texts: Text[]; spr: Sprite[] } | null = null;
   private rivalTex = new Map<string, Texture>();
+  /** 0.101.95: texture ảnh chibi đồ trên phố theo cỡ hiển thị (huỷ cùng this.textures khi dựng lại phố, nên phải xoá bản nhớ). */
+  private syncTexMap = new Map<string, Texture>();
+  /** Sprite ảnh chibi đặt giữa-đáy tại (cx, foot), rộng w (toạ độ phố). Chưa nạp ảnh thì trả null để vẽ kiểu cũ. */
+  private syncSprite(name: string, cx: number, foot: number, w: number, z: number, label = ""): Sprite | null {
+    const rs = this.rasterScale, img = this.images.get("sync:" + name);
+    if (!rs || !img) return null;
+    const h = w * img.height / img.width, key = name + "@" + Math.round(w);
+    let tex = this.syncTexMap.get(key);
+    if (!tex) { tex = this.makeTexture("sync:" + key, Math.ceil(w * rs), Math.ceil(h * rs), (ctx) => ctx.drawImage(img, 0, 0, w * rs, h * rs)); this.syncTexMap.set(key, tex); }
+    const sp = new Sprite(tex);
+    sp.anchor.set(0.5, 1); sp.position.set(cx * rs, foot * rs); sp.zIndex = z; if (label) sp.label = label;
+    this.actors.addChild(sp);
+    return sp;
+  }
   /** anh Khang đang pha (giây) — có khách tới mua thì pha một lúc */
   rivalBusy = 0;
   rivalKhang: StaffView | null = null;
@@ -621,7 +661,7 @@ export class World {
   /** Phase 48: hội chợ cuối tuần — gian hàng dưới lòng đường (phố đi bộ), dây cờ, gian trò chơi chạm được. */
   private fairOn = false;
   private fairReg = false;
-  private fairFx: { g: Graphics; cart: Graphics; texts: Text[] } | null = null;
+  private fairFx: { g: Graphics; cart: Graphics; texts: Text[]; spr: Sprite[] } | null = null;
   static readonly FAIR_TENTS = [
     { dx: -1150, name: "ĐỒ KHÔ CÔ BA", color: 0xd9463b },
     { dx: -700, name: "TRÁI CÂY", color: 0x3d9a5b },
@@ -650,11 +690,13 @@ export class World {
       g.label = "fair"; g.zIndex = 1925;
       cart.label = "fair-cart"; cart.zIndex = 1541;   // đồ trang trí trên quầy mình: ngay trước xe, sau lưng khách
       this.actors.addChild(g, cart);
-      this.fairFx = { g, cart, texts: [] };
+      this.fairFx = { g, cart, texts: [], spr: [] };
     }
     const { g, cart } = this.fairFx;
     for (const t of this.fairFx.texts) t.destroy();
     this.fairFx.texts = [];
+    for (const sp of this.fairFx.spr) { this.actors.removeChild(sp); sp.destroy(); }
+    this.fairFx.spr = [];
     g.clear(); cart.clear();
     g.visible = cart.visible = this.fairOn;
     if (!this.fairOn) return;
@@ -662,7 +704,12 @@ export class World {
     const R = (n: number) => n * rs;
     const tops: [number, number][] = [];
     for (const tdef of World.FAIR_TENTS) {
-      const x = home + tdef.dx, w = 300, top = foot - 250;
+      const x = home + tdef.dx, w = 300;
+      // 0.101.95: gian chibi (đỏ / xanh ngọc xen kẽ); chưa nạp ảnh thì vẽ kiểu cũ
+      const sp = this.syncSprite(World.FAIR_TENTS.indexOf(tdef) % 2 ? "stall_teal" : "stall_red", x, foot, 320, 1925, "fair-stall");
+      const top = sp ? foot - sp.height / rs : foot - 250;
+      if (sp) { this.fairFx.spr.push(sp); g.ellipse(R(x), R(foot), R(170), R(18)).fill({ color: 0x2b1a12, alpha: 0.25 }); }
+      else {
       // bóng đổ, cột, mặt bàn
       g.ellipse(R(x), R(foot), R(170), R(18)).fill({ color: 0x2b1a12, alpha: 0.25 });
       for (const px of [x - 135, x + 129]) g.rect(R(px), R(top + 20), R(6), R(foot - top - 20)).fill(0x5a3b2a);
@@ -683,15 +730,17 @@ export class World {
       for (let i = 0; i < 10; i++) { const cx = x - w / 2 + 15 + i * 30; g.moveTo(R(cx + 15), R(top + 60)).arc(R(cx), R(top + 60), R(15), 0, Math.PI).closePath().fill(i % 2 ? 0xfffaf1 : tdef.color); }   // diềm mái (bắt đầu đường mới, không nối từ điểm trước)
       // bảng tên
       g.roundRect(R(x - 100), R(top - 46), R(200), R(40), R(8)).fill(0x2f4a3a).stroke({ width: R(3), color: 0x4b2e2e });
+      }
       const t = new Text({ text: tdef.name, style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 26, fill: 0xfff3e0 } });
       t.anchor.set(0.5);
       t.zIndex = 1926;
       t.scale.set(1);
-      t.scale.set(Math.min(1, 180 / Math.max(1, t.width)) * rs);
-      t.position.set(R(x), R(top - 26));
+      if (sp) t.style.fill = 0x4b2e2e;   // chữ trên bảng kem của gian chibi
+      t.scale.set(Math.min(1, (sp ? 150 : 180) / Math.max(1, t.width)) * rs);
+      t.position.set(R(x), sp ? R(top + (sp.height / rs) * 0.1) : R(top - 26));
       this.actors.addChild(t);
       this.fairFx.texts.push(t);
-      tops.push([x, top - 50]);
+      tops.push([x, sp ? top + 10 : top - 50]);
     }
     // dây cờ đuôi nheo nối các gian
     tops.sort((a, b) => a[0] - b[0]);
@@ -839,6 +888,7 @@ export class World {
       ...Object.entries(this.walkMeta).flatMap(([id, m]) => [["walk:" + id, WALK_BASE + m.file], ...(m.poses ? [["walkp:" + id, WALK_BASE + m.poses.file]] : [])]),   // 0.102: bảng dáng (nói, vẫy, ngồi, bưng ly, sửa xe)
       ["ui:bub0", HUD_BASE + "bub_cream.png"], ["ui:bub1", HUD_BASE + "bub_yellow.png"],
       ...["coming", "open", "friends"].map((k) => ["rival:" + k, SYNC_BASE + "kiosk_" + k + ".png"]),
+      ...SYNC_STREET.map((k) => ["sync:" + k, SYNC_BASE + k + ".png"]),   // 0.101.95: đồ trên phố vẽ chibi
       ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
     return files.map(([key, url]) => ({
       name: "world/" + key,
@@ -2002,6 +2052,7 @@ export class World {
     // 0.101.94: ảnh ki-ốt nằm trong this.textures nên bị huỷ cùng lúc → bỏ bản nhớ cũ, placeRival dựng lại (trước đây còn giữ texture đã huỷ → lỗi vẽ, phố trống)
     for (const [k, t] of this.rivalTex) if (k.endsWith(":front")) t.destroy(false);
     this.rivalTex.clear();
+    this.syncTexMap.clear();
     for (const t of this.textures) t.destroy(true);
     this.textures = [];
     this.rasterScale = rs;
