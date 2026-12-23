@@ -1,3 +1,4 @@
+import { CART_DY } from "./stall";
 import type { Container } from "pixi.js";
 import { WALK_LOOK, Character, type Anim, type CharInfo, type CharTextures, type Rig } from "./Character";
 import type { NavGrid, Pt } from "./Nav";
@@ -19,10 +20,10 @@ interface Walker { id: string; x: number; y: number; dir: 1 | -1; speed: number 
 
 const STATIONED: Stationed[] = [
   // chủ quầy đứng sau xe cà phê (chạm vào thì tính là chạm xe cà phê)
-  { id: "player", x: CX + 662, y: 1395, dir: 1, tappable: false, script: [["idle", 4], ["brew", 3.2], ["idle", 2], ["serve", 1.6]] },
+  { id: "player", x: CX + 662, y: 1395 + CART_DY, dir: 1, tappable: false, script: [["idle", 4], ["brew", 3.2], ["idle", 2], ["serve", 1.6]] },
   { id: "chutu", x: CX + 180, y: 1436, dir: 1, script: [["fix", 6], ["sit", 2.2], ["fix", 5], ["talk", 2.4], ["wave", 1.4]] },
   { id: "coba", x: CX + 960, y: 1325, dir: -1, script: [["idle", 4], ["wave", 1.8], ["idle", 3], ["talk", 2.6], ["idle", 3], ["wave", 1.6]] },
-  { id: "mai", x: CX + 470, y: 1641, dir: 1, script: [["sit", 6], ["talk", 2.2], ["sit", 5], ["wave", 1.4]] },
+  { id: "mai", x: CX + 10, y: 1606, dir: 1, script: [["idle", 6], ["talk", 2.2], ["idle", 5], ["wave", 1.4]] },
   // Phase 19: người ở các khu mới (lịch theo giờ trong data/schedules.ts)
   { id: "cosau", x: 4825, y: 1332, dir: 1, script: [["idle", 4], ["wave", 1.8], ["idle", 3], ["talk", 2.4]] },
   { id: "chunam", x: 5090, y: 1332, dir: -1, script: [["idle", 4], ["talk", 2.4], ["idle", 3], ["wave", 1.6]] },
@@ -302,11 +303,16 @@ export class StreetLife {
    * không còn làn nào trống thì đi chậm theo sau / đứng chờ chứ không đi xuyên (0.37.1).
    * Trả về hệ số tốc độ (0 = đứng chờ, 1 = đi bình thường).
    */
+  /** 0.101.103: xe cà phê đứng sát đường nên người qua lại đi vòng phía sau xe và hàng chờ (dải trống trước cửa các tiệm). */
+  static readonly DETOUR = { left: 640, right: 1000, y0: 1440, y1: 1512 };
+  private behindCart(x: number): boolean { const s = CX + 662 + this.stallDX; return x > s - StreetLife.DETOUR.left && x < s + StreetLife.DETOUR.right; }
   steer(c: Character, lane: number, dt: number): number {
     const nav = this.nav;
     if (!nav) return 1;
+    const back = this.behindCart(c.wx), D = StreetLife.DETOUR;
+    if (back) lane = D.y0 + (Math.max(0, Math.min(82, lane - 1690)) / 82) * (D.y1 - D.y0);
     const look = 84, ahead = c.wx + c.dir * look;
-    const y0 = Math.max(nav.area.y0, 1684), y1 = nav.area.y1;   // không lấn vào khu quầy, bàn ghế
+    const y0 = back || c.wy < 1684 ? Math.max(nav.area.y0, D.y0 - 20) : 1684, y1 = nav.area.y1;   // không lấn vào sát cửa nhà
     const inside = (x: number) => x > nav.area.x0 && x < Math.min(nav.area.x1, nav.maxX);
     const obs = this.obstacles().filter((o) => Math.abs(o.x - c.wx) > 0.5 || Math.abs(o.y - c.wy) > 0.5), bodies = this.bodies();   // bỏ chính mình (người đang đi mua đồ cũng nằm trong danh sách)
     // người đứng yên (khách xếp hàng, người trò chuyện) chỉ chắn khi ở phía trước mặt; người đứng sát bên / phía sau không làm mình kẹt (0.37.1)

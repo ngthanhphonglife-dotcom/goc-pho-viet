@@ -1,3 +1,4 @@
+import { CUP_H, CUP_W, cupLevel, cupSurfaceY, paintCup } from "./cup";
 import { costOf } from "../data/economy";
 import { itemSrc } from "../data/itemIcons";
 import type { Business } from "../core/Business";
@@ -106,7 +107,7 @@ const CHARS = import.meta.env.BASE_URL + "art/chars/";
 /** Đồ nghề và nguyên liệu: hình, tên, chỗ đặt mặc định khi chỉ chạm (thao tác đếm). */
 const TOOLS: Record<BrewTool, { icon: string; name: string; tap: BrewSpot[] }> = {
   cup: { icon: "tool_cups", name: "Ly", tap: ["mat", "tray"] },
-  phin: { icon: "tool_phin", name: "Phin", tap: ["cup", "rack"] },
+  phin: { icon: "tool_phin_top", name: "Phin", tap: ["cup", "rack"] },
   beans: { icon: "tool_grounds", name: "Bột vừa xay", tap: ["phin", "pf"] },
   kettle: { icon: "tool_ekettle", name: "Ấm siêu tốc", tap: [] },
   condensed: { icon: "ing_condensed", name: "Sữa đặc", tap: [] },
@@ -173,6 +174,13 @@ const BIT: Record<string, number> = { kumquat: 0.03, peach: 0.05, xoi: 0.3, topp
 /** Thời gian phin nhỏ giọt hết (giây, máy pha tốt thì nhanh hơn). Một phin đầy ra 0,3 ly cà phê. Ấm siêu tốc đun sôi trong 4 giây. */
 const DRIP = 6, PHIN_OUT = 0.3, BOIL = 4, HOT = 0.85;
 const key = (a: { tool: string; to: string }) => a.tool + ">" + a.to;
+/** 0.101.103: màu từng lớp trong ly và màu khi đã khuấy / lắc đúng công thức, lấy theo tranh thành phẩm (từ đáy lên, phần của ly). */
+const CUP_COLOR: Record<string, string> = { ...COLOR, condensed: "#F8E4B2", milk: "#FFF8EA", tea: "#E39A34", coffee: "#3B1B0E", yogurt: "#FFFBEF", coconut: "#FFF9EC", orange: "#F79A22" };
+const MIXED: Record<string, [string, number][]> = {
+  sua: [["#F3DCA6", 0.16], ["#BE7B3E", 0.5], ["#A4622D", 0.34]], bacxiu: [["#F8EAD2", 0.55], ["#E3C19A", 0.25], ["#C99A68", 0.2]], den: [["#33170C", 1]],
+  tratac: [["#EE9422", 0.35], ["#EBA93C", 0.65]], tradao: [["#DC5B26", 0.3], ["#EC8138", 0.7]], muttac: [["#E8932C", 0.35], ["#EBB04A", 0.65]], trasua: [["#CFA282", 0.4], ["#DDB696", 0.6]],
+  cacao: [["#6B3A2A", 0.5], ["#7F4A37", 0.5]], camep: [["#F58A18", 0.4], ["#FBA634", 0.6]], suachua: [["#FBF4E2", 0.5], ["#FFFBF0", 0.5]], com: [["#FFF8EC", 0.45], ["#C98E54", 0.2], ["#8A4A20", 0.35]],
+};
 /** Trộn màu theo lượng (sau khi khuấy / lắc). */
 function mixColor(vol: Record<string, number>): string {
   let r = 0, g = 0, b = 0, w = 0;
@@ -682,7 +690,7 @@ export class BrewPanel extends Modal {
     e.preventDefault();
     const x0 = e.clientX, y0 = e.clientY, t0 = performance.now();
     const ghost = el("div", "bd-ghost");
-    ghost.appendChild((src.querySelector("img") as HTMLImageElement).cloneNode());
+    ghost.appendChild(this.picOf(src)!);
     document.body.appendChild(ghost);
     let moved = false;
     const place = (x: number, y: number) => { ghost.style.left = x + "px"; ghost.style.top = y + "px"; };
@@ -815,11 +823,11 @@ export class BrewPanel extends Modal {
   /** 0.101.60: đồ vật bay từ chỗ để tới chỗ làm (chỉ là hình ảnh; thao tác đã được tính ngay). */
   private fly(src: HTMLElement | null, sp: BrewSpot): void {
     if (!this.fxOn() || !src) return;
-    const im = src.querySelector("img") as HTMLImageElement | null, to = this.spotEl(sp);
+    const im = this.picOf(src), to = this.spotEl(sp);
     if (!im || !to || typeof im.animate !== "function") return;
     const a = src.getBoundingClientRect(), b = to.getBoundingClientRect();
     const g = el("div", "bd-fly");
-    g.appendChild(im.cloneNode());
+    g.appendChild(im);
     g.style.left = a.left + a.width / 2 + "px"; g.style.top = a.top + a.height / 2 + "px";
     document.body.appendChild(g);
     const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height * 0.3 - (a.top + a.height / 2);
@@ -849,7 +857,7 @@ export class BrewPanel extends Modal {
     if (t === "knife" && this.food) { this.say("Kéo dao dọc theo ổ bánh trên thớt để xẻ."); return; }
     const nx = this.next();
     // món đang sáng là máy dập nắp mà ly chưa trong máy → chạm ly để đưa vào máy
-    if (t === "cup" && nx?.tool === "sealer" && !this.desk$.inSealer && this.can("cup", "seal" as BrewSpot) === null) { const ok = this.use("cup", "seal" as BrewSpot); if (ok) this.fly(this.cupEl.querySelector("img") ? this.cupEl : null, "seal" as BrewSpot); return; }
+    if (t === "cup" && nx?.tool === "sealer" && !this.desk$.inSealer && this.can("cup", "seal" as BrewSpot) === null) { const ok = this.use("cup", "seal" as BrewSpot); if (ok) this.fly(this.cupEl.querySelector("canvas") ? this.cupEl : null, "seal" as BrewSpot); return; }
     const spot = nx && nx.tool === t ? nx.to : TOOLS[t].tap.find((sp) => this.can(t, sp) === null);
     if (spot) { const src = this.desk.querySelector<HTMLElement>(`.bd-tool[data-tool="${t}"]`); const ok = this.use(t, spot); if (ok) this.fly(src, spot); }
     else this.say(this.can(t, TOOLS[t].tap[0] ?? "cup") ?? "Chưa dùng được cái này.");
@@ -931,8 +939,8 @@ export class BrewPanel extends Modal {
     const r = tEl.getBoundingClientRect(), d = this.desk$;
     const mx = r.left + r.width / 2;
     let rim = r.top + r.height * 0.18, surf = rim + r.height * 0.12;
-    if (po.sp === "cup") { const lvl = Math.min(1, total(d.vol)) * 0.7; surf = Math.max(rim + 6 * u, r.bottom - r.height * (0.12 + lvl)); }
-    else if (po.sp === "phin") { rim = r.top + r.height * 0.15; surf = r.top + r.height * 0.4; }
+    if (po.sp === "cup") { surf = r.top + (cupSurfaceY(cupLevel(total(d.vol) * this.cupK(), d.ice, d.crushedIn)) / 256) * r.height; }   // chạm đúng mặt nước trong ly
+    else if (po.sp === "phin") { rim = r.top + r.height * 0.04; surf = r.top + r.height * 0.22; }
     else if (po.sp === "shaker") { rim = r.top + r.height * 0.1; surf = r.top + r.height * 0.45; }
     const sy = Math.max(24, rim - 130 * u);
     return { u, mx, sy, surf, cx: mx + 65 * u, cy: sy + 38 * u };
@@ -1162,6 +1170,7 @@ export class BrewPanel extends Modal {
       li.className = j < this.step ? "ok" : j === this.step ? "now" : "";
     });
     this.fill.style.clipPath = `inset(${100 - (this.step / this.recipe.steps.length) * 100}% 0 0 0)`;
+    if (this.cupDone !== this.doneShown) this.drawCup();
     const cur = prog.find((p) => !p.ok);
     const nx = cur?.act, d = this.desk$;
     const coldKettle = nx?.tool === "kettle" && this.kettle.t < HOT;
@@ -1257,6 +1266,36 @@ export class BrewPanel extends Modal {
     this.matEl?.classList.toggle("steaming", this.holding === "steam");
   }
 
+  private doneShown = false;
+  /** Lượng nước của một ly đúng công thức (để ly đúng công thức trông đầy vừa đẹp, không lưng lửng). */
+  private cupFull(): number {
+    let n = 0;
+    for (const st of this.recipe.steps) for (const a of st.alt ?? st.acts) {
+      if (a.to !== "cup" && a.to !== "shaker") continue;
+      if (a.tool === "espresso" || COLOR[a.tool]) n += a.amt ?? (BIT[a.tool] ?? 0) * (a.n ?? 1);
+    }
+    return Math.max(0.3, Math.min(1, n));
+  }
+  /** Mức nước nhìn thấy: đúng công thức là ~78% lòng ly (đá đẩy lên tới gần miệng), rót lố thì dâng tiếp tới tràn. */
+  private cupK(): number {
+    const sum = total(this.desk$.vol), E = this.cupFull(), T = 0.78;
+    if (sum <= 0) return 1;
+    return (sum <= E ? (sum / E) * T : T + (Math.min(1, sum) - E) / Math.max(0.05, 1 - E) * (1 - T)) / sum;
+  }
+  private cupPic: HTMLImageElement | null = null;
+  private cupArt(): HTMLImageElement {
+    if (!this.cupPic) { this.cupPic = new Image(); this.cupPic.onload = () => { if (this.resolve && this.cupEl) this.drawCup(); }; this.cupPic.src = itemSrc("tool_cups"); }
+    return this.cupPic;
+  }
+  /** Mọi bước đã xong, chỉ còn đưa ly cho khách. */
+  private get cupDone(): boolean { const nx = this.next(); return !this.food && this.desk$.cup && total(this.desk$.vol) > 0 && !!nx && nx.tool === "cup" && nx.to === "tray"; }
+  /** Hình của một món để kéo / bay theo tay (ly thì chụp lại đúng ly đang pha). */
+  private picOf(src: HTMLElement): HTMLImageElement | null {
+    const fin = src.querySelector<HTMLImageElement>("img.bd-done"), cv = src === this.cupEl ? src.querySelector("canvas") : null;
+    if (fin || !cv) { const im = (fin ?? src.querySelector("img")) as HTMLImageElement | null, c = im ? (im.cloneNode() as HTMLImageElement) : null; if (c) c.className = ""; return c; }
+    const im = new Image(); im.src = cv.toDataURL(); im.className = "bd-cupshot"; return im;
+  }
+
   /** Vẽ ly trên thảm: các lớp theo thứ đã cho vào (khuấy / lắc rồi thì một màu), đá, phin trên ly; ly trong máy dập nắp; nắp; đá bào; hơi nóng. */
   private drawCup(): void {
     if (this.food) { this.drawFood(); return; }
@@ -1269,17 +1308,29 @@ export class BrewPanel extends Modal {
     g.classList.toggle("sealed", d.sealed);
     g.classList.toggle("hot", d.heat > 0.6);
     if (!d.cup) { el("span", "bd-empty", g, "Kéo ly vào đây"); this.placePhin(); return; }
-    img(itemSrc("tool_cups"), "", g);   // 0.101.53: một chiếc ly trong suốt (trước đây là cọc ly xếp chồng)
-    const box = el("div", "bd-lq", g);   // lòng ly: thon dần xuống đáy, chất lỏng nằm trong khung này
-    const body = el("div", "bd-liquid", box);
-    const sum = total(d.vol);
-    if (d.mixed && sum > 0) el("i", "", body).style.cssText = `background:${mixColor(d.vol)};flex:1 0 0`;
-    else for (const x of d.cupIn) { const v = d.vol[x] ?? 0; if (v <= 0) continue; const l = el("i", "", body); l.style.background = COLOR[x] ?? "#C98A3A"; l.style.flex = `${v} 0 0`; }
-    body.style.height = Math.min(1, sum) * 100 + "%";
-    const top = 12 + Math.min(1, sum) * 70;
-    for (let i = 0; i < Math.min(8, d.ice); i++) { const c = el("span", "bd-cube", g); c.style.left = 33 + (i % 3) * 11 + "%"; c.style.bottom = Math.max(16, top - 14) + Math.floor(i / 3) * 7 + "%"; }
-    if (d.crushedIn) { const s = el("span", "bd-snow", g); s.style.bottom = Math.max(14, top - 10) + "%"; s.style.height = Math.min(30, 10 + d.crushedIn * 8) + "%"; }
+    // 0.101.103: ly vẽ trên canvas (nước, sữa, đá nằm gọn trong lòng ly); pha xong mọi bước thì hiện đúng tranh thành phẩm của món
+    const cv = el("canvas", "bd-cv", g) as HTMLCanvasElement;
+    cv.width = CUP_W * 2; cv.height = CUP_H * 2;
+    const kv = this.cupK(), choco = this.recipe.id === "cacao" && d.stirs > 0;   // bột cacao khuấy vào sữa thì ra màu sô-cô-la
+    const solid = (x: string) => x === "peach" || x === "kumquat", sum = total(d.vol);
+    const wet = d.cupIn.filter((x) => !solid(x) && (d.vol[x] ?? 0) > 0), wetSum = wet.reduce((n, x) => n + d.vol[x], 0) || 1;
+    const need = new Set(this.recipe.steps.flatMap((st) => st.alt ?? st.acts).filter((a) => (a.to === "cup" || a.to === "shaker") && (a.tool === "espresso" || COLOR[a.tool])).map((a) => (a.tool === "espresso" ? "coffee" : a.tool)));
+    const right = d.mixed && [...need].every((x) => solid(x) || (d.vol[x] ?? 0) > 0) ? MIXED[this.recipe.id] : undefined;   // đủ nguyên liệu mới ra màu của món
+    const layers: { color: string; v: number; kind?: string }[] = sum <= 0 ? []
+      : right ? right.map(([color, p]) => ({ color, v: p * sum * kv }))
+      : d.mixed || !wet.length ? [{ color: choco ? "#7B4A36" : mixColor(d.vol), v: sum * kv }]
+      : wet.map((x) => ({ color: choco && x === "milk" ? "#7B4A36" : CUP_COLOR[x] ?? (x.startsWith("#") ? x : "#C98A3A"), v: (d.vol[x] / wetSum) * sum * kv, kind: x }));
+    const bits = (["kumquat", "peach", "redbean", "topping", "xoi"] as const).filter((x) => (d.vol[x] ?? 0) > 0.01).map((x) => ({ kind: x as string, n: Math.round((d.vol[x] ?? 0) / BIT[x]) }));
+    const done = this.cupDone;
+    paintCup(cv, this.cupArt(), { layers, ice: d.ice, crushed: d.crushedIn, sealed: d.sealed, bits });
+    if (d.crushedIn) el("span", "bd-snow", g);          // dấu cho trợ năng / bài kiểm tra; hình nằm trong canvas
     if (d.sealed) el("span", "bd-lid", g);
+    if (done) {
+      const fin = img(itemSrc(this.recipe.icon), "", g);
+      fin.className = "bd-done" + (this.doneShown ? "" : " new");
+      if (!this.doneShown) { this.doneShown = true; this.splash("sao", 2); }
+    } else this.doneShown = false;
+    g.classList.toggle("done", done);
     this.placePhin();
   }
   private placePhin(): void {

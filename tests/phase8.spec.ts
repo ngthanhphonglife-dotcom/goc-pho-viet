@@ -40,7 +40,7 @@ test("Phase 8: khách tới, gọi món, pha ngay / giao ly sẵn, tiền + uy t
   const uid = await arrive(page, "office", "sua");
   const c0 = (await G(page, "cs.snapshot()"))[0];
   expect([c0.state, c0.slot, c0.bubble, c0.recipe]).toEqual(["waiting", 0, true, "sua"]);
-  expect(Math.hypot(c0.x - 1810, c0.y - 1592)).toBeLessThan(8);
+  expect(Math.hypot(c0.x - 1882, c0.y - 1744)).toBeLessThan(8);
   await expect(badge).toHaveText("1");
   await page.screenshot({ path: shot(info, "customer") });
 

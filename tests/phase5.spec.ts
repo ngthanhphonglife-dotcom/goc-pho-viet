@@ -41,14 +41,14 @@ test("Phase 5: đồng hồ chạy, ánh sáng theo giờ, đèn đêm, sang ng�
   expect(noon.tint.every((v: number) => v > 0.98)).toBe(true);
   expect(noon.light).toBe(0);
   await expect(page.locator('[data-name="WeatherPanel"]')).toContainText("Nắng nhẹ");
-  const px = await G(page, "(w.setCamera(0), w.samplePixel(w.toScreen(600, 1500).x, w.toScreen(600, 1500).y))");
+  const px = await G(page, "(w.setCamera(0), w.samplePixel(w.toScreen(330, 1440).x, w.toScreen(330, 1440).y))");
   const dusk = await at(17 * 60 + 45);
   expect(dusk.tint[0]).toBeGreaterThan(dusk.tint[2]); // hoàng hôn ngả cam
   const night = await at(21 * 60);
   expect(night.light).toBe(1);
   expect(night.stars).toBeGreaterThan(0.9);
   expect(night.tint[2]).toBeGreaterThan(night.tint[0]); // đêm ngả xanh
-  const pxN = await G(page, "w.samplePixel(w.toScreen(600, 1500).x, w.toScreen(600, 1500).y)");
+  const pxN = await G(page, "w.samplePixel(w.toScreen(330, 1440).x, w.toScreen(330, 1440).y)");
   expect(lum(pxN), "Đêm phải tối hơn trưa").toBeLessThan(lum(px) * 0.8);
   await expect(page.locator('[data-name="WeatherPanel"]')).toContainText("Đêm trong");
   expect(await G(page, "s.weather.icon")).toBe("moon");

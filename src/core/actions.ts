@@ -41,5 +41,5 @@ export const ACTIONS: Record<ActionId, ActionInfo> = {
   upgrade: { id: "upgrade", title: "Nâng cấp quầy", label: "Nâng cấp", icon: "icon_upgrade", phase: "Phase 12",
     description: "Nâng cấp từ xe cà phê lên quầy lớn, rồi quán nhỏ." },
   decorate: { id: "decorate", title: "Trang trí", label: "Trang trí", icon: "icon_decor", phase: "Phase 13",
-    description: "Đặt bàn ghế, cây xanh, bảng menu cho quán." },
+    description: "Đổi kiểu xe, đặt cây xanh, đèn, bảng cho quán." },
 };

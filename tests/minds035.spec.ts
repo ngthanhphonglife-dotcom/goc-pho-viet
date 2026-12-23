@@ -52,7 +52,7 @@ test("0.35: hai người gặp nhau thì dừng lại trò chuyện có bong bó
   await newGame(page);
   await G(page, "(g.time.set(1, 9 * 60), w.centerOn(1500, false), 0)");
   // đặt hai người đi ngược chiều, gần nhau, đều muốn nói chuyện; một người rất thích quán
-  await G(page, "(() => { const a = mind('nam'), b = mind('minh'); a.c.wx = 1450; a.c.wy = 1754; a.c.dir = 1; b.c.wx = 1560; b.c.wy = 1760; b.c.dir = -1; a.needs = { hunger: 0, coffee: 0, tired: 0, social: 90 }; b.needs = { hunger: 0, coffee: 0, tired: 0, social: 90 }; a.cool = b.cool = 0; a.opinion = 3; b.opinion = 0; a.plan = b.plan = null; L.agent('nam').rest = 0; L.agent('minh').rest = 0; a.c.reacting = b.c.reacting = 0; for (const m of M.list) if (m !== a && m !== b) { m.needs.social = 0; m.cool = 999; if (m.plan && m.plan.kind === 'chat') m.plan = null; } })()");
+  await G(page, "(() => { const a = mind('nam'), b = mind('minh'); a.c.wx = 3050; a.c.wy = 1754; a.c.dir = 1; b.c.wx = 3160; b.c.wy = 1760; b.c.dir = -1; a.needs = { hunger: 0, coffee: 0, tired: 0, social: 90 }; b.needs = { hunger: 0, coffee: 0, tired: 0, social: 90 }; a.cool = b.cool = 0; a.opinion = 3; b.opinion = 0; a.plan = b.plan = null; L.agent('nam').rest = 0; L.agent('minh').rest = 0; a.c.reacting = b.c.reacting = 0; for (const m of M.list) if (m !== a && m !== b) { m.needs.social = 0; m.cool = 999; if (m.plan && m.plan.kind === 'chat') m.plan = null; } })()");
   const rep0 = await G(page, "s.reputation");
   await G(page, "(step(1.2), 0)");
   expect(await G(page, "[mind('nam').plan && mind('nam').plan.kind, mind('minh').plan && mind('minh').plan.kind, M.chats]")).toEqual(["chat", "chat", 1]);

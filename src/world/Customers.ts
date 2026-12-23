@@ -13,7 +13,7 @@ const CX = 1080;
 /** Chỗ đứng: 0 = trước quầy (đang gọi món), 1–5 = hàng chờ phía trước bảng menu. */
 // 0.35: hàng chờ giãn ra và so le trước / sau để không đứng chồng lên nhau, bong bóng món không đè nhau
 // 0.101.7: người vẽ lại to hơn bộ xương cũ nên giãn hàng chờ (cách nhau ~125 thay vì ~100) cho khỏi chồng thành cụm
-const SLOTS: Pt[] = [{ x: CX + 730, y: 1592 }, { x: CX + 860, y: 1722 }, { x: CX + 990, y: 1772 }, { x: CX + 1120, y: 1722 }, { x: CX + 1250, y: 1772 }, { x: CX + 1380, y: 1722 }];   // 0.101.52: dời khỏi bàn ghế khách; cách nhau ≥130 ngang để chạm đúng người
+const SLOTS: Pt[] = [{ x: CX + 802, y: 1744 }, { x: CX + 932, y: 1722 }, { x: CX + 1062, y: 1772 }, { x: CX + 1192, y: 1722 }, { x: CX + 1322, y: 1772 }, { x: CX + 1452, y: 1722 }];   // 0.101.52: dời khỏi bàn ghế khách; cách nhau ≥130 ngang để chạm đúng người
 
 export interface Customer {
   uid: number;
@@ -276,9 +276,11 @@ export class Customers {
     cu.slot = -1;
     this.onMood(cu);
     const exitLeft = cu.c.wx < this.worldW / 2 ? Math.random() < 0.7 : Math.random() < 0.3;
-    const edge = { x: exitLeft ? 60 : this.worldW - 60, y: 1740 };
-    this.go(cu, edge);
-    cu.path.push({ x: exitLeft ? -160 : this.worldW + 160, y: 1740 });
+    // 0.101.103: rời quầy là ghé ra làn ngoài (1768) ngay rồi mới đi thẳng, khỏi cắt mặt người đang tới (làn trong 1736)
+    const lane = { x: cu.c.wx + (exitLeft ? -90 : 90), y: 1768 };
+    const edge = { x: exitLeft ? 60 : this.worldW - 60, y: 1768 };   // 0.101.103: người về đi làn ngoài, người tới đi làn trong (1736)
+    this.go(cu, lane);
+    cu.path.push(...this.nav.findPath(cu.path[cu.path.length - 1], edge), { x: exitLeft ? -160 : this.worldW + 160, y: 1768 });
     this.drawBubble(cu);
     this.onChange();
   }
@@ -310,7 +312,7 @@ export class Customers {
   }
   /** Phase 51: khách đứng dậy ra về, bàn còn ly bẩn. */
   private standUp(cu: Customer, mood: Customer["mood"]): void {
-    if (cu.seat !== undefined) { this.taken.delete(cu.seat); this.dirty.add(cu.seat); }
+    if (cu.seat !== undefined) this.taken.delete(cu.seat);   // 0.101.103: hết bàn ghế nên không còn ly bẩn phải dọn
     cu.more = null;
     cu.c.play("walk");
     this.leave(cu, mood);
@@ -461,7 +463,7 @@ export class Customers {
             // Phase 51: tới ghế thì ngồi xuống, quay mặt vào bàn
             const sp = this.seats()[cu.seat ?? 0];
             cu.state = "seated"; cu.sitT = SEAT_RULES.sit[0] + Math.random() * (SEAT_RULES.sit[1] - SEAT_RULES.sit[0]);
-            c.play("sit"); if (sp) { c.dir = sp.dir; c.wx = sp.x; c.wy = sp.y; } c.cup = 1;   // 0.101.64: chưa có ảnh ngồi đủ chân (nửa thân trông cụt) nên khách đứng uống cạnh ghế, quay mặt vào bàn
+            c.play("idle"); if (sp) { c.dir = sp.dir; c.wx = sp.x; c.wy = sp.y; } c.cup = 1;   // 0.101.64: chưa có ảnh ngồi đủ chân (nửa thân trông cụt) nên khách đứng uống cạnh ghế, quay mặt vào bàn
             if (cu.party) {   // 0.101.100: nhóm tiệc ngồi xuống là gọi món
               cu.sitT = 1e6; cu.more = this.pickMore(cu.type); cu.recipe = cu.more; cu.max = cu.patience = SEAT_RULES.wait * SEAT_RULES.party * this.patienceMul(); this.drawBubble(cu);
             }
@@ -480,7 +482,8 @@ export class Customers {
         if (cu.rivalT <= 0) cu.path = [{ x: c.wx + (Math.random() < 0.5 ? -1 : 1) * (120 + Math.random() * 160), y: 3500 }];   // mua xong đi tiếp về phía cuối phố bên này (ra khỏi khung)
       } else if (cu.state === "seated" && !paused) {
         // Phase 51: ngồi lại; giữa chừng có khi gọi thêm một ly, chờ mang ra bàn
-        if (c.anim !== "sit") c.play("sit");
+        if (c.anim === "walk" || c.anim === "sit") c.play("idle");
+        if (c.cup !== 1) c.cup = 1;
         cu.sitT = (cu.sitT ?? 0) - dt;
         if (!cu.asked && !cu.more && (cu.sitT ?? 0) < SEAT_RULES.askAt) {
           cu.asked = true;

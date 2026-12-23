@@ -30,8 +30,8 @@ test("Đổi kiểu quầy: xe ngoài phố đổi màu ở mọi cấp, giữ s
     expect(new Set(names).size, `cấp ${lv}: ${names}`).toBe(3);
     for (const [i, j] of [[0, 1], [1, 2], [0, 2]]) expect(diff(seen[i], seen[j]), `cấp ${lv}: kiểu ${i} và ${j}`).toBeGreaterThan(10);
   }
-  // bảng hiệu tên quán trên mái: chữ nằm trên tấm gỗ
-  expect(await G(page, "(w.setBrandSign(1), w.brandSign.t.zIndex > w.brandSign.spr.zIndex && w.brandSign.t.visible && w.brandSign.t.text.length > 0)")).toBe(true);
+  // 0.101.103: bảng hiệu không treo trên mái nữa, chỉ làm nổi chữ trên biển tên ở thân xe
+  expect(await G(page, "(w.setBrandSign(1), w.brandSignShown.visible && !w.actors.children.some((c) => /brand-sign/.test(c.label || '')))")).toBe(true);
   await G(page, "(w.setBrandSign(0), 0)");
   // xoay máy (dựng lại phố) vẫn đúng kiểu đang chọn
   const base = await G(page, "w.cartShown");

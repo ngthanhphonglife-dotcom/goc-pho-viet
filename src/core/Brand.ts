@@ -9,7 +9,7 @@ export interface BrandState {
   aw: number;
   /** Tiếng tăm −50…50: khách vừa ý thì khen, chờ lâu bỏ đi thì chê. */
   buzz: number;
-  /** Bảng hiệu: 0 chưa có, 1 bảng gỗ sơn tên quán, 2 hộp đèn tên quán. */
+  /** Bảng hiệu: 0 chưa có, 1 sơn lại biển tên trên xe, 2 đèn rọi biển tên. */
   sign: number;
   /** Số ly in tên quán còn trong kho; tổng đã dùng. */
   cups: number; used?: number;
@@ -22,8 +22,8 @@ export interface BrandState {
 }
 
 export const SIGNS = [
-  { tier: 1, name: "Bảng gỗ sơn tên quán", price: 300_000, needRep: 1, perDay: 0.5, text: "Treo trên mái che, ai đi ngang cũng đọc được tên quán." },
-  { tier: 2, name: "Hộp đèn tên quán", price: 900_000, needRep: 3, perDay: 1.2, text: "Sáng cả buổi tối, đứng đầu phố cũng thấy." },
+  { tier: 1, name: "Sơn lại biển tên trên xe", price: 300_000, needRep: 1, perDay: 0.5, text: "Chữ to, viền sáng ngay trên thân xe, ai đi ngang cũng đọc được tên quán." },
+  { tier: 2, name: "Đèn rọi biển tên", price: 900_000, needRep: 3, perDay: 1.2, text: "Sáng cả buổi tối, đứng đầu phố cũng thấy." },
 ];
 export const CUP_PACK = { n: 100, price: 150_000 };
 export const BRAND = {
@@ -98,7 +98,7 @@ export class Brand {
   nextSign() { return SIGNS.find((s) => s.tier === this.data.sign + 1) ?? null; }
   signBlocked(level: number): string | null {
     const n = this.nextSign();
-    if (!n) return "Đã có hộp đèn";
+    if (!n) return "Đã có đèn rọi";
     if (level < n.needRep) return `Cần uy tín Lv.${n.needRep}`;
     if (this.state.value.money < n.price) return "Chưa đủ tiền";
     return null;

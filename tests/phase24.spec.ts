@@ -54,9 +54,9 @@ test("Phase 24: bảng giá, trần khách, uy tín theo ngày, chi phí cố đ
   await expect(stall).toBeHidden();
 
   // --- nâng cấp: mức sau luôn đắt hơn mức trước ---
-  const costs: number[][] = await G(page, "['canopy','machine','menu','seats'].map((id) => up.def(id).cost)");
+  const costs: number[][] = await G(page, "['canopy','machine','menu'].map((id) => up.def(id).cost)");
   for (const c of costs) { expect(c[1]).toBeGreaterThan(c[0] * 3); expect(c[2]).toBeGreaterThan(c[1] * 2); }
-  expect(costs.flat().reduce((a, b) => a + b, 0)).toBe(16_520_000);
+  expect(costs.flat().reduce((a, b) => a + b, 0)).toBe(13_100_000);
 
   // --- uy tín từ bán hàng: tối đa +12 mỗi ngày; khách bỏ đi vẫn bị trừ; sang ngày mới tính lại ---
   for (let i = 0; i < 5; i++) await sell(page, "sua", 3, 7 * 60 + i * 10);

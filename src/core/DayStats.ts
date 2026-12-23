@@ -55,7 +55,7 @@ export function summarize(s: Readonly<GameStateData>): Summary {
   const cost = t.cost ?? 0;
   const up = s.upgrades ?? {};
   const wage = t.staffPay ? Object.values(t.staffPay).reduce((a, b) => a + b, 0) : t.helperUsed ? HELPER.wage : 0;
-  const upkeep = upkeepOf(1 + Math.min(up.canopy ?? 0, up.machine ?? 0, up.menu ?? 0, up.seats ?? 0), t.cups);
+  const upkeep = upkeepOf(1 + Math.min(up.canopy ?? 0, up.machine ?? 0, up.menu ?? 0), t.cups);
   const total = t.happy + t.okay + t.lost;
   let best: string | null = null;
   for (const [id, n] of Object.entries(t.byRecipe ?? {})) if (n > 0 && (!best || n > (t.byRecipe![best] ?? 0))) best = id;

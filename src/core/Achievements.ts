@@ -19,7 +19,7 @@ export function metrics(s: Readonly<GameStateData>) {
     ...life,
     days: s.day,
     repLevel: currentLevel(s),
-    stallLevel: 1 + Math.min(up.canopy ?? 0, up.machine ?? 0, up.menu ?? 0, up.seats ?? 0),
+    stallLevel: 1 + Math.min(up.canopy ?? 0, up.machine ?? 0, up.menu ?? 0),
     decor: s.decor?.placed.length ?? 0,
     hearts: rel.reduce((n, r) => n + heartsOf(r.pts), 0),
     bestFriends: rel.filter((r) => heartsOf(r.pts) >= HEART_MAX).length,

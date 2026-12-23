@@ -44,9 +44,8 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   expect(await open(6, 9)).toEqual([false, false, false, true]);          // Thứ Bảy
   expect(await open(7, 9)).toEqual([false, false, false, true]);          // Chủ Nhật
 
-  // --- chưa có giấy: không nâng được Bàn ghế, Máy pha mức 2, không đặt được đồ trang trí ---
-  expect(await G(page, "[up.blocked('seats'), up.blockedText('seats'), up.blocked('canopy'), up.blocked('machine')]")).toEqual(["paper", "Cần Giấy phép sử dụng tạm thời vỉa hè", null, null]);
-  expect(await G(page, "(b.buyUpgrade('seats'), [up.tier('seats'), s.money])")).toEqual([0, 1_000_000]);
+  // --- chưa có giấy: không nâng được Máy pha mức 2, không đặt được đồ trang trí ---
+  expect(await G(page, "[P.decorNeeds(), up.blocked('canopy'), up.blocked('machine')]")).toEqual(["Cần Giấy phép sử dụng tạm thời vỉa hè", null, null]);
   expect(await G(page, "(b.decor.buy('pot_small'), b.placeDecor('pot_small'), [b.decor.placed.length, w.editMode])")).toEqual([0, false]);
   await expect(page.locator(".toast")).toContainText("Giấy phép sử dụng tạm thời vỉa hè");
   expect(await G(page, "(b.buyUpgrade('canopy'), up.tier('canopy'))")).toBe(1);
@@ -117,10 +116,7 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   expect(await G(page, "(t.forced = 'sunny', t.set(1, H(7)), cs.rate())")).toBeCloseTo(3.2 * 1.08 ** 0 * 1.05, 5); // khách yên tâm +5%
   await G(page, "b.officesPanel.close()");
 
-  // --- có giấy phép vỉa hè: nâng Bàn ghế và đặt đồ trang trí được ---
-  expect(await G(page, "(b.buyUpgrade('seats'), up.tier('seats'))")).toBe(1);
-  await page.waitForTimeout(200);
-  await G(page, "b.upgradePanel.close()");
+  // --- có giấy phép vỉa hè: đặt đồ trang trí được ---
   expect(await G(page, "(b.placeDecor('pot_small'), [b.decor.placed.length, w.editMode])")).toEqual([1, true]);
   await G(page, "b.endEdit()");
 
@@ -138,7 +134,7 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
 
   // --- hết hạn: giấy phép vỉa hè hết sau Ngày 14 ---
   expect(await G(page, "(t.set(14, H(8)), [P.status('sidewalk'), P.onNewDay(14).some((n) => n.includes('hết hạn sau hôm nay'))])")).toEqual(["valid", true]);
-  expect(await G(page, "(t.set(15, H(8)), [P.status('sidewalk'), P.statusText('sidewalk'), P.decorNeeds(), up.blocked('seats')])")).toEqual(["expired", "Hết hạn từ Ngày 15", "Cần Giấy phép sử dụng tạm thời vỉa hè", "paper"]);
+  expect(await G(page, "(t.set(15, H(8)), [P.status('sidewalk'), P.statusText('sidewalk'), P.decorNeeds()])")).toEqual(["expired", "Hết hạn từ Ngày 15", "Cần Giấy phép sử dụng tạm thời vỉa hè"]);
 
   // --- thuế: đầu tuần (Ngày 8, 15, 22…) tính 3% doanh thu tuần trước; dưới 1.000.000đ thì miễn; trễ +10% ---
   const tax = (day: number, revs: number[]) => G(page, `(st.update((d) => { d.history = ${JSON.stringify(revs)}.map((r, i) => ({ day: ${day} - ${revs.length} + i, revenue: r, tips: 0, cost: 0, profit: r, cups: 1 })); }), t.set(${day}, H(6)), P.onNewDay(${day}), [P.taxOwed, P.tax])`);

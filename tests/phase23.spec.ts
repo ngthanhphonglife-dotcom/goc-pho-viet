@@ -196,7 +196,7 @@ test("Phase 23: English — menu, HUD, các bảng, hội thoại, thông báo; 
   const tour: [string, string, string[]][] = [
     ["stall", "Stall", ["Black coffee", "Brew", "Ready tray"]],
     ["ingredients", "Ingredients", ["Coffee beans", "Condensed milk"]],
-    ["upgrade", "Upgrade", ["Canopy", "Brewer", "Menu board", "Seating"]],
+    ["upgrade", "Upgrade", ["Canopy", "Brewer", "Menu board"]],
     ["decorate", "Decorate", ["Cart style", "Small potted plant", "Place"]],
     ["quests", "QuestLog", ["Quest log"]],
     ["map", "Map", ["Hiên Nhà Street", "Civic area", "Hiên Nhà Market", "Riverside", "Move cart here"]],

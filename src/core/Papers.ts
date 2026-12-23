@@ -110,7 +110,6 @@ export class Papers {
 
   /** Điều kiện giấy tờ khi nâng cấp quầy (null = không vướng). */
   upgradeNeeds(id: string, nextTier: number): string | null {
-    if (id === "seats" && !this.valid("sidewalk")) return "Cần Giấy phép sử dụng tạm thời vỉa hè";
     if (nextTier >= 2 && !this.valid("biz")) return "Cần Đăng ký hộ kinh doanh";
     if (id === "machine" && nextTier >= 2 && !this.valid("fire")) return "Cần bình chữa cháy & biên bản phòng cháy";
     if (id === "machine" && nextTier >= 2 && !this.valid("power")) return "Cần Hợp đồng mua điện cho quầy (Điện lực)";

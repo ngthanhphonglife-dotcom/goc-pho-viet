@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { Character, type CharInfo, type CharTextures, type Rig } from "./Character";
 import type { NavGrid, Pt } from "./Nav";
-import type { VehicleMeta } from "./Traffic";
+import { dressWheels, wheelRadius, type VehicleMeta } from "./Traffic";
 
 /**
  * Cảnh các lực lượng làm việc ngay trên phố (Phase 32–33).
@@ -27,12 +27,17 @@ interface Scene {
   officer: Character; path: Pt[]; mark: Container; text: Text; plate: Graphics;
   actor?: Character; car?: Sprite; carDir: number; result: string;
   ride?: Sprite; rideX: number; rideY: number; lamp?: Graphics; blink: number;
+  /** bánh xe quay của xe lực lượng và xe vi phạm */ rideW: { wheels?: Sprite[]; overs?: Sprite[] }; carW: { wheels?: Sprite[]; overs?: Sprite[] }; lastRide?: number; lastCar?: number;
   prop?: Graphics; patient?: Character; fxT: number;
   /** chỗ xảy ra vi phạm (xe / người đang trên đường tới đó) */ homeX: number; homeY: number; wait?: number;
 }
 const SPEED = 150, EDGE = 220, DRIVE = 360, CRAWL = 190;
 /** Mép vỉa hè sát lòng đường (chỗ xe đậu sai), làn người đứng, và làn xe công vụ chạy tới. */
 export const KERB_Y = 1938, WALK_Y = 1760, SERVICE_Y = 1972;
+/** 0.101.103: xe lực lượng và xe vi phạm chạy sang phải nên đi ở làn dưới (đúng chiều), gần tới chỗ mới tấp vào lề trên. */
+const DRIVE_Y = 2130, PULL = 420;
+/** Đèn nóc nằm ở đâu trên ảnh xe (tỉ lệ ngang, dọc). Xe không có đèn nóc thì không chớp. */
+const BEACON: Record<string, [number, number]> = { congan_car: [0.46, 0.045], qltt_car: [0.46, 0.045], ambulance: [0.645, 0.05], firetruck: [0.752, 0.105], csgt_moto: [0.075, 0.345] };
 
 export class StreetLaw {
   enabled = true;
@@ -160,7 +165,7 @@ export class StreetLaw {
       if (car) x = -420;
       else if (actor) { const left = homeX < this.worldWidth / 2; actor.wx = left ? -EDGE : this.worldWidth + EDGE; actor.wy = WALK_Y; actor.dir = left ? 1 : -1; actor.play("walk"); }
     }
-    const s: Scene = { ask, mode, stage: arrive ? "arrive" : mode === "law" ? "notice" : "driving", timer: 2.2, x, y, officer, path: [], mark, text, plate, actor, car, carDir: 1, result: "", ride, rideX: -520, rideY: SERVICE_Y, lamp, blink: 0, prop, patient, fxT: 0, homeX, homeY };
+    const s: Scene = { ask, mode, stage: arrive ? "arrive" : mode === "law" ? "notice" : "driving", timer: 2.2, x, y, officer, path: [], mark, text, plate, actor, car, carDir: 1, result: "", ride, rideX: -520, rideY: DRIVE_Y, rideW: {}, carW: {}, lamp, blink: 0, prop, patient, fxT: 0, homeX, homeY };
     if (arrive) { s.mark.visible = false; if (prop) prop.visible = false; }
     if (ask.emergency && ride) this.onSiren();
     this.scene = s;
@@ -178,6 +183,9 @@ export class StreetLaw {
     s.plate.clear().roundRect(-w / 2, -h / 2, w, h, 12 * this.rs).fill({ color, alpha: 0.94 }).stroke({ color: 0xffffff, width: 3 * this.rs });
   }
 
+  /** Xe lực lượng đang chạy (người chơi qua đường phải chờ xe qua). */
+  get moving(): { x: number; y: number; len: number } | null { const s = this.scene; return s?.ride && s.ride.visible && (s.stage === "driving" || s.stage === "leaving") ? { x: s.rideX, y: s.rideY, len: 420 } : null; }
+
   private place(s: Scene): void {
     const rs = this.rs;
     if (s.car && s.ask.veh) {
@@ -186,18 +194,26 @@ export class StreetLaw {
       s.car.scale.set(s.carDir, 1);
       s.car.position.set(s.x * rs, s.y * rs);
       s.car.zIndex = s.y;
+      dressWheels(s.carW, s.car, s.ask.veh, m, this.veh, rs);
+      s.carW.wheels?.forEach((w, i) => { w.rotation += ((s.x - (s.lastCar ?? s.x)) * s.carDir) / wheelRadius(m, i); });
+      s.lastCar = s.x;
     }
     if (s.ride && s.ask.ride) {
       const m = this.vehMeta[s.ask.ride];
       s.ride.anchor.set(m.ax, m.ay);
       s.ride.position.set(s.rideX * rs, s.rideY * rs);
       s.ride.zIndex = s.rideY;
+      dressWheels(s.rideW, s.ride, s.ask.ride, m, this.veh, rs);
+      s.rideW.wheels?.forEach((w, i) => { w.rotation += (s.rideX - (s.lastRide ?? s.rideX)) / wheelRadius(m, i); });
+      s.lastRide = s.rideX;
       if (s.lamp) {
         const tick = Math.floor(s.blink * 5) % 2 === 0, on = tick && s.stage !== "leaving";
         // xe ưu tiên: đèn đỏ – xanh chớp luân phiên; xe khác: một màu
         const col = s.ask.emergency ? (tick ? 0xe5483f : 0x3f7db5) : s.ask.beacon ?? 0x3f7db5, big = s.ask.emergency ? s.stage !== "leaving" : on;
-        s.lamp.clear().circle(0, 0, (big ? 30 : 12) * rs).fill({ color: col, alpha: big ? 0.55 : 0.9 });
-        s.lamp.position.set(s.rideX * rs, (s.rideY - m.h * m.ay - 6) * rs);
+        s.lamp.clear();
+        const at = BEACON[s.ask.ride];                       // quầng sáng mềm ngay trên đèn nóc, không phải chấm tròn lơ lửng
+        if (at && (big || on)) for (const [r0, a] of [[34, 0.12], [24, 0.18], [14, 0.32]]) s.lamp.circle(0, 0, r0 * (big ? 1.35 : 1) * rs).fill({ color: col, alpha: a });
+        if (at) s.lamp.position.set((s.rideX + (at[0] - m.ax) * m.w * 0.86) * rs, (s.rideY + (at[1] - m.ay) * m.h * 0.86) * rs);
       }
     }
     if (s.prop) { const px = (s.x + 52) * rs, py = (s.y + 4) * rs; s.prop.clear().roundRect(px - 9 * rs, py - 22 * rs, 18 * rs, 22 * rs, 4 * rs).fill(0xf6f1e6).stroke({ color: 0x4a2e22, width: 2 * rs }).circle(px + 26 * rs, py - 6 * rs, 8 * rs).fill(0xd9d2c4).stroke({ color: 0x4a2e22, width: 2 * rs }); }
@@ -252,7 +268,7 @@ export class StreetLaw {
       if (s.car) {
         const d = s.homeX - s.x;
         s.x += Math.min(d, (d > 300 ? DRIVE * 0.8 : 80 + d * 0.8) * dt);
-        s.y = SERVICE_Y - (SERVICE_Y - KERB_Y) * Math.max(0, Math.min(1, 1 - d / 260)); // gần tới thì tấp vào sát lề
+        s.y = DRIVE_Y - (DRIVE_Y - KERB_Y) * Math.max(0, Math.min(1, 1 - d / PULL)); // gần tới thì tấp vào sát lề
         there = s.homeX - s.x < 3;
         if (there) { s.x = s.homeX; s.y = KERB_Y; }
       } else if (s.actor) {
@@ -275,7 +291,7 @@ export class StreetLaw {
         const target = this.parkX(s), d = target - s.rideX;
         const ready = !s.ask.live || s.ask.live.stopped();
         s.rideX += Math.sign(d) * Math.min(Math.abs(d), (d > 320 ? DRIVE : 90 + Math.abs(d) * 0.8) * dt);
-        s.rideY = SERVICE_Y - (SERVICE_Y - KERB_Y - 6) * Math.max(0, Math.min(1, 1 - Math.abs(d) / 260));
+        s.rideY = DRIVE_Y - (DRIVE_Y - KERB_Y - 6) * Math.max(0, Math.min(1, 1 - Math.abs(d) / PULL));
         if (Math.abs(target - s.rideX) < 4 && ready) {
           s.stage = "coming";
           o.visible = true; o.wx = s.rideX + 70; o.wy = WALK_Y + 56; o.dir = 1;
@@ -316,12 +332,12 @@ export class StreetLaw {
       if (this.walk(s, dt)) { o.visible = false; if (s.patient) s.patient.visible = false; s.stage = "leaving"; this.onLeave(s.ask.who); }
     } else {
       // xe vi phạm dời đi, người vi phạm đi tiếp; lực lượng lên xe rời phố (hoặc đi bộ ra đầu phố)
-      if (s.car) { s.x += 260 * dt * s.carDir; s.car.position.x = s.x * this.rs; }
+      if (s.car) { s.x += 260 * dt * s.carDir; s.y = Math.min(DRIVE_Y, s.y + 80 * dt); this.place(s); }
       if (s.actor) { s.actor.play("walk"); s.actor.wx += s.actor.dir * SPEED * dt; if (s.actor.wy > WALK_Y) s.actor.wy = Math.max(WALK_Y, s.actor.wy - 90 * dt); s.actor.update(dt); }
       let gone: boolean;
       if (s.ride) {
         s.rideX += DRIVE * 0.8 * dt;
-        s.rideY = Math.min(SERVICE_Y, s.rideY + 30 * dt);
+        s.rideY = Math.min(DRIVE_Y, s.rideY + 90 * dt);
         gone = s.rideX > this.worldWidth + 560;
       } else { if (s.path.length) o.play("walk"); gone = this.walk(s, dt); if (gone) o.visible = false; }
       // người / xe vi phạm còn trong khung nhìn thì chưa dọn cảnh, kẻo họ biến mất trước mắt người chơi

@@ -46,4 +46,4 @@ export const STYLES: StyleDef[] = [
 /** Vùng vỉa hè được đặt đồ. */
 export const DECOR_AREA = { x0: 80, y0: 1330, x1: 3160, y1: 1800 };
 /** Chỗ đặt mặc định (bên phải xe cà phê), lệch dần để các món mới không chồng khít lên nhau. */
-export const DECOR_SPAWN = { x: 1080 + 300, y: 1620 };
+export const DECOR_SPAWN = { x: 1080 - 60, y: 1545 };   // 0.101.103: chừa chỗ xe cà phê và khách đứng uống

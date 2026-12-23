@@ -24,7 +24,7 @@ const H = (h: number, m = 0) => h * 60 + m;
 
 const TU = { x: CX + 180, y: 1436, dir: 1 as const };
 const BA = { x: CX + 960, y: 1325, dir: -1 as const };
-const MAI = { x: CX + 470, y: 1641, dir: 1 as const, stall: true };
+const MAI = { x: CX + 10, y: 1606, dir: 1 as const, stall: true };
 const SHELTER_SCRIPT: Script = [["idle", 5], ["talk", 2]];
 
 /** Chỗ Dì Chín đứng bán: trên vỉa hè, sát bên trái chiếc xe trái cây (xe ở x 2430–2666, đậu sát lề). */
@@ -63,9 +63,9 @@ export const ROUTINES: Record<string, Routine> = {
   mai: {
     door: { x: -180, y: 1750 },
     slots: [
-      { from: H(6), to: H(11), what: "Ngồi cà phê", ...MAI, script: [["sit", 6], ["talk", 2]], shelter: { x: CX + 860, y: 1342, dir: -1 } },
+      { from: H(6), to: H(11), what: "Đứng uống cà phê", ...MAI, script: [["idle", 6], ["talk", 2]], shelter: { x: CX + 860, y: 1342, dir: -1 } },
       { from: H(11), to: H(15), what: "Đi làm", ...MAI, script: [["idle", 5]], away: true },
-      { from: H(15), to: H(20), what: "Ngồi cà phê", ...MAI, script: [["sit", 6], ["talk", 2]], shelter: { x: CX + 860, y: 1342, dir: -1 } },
+      { from: H(15), to: H(20), what: "Đứng uống cà phê", ...MAI, script: [["idle", 6], ["talk", 2]], shelter: { x: CX + 860, y: 1342, dir: -1 } },
       { from: H(20), to: H(30), what: "Về nhà", ...MAI, script: [["idle", 5]], away: true },
     ],
   },

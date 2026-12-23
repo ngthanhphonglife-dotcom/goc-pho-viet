@@ -25,7 +25,7 @@ test("0.33.1: đèn cho người đi bộ ở vạch qua đường, người ch�
   await newGame(page);
 
   // --- vạch qua đường trước quầy có đèn: xe xanh → vàng → đỏ (người đi bộ được qua) ---
-  expect(await G(page, "[C.stopNear, C.stopFar, CR.enabled, CR.state.visible, T.stops.length]")).toEqual([1596, 2116, true, true, 2]);
+  expect(await G(page, "[C.stopNear, C.stopFar, CR.enabled, CR.state.visible, T.stops.length - w.playerStops.length]")).toEqual([1596, 2116, true, true, 2]);
   expect(await G(page, "(() => { CR.set('green'); const seq = []; for (let i = 0; i < 320; i++) { w.step(0.1); const k = CR.main + '/' + CR.walk; if (seq[seq.length - 1] !== k) seq.push(k); } return seq.slice(0, 4); })()")).toEqual(["green/false", "yellow/false", "red/true", "green/false"]);
 
   // --- xe đỏ: hai làn dừng trước vạch, không đè lên vạch người đi bộ; người chờ ở mép vỉa hè bước xuống ---
@@ -123,7 +123,7 @@ test("0.33.1: xe công vụ dừng đèn đỏ, xe ưu tiên có còi và không
 test("0.33.1: mặc định tắt cho test cũ — không đèn người đi bộ, không người băng qua, người đi bộ không bị chặn", async ({ page }, info) => {
   const errors = await boot(page, info.project.metadata?.safe as Safe, { law: true, life: true, traffic: true, zones: true });
   await newGame(page);
-  expect(await G(page, "[CR.enabled, CR.main, CR.walk, CR.state.visible, T.stops.length, PX.enabled, PX.spawn(true), LF.gate(J.x0 - 40, 1)]")).toEqual([false, "green", false, false, 0, false, null, false]);
+  expect(await G(page, "[CR.enabled, CR.main, CR.walk, CR.state.visible, T.stops.length - w.playerStops.length, PX.enabled, PX.spawn(true), LF.gate(J.x0 - 40, 1)]")).toEqual([false, "green", false, false, 0, false, null, false]);
   expect(await G(page, "(() => { T.clear(); const u = put('moto_red', 0, C.stopNear - 400); for (let i = 0; i < 20; i++) w.step(0.2); return [of(u).x > C.x1, of(u).turn]; })()")).toEqual([true, false]);
   expect(errors).toEqual([]);
 });

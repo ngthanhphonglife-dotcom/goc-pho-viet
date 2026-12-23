@@ -82,7 +82,7 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   const cart1 = await G(page, "w.hotspots.find((h) => h.id === 'cart').rect");
   expect(cart1.map((v: number, i: number) => v - cart0[i])).toEqual([3640, 0, 3640, 0]);
   // xe cà phê là vật cản ở chỗ mới, chỗ cũ đi qua được
-  expect(await G(page, "[w.nav.blocked(1690 + 3640, 1520), w.nav.blocked(1690, 1520)]")).toEqual([true, false]);
+  expect(await G(page, "[w.nav.blocked(1690 + 3640, 1670), w.nav.blocked(1690, 1670)]")).toEqual([true, false]);
   // camera nhìn quầy
   const cam = await G(page, "w.camera");
   expect(Math.abs(cam.center - Math.min(cam.worldWidth - cam.viewWidth / 2, Math.max(cam.viewWidth / 2, 1620 + 3640)))).toBeLessThan(2);
@@ -96,12 +96,12 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   await page.evaluate(() => { const w = (window as any).__gpv.world; for (let i = 0; i < 60 * 20 && !w.customers.waiting; i++) w.step(0.05); });
   const cu = await G(page, "(() => { const c = C.front; return c ? { x: c.c.wx, y: c.c.wy } : null; })()");
   expect(cu, "Khách không tới được quầy ở chỗ mới").not.toBeNull();
-  expect(Math.abs(cu.x - (1080 + 730 + 3640))).toBeLessThan(40);
+  expect(Math.abs(cu.x - (1080 + 802 + 3640))).toBeLessThan(40);
   expect(await G(page, "w.patrol.stallDX")).toBe(3640);
   await G(page, "(C.clear(), w.lifeEnabled = false, 0)");
   // khách quen ngồi ở quầy đi theo quầy
   const mai = await G(page, "(t.set(s.day, H(9)), L.setClock(H(9), 'sunny', true), who('mai'))");
-  expect([mai.away, Math.abs(mai.x - (1080 + 470 + 3640)) < 2, mai.anim]).toEqual([false, true, "sit"]);
+  expect([mai.away, Math.abs(mai.x - (1080 + 10 + 3640)) < 2, mai.anim]).toEqual([false, true, "idle"]);
 
   // --- lưu / tải lại: quầy vẫn ở chợ ---
   await G(page, "b.saveNow()");
@@ -138,7 +138,7 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   await moveStall(page, "hoasua");
   expect(await G(page, "[A.stall.id, w.stallDX, w.player.atHome]")).toEqual(["hoasua", 0, true]);
   expect(await G(page, "w.hotspots.find((h) => h.id === 'cart').rect")).toEqual(cart0);
-  expect(await G(page, "[w.nav.blocked(1690, 1520), w.nav.blocked(1690 + 5060, 1520)]")).toEqual([true, false]);
+  expect(await G(page, "[w.nav.blocked(1690, 1670), w.nav.blocked(1690 + 5060, 1670)]")).toEqual([true, false]);
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
