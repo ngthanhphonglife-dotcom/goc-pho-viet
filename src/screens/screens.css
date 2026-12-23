@@ -1484,8 +1484,6 @@
 /* bảng Quầy hàng: nút "Pha chế" bớt rộng để tên món không bị bóp thành 3 dòng */
 :is(#screens, .modal) .menu-card .btn:not(.dc-style, .gift-cup, .qz-opt, .sp-open, .fair-open, .danger, .right, .wrong, .on, .x) { border-width: 0 calc(26 * var(--u)); border-image-width: 0 calc(26 * var(--u)); padding-left: calc(8 * var(--u)); padding-right: calc(8 * var(--u)); min-width: calc(190 * var(--u)); font-size: max(var(--fs-min), calc(28 * var(--u))); }
 .menu-head strong { min-width: 0; overflow-wrap: break-word; }
-/* nút "Cô Ba" (chat/vào quán) dùng nút đỏ chibi */
-.inside-btn { background: none; box-shadow: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 0 calc(30 * var(--u)); border-image: url("/art/hud/btn_red.png") 0 70 fill / 0 calc(30 * var(--u)) stretch; color: #fff; text-shadow: 0 calc(2 * var(--u)) 0 rgba(90, 20, 20, 0.7); }
 /* màn làm bánh mì: thớt gỗ có viền, thùng "Bỏ đi làm lại" bằng gỗ thay vì xám phẳng */
 .bm-board { background: repeating-linear-gradient(90deg, rgba(120, 72, 36, 0.08) 0 calc(14 * var(--s)), transparent calc(14 * var(--s)) calc(28 * var(--s))), linear-gradient(#f3d49b, #e2b46f); border: calc(8 * var(--s)) solid #8a5a34; border-radius: calc(46 * var(--s)); box-shadow: inset 0 calc(6 * var(--s)) 0 rgba(255, 255, 255, 0.5), 0 calc(10 * var(--s)) 0 rgba(90, 54, 26, 0.35); }
 .bs-bin { background: linear-gradient(90deg, #a87848, #d9b27a 40%, #9a6a3c); border: calc(5 * var(--s)) solid #6e4526; box-shadow: inset 0 calc(5 * var(--s)) 0 rgba(255, 255, 255, 0.3), 0 calc(6 * var(--s)) 0 rgba(90, 54, 26, 0.35); }

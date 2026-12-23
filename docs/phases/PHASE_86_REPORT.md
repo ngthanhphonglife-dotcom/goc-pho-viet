@@ -842,6 +842,20 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 - Test: phase50, phase86, phase49 qua; `phase59` rớt ở dòng 67 như các bản trước (thứ tự sự kiện ngẫu nhiên, sau dòng kiểm giàn giáo đã qua).
 - README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi.
 
+## 0.101.98: dọn mã và ảnh phòng trong quán
+
+Vào quán đã gỡ khỏi game từ 0.101.80 nhưng mã và ảnh vẫn nằm trong kho. Bản này xoá hẳn phần chết:
+
+- **Mã đã xoá:** `SideRoom` (quán nhìn ngang), `Interior` (quán và phố nhìn chéo), `CounterScene` (cận cảnh quầy), `Inside.ts`, `IsoStreet`, `StreetMap`, `HeroAI`, `GuestAI`, `Roam` (khoảng 3.700 dòng). `World.ts` và `Boot.ts` bỏ hết chỗ gọi: nút Vào quán / Sắp xếp, thanh phiếu món, `toggleInside`, `floorTap`, `floorSale`, `pastrySale`, tick tiệc / khách đặc biệt / phục vụ bàn trong quán.
+- **Cài đặt:** gỡ tuỳ chọn "Dùng phố nhìn chéo (thử nghiệm)" (không còn phố nhìn chéo để bật). Bảng Giấc mơ bỏ nút "Nâng cấp quán" vì đồ trong đó chỉ có tác dụng trong quán (đã gỡ); `CafePanel` còn trong mã nhưng không mở được.
+- **Ảnh đã xoá:** `public/art/iso` (19 MB), `public/art/street` (26 MB), `public/art/room2` (2,9 MB), 8 nền pha chế `brew/inside_*`; hai script `gen_room_*`. `public/art/room` (đồ phòng trọ) giữ nguyên.
+- **CSS:** gỡ `.inside-btn`, `.tickets`, `.ticket`, khối `.cscene` / `.cs-*`.
+- **Test:** xoá các test chỉ kiểm trong quán / phố nhìn chéo (phase65–70, 72, 73, 75–82, 84, `phase86_arrange / counter / noinside / sideroom`, `landscape082`); `guide-shots` bỏ hai ảnh trong quán; `helpers.ts` bỏ các cờ `gpv.test.inside / isoroom / nocscene / nopreiso / iso`.
+- **Còn giữ (có chủ ý):** `ShopFloor`, `Cafe`, `SpecialGuests` và các hàm `spawnSpecial`, `cafeAct`, `buyCafe` vì bảng Nâng cấp quán, kinh tế và save còn dùng; khách ngồi trong nhà không còn xuất hiện (tốc độ khách = 0).
+- **Kiểm tra:** `tsc` sạch, `npm run build` xong, các test phase 13, 15, 28, 49, 50, 56, 71, 86 và `86_continue_rival` đều qua.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký bản kế tiếp, bỏ phần hướng dẫn quán trong nhà và khách đặc biệt)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

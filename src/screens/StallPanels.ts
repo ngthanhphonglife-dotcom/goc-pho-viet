@@ -268,7 +268,7 @@ export class BrewPanel extends Modal {
   }
 
   /** Bản 0.102: cảnh nền màn pha chế (ngoài phố: ngày / chiều / đêm / mưa). Trong quán chưa có tranh nên để null. */
-  scene: () => { time: "day" | "eve" | "night"; rain: boolean; inside: boolean } | null = () => null;
+  scene: () => { time: "day" | "eve" | "night"; rain: boolean } | null = () => null;
 
   /** Đặt nền tranh sau màn pha chế (card là lớp nền; ảnh chọn bằng CSS theo chiều màn hình). */
   private setScene(): void {
@@ -277,8 +277,8 @@ export class BrewPanel extends Modal {
     if (!sc) { delete this.el.dataset.scene; return; }
     const key = sc.rain ? "rain" : sc.time;
     this.el.dataset.scene = key;
-    this.el.dataset.place = sc.inside ? "inside" : "street";   // 0.101.23: trong quán có nền riêng (inside_*), ngoài phố street_*
-    const base = `${import.meta.env.BASE_URL}art/brew/${sc.inside ? "inside" : "street"}_${key}`;
+    this.el.dataset.place = "street";
+    const base = `${import.meta.env.BASE_URL}art/brew/street_${key}`;
     for (const o of ["p", "l"]) {   // p = màn dọc, l = màn ngang (CSS bật/tắt theo chiều)
       const bg = document.createElement("div");
       bg.className = `brew-bg brew-bg-${o}`;
