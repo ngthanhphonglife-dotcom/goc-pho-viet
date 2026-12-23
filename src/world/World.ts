@@ -13,6 +13,8 @@ import { Customers, type Customer } from "./Customers";
 import { Traffic, type VehicleMeta } from "./Traffic";
 import { Patrol } from "./Patrol";
 import { StaffView, STALL_K, STALL_DY, type StaffShown } from "./StaffView";
+import { PASTRY } from "../core/Cafe";
+import { Waiter } from "./Waiter";
 import { StreetLaw } from "./StreetLaw";
 import { CROSSING, Crossing, JUNCTION, Signals } from "./Signals";
 import { Crossers } from "./Crossers";
@@ -46,7 +48,7 @@ const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 const HUD_BASE = import.meta.env.BASE_URL + "art/hud/";
 const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";
 /** 0.101.95: ảnh chibi đồ trên phố (bảng hiệu, gian hội chợ, xe bánh mì, bằng lăng). */
-const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "lanterns", "scaff_a", "scaff_b"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
+const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "lanterns", "scaff_a", "scaff_b", "pastry", "stage"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
 
 interface WorldMeta { width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
 
@@ -566,6 +568,36 @@ export class World {
     this.actors.addChild(sp);
     return sp;
   }
+  // ---------------- 0.101.100: Dịch vụ quán ngoài phố: tủ bánh cạnh xe, bục hát đêm nhạc, phục vụ bàn
+  /** Chỗ đặt so với chỗ người bán: tủ bánh sát đầu xe bên phải, bục hát kế đó (sau lưng hàng chờ), phục vụ bàn đứng bên trái xe, gần bàn ghế. */
+  static readonly EXTRAS = { pastry: { dx: 318, foot: 1462, w: 160 }, stage: { dx: 548, foot: 1512, w: 200 }, waiter: { dx: -238, y: 1566 } };
+  private extrasOn = { pastry: false, stage: false };
+  private extrasSpr: Sprite[] = [];
+  waiter!: Waiter;
+  /** Người hát đêm nhạc (id hình nhân vật), null = không có. */
+  guestSinger: string | null = null;
+  private singerView!: StaffView;
+  setExtras(pastry: boolean, stage: boolean): void {
+    if (pastry === this.extrasOn.pastry && stage === this.extrasOn.stage) return;
+    this.extrasOn = { pastry, stage };
+    this.placeExtras();
+    if (this.nav) this.nav.setObstacles(this.navBoxes());
+    this.dirty = true;
+  }
+  get extrasShown() { return { ...this.extrasOn, sprites: this.extrasSpr.length, singer: this.singerView.shown, waiter: this.waiter.shown ? { x: this.waiter.c.wx, y: this.waiter.c.wy, anim: this.waiter.c.anim, busy: this.waiter.busy } : null }; }
+  /** Chỗ người hát đứng (để thả nốt nhạc và tính tiếng to nhỏ). */
+  get singerSpot(): { x: number; y: number } { const S = World.EXTRAS.stage; return { x: this.player.home.x + S.dx + 44, y: S.foot - 32 }; }
+  private placeExtras(): void {
+    for (const s of this.extrasSpr) { this.actors.removeChild(s); s.destroy(); }
+    this.extrasSpr = [];
+    if (!this.rasterScale || !this.player) return;
+    const hx = this.player.home.x;
+    for (const k of ["pastry", "stage"] as const) {
+      if (!this.extrasOn[k]) continue;
+      const e = World.EXTRAS[k], s = this.syncSprite(k, hx + e.dx, e.foot, e.w, k === "stage" ? e.foot - 60 : e.foot, "extra-" + k);
+      if (s) this.extrasSpr.push(s);
+    }
+  }
   /** anh Khang đang pha (giây) — có khách tới mua thì pha một lúc */
   rivalBusy = 0;
   rivalKhang: StaffView | null = null;
@@ -858,6 +890,7 @@ export class World {
     const sprFiles = [...new Set(this.meta.layers.flatMap((l) => [...(l.sprites ?? []).map((sp) => sp.file), ...(l.near ? [l.near] : [])]))].map((f) => ["spr:" + f, STREET2D + f]);
     const files = [...layerFiles, ...sprFiles, ...this.meta.props.map((p) => ["prop:" + p.id, BASE + (p.file ?? "props/" + p.id + ".svg")]),
       ...RECIPES.map((r) => ["item:" + r.id, itemSrc(r.icon)]),
+      ["item:" + PASTRY.id, itemSrc(PASTRY.icon)],
       ...SPECIAL_ICONS.map((ic) => ["item:" + ic, itemSrc(ic)]),   // Phase 46: món của riêng quán
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".png"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + (this.vehMeta[id].file ?? id + ".svg")]),
@@ -906,6 +939,9 @@ export class World {
     this.pickupView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 330, dy: 60, dir: -1 }]);
     this.cart2View = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);
     this.rivalKhang = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);   // Phase 56: anh Khang đứng quầy bên kia
+    this.singerView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: -1 }], 0.94, 0);
+    this.waiter = new Waiter(this.charMeta.chars.find((c) => c.id === "tam")!, this.charMeta.rig, this.actors, this.nav);
+    this.waiter.canStep = (c, x, y) => this.life.canStep(c, x, y);
     this.law = new StreetLaw(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     this.law.inView = (x) => x > this.camX - 160 && x < this.camX + this.viewW + 160;
     this.law.nav = this.nav;
@@ -941,7 +977,7 @@ export class World {
     this.minds.order = (m) => !!this.customers.spawn("casual", this.minds.recipeFor(m.id), false, { look: m.id, x: m.c.wx, y: m.c.wy, who: m.id });
     this.customers.onMood = (cu) => { if (cu.who) this.minds.served(cu.who, cu.mood); };
     this.life.obstacles = () => [...this.customers.list.filter((c) => c.state !== "leaving").map((c) => ({ x: c.c.wx, y: c.c.wy })), ...this.minds.list.filter((m) => m.plan?.kind === "chat" || m.plan?.kind === "errand").map((m) => ({ x: m.c.wx, y: m.c.wy }))];
-    this.life.others = () => this.customers.list.filter((c) => c.c.visible).map((c) => c.c);
+    this.life.others = () => [...this.customers.list.filter((c) => c.c.visible).map((c) => c.c), ...(this.waiter.shown ? [this.waiter.c] : [])];
     this.customers.personAt = (self, x, y) => this.life.bodies().some((b) => b.c !== self && Math.abs(b.x - x) < 22 && Math.abs(b.y - y) < 14 && !this.customers.list.some((o) => o.c === b.c && o.state === "waiting"));
     this.customers.canStep = (self, x, y) => this.life.canStep(self, x, y);
     this.customers.occupied = (x, y) => this.life.bodies().some((b) => Math.abs(b.x - x) < 44 && Math.abs(b.y - y) < 18);
@@ -1262,6 +1298,7 @@ export class World {
       if (p.boxes) for (const [x0, y0, x1, y1] of p.boxes) boxes.push({ x0: x0 + d, y0, x1: x1 + d, y1 });
       else if (p.solid) boxes.push({ x0: p.solid[0] + d, y0: p.foot - 30, x1: p.solid[1] + d, y1: p.foot + 6 });
     }
+    if (this.player) for (const k of ["pastry", "stage"] as const) if (this.extrasOn[k]) { const e = World.EXTRAS[k], x = this.player.home.x + e.dx; boxes.push({ x0: x - e.w / 2, y0: e.foot - 40, x1: x + e.w / 2, y1: e.foot + 4 }); }
     const seatAt = this.customers?.seats() ?? [];
     for (const s of this.life.stationedSpots()) {
       if (seatAt.some((q) => Math.abs(q.x - s.x) < 70 && Math.abs(q.y - s.y) < 60)) continue;   // NPC ngồi sẵn ở ghế khách (Mai): khách vẫn đi tới được ghế, Mai nhường chỗ (ẩn đi)
@@ -1286,6 +1323,7 @@ export class World {
     this.placeRival();
     this.customers.dx = dx;
     this.patrol.stallDX = dx;
+    this.placeExtras();
     this.life.setStall(dx);
     this.nav.setObstacles(this.navBoxes());
     this.placeProps();
@@ -1416,6 +1454,9 @@ export class World {
       }
       this.staffView.update(this.staffShown, this.player.home, dt);
       this.pickupView.update(this.pickupShown, this.player.home, dt);
+      this.singerView.update(this.guestSinger ? [{ look: this.guestSinger, anim: "talk" }] : [], this.singerSpot, dt);
+      this.waiter.home = { x: this.player.home.x + World.EXTRAS.waiter.dx, y: World.EXTRAS.waiter.y };
+      this.waiter.update(dt, this.customers.raining);
       if (this.cart2Off !== null) this.cart2View.update(this.cart2Shown, { x: this.homeBase + this.cart2Off, y: this.player.home.y }, dt);
       else this.cart2View.update([], this.player.home, dt);
       this.rivalKhang?.update(this.rivalStage === "open" || this.rivalStage === "friends" ? [{ look: "khang", anim: this.rivalBusy > 0 ? "brew" : "idle" }] : [], { x: World.RIVAL.x - 20, y: World.RIVAL.base - 2 }, dt);
@@ -2179,6 +2220,9 @@ export class World {
     this.placeShop();
     this.placeRival();
     this.placeGrowth();
+    this.placeExtras();
+    this.waiter?.setTextures(tex);
+    this.singerView?.setTextures(tex);
     this.rivalKhang?.setTextures(tex);
     this.patrol.setTextures(tex);
     this.staffView.setTextures(tex);
@@ -2203,7 +2247,7 @@ export class World {
     this.crossing.setScale(rs);
     this.crossers.setTextures(tex);
     const items = new Map<string, Texture>();
-    for (const id of [...RECIPES.map((r) => r.id), ...SPECIAL_ICONS]) {
+    for (const id of [...RECIPES.map((r) => r.id), PASTRY.id, ...SPECIAL_ICONS]) {
       const im = this.images.get("item:" + id)!;
       const px = Math.max(64, Math.ceil(80 * rs));
       items.set(id, this.makeTexture("item:" + id, px, px, (ctx) => ctx.drawImage(im, 0, 0, px, px)));

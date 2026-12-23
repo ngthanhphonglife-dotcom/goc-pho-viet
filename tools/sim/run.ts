@@ -56,15 +56,15 @@ for (const n of [30, 90]) {
   md += "\n### Ba con đường chương 2 (150 ngày): tiền cuối kỳ · lãi mỗi ngày 7 ngày cuối\n\n| Con đường | " + styles.slice(1).map((s) => STYLES_OF_PLAY[s].name).join(" | ") + " |\n|---|---:|---:|\n";
   for (const [p, name] of [["chain", "Mở chuỗi"], ["slow", "Sống chậm"], ["home", "Về quê"]] as const) md += `| ${name} | ${styles.slice(1).map((s) => { const r = simulate(150, s, { events: true, modern: true, r4: true, r5: true, ch2: p }); return `${vnd(r.final.money)} · ${vnd(r.lateIncome)}`; }).join(" | ")} |\n`;
 }
-// Phase 67: thêm lộ trình 7 — quán trong nhà (bán trong quán một phần ngày, mua đồ cho quán, phục vụ bàn, đêm nhạc, tiệc)
+// Phase 67: thêm lộ trình 7 — dịch vụ quán ngoài phố (tủ bánh, bếp gas mini, phục vụ bàn, đêm nhạc, tiệc)
 {
   const n = 120;
-  md += `\n## ${n} ngày, có cả lộ trình 4, 5 và 7 (quán trong nhà)\n\n| | ${styles.map((s) => STYLES_OF_PLAY[s].name).join(" | ")} |\n|---|${styles.map(() => "---:").join("|")}|\n`;
+  md += `\n## ${n} ngày, có cả lộ trình 4, 5 và 7 (dịch vụ quán ngoài phố)\n\n| | ${styles.map((s) => STYLES_OF_PLAY[s].name).join(" | ")} |\n|---|${styles.map(() => "---:").join("|")}|\n`;
   const base = styles.map((s) => simulate(n, s, { events: true, modern: true, r4: true, r5: true }));
   const rs = styles.map((s) => simulate(n, s, { events: true, modern: true, r4: true, r5: true, r7: true }));
   const row = (label: string, f: (r: (typeof rs)[number], i: number) => string) => { md += `| ${label} | ${rs.map(f).join(" | ")} |\n`; };
-  row("Khai trương quán có mặt bằng", (r) => d(r.milestones.dream ?? null)); row("Mua đủ 7 món cho quán", (r) => d(r.milestones.cafeFull ?? null));
-  row("Số ly đã bán (có / không có quán trong nhà)", (r, i) => `${r.totals.cups} / ${base[i].totals.cups}`);
+  row("Khai trương quán có mặt bằng", (r) => d(r.milestones.dream ?? null)); row("Mua đủ tủ bánh và bếp gas mini", (r) => d(r.milestones.cafeFull ?? null));
+  row("Số ly đã bán (có / không có dịch vụ)", (r, i) => `${r.totals.cups} / ${base[i].totals.cups}`);
   row("Tiền cuối kỳ (có / không)", (r, i) => `${vnd(r.final.money)} / ${vnd(base[i].final.money)}`);
   row("Lãi mỗi ngày, 7 ngày cuối (có / không)", (r, i) => `${vnd(r.lateIncome)} / ${vnd(base[i].lateIncome)}`);
 }

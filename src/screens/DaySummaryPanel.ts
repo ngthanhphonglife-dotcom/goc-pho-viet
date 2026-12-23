@@ -41,6 +41,7 @@ export class DaySummaryPanel extends Modal {
     line("Chi phí nguyên liệu", d.cost ? "−" + formatMoney(d.cost) : formatMoney(0), "cost", "cost");
     if (d.upkeep) line("Chi phí cố định (điện nước, vệ sinh)", "−" + formatMoney(d.upkeep), "cost", "upkeep");
     if (d.wage) line("Tiền công người phụ", "−" + formatMoney(d.wage), "cost", "wage");
+    if (d.service) line("Phục vụ bàn, đêm nhạc", (d.service > 0 ? "−" : "+") + formatMoney(Math.abs(d.service)), "cost", "service");
     if (d.cart2) {
       line(`Xe thứ hai: ${d.cart2.cups} ly (doanh thu và tip)`, "+" + formatMoney(d.cart2.revenue + d.cart2.tips), "", "cart2");
       line("Giữ xe thứ hai, điện nước", "−" + formatMoney(d.cart2.upkeep), "cost", "cart2-upkeep");
@@ -50,6 +51,7 @@ export class DaySummaryPanel extends Modal {
       if (d.delivery.failed) line("Đơn bị huỷ vì shipper chờ lâu", String(d.delivery.failed), "cost", "delivery-failed");
     }
     if (d.tables) line(`Khách ngồi lại: ${d.tables.sat} · mang ra bàn ${d.tables.served} ly · dọn ${d.tables.cleaned} bàn`, "", "", "tables");   // Phase 51
+    if (d.cakes) line(`Bánh ngọt trong tủ: ${d.cakes} phần`, "", "", "cakes");
     if (d.rival) line(`Khách vãng lai sang quán đối diện: ${d.rival} người`, "", "", "rival");   // Phase 56
     line("Lợi nhuận", signed(d.profit), "profit " + (d.profit >= 0 ? "pos" : "neg"), "profit");
 

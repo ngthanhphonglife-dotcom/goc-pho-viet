@@ -18,7 +18,7 @@ async function closeAll(page: Page) {
 }
 
 const PANELS: [string, string][] = [
-  ["arcsPanel", "b.arcsPanel.show()"], ["bagPanel", "b.bagPanel.show('bag')"], ["brandPanel", "b.brandPanel.show()"], ["cart2Panel", "b.cart2Panel.show()"],
+  ["arcsPanel", "b.arcsPanel.show()"], ["bagPanel", "b.bagPanel.show('bag')"], ["brandPanel", "b.brandPanel.show()"], ["cafePanel", "(b.seatsOn = true, b.cafePanel.show())"], ["cart2Panel", "b.cart2Panel.show()"],
   ["chillPanel", "b.chillPanel.show()"], ["debtPanel", "b.debtPanel.show()"], ["decoratePanel", "b.decoratePanel.show()"], ["dreamPanel", "b.dreamPanel.show()"],
   ["fairPanel", "b.fairPanel.show()"], ["journalPanel", "b.journalPanel.show()"], ["mapPanel", "b.mapPanel.show()"], ["mentorPanel", "b.mentorPanel.show()"],
   ["officesPanel", "b.officesPanel.show()"], ["plansPanel", "b.plansPanel.show()"], ["regularsPanel", "b.regularsPanel.show()"], ["rivalPanel", "b.rivalPanel.show()"],

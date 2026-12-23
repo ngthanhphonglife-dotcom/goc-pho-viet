@@ -4,6 +4,10 @@ import { ensureToday } from "./DayStats";
 import { currentLevel, levelInfo } from "./Reputation";
 import { CART_MAX, STOCK_MAX } from "../data/economy";
 import { season, seasonOf, seasonsOn } from "../data/seasons";
+import { PASTRY } from "./Cafe";
+
+/** 0.101.100: bánh ngọt trong tủ bánh — không nằm trong thực đơn, không pha, không tốn nguyên liệu; chỉ để hiện tên, giá, hình. */
+const PASTRY_ITEM: Recipe = { id: PASTRY.id, name: PASTRY.name, price: PASTRY.price, icon: PASTRY.icon, needs: {}, steps: [] };
 
 /** Kho nguyên liệu + khay ly pha sẵn (Phase 7). */
 export class Business {
@@ -29,6 +33,7 @@ export class Business {
   /** Phase 46: món của riêng quán (Boot gắn vào). */
   specials: { recipe(id: string): Recipe | undefined; readonly onMenu: Recipe[] } | null = null;
   recipe(id: string): Recipe {
+    if (id === PASTRY.id) return PASTRY_ITEM;
     return RECIPES.find((r) => r.id === id) ?? this.specials?.recipe(id)
       // món riêng đã bỏ mà còn ly trên khay / khách đang gọi: vẫn hiện được, không pha thêm được
       ?? { id, name: "Món riêng cũ", price: 20_000, icon: "drink_rieng_cf", needs: { cup: 1, beans: 99_999 }, steps: [], custom: true };
@@ -43,7 +48,7 @@ export class Business {
   /** Dòng chữ điều kiện mở món. */
   lockText(r: Recipe): string { return !this.inSeason(r) ? `Món theo mùa — chỉ bán vào ${season(r.season!).name.toLowerCase()}` : `Mở ở uy tín Lv.${r.level} — ${levelInfo(r.level ?? 1).name}`; }
   /** Thực đơn: món thường + món theo mùa (tắt mùa thì chỉ còn món thường). */
-  /** Phase 69: đã có Bếp nhỏ trong quán (Boot cung cấp) — mới bày món của bếp lên thực đơn. */
+  /** Phase 69: đã có Bếp gas mini trên xe (Boot cung cấp) — mới bày món của bếp lên thực đơn. */
   kitchen: () => boolean = () => false;
   get menu(): Recipe[] { return [...RECIPES.filter((r) => (!r.season || seasonsOn()) && (!r.slot || slotsOn()) && (!r.cafe || this.kitchen())), ...(this.specials?.onMenu ?? [])]; }
   /** Các món đã mở. */

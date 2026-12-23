@@ -15,6 +15,7 @@ import "./ui/style.css";
 import "./screens/screens.css";
 import { Boot } from "./app/Boot";
 import { sfx } from "./core/Sfx";
+import { SPECIAL_BY_ID } from "./core/SpecialGuests";
 import { music } from "./core/Music";
 import { singer } from "./core/Singer";
 import { clipKey, voice, VOICE_ENABLED } from "./core/Voice";
@@ -44,6 +45,7 @@ const hook = {
   singer,
   voice,
   clipKey,
+  specials: SPECIAL_BY_ID,
   rep,
   trafficRate,
   get inspections() { return boot.inspections; },

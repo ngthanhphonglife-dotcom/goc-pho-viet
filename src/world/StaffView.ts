@@ -14,7 +14,7 @@ export class StaffView {
   private chars = new Map<string, Character>();
   private tex: Map<string, CharTextures> | null = null;
   private byId: Map<string, CharInfo>;
-  constructor(infos: CharInfo[], private rig: Rig, private layer: Container, private slots = STAFF_SLOTS) { this.byId = new Map(infos.map((c) => [c.id, c])); }
+  constructor(infos: CharInfo[], private rig: Rig, private layer: Container, private slots = STAFF_SLOTS, private k = STALL_K, private dy = STALL_DY) { this.byId = new Map(infos.map((c) => [c.id, c])); }
 
   setTextures(tex: Map<string, CharTextures>): void {
     this.tex = tex;
@@ -41,7 +41,7 @@ export class StaffView {
       const s = this.slots[i];
       c.visible = true;
       c.wx = home.x + s.dx; c.wy = home.y + s.dy; c.dir = s.dir;
-      c.kVis = STALL_K; c.dyVis = STALL_DY;
+      c.kVis = this.k; c.dyVis = this.dy;
       if (c.anim !== l.anim) c.play(l.anim);
       c.update(dt);
     });
