@@ -851,7 +851,7 @@ Vào quán đã gỡ khỏi game từ 0.101.80 nhưng mã và ảnh vẫn nằm 
 - **Ảnh đã xoá:** `public/art/iso` (19 MB), `public/art/street` (26 MB), `public/art/room2` (2,9 MB), 8 nền pha chế `brew/inside_*`; hai script `gen_room_*`. `public/art/room` (đồ phòng trọ) giữ nguyên.
 - **CSS:** gỡ `.inside-btn`, `.tickets`, `.ticket`, khối `.cscene` / `.cs-*`.
 - **Test:** xoá các test chỉ kiểm trong quán / phố nhìn chéo (phase65–70, 72, 73, 75–82, 84, `phase86_arrange / counter / noinside / sideroom`, `landscape082`); `guide-shots` bỏ hai ảnh trong quán; `helpers.ts` bỏ các cờ `gpv.test.inside / isoroom / nocscene / nopreiso / iso`.
-- **Còn giữ (có chủ ý):** `ShopFloor`, `Cafe`, `SpecialGuests` và các hàm `spawnSpecial`, `cafeAct`, `buyCafe` vì bảng Nâng cấp quán, kinh tế và save còn dùng; khách ngồi trong nhà không còn xuất hiện (tốc độ khách = 0).
+- **Còn giữ (có chủ ý):** `ShopFloor`, `Cafe`, `SpecialGuests` và các hàm `spawnSpecial`, `cafeAct`, `buyCafe` vì kinh tế và save còn đọc chúng (người chơi cũ có thể đã mua đồ quán); khách ngồi trong nhà không còn xuất hiện (tốc độ khách = 0). Đồ quán đã mua giữ nguyên trong save nhưng chưa có chỗ dùng.
 - **Kiểm tra:** `tsc` sạch, `npm run build` xong, các test phase 13, 15, 28, 49, 50, 56, 71, 86 và `86_continue_rival` đều qua.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký bản kế tiếp, bỏ phần hướng dẫn quán trong nhà và khách đặc biệt)
