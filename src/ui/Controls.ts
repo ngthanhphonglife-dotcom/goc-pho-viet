@@ -29,7 +29,7 @@ export class Controls {
     this.btn.className = "interact";
     this.btn.dataset.name = "InteractButton";
     this.btn.hidden = true;
-    this.btn.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H22l-9 8v-8H8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="#fff" stroke="#4B2E2E" stroke-width="3" stroke-linejoin="round"/><circle cx="16" cy="22" r="3" fill="#AE1C3F"/><circle cx="24" cy="22" r="3" fill="#AE1C3F"/><circle cx="32" cy="22" r="3" fill="#AE1C3F"/></svg>';
+    this.btn.innerHTML = `<img class="ico-coba" src="${import.meta.env.BASE_URL}art/sync/coba_btn.png" alt="" aria-hidden="true" draggable="false">`;   // 0.101.96: icon Cô Ba chibi
     this.label = document.createElement("span");
     this.btn.appendChild(this.label);
     host.append(this.stick, this.btn);

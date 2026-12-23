@@ -311,6 +311,7 @@ body {
 }
 .interact:active { transform: scale(0.95); }
 .interact svg { width: calc(84 * var(--u)); height: calc(84 * var(--u)); }
+.interact .ico-coba { width: calc(84 * var(--u)); height: calc(84 * var(--u)); object-fit: contain; pointer-events: none; filter: drop-shadow(0 calc(3 * var(--u)) calc(3 * var(--u)) rgba(75, 40, 20, 0.3)); }
 
 /* ---------------- Hướng dẫn ngày đầu (Phase 25) ---------------- */
 .tut { position: absolute; left: calc(20 * var(--u)); top: calc(496 * var(--u)); width: calc(800 * var(--u)); padding: calc(18 * var(--u)) calc(22 * var(--u)) calc(20 * var(--u)); border-radius: calc(24 * var(--u)); background: #fff9eb; border: calc(4 * var(--u)) solid #e0a23a; box-shadow: 0 calc(8 * var(--u)) calc(24 * var(--u)) rgba(75, 46, 46, 0.28); pointer-events: auto; z-index: 3; }

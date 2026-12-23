@@ -640,13 +640,8 @@ def layer_far():
 def layer_back():
     """Nhà phía sau (parallax 0.5). Nhà hồng của Phase 0 nằm đúng vị trí cũ khi camera ở giữa."""
     LW = 1080 + int((WW - 1080) * 0.5)
-    if AI2D:   # nhà chibi AI (BACKDROP["back"]); chỉ vẽ lại biển trường / điện lực lên đúng căn gần vị trí đó
-        b = []
-        for target, lines_, bg in [(1080 + (6660 - 1080) * 0.5, [("TRƯỜNG TIỂU HỌC", 26), ("HIÊN NHÀ", 30)], "#2F65A7"),
-                                   (1080 + (8100 - 1080) * 0.5, [("ĐIỆN LỰC", 30), ("HIÊN NHÀ", 24)], "#C8362E")]:
-            sp = min(BACKDROP["back"], key=lambda q: abs(q["x"] + q["w"] / 2 - target))
-            b.append(sign_board(sp["x"] + sp["w"] * 0.12, sp["y"] + sp["h"] * 0.12, sp["w"] * 0.76, 92, bg, lines_, "#FFF8EC"))
-        return LW, "\n".join(b)
+    if AI2D:   # nhà chibi AI (BACKDROP["back"]); 0.101.96: bỏ biển TRƯỜNG TIỂU HỌC / ĐIỆN LỰC vẽ bằng mã (anh yêu cầu gỡ)
+        return LW, ""
     rnd = random.Random(41)
     b = []
     houses = [(20, 270, 520, "#DCCBA4", "#B5583F"), (330, 310, 400, "#C9D9C4", None), (1090, 280, 500, "#E5D2A9", "#B5583F"),
