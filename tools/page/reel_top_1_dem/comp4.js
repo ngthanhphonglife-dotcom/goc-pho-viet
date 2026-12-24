@@ -60,20 +60,21 @@ const PM=['255,206,96','255,120,100','140,230,200','255,240,200','190,170,255'];
 function phaohoa(t){X.save();X.globalCompositeOperation='lighter';for(const [b,x,y,c] of PH){const u=t-b*B;if(u<-.5||u>1.9)continue;if(u<0){const q=out(1+u/.5);for(let k=0;k<6;k++)quang(x,y+(1-q)*520+k*16,14-k*1.6,'255,225,160',.8-k*.12);continue}
     quang(x,y,360,PM[c],.3*Math.exp(-5*u)*clamp(u/.1));for(let i=0;i<46;i++){const a=i/46*6.283*2+rnd(i+b)*.3,v=(i%2?350:225)*(0.85+rnd(i*3+b)*.3),d=1-Math.exp(-3.2*u),al=Math.pow(1-u/1.9,1.5)*(.25+.75*clamp(u/.14));for(let k=0;k<3;k++){const dd=1-Math.exp(-3.2*Math.max(0,u-k*.035));quang(x+Math.cos(a)*v*dd,y+Math.sin(a)*v*dd+u*u*46,(19-k*4),PM[(c+(i%2))%5],al*(1-k*.3)*(u>1?.6+.4*Math.sin(u*40+i):1))}}}X.restore()}
 // ba bảng nguồn
-const NG=[['App Store','24/12/2026',22],['AppFollow','16/12/2026',23],['IndieTower','23/12/2026',24]];
-function nguon(t){NG.forEach(([a,d,b],i)=>{const u=t-b*B;if(u<0||t>28.7*B)return;const q=spring(u,1.5,6),y=T1+(16+i*158)-inn(seg(t,26.8*B,28.6*B))*500;X.save();X.translate(CX+(i%2?1:-1)*(1-q)*900,y);X.rotate((1-q)*.12*(i%2?1:-1)+.006*Math.sin(t*2+i));bang(800,136);text(a,-322,0,46,{al:'left'});text('trò chơi trả phí, '+d,-322,38,27,{w:500,al:'left',c:'#7a5a48'});
+const NG=[['Ngày 7/12','lần đầu lên đầu bảng',21.7],['Ngày 16/12','vẫn ở đầu bảng',22.5],['Ngày 24/12','vẫn ở đầu bảng',23.3]];
+function nguon(t){NG.forEach(([a,d,b],i)=>{const u=t-b*B;if(u<0||t>28.7*B)return;const q=spring(u,1.5,6),y=T1+(16+i*158)-inn(seg(t,27.2*B,28.7*B))*500;X.save();X.translate(CX+(i%2?1:-1)*(1-q)*900,y);X.rotate((1-q)*.12*(i%2?1:-1)+.006*Math.sin(t*2+i));bang(800,136);text(a,-322,0,48,{al:'left'});text(d,-322,40,31,{w:500,al:'left',c:'#7a5a48'});
     const g=u-.42;if(g>0){const s=lerp(1.9,1,out(clamp(g/.14)));X.save();X.translate(232,0);X.scale(s,s);X.globalAlpha=clamp(g/.06);X.fillStyle=RED;X.beginPath();X.roundRect(-100,-36,200,72,36);X.fill();text('Hạng 1',0,16,44,{c:KEM});X.restore()}X.restore()})}
+function ngay(t){if(t<24.3*B||t>28.7*B)return;const e=inn(seg(t,27.2*B,28.7*B))*500;X.save();X.translate(0,-e);const o={c:'#fff3cf',st:'#7d2a1c',sw:22};pop('17 ngày sau,',CX,T1+516,84,t-24.3*B,o);pop('vẫn hạng 1!',CX,T1+626,108,t-25*B,o);X.restore()}
 function tuyet(t){X.save();for(let i=0;i<46;i++){const s=.5+rnd(i+30),u=(t*(.045+.05*rnd(i))+rnd(i+5))%1;X.globalAlpha=.35+.45*rnd(i+60);X.fillStyle='#fff';X.beginPath();X.arc(rnd(i+20)*W+Math.sin(t*.9+i)*28,u*2000-40,2.2+s*2.4,0,7);X.fill()}X.restore()}
 
 // ---- máy quay: xe → trời → xe
-const cam=t=>{const up=io(seg(t,8.2*B,12.2*B)),dn=io(seg(t,26.4*B,29.2*B));return{z:lerp(lerp(1.24,1,io(seg(t,3*B,11*B))),1.04,dn),oy:lerp(lerp(-150,1250,up),330,dn)+(t>12.2*B&&t<26.4*B?Math.sin((t-12.2*B)*.8)*0:0)}};
+const cam=t=>{const up=io(seg(t,8.2*B,12.2*B)),dn=io(seg(t,27*B,29.4*B));return{z:lerp(lerp(1.24,1,io(seg(t,3*B,11*B))),1.04,dn),oy:lerp(lerp(-150,1250,up),330,dn)+(t>12.2*B&&t<26.4*B?Math.sin((t-12.2*B)*.8)*0:0)}};
 const CAP=[[-9,7.6*B,'Suỵt, cả phố có chuyện vui',50]];
 function the(t){for(const [a,b,s,z] of CAP){if(t<a||t>b+.35)continue;const y=322-inn(seg(t,b,b+.32))*560;X.save();X.translate(CX,0);X.rotate(.006*Math.sin(t*2.2));day(-270,-60,y-60);day(270,-60,y-60);X.translate(0,y);bang(836,146);text(s,0,z*.34,z,{max:700});X.restore()}}
 window.draw=t=>{X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';
   const {z,oy}=cam(t);X.fillStyle='#171b45';X.fillRect(0,0,W,H);
   X.save();const px=535,rung=t>ON&&t<ON+.4?Math.sin((t-ON)*70)*7*Math.exp(-9*(t-ON)):0;X.translate(px,oy+rung);X.scale(z,z);X.translate(-px+(1-1/z)*0,0);
   if(oy>-1)troi(t,oy);pho(t);
-  if(t>8*B&&oy>-140){phaohoa(t);dayden(t);so1(t);nguon(t);
+  if(t>8*B&&oy>-140){phaohoa(t);dayden(t);so1(t);nguon(t);ngay(t);
     // ánh pháo hoa hắt xuống phố
     if(t>ON){X.save();X.globalCompositeOperation='lighter';for(const [b,x,,c] of PH){const u=t-b*B;if(u>0&&u<.7)quang(x,500,620,PM[c],.12*Math.exp(-4*u)*clamp(u/.15))}X.restore()}}
   X.restore();
