@@ -5,7 +5,8 @@ Mẫu chuẩn: reel "Góc Phố Việt đang cập nhật". Áp dụng cho reel,
 ## Giữ giống nhau ở mọi nội dung
 - **Hình thật của game:** cảnh phố quay từ game bản mới nhất, tranh chibi lấy trong kho. Không vẽ người hay đồ vật bằng code, không dùng ảnh cũ.
 - **Chất liệu:** giấy kem màu nước, thanh tre, bảng gỗ treo dây, mái hiên sọc đỏ kem, xe cà phê, cánh hoa bay.
-- **Màu:** nâu mực #4a2a1c, đỏ gạch #c9503a, xanh ngọc #7fbf9f, kem #fff8e8, vàng #f2c14e.
+- **Màu** (chung với game và trang web): đỏ san hô #d9593f, đỏ đậm cho chữ #b3402b, kem giấy #f6ebd5, giấy sáng #fff9ec, nâu cà phê #4b2e2e, vàng ly #e8b53a, xanh ngọc #79a89a, gỗ #a56f3f.
+- **Bộ nhận diện:** logo, ảnh đại diện, ảnh bìa, khung bài, khung tin, bìa reel, bìa tin nổi bật nằm trong `tools/brand/` (`node tools/brand/dung.mjs` dựng lại tất cả vào `tools/brand/ra/`).
 - **Chữ:** Be Vietnam Pro Bold, viền kem, mỗi cảnh một câu ngắn (tối đa khoảng 26 ký tự), đặt trên bảng gỗ.
 - **Giọng:** gần gũi, vui, 1–2 emoji. Game trả phí nên không viết "miễn phí". Không hứa ngày ra mắt, chỉ nói điều có thật trong game.
 
