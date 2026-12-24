@@ -1,5 +1,7 @@
 # Tự tạo và đăng Fanpage Góc Phố Việt
 
+**Từ 24/12/2026 mọi reel, bài và tin theo phong cách trong [`reel_that/PHONG_CACH.md`](reel_that/PHONG_CACH.md).** Phần dưới là bộ tạo tự động kiểu cũ.
+
 Mỗi ngày: một bài ảnh 1080×1350, một tin 1080×1920, một reel 9:16 (8 giây, nhạc lo-fi tự tạo), caption.
 Chủ đề lấy từ `topics.py` (không lặp trong 11 ngày gần nhất). Muốn thêm chủ đề, thêm một mục vào danh sách.
 
