@@ -39,3 +39,5 @@ Lỗi game đã biết khi quay: mặt trăng ban đêm có mảng xám (`Atmosp
 | Ngày | Loại | Ý tưởng | Chuyển cảnh |
 |---|---|---|---|
 | 24/12/2026 | Reel | Thanh tải kẹt 99%, chờ Apple duyệt 1.15 | Cửa cuốn, cà phê dâng, mở từ ly |
+| 24/12/2026 | Bài ảnh | Góc phố thay áo mới: so trước (1.14) và bản mới (1.15) | Khung gỗ chia đôi |
+| 24/12/2026 | Tin | Hôm nay bạn uống gì? (gắn nhãn dán bình chọn) | Bảng gỗ, ba món |
