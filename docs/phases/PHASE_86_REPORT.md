@@ -941,6 +941,7 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 - **Icon app** trên iPhone và App Store vẫn là hình phẳng cũ: icon chibi (0.101.32) mới đổi cho web, nhánh `app-capacitor` giữ tệp riêng nên bị sót. Nay đã thay; `tools/app-strip.mjs` (nhánh app) tự chép `public/icons/icon-1024.png` vào mỗi lần build nên không sót nữa.
 - Icon cắt sát hình hơn cho tách cà phê rõ ở cỡ nhỏ, bỏ dấu mờ của máy vẽ ở góc (`tools/art/app_icon.py`). Icon web đổi theo.
+- **Ảnh App Store** (24/12, anh chọn chụp dọc): bộ iPhone chụp màn hình dọc 1320×2868; iPad giữ nằm ngang vì cầm dọc game chừa hai dải tối hai bên. Ảnh pha chế và phố lễ hội lên vị trí 2 và 3; ảnh "đã khai trương" thay bằng phố lên đèn lồng.
 - **Màn chờ lúc mở app** là logo mặc định của Capacitor trên nền trắng: thay bằng nền giấy kem và logo Góc Phố Việt, hợp cả dọc lẫn ngang.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (icon)
