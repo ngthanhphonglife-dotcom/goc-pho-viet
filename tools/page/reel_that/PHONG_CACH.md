@@ -15,7 +15,8 @@ Mẫu chuẩn: reel "Góc Phố Việt đang cập nhật". Áp dụng cho reel,
 - Một ý tưởng dẫn suốt reel (lần này là thanh tải), không phải các cảnh rời ghép lại.
 - Chuyển cảnh bằng đồ vật trong thế giới game (cửa cuốn, cà phê dâng, vòng tròn mở từ ly), không cắt hay mờ dần kiểu mặc định.
 - Chuyển động có nảy và lắng; xe cộ, người đi bộ, thời tiết đều sống. Chữ hiện ngay khung đầu, khung cuối giữ ít nhất 2,5 giây.
-- Vùng an toàn: chữ trong khoảng y 210–1330, lề trái 65, lề phải 120.
+- **Canh đúng giữa khung (x = 540):** bảng, chữ, nhân vật đối xứng hai bên, không dời tâm sang trái để né nút của Reels.
+- Vùng an toàn: chữ trong khoảng y 210–1330, hai lề đều 120 (bề ngang tối đa 840).
 
 ## Bài ảnh (1080×1350) và tin (1080×1920)
 - Dùng cùng chất liệu, màu và chữ như trên: cảnh game thật hoặc giấy kem làm nền, một câu chính trên bảng gỗ, nhân vật chibi.
