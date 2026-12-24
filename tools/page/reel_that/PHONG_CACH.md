@@ -41,3 +41,6 @@ Lỗi game đã biết khi quay: mặt trăng ban đêm có mảng xám (`Atmosp
 | 24/12/2026 | Reel | Thanh tải kẹt 99%, chờ Apple duyệt 1.15 | Cửa cuốn, cà phê dâng, mở từ ly |
 | 24/12/2026 | Bài ảnh | Góc phố thay áo mới: so trước (1.14) và bản mới (1.15) | Khung gỗ chia đôi |
 | 24/12/2026 | Tin | Hôm nay bạn uống gì? (gắn nhãn dán bình chọn) | Bảng gỗ, ba món |
+| 24/12/2026 | Reel | Ra mắt 1.15: phố dựng lên từng căn như sách nổi (`tools/page/reel_sach_noi`) | Nhà gập xuống rồi dựng lại ban đêm, cảnh thu vào điện thoại, điện thoại xoay ngang |
+| 24/12/2026 | Bài ảnh | Phố lên đèn Giáng sinh, bản 1.15 đã có | Khung gỗ, chủ quán vẫy tay |
+| 24/12/2026 | Tin | Video icon do Apple tạo, "Cập nhật ngày 24 tháng 12" | Không chỉnh |

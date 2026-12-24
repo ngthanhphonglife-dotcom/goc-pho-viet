@@ -25,6 +25,7 @@ const B = {
   "fb-bai-mau-1080x1350.jpg": [1080, 1350, bai("Phố Hiên Nhà<br>vẽ lại từ đầu", canhNen("canh_ngay.jpg"), "Bản 1.15 sắp lên<br>App Store", "")],
   "fb-bai-khung-trong-1080x1350.png": [1080, 1350, bai("", "", "", "", false)],
   "fb-bai-01-truoc-sau-1080x1350.jpg": [1080, 1350, bai("Góc phố<br>thay áo mới", haiNua("truoc_114.jpg", "sau_115.jpg"), "Bản 1.15 sắp lên<br>App Store", "", false, 700)],
+  "fb-bai-02-giang-sinh-1080x1350.jpg": [1080, 1350, bai("Phố lên đèn<br>Giáng sinh", canhNen("canh_noel.jpg"), "Bản 1.15 đã có<br>trên App Store", "")],
   "fb-tin-mau-1080x1920.jpg": [1080, 1920, tin("Hôm nay bạn<br>uống gì?", `<div class="a" style="left:44px;top:290px;width:810px;height:500px">${mon("ca_phe_sua.png", 0, "Cà phê sữa", 212)}${mon("tra_dao.png", 280, "Trà đào", 208)}${mon("phin.png", 560, "Cà phê đen", 224)}<div class="a" style="left:0;right:0;bottom:104px;height:16px;border-radius:8px;background:${C.go};border:3px solid ${C.muc}"></div></div>`)],
   "fb-tin-khung-trong-1080x1920.png": [1080, 1920, tin("", "")],
   "fb-bia-reel-mau-1080x1920.jpg": [1080, 1920, biaReel("Một ngày ở<br>phố Hiên Nhà", xeQuan)],
