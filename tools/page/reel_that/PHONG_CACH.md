@@ -44,3 +44,4 @@ Lỗi game đã biết khi quay: mặt trăng ban đêm có mảng xám (`Atmosp
 | 24/12/2026 | Reel | Ra mắt 1.15: phố dựng lên từng căn như sách nổi (`tools/page/reel_sach_noi`) | Nhà gập xuống rồi dựng lại ban đêm, cảnh thu vào điện thoại, điện thoại xoay ngang |
 | 24/12/2026 | Bài ảnh | Phố lên đèn Giáng sinh, bản 1.15 đã có | Khung gỗ, chủ quán vẫy tay |
 | 24/12/2026 | Tin | Video icon do Apple tạo, "Cập nhật ngày 24 tháng 12" | Không chỉnh |
+| 24/12/2026 | Reel | Top 1 trò chơi trả phí: lướt lên đầu bảng (`tools/page/reel_top_1`) | Đẩy lên, phiếu lật thành cửa sổ, ảnh kỷ niệm có đèn chớp |

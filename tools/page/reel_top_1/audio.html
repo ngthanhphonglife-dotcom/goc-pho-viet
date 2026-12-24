@@ -1,0 +1,33 @@
+<!doctype html><script src=k.js></script><script>
+window.make=async()=>{const SR=48000,D=24,c=new OfflineAudioContext(2,SR*D,SR);let now=0;Object.defineProperty(c,'currentTime',{get:()=>now});Object.defineProperty(c,'state',{get:()=>'running'});
+const out=c.createGain();out.gain.value=1;const real=c.destination;out.connect(real);Object.defineProperty(c,'destination',{get:()=>out});
+const mu=new K.Music(),B=60/110,S=B/2,md=n=>440*2**((n-69)/12);mu.setup(c);const bus=mu.gain.gain;bus.setValueAtTime(.62,0);bus.setValueAtTime(.62,4.9*B);bus.linearRampToValueAtTime(.78,5.1*B);bus.setValueAtTime(.78,11.5*B);bus.linearRampToValueAtTime(.6,12.4*B);bus.setValueAtTime(.6,21.4*B);bus.linearRampToValueAtTime(.78,22.6*B);mu.filter.frequency.value=3000;
+const st=(t,m)=>{mu.playStep(c,t+(mu.step%2?S*.16:0),S,m);mu.step++};
+const G=(d,me=.1)=>({bpm:110,cutoff:3000,drums:d,melody:me,shift:2,from:0});
+for(let i=0;i<10;i++)st(i*S,G(i<4?.3:i<8?.8:.1));                      // dồn lên, nín một nhịp
+mu.step=0;for(let i=10;i<83;i++)st(i*S,G(i<24?1.45:i<42?.8:i<65?1.4:i<68?.3:1.5));
+[50,62,66,69,74,78].forEach((n,i)=>mu.tone(c,42*B+i*.045,md(n),.95,.1,'triangle'));mu.tone(c,42*B,md(38),.9,.2,'sine');
+const pl=(t,n,v=.2)=>{for(const [h,a,d] of [[1,1,.55],[2,.32,.28],[4,.1,.12]]){const o=c.createOscillator(),g=c.createGain();o.type=h===1?'triangle':'sine';o.frequency.value=md(n)*h;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);const p=c.createStereoPanner();p.pan.value=.18;o.connect(g).connect(p).connect(out);o.start(t);o.stop(t+d+.02)}};
+
+const go=(L,t0,v,s=S)=>L.forEach((n,j)=>{if(n)pl(t0+j*s+(j%2?s*.12:0),n,v)});
+
+// chạy âm leo dần theo từng hạng 7 đến 1
+[[1,74],[2,76],[3,78],[3.5,79],[4,81],[4.5,83],[5,86]].forEach(([b,n],i)=>{pl(b*B,n,.2);if(i===6){pl(b*B+.09,90,.18);pl(b*B+.18,93,.18)}});
+go([0,0,90,88,86,0,81,83,86,0,88,90,0,0],5*B,.17);go([81,0,83,86,0,83,81,0,78,0,81,83,0,81,78,0],13*B,.13);
+go([86,0,90,93,0,90,88,0,86,88,0,83,86,0,81,0,83,86,88,90],22.5*B,.18);go([93,0,90,86,0,88,90,0,93,95,93,0,90,88,86,0],34*B,.18);[86,90,93,98].forEach((n,i)=>pl(42*B+i*.08,n,.16));
+// tiếng động của game
+const fx=new K.Sfx();fx.ctx=c;fx.master=c.createGain();fx.master.connect(out);let V=.8;fx.volume=()=>V;const F=(t,n,v=.8)=>{now=t;V=v;fx.play(n);now=0};
+const nz=c.createBuffer(1,SR*2,SR),nd=nz.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+const sw=(t,d,f0,f1,v,type='bandpass')=>{const s=c.createBufferSource();s.buffer=nz;const f=c.createBiquadFilter();f.type=type;f.Q.value=.8;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.55);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(out);s.start(t,Math.random()*.5,d+.05)};
+const rattle=(a,b,n)=>{for(let i=0;i<n;i++){const u=i/n,e=u<.5?2*u*u:1-2*(1-u)*(1-u);sw(a+(b-a)*(u*.6+e*.4),.045,1300+500*u,700,.11)}};
+
+const bat=(t,k=1)=>{sw(t-.05,.22,500,1500,.13*k);F(t+.12,'tap',.75*k);F(t+.16,'latch',.45*k)};
+[1,2,3,3.5,4,4.5].forEach((b,i)=>{F(b*B+.02,'tap',.55+.06*i);sw(b*B-.04,.16,500+i*90,1400+i*160,.08)});
+sw(4.5*B,.5*B+.05,300,3400,.2);F(5*B+.08,'latch',.8);F(5*B+.14,'quest',.85);F(6*B+.02,'clink',.6);bat(6.1*B,.4);
+sw(11.55*B,.5,1800,300,.2);[12.8,14.3,15.8].forEach(b=>{sw(b*B,.2,1500,500,.1);F((b+.9)*B+.07,'tamp',1);F((b+.9)*B+.09,'tap',.7)});F(16.9*B+.3,'clink',.5);
+sw(21.4*B,.85,400,2600,.2);F(22.7*B,'arrive',.6);bat(23.1*B,.4);[24,25.5,27,28.5].forEach(b=>F(b*B,'coin',.35));
+sw(32.4*B,.7,1800,300,.2);bat(33.3*B,.7);[33.5,34,34.2,34.6,34.9].forEach(b=>F(b*B,'tap',.45));F(35.4*B,'clink',.5);
+F(37.5*B,'latch',1);sw(37.5*B-.02,.12,3000,7000,.25,'highpass');F(37.5*B+.12,'done',.7);
+const b=await c.startRendering(),L=b.getChannelData(0),R=b.getChannelData(1),o=new Int16Array(L.length*2);let pk=0;for(let i=0;i<L.length;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));for(let i=0;i<L.length;i++){o[2*i]=L[i]/pk*31000;o[2*i+1]=R[i]/pk*31000}
+const u=new Uint8Array(o.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return pk+'|'+btoa(s)}
+</script>
