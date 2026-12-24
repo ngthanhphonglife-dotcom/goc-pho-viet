@@ -937,6 +937,14 @@ Gắn tấm 6 hình anh vẽ bằng Gemini (nền hồng, cắt bằng `tools/ar
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký bản kế tiếp, ảnh chụp lại)
 
+## 0.101.105: icon và màn chờ của app iPhone / iPad
+
+- **Icon app** trên iPhone và App Store vẫn là hình phẳng cũ: icon chibi (0.101.32) mới đổi cho web, nhánh `app-capacitor` giữ tệp riêng nên bị sót. Nay đã thay; `tools/app-strip.mjs` (nhánh app) tự chép `public/icons/icon-1024.png` vào mỗi lần build nên không sót nữa.
+- Icon cắt sát hình hơn cho tách cà phê rõ ở cỡ nhỏ, bỏ dấu mờ của máy vẽ ở góc (`tools/art/app_icon.py`). Icon web đổi theo.
+- **Màn chờ lúc mở app** là logo mặc định của Capacitor trên nền trắng: thay bằng nền giấy kem và logo Góc Phố Việt, hợp cả dọc lẫn ngang.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (icon)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
