@@ -17,6 +17,7 @@ Mẫu chuẩn: reel "Góc Phố Việt đang cập nhật". Áp dụng cho reel,
 - Chuyển động có nảy và lắng; xe cộ, người đi bộ, thời tiết đều sống. Chữ hiện ngay khung đầu, khung cuối giữ ít nhất 2,5 giây.
 - **Canh đúng giữa khung (x = 540):** bảng, chữ, nhân vật đối xứng hai bên, không dời tâm sang trái để né nút của Reels.
 - Vùng an toàn: chữ trong khoảng y 210–1330, hai lề đều 120 (bề ngang tối đa 840).
+- Không chớp sáng nhanh toàn màn hình; đèn và pháo hoa sáng lên êm.
 
 ## Bài ảnh (1080×1350) và tin (1080×1920)
 - Dùng cùng chất liệu, màu và chữ như trên: cảnh game thật hoặc giấy kem làm nền, một câu chính trên bảng gỗ, nhân vật chibi.
@@ -46,3 +47,4 @@ Lỗi game đã biết khi quay: mặt trăng ban đêm có mảng xám (`Atmosp
 | 24/12/2026 | Bài ảnh | Phố lên đèn Giáng sinh, bản 1.15 đã có | Khung gỗ, chủ quán vẫy tay |
 | 24/12/2026 | Tin | Video icon do Apple tạo, "Cập nhật ngày 24 tháng 12" | Không chỉnh |
 | 24/12/2026 | Reel | Top 1 trò chơi trả phí: lướt lên đầu bảng (`tools/page/reel_top_1`) | Đẩy lên, phiếu lật thành cửa sổ, ảnh kỷ niệm có đèn chớp |
+| 24/12/2026 | Reel | Top 1, bản đêm: cả phố bật đèn, dây đèn xếp thành số 1 trên trời (`tools/page/reel_top_1_dem`) | Một mạch máy quay lên trời rồi hạ xuống phố |
