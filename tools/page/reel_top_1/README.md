@@ -7,3 +7,5 @@
 - `comp3.js`, `page.html`, `audio.html`: hình và nhạc. `render.mjs`, `audio.mjs`, `k.js`: lấy từ `../reel_that` (chạy `chuan_bi.sh`), tranh thêm từ `tools/brand/tranh`.
 
 Nguồn hạng 1 "trò chơi trả phí, iPhone, Việt Nam": App Store (ảnh chụp 24/12/2026 20:04, cũng hạng 1 mục Mô phỏng), AppFollow (16/12/2026), IndieTower (23/12/2026). Hạng ở bảng "mọi ứng dụng trả phí" thấp hơn, nên luôn ghi đủ chữ "trò chơi trả phí".
+
+Bản cuối: ba phiếu ghi mốc ngày 7/12, 16/12, 24/12 và câu "17 ngày sau, vẫn hạng 1!". Bảng mốc hạng đầy đủ: `../reel_top_1_dem/README.md`.

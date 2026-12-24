@@ -18,7 +18,7 @@ const bangCv={};function bangBong(w,h){const k=w+'x'+h;if(!bangCv[k]){const c=do
 const X0=X;
 function day(x,y0,y1,w=7){X.save();X.lineCap='round';X.strokeStyle='#6e4526';X.lineWidth=w;X.beginPath();X.moveTo(x,y0);X.lineTo(x,y1);X.stroke();X.strokeStyle='#c08a52';X.lineWidth=w*.42;X.setLineDash([9,8]);X.beginPath();X.moveTo(x-.5,y0);X.lineTo(x-.5,y1);X.stroke();X.restore()}
 // chữ đầu cảnh: bảng treo dây thả từ trên xuống, kéo lên khi hết
-const CAP=[[-9,4.72*B,'Ai đang đứng đầu bảng?',56],[6.1*B,11.7*B,'Trò chơi trả phí, App Store Việt Nam',44],[12.3*B,20.7*B,'Ba nơi cùng ghi hạng 1',58],[23.1*B,31.6*B,'Nhờ cả nhà ghé quán mỗi ngày',50]];
+const CAP=[[-9,4.72*B,'Ai đang đứng đầu bảng?',56],[6.1*B,11.7*B,'Trò chơi trả phí, App Store Việt Nam',44],[12.3*B,20.7*B,'17 ngày sau, vẫn hạng 1!',56],[23.1*B,31.6*B,'Nhờ cả nhà ghé quán mỗi ngày',50]];
 function the(t){for(const [a,b,s,z] of CAP){if(t<a||t>b+.3)continue;const q=a<0?1:spring(t-a,1.7,5.5),y=lerp(-160,322,q)-inn(seg(t,b,b+.28))*560,r=a<0?.006*Math.sin(t*2.2):Math.exp(-2.2*(t-a))*.05*Math.sin((t-a)*8);X.save();X.translate(CX,0);X.rotate(r);day(-270,-60,y-60);day(270,-60,y-60);X.translate(0,y);bangBong(836,146);text(s,0,z*.34,z,{max:700});X.restore()}}
 function hoa(t,n=14,a=.85){for(let i=0;i<n;i++){const u=((t*.07*(1+rnd(i)*.8)+rnd(i+5))%1);X.save();X.translate(rnd(i+20)*1200-60+Math.sin(t*1.1+i)*40,u*2000-40);X.rotate(t*.8+i);X.fillStyle=i%2?'#c9b2dc':'#f0b9a8';X.globalAlpha=a;X.beginPath();X.ellipse(0,0,10,5.5,0,0,7);X.fill();X.restore()}}
 function mai(y){const w=W*1.36,h=w*A.mai_hien.height/A.mai_hien.width;X.save();bong(16,8,.35);X.drawImage(A.mai_hien,-(w-W)/2,y,w,h);X.restore()}
@@ -44,11 +44,11 @@ function canh1(t){const p=viTri(t),k=t/(12*B),bh=W*1.46*A.pho.height/A.pho.width
     const u=t-L-1*B;pop('Góc Phố Việt',CX,cy+330,112,u,{c:RED,st:KEM,sw:26});pop('hạng 1!',CX,cy+478,150,u-.34,{c:RED,st:KEM,sw:28});}
   hoa(t,10);return xuat}
 // 2. ba phiếu trên dây, đóng dấu hạng 1
-const P=[[CX-205,662,-.05,12.8,'App Store','trò chơi trả phí','24/12/2026'],[CX+205,705,.045,14.3,'AppFollow','trò chơi trả phí','16/12/2026'],[CX,1136,-.02,15.8,'IndieTower','trò chơi trả phí','23/12/2026']];
+const P=[[CX-205,662,-.05,12.8,'7/12','lần đầu lên đầu bảng','App Store'],[CX+205,705,.045,14.3,'16/12','vẫn ở đầu bảng','AppFollow'],[CX,1158,-.02,15.8,'24/12','vẫn ở đầu bảng','App Store']];
 function dau(x,y,q,al,sz){if(q<=0)return;X.save();X.translate(x,y);X.rotate(-.13);X.scale(q,q);X.globalAlpha*=al;X.globalCompositeOperation='multiply';X.strokeStyle=SAN;X.lineWidth=9;X.beginPath();X.arc(0,0,sz,0,7);X.stroke();X.lineWidth=3.5;X.beginPath();X.arc(0,0,sz-14,0,7);X.stroke();text('HẠNG',0,-sz*.32,sz*.32,{c:SAN});text('1',0,sz*.6,sz*1.08,{c:SAN});X.restore()}
 function phieu([x,y,r,b,a1,a2,a3],t,i){const u=t-b*B;if(u<0)return;const w=404,h=w*435/294,q=spring(u,1.6,5),nho=.86,yy=lerp(-760,y,q),g=t-(b+.9)*B,rung=g>0?Math.exp(-9*g)*Math.sin(g*50)*7:0;X.save();X.translate(x,yy-h*.36*nho);X.rotate(r+Math.exp(-1.6*u)*.13*Math.sin(u*6.5)+.008*Math.sin(t*1.7+i*2));X.scale(nho,nho);X.translate(rung,h*.36);bong(22,12,.4);X.drawImage(A.phieu,-w/2,-h/2,w,h);hetBong();
   X.save();X.fillStyle='#f6e8c9';X.fillRect(-150,-140,300,392);X.restore();
-  text(a1,0,-78,58,{c:INK,max:300});text(a2,0,-32,28,{w:500,c:'#7a5a48',max:300});const s=g<=0?0:lerp(2.4,1,out(clamp(g/.13)));dau(0,98,s,g<=0?0:clamp(g/.06),96);text(a3,0,240,32,{w:700,c:INK});X.restore()}
+  text(a1,0,-70,72,{c:INK,max:300});text(a2,0,-30,28,{w:500,c:'#7a5a48',max:300});const s=g<=0?0:lerp(2.4,1,out(clamp(g/.13)));dau(0,98,s,g<=0?0:clamp(g/.06),96);text(a3,0,240,30,{w:500,c:'#7a5a48'});X.restore()}
 function canh2(t,bo=0){X.drawImage(A.kem,0,0,W,H);hoa(t,10);P.forEach((p,i)=>{if(!(bo&&i===2))phieu(p,t,i)});mai(-70)}
 // 3. phố đông khách, tim bay
 function canh3(t){if(!fr)return;const u=seg(t,K0,18.4),z=lerp(1.3,1.17,io(u)),ox=clamp(525-z*(555-112*io(clamp((t-K0)/6.4))),W-W*z,0),oy=lerp(-10,110,io(u));X.fillStyle='#cfa894';X.fillRect(0,0,W,H);const im=fr;X.drawImage(im,0,0,W,3,0,0,W,oy+3);X.drawImage(im,ox,oy,W*z,H*z);if(oy+H*z<H)X.drawImage(im,0,H-4,W,4,0,oy+H*z-1,W,H);
