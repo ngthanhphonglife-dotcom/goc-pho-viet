@@ -65,9 +65,12 @@ test("0.101.103: ly đang pha nằm gọn trong lòng ly; xong mọi bước th�
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
-test("0.101.104: dây đèn Noel, dây cờ, lồng đèn có cột đứng trên vỉa hè; xe hoa chibi", async ({ page }, info) => {
+test("0.101.104: dây cờ, lồng đèn có cột đứng trên vỉa hè; 0.101.107: Noel gắn trên nhà, không có cột", async ({ page }, info) => {
   const errors = await start(page, info);
-  for (const kind of ["xmas", "flags", "lanterns", "tet"]) {
+  const xm = await G(page, `(w.setSeason({ tint: 0xffffff, alpha: 0, petals: null, deco: "xmas" }), w.actors.children.filter((c) => c.label === "deco-xmas").map((c) => c.position.y / w.rasterScale))`);
+  expect(xm.length).toBeGreaterThan(8);
+  for (const y of xm) expect(y, "Trang trí Noel phải nằm trên mặt nhà, không xuống vỉa hè").toBeLessThan(1280);
+  for (const kind of ["flags", "lanterns", "tet"]) {
     const r = await G(page, `(w.setSeason({ tint: 0xffffff, alpha: 0, petals: null, deco: "${kind}" }), w.actors.children.filter((c) => c.label === "deco-${kind}").map((c) => [Math.round(c.position.y / w.rasterScale), c.zIndex]))`);
     expect(r.length, kind).toBeGreaterThan(5);
     for (const [foot, z] of r) { expect(foot).toBeGreaterThan(1300); expect(foot).toBeLessThan(1684); expect(z).toBe(foot); }

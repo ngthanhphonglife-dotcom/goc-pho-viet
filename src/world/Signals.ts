@@ -56,7 +56,7 @@ export class Signals {
   setScale(rs: number): void { this.rs = rs; this.last = ""; this.draw(); }
 
   update(dt: number): boolean {
-    if (!this.enabled) { if (this.last !== "off") { this.last = "off"; for (const p of this.poles) p.g.visible = false; return true; } return false; }
+    if (!this.enabled) { if (this.last !== "off") { this.last = "off"; for (const p of this.poles) p.g.visible = p.spr.visible = false; return true; } return false; }   // 0.101.107: ẩn cả ảnh chibi
     const before = this.main;
     if (!this.hold) this.t = (this.t + dt) % TOTAL;
     if (before !== "red" && this.main === "red") { this.reds++; this.onRed(); }
@@ -97,7 +97,7 @@ export class Signals {
     return true;
   }
 
-  get state() { return { main: this.main, side: this.side, t: this.t, reds: this.reds, poles: this.poles.map((p) => ({ x: p.x, y: p.y, visible: p.g.visible })) }; }
+  get state() { return { main: this.main, side: this.side, t: this.t, reds: this.reds, poles: this.poles.map((p) => ({ x: p.x, y: p.y, visible: p.g.visible || p.spr.visible })) }; }
 }
 
 /**

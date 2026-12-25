@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite, Text, type Texture } from "pixi.js";
 import { Character, WALK_LOOK, type CharInfo, type CharTextures, type Rig } from "./Character";
 import type { NavGrid, Pt } from "./Nav";
+import { AROUND } from "./stall";
 
 /**
  * Khách hàng (Phase 8): đi tới xếp hàng trước xe cà phê, gọi món, chờ có giới hạn, nhận ly rồi rời đi.
@@ -261,6 +262,17 @@ export class Customers {
 
   private go(cu: Customer, to: Pt): void {
     const from = { x: cu.c.wx, y: cu.c.wy };
+    // 0.101.107: khách mới tới từ bên trái đi vòng sau xe, không chen vào lối về trước bánh xe
+    const L = AROUND.left + this.dx, R = AROUND.right + this.dx;
+    if (cu.state === "arriving" && !cu.rival && from.x < R - 60 && to.x > L && !(from.y > 1690 && from.x > L)) {
+      const via: Pt[] = [];
+      if (from.x < L - 30) { if (from.y > AROUND.back + 40) via.push({ x: Math.min(L, Math.max(from.x + 90, AROUND.up + this.dx)), y: AROUND.back }); via.push({ x: L, y: AROUND.back }); }
+      via.push({ x: R, y: AROUND.back }, to);
+      const path: Pt[] = [];
+      let at: Pt = from, ok = true;
+      for (const v of via) { const q = this.nav.findPath(at, v); if (!q.length) { ok = false; break; } path.push(...q); at = q[q.length - 1]; }
+      if (ok) { cu.path = path; return; }
+    }
     const p = this.nav.findPath(from, to);
     cu.path = p.length ? p : [to];
   }
@@ -275,7 +287,7 @@ export class Customers {
     cu.c.expression = mood === "happy" ? "happy" : mood === "angry" || mood === "meh" ? "sad" : "normal";
     cu.slot = -1;
     this.onMood(cu);
-    const exitLeft = cu.c.wx < this.worldW / 2 ? Math.random() < 0.7 : Math.random() < 0.3;
+    const exitLeft = cu.c.wx < AROUND.right + 60 + this.dx;   // 0.101.107: đầu hàng và chỗ đứng uống thì về bên trái, giữa hàng bỏ đi thì về bên phải (không đi ngược chiều nhau)
     // 0.101.103: rời quầy là ghé ra làn ngoài (1768) ngay rồi mới đi thẳng, khỏi cắt mặt người đang tới (làn trong 1736)
     const lane = { x: cu.c.wx + (exitLeft ? -90 : 90), y: 1768 };
     const edge = { x: exitLeft ? 60 : this.worldW - 60, y: 1768 };   // 0.101.103: người về đi làn ngoài, người tới đi làn trong (1736)
@@ -419,7 +431,7 @@ export class Customers {
       // dồn hàng (khách đang ngồi không nằm trong hàng)
       if (cu.state === "arriving" || cu.state === "waiting") {
         const slot = this.queue.indexOf(cu);
-        if (slot !== cu.slot) { cu.slot = slot; cu.act = undefined; cu.line = undefined; cu.lineT = undefined; this.go(cu, { x: SLOTS[slot].x + this.dx, y: SLOTS[slot].y }); cu.state = "arriving"; changed = true; }
+        if (slot !== cu.slot) { cu.state = "arriving"; cu.slot = slot; cu.act = undefined; cu.line = undefined; cu.lineT = undefined; this.go(cu, { x: SLOTS[slot].x + this.dx, y: SLOTS[slot].y }); changed = true; }
       }
       // đi theo đường
       if (cu.path.length) {
