@@ -49,7 +49,7 @@ const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 const HUD_BASE = import.meta.env.BASE_URL + "art/hud/";
 const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";
 /** 0.101.95: ảnh chibi đồ trên phố (bảng hiệu, gian hội chợ, xe bánh mì, bằng lăng). */
-const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "deco_xmas", "deco_flags", "deco_lanterns", "deco_tet", "flower_cart", "scaff_a", "scaff_b", "pastry", "stage"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
+const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "xm_string", "xm_wreath", "deco_flags", "deco_lanterns", "deco_tet", "flower_cart", "scaff_a", "scaff_b", "pastry", "stage"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
 
 interface NearItem { file: string; kind: string; x: number; foot: number; w: number; h: number }
 interface WorldMeta { near?: NearItem[]; width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
@@ -193,6 +193,7 @@ export class World {
       return { x: i.x + (i.flip ? -1 : 1) * (0.5 - m.ax) * m.w, y: i.y - m.h * m.ay + m.h * L.at, r: L.r };
     });
     if (this.seasonLook.deco && this.seasonLook.deco !== "flags") for (const x of this.decoXs()) for (const dx of [-150, 0, 150]) at.push({ x: x + dx, y: World.DECO.foot - (dx ? 315 : 300), r: 190 });
+    if (this.seasonLook.deco === "xmas") for (const [x, y, w] of World.XMAS_STRINGS) for (const dx of [-0.3, 0, 0.3]) at.push({ x: x + dx * w, y: y + w * (dx ? 0.13 : 0.19), r: w * 0.3 });
     this.vfx.setGlows(at);
   }
   private buildDecor(): void {
@@ -1263,17 +1264,31 @@ export class World {
     for (const p of this.petals) g.ellipse(p.x * r.width, p.y * r.height, p.r * k * (0.55 + 0.45 * Math.abs(Math.cos(p.a))), p.r * k * 0.62).fill({ color: col, alpha: 0.9 });
   }
 
-  /** 0.101.104: dây đèn Noel, dây cờ, dây lồng đèn ngày lễ là tranh vẽ tay có hai cột gỗ đứng trên vỉa hè (trước đây dây vẽ bằng mã, treo lơ lửng). Một bộ ôm ngay sau xe cà phê. */
+  /** 0.101.104: dây cờ, dây lồng đèn ngày lễ là tranh vẽ tay có hai cột gỗ đứng trên vỉa hè (trước đây dây vẽ bằng mã, treo lơ lửng). Một bộ ôm ngay sau xe cà phê. */
   static readonly DECO = { x0: 822, step: 900, w: 580, foot: 1455 };   // đứng lùi ra trước nhà: đầu cột nằm dưới bảng hiệu, không che chữ
+  /**
+   * 0.101.107: Giáng sinh trang trí nhẹ ngay trên mặt nhà (bỏ hẳn các cặp cột đứng trên vỉa hè vì nhìn rối): mỗi nhà một dây đèn dưới mái hoặc
+   * trên cửa, vài nhà có vòng thông. [giữa dây, chỗ buộc dây, bề ngang], chọn tay để không đè bảng hiệu.
+   */
+  static readonly XMAS_STRINGS: [x: number, y: number, w: number][] = [
+    [172, 772, 270], [664, 990, 390], [1130, 1012, 330], [1612, 748, 420], [2070, 748, 380], [2625, 1054, 280], [3056, 1060, 320],
+    [3612, 748, 400], [4200, 1072, 340], [4745, 1010, 270], [5632, 924, 310],
+  ];
+  static readonly XMAS_WREATHS: [x: number, y: number, w: number][] = [[110, 1215, 84], [5157, 930, 84]];
   private decoXs(): number[] {
     const { x0, step, w } = World.DECO, out: number[] = [];
-    if (this.seasonLook.deco) for (let x = x0; x + w / 2 < this.meta.width; x += step) out.push(x);
+    if (this.seasonLook.deco && this.seasonLook.deco !== "xmas") for (let x = x0; x + w / 2 < this.meta.width; x += step) out.push(x);
     return out;
   }
   private drawDeco(): void {
     for (const sp of this.decoSpr) sp.destroy();
     this.decoSpr = [];
     const kind = this.seasonLook.deco, { w, foot } = World.DECO;
+    if (kind === "xmas") {
+      const img = this.images.get("sync:xm_string"), wr = this.images.get("sync:xm_wreath");
+      if (img) for (const [x, y, sw] of World.XMAS_STRINGS) { const sp = this.syncSprite("xm_string", x, y + sw * img.height / img.width * 0.9, sw, 2, "deco-xmas"); if (sp) this.decoSpr.push(sp); }
+      if (wr) for (const [x, y, sw] of World.XMAS_WREATHS) { const sp = this.syncSprite("xm_wreath", x, y + sw * wr.height / wr.width / 2, sw, 2, "deco-xmas"); if (sp) this.decoSpr.push(sp); }
+    }
     for (const x of this.decoXs()) { const sp = this.syncSprite("deco_" + kind, x, foot, w, foot, "deco-" + kind); if (sp) this.decoSpr.push(sp); }
     this.lightGlows();
     this.dirty = true;

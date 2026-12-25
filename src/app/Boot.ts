@@ -2817,7 +2817,7 @@ export class Boot {
   seatList(): Seat[] {
     if (!this.seatsOn) return [];
     const dx = this.world.customers.dx;
-    return STAND_SPOTS.map((q) => ({ x: q.x + dx, y: q.y, dir: q.dir, tx: q.x + dx, ty: q.y }));
+    return STAND_SPOTS.map((q) => { const p = this.world.nav.free({ x: q.x + dx, y: q.y }); return { x: p.x, y: p.y, dir: q.dir, tx: p.x, ty: p.y }; });   // 0.101.107: người chơi đặt đồ trúng chỗ đứng thì đứng sát bên cạnh
   }
   private tableStat(fn: (t: { sat: number; served: number; cleaned: number }) => void): void {
     this.state.update((s) => { const d = this.today(s); fn((d.tables ??= { sat: 0, served: 0, cleaned: 0 })); });

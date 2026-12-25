@@ -957,6 +957,24 @@ Người chơi báo qua email sáng 25/12 (iPhone 11 Pro, bản 1.15).
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký 1.16, hỏi đáp)
 
+## 0.101.107: đèn giao thông thừa, trang trí Noel trên nhà, lối đi quanh xe (bản 1.16)
+
+Chủ app xem bản 1.16 trên TestFlight (25/12) và góp ý ba việc.
+
+- **Ba cột đèn giao thông trước UBND:** ngã ba đã bỏ từ 0.37 và đèn được tắt, nhưng lệnh tắt chỉ ẩn bản vẽ bằng mã, không ẩn ảnh chibi thêm ở 0.101.95. Ảnh tải xong trước lệnh tắt thì ở lại, nên lúc có lúc không. Đã ẩn cả hai. Kiểm thử: `tests/fix107_signals.spec.ts`.
+- **Noel:** bỏ các cặp cột gỗ trên vỉa hè. Mỗi nhà một dây đèn dưới mái hoặc trên cửa, hai vòng thông (cửa nhà trọ, đầu hồi chợ); vị trí ở `World.XMAS_STRINGS`, `XMAS_WREATHS`. Tranh cắt từ `deco_xmas.png` bằng `tools/art/noel_nha.py`. Dây cờ, lồng đèn, Tết vẫn dùng cột.
+- **Khách kẹt quanh xe:** lối trước bánh xe chỉ vừa một người mà khách tới và khách về đi ngược chiều. Nay đi một chiều (`AROUND` trong `src/world/stall.ts`): khách từ bên trái đi vòng sau xe rồi nhập hàng bên phải, khách về đi lối trước xe sang trái. Khách đứng uống dùng chỗ xa xe trước, và đứng né đồ trang trí người chơi đặt.
+
+Đo bằng mô phỏng 7 phút, đông khách, có biển Welcome cạnh xe:
+
+| | Trước | Sau |
+|---|---|---|
+| Thời gian đi mà phải đứng chờ | 17,9% | 0,6% |
+| Số cặp người đứng chồng lên nhau quanh xe (trung bình) | 1,32 | 0,37 |
+| Khách phục vụ được | 59 | 67 |
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký 1.16)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 
