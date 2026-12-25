@@ -73,7 +73,15 @@ export class Atmosphere {
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     for (let i = 0; i < 70; i++) this.stars.circle(rnd() * W * rs, rnd() * 900 * rs, (1.5 + rnd() * 2.5) * rs).fill({ color: 0xfff6d8, alpha: 0.5 + rnd() * 0.5 });
-    this.stars.circle(820 * rs, 300 * rs, 46 * rs).fill(0xfff3c4).circle(838 * rs, 288 * rs, 40 * rs).fill({ color: 0x1b2350, alpha: 0.55 });   // trăng khuyết
+    // trăng khuyết: vẽ đúng hình lưỡi liềm (trước đây che bằng một hình tròn xanh nên lộ mảng xám trên trời)
+    const outer: number[] = [], inner: number[] = [];
+    for (let a = 0; a <= 128; a++) {
+      const t = (a / 128) * Math.PI * 2 - 0.588, ox = 820 + Math.cos(t) * 46, oy = 300 + Math.sin(t) * 46;   // bắt đầu từ hướng tâm hình khoét
+      if (Math.hypot(ox - 838, oy - 288) >= 40) outer.push(ox * rs, oy * rs);
+      const u = -(a / 128) * Math.PI * 2 - 0.588, ix = 838 + Math.cos(u) * 40, iy = 288 + Math.sin(u) * 40;
+      if (Math.hypot(ix - 820, iy - 300) <= 46) inner.push(ix * rs, iy * rs);
+    }
+    this.stars.poly([...outer, ...inner]).fill(0xfff3c4);
 
     // mặt đường ướt: lớp phủ sẫm + vệt bóng + vũng nước (đặt lại lên trên cùng lớp mặt phố sau khi raster)
     const main = this.layers.get("main")!;

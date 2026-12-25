@@ -946,6 +946,17 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (icon)
 
+## 0.101.106: mua đồ trang trí mà không đặt được (bản 1.16)
+
+Người chơi báo qua email sáng 25/12 (iPhone 11 Pro, bản 1.15).
+
+- **Nguyên nhân:** đặt đồ ra vỉa hè cần Giấy phép vỉa hè. Game có báo, nhưng dòng báo nằm dưới lớp bảng đang mở nên người chơi không thấy gì, tưởng nút "Đặt" hỏng. Mọi thông báo khác hiện lúc bảng đang mở cũng bị che như vậy.
+- **Sửa:** thông báo nổi trên mọi bảng. Bảng Trang trí có khung "Cần Giấy phép vỉa hè mới đặt được đồ ra phố" (phí, thời hạn, giờ làm việc) và nút "Đi xin giấy", thấy ngay từ trước khi mua. Giấy hết hạn thì khung ghi rõ là hết hạn.
+- **Trăng khuyết** vẽ lại đúng hình, hết mảng xám trên trời đêm.
+- Kiểm thử: `tests/fix106_permit.spec.ts`; `phase13`, `phase17` đạt ở cả dọc và ngang. Thử trọn luồng mua, đi xin, đóng phí, đặt trên cỡ iPhone 11 Pro dọc, ngang và iPad.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký 1.16, hỏi đáp)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

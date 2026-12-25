@@ -3765,4 +3765,9 @@ export const PAIRS: [vi: string, en: string][] = [
   ["Về tới quán lúc {0} ({1}).", "Back at the café at {0} ({1})."],
   ["+{0} sức khoẻ", "+{0} health"],
   ["Quà trang trí đã vào kho: mở Trang trí để đặt ra phố.", "The decoration is in storage: open Decorate to place it on the street."],
+  ["Cần Giấy phép vỉa hè mới đặt được đồ ra phố", "You need a pavement permit before placing decorations"],
+  ["Giấy phép vỉa hè đã hết hạn, gia hạn mới đặt thêm đồ được", "Your pavement permit has expired; renew it to place more"],
+  ["Phí 50.000đ, dùng 7 ngày. Uỷ ban phường làm việc 07:30–11:30 và 13:30–17:00, thứ Hai đến thứ Sáu.", "50,000đ, valid for 7 days. The Ward Office is open 07:30–11:30 and 13:30–17:00, Monday to Friday."],
+  ["Đi xin giấy", "Get permit"],
+  [" — bấm Đi xin giấy ở đầu bảng.", " — tap Get permit at the top of this panel."],
 ];

@@ -620,7 +620,8 @@ export class Boot {
     // Phase 13: trang trí + chế độ sắp xếp
     this.decoratePanel = new DecoratePanel(this.hosts.app, this.decor, () => this.state.value.money, {
       buy: (id) => this.buyDecor(id), place: (id) => this.placeDecor(id), style: (id) => this.pickStyle(id), arrange: () => this.startEdit(null),
-    });
+      permit: () => { this.decoratePanel.close(); this.goOffices(); },
+    }, () => { const n = this.papers.decorNeeds(); return n && (this.papers.status("sidewalk") === "expired" ? "Giấy phép vỉa hè đã hết hạn, gia hạn mới đặt thêm đồ được" : "Cần Giấy phép vỉa hè mới đặt được đồ ra phố"); });
     this.editBar = new EditBar(this.hosts.app, {
       flip: () => { const u = this.world.selectedDecor; if (u !== null) { this.decor.flip(u); this.showDecor(); } },
       store: () => { const u = this.world.selectedDecor; if (u !== null && this.decor.store(u)) { this.world.selectDecor(null); this.showDecor(); this.ui.toast("Đã cất vào kho."); } },
@@ -2138,7 +2139,7 @@ export class Boot {
   /** Lấy món trong kho đặt ra phố rồi vào chế độ sắp xếp với món đó được chọn sẵn. */
   placeDecor(id: string): void {
     const need = this.papers.decorNeeds();
-    if (need) { sfx.play("error"); this.ui.toast(need + " — xin ở Uỷ ban phường (Túi đồ › Giấy tờ).", 3000); return; }
+    if (need) { sfx.play("error"); this.ui.toast(need + " — bấm Đi xin giấy ở đầu bảng.", 3600); return; }
     const item = this.decor.place(id);
     if (!item) { sfx.play("error"); this.ui.toast("Chưa đặt được (hết trong kho hoặc phố đã đủ đồ)."); return; }
     this.showDecor();
