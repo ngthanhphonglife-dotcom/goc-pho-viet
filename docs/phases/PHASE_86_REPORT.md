@@ -941,9 +941,21 @@ README: đã cập nhật; chính sách riêng tư: không đổi; trang web gi�
 
 - **Icon app** trên iPhone và App Store vẫn là hình phẳng cũ: icon chibi (0.101.32) mới đổi cho web, nhánh `app-capacitor` giữ tệp riêng nên bị sót. Nay đã thay; `tools/app-strip.mjs` (nhánh app) tự chép `public/icons/icon-1024.png` vào mỗi lần build nên không sót nữa.
 - Icon cắt sát hình hơn cho tách cà phê rõ ở cỡ nhỏ, bỏ dấu mờ của máy vẽ ở góc (`tools/art/app_icon.py`). Icon web đổi theo.
+- **Ảnh App Store** (24/12, anh chọn chụp dọc): bộ iPhone chụp màn hình dọc 1320×2868; iPad giữ nằm ngang vì cầm dọc game chừa hai dải tối hai bên. Ảnh pha chế và phố lễ hội lên vị trí 2 và 3; ảnh "đã khai trương" thay bằng phố lên đèn lồng.
 - **Màn chờ lúc mở app** là logo mặc định của Capacitor trên nền trắng: thay bằng nền giấy kem và logo Góc Phố Việt, hợp cả dọc lẫn ngang.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (icon)
+
+## 0.101.106: mua đồ trang trí mà không đặt được (bản 1.16)
+
+Người chơi báo qua email sáng 25/12 (iPhone 11 Pro, bản 1.15).
+
+- **Nguyên nhân:** đặt đồ ra vỉa hè cần Giấy phép vỉa hè. Game có báo, nhưng dòng báo nằm dưới lớp bảng đang mở nên người chơi không thấy gì, tưởng nút "Đặt" hỏng. Mọi thông báo khác hiện lúc bảng đang mở cũng bị che như vậy.
+- **Sửa:** thông báo nổi trên mọi bảng. Bảng Trang trí có khung "Cần Giấy phép vỉa hè mới đặt được đồ ra phố" (phí, thời hạn, giờ làm việc) và nút "Đi xin giấy", thấy ngay từ trước khi mua. Giấy hết hạn thì khung ghi rõ là hết hạn.
+- **Trăng khuyết** vẽ lại đúng hình, hết mảng xám trên trời đêm.
+- Kiểm thử: `tests/fix106_permit.spec.ts`; `phase13`, `phase17` đạt ở cả dọc và ngang. Thử trọn luồng mua, đi xin, đóng phí, đặt trên cỡ iPhone 11 Pro dọc, ngang và iPad.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký 1.16, hỏi đáp)
 
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.

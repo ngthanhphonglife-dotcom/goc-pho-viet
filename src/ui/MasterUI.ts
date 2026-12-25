@@ -53,7 +53,7 @@ export class MasterUI {
     this.buildRightMenu();
     this.buildBottomNav();
     this.buildPopup(host);
-    this.toastEl = el("div", "toast", this.root);
+    this.toastEl = el("div", "toast", host.parentElement ?? this.root);   // 0.101.106: nằm trên mọi bảng, trước đây bị bảng đang mở che mất
     this.toastEl.setAttribute("role", "status");
     state.subscribe((s) => this.render(s));
   }

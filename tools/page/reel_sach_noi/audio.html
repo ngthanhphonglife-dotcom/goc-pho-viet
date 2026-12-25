@@ -1,0 +1,34 @@
+<!doctype html><script src=k.js></script><script>
+window.make=async()=>{const SR=48000,D=22,c=new OfflineAudioContext(2,SR*D,SR);let now=0;Object.defineProperty(c,'currentTime',{get:()=>now});Object.defineProperty(c,'state',{get:()=>'running'});
+const out=c.createGain();out.gain.value=1;const real=c.destination;out.connect(real);Object.defineProperty(c,'destination',{get:()=>out});
+const mu=new K.Music(),S=.25,md=n=>440*2**((n-69)/12);mu.setup(c);const bus=mu.gain.gain;bus.setValueAtTime(.72,0);bus.setValueAtTime(.72,8.6);bus.linearRampToValueAtTime(.55,8.9);bus.setValueAtTime(.55,12.2);bus.linearRampToValueAtTime(.75,12.5);mu.filter.frequency.value=3000;
+const st=(t,m)=>{mu.playStep(c,t+(mu.step%2?S*.12:0),S,m);mu.step++};
+const B=(d,me=.12)=>({bpm:120,cutoff:3000,drums:d,melody:me,shift:-3,from:0});
+for(let i=0;i<65;i++){const t=i*S;st(t,B(t<1?.2:t<3?.8:t<8.5?1.4:t<9?.2:t<12.3?.6:1.35))}
+mu.step=0;for(let i=0;i<19;i++)st(16.5+i*S,B(1.5));
+[45,57,61,64,69,73].forEach((n,i)=>mu.tone(c,21.25+i*.04,md(n),.72,.1,'triangle'));mu.tone(c,21.25,md(33),.7,.2,'sine');
+const pl=(t,n,v=.2)=>{for(const [h,a,d] of [[1,1,.55],[2,.32,.28],[4,.1,.12]]){const o=c.createOscillator(),g=c.createGain();o.type=h===1?'triangle':'sine';o.frequency.value=md(n)*h;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);const p=c.createStereoPanner();p.pan.value=.18;o.connect(g).connect(p).connect(out);o.start(t);o.stop(t+d+.02)}};
+
+const go=(L,t0,v,s=S)=>L.forEach((n,j)=>{if(n)pl(t0+j*s+(j%2?s*.12:0),n,v)});
+go([0,0,76,78,81,0,85,0],0,.13);go([88,0,85,81,0,83,85,0],2,.16);go([81,78,0,76,78,0,81,0],4,.18);go([85,0,88,85,83,0,81,0],6,.18);go([83,85,0,88],8,.16);
+// đêm: tiếng chuông nhỏ
+const ch=(t,n,v=.09)=>{for(const [h1,a1,d1] of [[1,1,1.3],[2.76,.35,.7],[5.4,.12,.3]]){const o=c.createOscillator(),g=c.createGain();o.frequency.value=md(n)*h1;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*a1,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d1);o.connect(g).connect(out);o.start(t);o.stop(t+d1+.02)}};
+[[9,93],[9.25,88],[9.5,85],[10,90],[10.25,85],[10.5,81],[11,88],[11.25,93],[11.5,97],[12,93]].forEach(([t,n])=>ch(t,n));
+go([76,0,81,0,85,83,81,0],12.5,.17);go([83,0,85,88,0,85,0,0],14.25,.18);
+go([93,0,88,85,0,88,90,0,93,0,90,88,85,0,83,85,0,88,0],16.5,.18);[81,85,88,93].forEach((n,i)=>pl(21.25+i*.07,n,.16));
+// tiếng động của game
+const fx=new K.Sfx();fx.ctx=c;fx.master=c.createGain();fx.master.connect(out);let V=.8;fx.volume=()=>V;const F=(t,n,v=.8)=>{now=t;V=v;fx.play(n);now=0};
+const nz=c.createBuffer(1,SR*2,SR),nd=nz.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+const sw=(t,d,f0,f1,v,type='bandpass')=>{const s=c.createBufferSource();s.buffer=nz;const f=c.createBiquadFilter();f.type=type;f.Q.value=.8;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.55);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(out);s.start(t,Math.random()*.5,d+.05)};
+const rattle=(a,b,n)=>{for(let i=0;i<n;i++){const u=i/n,e=u<.5?2*u*u:1-2*(1-u)*(1-u);sw(a+(b-a)*(u*.6+e*.4),.045,1300+500*u,700,.11)}};
+
+// từng căn nhà bật lên
+const bat=(t,k=1)=>{sw(t-.05,.22,500,1500,.13*k);F(t+.12,'tap',.75*k);F(t+.16,'latch',.45*k)};
+sw(.6,.35,1500,400,.12);bat(.55,.5);[1,1.5,2,2.25].forEach(t=>bat(t));bat(3,1.1);F(3.2,'clink',.7);
+[3.45,3.575,3.7,3.825,3.95].forEach(t=>F(t+.08,'tap',.4));F(4.0,'open',.5);bat(4.85,.7);[5.5,5.9,6.2,6.5,6.8,7.1].forEach(t=>bat(t,.55));
+sw(8.5,.4,1800,300,.2);bat(8.85,.6);F(9.0,'arrive',.5);bat(9.25,.6);F(9.35,'latch',.5);
+sw(12.25,.75,1800,350,.17);F(13,'clink',.5);bat(12.95,.6);sw(14.2,.55,400,1700,.2);F(14.65,'tamp',.7);
+sw(16.1,.55,300,3200,.22);bat(16.6,1.1);F(16.85,'quest',.75);[16.97,17.06,17.15,17.24].forEach(t=>F(t,'tap',.35));[17.3,17.4,17.5].forEach(t=>F(t,'tap',.35));bat(17.9,.7);F(21.25,'done',.6);
+const b=await c.startRendering(),L=b.getChannelData(0),R=b.getChannelData(1),o=new Int16Array(L.length*2);let pk=0;for(let i=0;i<L.length;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));for(let i=0;i<L.length;i++){o[2*i]=L[i]/pk*31000;o[2*i+1]=R[i]/pk*31000}
+const u=new Uint8Array(o.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return pk+'|'+btoa(s)}
+</script>

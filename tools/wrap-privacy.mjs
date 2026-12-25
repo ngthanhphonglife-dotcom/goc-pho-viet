@@ -20,7 +20,7 @@ const out = `<!doctype html>
 <title>Chính sách quyền riêng tư - Góc Phố Việt</title>
 <meta name="description" content="Góc Phố Việt không thu thập dữ liệu cá nhân. Chính sách quyền riêng tư / Privacy policy.">
 <meta property="og:description" content="Chính sách quyền riêng tư của Góc Phố Việt: game không thu thập dữ liệu cá nhân.">
-<meta property="og:image" content="https://ngthanhphonglife-dotcom.github.io/goc-pho-viet-site/shot-1.jpg">
+<meta property="og:image" content="https://ngthanhphonglife-dotcom.github.io/goc-pho-viet-site/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://ngthanhphonglife-dotcom.github.io/goc-pho-viet-site/privacy.html">
 <meta name="theme-color" content="#4b2e2e">
 <link rel="icon" href="./icons/icon-192.png">

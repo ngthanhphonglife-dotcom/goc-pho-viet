@@ -7,11 +7,11 @@ import { Modal } from "./screens";
 const ART = import.meta.env.BASE_URL + "art/decor/";
 const SYNC = import.meta.env.BASE_URL + "art/sync/";
 
-export interface DecorateActions { buy: (id: string) => void; place: (id: string) => void; style: (id: number) => void; arrange: () => void }
+export interface DecorateActions { buy: (id: string) => void; place: (id: string) => void; style: (id: number) => void; arrange: () => void; permit: () => void }
 
 /** Bảng Trang trí (Phase 13): kiểu quầy + mua / đặt đồ trang trí + vào chế độ sắp xếp. */
 export class DecoratePanel extends Modal {
-  constructor(host: HTMLElement, private decor: Decor, private money: () => number, private act: DecorateActions) { super(host, "Trang trí", "Decorate"); }
+  constructor(host: HTMLElement, private decor: Decor, private money: () => number, private act: DecorateActions, private needPermit: () => string | null = () => null) { super(host, "Trang trí", "Decorate"); }
 
   show(): void {
     this.body.replaceChildren();
@@ -20,6 +20,17 @@ export class DecoratePanel extends Modal {
     el("strong", "up-stall", head, `Sức hút: ${charm}/${CHARM_MAX}`).dataset.decor = "charm";
     el("span", "up-hint", head, charm ? `Khách ghé nhiều hơn ${charm}% · đang đặt ${this.decor.placed.length}/${PLACED_MAX} món` : "Đặt đồ trang trí quanh quầy để hút thêm khách");
     el("span", "up-money", head, "Đang có: " + formatMoney(this.money()));
+
+    // 0.101.106: nói trước khi mua là phải có giấy phép, kèm lối đi xin (người chơi từng mua xong mới biết không đặt được)
+    const need = this.needPermit();
+    if (need) {
+      const p = el("div", "dc-permit", this.body);
+      p.dataset.decor = "permit";
+      const t = el("div", "", p);
+      el("strong", "", t, need);
+      el("span", "", t, "Phí 50.000đ, dùng 7 ngày. Uỷ ban phường làm việc 07:30–11:30 và 13:30–17:00, thứ Hai đến thứ Sáu.");
+      button("primary", p, "Đi xin giấy", () => this.act.permit()).dataset.panel = "permit";
+    }
 
     el("h3", "q-section", this.body, "Kiểu quầy");
     const styles = el("div", "dc-styles", this.body);
