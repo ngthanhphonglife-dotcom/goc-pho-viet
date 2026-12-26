@@ -1028,3 +1028,10 @@ Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú B
 5. Cần điều khiển (joystick) và icon nút "Cô Ba": hình cũ.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (giao diện mới, ảnh chụp mới, nhật ký)
+
+## Dọn nốt quán trong nhà cũ (26/12, không đổi bản)
+
+- Chủ app: "Bên trong quán sẽ làm lại tất cả xóa cái cũ đi". Mã và tranh trong game đã gỡ từ 0.101.98; lần này xoá nốt nguồn tranh và công cụ dựng phòng nhìn chéo (`tools/art/iso*`, `room_src.jpg`, `docs/art/iso_proto`, `PHASE_89_PROMPTS.html`, phần nền trong quán của `brew_pack.py`). Cần thì vẫn lấy lại được từ lịch sử git.
+- README bỏ tám hàng tả quán trong nhà cũ. Kế hoạch quán mới: `docs/phases/PHASE_98_TRONG_QUAN.md`.
+- Mặt tiền quán trên phố: chủ app chốt giữ, sau này là cửa vào.
+- README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi.

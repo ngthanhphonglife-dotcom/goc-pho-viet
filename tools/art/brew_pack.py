@@ -1,5 +1,4 @@
 """Phase 88 (0.101.23): cắt bộ tranh màn pha chế do Gemini vẽ (tools/art/brew_src/, không đưa lên git).
-- nền trong quán (ngày / chiều / đêm / mưa, dọc + ngang) -> public/art/brew/inside_*.jpg
 - bảng 8 bàn tay -> public/art/brew/hand_*.png (nền trong suốt)
 - bảng 14 dụng cụ -> public/art/items/tool_*.png (256x256) thay icon cũ
 Chạy: python3 tools/art/brew_pack.py"""
@@ -11,20 +10,6 @@ ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 SRC = os.path.join(ROOT, "tools/art/brew_src")
 BREW = os.path.join(ROOT, "public/art/brew")
 ITEMS = os.path.join(ROOT, "public/art/items")
-
-def backdrops():
-    for k in ["rain_l", "rain_p", "night_l", "eve_l", "eve_p", "day_l", "day_p"]:
-        im = Image.open(f"{SRC}/in_{k}.png").convert("RGB")
-        im = im.resize((1920, 1080) if k.endswith("l") else (1080, 1920), Image.LANCZOS)
-        im.save(f"{BREW}/inside_{k}.jpg", quality=82, optimize=True)
-    # chưa có bản đêm dọc: chỉnh từ bản chiều dọc (tối, lạnh, giữ đèn ấm)
-    im = Image.open(f"{BREW}/inside_eve_p.jpg").convert("RGB")
-    a = np.asarray(im, float) / 255
-    lum = a.mean(axis=2, keepdims=True)
-    warm = np.clip((lum - 0.62) * 3, 0, 1)            # chỗ sáng (đèn, cửa kính) giữ lại một phần
-    night = a * np.array([0.52, 0.60, 0.86]) + np.array([0.0, 0.01, 0.06])
-    out = night * (1 - warm * 0.55) + a * np.array([0.9, 0.8, 0.62]) * warm * 0.55
-    Image.fromarray((np.clip(out, 0, 1) * 255).astype("uint8")).save(f"{BREW}/inside_night_p.jpg", quality=82, optimize=True)
 
 def alpha_white(im):
     a = np.asarray(im.convert("RGB"), float)
@@ -80,4 +65,4 @@ def equip():
         cv.save(f"{BREW}/prop_{n}.png", optimize=True)
 
 if __name__ == "__main__":
-    backdrops(); hands(); equip()
+    hands(); equip()

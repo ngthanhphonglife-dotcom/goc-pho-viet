@@ -347,6 +347,10 @@ export class World {
   private xeomBike: Sprite | null = null;
   /** Đang mở bảng/hội thoại (Boot cung cấp): khách không mất kiên nhẫn. */
   isPaused: () => boolean = () => false;
+  /** Phase 98: đang đứng trong quán, phố bị che kín: ngừng chạy và ngừng vẽ phố cho mát máy. */
+  private _covered = false;
+  get covered(): boolean { return this._covered; }
+  set covered(v: boolean) { this._covered = v; if (!v) this.dirty = true; }
   private customerHandlers: ((c: Customer) => void)[] = [];
   private tickHandlers: ((dt: number) => void)[] = [];
   player!: PlayerController;
@@ -1058,7 +1062,7 @@ export class World {
       const dirty = this.tick(dt / 1000);
       last = now;
       const t1 = performance.now();
-      if (dirty || this.dirty) {
+      if ((dirty || this.dirty) && !this.covered) {
         this.dirty = false;
         this.cullView();   // Phase 61: không vẽ những thứ nằm ngoài khung nhìn
         this.app.renderer.render(this.app.stage);
@@ -1471,7 +1475,7 @@ export class World {
         .stroke({ width: 8 * this.rasterScale * (1 - k) + 1, color: 0xffffff, alpha: 0.9 * (1 - k) });
       moved = true;
     }
-    if (this.lifeEnabled && !document.hidden) {
+    if (this.lifeEnabled && !document.hidden && !this.covered) {
       if (this.interactive && !this.editMode) {
         this.watchCrossing(dt);
         if (this.player.update(dt)) this.follow = true;

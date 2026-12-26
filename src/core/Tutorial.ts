@@ -18,6 +18,7 @@ export const TUT_STEPS: TutStepInfo[] = [
 ];
 /** Mẹo hiện một lần khi mở bảng lần đầu (tên bảng → câu mẹo). Bản 0.67: mỗi mẹo một câu ngắn. */
 export const TIPS: Record<string, string> = {
+  Counter: "Chạm đồ nghề theo thứ tự ghi trên mâm. Xong ly thì chạm mâm để đưa khách.",
   Brew: "Kéo đồ thả vào ly. Đồ rót thì giữ tay, thả ra khi mực chạm vạch vàng. Cứ làm theo món đang nhún ▼.",
   Debt: "Tối Chủ Nhật trả tiền trọ. Thiếu thì mượn mẹ hoặc vay quỹ, đừng trễ hẹn.",
   Upgrade: "Mỗi hạng mục có 3 mức. Cả bốn cùng lên mức thì quầy lên cấp.",

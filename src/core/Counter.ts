@@ -1,0 +1,194 @@
+import type { Recipe } from "../data/items";
+import { TYPES, type CustomerType } from "../world/customerTypes";
+
+/**
+ * Phase 98 — Bán trong quán, đứng sau quầy.
+ * Tối đa ba khách đứng trước quầy, mỗi khách một mâm. Chạm đồ nghề để bỏ vào mâm đang chọn; phin, máy pha, bình lắc, lò hâm tự chạy
+ * nên làm được nhiều ly cùng lúc. Lớp này chỉ giữ luật (không vẽ, không đụng tiền); màn hình ở src/screens/CounterPanel.ts, tiền nong ở Boot.
+ */
+export type StationId = "cup" | "phin" | "espresso" | "condensed" | "milk" | "sugar" | "tea" | "kumquat" | "shaker" | "ice" | "cake"
+  | "peach" | "orange" | "yogurt" | "redbean" | "coconut" | "xoi" | "topping";
+export interface CounterStep { st: StationId; /** máy pha làm thay phin được */ alt?: StationId; done?: boolean; /** giây còn lại / tổng (đang tự chạy) */ left?: number; dur?: number; by?: StationId }
+
+export const COUNTER = {
+  slots: 3,
+  /** giây tự chạy của từng món đồ (nhân với độ dễ của máy pha đã nâng cấp) */
+  run: { phin: 6, espresso: 3, shaker: 1.6, cake: 2.5 } as Partial<Record<StationId, number>>,
+  /** máy pha hai họng: cùng lúc hai ly */
+  heads: 2,
+  /** trong nhà, khách ghé đều hơn ngoài xe một chút */
+  rateMul: 1.15,
+  /** giây khách bước vào / bước ra */
+  enter: 0.7, leave: 1.1,
+  /** khách trong quán chờ thoải mái hơn (ba người một lúc) */
+  patience: 1.35,
+  /** khả năng khách gọi bánh ngọt khi có tủ bánh */
+  pastry: 0.14,
+};
+
+/** Các bước ở quầy, rút gọn từ công thức pha ngoài xe: mỗi nguyên liệu một lần chạm, ly luôn lấy trước, lắc luôn sau cùng. */
+export function counterSteps(r: Recipe): CounterStep[] {
+  if (r.kind === "food" || !r.steps.length) return [{ st: "cake" }];
+  const out: CounterStep[] = [{ st: "cup" }], seen = new Set<StationId>(["cup"]);
+  const add = (st: StationId, alt?: StationId) => { if (!seen.has(st)) { seen.add(st); out.push(alt ? { st, alt } : { st }); } };
+  let shaken = false;
+  for (const step of r.steps) for (const a of step.acts) {
+    switch (a.tool) {
+      case "phin": case "beans": case "kettle": case "grinder": add("phin", "espresso"); break;
+      case "ice": case "crusher": case "crushed": add("ice"); break;
+      case "shaker": shaken = true; break;
+      case "condensed": case "milk": case "sugar": case "tea": case "kumquat": case "peach": case "orange": case "yogurt": case "redbean": case "coconut": case "xoi": case "topping": add(a.tool); break;
+    }
+  }
+  if (shaken) add("shaker");
+  return out;
+}
+
+export type GuestState = "enter" | "wait" | "leave";
+export interface CounterGuest {
+  uid: number; slot: number; type: CustomerType; face: string; name: string; recipe: string;
+  /** khách quen (id trong REGULARS) */ reg?: string;
+  state: GuestState; t: number; patience: number; max: number; mood?: "happy" | "ok" | "meh" | "angry";
+}
+export interface Tray { guest: number; steps: CounterStep[]; /** số lần làm sai */ slips: number }
+export type Tap = { ok: true; slot: number; step: CounterStep; ready: boolean } | { ok: false; why: "empty" | "wrong" | "cup" | "early" | "busy"; slot: number };
+export interface Visit { type: CustomerType; face: string; name: string; recipe: string; reg?: string; patience?: number; max?: number }
+
+export class Counter {
+  guests: (CounterGuest | null)[] = [null, null, null];
+  trays: (Tray | null)[] = [null, null, null];
+  sel = 0;
+  open = false;
+  /** Đang dọn quầy: phục vụ nốt rồi ra phố, không nhận khách mới. */
+  closing = false;
+  private uid = 0;
+  private timer = 1.2;
+  rng: () => number = Math.random;
+  rate: () => number = () => 0;
+  /** Khách kế tiếp (Boot chọn mặt, món); null = lần này không có ai. */
+  next: () => Visit | null = () => null;
+  recipe: (id: string) => Recipe = () => { throw new Error("chưa nối công thức"); };
+  patienceMul: () => number = () => 1;
+  drainMul: () => number = () => 1;
+  /** Máy pha đã nâng cấp thì phin, máy chạy nhanh hơn. */
+  ease: () => number = () => 1;
+  onLost: (g: CounterGuest) => void = () => {};
+  onArrive: (g: CounterGuest) => void = () => {};
+  onReady: (slot: number) => void = () => {};
+  onChange: () => void = () => {};
+
+  start(): void { this.guests = [null, null, null]; this.trays = [null, null, null]; this.sel = 0; this.open = true; this.closing = false; this.timer = 1.2; this.onChange(); }
+  stop(): void { this.open = false; this.closing = false; this.guests = [null, null, null]; this.trays = [null, null, null]; this.onChange(); }
+
+  stepsFor(r: Recipe): CounterStep[] { return counterSteps(r); }
+  get waiting(): CounterGuest[] { return this.guests.filter((g): g is CounterGuest => !!g && g.state !== "leave"); }
+  /** Món đang pha dở (để trừ phần nguyên liệu đã hứa cho khách trước). */
+  get pending(): string[] { return this.waiting.map((g) => g.recipe); }
+
+  spawn(v: Visit): CounterGuest | null {
+    // chỗ giữa trước, rồi hai bên
+    const slot = [1, 0, 2].find((i) => !this.guests[i]);
+    if (!this.open || slot === undefined) return null;
+    const max = v.max ?? TYPES[v.type].patience * this.patienceMul() * COUNTER.patience;
+    const g: CounterGuest = { uid: ++this.uid, slot, type: v.type, face: v.face, name: v.name, recipe: v.recipe, ...(v.reg ? { reg: v.reg } : {}), state: "enter", t: 0, patience: v.patience ?? max, max };
+    this.guests[slot] = g;
+    this.trays[slot] = { guest: g.uid, steps: counterSteps(this.recipe(v.recipe)), slips: 0 };
+    if (!this.trays[this.sel] || this.done(this.sel)) this.sel = slot;
+    this.onArrive(g);
+    this.onChange();
+    return g;
+  }
+
+  /** Bước kế tiếp còn chưa làm (bước đang tự chạy coi như đã giao cho máy). */
+  nextStep(slot: number): CounterStep | null { return this.trays[slot]?.steps.find((s) => !s.done && s.left === undefined) ?? null; }
+  done(slot: number): boolean { const t = this.trays[slot]; return !!t && t.steps.every((s) => s.done); }
+  running(st: StationId): number { return this.trays.reduce((n, t) => n + (t?.steps.filter((s) => s.left !== undefined && s.by === st).length ?? 0), 0); }
+
+  private want(slot: number, st: StationId): CounterStep | null { return this.trays[slot]?.steps.find((s) => !s.done && s.left === undefined && (s.st === st || s.alt === st)) ?? null; }
+
+  /** Chạm một món đồ: bỏ vào mâm đang chọn; mâm đó không cần mà mâm khác cần thì tự chuyển sang mâm đó. */
+  tap(st: StationId): Tap {
+    if (!this.trays.some(Boolean)) return { ok: false, why: "empty", slot: this.sel };
+    let slot = this.sel, step = this.want(slot, st);
+    if (!step) {
+      const other = [0, 1, 2].filter((i) => i !== slot && this.want(i, st)).sort((a, b) => (this.guests[a]?.patience ?? 0) - (this.guests[b]?.patience ?? 0))[0];
+      if (other === undefined) { const t = this.trays[slot]; if (t && !this.done(slot)) t.slips++; this.onChange(); return { ok: false, why: "wrong", slot }; }
+      slot = other; step = this.want(slot, st)!;
+    }
+    const tray = this.trays[slot]!;
+    if (step.st !== "cup" && step.st !== "cake" && !tray.steps[0].done) { this.sel = slot; this.onChange(); return { ok: false, why: "cup", slot }; }   // chưa có ly
+    if (step.st === "shaker" && tray.steps.some((s) => s !== step && !s.done)) { this.sel = slot; this.onChange(); return { ok: false, why: "early", slot }; }   // còn thiếu đồ, chưa lắc được
+    if (st === "espresso" && this.running("espresso") >= COUNTER.heads) return { ok: false, why: "busy", slot };
+    if (tray.steps.find((s) => !s.done && s.left === undefined) !== step) tray.slips += 0.5;   // làm lộn thứ tự: ly vẫn uống được, chỉ kém ngon chút
+    this.sel = slot;
+    const dur = COUNTER.run[st];
+    step.by = st;
+    if (dur) { step.dur = step.left = dur / Math.max(0.5, st === "phin" || st === "espresso" ? this.ease() : 1); }
+    else step.done = true;
+    const ready = this.done(slot);
+    if (ready) this.onReady(slot);
+    this.onChange();
+    return { ok: true, slot, step, ready };
+  }
+
+  /** Chất lượng ly: làm đúng là Tuyệt hảo, lộn thứ tự hoặc nhầm một lần là Ngon, nhầm nhiều là Tạm được. */
+  quality(slot: number): number { const s = this.trays[slot]?.slips ?? 0; return s <= 0 ? 3 : s <= 1 ? 2 : 1; }
+
+  /** Đổ ly trong mâm, làm lại từ đầu. */
+  discard(slot = this.sel): boolean {
+    const g = this.guests[slot], t = this.trays[slot];
+    if (!g || !t || !t.steps.some((s) => s.done || s.left !== undefined)) return false;
+    this.trays[slot] = { guest: g.uid, steps: counterSteps(this.recipe(g.recipe)), slips: 0 };
+    this.onChange();
+    return true;
+  }
+
+  /** Đưa ly (đã đủ bước, hoặc lấy ly pha sẵn trên khay): khách nhận rồi đi. */
+  serve(slot: number, mood: CounterGuest["mood"]): CounterGuest | null {
+    const g = this.guests[slot];
+    if (!g || g.state === "leave") return null;
+    g.state = "leave"; g.t = 0; g.mood = mood;
+    this.trays[slot] = null;
+    this.reselect();
+    this.onChange();
+    return g;
+  }
+  select(slot: number): void { if (this.trays[slot] && this.sel !== slot) { this.sel = slot; this.onChange(); } }
+  private reselect(): void {
+    if (this.trays[this.sel]) return;
+    const o = this.waiting.sort((a, b) => a.patience / a.max - b.patience / b.max)[0];
+    if (o) this.sel = o.slot;
+  }
+
+  update(dt: number): void {
+    if (!this.open) return;
+    let changed = false;
+    if (!this.closing) {
+      const r = this.rate();
+      if (r > 0) {
+        this.timer -= dt;
+        if (this.timer <= 0) {
+          this.timer = (60 / (r * COUNTER.rateMul)) * (0.6 + this.rng() * 0.8);
+          if (this.guests.some((g) => !g)) { const v = this.next(); if (v) this.spawn(v); }
+        }
+      }
+    }
+    for (const [i, t] of this.trays.entries()) {
+      if (!t) continue;
+      for (const s of t.steps) if (s.left !== undefined) {
+        s.left -= dt;
+        if (s.left <= 0) { delete s.left; s.done = true; changed = true; if (this.done(i)) this.onReady(i); }
+      }
+    }
+    for (const [i, g] of this.guests.entries()) {
+      if (!g) continue;
+      g.t += dt;
+      if (g.state === "enter" && g.t >= COUNTER.enter) { g.state = "wait"; g.t = 0; changed = true; }
+      else if (g.state === "wait") {
+        g.patience -= dt * this.drainMul();
+        if (g.patience <= 0) { g.patience = 0; this.serve(i, "angry"); this.onLost(g); }
+      } else if (g.state === "leave" && g.t >= COUNTER.leave) { this.guests[i] = null; changed = true; }
+    }
+    if (changed) this.onChange();
+  }
+}

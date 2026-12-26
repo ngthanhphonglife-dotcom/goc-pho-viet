@@ -187,8 +187,8 @@ const BIT: Record<string, number> = { kumquat: 0.03, peach: 0.05, xoi: 0.3, topp
 const DRIP = 6, PHIN_OUT = 0.3, BOIL = 4, HOT = 0.85;
 const key = (a: { tool: string; to: string }) => a.tool + ">" + a.to;
 /** 0.101.103: màu từng lớp trong ly và màu khi đã khuấy / lắc đúng công thức, lấy theo tranh thành phẩm (từ đáy lên, phần của ly). */
-const CUP_COLOR: Record<string, string> = { ...COLOR, condensed: "#F8E4B2", milk: "#FFF8EA", tea: "#E39A34", coffee: "#3B1B0E", yogurt: "#FFFBEF", coconut: "#FFF9EC", orange: "#F79A22" };
-const MIXED: Record<string, [string, number][]> = {
+export const CUP_COLOR: Record<string, string> = { ...COLOR, condensed: "#F8E4B2", milk: "#FFF8EA", tea: "#E39A34", coffee: "#3B1B0E", yogurt: "#FFFBEF", coconut: "#FFF9EC", orange: "#F79A22" };
+export const MIXED: Record<string, [string, number][]> = {
   sua: [["#F3DCA6", 0.16], ["#BE7B3E", 0.5], ["#A4622D", 0.34]], bacxiu: [["#F8EAD2", 0.55], ["#E3C19A", 0.25], ["#C99A68", 0.2]], den: [["#33170C", 1]],
   tratac: [["#EE9422", 0.35], ["#EBA93C", 0.65]], tradao: [["#DC5B26", 0.3], ["#EC8138", 0.7]], muttac: [["#E8932C", 0.35], ["#EBB04A", 0.65]], trasua: [["#CFA282", 0.4], ["#DDB696", 0.6]],
   cacao: [["#6B3A2A", 0.5], ["#7F4A37", 0.5]], camep: [["#F58A18", 0.4], ["#FBA634", 0.6]], suachua: [["#FBF4E2", 0.5], ["#FFFBF0", 0.5]], com: [["#FFF8EC", 0.45], ["#C98E54", 0.2], ["#8A4A20", 0.35]],
