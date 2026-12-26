@@ -35,7 +35,7 @@ import { loadImage, type LoadTask } from "../core/preload";
 /** Một khúc của lớp phố chính (Phase 19): file riêng cho từng khu, khu chưa mở thì chưa tải. */
 interface Chunk { file: string; x0: number; x1: number; zone: [number, number] }
 /** Phase 86: mảnh ảnh AI (nhà, vỉa hè, đường) vẽ dưới các khúc SVG của lớp phố chính. */
-interface SpriteInfo { file: string; x: number; y: number; w: number; h: number; flip?: boolean; /** vẽ đè lên khúc SVG (cây, cổng, đài phun nước...) thay vì dưới */ top?: boolean }
+interface SpriteInfo { id?: string; file: string; x: number; y: number; w: number; h: number; flip?: boolean; /** vẽ đè lên khúc SVG (cây, cổng, đài phun nước...) thay vì dưới */ top?: boolean }
 interface LayerInfo { name: string; width: number; parallax: number; bbox: [number, number, number, number]; chunks?: Chunk[]; sprites?: SpriteInfo[]; near?: string; nearTop?: string; nearRow?: number }
 interface PropInfo { id: string; /** ảnh PNG (vẽ bằng AI) thay cho props/<id>.svg */ file?: string; x: number; y: number; w: number; h: number; foot: number; solid: [number, number] | null; group?: string; lv?: number; stall?: boolean; boxes?: [number, number, number, number][] }
 export interface Hotspot { id: string; name: string; rect: [number, number, number, number]; stand: [number, number]; action?: string; stall?: boolean }
@@ -49,7 +49,7 @@ const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 const HUD_BASE = import.meta.env.BASE_URL + "art/hud/";
 const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";
 /** 0.101.95: ảnh chibi đồ trên phố (bảng hiệu, gian hội chợ, xe bánh mì, bằng lăng). */
-const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "xm_string", "xm_wreath", "deco_flags", "deco_lanterns", "deco_tet", "flower_cart", "scaff_a", "scaff_b", "pastry", "stage"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
+const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "xm_string", "xm_wreath", "deco_flags", "deco_lanterns", "deco_tet", "flower_cart", "scaff_a", "scaff_b", "shop_open", "pastry", "stage"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
 
 interface NearItem { file: string; kind: string; x: number; foot: number; w: number; h: number }
 interface WorldMeta { near?: NearItem[]; width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
@@ -193,7 +193,8 @@ export class World {
       return { x: i.x + (i.flip ? -1 : 1) * (0.5 - m.ax) * m.w, y: i.y - m.h * m.ay + m.h * L.at, r: L.r };
     });
     if (this.seasonLook.deco && this.seasonLook.deco !== "flags") for (const x of this.decoXs()) for (const dx of [-150, 0, 150]) at.push({ x: x + dx, y: World.DECO.foot - (dx ? 315 : 300), r: 190 });
-    if (this.seasonLook.deco === "xmas") for (const [x, y, w] of World.XMAS_STRINGS) for (const dx of [-0.3, 0, 0.3]) at.push({ x: x + dx * w, y: y + w * (dx ? 0.13 : 0.19), r: w * 0.3 });
+    if (this.seasonLook.deco === "xmas") for (const [x, y, w] of this.xmasStrings) for (const dx of [-0.3, 0, 0.3]) at.push({ x: x + dx * w, y: y + w * (dx ? 0.13 : 0.19), r: w * 0.3 });
+    if (this.shopStage === "open") at.push({ x: World.SHOP_OPEN.door.x, y: World.SHOP_OPEN.door.y, r: 230 });   // 0.101.108: quán mở thì tối có ánh đèn trong cửa
     this.vfx.setGlows(at);
   }
   private buildDecor(): void {
@@ -403,11 +404,22 @@ export class World {
   private shopSpr: Sprite[] = [];
   setShop(stage: "dream" | "signed" | "open", brand: string): void {
     if (stage === this.shopStage && brand === this.shopBrand) return;
+    const swap = (stage === "open") !== (this.shopStage === "open");
     this.shopStage = stage; this.shopBrand = brand;
-    this.placeShop();
+    this.nameShop();
+    if (swap && this.rasterScale && this.meta) { this.rasterScale = 0; this.layout(true); }   // 0.101.108: căn nhà nằm sẵn trong tranh phố → vẽ lại phố với mặt tiền mới (rasterize gọi luôn placeShop)
+    else this.placeShop();
+    this.drawDeco();
     this.dirty = true;
   }
   get shopShown() { return { stage: this.shopStage, visible: !!this.shopFx?.g.visible, texts: this.shopFx?.texts.map((t) => t.text) ?? [] }; }
+  /** 0.101.108: mặt tiền quán đã khai trương thay hẳn căn nhà "CHO THUÊ" (trước đây mở xong nhà vẫn đóng cửa cuốn, treo bảng cho thuê). */
+  static readonly SHOP_OPEN = { x: 2769, y: 479, w: 580, h: 861, sign: { x: 3056, y: 920, w: 262 }, door: { x: 3050, y: 1190 } };
+  /** Chỗ chạm trước nhà đổi tên theo giai đoạn. */
+  private nameShop(): void {
+    const h = this.meta.hotspots.find((q) => q.id === "forrent");
+    if (h) h.name = this.shopStage === "open" ? "Quán của bạn" : this.shopStage === "signed" ? "Đang sửa sang" : "Mặt bằng cho thuê";
+  }
   private placeShop(): void {
     const rs = this.rasterScale;
     if (!rs) return;
@@ -445,8 +457,10 @@ export class World {
       label("ĐANG SỬA SANG", 3046, 963, 200, 30, 0x4b2e2e, 1271);
       return;
     }
-    // quán đã mở: 0.101.87 bỏ hẳn mặt tiền vẽ bằng mã (cửa kính, cửa gỗ, bậc thềm, mái hiên), 0.101.88 bỏ cả bảng hiệu: không vẽ gì thêm lên căn nhà
+    // quán đã mở: mặt tiền chibi vẽ thẳng vào tranh phố (xem SHOP_OPEN trong rasterize), ở đây chỉ chèn tên quán lên bảng gỗ trống
     g.visible = front.visible = false;
+    const S = World.SHOP_OPEN.sign;
+    label(this.shopBrand.toUpperCase(), S.x, S.y, S.w, 34, 0xfff3e0, 2);
   }
 
   /** Phase 59: phố đổi thay theo năm tháng — hàng cây bên kia đường lớn dần, tạp hoá Cô Ba sửa sang, xe nôi, bảng hiệu mới
@@ -1275,6 +1289,8 @@ export class World {
     [3612, 748, 400], [4200, 1072, 340], [4745, 1010, 270], [5632, 924, 310],
   ];
   static readonly XMAS_WREATHS: [x: number, y: number, w: number][] = [[110, 1215, 84], [5157, 930, 84]];
+  /** Quán đã khai trương có mái hiên và đèn sẵn: dây Noel dời lên lan can. */
+  private get xmasStrings(): [number, number, number][] { return World.XMAS_STRINGS.map((q) => (q[0] === 3056 && this.shopStage === "open" ? [3040, 742, 400] : q)); }
   private decoXs(): number[] {
     const { x0, step, w } = World.DECO, out: number[] = [];
     if (this.seasonLook.deco && this.seasonLook.deco !== "xmas") for (let x = x0; x + w / 2 < this.meta.width; x += step) out.push(x);
@@ -1286,7 +1302,7 @@ export class World {
     const kind = this.seasonLook.deco, { w, foot } = World.DECO;
     if (kind === "xmas") {
       const img = this.images.get("sync:xm_string"), wr = this.images.get("sync:xm_wreath");
-      if (img) for (const [x, y, sw] of World.XMAS_STRINGS) { const sp = this.syncSprite("xm_string", x, y + sw * img.height / img.width * 0.9, sw, 2, "deco-xmas"); if (sp) this.decoSpr.push(sp); }
+      if (img) for (const [x, y, sw] of this.xmasStrings) { const sp = this.syncSprite("xm_string", x, y + sw * img.height / img.width * 0.9, sw, 2, "deco-xmas"); if (sp) this.decoSpr.push(sp); }
       if (wr) for (const [x, y, sw] of World.XMAS_WREATHS) { const sp = this.syncSprite("xm_wreath", x, y + sw * wr.height / wr.width / 2, sw, 2, "deco-xmas"); if (sp) this.decoSpr.push(sp); }
     }
     for (const x of this.decoXs()) { const sp = this.syncSprite("deco_" + kind, x, foot, w, foot, "deco-" + kind); if (sp) this.decoSpr.push(sp); }
@@ -2092,11 +2108,13 @@ export class World {
         for (let px = 0; px < end; px += tilePx) {
           const pw = Math.min(tilePx, end - px);
           const tex = this.makeTexture(l.name, pw, ph, (ctx) => {
-            for (const sp of (l.sprites ?? []).filter((q) => !q.top)) {
+            for (const sp0 of (l.sprites ?? []).filter((q) => !q.top)) {
               // ảnh AI (nhà, vỉa hè, đường): vẽ dưới khúc SVG; toạ độ nguyên → các mảnh khít nhau
+              const own = sp0.id === "h6" && this.shopStage === "open" ? this.images.get("sync:shop_open") : undefined;
+              const sp = own ? { ...sp0, ...World.SHOP_OPEN } : sp0;
               const sx0 = Math.floor(sp.x * rs) - px, sx1 = Math.ceil((sp.x + sp.w) * rs) - px;
               if (sx1 <= 0 || sx0 >= pw) continue;
-              const img = this.images.get("spr:" + sp.file);
+              const img = own ?? this.images.get("spr:" + sp.file);
               if (!img) continue;
               const sy0 = Math.floor(sp.y * rs) - py0, sh = Math.ceil((sp.y + sp.h) * rs) - Math.floor(sp.y * rs);
               ctx.save();

@@ -975,6 +975,18 @@ Chủ app xem bản 1.16 trên TestFlight (25/12) và góp ý ba việc.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký 1.16)
 
+## 0.101.108: khai trương mặt bằng mà phố vẫn như cũ (cho bản 1.17)
+
+Người chơi "ki te" hỏi qua email sáng 26/12: "Chức năng mở mặt bằng thuê có tác dụng gì, tại sao mở xong nó vẫn như cũ".
+
+- **Nguyên nhân:** từ 0.101.87–0.101.88 đã bỏ mặt tiền và bảng hiệu vẽ bằng mã, nhưng không có gì thay vào. Khai trương xong căn nhà vẫn đóng cửa cuốn, treo bảng "CHO THUÊ". Tác dụng (khách +25%, chờ lâu hơn 30%) vẫn chạy ngầm. Phần "Vào quán" gỡ ở bản 1.15 mà trang hướng dẫn vẫn bảo bấm.
+- **Sửa:** khi đã khai trương, tranh phố vẽ mặt tiền chibi `shop_open.png` thay cho `h6.png` (`World.SHOP_OPEN`), tên quán chèn lên bảng gỗ, tối có quầng sáng ở cửa, dây đèn Noel dời lên trên lan can. Ván đã khai trương từ trước tự hiện đúng. Chỗ chạm trước nhà đổi tên: Mặt bằng cho thuê, Đang sửa sang, Quán của bạn.
+- **Bảng Giấc mơ có mặt bằng** ghi rõ mở quán được gì (trước và sau khi ký), và rằng vẫn bán ở xe cà phê.
+- **Trang web:** sửa mục hướng dẫn, thêm hỏi đáp.
+- Kiểm thử: `tests/fix108_shop.spec.ts` (so điểm ảnh căn nhà), `phase50` cập nhật.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (hướng dẫn, hỏi đáp, nhật ký 1.17)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

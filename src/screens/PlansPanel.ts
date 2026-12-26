@@ -35,7 +35,7 @@ export class PlansPanel extends Modal {
       dr.dataset.plan = "dream";
       const di = el("div", "up-info", dr);
       el("strong", "plan-name", di, "Giấc mơ: quán có chỗ ngồi");
-      el("span", "up-tier", di, "Thuê mặt bằng cho thuê giữa phố, sửa sang rồi khai trương quán có bàn ghế.");
+      el("span", "up-tier", di, "Thuê mặt bằng cho thuê giữa phố, sửa sang rồi khai trương: khách đông hơn, chờ lâu hơn.");
       button("primary", dr, "Xem mặt bằng", () => this.act.dream!()).dataset.plan = "dream-open";
     }
     const h = el("div", "plan-card" + (this.plans.helper ? " on" : ""), this.body);

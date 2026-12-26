@@ -64,11 +64,12 @@ test("Phase 50: giấc mơ có mặt bằng — ký thuê, sửa sang, khai trư
   await expect(page.locator(".toast")).toContainText("Chơi tiếp thôi");
   expect(await G(page, "[D.stage, D.openedDay, D.ended, s.reputation - " + rep0 + ", D.rateMul(3), D.rateMul(4), D.patienceMul]")).toEqual(["open", 3, true, 10, 1.5, 1.25, 1.3]);
 
-  // --- quán mới trên phố (0.101.88): không còn vẽ mặt tiền hay bảng hiệu bằng mã ---
+  // --- quán mới trên phố (0.101.108): căn nhà cho thuê đổi thành quán, bảng gỗ có tên quán, không vẽ thêm bằng mã ---
   await G(page, "(w.setLimit(3600), w.placePlayer({ x: 2960, y: 1420 }), step(30), 0)");
   const shop = await G(page, "w.shopShown");
   expect(shop.stage).toBe("open");
-  expect(shop.texts).toEqual([]);
+  expect(shop.texts).toEqual([(await G(page, "b.achievements.profile.shop")).toUpperCase()]);
+  expect(await G(page, "w.hotspots.find((h) => h.id === 'forrent').name")).toBe("Quán của bạn");
   expect(shop.visible).toBe(false);
   await page.waitForTimeout(400);
   await page.screenshot({ path: shot(info, "quan_moi") });
@@ -76,6 +77,7 @@ test("Phase 50: giấc mơ có mặt bằng — ký thuê, sửa sang, khai trư
   // --- vào lại mặt bằng: thông tin quán, xem lại màn kết ---
   await G(page, "(b.visit(w.hotspots.find((h) => h.id === 'forrent')), 0)");
   await expect(panel.locator('[data-dream="opened"]')).toContainText("đã khai trương ngày 3");
+  await expect(panel.locator('[data-dream="gains"]')).toContainText("đông hơn tới 25%");
   await panel.locator('[data-dream="ending"]').tap();
   await expect(panel.locator('[data-dream="end"]')).toBeVisible();
   await panel.locator('[data-dream="continue"]').tap();
