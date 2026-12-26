@@ -65,3 +65,4 @@ def equip():
         cv.save(f"{BREW}/prop_{n}.png", optimize=True)
 
 if __name__ == "__main__":
+    hands(); equip()
