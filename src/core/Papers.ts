@@ -112,11 +112,11 @@ export class Papers {
   upgradeNeeds(id: string, nextTier: number): string | null {
     if (nextTier >= 2 && !this.valid("biz")) return "Cần Đăng ký hộ kinh doanh";
     if (id === "machine" && nextTier >= 2 && !this.valid("fire")) return "Cần bình chữa cháy & biên bản phòng cháy";
-    if (id === "machine" && nextTier >= 2 && !this.valid("power")) return "Cần Hợp đồng mua điện cho quầy (Điện lực)";
+    if (id === "machine" && nextTier >= 2 && !this.valid("power")) return "Cần Hợp đồng mua điện (Điện lực)";
     return null;
   }
   /** Điều kiện để đặt đồ trang trí lên vỉa hè. */
-  decorNeeds(): string | null { return this.valid("sidewalk") ? null : "Cần Giấy phép sử dụng tạm thời vỉa hè"; }
+  decorNeeds(): string | null { return this.valid("sidewalk") ? null : "Cần Giấy phép vỉa hè"; }
 
   // ---- thuế ----
   get tax(): TaxState | undefined { return this.data.tax; }

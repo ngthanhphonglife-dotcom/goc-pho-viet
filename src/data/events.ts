@@ -16,7 +16,7 @@ export const EVENTS: EventDef[] = [
   // ------------------------------------------------------------ phòng trọ, nợ nần (nối với Phase 30)
   {
     id: "rent-late", title: "Bà Tám gõ cửa", who: "story/p_batam", name: "Bà Tám chủ trọ",
-    text: (c) => `Mới sáng sớm bà Tám chủ trọ đã đứng trước cửa phòng. “${c.name} nè, tiền trọ tuần rồi còn thiếu đó nghen. Bà biết con mới ra làm ăn, nhưng bà cũng phải đóng tiền điện nước cho cả dãy.”`,
+    text: (c) => `Bà Tám chủ trọ đứng trước cửa phòng: “${c.name} nè, tiền trọ tuần rồi còn thiếu đó nghen. Bà cũng phải đóng tiền điện nước.”`,
     choices: [
       { text: "Xin bà cho khất, tuần sau con gom đủ.", effects: [{ t: "flag", id: "rent-promise" }], result: "Bà Tám thở dài: “Thôi được, bà ghi sổ. Tuần sau nhớ nghen con.” Lời hứa đã nói ra, phải lo mà giữ." },
       { text: "Gửi bà trước 100.000đ.", need: need(100_000), effects: [{ t: "money", n: -100_000 }, { t: "arrears", n: -100_000 }, { t: "rep", n: 1 }], result: "Bà Tám nhận tiền, nét mặt dịu lại: “Có nhiêu trả nhiêu vậy là biết điều. Bà nói tốt cho con với mấy phòng bên.”" },
@@ -25,7 +25,7 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: "rent-yard", title: "Không còn chỗ gửi xe", who: "story/p_batam", name: "Bà Tám chủ trọ", art: "story/room",
-    text: () => "“Ba tuần rồi đó con.” Bà Tám nói chậm rãi. “Bà không đuổi, nhưng cái sân bà phải cho người khác thuê gửi xe. Từ mai con gửi xe cà phê bên bãi ngoài đường lớn, sáng đẩy qua.” Gửi xa thì tám giờ mới mở quầy được, cho tới khi trả hết tiền trọ còn thiếu.",
+    text: () => "“Ba tuần rồi đó con. Sân bà phải cho người khác thuê gửi xe.” Gửi xe xa thì 8 giờ mới mở quầy được, cho tới khi trả hết tiền trọ.",
     choices: [
       { text: "Dạ con hiểu. Con sẽ ráng trả sớm.", effects: [{ t: "flag", id: "yard-lost" }], result: "Chiếc xe nằm ngoài bãi lạ, đêm đó khó ngủ. Trả hết tiền trọ còn thiếu thì bà Tám cho gửi lại trong sân." },
       { text: "Gọi mẹ hỏi mượn tiền trả trọ.", need: (c) => (c.loan("family") ? "Đang mượn mẹ một khoản rồi" : null), effects: [{ t: "flag", id: "yard-lost" }, { t: "later", event: "mom-call", days: 1 }], result: "Mẹ nghe máy, im một lúc rồi nói: “Mai mẹ gọi lại.” Mở Sổ thu chi để mượn mẹ và trả tiền trọ." },
@@ -43,7 +43,7 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: "mom-visit", title: "Mẹ lên thăm", who: "story/p_me", name: "Mẹ",
-    text: (c) => `Sáng ra đã thấy mẹ đứng ngay đầu hẻm, tay xách giỏ. “Mẹ lên coi tận mắt cho chắc.” Mẹ nhìn chiếc xe “${c.shop}”, nhìn cái nón của con, không nói gì.`,
+    text: (c) => `Mẹ đứng ngay đầu hẻm, tay xách giỏ: “Mẹ lên coi tận mắt cho chắc.” Mẹ nhìn chiếc xe “${c.shop}”, không nói gì.`,
     choices: [
       { text: "Mời mẹ ngồi, pha cho mẹ ly cà phê ngon nhất.", effects: [{ t: "mod", id: "mom", rate: 1.1, days: 2, note: "Mẹ phụ mời khách" }, { t: "rep", n: 2 }], result: "Mẹ uống hết ly, rồi xắn tay áo lau bàn, mời khách như đã bán cả đời. “Cực mà con vui là được.”" },
       { text: "Thú thật với mẹ là hôm trước con nói chưa đúng.", effects: [{ t: "extend", kind: "family", days: 7 }, { t: "rep", n: 1 }, { t: "flag", id: "mom-knows" }], result: "Mẹ cốc nhẹ lên đầu: “Lần sau có sao nói vậy.” Rồi mẹ để lại giỏ đồ ăn, dặn ăn uống cho đàng hoàng." },
@@ -51,7 +51,7 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: "mom-gift", title: "Quà dưới quê", who: "story/p_me", name: "Mẹ",
-    text: () => "Xe đò giao lên một thùng giấy cột dây kỹ càng. Bên trong là đường thốt nốt, mấy trái tắc sau vườn và tờ giấy mẹ viết: “Của nhà trồng, bán cho khách thử.”",
+    text: () => "Xe đò giao lên một thùng quà: đường thốt nốt, tắc sau vườn và mảnh giấy mẹ viết: “Của nhà trồng, bán cho khách thử.”",
     choices: [
       { text: "Đem ra pha bán liền.", effects: [{ t: "stock", id: "sugar", n: 300 }, { t: "stock", id: "kumquat", n: 20 }, { t: "mod", id: "mom-gift", rate: 1.06, days: 3, note: "Khách khen vị quê" }], result: "Khách hỏi sao trà tắc bữa nay thơm lạ. Kể chuyện mẹ gửi, ai cũng cười." },
       { text: "Cất làm của để dành.", effects: [{ t: "stock", id: "sugar", n: 300 }, { t: "stock", id: "kumquat", n: 20 }], result: "Thùng quà nằm gọn trong góc xe. Mỗi lần mở ra lại nhớ nhà một chút." },
@@ -60,7 +60,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "bank-visit", title: "Chị Hạnh ghé quầy", who: "story/p_hanh", name: "Chị Hạnh, Quỹ tín dụng phường",
     when: (c) => c.loan("bank") && !c.bankLate, weight: 1, cooldown: 14,
-    text: () => "Chị Hạnh bên Quỹ tín dụng phường đi ngang, ghé mua ly cà phê. “Chị đi thăm các hộ vay cho biết tình hình thôi, em cứ bán bình thường. Kỳ góp tối Chủ Nhật em nhớ nha.”",
+    text: () => "Chị Hạnh bên Quỹ tín dụng ghé mua cà phê: “Chị đi thăm các hộ vay thôi. Kỳ góp tối Chủ Nhật em nhớ nha.”",
     choices: [
       { text: "Cảm ơn chị, em nhớ lịch rồi.", effects: [{ t: "rep", n: 1 }], result: "Chị Hạnh ghi vài dòng vào sổ, khen quầy gọn gàng rồi đi tiếp sang hộ khác." },
       { text: "Hỏi chị cách trả sớm cho đỡ nợ.", effects: [{ t: "flag", id: "bank-tip" }], result: "“Trả sớm lúc nào cũng được, em vào Sổ thu chi bấm Trả hết, không mất thêm phí.” Chị nói rõ ràng từng khoản một." },
@@ -68,7 +68,7 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: "bank-late", title: "Quỹ tín dụng mời làm việc", who: "story/p_hanh", name: "Chị Hạnh, Quỹ tín dụng phường",
-    text: () => "Chị Hạnh tới, lần này mang theo hồ sơ. “Kỳ vừa rồi em trả chưa đủ. Theo quy định quỹ tính phí trễ hẹn, và chị phải lập biên bản nhắc. Em tính sao cho kỳ tới?”",
+    text: () => "Chị Hạnh mang theo hồ sơ: “Kỳ vừa rồi em trả chưa đủ nên quỹ tính phí trễ hẹn. Em tính sao cho kỳ tới?”",
     choices: [
       { text: "Cam kết kỳ tới trả đủ cả phần thiếu.", effects: [{ t: "flag", id: "bank-promise" }], result: "Chị Hạnh đưa biên bản cho ký. “Chị tin em. Nhưng trễ thêm lần nữa là quỹ không cho vay tiếp đâu.”" },
       { text: "Xin giãn lịch: mỗi kỳ trả ít hơn, trả lâu hơn.", effects: [{ t: "stretch" }, { t: "rep", n: -1 }], result: "Quỹ đồng ý giãn lịch theo đúng quy định, có tính thêm chút phí. Mỗi kỳ nhẹ hơn, nhưng mang nợ lâu hơn." },
@@ -79,7 +79,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "old-boss", title: "Sếp cũ đi ngang", who: "story/p_boss", name: "Anh Quân, sếp cũ",
     when: (c) => c.day >= 4, once: true, weight: 2,
-    text: (c) => `Chiếc xe hơi dừng lại sát lề. Anh Quân, sếp cũ, hạ kính: “${c.name} hả? Bỏ phòng máy lạnh ra đứng đây thiệt hả em? Chỗ cũ anh vẫn để trống đó.”`,
+    text: (c) => `Anh Quân, sếp cũ, hạ kính xe hơi: “${c.name} hả? Bỏ phòng máy lạnh ra đây thiệt hả em? Chỗ cũ anh vẫn để trống đó.”`,
     choices: [
       { text: "Cảm ơn anh, em quyết rồi. Anh uống thử ly cà phê em pha.", effects: [{ t: "rep", n: 2 }, { t: "flag", id: "boss-respect" }], result: "Anh Quân uống một ngụm, gật gù: “Được đó. Làm gì cũng làm cho tới nghen em.” Lần đầu tiên thấy sếp cười thật." },
       { text: "Nhờ anh giới thiệu quầy với mọi người trong công ty.", effects: [{ t: "mod", id: "office", rate: 1.1, days: 5, note: "Dân văn phòng cũ ghé ủng hộ" }, { t: "later", event: "colleague-order", days: 3 }], result: "“Để anh nhắn nhóm công ty.” Mấy hôm sau, toàn gương mặt quen ghé mua, vừa uống vừa hỏi han." },
@@ -97,7 +97,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "colleague-order", title: "Đơn đặt cho cả phòng", who: "story/p_mate", name: "Chị Vy, đồng nghiệp cũ",
     when: (c) => c.day >= 6 && c.level >= 1, cooldown: 12,
-    text: () => "Chị Vy, đồng nghiệp cũ, nhắn: “Sáng mai phòng chị họp sớm, em làm giúp 15 ly cà phê sữa giao tận nơi được không? Chị trả 400.000đ.” Muốn nhận thì sáng mai phải có sẵn ít nhất 300g cà phê hạt và 15 ly nhựa.",
+    text: () => "Chị Vy nhắn: “Sáng mai giao giúp chị 15 ly cà phê sữa nha, chị trả 400.000đ.” Sáng mai phải có sẵn 300g cà phê hạt và 15 ly nhựa.",
     choices: [
       { text: "Nhận đơn. Sáng mai giao.", effects: [{ t: "later", event: "order-due", days: 1 }, { t: "flag", id: "order-taken" }], result: "“Tuyệt! Chị báo cả phòng rồi nha.” Tối nay nhớ kiểm kho: 300g cà phê hạt, 15 ly nhựa." },
       { text: "Từ chối khéo: em chưa đủ sức làm đơn lớn.", effects: [{ t: "rep", n: 1 }], result: "“Không sao, em nói thật vậy chị quý. Khi nào làm được nhắn chị.”" },
@@ -118,7 +118,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "rain-leak", title: "Mái bạt dột", who: "chars/portrait_chutu", name: "Chú Tư",
     when: (c) => rain(c) && c.canopy === 0, cooldown: 8, weight: 2,
-    text: () => "Mưa từ khuya. Sáng ra tấm bạt cũ trên xe thủng một lỗ, nước nhỏ tong tong ngay chỗ khách đứng. Chú Tư đi ngang ngó lên: “Cái này không lo là ướt hết khách đó con.”",
+    text: () => "Mưa từ khuya, tấm bạt trên xe thủng một lỗ. Chú Tư ngó lên: “Cái này không lo là ướt hết khách đó con.”",
     choices: [
       { text: "Mua miếng bạt vá tạm (50.000đ).", need: need(50_000), effects: [{ t: "money", n: -50_000 }], result: "Vá xong, nước hết nhỏ. Tạm ổn, nhưng muốn chắc thì phải nâng cấp mái che." },
       { text: "Nhờ Chú Tư dán giúp bằng keo vá xe.", need: (c) => (c.hearts("chutu") >= 1 ? null : "Chưa đủ thân với Chú Tư (cần 1 tim)"), effects: [{ t: "heart", who: "chutu", n: 6 }], result: "Chú Tư lấy miếng ruột xe cũ, dán hai phút là xong. “Hàng xóm với nhau, tiền bạc gì.”" },
@@ -137,7 +137,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "power-cut", title: "Thông báo cúp điện", who: "story/p_totruong", name: "Bác Sáu tổ trưởng",
     when: (c) => c.day >= 5, cooldown: 12,
-    text: () => "Bác Sáu tổ trưởng dân phố đi từng nhà phát giấy: Điện lực sửa đường dây, cả dãy phố cúp điện từ sáng tới trưa. Tiệm tạp hoá không làm đá được, đá viên trong xe chỉ còn chừng đó.",
+    text: () => "Bác Sáu tổ trưởng báo tin: cả phố cúp điện từ sáng tới trưa. Không ai làm đá được, đá viên trong xe chỉ còn chừng đó.",
     choices: [
       { text: "Chạy ra đầu chợ mua thêm đá (40.000đ).", need: need(40_000), effects: [{ t: "service", force: "dienluc", label: "Sửa đường dây điện", stay: 9 }, { t: "money", n: -40_000 }, { t: "stock", id: "ice", n: 60 }, { t: "mod", id: "power", rate: 1.1, days: 1, note: "Cả phố cúp điện, chỉ quầy mình có đồ mát" }], result: "Trời nóng, cả dãy phố không quạt không máy lạnh. Quầy mình có đá, khách kéo tới đông hẳn." },
       { text: "Bán tới đâu hay tới đó.", effects: [{ t: "service", force: "dienluc", label: "Sửa đường dây điện", stay: 9 }, { t: "mod", id: "power", rate: 0.9, days: 1, note: "Cúp điện, thiếu đá" }], result: "Tới giữa buổi là hết đá. Mấy vị khách quen đành hẹn bữa khác." },
@@ -146,7 +146,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "rumor-good", title: "Được khen trên mạng", who: "chars/portrait_mai", name: "Mai",
     when: (c) => c.cups >= 15 && c.level >= 1, cooldown: 10, weight: 2,
-    text: (c) => `Mai chìa điện thoại: “Coi nè, có bạn đăng hình ly cà phê của “${c.shop}” lên nhóm ăn uống của quận, cả trăm lượt thích!” Dưới bài có người hỏi địa chỉ.`,
+    text: (c) => `Mai chìa điện thoại: “Coi nè, có bạn đăng hình cà phê của “${c.shop}”, cả trăm lượt thích!” Dưới bài có người hỏi địa chỉ.`,
     choices: [
       { text: "Vào cảm ơn và mời bạn đó quay lại, tặng một ly.", need: (c) => (c.stock("beans") >= 20 ? null : "Hết cà phê hạt để pha tặng"), effects: [{ t: "stock", id: "beans", n: -20 }, { t: "mod", id: "buzz", rate: 1.15, days: 3, note: "Được khen trên mạng" }, { t: "rep", n: 2 }], result: "Bạn ấy quay lại thật, còn dẫn theo cả nhóm. Ba hôm liền quầy đông chưa từng thấy." },
       { text: "Thả tim rồi lo bán tiếp.", effects: [{ t: "mod", id: "buzz", rate: 1.07, days: 2, note: "Được khen trên mạng" }], result: "Vài người tìm tới theo bài đăng. Cũng vui." },
@@ -155,7 +155,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "rumor-bad", title: "Bị chê trên nhóm khu phố", who: "story/p_khachla", name: "Một vị khách",
     when: (c) => c.flag("_lost3"), cooldown: 7, weight: 3,
-    text: (c) => `Có người viết trên nhóm khu phố: “Quầy “${c.shop}” bữa qua để khách đứng chờ cả buổi, bỏ về luôn.” Bên dưới vài người vô hỏi có thật không.`,
+    text: (c) => `Có người viết trên nhóm khu phố: “Quầy “${c.shop}” để khách chờ cả buổi, bỏ về luôn.” Vài người vô hỏi có thật không.`,
     choices: [
       { text: "Nhận lỗi công khai, hứa pha nhanh hơn.", effects: [{ t: "rep", n: 1 }, { t: "mod", id: "rumor", rate: 0.96, days: 1, note: "Bị chê chờ lâu" }], result: "Vài người vô khen: “Chủ quán biết nhận lỗi là hiếm đó.” Chuyện lắng xuống nhanh." },
       { text: "Mời vị khách đó quay lại, tặng một ly (25.000đ).", need: need(25_000), effects: [{ t: "money", n: -25_000 }, { t: "rep", n: 2 }], result: "Vị khách quay lại, uống xong sửa luôn bài viết: “Quán có tâm, bữa đó đông quá thôi.”" },
@@ -174,7 +174,7 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: "wallet-thanks", title: "Chủ chiếc ví", who: "story/p_khachla", name: "Anh Tín",
-    text: (c) => (c.flag("wallet-late") ? "Một anh hớt hải chạy tới: “Em ơi, anh rớt cái ví ở đây ba bữa trước, tìm khắp nơi rồi!” Chiếc ví vẫn nằm dưới ghế, lấm bụi. Anh cầm lên, nhìn mình hơi lạ." : "Một anh ghé quầy, tay cầm chiếc ví nâu: “Anh là Tín, chủ cái ví. Nhờ em mà anh khỏi phải làm lại cả mớ giấy tờ.”"),
+    text: (c) => (c.flag("wallet-late") ? "Một anh hớt hải chạy tới: “Anh rớt cái ví ở đây ba bữa trước!” Chiếc ví vẫn nằm dưới ghế. Anh cầm lên, nhìn mình hơi lạ." : "Một anh ghé quầy, tay cầm chiếc ví nâu: “Anh là Tín, chủ cái ví. Nhờ em mà anh khỏi phải làm lại cả mớ giấy tờ.”"),
     choices: [
       { text: "Dạ, của anh thì trả anh thôi ạ.", effects: [{ t: "rep", n: 2 }, { t: "mod", id: "honest", rate: 1.08, days: 4, note: "Tiếng thật thà lan ra" }], result: "Anh Tín kể chuyện cho cả công ty. Mấy hôm sau, nhiều người lạ ghé mua, nói: “Nghe kể quán này thật thà.”" },
       { text: "Xin lỗi vì đã không lo liệu sớm hơn.", need: (c) => (c.flag("wallet-late") ? null : "Mình đã lo liệu đàng hoàng rồi"), effects: [{ t: "rep", n: -1 }], result: "Anh Tín gật đầu, đếm lại tiền, không thiếu đồng nào. “Lần sau thấy thì báo liền giúp nha em.” Ngượng thật." },
@@ -183,7 +183,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "noise", title: "Bà con góp ý", who: "story/p_totruong", name: "Bác Sáu tổ trưởng",
     when: (c) => c.day >= 7 && c.cups >= 12, cooldown: 14,
-    text: () => "Bác Sáu tổ trưởng ghé quầy, nói nhỏ nhẹ: “Tối qua khách của con ngồi nói cười hơi lớn, mấy nhà có con nhỏ có ý kiến. Bác nhắc trước để con liệu, chớ để bà con làm đơn thì phiền.”",
+    text: () => "Bác Sáu tổ trưởng nói nhỏ nhẹ: “Tối qua khách của con hơi ồn, mấy nhà có con nhỏ có ý kiến. Bác nhắc trước để con liệu.”",
     choices: [
       { text: "Làm tấm bảng “Sau 21 giờ xin nói nhỏ” (30.000đ).", need: need(30_000), effects: [{ t: "money", n: -30_000 }, { t: "rep", n: 2 }, { t: "flag", id: "quiet-sign" }], result: "Tấm bảng nhỏ treo lên, khách đọc xong tự hạ giọng. Bác Sáu đi ngang gật đầu hài lòng." },
       { text: "Dạ, con sẽ nhắc khách.", effects: [{ t: "later", event: "noise-2", days: 4 }], result: "Bác Sáu cười: “Ờ, bác tin con.” Lời nói miệng thì dễ quên, nhất là lúc đông khách." },
@@ -219,7 +219,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "students", title: "Xin ngồi học nhờ", who: "chars/portrait_lan", name: "Lan",
     when: (c) => c.day >= 5 && c.weekday <= 5, cooldown: 12,
-    text: () => "Lan và Nam ôm cặp đứng xớ rớ: “Anh chị ơi, nhà tụi em đang sửa, ồn quá. Tụi em ngồi học ở ghế quầy mình giờ vắng khách được không ạ? Tụi em không có tiền mua nước đâu…”",
+    text: () => "Lan và Nam ôm cặp: “Nhà tụi em đang sửa, ồn quá. Giờ vắng khách tụi em ngồi học ở quầy mình được không ạ?”",
     choices: [
       { text: "Ngồi đi, có gì đâu.", effects: [{ t: "heart", who: "lan", n: 6 }, { t: "heart", who: "nam", n: 6 }, { t: "mod", id: "students", rate: 1.05, days: 3, note: "Quầy có tụi nhỏ ngồi học, vui hẳn" }], result: "Hai đứa ngồi học ngoan, người qua đường thấy quầy có khách lại ghé vô. Cô giáo tụi nó cũng tới mua ủng hộ." },
       { text: "Ngồi được, nhưng giờ đông thì nhường ghế nha.", effects: [{ t: "heart", who: "lan", n: 3 }, { t: "heart", who: "nam", n: 3 }], result: "“Dạ tụi em biết rồi ạ!” Tới giờ tan tầm, hai đứa tự dọn cặp đứng dậy." },
@@ -250,7 +250,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "m-dream", title: "Vị khách sành cà phê", who: "chars/portrait_ongbay", name: "Ông Bảy",
     when: (c) => c.motive === "dream" && c.day >= 6, once: true, weight: 2,
-    text: () => "Ông Bảy nhấp một ngụm, chép miệng: “Pha có tay đó. Nhưng hạt rang hơi non. Hồi trẻ ông rang cà phê bằng chảo gang, thêm chút bơ… Cháu muốn nghe không?”",
+    text: () => "Ông Bảy nhấp một ngụm: “Pha có tay đó, nhưng hạt rang hơi non. Hồi trẻ ông rang bằng chảo gang… Cháu muốn nghe không?”",
     choices: [
       { text: "Dạ ông chỉ con với, con ghi lại liền.", effects: [{ t: "rep", n: 3 }, { t: "mod", id: "roast", rate: 1.08, days: 4, note: "Cà phê thơm hơn nhờ mẹo của ông Bảy" }, { t: "flag", id: "roast-tip" }], result: "Ngồi nghe ông kể cả buổi. Hôm sau thử rang theo, cả con phố thơm lừng." },
       { text: "Dạ, con cảm ơn ông, để bữa khác ạ.", effects: [], result: "Ông Bảy gật gù uống hết ly rồi chống gậy đi. Tiếc là hôm đó đông khách quá." },
@@ -278,7 +278,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "bean-price", title: "Cà phê hạt lên giá", who: "chars/portrait_coba", name: "Cô Ba",
     when: (c) => c.day >= 9, cooldown: 16,
-    text: () => "Cô Ba báo tin không vui: “Trên rẫy mất mùa, mối hàng nào cũng tăng giá. Từ hôm nay nguyên liệu cô phải bán nhích lên chừng một phần mười, được năm bữa nữa mới về giá cũ.”",
+    text: () => "Cô Ba báo tin: “Trên rẫy mất mùa. Từ hôm nay nguyên liệu tăng chừng một phần mười, năm bữa nữa mới về giá cũ.”",
     choices: [
       { text: "Dạ, con mua như thường thôi.", effects: [{ t: "mod", id: "cost", rate: 1, cost: 1.12, days: 5, note: "Mối hàng tăng giá" }], result: "Buôn bán có lúc lên lúc xuống. Mấy ngày này tính toán mua vừa đủ dùng." },
       { text: "Sáng sớm chạy ra chợ đầu mối lấy hàng giá gốc.", effects: [{ t: "mod", id: "cost", rate: 1, cost: 0.94, days: 5, note: "Lấy hàng tận chợ đầu mối" }, { t: "skip", to: H(7, 30) }], result: "Dậy từ bốn giờ, chở hàng về tới nơi đã bảy rưỡi. Cực, nhưng năm ngày tới giá nhập còn rẻ hơn thường lệ." },
@@ -287,17 +287,17 @@ export const EVENTS: EventDef[] = [
   {
     id: "law-coba", title: "Thùng hàng của Cô Ba", who: "chars/portrait_coba", name: "Cô Ba", slot: "day",
     when: (c) => c.day >= 3, cooldown: 10, weight: 2,
-    text: () => "Xe hàng vừa giao tới, Cô Ba bày thùng mì, thùng nước ngọt tràn hết ra vỉa hè, người đi bộ phải bước xuống lòng đường. Đầu phố, anh trật tự đô thị đang đi tới.",
+    text: () => "Cô Ba bày thùng mì, nước ngọt tràn hết ra vỉa hè. Đầu phố, anh trật tự đô thị đang đi tới.",
     choices: [
       { text: "Chạy qua phụ cô khuân hết vô trong.", effects: [{ t: "heart", who: "coba", n: 8 }, { t: "rep", n: 1 }], result: "Hai cô cháu khuân vừa kịp. Anh trật tự đi ngang gật đầu chào. Cô Ba dúi cho bịch kẹo: “May có con.”" },
       { text: "Đang đông khách, đành đứng nhìn.", effects: [{ t: "law", who: "coba", kind: "sidewalk" }], result: "Anh trật tự dừng lại trước tiệm tạp hoá, rút sổ ra. Quen biết cả phố, nhưng lỗi nào thì xử lý theo lỗi đó." },
-      { text: "Ra nói đỡ giùm cô với anh trật tự.", effects: [{ t: "law", who: "coba", kind: "sidewalk" }, { t: "heart", who: "coba", n: 3 }], result: "Anh trật tự nghe hết rồi ôn tồn: “Tôi hiểu, nhưng ai tôi cũng làm như nhau, hôm qua tôi vừa lập biên bản một anh đi xe hơi đó.” Cô Ba thì vẫn cảm ơn vì mình đã lên tiếng." },
+      { text: "Ra nói đỡ giùm cô với anh trật tự.", effects: [{ t: "law", who: "coba", kind: "sidewalk" }, { t: "heart", who: "coba", n: 3 }], result: "Anh trật tự ôn tồn: “Tôi hiểu, nhưng ai tôi cũng làm như nhau.” Cô Ba vẫn cảm ơn vì mình đã lên tiếng." },
     ],
   },
   {
     id: "law-quan", title: "Xe hơi trước quầy", who: "story/p_boss", name: "Anh Quân, sếp cũ", slot: "day",
     when: (c) => c.day >= 5 && c.flag("boss-respect"), cooldown: 12,
-    text: () => "Chiếc xe hơi của anh Quân tấp ngay vạch cấm đậu trước quầy. Anh hạ kính: “Cho anh hai ly mang đi, nhanh nha, anh đậu tạm một chút thôi.” Cuối phố, chú cảnh sát giao thông đang nhìn về phía này.",
+    text: () => "Anh Quân tấp xe hơi ngay vạch cấm đậu: “Cho anh hai ly mang đi, nhanh nha!” Cuối phố, chú cảnh sát giao thông đang nhìn về phía này.",
     choices: [
       { text: "Nhờ anh dời xe qua chỗ được đậu, em mang ra tận nơi.", effects: [{ t: "rep", n: 1 }, { t: "money", n: 50_000 }], result: "Anh Quân cười: “Ờ, em nói đúng.” Xe dời đi mười mét, mình mang hai ly ra tận cửa xe. Anh trả tiền, khỏi thối." },
       { text: "Pha thật nhanh cho anh đi.", effects: [{ t: "law", who: "quan", kind: "park" }, { t: "money", n: 50_000 }], result: "Chưa kịp đậy nắp ly thì chú cảnh sát giao thông đã tới bên cửa xe. Giám đốc hay ai thì cũng mời xuất trình giấy tờ như nhau." },
@@ -306,7 +306,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "law-me", title: "Xe khách tràn xuống đường", who: "chars/portrait_csgt", name: "Cảnh sát giao thông", slot: "day",
     when: (c) => c.day >= 4 && c.cups >= 10, cooldown: 8, weight: 2,
-    text: () => "Giờ đông, khách dựng xe máy tràn từ vỉa hè xuống cả lòng đường trước quầy. Chú cảnh sát giao thông đi bộ lại: “Xe của khách quầy mình phải không em? Em sắp xếp lại giúp, kẻo cản đường xe buýt.”",
+    text: () => "Xe máy của khách tràn xuống lòng đường. Chú cảnh sát giao thông nói: “Em sắp xếp lại giúp, kẻo cản đường xe buýt.”",
     choices: [
       { text: "Dạ, em ra xếp xe lại liền.", effects: [{ t: "rep", n: 1 }], result: "Mất năm phút xếp xe thành hàng trong vạch. Chú cảnh sát gật đầu: “Vậy là được, cảm ơn em.”" },
       { text: "Xin chú thông cảm, em đang dở tay pha.", effects: [{ t: "law", who: "player", kind: "park" }], result: "“Tôi nhắc rồi, giờ tôi phải làm đúng quy định.” Chú mở sổ. Chủ quầy hay ai cũng vậy thôi." },
@@ -315,7 +315,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "law-ask", title: "Chú Tư nhờ nói giúp", who: "chars/portrait_chutu", name: "Chú Tư",
     when: (c) => c.flag("chutu-fined"), once: true, weight: 4,
-    text: () => "Chú Tư gãi đầu: “Hôm qua chú để mấy chiếc xe sửa dở tràn ra vỉa hè, bị lập biên bản. Con hay bán cà phê cho mấy anh trật tự, con nói giúp chú một tiếng cho họ bỏ qua được không?”",
+    text: () => "Chú Tư gãi đầu: “Chú để xe sửa dở ra vỉa hè nên bị lập biên bản. Con nói giúp một tiếng cho họ bỏ qua được không?”",
     choices: [
       { text: "Con không xin vậy được đâu chú. Để con phụ chú kê lại chỗ sửa xe.", effects: [{ t: "heart", who: "chutu", n: 6 }, { t: "rep", n: 2 }, { t: "skip", to: H(7) }], result: "Hai chú cháu kê lại giá đồ, kẻ vạch phấn chừa lối đi. Chú Tư cười: “Ờ, làm đúng thì khỏi phải xin ai.”" },
       { text: "Xin lỗi chú, chuyện này con không giúp được.", effects: [{ t: "rep", n: 1 }], result: "Chú Tư thở dài rồi cũng gật: “Thôi, chú sai thì chú chịu.” Lát sau chú vẫn qua mua ly cà phê như mọi ngày." },
@@ -325,7 +325,7 @@ export const EVENTS: EventDef[] = [
   {
     id: "faint", title: "Có người xây xẩm", who: "chars/portrait_ongbay", name: "Ông Bảy", slot: "day",
     when: (c) => c.day >= 4 && c.kind === "sunny", cooldown: 14, weight: 2,
-    text: () => "Giữa trưa nắng gắt, ông Bảy đang đi ngang quầy thì lảo đảo, vịn vào thành xe rồi ngồi thụp xuống, mặt tái nhợt. Khách xung quanh nhốn nháo.",
+    text: () => "Giữa trưa nắng gắt, ông Bảy lảo đảo, vịn vào thành xe rồi ngồi thụp xuống, mặt tái nhợt.",
     choices: [
       { text: "Gọi 115, dìu ông vào bóng mát, quạt cho ông.", effects: [{ t: "service", force: "yte", label: "Cấp cứu người say nắng", stay: 7, patient: "ongbay" }, { t: "rep", n: 3 }, { t: "mod", id: "kind", rate: 1.06, days: 3, note: "Bà con nhớ ơn quầy cứu người" }], result: "Xe cứu thương tới sau vài phút. Chị y tá đo huyết áp, cho ông uống nước rồi đưa về trạm theo dõi. “May có cháu gọi sớm.”" },
       { text: "Pha ly nước đường cho ông rồi gọi người nhà.", effects: [{ t: "stock", id: "sugar", n: -20 }, { t: "rep", n: 2 }], result: "Uống hết ly nước, ông Bảy đỡ dần. Con gái ông chạy ra đón, cảm ơn mãi. Lần sau thấy nặng hơn thì phải gọi 115 ngay." },
@@ -337,13 +337,13 @@ export const EVENTS: EventDef[] = [
     when: (c) => c.day >= 6, cooldown: 20,
     text: () => "Chú Tư la lớn: “Cháy! Hộp điện trên cột trước tiệm chú bốc khói kìa!” Khói xám cuộn lên từ mớ dây điện, có mùi nhựa khét.",
     choices: [
-      { text: "Gọi 114 ngay, bảo mọi người tránh xa cột điện.", effects: [{ t: "service", force: "pccc", label: "Dập đám cháy ở hộp điện", stay: 8, fx: "smoke" }, { t: "rep", n: 3 }, { t: "later", event: "smoke-after", days: 1 }], result: "Xe chữa cháy hú còi tới nơi. Các anh lính cứu hoả cắt điện, dập khói gọn trong vài phút. “Gọi sớm vậy là đúng. Cháy điện tuyệt đối không tạt nước.”" },
+      { text: "Gọi 114 ngay, bảo mọi người tránh xa cột điện.", effects: [{ t: "service", force: "pccc", label: "Dập đám cháy ở hộp điện", stay: 8, fx: "smoke" }, { t: "rep", n: 3 }, { t: "later", event: "smoke-after", days: 1 }], result: "Các anh lính cứu hoả cắt điện, dập khói trong vài phút. “Gọi sớm vậy là đúng. Cháy điện tuyệt đối không tạt nước.”" },
       { text: "Chạy đi tìm bình chữa cháy của tiệm tạp hoá.", effects: [{ t: "service", force: "pccc", label: "Dập đám cháy ở hộp điện", stay: 8, fx: "smoke" }, { t: "heart", who: "coba", n: 4 }, { t: "later", event: "smoke-after", days: 1 }, { t: "skip", to: H(7) }], result: "Cô Ba đưa bình, mình xịt được vài hơi thì khói bớt. Cô Ba đã kịp gọi 114; xe chữa cháy tới xử lý nốt và kiểm tra lại cả cột." },
     ],
   },
   {
     id: "smoke-after", title: "Điện lực tới sửa", who: "chars/portrait_dienluc", name: "Thợ điện lực",
-    text: () => "Sáng nay xe thang của Điện lực đậu ngay dưới cột điện hôm qua. Anh thợ gọi vọng xuống: “Tụi anh thay hộp điện mới, chừng một tiếng là có điện lại. Quầy em chịu khó nha!”",
+    text: () => "Anh thợ Điện lực gọi vọng xuống: “Tụi anh thay hộp điện mới, chừng một tiếng là có điện lại. Quầy em chịu khó nha!”",
     choices: [
       { text: "Mang lên mời các anh mấy ly trà đá.", need: (c) => (c.stock("tea") >= 20 ? null : "Hết trà để pha"), effects: [{ t: "stock", id: "tea", n: -20 }, { t: "service", force: "dienluc", label: "Thay hộp điện", stay: 9 }, { t: "rep", n: 2 }], result: "Mấy anh thợ uống trà, làm nhanh hơn cả hẹn. Trước khi đi còn buộc gọn lại mớ dây lòng thòng trước quầy mình." },
       { text: "Dạ, em chờ được.", effects: [{ t: "service", force: "dienluc", label: "Thay hộp điện", stay: 9 }, { t: "mod", id: "power", rate: 0.92, days: 1, note: "Mất điện buổi sáng để sửa cột" }], result: "Một tiếng không điện, mấy món đá xay đành báo hết. Bù lại từ nay cột điện trước quầy an toàn hẳn." },
@@ -351,25 +351,25 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: "law-qltt", title: "Quản lý thị trường kiểm tra", who: "chars/portrait_qltt", name: "Quản lý thị trường",
-    text: (c) => `Chiếc xe công vụ dừng trước quầy. Anh cán bộ quản lý thị trường chào rồi nói: “Hôm nay đội kiểm tra các điểm bán trên phố Hiên Nhà. Em cho anh xem bảng giá của “${c.shop}” và sổ ghi nhập hàng.”`,
+    text: (c) => `Anh cán bộ quản lý thị trường chào: “Em cho anh xem bảng giá của “${c.shop}” và sổ ghi nhập hàng.”`,
     choices: [
-      { text: "Dạ, bảng giá em treo đây, sổ nhập hàng em ghi mỗi ngày.", effects: [{ t: "rep", n: 2 }], result: "Anh đối chiếu giá trên bảng với giá mình đang bán, lật vài trang sổ rồi gật đầu: “Rõ ràng, đầy đủ. Cảm ơn em.” Hôm qua anh cũng kiểm tra tiệm Cô Ba y như vậy." },
-      { text: "Bảng giá em có, còn sổ nhập hàng thì em chưa ghi…", effects: [{ t: "law", who: "player", kind: "price" }, { t: "flag", id: "ledger-todo" }], result: "“Bán hàng thì phải cho khách biết giá và mình biết hàng từ đâu ra.” Anh ghi vào biên bản kiểm tra, đúng như với mọi tiệm khác trên phố." },
+      { text: "Dạ, bảng giá em treo đây, sổ nhập hàng em ghi mỗi ngày.", effects: [{ t: "rep", n: 2 }], result: "Anh đối chiếu bảng giá, lật vài trang sổ rồi gật đầu: “Rõ ràng, đầy đủ. Cảm ơn em.”" },
+      { text: "Bảng giá em có, còn sổ nhập hàng thì em chưa ghi…", effects: [{ t: "law", who: "player", kind: "price" }, { t: "flag", id: "ledger-todo" }], result: "“Bán hàng thì khách phải biết giá, mình phải biết hàng từ đâu ra.” Anh ghi vào biên bản, như với mọi tiệm khác." },
     ],
   },
   // Phase 47: thời tiết lớn — hàng xóm giúp nhau (chỉ tới theo hẹn, do bản tin thời tiết gọi)
   {
     id: "bao-coba", title: "Gió giật bung mái tôn", who: "chars/portrait_coba", name: "Cô Ba", slot: "day",
-    text: () => "Gió giật từng cơn. Một góc mái tôn trước tạp hoá Cô Ba bung ra, đập rầm rầm, thùng mì bên dưới bắt đầu ướt. Cô Ba một mình kéo không nổi.",
+    text: () => "Gió giật từng cơn, một góc mái tôn tạp hoá Cô Ba bung ra, đập rầm rầm. Cô Ba một mình kéo không nổi.",
     choices: [
-      { text: "Chạy qua phụ Cô Ba chằng lại mái, khiêng hàng vào.", effects: [{ t: "heart", who: "coba", n: 8 }, { t: "rep", n: 2 }], result: "Hai cô cháu ướt như chuột lột, nhưng mái đã chằng chắc, hàng khô ráo. Cô Ba dúi vào tay gói mứt gừng: “Có hàng xóm vậy là quý lắm con.”" },
+      { text: "Chạy qua phụ Cô Ba chằng lại mái, khiêng hàng vào.", effects: [{ t: "heart", who: "coba", n: 8 }, { t: "rep", n: 2 }], result: "Hai cô cháu ướt như chuột lột, nhưng hàng khô ráo. Cô Ba dúi vào tay gói mứt gừng: “Có hàng xóm vậy là quý lắm con.”" },
       { text: "Gọi Chú Tư với mấy anh xe ôm cùng qua phụ.", effects: [{ t: "heart", who: "coba", n: 5 }, { t: "heart", who: "chutu", n: 3 }, { t: "rep", n: 1 }], result: "Mỗi người một tay, mười phút là xong. Cả đám đứng trú dưới mái che của quán, cười nói rôm rả." },
       { text: "Giữ quầy mình trước đã, gió lớn quá.", effects: [], result: "Bạn lo giữ quầy. Lát sau Cô Ba cũng tự xoay xở được, nhưng mấy thùng mì ướt hết." },
     ],
   },
   {
     id: "ngap-chutu", title: "Xe chết máy giữa đường ngập", who: "chars/portrait_chutu", name: "Chú Tư", slot: "day",
-    text: () => "Nước ngập tới mắt cá. Xe máy chết máy nằm la liệt, ai cũng dắt bộ. Chú Tư xắn quần đứng trước tiệm sửa xe: “Con ơi, phụ chú đẩy mấy chiếc xe vô lề, rồi pha giùm chú bình trà nóng cho bà con nha!”",
+    text: () => "Nước ngập tới mắt cá, xe chết máy la liệt. Chú Tư gọi: “Con phụ chú đẩy xe vô lề, rồi pha bình trà nóng cho bà con nha!”",
     choices: [
       { text: "Phụ đẩy xe, pha bình trà nóng mời mọi người.", need: (c) => (c.stock("tea") >= 10 ? null : "Không đủ trà (cần 10 g)"), effects: [{ t: "stock", id: "tea", n: -10 }, { t: "heart", who: "chutu", n: 6 }, { t: "rep", n: 3 }, { t: "mod", id: "ngap-tra", rate: 1.06, days: 2, note: "Người ta còn nhắc bình trà nóng hôm ngập" }], result: "Người dắt xe ngang qua được ly trà nóng, ai cũng cảm ơn. Chú Tư sửa xe miễn phí cho mấy đứa học sinh." },
       { text: "Phụ đẩy xe thôi, quán còn phải lo hàng.", effects: [{ t: "heart", who: "chutu", n: 4 }, { t: "rep", n: 1 }], result: "Bạn lội nước đẩy xe một lúc rồi về lo quầy. Chú Tư gật gù: “Được rồi, cảm ơn con.”" },
@@ -378,7 +378,7 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: "nong-tra-da", title: "Trưa nắng như đổ lửa", who: "chars/portrait_kh_ship1", name: "Anh shipper", slot: "day",
-    text: () => "Giữa trưa nắng gắt. Mấy anh shipper, cô bán vé số, chú xe ôm đứng nép dưới bóng cây, mồ hôi ướt lưng áo. Có người hỏi quán có ly nước lọc không.",
+    text: () => "Giữa trưa nắng gắt, mấy anh shipper, cô bán vé số nép dưới bóng cây. Có người hỏi quán có ly nước lọc không.",
     choices: [
       { text: "Đặt bình trà đá miễn phí trước quầy.", need: (c) => (c.stock("ice") >= 20 && c.stock("tea") >= 8 ? null : "Không đủ đá, trà (cần 20 viên đá, 8 g trà)"), effects: [{ t: "stock", id: "ice", n: -20 }, { t: "stock", id: "tea", n: -8 }, { t: "rep", n: 3 }, { t: "mod", id: "tra-da", rate: 1.08, days: 3, note: "Ai đi ngang cũng nhớ bình trà đá của quán" }], result: "Bình trà đá vơi rồi lại đầy. Người uống xong ghé mua thêm ly cà phê, có anh còn để lại lời khen trên ứng dụng." },
       { text: "Mời mấy người đang đứng đó mỗi người một ly nước.", need: (c) => (c.stock("ice") >= 8 ? null : "Không đủ đá (cần 8 viên)"), effects: [{ t: "stock", id: "ice", n: -8 }, { t: "rep", n: 1 }], result: "Mấy người cảm ơn rối rít rồi lại lên đường." },

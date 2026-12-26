@@ -18,7 +18,7 @@ export class DecoratePanel extends Modal {
     const head = el("div", "up-head", this.body);
     const charm = this.decor.charm;
     el("strong", "up-stall", head, `Sức hút: ${charm}/${CHARM_MAX}`).dataset.decor = "charm";
-    el("span", "up-hint", head, charm ? `Khách ghé nhiều hơn ${charm}% · đang đặt ${this.decor.placed.length}/${PLACED_MAX} món` : "Đặt đồ trang trí quanh quầy để hút thêm khách");
+    el("span", "up-hint", head, charm ? `Khách ghé nhiều hơn ${charm}% · đang đặt ${this.decor.placed.length}/${PLACED_MAX} món` : "Mỗi điểm thêm 1% khách");
     el("span", "up-money", head, "Đang có: " + formatMoney(this.money()));
 
     // 0.101.106: nói trước khi mua là phải có giấy phép, kèm lối đi xin (người chơi từng mua xong mới biết không đặt được)
@@ -28,7 +28,7 @@ export class DecoratePanel extends Modal {
       p.dataset.decor = "permit";
       const t = el("div", "", p);
       el("strong", "", t, need);
-      el("span", "", t, "Phí 50.000đ, dùng 7 ngày. Uỷ ban phường làm việc 07:30–11:30 và 13:30–17:00, thứ Hai đến thứ Sáu.");
+      el("span", "", t, "50.000đ, dùng 7 ngày. Uỷ ban mở T2–T6, 07:30–11:30 và 13:30–17:00.");
       button("primary", p, "Đi xin giấy", () => this.act.permit()).dataset.panel = "permit";
     }
 
@@ -56,10 +56,10 @@ export class DecoratePanel extends Modal {
       const pic = el("div", "dc-pic", c);
       img(ART + d.id + ".png", "", pic, d.name);
       el("strong", "", c, d.name);
-      el("span", "dc-meta", c, `${d.kind} · sức hút +${d.charm}`);
+      el("span", "dc-meta", c, `Sức hút +${d.charm}`);
       if (d.story) { c.classList.add("limited"); el("span", "dc-limited", c, "Quà từ tuyến truyện"); }
       if (d.event) { c.classList.add("limited"); el("span", "dc-limited", c, this.decor.onSale(d.id) ? "Chỉ bán dịp này" : "Đồ giới hạn — hết dịp bán"); }
-      el("span", "dc-own", c, owned ? `Có ${owned}/${OWN_MAX} · trong kho ${stock}` : "Chưa có");
+      if (owned) el("span", "dc-own", c, `Có ${owned}/${OWN_MAX} · trong kho ${stock}`);
       const row = el("div", "dc-row", c);
       const buy = button("", row, d.story ? "Quà tặng" : formatMoney(d.price), () => this.act.buy(d.id));
       buy.dataset.buy = d.id;

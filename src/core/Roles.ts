@@ -16,11 +16,11 @@ export interface RoleDef { id: RoleId; name: string; job: string; who: string; /
 
 export const ROLE_RULES = { start: 2, min: 0, max: 5, logMax: 20 };
 export const ROLES: RoleDef[] = [
-  { id: "landlord", name: "Bà Tám", job: "Chủ trọ", who: "story/p_batam", on: "rent", scale: [1.15, 1.07, 1, 0.95, 0.9, 0.85], about: "Trả tiền trọ đúng hẹn, giữ phòng sạch thì bà bớt tiền trọ. Khất hoài thì bà tính thêm." },
-  { id: "rival", name: "Anh Khoa", job: "Xe cà phê đầu phố", who: "story/p_khoa", on: "rate", scale: [0.9, 0.95, 1, 1.02, 1.05, 1.08], about: "Cạnh tranh sòng phẳng. Căng nhau thì mất khách; hoà khí thì hai xe giới thiệu khách cho nhau." },
-  { id: "supplier", name: "Cô Hai", job: "Mối hàng chợ đầu mối", who: "story/p_hai", on: "cost", scale: [1.08, 1.04, 1, 0.97, 0.94, 0.9], about: "Lấy hàng đều, trả tiền sòng phẳng thì cô để giá mối. Thất hẹn thì cô tính giá khách lẻ." },
-  { id: "lender", name: "Chị Hạnh", job: "Quỹ tín dụng phường", who: "story/p_hanh", on: "interest", scale: [1.3, 1.15, 1, 0.9, 0.8, 0.7], about: "Trả góp đúng kỳ thì lần vay sau lãi nhẹ hơn. Trễ kỳ thì hồ sơ xấu, lãi cao hơn." },
-  { id: "office", name: "Anh Quân", job: "Sếp cũ và đồng nghiệp cũ", who: "story/p_boss", on: "tip", scale: [0.9, 0.95, 1, 1.05, 1.1, 1.15], about: "Chỗ làm cũ vẫn nhớ bạn. Giữ được tình thì văn phòng đặt cà phê đều và boa rộng tay." },
+  { id: "landlord", name: "Bà Tám", job: "Chủ trọ", who: "story/p_batam", on: "rent", scale: [1.15, 1.07, 1, 0.95, 0.9, 0.85], about: "Trả đúng hẹn thì bớt tiền trọ, khất hoài thì tính thêm." },
+  { id: "rival", name: "Anh Khoa", job: "Xe cà phê đầu phố", who: "story/p_khoa", on: "rate", scale: [0.9, 0.95, 1, 1.02, 1.05, 1.08], about: "Hoà khí thì giới thiệu khách cho nhau, căng nhau thì mất khách." },
+  { id: "supplier", name: "Cô Hai", job: "Mối hàng chợ đầu mối", who: "story/p_hai", on: "cost", scale: [1.08, 1.04, 1, 0.97, 0.94, 0.9], about: "Lấy hàng đều thì được giá mối, thất hẹn thì tính giá khách lẻ." },
+  { id: "lender", name: "Chị Hạnh", job: "Quỹ tín dụng phường", who: "story/p_hanh", on: "interest", scale: [1.3, 1.15, 1, 0.9, 0.8, 0.7], about: "Trả đúng kỳ thì lần sau phí nhẹ hơn, trễ kỳ thì cao hơn." },
+  { id: "office", name: "Anh Quân", job: "Sếp cũ và đồng nghiệp cũ", who: "story/p_boss", on: "tip", scale: [0.9, 0.95, 1, 1.05, 1.1, 1.15], about: "Giữ được tình thì văn phòng cũ boa rộng tay." },
 ];
 
 export interface RolesState { trust?: Partial<Record<RoleId, number>>; log?: { day: number; id: RoleId; n: number; why: string }[] }

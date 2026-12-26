@@ -18,7 +18,7 @@ export class Cart2Panel extends Modal {
     this.body.replaceChildren();
     const s = this.st(), c = this.cart2;
     if (!c.owned) {
-      el("p", "note", this.body, `Mua thêm một xe cà phê nhỏ, đặt ở khu khác và giao cho người phụ trông. Trong ca của người trông, xe tự bán theo lượng khách của khu, dùng chung nguyên liệu trong kho. Mỗi ngày có bán tốn ${formatMoney(CART2.upkeep)} giữ xe, điện nước.`);
+      el("p", "note", this.body, `Đặt ở khu khác, giao người phụ trông. Xe tự bán trong ca, dùng chung kho. Ngày có bán tốn ${formatMoney(CART2.upkeep)}.`);
       const why = c.buyBlocked;
       if (why) el("p", "up-why center", this.body, why).dataset.cart2 = "why";
       el("h3", "q-section", this.body, `Chọn chỗ đặt xe (${formatMoney(CART2.price)})`);
@@ -64,7 +64,7 @@ export class Cart2Panel extends Modal {
         card.dataset.cart2 = "branch";
         const bi = el("div", "up-info", card);
         el("strong", "plan-name", bi, `Nâng thành chi nhánh (${formatMoney(BRANCH.price)})`);
-        el("span", "up-tier", bi, `Quán nhỏ ở Công viên hoặc Bờ sông: khách ghé đông hơn, người trông pha gấp đôi. Thuê chỗ ${formatMoney(BRANCH.upkeep)} mỗi ngày có bán.`);
+        el("span", "up-tier", bi, `Khách đông hơn, người trông pha gấp đôi. Thuê chỗ ${formatMoney(BRANCH.upkeep)} mỗi ngày có bán.`);
         const bw = c.branchBlocked;
         if (bw) el("span", "up-why", bi, bw);
         else button("primary", card, "Mở chi nhánh", () => this.act.branch()).dataset.cart2 = "branch-go";

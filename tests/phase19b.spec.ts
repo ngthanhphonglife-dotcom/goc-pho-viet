@@ -41,9 +41,9 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   expect(await G(page, "[A.stall.id, A.stallDX, w.stallDX, A.stallRate(H(8))]")).toEqual(["hoasua", 0, 0, 1]);
   await page.locator('[data-action="map"]').tap();
   const map = page.locator('[data-name="Map"]');
-  await expect(map.locator('.map-card[data-zone="hoasua"] .map-stall')).toHaveText("Quầy của bạn đang ở đây");
+  await expect(map.locator('.map-card[data-zone="hoasua"] .map-stall')).toHaveText("Quầy đang ở đây");
   await expect(map.locator("[data-move]")).toHaveCount(3);
-  await expect(map.locator('.map-card[data-zone="admin"]')).toContainText("Không được bán hàng trước cơ quan");
+  await expect(map.locator('.map-card[data-zone="admin"]')).toContainText("Không bán hàng ở đây");
   await expect(map.locator('.map-card[data-zone="admin"] [data-move]')).toHaveCount(0);
   const vp = page.viewportSize()!;
   for (const c of await map.locator(".map-card").all()) { const bb = (await c.boundingBox())!; expect(bb.x).toBeGreaterThanOrEqual(0); expect(bb.x + bb.width).toBeLessThanOrEqual(vp.width + 0.5); }

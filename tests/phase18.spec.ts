@@ -53,7 +53,7 @@ test("Phase 18: kiểm tra vỉa hè và an toàn thực phẩm — nhắc trư�
   await G(page, "(b.decor.grant('pot_small'), b.decor.place('pot_small', { x: 1020, y: 1545 }), st.update({ reputation: 10 }))");
   expect(await G(page, "[I.usingSidewalk, I.preview('sidewalk').result]")).toEqual([true, "warn"]);
   r = await inspect(page, "sidewalk");
-  expect([r.out.result, r.out.fine, r.out.missing]).toEqual(["warn", 0, ["Giấy phép sử dụng tạm thời vỉa hè còn hạn"]]);
+  expect([r.out.result, r.out.fine, r.out.missing]).toEqual(["warn", 0, ["Giấy phép vỉa hè còn hạn"]]);
   expect(r.texts.join(" ")).toContain("nhắc nhở");
   expect(await G(page, "[P.data.warn.sidewalk, s.money, s.reputation]")).toEqual([1, 1_000_000, 10]);
   await expect(page.locator(".toast")).toContainText("Bị nhắc nhở");
@@ -94,7 +94,7 @@ test("Phase 18: kiểm tra vỉa hè và an toàn thực phẩm — nhắc trư�
   const bag = page.locator('[data-name="Bag"]');
   await bag.locator('[data-tab="papers"]').tap();
   const checks = await G(page, "P.data.checks");
-  await expect(bag.locator('[data-paper="checks"]')).toContainText(`Đã được kiểm tra ${checks} lần`);
+  await expect(bag.locator('[data-paper="checks"]')).toContainText(`Đã kiểm tra ${checks} lần`);
   await expect(bag.locator('[data-paper="checks"]')).toContainText("500.000đ"); // 150k + 50k + 300k
   await expect(bag.locator('[data-paper="checks"]')).toContainText("Chấp hành tốt");
   const vp = page.viewportSize()!;

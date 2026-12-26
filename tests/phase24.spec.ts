@@ -45,8 +45,9 @@ test("Phase 24: bảng giá, trần khách, uy tín theo ngày, chi phí cố đ
   await page.locator('[data-action="stall"]').tap();
   const stall = page.locator('[data-name="Stall"]');
   await expect(stall).toBeVisible();
-  await expect(stall.locator('[data-recipe="den"] .menu-cost')).toHaveText("Vốn 6.700đ · lãi 18.300đ mỗi ly");
-  await expect(stall.locator(".menu-cost")).toHaveCount(11);
+  await expect(stall.locator('[data-recipe="den"] .menu-needs')).toContainText("Vốn 6.700đ");
+  await expect(stall.locator('[data-recipe="den"] .menu-can')).toContainText("Lãi 18.300đ");
+  await expect(stall.locator(".menu-needs")).toHaveCount(11);
   const over = await stall.locator(".menu-card").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
   expect(over, "Thẻ món bị tràn ngang").toBe(0);
   await page.screenshot({ path: shot(info, "gia_von") });
@@ -63,7 +64,7 @@ test("Phase 24: bảng giá, trần khách, uy tín theo ngày, chi phí cố đ
   expect(await G(page, "[s.reputation, s.today.repSales]")).toEqual([10, 10]);
   await sell(page, "sua", 3, 7 * 60 + 60);
   expect(await G(page, "[s.reputation, s.today.repSales]")).toEqual([12, 12]);
-  await expect(page.locator(".toast").last()).toContainText("đã nhận đủ uy tín từ bán hàng (+12)");
+  await expect(page.locator(".toast").last()).toContainText("đã đủ uy tín từ bán hàng (+12)");
   await sell(page, "sua", 3, 7 * 60 + 70);
   await sell(page, "sua", 3, 7 * 60 + 80);
   expect(await G(page, "[s.reputation, s.today.repSales, s.today.cups, s.today.revenue]")).toEqual([12, 12, 8, 200_000]);

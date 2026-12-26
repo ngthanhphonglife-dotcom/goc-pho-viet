@@ -36,7 +36,7 @@ export class Inspections {
       if (!this.usingSidewalk) {
         return { kind, result: "clean", fine: 0, reputation: 0, missing, lines: ["Chào chủ quán, tôi bên trật tự đô thị phường. Quầy nằm gọn trong ô kẻ vạch, không bày thêm gì ra vỉa hè. Tốt lắm, chúc chủ quán buôn bán thuận lợi."] };
       }
-      if (!this.papers.valid("sidewalk")) missing = ["Giấy phép sử dụng tạm thời vỉa hè còn hạn"];
+      if (!this.papers.valid("sidewalk")) missing = ["Giấy phép vỉa hè còn hạn"];
     } else {
       if (!this.papers.valid("health")) missing.push("Giấy khám sức khoẻ còn hạn");
       if (!this.papers.valid("food")) missing.push("Cam kết an toàn thực phẩm");

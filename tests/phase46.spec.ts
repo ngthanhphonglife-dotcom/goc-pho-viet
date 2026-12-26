@@ -107,7 +107,7 @@ test("Phase 46: phối món, đặt tên, định giá, pha thử, ghi lên bả
   await page.waitForTimeout(400);
   expect(await G(page, "solve(biz.recipe('rieng1'))")).toEqual([]);
   await expect(panel).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator(".toast")).toContainText("Pha thử xong Trà Hiên Nhà: Tuyệt hảo");
+  await expect(page.locator(".toast")).toContainText("Trà Hiên Nhà: Tuyệt hảo");
   expect(await G(page, "[SP.get('rieng1').tried, biz.ready.map((c) => c.recipe)]")).toEqual([true, ["rieng1"]]);
   await card.locator('[data-sp="menu"]').tap();
   await expect(page.locator(".toast")).toContainText("Đã ghi Trà Hiên Nhà lên bảng phấn");

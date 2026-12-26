@@ -48,7 +48,7 @@ export class WholesalePanel extends Modal {
   private render(): void {
     const s = this.state.value;
     this.body.replaceChildren();
-    el("p", "wh-time", this.body, "Sáng sớm 5:00. Chợ đầu mối đông người, hàng mới về còn tươi.").dataset.wh = "intro";
+    el("p", "wh-time", this.body, "5:00 sáng, hàng mới về.").dataset.wh = "intro";
     el("p", "shop-money", this.body, "Tiền của bạn: " + formatMoney(s.money)).dataset.wh = "money";
     const list = el("div", "shop-list", this.body);
     for (const g of GOODS) this.row(list, g);
@@ -60,7 +60,7 @@ export class WholesalePanel extends Modal {
     buy.dataset.panel = "buy";
     (buy as HTMLButtonElement).disabled = total <= 0 || total > s.money;
     if (this.msg) el("p", "wh-msg", this.body, this.msg).dataset.wh = "msg";
-    el("p", "note", this.body, `Mặc cả được ${HAGGLE_MAX} lần mỗi chuyến, mỗi lần mất ${HAGGLE_MIN} phút, không thành thì giá vẫn vậy. Hàng tươi để quá hạn là hỏng. Chỉ dùng tiền trong game.`);
+    el("p", "note", this.body, `Mặc cả ${HAGGLE_MAX} lần mỗi chuyến, mỗi lần ${HAGGLE_MIN} phút. Hàng tươi quá hạn là hỏng.`);
     const row = el("div", "modal-actions", this.body);
     const home = button("primary", row, `Về quán (tới ${clock(DAY_START + this.minutes)})`, () => this.done());
     home.dataset.panel = "home";

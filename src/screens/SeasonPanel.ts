@@ -26,7 +26,7 @@ export class SeasonPanel extends Modal {
     el("span", "ss-day", head, seasonsOn() ? `Ngày ${this.seasons.dayInSeason}/${SEASON_DAYS} · năm thứ ${this.seasons.year}` : "");
     el("p", "ss-blurb", head, s.blurb);
     const facts = el("ul", "ss-facts", this.body);
-    el("li", "", facts, "Thời tiết: " + s.weather + ".");
+    el("li", "", facts, "Thời tiết: " + s.weather);
     el("li", "", facts, s.rate === 1 ? "Lượng khách: bình thường." : `Lượng khách: ${s.rate > 1 ? "đông hơn" : "ít hơn"} ${Math.round(Math.abs(s.rate - 1) * 100)}%.`);
     const r = RECIPES.find((x) => x.id === s.recipe);
     if (r && seasonsOn()) {
@@ -34,7 +34,7 @@ export class SeasonPanel extends Modal {
       img(itemSrc(r.icon), "ss-icon", row, r.name);
       const t = el("div", "", row);
       el("strong", "", t, "Món của mùa: " + r.name);
-      el("span", "", t, "Chỉ bán trong mùa này — khách rất chuộng. Pha ở Quầy hàng như món thường.");
+      el("span", "", t, "Chỉ bán mùa này, khách rất chuộng.");
     }
 
     const e = this.seasons.event;
@@ -42,8 +42,7 @@ export class SeasonPanel extends Modal {
       const card = el("div", "ss-event", this.body);
       card.dataset.event = e.id;
       el("strong", "", card, "Đang diễn ra: " + e.name);
-      el("span", "", card, e.blurb);
-      el("span", "ss-effect", card, e.effect + ". Có đồ trang trí chỉ bán dịp này (bảng Trang trí).");
+      el("span", "ss-effect", card, e.effect);
       const got = this.seasons.giftClaimed(e);
       const b = button("primary", card, got ? "Đã nhận quà" : "Nhận quà: " + e.gift.text, () => this.claim());
       b.dataset.panel = "gift";
@@ -59,6 +58,6 @@ export class SeasonPanel extends Modal {
       el("strong", "", t, u.name);
       el("span", "", t, u.note);
     }
-    el("p", "note", this.body, "Một năm trong game dài 28 ngày: Thu → Đông → Xuân → Hạ, mỗi mùa 7 ngày.");
+    el("p", "note", this.body, "Mỗi mùa 7 ngày: Thu → Đông → Xuân → Hạ.");
   }
 }

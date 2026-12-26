@@ -52,7 +52,7 @@ export class DreamPanel extends Modal {
     pic.dataset.dream = "pic";
     pic.dataset.stage = D.stage;
     if (D.stage === "dream") {
-      el("p", "intro", this.body, "Mặt bằng nhỏ ngay giữa phố Hiên Nhà đang cho thuê. Có mái hiên, có bảng hiệu mang tên mình. Đó là giấc mơ từ ngày đẩy chiếc xe cà phê đầu tiên.");
+      el("p", "intro", this.body, "Quán của riêng mình, ngay giữa phố.");
       const list = el("ul", "dr-reqs", this.body);
       for (const r of D.reqs()) { const li = el("li", r.ok ? "ok" : "", list, (r.ok ? "✓ " : "○ ") + r.text); li.dataset.req = r.id; li.dataset.ok = String(r.ok); }
       const bar = el("div", "dr-save", this.body);
@@ -61,7 +61,7 @@ export class DreamPanel extends Modal {
       el("span", "", bar, `Đã dành dụm ${formatMoney(Math.min(m, DREAM_COST))} / ${formatMoney(DREAM_COST)}`);
       const tr = el("div", "rm-track", bar);
       el("i", "", tr).style.width = Math.min(100, Math.round((m / DREAM_COST) * 100)) + "%";
-      el("p", "note", this.body, `Ký hợp đồng: cọc 2 tháng ${formatMoney(DREAM.deposit)} và sửa sang ${formatMoney(DREAM.renovate)}. Sau khi mở quán, mỗi sáng thứ Hai trả tiền thuê ${formatMoney(DREAM.rent)} cho tuần trước.`);
+      el("p", "note", this.body, `Cọc ${formatMoney(DREAM.deposit)}, sửa sang ${formatMoney(DREAM.renovate)}. Mở quán rồi trả ${formatMoney(DREAM.rent)} mỗi tuần.`);
       this.gains(true);
       const why = D.signBlocked;
       const row = el("div", "modal-actions", this.body);
@@ -99,10 +99,10 @@ export class DreamPanel extends Modal {
     const ul = el("ul", "dr-reqs", this.body);
     ul.dataset.dream = "gains";
     const out = [
-      `Khách tới xe cà phê đông hơn tới ${Math.round((DREAM.rate - 1) * 100)}%`,
-      `Khách chờ được lâu hơn ${Math.round((DREAM.patience - 1) * 100)}%`,
-      ...(before ? ["Căn nhà trên phố đổi thành quán, treo tên quán của bạn"] : []),
-      "Câu chuyện sang chương 2, và nâng được xe thứ hai thành chi nhánh",
+      `Khách đông hơn tới ${Math.round((DREAM.rate - 1) * 100)}%`,
+      `Khách chờ lâu hơn ${Math.round((DREAM.patience - 1) * 100)}%`,
+      ...(before ? ["Căn nhà trên phố mang tên quán bạn"] : []),
+      "Mở chương 2, nâng xe thứ hai thành chi nhánh",
     ];
     for (const t of out) el("li", before ? "" : "ok", ul, (before ? "• " : "✓ ") + t);
     el("p", "note", this.body, "Bạn vẫn đứng bán ở xe cà phê như thường.");

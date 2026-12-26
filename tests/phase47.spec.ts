@@ -30,7 +30,7 @@ test("Phase 47: bão, ngập, nắng nóng — báo trước, chuẩn bị, hậ
   // --- bản tin báo trước 2 ngày: toast, dấu "!" trên ô thời tiết ---
   for (let d = 2; d <= 12; d++) await G(page, `(B.force(${d}, 'none'), 0)`);
   await G(page, "(B.force(3, 'bao'), t.set(1, H(8)), 0)");
-  await expect(page.locator(".toast")).toContainText("Bản tin thời tiết: Bão vào chiều tối ngày 3");
+  await expect(page.locator(".toast")).toContainText("Bão vào chiều tối ngày 3");
   await expect(page.locator('[data-action="weather"]')).toHaveClass(/alert/);
   await page.locator('[data-action="weather"]').tap();
   const fc = page.locator('[data-name="WeatherForecast"]');

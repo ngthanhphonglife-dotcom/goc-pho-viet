@@ -25,11 +25,11 @@ test("Phase 48: hội chợ cuối tuần — đăng ký gian, phố đi bộ, t
   await G(page, "(b.stallPanel.show(), 0)");
   await page.locator('[data-name="Stall"] [data-stall="fair"]').tap();
   const panel = page.locator('[data-name="Fair"]');
-  await expect(panel.locator('[data-fair="off"]')).toContainText("Hội chợ tối Chủ Nhật ngày 7, 16:00–22:00");
+  await expect(panel.locator('[data-fair="off"]')).toContainText("Tối Chủ Nhật ngày 7, 16:00–22:00");
   await expect(panel.locator('[data-game="vong"]')).toBeDisabled();
   const m0 = await G(page, "s.money");
   await panel.locator('[data-fair="register"]').tap();
-  await expect(panel.locator('[data-fair="registered"]')).toContainText("Đã có gian cho hội chợ ngày 7");
+  await expect(panel.locator('[data-fair="registered"]')).toContainText("Đã có gian ngày 7");
   expect(await G(page, "[s.money, F.registered(7), F.registerBlocked(7, 6, H(9), 9e6)]")).toEqual([m0 - 50_000, true, "Đã đăng ký gian hàng rồi."]);
   expect(await G(page, "F.registerBlocked(8, 6, H(9), 9e6)")).toBe("Hôm đó không có hội chợ.");
   await panel.locator('[data-panel="close"]').tap();

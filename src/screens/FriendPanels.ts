@@ -25,7 +25,7 @@ export class JournalPanel extends Modal {
   show(): void {
     this.body.replaceChildren();
     const [seen, total] = this.rel.storyCount;
-    el("p", "intro", this.body, `Đã nghe ${seen}/${total} câu chuyện. Trò chuyện mỗi ngày và tặng nước để thân hơn.`).dataset.journal = "count";
+    el("p", "intro", this.body, `Đã nghe ${seen}/${total} chuyện. Trò chuyện, tặng nước mỗi ngày để thân hơn.`).dataset.journal = "count";
     // 0.101.86: màn ngang chọn từng người ở hàng trên, chỉ hiện chi tiết một người (màn dọc vẫn hiện cả danh sách)
     const tabs = el("div", "fr-tabs", this.body);
     const list = el("div", "fr-list", this.body);
@@ -54,25 +54,25 @@ export class JournalPanel extends Modal {
       hearts(t, h);
       const bar = el("div", "daily-bar", t);
       el("i", "", bar).style.width = Math.round(p.ratio * 100) + "%";
-      el("span", "fr-next", t, p.missing === null ? "Bạn thân của quán" : `Còn ${p.missing} điểm tới tim kế tiếp`);
+      el("span", "fr-next", t, p.missing === null ? "Bạn thân của quán" : `Còn ${p.missing} điểm tới tim sau`);
       const today = el("div", "fr-today", c);
-      el("span", this.rel.talkedToday(f.id) ? "ok" : "", today, (this.rel.talkedToday(f.id) ? "✓ " : "○ ") + "Hôm nay đã trò chuyện");
-      el("span", this.rel.giftedToday(f.id) ? "ok" : "", today, (this.rel.giftedToday(f.id) ? "✓ " : "○ ") + "Hôm nay đã tặng nước");
+      el("span", this.rel.talkedToday(f.id) ? "ok" : "", today, (this.rel.talkedToday(f.id) ? "✓ " : "○ ") + "Trò chuyện");
+      el("span", this.rel.giftedToday(f.id) ? "ok" : "", today, (this.rel.giftedToday(f.id) ? "✓ " : "○ ") + "Tặng nước");
       const known = r.known.map((id) => `${this.recipeName(id)} (${TASTE_TEXT[this.rel.taste(f.id, id)]})`);
-      el("p", "fr-taste", c, known.length ? "Đã biết: " + known.join(" · ") : "Chưa biết sở thích — thử tặng một ly xem sao.");
+      el("p", "fr-taste", c, known.length ? "Đã biết: " + known.join(" · ") : "Tặng một ly để biết sở thích.");
       const ul = el("ul", "fr-chapters", c);
       f.chapters.forEach((chp, i) => {
         const got = r.seen.includes(i);
-        const li = el("li", got ? "got" : "", ul);
+        const li = el("li", got ? "got" : i > r.seen.length ? "later" : "", ul);   // chỉ hiện chuyện kế tiếp, các chuyện sau ẩn
         li.dataset.chapter = String(i);
         el("strong", "", li, got ? chp.title : `🔒 Chuyện ${i + 1} — cần ${chp.hearts} tim`);
         if (got) el("span", "", li, chp.summary);
-        else if (h >= chp.hearts) el("span", "new", li, "Có chuyện mới — tới trò chuyện để nghe");
+        else if (h >= chp.hearts) el("span", "new", li, "Có chuyện mới, tới trò chuyện nhé");
       });
     }
     pick(FRIENDS[0].id);
     const row = el("div", "modal-actions", this.body);
-    if (this.onArcs) button("", row, "Tuyến truyện dài", () => this.onArcs!()).dataset.panel = "arcs";   // Phase 38
+    if (this.onArcs) button("", row, "Truyện dài", () => this.onArcs!()).dataset.panel = "arcs";   // Phase 38
     button("primary", row, "Đóng", () => this.close()).dataset.panel = "close";
     this.open();
   }
@@ -90,7 +90,7 @@ export class GiftPanel extends Modal {
     const t = el("div", "", head);
     el("strong", "q-title", t, `Tặng ${f.name} một ly?`);
     hearts(t, this.rel.hearts(id));
-    el("p", "intro", this.body, "Chọn một ly trên khay pha sẵn. Mỗi người mỗi ngày nhận một lần; ly càng ngon và đúng món họ thích thì càng thân.");
+    el("p", "intro", this.body, "Mỗi ngày một ly. Đúng món họ thích thì thân nhanh hơn.");
     const list = el("div", "gift-list", this.body);
     return new Promise((resolve) => {
       let answered = false;
@@ -121,7 +121,7 @@ export class ArcsPanel extends Modal {
   show(): void {
     this.body.replaceChildren();
     const lv = this.level(), day = this.day();
-    el("p", "intro", this.body, `Đã đi hết ${this.arcs.done}/${ARCS.length} tuyến. Mỗi tuyến có 3 kết khác nhau, tuỳ bạn chọn gì khi nghe chuyện.`).dataset.arcs = "count";
+    el("p", "intro", this.body, `Xong ${this.arcs.done}/${ARCS.length} tuyến. Mỗi tuyến có 3 kết, tuỳ bạn chọn.`).dataset.arcs = "count";
     const list = el("div", "fr-list", this.body);
     for (const a of ARCS) {
       const p = this.arcs.get(a.id), open = this.arcs.unlocked(a, lv), n = this.arcs.next(a);
@@ -153,7 +153,7 @@ export class ArcsPanel extends Modal {
         li.dataset.next = String(n.index);
         el("strong", "", li, n.final ? `Chương kết: ${n.title}` : `Chương ${n.index + 1}: ${n.title}`);
         const ready = p.last === undefined || p.last < day;
-        el("span", ready ? "new" : "", li, ready ? `Có chuyện mới — gặp ${friend(n.who)?.name ?? ""} để nghe` : "Hẹn ngày mai nghe tiếp");
+        el("span", ready ? "new" : "", li, ready ? `Có chuyện mới, gặp ${friend(n.who)?.name ?? ""} nhé` : "Hẹn ngày mai nghe tiếp");
       }
     }
     const row = el("div", "modal-actions", this.body);

@@ -10,18 +10,18 @@ export interface OfficeDef {
 }
 const H = (h: number, m = 0) => h * 60 + m;
 export const OFFICES: OfficeDef[] = [
-  { id: "ubnd", name: "Uỷ ban phường Hiên Nhà", desk: "Bộ phận Một cửa", hours: "Thứ Hai – Thứ Sáu · 07:30–11:30, 13:30–17:00", shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false },
-  { id: "yte", name: "Trạm y tế phường", desk: "Phòng khám & tập huấn", hours: "Thứ Hai – Thứ Sáu · 07:30–11:30, 13:30–17:00", shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false },
-  { id: "thue", name: "Đội thuế phường", desk: "Quầy nộp thuế", hours: "Thứ Hai – Thứ Sáu · 07:30–11:30, 13:30–17:00", shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false },
+  { id: "ubnd", name: "Uỷ ban phường Hiên Nhà", desk: "Bộ phận Một cửa", hours: "T2–T6 · 07:30–11:30, 13:30–17:00", shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false },
+  { id: "yte", name: "Trạm y tế phường", desk: "Phòng khám & tập huấn", hours: "T2–T6 · 07:30–11:30, 13:30–17:00", shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false },
+  { id: "thue", name: "Đội thuế phường", desk: "Quầy nộp thuế", hours: "T2–T6 · 07:30–11:30, 13:30–17:00", shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false },
   { id: "congan", name: "Công an phường", desk: "Trực ban", hours: "Mỗi ngày · 07:00–21:00", shifts: [[H(7), H(21)]], weekend: true },
   // Phase 36: các cơ quan, đơn vị khác (tên hư cấu, không dùng biểu tượng thật)
-  { id: "nganhang", name: "Phòng giao dịch Ngân hàng Hiên Nhà", desk: "Quầy giao dịch", hours: "Thứ Hai – Thứ Sáu · 08:00–16:30 · Thứ Bảy 08:00–11:30",
+  { id: "nganhang", name: "Phòng giao dịch Ngân hàng Hiên Nhà", desk: "Quầy giao dịch", hours: "T2–T6 · 08:00–16:30 · T7 08:00–11:30",
     shifts: [[H(8), H(16, 30)]], weekend: false, sat: [[H(8), H(11, 30)]], where: "Phố Hiên Nhà, tầng trệt nhà mái tôn gần trạm xe buýt" },
-  { id: "dienluc", name: "Điện lực Hiên Nhà", desk: "Phòng giao dịch khách hàng", hours: "Thứ Hai – Thứ Sáu · 07:30–11:30, 13:00–16:30",
+  { id: "dienluc", name: "Điện lực Hiên Nhà", desk: "Phòng giao dịch khách hàng", hours: "T2–T6 · 07:30–11:30, 13:00–16:30",
     shifts: [[H(7, 30), H(11, 30)], [H(13), H(16, 30)]], weekend: false, where: "Toà nhà phía sau bờ sông" },
-  { id: "qltt", name: "Đội quản lý thị trường", desk: "Bộ phận tiếp dân", hours: "Thứ Hai – Thứ Sáu · 08:00–11:30, 13:30–16:30",
+  { id: "qltt", name: "Đội quản lý thị trường", desk: "Bộ phận tiếp dân", hours: "T2–T6 · 08:00–11:30, 13:30–16:30",
     shifts: [[H(8), H(11, 30)], [H(13, 30), H(16, 30)]], weekend: false, where: "Cạnh chợ Hiên Nhà" },
-  { id: "truong", name: "Trường tiểu học Hiên Nhà", desk: "Văn phòng nhà trường", hours: "Thứ Hai – Thứ Sáu · 07:00–11:00, 13:30–16:30",
+  { id: "truong", name: "Trường tiểu học Hiên Nhà", desk: "Văn phòng nhà trường", hours: "T2–T6 · 07:00–11:00, 13:30–16:30",
     shifts: [[H(7), H(11)], [H(13, 30), H(16, 30)]], weekend: false, where: "Phía sau công viên" },
 ];
 /** Bốn cơ quan trong khu hành chính phường (các đơn vị còn lại ở các khu khác). */
@@ -39,22 +39,22 @@ export interface PaperDef {
 }
 export const PAPERS: PaperDef[] = [
   { id: "biz", name: "Đăng ký hộ kinh doanh", office: "ubnd", fee: 100_000, wait: 1, valid: 0,
-    why: "Xe đẩy nhỏ bán rong chưa cần đăng ký. Muốn nâng bất kỳ hạng mục nào của quầy lên mức 2 trở lên thì phải có; có rồi thì nộp thuế hằng tuần." },
-  { id: "sidewalk", name: "Giấy phép sử dụng tạm thời vỉa hè", office: "ubnd", fee: 50_000, wait: 0, valid: 7,
-    why: "Cần để đặt đồ trang trí trên vỉa hè. Mỗi lần cấp dùng được 7 ngày, hết hạn phải gia hạn." },
+    why: "Cần để nâng quầy từ mức 2 và thuê mặt bằng. Có rồi thì nộp thuế hằng tuần." },
+  { id: "sidewalk", name: "Giấy phép vỉa hè", office: "ubnd", fee: 50_000, wait: 0, valid: 7,
+    why: "Cần để đặt đồ trang trí ra vỉa hè. Dùng 7 ngày." },
   { id: "health", name: "Giấy khám sức khoẻ", office: "yte", fee: 80_000, wait: 0, valid: 30,
-    why: "Người pha chế phải đủ sức khoẻ. Có hạn 30 ngày." },
-  { id: "food", name: "Xác nhận kiến thức & cam kết an toàn thực phẩm", office: "yte", fee: 0, wait: 0, valid: 0,
-    why: "Làm bài hỏi nhanh 3 câu (đúng từ 2 câu) rồi ký cam kết. Cần có giấy khám sức khoẻ còn hạn. Đủ cả hai thì khách yên tâm, ghé đông hơn 5%." },
-  { id: "fire", name: "Bình chữa cháy & biên bản kiểm tra phòng cháy", office: "congan", fee: 150_000, wait: 0, valid: 0,
-    why: "Cần trước khi dùng máy pha chạy điện (Máy pha từ mức 2)." },
+    why: "Cần cho người pha chế. Dùng 30 ngày." },
+  { id: "food", name: "Cam kết an toàn thực phẩm", office: "yte", fee: 0, wait: 0, valid: 0,
+    why: "Đúng 2/3 câu hỏi là đạt. Còn hạn cả giấy khám sức khoẻ thì khách đông hơn 5%." },
+  { id: "fire", name: "Bình chữa cháy", office: "congan", fee: 150_000, wait: 0, valid: 0,
+    why: "Cần trước khi dùng máy pha điện (từ mức 2)." },
   // Phase 36
-  { id: "account", name: "Tài khoản ngân hàng cho quầy", office: "nganhang", fee: 0, wait: 0, valid: 0,
-    why: "Mở miễn phí. Có tài khoản thì in mã cho khách quét chuyển khoản; khách văn phòng, sinh viên thích trả bằng mã nên ghé đông hơn 3%. Gửi tiết kiệm cũng làm ở đây." },
-  { id: "power", name: "Hợp đồng mua điện cho quầy", office: "dienluc", fee: 200_000, wait: 1, valid: 0,
-    why: "Cần trước khi dùng máy pha chạy điện (Máy pha từ mức 2). Có hợp đồng thì đầu mỗi tuần tự trả tiền điện theo mức máy pha." },
-  { id: "price", name: "Đăng ký niêm yết giá & sổ ghi nguồn gốc hàng", office: "qltt", fee: 0, wait: 0, valid: 30,
-    why: "Miễn phí, có hạn 30 ngày. Còn hạn thì khi đội quản lý thị trường kiểm tra, quầy được ghi nhận chấp hành tốt (+2 uy tín) mà không phải giải trình." },
+  { id: "account", name: "Tài khoản ngân hàng", office: "nganhang", fee: 0, wait: 0, valid: 0,
+    why: "Miễn phí. Khách quét mã trả tiền được, ghé đông hơn 3%." },
+  { id: "power", name: "Hợp đồng mua điện", office: "dienluc", fee: 200_000, wait: 1, valid: 0,
+    why: "Cần trước khi dùng máy pha điện (từ mức 2). Đầu tuần tự trả tiền điện." },
+  { id: "price", name: "Niêm yết giá và nguồn gốc hàng", office: "qltt", fee: 0, wait: 0, valid: 30,
+    why: "Miễn phí, dùng 30 ngày. Quản lý thị trường kiểm tra thì được +2 uy tín." },
 ];
 export const paper = (id: PaperId): PaperDef => PAPERS.find((p) => p.id === id)!;
 export const office = (id: OfficeId): OfficeDef => OFFICES.find((o) => o.id === id)!;
@@ -77,13 +77,13 @@ export const DONATE = { amount: 100_000, rep: 2 };
 
 /** Nội quy bán hàng ở phố Hiên Nhà (hiện trong thẻ Giấy tờ). */
 export const RULES: string[] = [
-  "Xe đẩy nhỏ được bán trong ô vỉa hè đã kẻ vạch; không lấn xuống lòng đường, chừa lối cho người đi bộ.",
-  "Bày đồ trang trí trên vỉa hè phải có Giấy phép sử dụng tạm thời vỉa hè còn hạn.",
-  "Nâng quầy lên mức 2 trở lên phải Đăng ký hộ kinh doanh; có đăng ký thì nộp thuế mỗi tuần.",
-  "Người pha chế có Giấy khám sức khoẻ còn hạn và đã ký Cam kết an toàn thực phẩm.",
-  "Dùng máy pha chạy điện phải có bình chữa cháy và biên bản kiểm tra phòng cháy.",
-  "Niêm yết giá rõ ràng trên bảng menu, bán đúng giá niêm yết.",
-  "Giữ vệ sinh chung: rác bỏ vào thùng, không đổ nước thải ra đường. Nghỉ bán sau 22:00 để giữ yên tĩnh.",
+  "Bán trong ô đã kẻ vạch, chừa lối cho người đi bộ.",
+  "Đặt đồ ra vỉa hè: cần Giấy phép vỉa hè còn hạn.",
+  "Nâng quầy từ mức 2: cần Đăng ký hộ kinh doanh, nộp thuế mỗi tuần.",
+  "Người pha chế: cần Giấy khám sức khoẻ còn hạn và Cam kết an toàn thực phẩm.",
+  "Dùng máy pha điện: cần Bình chữa cháy.",
+  "Ghi giá rõ ràng, bán đúng giá.",
+  "Bỏ rác vào thùng, không đổ nước thải ra đường. Nghỉ bán sau 22:00.",
 ];
 
 export interface QuizQ { q: string; options: [string, string, string]; answer: number }

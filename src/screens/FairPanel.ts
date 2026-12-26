@@ -32,7 +32,7 @@ export class FairPanel extends Modal {
     const nd = F.isFairDay(day) && minute < FAIR.to ? day : F.next(day + (F.isFairDay(day) ? 1 : 0));
     const on = F.active(day, minute);
     const when = nd === day ? "hôm nay" : `ngày ${nd}`;
-    const st = el("p", "intro", this.body, on ? "Hội chợ đang diễn ra tới 22:00! Phố đi bộ, xe cộ tạm tránh, cả phố dựng gian hàng." : F.postponed(day) ? "Tối nay có bão nên hội chợ hoãn sang Chủ Nhật sau." : `Hội chợ tối Chủ Nhật ${when}, 16:00–22:00. Phố đi bộ, cả phố dựng gian hàng, có gian trò chơi.`);
+    const st = el("p", "intro", this.body, on ? "Hội chợ đang mở tới 22:00!" : F.postponed(day) ? "Tối nay có bão nên hội chợ hoãn sang Chủ Nhật sau." : `Tối Chủ Nhật ${when}, 16:00–22:00.`);
     st.dataset.fair = on ? "on" : "off";
     // gian hàng của quán
     const box = el("div", "fr-booth", this.body);
@@ -40,11 +40,11 @@ export class FairPanel extends Modal {
     el("strong", "", box, "Gian hàng của quán");
     const reg = F.registered(nd);
     if (reg) {
-      el("span", "fr-ok", box, `✓ Đã có gian cho hội chợ ngày ${nd}. Trong giờ hội chợ khách đông hơn ${Math.round((FAIR.rateReg - 1) * 100)}%.`).dataset.fair = "registered";
+      el("span", "fr-ok", box, `✓ Đã có gian ngày ${nd}: khách +${Math.round((FAIR.rateReg - 1) * 100)}%.`).dataset.fair = "registered";
       const x = F.day(nd);
       if (on || x.cups) el("span", "fr-stat", box, `Đã bán ở hội chợ: ${x.cups ?? 0} ly · khách vui ${x.happy ?? 0}`).dataset.fair = "cups";
     } else {
-      el("span", "", box, `Phí gian hàng ${formatMoney(FAIR.fee)} (ban tổ chức thu). Có gian thì khách đông hơn ${Math.round((FAIR.rateReg - 1) * 100)}% trong giờ hội chợ, được xét giải "Gian hàng được yêu thích" (bán từ ${FAIR.favCups} ly, khách vui từ ${Math.round(FAIR.favHappy * 100)}%: uy tín +${FAIR.favRep}).`);
+      el("span", "", box, `Khách +${Math.round((FAIR.rateReg - 1) * 100)}% trong giờ hội chợ. Bán ${FAIR.favCups} ly, ${Math.round(FAIR.favHappy * 100)}% khách vui: thêm +${FAIR.favRep} uy tín.`);
       const why = F.registerBlocked(nd, day, minute, Number.MAX_SAFE_INTEGER) ?? null;
       const b = button("primary", box, `Đăng ký gian (${formatMoney(FAIR.fee)})`, () => { this.h.register(nd); this.renderMain(); });
       b.dataset.fair = "register";
@@ -55,7 +55,7 @@ export class FairPanel extends Modal {
     const games = el("div", "fr-games", this.body);
     games.dataset.fair = "games";
     el("strong", "", games, "Gian trò chơi (miễn phí)");
-    el("span", "", games, `Mỗi tối ${FAIR.plays} lượt. Thắng nhờ khéo tay, nhớ món; mỗi điểm được một vé hội chợ. Đủ ${FAIR.ticketsPrize} vé thì nhận giải "Khéo tay" (uy tín +${FAIR.ticketsRep}).`);
+    el("span", "", games, `Mỗi tối ${FAIR.plays} lượt. Đủ ${FAIR.ticketsPrize} vé: +${FAIR.ticketsRep} uy tín.`);
     const x = F.day(day), left = F.playsLeft(day);
     if (on) el("span", "fr-stat", games, `Còn ${left} lượt · đã có ${x.tickets ?? 0} vé`).dataset.fair = "plays";
     const row = el("div", "fr-gbtn", games);
@@ -64,7 +64,7 @@ export class FairPanel extends Modal {
     const g2 = button("primary", row, "Đoán món", () => this.quizView());
     g2.dataset.game = "doan";
     g1.disabled = g2.disabled = !on || left < 1;
-    if (!on) el("span", "fr-why", games, "Gian trò chơi chỉ mở trong giờ hội chợ.");
+    if (!on) el("span", "fr-why", games, "Chỉ mở trong giờ hội chợ.");
     if (F.won) el("p", "note", this.body, `Quán đã ${F.won} lần nhận giải "Gian hàng được yêu thích".`).dataset.fair = "won";
     const r2 = el("div", "modal-actions", this.body);
     button("", r2, "Đóng", () => this.close()).dataset.panel = "close";

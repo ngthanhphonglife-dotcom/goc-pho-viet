@@ -23,11 +23,11 @@ const H = (h: number, m = 0) => h * 60 + m;
 
 export const CHILL: ChillDef[] = [
   { id: "fish", name: "Câu cá", place: "Bờ sông", zone: "bosong", hours: [[H(5), H(9)], [H(16), H(19)]], minutes: 60, energy: 15,
-    desc: "Ba lần quăng cần: chờ phao chìm rồi giật thật nhanh. Cá câu được bán lại cho bà con; hiếm hoi mới gặp cá chép vàng." },
+    desc: "Phao chìm thì giật thật nhanh. Cá bán lấy tiền." },
   { id: "ring", name: "Ném vòng ở chợ đêm", place: "Chợ Hiên Nhà", zone: "cho", hours: [[H(19), H(23)]], minutes: 60, energy: 10,
-    desc: "Ba chiếc vòng: canh kim chạy vào ô xanh rồi ném. Trúng là được quà nguyên liệu; trúng cả ba có quà lớn." },
+    desc: "Kim vào ô xanh thì ném. Trúng được nguyên liệu, trúng cả ba có quà lớn." },
   { id: "kick", name: "Đá cầu với tụi nhỏ", place: "Công viên Hiên Nhà", zone: "congvien", hours: [[H(14), H(18)]], minutes: 45, energy: 10,
-    desc: "Cầu rơi xuống tới vạch thì chạm để đá lên, mỗi lần cầu rơi nhanh hơn. Giữ cầu càng lâu tụi nhỏ càng quý." },
+    desc: "Cầu rơi tới vạch thì chạm để đá lên. Giữ càng lâu càng thêm uy tín." },
 ];
 export const CHILL_BY_ID: Record<ChillId, ChillDef> = Object.fromEntries(CHILL.map((c) => [c.id, c])) as Record<ChillId, ChillDef>;
 export const isChillId = (x: unknown): x is ChillId => typeof x === "string" && x in CHILL_BY_ID;

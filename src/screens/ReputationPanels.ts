@@ -29,7 +29,7 @@ export class ReputationPanel extends Modal {
       el("strong", "", c, `Lv.${l.level} — ${l.name}` + (l.need ? ` (${l.need} điểm)` : ""));
       el("span", "", c, l.unlocks.join(" · "));
     }
-    el("p", "note", this.body, "Khách hài lòng thì uy tín tăng; khách bỏ đi vì chờ lâu thì uy tín giảm. Cấp đã đạt không bị tụt.");
+    el("p", "note", this.body, "Khách vui thì tăng, khách bỏ đi thì giảm. Cấp đã đạt không tụt.");
     const row = el("div", "modal-actions", this.body);
     if (this.onBrand) button("", row, "Thương hiệu quán", this.onBrand).dataset.panel = "brand";   // Phase 37
     button("primary", row, "Đóng", () => this.close()).dataset.panel = "close";
@@ -48,7 +48,7 @@ export class LevelUpPanel extends Modal {
     img(ICONS + "icon_star.svg", "", badge);
     el("strong", "", badge, String(level));
     el("strong", "q-title center", this.body, `Lv.${level} — ${info.name}`);
-    el("p", "intro", this.body, level >= MAX_LEVEL ? "Quán của bạn đã nổi tiếng nhất phố Hiên Nhà!" : "Bà con khu phố ngày càng quý quán của bạn. Vừa mở thêm:");
+    el("p", "intro", this.body, level >= MAX_LEVEL ? "Quán của bạn đã nổi tiếng nhất phố Hiên Nhà!" : "Vừa mở thêm:");
     const ul = el("ul", "q-steps", this.body);
     for (const u of info.unlocks) { const li = el("li", "ok", ul); el("span", "tick", li, "✓"); el("span", "", li, u); }
     return new Promise((resolve) => {

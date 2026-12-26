@@ -50,7 +50,7 @@ test("Phase 45: khách quen — thành khách quen, như mọi khi, sổ tay, th
   const book = page.locator('[data-name="Regulars"]');
   await expect(book.locator('[data-regular="thu"]')).toContainText("Món ruột: Cà phê sữa");
   await expect(book.locator('[data-regular="thu"]')).toContainText("Khách quen");
-  await expect(book.locator('[data-regular="luc"]')).toContainText("Chị Thu sẽ dẫn một người bạn tới");
+  await expect(book.locator('[data-regular="luc"]')).toContainText("Bạn của Chị Thu");
   await page.screenshot({ path: shot(info, "so_tay_khach_quen") });
   await book.locator('[data-panel="close"]').tap();
   // chọn sai: khách nhắc lại món, mất chút thân thiết

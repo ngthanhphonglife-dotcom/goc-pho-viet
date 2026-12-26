@@ -83,7 +83,7 @@ test("Phase 56: quán đối diện — dựng ki-ốt, khai trương, khách sa
   await G(page, "(b.rivalPanel.show(), 0)");
   await expect(panel.locator('[data-rival="promo"]')).toContainText("Khai trương: mua 1 tặng 1");
   await expect(panel.locator('[data-rival="lost"]')).toContainText("hôm nay 1 · 7 ngày qua 1");
-  await expect(panel.locator('[data-rival="pull"]')).toContainText("khoảng 32 người");
+  await expect(panel.locator('[data-rival="pull"]')).toContainText("32%");
   await expect(panel.locator('[data-keep="card"]')).toHaveAttribute("data-ok", "false");
   await page.screenshot({ path: shot(info, "bang_quan_doi_dien") });
   const m0 = await G(page, "s.money");

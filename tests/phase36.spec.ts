@@ -27,7 +27,6 @@ test("Phase 36: ngân hàng, điện lực, quản lý thị trường, trườn
   await G(page, "(t.set(1, H(9)), st.update({ money: 2_000_000 }), b.officesPanel.show())");
   await expect(off.locator(".of-card")).toHaveCount(8);
   await expect(off.locator('[data-office="others"]')).toBeVisible();
-  await expect(off.locator('[data-office="nganhang"]')).toContainText("Trụ sở:");
 
   // --- ngân hàng: chưa mở tài khoản thì chưa gửi được; mở tài khoản → khách ghé đông hơn 3% ---
   await expect(off.locator('[data-apply="deposit100000"]')).toBeDisabled();
@@ -51,7 +50,7 @@ test("Phase 36: ngân hàng, điện lực, quản lý thị trường, trườn
   await G(page, "b.officesPanel.show()");
   await off.locator('[data-apply="power"]').tap();
   expect(await G(page, "P.status('power')")).toBe("pending");
-  expect(await G(page, "(st.update((d) => { d.papers.docs.fire = { issued: 1 }; d.papers.docs.biz = { issued: 1 }; }), P.upgradeNeeds('machine', 2))")).toBe("Cần Hợp đồng mua điện cho quầy (Điện lực)");
+  expect(await G(page, "(st.update((d) => { d.papers.docs.fire = { issued: 1 }; d.papers.docs.biz = { issued: 1 }; }), P.upgradeNeeds('machine', 2))")).toBe("Cần Hợp đồng mua điện (Điện lực)");
 
   // --- trường học: ủng hộ quỹ khuyến học mỗi tuần một lần, +2 uy tín ---
   const r1 = await G(page, "s.reputation");

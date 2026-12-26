@@ -22,7 +22,7 @@ test("Phase 42: xe cà phê thứ hai — mua, đặt khu khác, người trông
   await expect(panel.locator('[data-c2zone="hoasua"]')).toContainText("Quầy chính đang ở khu này");
   await expect(panel.locator('[data-c2zone="bosong"]')).toContainText("Cần uy tín Lv.4");
   await panel.locator('[data-c2go="cho"]').tap();
-  await expect(page.locator(".toast")).toContainText("Đã mua xe cà phê thứ hai");
+  await expect(page.locator(".toast")).toContainText("Đã đặt xe thứ hai");
   expect(await G(page, "[C2.owned, C2.zone.id, s.money, w.cart2DX]")).toEqual([true, "cho", 2_000_000, 3640]);
   await expect(panel.locator('[data-cart2="status"]')).toContainText("Chưa ai trông");
 

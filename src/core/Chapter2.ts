@@ -84,9 +84,9 @@ export interface EndingFacts {
 /** Màn kết chương 2: các đoạn văn theo con đường đã chọn và những người đã gặp. */
 export function endingLines(p: Path, f: EndingFacts): string[] {
   const out: string[] = [];
-  if (p === "chain") out.push(`Một năm sau, cái tên “${f.shop}” đã có mặt ở năm quận. Quán nào cũng pha đúng công thức của bạn, và bạn vẫn giữ thói quen tự tay pha ly đầu tiên mỗi sáng ở góc phố cũ.`);
-  else if (p === "slow") out.push(`Một năm sau, “${f.shop}” vẫn là một quán nhỏ giữa phố Hiên Nhà. Bạn mở cửa lúc 6 giờ, đóng cửa khi phố lên đèn, có thời gian đọc sách, đi chợ, ngồi uống trà với hàng xóm.`);
-  else out.push(`Một năm sau, dưới quê có thêm một quán nhỏ mang tên “${f.shop}”. Mẹ trông quán buổi sáng, chiều nào cũng gọi video khoe hôm nay bán được bao nhiêu ly.`);
+  if (p === "chain") out.push(`Một năm sau, “${f.shop}” có mặt ở năm quận. Bạn vẫn tự tay pha ly đầu tiên mỗi sáng ở góc phố cũ.`);
+  else if (p === "slow") out.push(`Một năm sau, “${f.shop}” vẫn là quán nhỏ giữa phố Hiên Nhà. Bạn có thời gian đọc sách, uống trà với hàng xóm.`);
+  else out.push(`Một năm sau, dưới quê có thêm quán nhỏ “${f.shop}”. Chiều nào mẹ cũng gọi video khoe hôm nay bán được bao nhiêu ly.`);
   if (f.mom === "tour") out.push("Mẹ vẫn hay kể với cả xóm về lần lên phố, được Cô Ba nắm tay, được Chú Tư mời trà.");
   else if (f.mom === "stay") out.push("Mấy hôm mẹ phụ quán năm đó, khách quen giờ vẫn còn hỏi thăm: “Bác gái dạo này khoẻ không?”");
   else if (f.mom === "sorry") out.push("Từ buổi tối ngồi với mẹ, tháng nào bạn cũng về quê ít nhất một lần.");

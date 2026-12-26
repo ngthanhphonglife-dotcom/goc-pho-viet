@@ -13,8 +13,8 @@ export type OldCafeItemId = "table4" | "table5" | "tranh" | "denlong" | "caycanh
 export interface CafeItem { id: CafeItemId; name: string; cost: number; desc: string; icon: string; /** uy tín tối thiểu */ rep: number }
 
 export const CAFE_ITEMS: CafeItem[] = [
-  { id: "pastry", name: "Tủ bánh ngọt", cost: 1_500_000, icon: "food_banhngot", rep: 2, desc: "Tủ kính bánh đặt cạnh xe. Khách đứng lại uống hay gọi thêm bánh, đưa ngay không cần pha." },
-  { id: "kitchen", name: "Bếp gas mini", cost: 2_000_000, icon: "food_banhmichao", rep: 3, desc: "Bếp gas và chảo gang trên xe: bán được bánh mì thập cẩm, khách đứng lại uống còn gọi bánh mì chảo." },
+  { id: "pastry", name: "Tủ bánh ngọt", cost: 1_500_000, icon: "food_banhngot", rep: 2, desc: "Khách đứng uống gọi thêm bánh, đưa ngay không cần pha." },
+  { id: "kitchen", name: "Bếp gas mini", cost: 2_000_000, icon: "food_banhmichao", rep: 3, desc: "Bán thêm bánh mì thập cẩm và bánh mì chảo." },
 ];
 
 /** Bánh ngọt bán ở tủ bánh (không pha, không tốn nguyên liệu trong kho). */

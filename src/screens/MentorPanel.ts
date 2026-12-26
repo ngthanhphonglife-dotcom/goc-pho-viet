@@ -14,7 +14,7 @@ export class MentorPanel extends Modal {
 
   show(): void {
     this.body.replaceChildren();
-    el("p", "note", this.body, "Kèm người phụ học thêm bài thì họ pha nhanh hơn, ly ngon hơn. Mỗi người mỗi ngày một bài. Không thu tiền của ai.");
+    el("p", "note", this.body, "Học thêm bài thì pha nhanh và ngon hơn. Mỗi người mỗi ngày một bài, miễn phí.");
     el("h3", "q-section", this.body, "Kèm người phụ");
     const list = el("div", "staff-list", this.body);
     let any = false;
@@ -45,12 +45,12 @@ export class MentorPanel extends Modal {
       el("span", "up-tier", row, `${LESSON_MIN} phút`);
       if (why && next) el("span", "up-why", c, why);
     }
-    if (!any) el("p", "note", this.body, "Chưa có người phụ nào. Nhận người ở bảng Người phụ quán rồi quay lại kèm nhé.");
+    if (!any) el("p", "note", this.body, "Chưa có người phụ nào.");
 
-    el("h3", "q-section", this.body, "Lớp pha cà phê cho người trong phố");
+    el("h3", "q-section", this.body, "Mở lớp cho bà con");
     const cls = el("div", "staff-card", this.body);
     cls.dataset.class = String(this.mentor.classes);
-    el("span", "up-tier", cls, `Mở lớp buổi chiều cho bà con trong phố: ${CLASS_MIN} phút và ${CLASS_BEANS} g hạt. Bà con quý bạn hơn, uy tín tăng (khoảng ${CLASS_REP} điểm, thêm khi người phụ đã thạo việc). Mỗi tuần một lớp.`);
+    el("span", "up-tier", cls, `Mỗi tuần một lớp: ${CLASS_MIN} phút, ${CLASS_BEANS} g hạt. Khoảng +${CLASS_REP} uy tín.`);
     const why = this.mentor.classWhyNot();
     const row = el("div", "staff-shifts", cls);
     const b = button(why ? "" : "primary", row, "Mở lớp", () => this.act.holdClass());

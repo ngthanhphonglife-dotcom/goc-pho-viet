@@ -7,11 +7,11 @@ const ART = import.meta.env.BASE_URL + "art/";
 
 /** Người làm ăn với quán (Phase 34): năm người có vai trò, mức tin cậy và tác động đang áp dụng. */
 export class RolesPanel extends Modal {
-  constructor(host: HTMLElement, private roles: Roles) { super(host, "Người làm ăn với quán", "Roles"); }
+  constructor(host: HTMLElement, private roles: Roles) { super(host, "Mối làm ăn", "Roles"); }
 
   show(): void {
     this.body.replaceChildren();
-    el("p", "note", this.body, "Mỗi người gắn với một phần việc làm ăn của quán. Cư xử sòng phẳng, giữ lời thì họ tin hơn — và điều đó tính ra tiền thật.").dataset.roles = "intro";
+    el("p", "note", this.body, "Họ càng tin bạn, quán càng lợi.").dataset.roles = "intro";
     const list = el("div", "role-list", this.body);
     for (const r of ROLES) {
       const t = this.roles.trust(r.id), good = this.roles.good(r.id);
@@ -23,7 +23,7 @@ export class RolesPanel extends Modal {
       const names = el("div", "role-names", top);
       el("strong", "", names, r.name);
       el("span", "", names, r.job);
-      const eff = el("span", "role-effect" + (good === null ? "" : good ? " good" : " bad"), top, this.roles.effect(r.id));
+      const eff = el("span", "role-effect" + (good === null ? " dup" : good ? " good" : " bad"), top, this.roles.effect(r.id));
       eff.dataset.roles = "effect";
       const bar = el("div", "role-bar", c);
       bar.setAttribute("role", "img");

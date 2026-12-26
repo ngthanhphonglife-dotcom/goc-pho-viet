@@ -30,6 +30,9 @@ function steps(parent: HTMLElement, d: QuestDef, flags: string[], current = 0): 
   }
 }
 
+/** Việc đã xong chờ nhận thưởng lên đầu, việc đã nhận xuống cuối. */
+const byReady = <T extends { claimed?: boolean; current: number; target: number }>(items: readonly T[]): T[] => { const k = (q: T): number => (q.claimed ? 2 : q.current >= q.target ? 0 : 1); return [...items].sort((a, b) => k(a) - k(b)); };
+
 /** Bảng nhận nhiệm vụ: Nhận / Để sau. */
 export class QuestOfferPanel extends Modal {
   constructor(host: HTMLElement) { super(host, "Nhiệm vụ mới", "QuestOffer"); }
@@ -102,7 +105,7 @@ export class QuestLogPanel extends Modal {
     // phần quà của ngày sắp nhận (hoặc vừa nhận)
     el("p", "ci-next", box, `Quà ngày ${st.day}: ${CHECKIN_REWARDS[st.day - 1].text}`);
     const row = el("div", "ci-row", box);
-    el("span", "daily-prog", row, st.run > 0 ? `Chuỗi ${st.run} ngày · Đã điểm danh ${st.total} ngày` : st.total ? `Đã điểm danh ${st.total} ngày` : "Vào quán mỗi ngày để nhận quà. Bỏ lỡ một ngày vẫn giữ chuỗi.");
+    el("span", "daily-prog", row, st.run > 0 ? `Chuỗi ${st.run} ngày` : st.total ? `Đã điểm danh ${st.total} ngày` : "Lỡ một ngày vẫn giữ chuỗi.");
     const b = button("primary", row, st.claimedToday ? "Hôm nay đã điểm danh" : "Điểm danh", () => { this.extra!.onCheckIn(); this.show(); });
     b.dataset.claim = "checkin";
     b.disabled = !st.canClaim;
@@ -111,9 +114,8 @@ export class QuestLogPanel extends Modal {
   /** Phase 63: nhiệm vụ của sự kiện / mùa đang mở. */
   private eventBlock(list: HTMLElement): void {
     for (const g of this.extra!.events.groups) {
-      el("h3", "q-section", list, `${g.kind === "event" ? "Sự kiện" : "Theo mùa"}: ${g.name}`).dataset.eventGroup = g.kind;
-      el("p", "note", list, `${g.blurb} Còn ${g.daysLeft} ngày.`);
-      for (const q of g.items) this.eventCard(list, q);
+      el("h3", "q-section", list, `${g.kind === "event" ? "Sự kiện" : "Theo mùa"}: ${g.name} (còn ${g.daysLeft} ngày)`).dataset.eventGroup = g.kind;
+      for (const q of byReady(g.items)) this.eventCard(list, q);
     }
   }
   private eventCard(list: HTMLElement, q: EQItem): void {
@@ -123,7 +125,7 @@ export class QuestLogPanel extends Modal {
     const t = el("div", "daily-info", c);
     el("strong", "", t, q.title);
     const shown = q.key === "revenue" ? `${formatMoney(q.current)} / ${formatMoney(q.target)}` : `${q.current}/${q.target}`;
-    el("span", "daily-prog", t, `${shown} · thưởng +${formatMoney(q.money)}, +${q.reputation} uy tín`);
+    el("span", "daily-prog", t, `${shown} · +${formatMoney(q.money)}, +${q.reputation} uy tín`);
     const bar = el("div", "daily-bar", t);
     el("i", "", bar).style.width = Math.round((q.current / q.target) * 100) + "%";
     if (q.claimed) el("span", "daily-done", c, "✓ Đã nhận");
@@ -152,15 +154,15 @@ export class QuestLogPanel extends Modal {
       rewards(c, d);
     }
     if (this.daily) {
-      el("h3", "q-section", list, `Hằng ngày (Ngày ${this.day()})`);
-      for (const q of this.daily.items) {
+      el("h3", "q-section", list, "Hằng ngày").dataset.day = String(this.day());
+      for (const q of byReady(this.daily.items)) {
         const full = q.current >= q.target;
         const c = el("div", "daily-card" + (q.claimed ? " claimed" : full ? " full" : ""), list);
         c.dataset.daily = q.id;
         const t = el("div", "daily-info", c);
         el("strong", "", t, q.title);
         const shown = q.key === "revenue" ? `${formatMoney(q.current)} / ${formatMoney(q.target)}` : `${q.current}/${q.target}`;
-        el("span", "daily-prog", t, `${shown} · thưởng +${formatMoney(q.money)}, +${q.reputation} uy tín`);
+        el("span", "daily-prog", t, `${shown} · +${formatMoney(q.money)}, +${q.reputation} uy tín`);
         const bar = el("div", "daily-bar", t);
         el("i", "", bar).style.width = Math.round((q.current / q.target) * 100) + "%";
         if (q.claimed) el("span", "daily-done", c, "✓ Đã nhận");

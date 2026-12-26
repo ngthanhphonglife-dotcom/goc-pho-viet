@@ -1,6 +1,6 @@
 import { formatMoney } from "../core/GameState";
 import { SHIFTS, SHIFT_ORDER, SKILL_MAX, SKILL_NAMES, SKILL_XP, STAFF, STAFF_MAX, STAFF_ORDER_LV, STAFF_STOCK_LV, STAFF_USUAL_LV, type ShiftId, type Staff } from "../core/Staff";
-import { button, el, img } from "./dom";
+import { button, el, img, more } from "./dom";
 import { Modal } from "./screens";
 import { portraitFile } from "../data/portraitIds";
 
@@ -13,8 +13,13 @@ export class StaffPanel extends Modal {
 
   show(): void {
     this.body.replaceChildren();
-    el("p", "note", this.body, `Người phụ đứng cạnh xe trong ca: tự pha món khách đang chờ và giao ly trên khay cho khách. Chỉ trả công hôm nào họ có làm. Xe nhỏ nên cùng lúc tối đa ${STAFF_MAX} người.`);
-    el("p", "note", this.body, `Tay nghề ${STAFF_STOCK_LV} trở lên: rảnh là tự pha sẵn món bán chạy lên khay. Tay nghề ${STAFF_ORDER_LV}: tự nhận đơn giao hàng làm được. Tay nghề ${STAFF_USUAL_LV} trở lên: nhớ món "như mọi khi" của khách quen và chạy qua tạp hoá mua bù hàng sắp hết (chừa lại ít nhất 100.000đ cho chủ). Cứ giao quầy cho họ rồi đi làm nhiệm vụ nhé.`);
+    el("p", "note", this.body, `Trong ca, họ tự pha và giao ly. Ngày nào có làm mới trả công. Cùng lúc tối đa ${STAFF_MAX} người.`);
+    more("staff-skill", this.body, "Tay nghề cao làm được gì?", (box) => {
+      const ul = el("ul", "dr-reqs", box);
+      el("li", "", ul, `Tay nghề ${STAFF_STOCK_LV}: rảnh thì pha sẵn món bán chạy`);
+      el("li", "", ul, `Tay nghề ${STAFF_ORDER_LV}: tự nhận đơn giao hàng`);
+      el("li", "", ul, `Tay nghề ${STAFF_USUAL_LV}: nhớ món khách quen, tự mua hàng sắp hết (chừa lại 100.000đ)`);
+    });
     const list = el("div", "staff-list", this.body);
     const duty = new Set(this.staff.onDuty(this.minute()).map((d) => d.id));
     for (const d of STAFF) {
@@ -28,7 +33,7 @@ export class StaffPanel extends Modal {
       el("strong", "plan-name", nm, d.name);
       if (this.staff.cart2Helper() === d.id) el("span", "staff-duty c2", nm, "Trông xe thứ hai");
       else if (duty.has(d.id)) el("span", "staff-duty", nm, "Đang đứng quầy");
-      el("span", "up-tier", info, d.trait);
+      info.title = d.trait;
       el("span", "staff-strength", info, "★ " + d.strength);
       // tay nghề
       const sk = el("div", "staff-skill", c);
@@ -37,7 +42,7 @@ export class StaffPanel extends Modal {
       const bar = el("div", "staff-bar", sk);
       const next = SKILL_XP[lv] ?? null, prev = SKILL_XP[lv - 1];
       el("i", "", bar).style.width = next === null ? "100%" : Math.round(((xp - prev) / (next - prev)) * 100) + "%";
-      el("span", "staff-stats", c, `Pha một ly khoảng ${Math.round(this.staff.brewTime(d.id))} giây · ${Math.round(Math.min(0.9, d.good + 0.08 * (lv - 1)) * 100)}% ly Tuyệt hảo · Lương ${formatMoney(d.wage)} một ngày, ca nửa ngày ${formatMoney(Math.round(d.wage * 0.6 / 1000) * 1000)}`);
+      el("span", "staff-stats", c, `${Math.round(this.staff.brewTime(d.id))} giây mỗi ly · ${Math.round(Math.min(0.9, d.good + 0.08 * (lv - 1)) * 100)}% Tuyệt hảo · ${formatMoney(d.wage)} một ngày, nửa ngày ${formatMoney(Math.round(d.wage * 0.6 / 1000) * 1000)}`);
       if (why) el("span", "up-why", c, why);
       // xếp ca
       const row = el("div", "staff-shifts", c);
