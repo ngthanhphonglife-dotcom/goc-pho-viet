@@ -9,6 +9,7 @@ Bản 1.17 giữ nguyên để gửi duyệt; phần này vào bản 1.18.
 
 Từ trên xuống: thanh thông tin (ngày giờ, tiền, uy tín, "Ra phố", cài đặt) → ba khách nhìn thẳng, mỗi người một phiếu (món, giá, thanh chờ) → mặt quầy bày đồ nghề → ba mâm tráng men, mỗi mâm một ly đang pha và các bước còn lại.
 - Màn ngang: đồ nghề một hàng. Màn dọc: đồ nghề hai hàng, mâm cao hơn. Không có cần điều khiển và thanh menu dưới.
+- Cảnh ngoài cửa sổ là **bên kia đường** (vỉa hè, ghế gỗ, chậu cây, bằng lăng, đèn đường, trời), không phải tạp hoá Cô Ba hay tiệm Chú Tư: các nhà đó cùng dãy với quán (chủ app nhắc 26/12). Ki-ốt Phố Mới Coffee, xe hoa chị Hồng nằm bên kia đường nên sau này có thể vẽ thêm khi đã mở.
 - Mỗi tranh nền dùng cho cả hai chiều: màn ngang lấy dải dưới của tranh, màn dọc lấy phần giữa.
 
 ## Cách chơi
@@ -25,23 +26,24 @@ Ly, phin, máy pha, ấm, ấm trà, bình lắc, đá, máy dập nắp, các n
 
 ## Tranh cần vẽ (một prompt gộp, 5 ảnh)
 
-Đính kèm: `1_net_ve_pho.png` (nét), `2_bo_cuc_quay.png` (bố cục), `3_khach_can_ve.png` (16 khách đang nhìn nghiêng), đều ở `docs/art/trong_quan/`.
+Đính kèm: `1_net_ve_pho.png` (nét), `2_bo_cuc_quay.png` (bố cục), `3_khach_can_ve.png` (16 khách đang nhìn nghiêng), `4_ben_kia_duong.jpg` (cảnh ngoài cửa), đều ở `docs/art/trong_quan/`.
 Khách theo số: 1 kh_vp1, 2 kh_vp2, 3 kh_hs1, 4 kh_hs2, 5 kh_ship1, 6 kh_ship2, 7 kh_dl2, 8 cosau, 9 anhphong, 10 cn1, 11 cn2, 12 sv1, 13 sv2, 14 xeom, 15 dongnat, 16 doanhnhan.
 
 ```
 You are drawing art for my cozy Vietnamese coffee mobile game. I need 5 separate images. Draw IMAGE 1 now. Each time I write "next", draw the following image, always in the same style.
 
-I attach 3 references:
+I attach 4 references:
 - Reference 1: the game's street and the outside of the shop. Copy this art style exactly: hand-painted chibi cartoon, dark brown outlines of the same thickness, soft watercolor shading, warm daylight, slightly worn old Vietnamese houses.
 - Reference 2: a rough mock-up of the new screen (player standing behind the counter). Use it for composition and object design. Its wall, window and counter are only placeholders: paint them properly.
 - Reference 3: 16 customers of the game seen from the side, numbered.
+- Reference 4: what is outside the shop when looking OUT from the inside, across the road.
 
 Rules for every image: highest resolution, horizontal 16:9, no text, no letters, no numbers, no logo, no watermark, not a 3D render, not photorealistic.
 
 IMAGE 1, shop interior background. What the owner sees when looking from behind the counter toward the customers, straight-on, no strong perspective. NO counter, NO people, NO machines in this picture.
 - Ochre-yellow lime plaster wall with a few peeling patches, dark wood wainscot along the bottom fifth.
-- In the center, one large wooden window with open green shutters; its sill sits just above the wainscot and its top is at about two thirds of the picture height. Through it the sunny old-town street of Reference 1: yellow houses, tiled roofs, purple flowering tree, parked motorbikes.
-- At the far left, the shop's wooden glass door standing open to the same street.
+- In the center, one large wooden window with open green shutters; its sill sits just above the wainscot and its top is at about two thirds of the picture height. Through it we look OUT at the opposite side of the road, exactly as in Reference 4: near paved sidewalk with a parked red motorbike and a bicycle, the grey road, then the far sidewalk with wooden benches, plant pots, purple flowering trees, a street lamp, a low park wall, soft green treetops and blue sky. The shops and houses of Reference 1 stand in the same row as this shop, so they must NOT be visible: no houses, no shop fronts, no signs outside. The edge of our red-and-white striped awning hangs at the top of the window.
+- At the far left, the shop's wooden glass door standing open to the same view of Reference 4.
 - On the right, two wooden shelves with coffee jars, tea tins, cups and small plants, and a green chalkboard with coffee-cup drawings only.
 - At the top, dark ceiling beams, three warm rattan lamps, hanging plants, one red paper lantern.
 - A small round table with two plastic stools in the soft background near the door.

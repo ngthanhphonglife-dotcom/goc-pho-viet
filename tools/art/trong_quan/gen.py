@@ -12,10 +12,10 @@ def page(l):
     # nền tạm: tường, cửa sổ nhìn ra phố, ốp gỗ
     o.append(f'<div style="left:0;top:0;width:{W}px;height:{ct}px;background:radial-gradient(circle at 20% 30%,#f3d58a 0,transparent 40%),radial-gradient(circle at 75% 15%,#f1cf80 0,transparent 45%),#e9c26c"></div>')
     wy=(ct-70); o.append(f'<div class="wood" style="left:0;top:{wy}px;width:{W}px;height:70px"></div>')
-    def win(x,y,w,h,src,pos='center'): o.append(f'<div class="win" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background-image:url(file:///home/claude/loi/rm/m/{src});background-position:{pos}"></div>')
+    def win(x,y,w,h,src,pos='center'): o.append(f'<div class="win" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;background-image:url(file:///home/claude/loi/rm/m/{src});background-position:{pos}"><p class="awn"></p></div>')
     def shut(x,y,w,h): o.append(f'<div class="shut" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px"></div>')
     if l:
-        win(0,34,150,ct-34,'door.jpg'); win(246,40,440,124,'win.jpg'); shut(212,40,30,130); shut(690,40,30,130)
+        win(0,34,150,ct-34,'door.jpg'); win(246,40,440,124,'win.jpg','center 42%'); shut(212,40,30,130); shut(690,40,30,130)
         sh=[(748,104,150)]
     else:
         win(112,150,226,190,'win.jpg'); shut(80,150,28,196); shut(342,150,28,196); sh=[(-24,200,96),(376,200,96)]
@@ -67,7 +67,7 @@ def page(l):
     css='''@font-face{font-family:V;src:url(file://%sfonts/BeVietnamPro-Bold.woff2)}*{box-sizing:border-box;margin:0}body{width:%dpx;height:%dpx;overflow:hidden;position:relative;font:11px V;color:#4a3222}
 body>*{position:absolute}.wood{background:repeating-linear-gradient(90deg,#a8754b 0 26px,#8d5e3a 26px 28px);border-top:4px solid #6e4629}.wood.dk{background:repeating-linear-gradient(0deg,#9a6a44 0 38px,#7d5233 38px 40px);border:0}
 .win{border:7px solid #7d5233;border-radius:4px;background-size:cover;box-shadow:0 0 0 2px #4a3222}.shut{background:repeating-linear-gradient(0deg,#6f9a7e 0 7px,#557d64 7px 9px);border:2px solid #4a3222;border-radius:3px}
-.stone{background:linear-gradient(#efe4cf,#f8f0e0)}.edge{background:#b98250;border-top:2px solid #4a3222;border-bottom:2px solid #4a3222}
+.awn{height:15px;background:repeating-linear-gradient(90deg,#cf5b4b 0 13px,#fbf3e2 13px 26px);border-bottom:2px solid #4a3222;border-radius:0 0 5px 5px}.stone{background:linear-gradient(#efe4cf,#f8f0e0)}.edge{background:#b98250;border-top:2px solid #4a3222;border-bottom:2px solid #4a3222}
 .tk{background:#fdf5e2;border:2px solid #6e4629;border-radius:9px;padding:3px 7px 5px 3px;display:flex;align-items:center;gap:3px}.tk img{width:36px;height:36px}.tk div{flex:1;position:relative}.tk b{display:block;font-size:11px;line-height:13px;white-space:nowrap}.tk span{font-size:10px;color:#a0632b}.tk i{display:block;height:6px;background:#dccdb0;border-radius:4px;margin-top:2px;overflow:hidden}.tk u{display:block;height:100%%}
 .nm{text-align:center;font-size:9.5px;white-space:nowrap}.mam{background:#f7f1e4;border:5px solid #5b86a6;border-radius:18px;box-shadow:0 0 0 2px #3d4f5c,0 5px 0 rgba(50,30,15,.35),inset 0 0 0 3px #fff}.mam.on{box-shadow:0 0 0 2px #3d4f5c,0 0 0 6px #f0bf4c,inset 0 0 0 3px #fff}
 .st{border-radius:50%%;border:2px solid #b7a78b;background:#fffaf0;display:grid;place-items:center;position:absolute}.st img{width:78%%}.st.ok{border-color:#5d9a48}.st.ok:after{content:"✓";position:absolute;right:-5px;top:-6px;width:14px;height:14px;border-radius:50%%;background:#5d9a48;color:#fff;font:700 9px/14px sans-serif;text-align:center}.st.nx{border:3px solid #e9a92f}
