@@ -1,105 +1,74 @@
-# Phase 98: trong quán, làm mới hoàn toàn (kế hoạch, 26/12/2026)
+# Phase 98: bán trong quán, đứng sau quầy (kế hoạch, 26/12/2026)
 
-Chủ app: "Khi nào vào quán thì bán bên trong còn khi nào ra phố thì bán trên xe" và "Bên trong quán sẽ làm lại tất cả xóa cái cũ đi".
-Không dùng lại mã, tranh hay bố cục của các phòng cũ (phase 65–86). Bộ prompt cũ `claude/gemini-trong-quan-v2.md` và `docs/art/PHASE_89_PROMPTS.html` (đã xoá) hết hiệu lực.
+Chủ app: "Khi nào vào quán thì bán bên trong còn khi nào ra phố thì bán trên xe", "Bên trong quán sẽ làm lại tất cả xóa cái cũ đi", rồi gửi ảnh game Coffee Rush: "Khi vào quán thì làm kiểu này nè mà phải đồng bộ phong cách chibi ngoài phố".
+Học cách chơi (đứng sau quầy, ba khách, ba mâm), không chép tranh, bố cục hay tên của game đó. Món, đồ nghề, khách, nét vẽ là của Góc Phố Việt.
+Không dùng lại mã, tranh, bố cục phòng cũ (phase 65–86) và bản nháp "phòng vuông" chiều 26/12. Prompt cũ `claude/gemini-trong-quan-v2.md` hết hiệu lực.
 Bản 1.17 giữ nguyên để gửi duyệt; phần này vào bản 1.18.
+
+## Màn hình (ảnh mẫu: `docs/art/trong_quan/mau_quay_trong_quan.png`)
+
+Từ trên xuống: thanh thông tin (ngày giờ, tiền, uy tín, "Ra phố", cài đặt) → ba khách nhìn thẳng, mỗi người một phiếu (món, giá, thanh chờ) → mặt quầy bày đồ nghề → ba mâm tráng men, mỗi mâm một ly đang pha và các bước còn lại.
+- Màn ngang: đồ nghề một hàng. Màn dọc: đồ nghề hai hàng, mâm cao hơn. Không có cần điều khiển và thanh menu dưới.
+- Mỗi tranh nền dùng cho cả hai chiều: màn ngang lấy dải dưới của tranh, màn dọc lấy phần giữa.
 
 ## Cách chơi
 
-- **Cửa vào:** căn nhà "Quán của bạn" trên phố (tranh `shop_open.png`, đã khai trương). Chạm nhà → "Vào quán". Trong quán, chạm cửa hoặc đi tới cửa → "Ra phố".
-- **Mỗi lúc một chỗ bán:** vào quán thì xe ngoài phố nghỉ, ra phố thì quán nghỉ. Khách đang chờ được phục vụ xong hoặc tự về rồi mới đổi chỗ được, không bị mất khách oan.
-- **Luật bán giữ như ở xe:** gọi món, kiên nhẫn, màn pha, giá, nguyên liệu, người phụ, khách quen, khách đặc biệt. Quầy trong quán đóng vai chiếc xe, nên dùng chung mã hàng khách (`Customers`) với toạ độ khác, không viết hệ thứ hai.
-- **Khác nhau để có lý do chọn:** (đề xuất, chốt lúc làm)
-  - Trong quán: mưa không mất khách, khách ngồi bàn lâu hơn và gọi thêm nhiều hơn, không bị nhắc vỉa hè; có tiền thuê mỗi tuần như hiện nay.
-  - Ngoài phố: gặp hàng xóm, người qua đường, làm nhiệm vụ, lễ hội; bán được cho xe dừng.
-- Mở bản lưu luôn đứng ngoài phố. Hết ngày quán tự đóng.
+- Chạm "Quán của bạn" trên phố → "Vào quán"; nút "Ra phố" để về. Vào quán thì xe nghỉ, ra phố thì quán nghỉ. Còn khách đang chờ thì phục vụ xong mới đổi chỗ.
+- Khách tới → phiếu và mâm hiện ra. Chạm đồ nghề, nguyên liệu vào mâm đang chọn (viền vàng); chạm mâm khác để đổi. Bước kế tiếp viền vàng, xong có dấu ✓. Phin nhỏ giọt và máy pha chạy riêng nên làm được nhiều ly cùng lúc. Đủ bước thì chạm mâm để đưa khách.
+- Bước pha rút từ công thức đang có (`src/data/items.ts`), mỗi món 2–5 lần chạm; giá, nguyên liệu, uy tín, khách quen, người phụ, tủ bánh giữ như ngoài xe. Màn pha chi tiết từng thao tác vẫn dùng ngoài xe.
+- Đề xuất để có lý do chọn: trong quán mưa không mất khách, bán nhanh, cùng lúc ba khách; ngoài phố gặp hàng xóm, làm nhiệm vụ, lễ hội.
+- Mở bản lưu luôn đứng ngoài phố.
 
-## Bố cục
+## Tranh đã có, dùng lại
 
-Một tranh vuông 2400 x 2400 đơn vị dùng cho cả hai chiều máy:
-- Cầm dọc thấy khung 1109 x 2400, máy quay theo chủ quán, mặc định giữa quầy (x từ 645).
-- Cầm ngang thấy khung 2400 x 1109 (y từ 640), vừa đủ cả phòng, không phải kéo.
+Ly, phin, máy pha, ấm, ấm trà, bình lắc, đá, máy dập nắp, các nguyên liệu, tủ bánh, thành phẩm các món (`public/art/items`); ly đang pha vẽ theo từng lớp (`src/screens/cup.ts`); 11 khách nhìn thẳng (Mai, Hoàng, chị Hạnh, Ông Bảy, Lan, Minh, Nam, Chú Tư, Cô Ba, hai khách du lịch).
 
-| Thứ | Vị trí (đơn vị) |
-|---|---|
-| Trần, đèn treo | y 0–560 (chỉ thấy khi cầm dọc) |
-| Chân tường / đầu sàn | y 1150 |
-| Cửa ra phố | x 90–560, y 560–1150 |
-| Tường pha chế (bảng, kệ) | x 760–1640, y 560–900 |
-| Quầy | x 730–1670, mặt quầy y 1110, chân y 1385; chủ quán đứng sau, chân y 1240 |
-| Cửa sổ lớn | x 1780–2270, y 560–960 |
-| Khách xếp hàng | trước quầy, chân y 1490–1500, từ trái sang |
-| Bàn | (330, 1440), (1985, 1440), (690, 1735), (1710, 1735), mỗi bàn 2 ghế |
-| Sàn trống phía dưới | y 1850–2400 (nằm dưới nút khi cầm dọc) |
+## Tranh cần vẽ (một prompt gộp, 5 ảnh)
 
-Người cao 300 đơn vị: to hơn ngoài phố khoảng một phần ba ở cả hai chiều. Vùng phải trống nút: dọc y 650–1700, ngang y 640–1480.
-Sơ đồ: `docs/art/trong_quan/so_do_quan_moi.png`.
+Đính kèm: `1_net_ve_pho.png` (nét), `2_bo_cuc_quay.png` (bố cục), `3_khach_can_ve.png` (16 khách đang nhìn nghiêng), đều ở `docs/art/trong_quan/`.
+Khách theo số: 1 kh_vp1, 2 kh_vp2, 3 kh_hs1, 4 kh_hs2, 5 kh_ship1, 6 kh_ship2, 7 kh_dl2, 8 cosau, 9 anhphong, 10 cn1, 11 cn2, 12 sv1, 13 sv2, 14 xeom, 15 dongnat, 16 doanhnhan.
+
+```
+You are drawing art for my cozy Vietnamese coffee mobile game. I need 5 separate images. Draw IMAGE 1 now. Each time I write "next", draw the following image, always in the same style.
+
+I attach 3 references:
+- Reference 1: the game's street and the outside of the shop. Copy this art style exactly: hand-painted chibi cartoon, dark brown outlines of the same thickness, soft watercolor shading, warm daylight, slightly worn old Vietnamese houses.
+- Reference 2: a rough mock-up of the new screen (player standing behind the counter). Use it for composition and object design. Its wall, window and counter are only placeholders: paint them properly.
+- Reference 3: 16 customers of the game seen from the side, numbered.
+
+Rules for every image: highest resolution, horizontal 16:9, no text, no letters, no numbers, no logo, no watermark, not a 3D render, not photorealistic.
+
+IMAGE 1, shop interior background. What the owner sees when looking from behind the counter toward the customers, straight-on, no strong perspective. NO counter, NO people, NO machines in this picture.
+- Ochre-yellow lime plaster wall with a few peeling patches, dark wood wainscot along the bottom fifth.
+- In the center, one large wooden window with open green shutters; its sill sits just above the wainscot and its top is at about two thirds of the picture height. Through it the sunny old-town street of Reference 1: yellow houses, tiled roofs, purple flowering tree, parked motorbikes.
+- At the far left, the shop's wooden glass door standing open to the same street.
+- On the right, two wooden shelves with coffee jars, tea tins, cups and small plants, and a green chalkboard with coffee-cup drawings only.
+- At the top, dark ceiling beams, three warm rattan lamps, hanging plants, one red paper lantern.
+- A small round table with two plastic stools in the soft background near the door.
+- Keep the area around and just below the window calm, because three customers will stand there.
+
+IMAGE 2, counter surfaces. The whole picture is filled edge to edge by three flat horizontal bands, straight front view, each band continuing evenly from left edge to right edge, no objects on them:
+- top 45%: cream terrazzo stone counter top, light and clean, very soft pattern;
+- next 8%: rounded polished wooden counter edge;
+- bottom 47%: front of the counter below the edge, warm brown wooden boards with one narrow row of old Vietnamese cement tiles in cream, muted teal and terracotta along the top.
+
+IMAGE 3, equipment sheet on a pure white background #FFFFFF. 10 separate objects in 2 rows of 5, wide white gaps, nothing touching, no ground shadows, straight front view slightly from above:
+Row 1: (1) two-group espresso machine in brushed steel and cream enamel with an empty drip tray and no cups; (2) wooden stand with three empty round slots for Vietnamese phin filters; (3) wooden rack with stacks of clear plastic cups, lids and straws; (4) insulated steel ice box, lid open, full of ice cubes with a scoop; (5) glass cake cabinet with Vietnamese banh mi, sponge cakes and flan.
+Row 2: (6) small gas stove with an old aluminium kettle; (7) wide rectangular white enamel tray with a blue rim, empty, seen from above at a gentle angle; (8) the same enamel tray in a square version, empty; (9) small wooden box with three bottles of syrup with pumps, blank labels; (10) small steel pedal bin.
+
+IMAGE 4, customers 1 to 8 of Reference 3, redrawn facing the viewer. Pure white background #FFFFFF, 2 rows of 4, wide white gaps, nothing touching. Each one: waist up, looking straight at us, friendly closed-mouth smile, arms relaxed at the sides, same head size, same height, cut off flat at the waist. Keep each person's hair, hat or helmet, clothes, colors, age and gender exactly as in Reference 3. Number 2 gets slightly different hair and a light blue shirt so that he does not look like number 1. Number 8 does not carry the shoulder pole.
+
+IMAGE 5, customers 9 to 16 of Reference 3, with exactly the same rules, size and framing as image 4, plus these details:
+- number 11 is a young woman, clean plain blue safety helmet, hair tied back;
+- numbers 12 and 13 are university students, older than the schoolchildren 3 and 4, same clothes colors but a different hairstyle;
+- number 16 is a businessman around forty, side-parted hair, navy suit jacket over the white shirt.
+```
+
+Bản chiều, đêm, mưa: chỉnh màu từ tranh ngày trước, thiếu mới xin vẽ thêm. Noel và Tết dùng lại đồ treo ngoài phố trước.
 
 ## Các bước
 
-1. **Ảnh mẫu** cả quán (prompt 1). Chủ app duyệt nét và không khí trước. Chưa viết mã.
-2. **Tranh rời** (prompt 2–5) trong cùng cuộc trò chuyện Gemini để giữ nét.
-3. **Dựng phòng:** cắt nền, ghép lớp, đi lại, vào / ra; chụp dọc, ngang, iPad gửi duyệt.
-4. **Bán trong quán:** hàng khách, bàn, pha, người phụ, tủ bánh, đêm nhạc.
-5. **Sáng tối, mưa, Noel, Tết; chữ tiếng Anh; test; trang web.** Rồi TestFlight 1.18.
-
-## Prompt Gemini
-
-Đính kèm cho prompt 1: `docs/art/trong_quan/1_net_ve_pho.png` (nét vẽ) và `docs/art/trong_quan/2_so_do_vi_tri.png` (vị trí). Prompt 2–5 gửi tiếp trong cùng cuộc trò chuyện, sau khi ảnh mẫu được duyệt.
-
-### 1. Ảnh mẫu cả quán (vuông 1:1)
-
-```
-Draw one square 1:1 illustration, highest resolution available: the inside of a small Vietnamese street-corner coffee shop for a cozy mobile game.
-
-I attach two images. Image 1 shows the game's street and the outside of this same shop: copy its art style exactly (hand-painted 2D chibi game art, dark brown ink outlines of the same thickness, soft watercolor shading, slightly worn old-house charm, warm daylight). Image 2 is a flat layout sketch: use it ONLY for the position and size of things, never for its flat style.
-
-View: straight-on front view like a stage set, camera slightly high, no strong perspective, the back wall parallel to the picture. The floor starts a little above the middle of the picture and fills everything below it.
-
-Layout, following image 2:
-- Top: dark wooden ceiling beams, four warm rattan pendant lamps, a row of small transom windows with daylight.
-- Back wall: ochre-yellow lime plaster with a few peeling patches like the shop's outside, dark wood wainscot along the bottom.
-- Left: the shop's wooden double door with glass panes, standing open, the sunny yellow old-town street visible outside.
-- Center wall: a green chalkboard with small coffee-cup drawings and no letters, and two wooden shelves with jars of coffee beans, tea tins, cups and phin filters.
-- Center: a long wooden counter with a cream stone top, facing us. On top from left to right: glass cake cabinet, espresso machine, coffee grinder, an empty space in the middle where the owner stands, phin coffee set, old brass cash register.
-- Right: one large window with green wooden shutters open to the street, flower pots on the sill.
-- Floor: old Vietnamese encaustic cement tiles, small soft pattern in cream, muted teal and terracotta, low contrast so people stand out.
-- Four small round wooden tables with black iron legs, each with one red and one blue plastic stool, two at the sides of the counter and two lower down.
-- Potted palms and monstera, a small shelf of old books, a red paper lantern, framed pictures of old streets, a sleeping cat in a basket near the door.
-- The lower quarter of the picture is only empty tiled floor.
-
-No people. No text, letters, numbers, logo or watermark anywhere. Not a 3D render, not isometric, not photorealistic.
-```
-
-### 2. Phòng trống (vuông 1:1)
-
-```
-Take the approved picture and redraw exactly the same room, same camera, same size and same positions, but completely EMPTY: remove the counter, everything on it, all tables, stools, plants, lamps, lantern, framed pictures, books, chalkboard, shelves and the cat. Keep only ceiling beams, walls, wainscot, transom windows, the open door, the large window with its shutters, and the tiled floor continuing cleanly where the furniture stood. Square 1:1, highest resolution. No people, no text, no watermark.
-```
-
-### 3. Quầy và đồ trên quầy (ngang 16:9)
-
-```
-Now draw a sprite sheet from the same picture, same style, same front view, on a perfectly flat pure magenta background #FF00FF. Every item separate with wide empty gaps, nothing touching or overlapping, no shadows on the background, no white outline.
-Top half: the long wooden counter alone, with its cream stone top completely bare.
-Bottom half, one row: glass cake cabinet with Vietnamese cakes, espresso machine, coffee grinder, phin coffee set with a kettle, brass cash register, stack of glasses, small tip jar, brass service bell.
-No text, no letters, no people. Horizontal 16:9, highest resolution.
-```
-
-### 4. Bàn ghế và đồ trang trí (ngang 16:9)
-
-```
-Now another sprite sheet from the same picture, same style, same front view, on a perfectly flat pure magenta background #FF00FF. Every item separate with wide empty gaps, nothing touching or overlapping, no shadows on the background, no white outline.
-Row 1: round wooden table with iron legs, red plastic stool, blue plastic stool, wooden stool, low wooden bench, small stage with a microphone stand.
-Row 2: green chalkboard with coffee-cup drawings and no letters, wooden shelf with jars, wooden shelf with cups and phin filters, bookshelf with old books, two framed street pictures, round wall clock without numbers.
-Row 3: rattan pendant lamp with a cord, red paper lantern, potted palm, monstera, hanging plant, cat sleeping in a basket.
-No text, no letters, no people. Horizontal 16:9, highest resolution.
-```
-
-### 5. Nền màn pha chế trong quán (gửi hai lần: dọc 9:16, rồi ngang 16:9)
-
-```
-Now draw the same coffee shop seen by the owner standing BEHIND the counter and looking at the customers' side. Bottom third: the bare cream stone counter top with a wooden edge, completely empty. Behind it, softly out of focus: the tables and stools, the tiled floor, the ochre wall, the open door with the sunny street. Same style, colors and objects as before. Keep the middle of the picture calm and empty for a customer. No people, no text, no watermark. Vertical 9:16, highest resolution.
-```
-
-Bản chiều, đêm, mưa: em chỉnh màu từ tranh ngày trước; chỗ nào không đẹp mới xin vẽ thêm. Noel và Tết dùng lại đồ treo ngoài phố trước, thiếu mới vẽ.
+1. Nhận 5 ảnh, cắt nền, thay vào ảnh mẫu, gửi chủ app duyệt lại phần nhìn.
+2. Dựng màn sau quầy (dọc, ngang, iPad), vào / ra quán, ba khách, ba mâm, bán được các món nước.
+3. Bánh, khách quen, khách đặc biệt, người phụ, đêm nhạc, tiệc sinh nhật.
+4. Sáng tối, mưa, Noel, Tết, tiếng Anh, hướng dẫn lần đầu, test, trang web. TestFlight 1.18.
