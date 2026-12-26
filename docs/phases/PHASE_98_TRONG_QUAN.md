@@ -3,7 +3,7 @@
 Chủ app: "Khi nào vào quán thì bán bên trong còn khi nào ra phố thì bán trên xe", "Bên trong quán sẽ làm lại tất cả xóa cái cũ đi", rồi gửi ảnh game Coffee Rush: "Khi vào quán thì làm kiểu này nè mà phải đồng bộ phong cách chibi ngoài phố".
 Học cách chơi (đứng sau quầy, ba khách, ba mâm), không chép tranh, bố cục hay tên của game đó. Món, đồ nghề, khách, nét vẽ là của Góc Phố Việt.
 Không dùng lại mã, tranh, bố cục phòng cũ (phase 65–86) và bản nháp "phòng vuông" chiều 26/12. Prompt cũ `claude/gemini-trong-quan-v2.md` hết hiệu lực.
-Bản 1.17 giữ nguyên để gửi duyệt; phần này vào bản 1.18.
+Phần này gộp vào bản 1.17 (chủ app chọn 26/12).
 
 ## Màn hình (ảnh mẫu: `docs/art/trong_quan/trong_quan_that.png`)
 
@@ -90,4 +90,4 @@ Bản chiều, đêm, mưa: chỉnh màu từ tranh ngày trước, thiếu mớ
 1. Nhận 5 ảnh, cắt nền, thay vào ảnh mẫu, gửi chủ app duyệt lại phần nhìn.
 2. Dựng màn sau quầy (dọc, ngang, iPad), vào / ra quán, ba khách, ba mâm, bán được các món nước.
 3. Bánh, khách quen, khách đặc biệt, người phụ, đêm nhạc, tiệc sinh nhật.
-4. Sáng tối, mưa, Noel, Tết, tiếng Anh, hướng dẫn lần đầu, test, trang web. TestFlight 1.18.
+4. Sáng tối, mưa, Noel, Tết, tiếng Anh, hướng dẫn lần đầu, test, trang web. TestFlight 1.17.

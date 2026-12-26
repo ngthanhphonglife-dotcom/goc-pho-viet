@@ -21,6 +21,6 @@ Yêu cầu của chủ app 26/12: "Khi nào vào quán thì bán bên trong còn
 - `tests/phase98_counter.spec.ts` (4 bài, dọc và ngang). Các bài liên quan đều đạt: phase 8, 10, 11, 23, 24, 25, 41, 45, 50, 57, 62, fix108.
 - Chụp thật: iPhone 17 Pro Max dọc / ngang, iPhone SE, iPad dọc / ngang; ngày, đêm, mưa.
 
-README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: không đổi (cập nhật khi 1.18 lên TestFlight)
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật
 
-**Chưa build iOS:** đẩy với `[skip ci]` vì quy trình tự gắn build mới nhất vào phiên bản đang mở (1.17). Build khi 1.17 đã gửi duyệt, hoặc khi chủ app chọn gộp vào 1.17.
+**Build iOS:** chủ app chọn gộp vào bản 1.17 (26/12, 21:08), không ra 1.18 riêng.
