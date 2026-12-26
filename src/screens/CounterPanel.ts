@@ -297,7 +297,7 @@ export class CounterPanel {
       const e = this.guestEl[i];
       if (!g || !e) continue;
       const k = g.patience / g.max, bar = e.querySelector<HTMLElement>(".ct-bar i")!;
-      bar.style.transform = `scaleX(${k.toFixed(3)})`;
+      { const v = `scaleX(${k.toFixed(2)})`; if (bar.dataset.k !== v) { bar.dataset.k = v; bar.style.transform = v; } }
       e.classList.toggle("low", k < 0.55 && k >= 0.28); e.classList.toggle("rush", k < 0.28 && g.state === "wait");
     }
     this.paintAt -= dt;

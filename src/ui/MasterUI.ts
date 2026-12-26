@@ -284,25 +284,30 @@ export class MasterUI {
     if (this.lastState) this.render(this.lastState);
   }
 
+  private lastText = new WeakMap<HTMLElement, string>();
+  private lastEnergy = -1;
   private render(s: Readonly<GameStateData>): void {
     const r = this.refs;
-    r.day.textContent = "Ngày " + s.day;
-    r.weekday.textContent = weekdayOf(s.day);
-    r.clock.textContent = formatClock(s.minuteOfDay);
+    // 0.102.1: chỉ chạm vào chữ khi chữ đổi thật, và chỉ đo lại đúng ô vừa đổi (trước đây mỗi phút trong game là đo lại cả màn hình)
+    const changed: HTMLElement[] = [];
+    const put = (e: HTMLElement, text: string) => { if (this.lastText.get(e) === text) return; this.lastText.set(e, text); e.textContent = text; changed.push(e); };
+    put(r.day, "Ngày " + s.day);
+    put(r.weekday, weekdayOf(s.day));
+    put(r.clock, formatClock(s.minuteOfDay));
     const wsrc = ICON_BASE + "icon_weather_" + (["rain", "cloud", "moon"].includes(s.weather.icon) ? s.weather.icon : "sun") + ".svg";
     if (r.weatherIcon.dataset.src !== wsrc) { r.weatherIcon.dataset.src = wsrc; r.weatherIcon.src = wsrc; }
     r.weatherIcon.alt = s.weather.label;
-    r.weatherLabel.textContent = s.weather.label;
-    r.weatherTemp.textContent = s.weather.temperatureC + "°C";
+    put(r.weatherLabel, s.weather.label);
+    put(r.weatherTemp, s.weather.temperatureC + "°C");
     r.weatherBox.classList.toggle("alert", !!s.weather.alert);
     // Phase 63: chấm đỏ trên nút Nhiệm vụ khi hôm nay chưa điểm danh hoặc có thưởng chưa nhận
     const qb = this.buttons.get("quests");
     if (qb) qb.classList.toggle("dot", checkInDue(s) || !!this.hasReward?.());
     const hp = s.health;   // Phase 49
     r.energy.hidden = !hp;
-    if (hp) { const e = Math.round(hp.energy); r.energyFill.style.width = e + "%"; r.energy.dataset.tier = e < 15 ? "exhausted" : e < 40 ? "tired" : "fit"; r.energy.title = `Sức khoẻ ${e}/100`; }   // Phase 47: có bản tin thời tiết lớn
-    r.money.textContent = formatMoney(s.money);
-    r.reputation.textContent = String(s.reputation);
+    if (hp) { const e = Math.round(hp.energy); if (this.lastEnergy !== e) { this.lastEnergy = e; r.energyFill.style.width = e + "%"; r.energy.dataset.tier = e < 15 ? "exhausted" : e < 40 ? "tired" : "fit"; r.energy.title = `Sức khoẻ ${e}/100`; } }   // Phase 47: có bản tin thời tiết lớn
+    put(r.money, formatMoney(s.money));
+    put(r.reputation, String(s.reputation));
 
     // chỉ dựng lại danh sách nhiệm vụ khi dữ liệu nhiệm vụ đổi (đồng hồ chạy mỗi phút không đụng tới)
     this.lastState = s;
@@ -311,7 +316,7 @@ export class MasterUI {
     const dq = this.state.value.daily;
     const side = this.questMode === "full" && dq && dq.day === s.day ? dq.items.slice(0, 3) : [];
     const qkey = JSON.stringify([this.questMode, s.quests.slice(0, 2), side.map((d) => [d.id, d.current, d.claimed])]);
-    if (qkey === this.questKey) { fitTexts(this.root); return; }
+    if (qkey === this.questKey) { for (const e of changed) if (e.classList.contains("fit")) fitOne(e); return; }
     this.questKey = qkey;
     r.quests.replaceChildren();
     const mainN = this.questMode === "mini" ? 0 : Math.min(2, s.quests.length);
@@ -360,14 +365,15 @@ export class MasterUI {
 
 /** Co cỡ chữ để vừa khung một dòng (giống Auto Size của TextMeshPro), tối thiểu 60%. */
 export function fitTexts(scope: HTMLElement): void {
-  scope.querySelectorAll<HTMLElement>(".fit").forEach((e) => {
-    e.style.fontSize = "";
-    const base = parseFloat(getComputedStyle(e).fontSize);
-    let size = base;
-    let guard = 0;
-    while (e.scrollWidth > e.clientWidth + 0.5 && size > base * 0.6 && guard++ < 30) {
-      size *= 0.95;
-      e.style.fontSize = size + "px";
-    }
-  });
+  scope.querySelectorAll<HTMLElement>(".fit").forEach(fitOne);
+}
+function fitOne(e: HTMLElement): void {
+  e.style.fontSize = "";
+  const base = parseFloat(getComputedStyle(e).fontSize);
+  let size = base;
+  let guard = 0;
+  while (e.scrollWidth > e.clientWidth + 0.5 && size > base * 0.6 && guard++ < 30) {
+    size *= 0.95;
+    e.style.fontSize = size + "px";
+  }
 }

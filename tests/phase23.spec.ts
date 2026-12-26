@@ -61,12 +61,14 @@ test("Phase 23: đồ hoạ, khung hình, cỡ chữ, tương phản, giảm chu
 
   // --- 30 khung hình/giây: số lần cập nhật giảm khoảng một nửa ---
   const ticks = async () => page.evaluate(async () => { const w = (window as any).__gpv.world; let n = 0; const f = () => n++; w.onTick(f); await new Promise((r) => setTimeout(r, 1500)); const out = n; (w as any).tickHandlers.splice((w as any).tickHandlers.indexOf(f), 1); return out; });
+  await page.evaluate(() => { const w = (window as any).__gpv.world; w.__rest = w.resting; w.resting = () => false; });   // 0.102.1: bảng đang mở thì phố tự chạy chậm; ở đây đo mức khung hình đã chọn
   const n60 = await ticks();
   await panel.locator('[data-fps="30"]').tap();
   expect(await G(page, "w.fps")).toBe(30);
   const n30 = await ticks();
   expect(n30, `60: ${n60} lần, 30: ${n30} lần`).toBeLessThan(n60 * 0.75);
   expect(n30).toBeGreaterThan(15);
+  await page.evaluate(() => { const w = (window as any).__gpv.world; w.resting = w.__rest; });
   await panel.locator('[data-fps="60"]').tap();
 
   // --- cỡ chữ: chữ trong bảng to lên đúng tỉ lệ, bảng vẫn nằm trong màn hình ---

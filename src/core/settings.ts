@@ -39,6 +39,10 @@ export interface Settings {
   heatV: number;
 }
 export type Quality = "low" | "med" | "high";
+/** 0.102.1: công tắc "Tiết kiệm pin" gộp ba mục: hình mức thấp, 30 khung hình, bớt người và xe. */
+export const SAVER_ON: Partial<Settings> = { quality: "low", fps: 30, lite: true };
+export const SAVER_OFF: Partial<Settings> = { quality: "med", fps: 30, lite: false };
+export const saverOn = (s: Readonly<Settings>): boolean => s.lite && s.quality === "low" && s.fps === 30;
 export const TEXT_SCALE = [1, 1.15, 1.3] as const;
 export type HudSize = "s" | "m" | "l";
 export const HUD_SCALE: Record<HudSize, number> = { s: 0.74, m: 0.86, l: 1 };

@@ -347,7 +347,7 @@ body {
 .quest-sub { position: absolute; left: calc(20 * var(--u)); right: calc(20 * var(--u)); height: calc(40 * var(--u)); display: flex; align-items: center; font-weight: 700; font-size: calc(24 * var(--u)); color: var(--primary); border-top: calc(2 * var(--u)) dashed rgba(75, 46, 46, 0.25); padding-top: calc(6 * var(--u)); }
 
 /* Phase 47: bản tin thời tiết lớn — chấm đỏ có dấu "!" trên ô thời tiết */
-.weather.alert::after { content: "!"; position: absolute; top: calc(-10 * var(--u)); right: calc(-10 * var(--u)); width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; background: #d9463b; color: #fff; border: calc(4 * var(--u)) solid #fff3e0; font-weight: 700; font-size: calc(26 * var(--u)); display: grid; place-items: center; line-height: 1; animation: bwPulse 1.4s ease-in-out infinite; pointer-events: none; }
+.weather.alert::after { content: "!"; position: absolute; top: calc(-10 * var(--u)); right: calc(-10 * var(--u)); width: calc(40 * var(--u)); height: calc(40 * var(--u)); border-radius: 50%; background: #d9463b; color: #fff; border: calc(4 * var(--u)) solid #fff3e0; font-weight: 700; font-size: calc(26 * var(--u)); display: grid; place-items: center; line-height: 1; animation: bwPulse 1.4s ease-in-out 4; pointer-events: none; }
 @keyframes bwPulse { 50% { transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .weather.alert::after { animation: none; } }
 
@@ -364,7 +364,7 @@ body {
 .tut.min { padding-bottom: calc(14 * var(--u)); }
 
 /* Phase 63: chấm đỏ báo điểm danh / thưởng chưa nhận trên nút Nhiệm vụ */
-.rbtn.dot::after { content: ""; position: absolute; top: calc(-8 * var(--u)); right: calc(-8 * var(--u)); width: calc(36 * var(--u)); height: calc(36 * var(--u)); border-radius: 50%; background: #d9463b; border: calc(4 * var(--u)) solid #fff3e0; animation: bwPulse 1.4s ease-in-out infinite; pointer-events: none; }
+.rbtn.dot::after { content: ""; position: absolute; top: calc(-8 * var(--u)); right: calc(-8 * var(--u)); width: calc(36 * var(--u)); height: calc(36 * var(--u)); border-radius: 50%; background: #d9463b; border: calc(4 * var(--u)) solid #fff3e0; animation: bwPulse 1.4s ease-in-out 4; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .rbtn.dot::after { animation: none; } }
 
 

@@ -1,4 +1,4 @@
-import { sfx } from "./Sfx";
+import { glide, sfx } from "./Sfx";
 
 /**
  * Nhạc nền chill (lo-fi) — soạn và phát trực tiếp bằng Web Audio, không dùng file nhạc nào (không vướng bản quyền).
@@ -62,7 +62,7 @@ export class Music {
     this.wanted = false;
     window.clearInterval(this.timer);
     this.timer = 0;
-    if (this.gain && sfx.context) this.gain.gain.setTargetAtTime(0, sfx.context.currentTime, 0.2);
+    if (this.gain && sfx.context) glide(this.gain.gain, 0, sfx.context, 0.2);
   }
 
   private setup(ctx: AudioContext): void {
@@ -85,8 +85,8 @@ export class Music {
     if (!this.gain) this.setup(ctx);
     const m = MOODS[this.mood];
     const vol = this.wanted ? this.volume() * 0.55 : 0;
-    this.gain!.gain.setTargetAtTime(vol, ctx.currentTime, 0.4);
-    this.filter!.frequency.setTargetAtTime(m.cutoff, ctx.currentTime, 1.5);
+    glide(this.gain!.gain, vol, ctx, 0.4);
+    glide(this.filter!.frequency, m.cutoff, ctx, 1.5);
     if (vol <= 0) { this.nextTime = Math.max(this.nextTime, ctx.currentTime + 0.1); return; }
     if (this.nextTime < ctx.currentTime) this.nextTime = ctx.currentTime + 0.05;
     const eighth = 60 / m.bpm / 2;

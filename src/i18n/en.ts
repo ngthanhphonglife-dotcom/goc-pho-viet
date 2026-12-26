@@ -4130,4 +4130,7 @@ export const PAIRS: [vi: string, en: string][] = [
   ["Thiếu nguyên liệu cho món này.", "Not enough supplies for this order."],
   ["Chạm đồ nghề theo thứ tự ghi trên mâm. Xong ly thì chạm mâm để đưa khách.", "Tap the tools in the order shown on the tray. When the cup is done, tap the tray to serve it."],
   ["Còn {0} khách. Phục vụ nốt rồi ra phố, chạm lần nữa để ra luôn.", "{0} customers still waiting. Serve them first, or tap again to leave now."],
+  ["Tiết kiệm pin", "Battery saver"],
+  ["Bật khi máy nóng hoặc giật: hình bớt nét, phố bớt người và xe.", "Turn on if your phone gets hot or stutters: softer picture, fewer people and vehicles."],
+  ["Lần trước game bị máy tắt giữa chừng nên đã bật Tiết kiệm pin. Tắt lại trong Cài đặt.", "Your phone closed the game last time, so Battery saver is now on. You can turn it off in Settings."],
 ];

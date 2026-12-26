@@ -1,6 +1,6 @@
 import { DEFAULT_PROFILE, NAME_MAX } from "../core/Achievements";
 import { formatClock, formatMoney, weekdayOf, newGameState, type GameStateData } from "../core/GameState";
-import type { SettingsService } from "../core/settings";
+import { SAVER_OFF, SAVER_ON, saverOn, type SettingsService } from "../core/settings";
 import type { Settings } from "../core/settings";
 import { ICONS, UI_ART, button, el, img, nextFrame, wait } from "./dom";
 import { sfx } from "../core/Sfx";
@@ -496,10 +496,20 @@ export class SettingsPanel extends Modal {
     toggle("Tương phản cao", "contrast", "Chữ đậm hơn, viền rõ hơn, nền bảng không trong suốt.");
     toggle("Giảm chuyển động", "reduceMotion", "Bỏ hiệu ứng trượt, mờ dần và cánh hoa bay.");
     toggle("Hỗ trợ mù màu", "colorblind", "Thêm hoa văn và ký hiệu ở những chỗ đang phân biệt bằng màu xanh lá – đỏ.");
+    // 0.102.1: công tắc duy nhất về máy nóng / hao pin hiện trong bảng cơ bản
+    const pw = el("label", "set-row set-l set-saver", this.body);
+    el("span", "set-label", pw, "Tiết kiệm pin");
+    const psw = el("input", "switch", pw);
+    psw.type = "checkbox";
+    psw.setAttribute("role", "switch");
+    psw.dataset.setting = "saver";
+    settings.subscribe((s) => { psw.checked = saverOn(s); });
+    psw.addEventListener("change", () => settings.set(psw.checked ? SAVER_ON : SAVER_OFF));
+    const pwNote = el("p", "note set-hint set-l set-saver-hint", this.body, "Bật khi máy nóng hoặc giật: hình bớt nét, phố bớt người và xe.");
     const langHead = el("h3", "q-section set-sec set-h-lang", this.body, "Ngôn ngữ / Language");
     // 0.33.1: bảng Cài đặt chỉ giữ phần cơ bản (âm thanh, rung, ngôn ngữ, các nút); phần còn lại ẩn đi
     if (!sessionStorage.getItem("gpv.test.fullset")) {
-      for (let n = hr as Element | null; n && n !== langHead; n = n.nextElementSibling) (n as HTMLElement).classList.add("set-extra");
+      for (let n = hr as Element | null; n && n !== langHead; n = n.nextElementSibling) if (n !== pw && n !== pwNote) (n as HTMLElement).classList.add("set-extra");
       this.body.dataset.basic = "1";
     }
     {

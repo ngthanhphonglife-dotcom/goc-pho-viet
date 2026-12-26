@@ -19,7 +19,7 @@ test("Phase 3: nhân vật sống trên phố, chuyển động, chạm để ch
     expect(c.face.length, `${c.id} chưa có mặt`).toBeGreaterThan(0);
   }
   const tex = await page.evaluate(() => (window as any).__gpv.world.stats.textures);
-  expect(tex.filter((t: any) => t.name.startsWith("char:")).length).toBe(44); // 0.101.27: + 3 người bán hàng rong (Chú Tám, Cô Mười, Cô Năm) // Phase 56: + anh Khang (quán đối diện) // 0.35: + 8 người các tầng lớp // + 3 lực lượng mới (Phase 33) + Dì Chín bán trái cây (0.32) + chủ quầy nữ (Phase 29) — // 5 người ở khu mới (Phase 19) + 8 nhân vật + 9 khách + 4 người tuần tra/kiểm tra (Phase 18) + bộ mặt
+  expect(tex.filter((t: any) => t.name.startsWith("char:")).length).toBe(0); // 0.102.1: không nạp hình khớp vector cũ nữa (trước là 44) // 0.101.27: + 3 người bán hàng rong (Chú Tám, Cô Mười, Cô Năm) // Phase 56: + anh Khang (quán đối diện) // 0.35: + 8 người các tầng lớp // + 3 lực lượng mới (Phase 33) + Dì Chín bán trái cây (0.32) + chủ quầy nữ (Phase 29) — // 5 người ở khu mới (Phase 19) + 8 nhân vật + 9 khách + 4 người tuần tra/kiểm tra (Phase 18) + bộ mặt
   for (const t of tex) expect(Math.max(t.width, t.height)).toBeLessThanOrEqual(4096);
 
   // sau một lúc: người đi bộ đã di chuyển đúng hướng, người đứng không trôi, khớp đổi góc

@@ -61,7 +61,8 @@ import { RATE_MAX, REP_SALES_DAILY, finalRate } from "../data/economy";
 import { GameState, newGameState, type GameStateData } from "../core/GameState";
 import { AssetLoader, loadImage, type LoadTask } from "../core/preload";
 import { SaveService } from "../core/save";
-import { HUD_SCALE, TEXT_SCALE, SettingsService, type HudSize } from "../core/settings";
+import { HUD_SCALE, SAVER_ON, saverOn, TEXT_SCALE, SettingsService, type HudSize } from "../core/settings";
+import { SafeBoot } from "../core/SafeBoot";
 import { ICONS, UI_ART } from "../screens/dom";
 import { Fader, LoadingScreen, MainMenu, Modal, NewGamePanel, SettingsPanel, SplashScreen } from "../screens/screens";
 import { MasterUI, fitTexts } from "../ui/MasterUI";
@@ -353,6 +354,9 @@ export class Boot {
 
   constructor(private hosts: { world: HTMLElement; ui: HTMLElement; screens: HTMLElement; app: HTMLElement; controls: HTMLElement }) {}
 
+  private safeBoot = new SafeBoot();
+  private rescued = false;
+
   async start(): Promise<void> {
     const { screens, ui, app } = this.hosts;
     ui.classList.add("hidden");
@@ -394,7 +398,10 @@ export class Boot {
     document.addEventListener("keydown", unlock, true);
     document.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest?.(".btn, .dlg-choice, .interact")) { this.settings.haptic(); sfx.play("tap"); } }, true);
 
-    await this.world.init(this.hosts.world);
+    // 0.102.1: lần trước bị máy tắt giữa chừng (thiếu bộ nhớ) → bật Tiết kiệm pin trước khi dựng phố
+    this.rescued = this.safeBoot.crashes > 0 && !saverOn(this.settings.value);
+    if (this.rescued) this.settings.set(SAVER_ON);
+    await this.world.init(this.hosts.world, this.settings.value.quality);
     await this.loadWithRetry();
     await splashDone;
     await this.loading.finish();
@@ -1070,6 +1077,8 @@ export class Boot {
       this.autosaveTimer = window.setInterval(() => this.saveNow(), AUTOSAVE_MS);
       return this.world.loadChunks();   // khu đã mở mà chưa có hình thì tải xong mới hiện
     }, 350, tr("Đang tải phố…")).then(() => {
+      window.setTimeout(() => { if (this.screen === "game") this.safeBoot.settle(); }, 20_000);
+      if (this.rescued) { this.rescued = false; window.setTimeout(() => this.ui.toast("Lần trước game bị máy tắt giữa chừng nên đã bật Tiết kiệm pin. Tắt lại trong Cài đặt.", 5200), 1200); }
       // save dừng ở 23:59 (thoát khi đang xem tổng kết) → hiện lại bảng tổng kết
       if (this.screen === "game" && this.state.value.minuteOfDay >= DAY_END - 1) this.time.endDay();
       // Phase 63: nhắc nhẹ một lần khi vào game nếu hôm nay chưa điểm danh (chỉ là dòng chữ, không thông báo đẩy)

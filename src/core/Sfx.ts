@@ -67,6 +67,19 @@ const SOUNDS: Record<SfxName, Note[]> = {
   clap: [],
 };
 
+/** 0.102.1: mặc định ("interactive") máy phải dựng âm thanh thành khối rất nhỏ, thức dậy liên tục; "balanced" trễ thêm chút xíu mà đỡ hao pin. */
+const AUDIO_OPTS: AudioContextOptions = { latencyHint: "balanced" };
+
+/** 0.102.1: chỉ gửi lệnh đổi mức khi mức thật sự đổi. Trước đây gọi mỗi khung hình, hàng đợi lệnh trong AudioParam dài ra mãi theo thời gian chơi. */
+const sent = new WeakMap<AudioParam, number>();
+export function glide(p: AudioParam, v: number, ctx: BaseAudioContext, tc: number): boolean {
+  const old = sent.get(p);
+  if (old !== undefined && (old === v || (v !== 0 && Math.abs(old - v) < Math.abs(v) * 0.01))) return false;
+  sent.set(p, v);
+  p.setTargetAtTime(v, ctx.currentTime, tc);
+  return true;
+}
+
 export class Sfx {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -87,7 +100,7 @@ export class Sfx {
       if (!this.ctx) {
         const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         if (!AC) return;
-        this.ctx = new AC();
+        this.ctx = new AC(AUDIO_OPTS);
         this.master = this.ctx.createGain();
         this.master.connect(this.ctx.destination);
       }
@@ -123,7 +136,7 @@ export class Sfx {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;
       const old = this.ctx;
-      this.ctx = new AC();
+      this.ctx = new AC(AUDIO_OPTS);
       this.master = this.ctx.createGain();
       this.master.connect(this.ctx.destination);
       this.rebuilds++;
@@ -200,7 +213,7 @@ export class Sfx {
       src.connect(f).connect(this.rainGain).connect(this.master);
       src.start();
     }
-    this.rainGain.gain.setTargetAtTime(want * 0.12, ctx.currentTime, 0.6);
+    glide(this.rainGain.gain, want * 0.12, ctx, 0.6);
   }
 }
 
