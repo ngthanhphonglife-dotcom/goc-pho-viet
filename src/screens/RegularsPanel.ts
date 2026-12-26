@@ -15,7 +15,7 @@ export class RegularsPanel extends Modal {
   show(): void {
     this.body.replaceChildren();
     const R = this.reg;
-    el("p", "intro", this.body, `Ghé quán ${REG.visits} lần là thành khách quen. Khách quen chỉ nói "Như mọi khi nha!": nhớ đúng món ruột thì thân hơn, boa nhiều hơn, và họ dẫn bạn tới.`).dataset.regulars = "intro";
+    el("p", "intro", this.body, `Ghé ${REG.visits} lần là thành khách quen. Nhớ đúng món ruột thì họ boa thêm và dẫn bạn tới.`).dataset.regulars = "intro";
     const list = el("div", "fr-list", this.body);
     for (const d of REGULARS) {
       const s = R.get(d.id), open = R.unlocked(d.id);
@@ -27,7 +27,7 @@ export class RegularsPanel extends Modal {
         const t = el("div", "fr-headtxt", head);
         el("strong", "", t, "Chưa quen");
         const by = REGULARS.find((x) => x.brings === d.id);
-        el("span", "fr-next", t, by ? `${by.name} sẽ dẫn một người bạn tới khi đủ thân.` : "Chưa ai giới thiệu.");
+        el("span", "fr-next", t, by ? `Bạn của ${by.name}, thân hơn sẽ tới` : "Chưa ai giới thiệu.");
         continue;
       }
       framedPortrait(CHARS + portraitFile(d.look), "fr-portrait", head, d.name);

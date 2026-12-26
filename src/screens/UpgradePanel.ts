@@ -29,8 +29,9 @@ export class UpgradePanel extends Modal {
       const pips = el("span", "up-pips", h);
       pips.dataset.tier = String(t);
       for (let i = 1; i <= MAX_TIER; i++) el("i", i <= t ? "on" : "", pips);
-      el("span", "up-tier", info, u.tiers[t] + (t ? " · " + u.effect(t) : ""));
-      if (cost !== null) el("span", "up-next", info, `Lên "${u.tiers[t + 1]}": ${u.effect(t + 1)}`);
+      // 0.101.109: chỉ nói mức kế tiếp thêm được gì; đã tối đa thì nói đang có gì
+      if (cost === null) el("span", "up-tier", info, u.effect(t)); else el("span", "up-next", info, u.effect(t + 1));
+      info.title = u.tiers[t];
       if (why === "rep" || why === "money" || why === "paper") el("span", "up-why", info, this.up.blockedText(u.id));
       if (cost === null) el("span", "up-done", c, "✓ Tối đa");
       else {
@@ -39,10 +40,10 @@ export class UpgradePanel extends Modal {
         b.disabled = why !== null;
       }
     }
-    const cafe = button("", this.body, "Dịch vụ quán: phục vụ, tủ bánh, đêm nhạc, đặt tiệc ›", () => { this.close(); this.onCafe(); });
+    const cafe = button("", this.body, "Dịch vụ quán ›", () => { this.close(); this.onCafe(); });
     cafe.dataset.panel = "cafe";
     cafe.classList.add("up-plans");
-    const plans = button("", this.body, "Kế hoạch lớn: người phụ bán, góp sức cho phố ›", () => { this.close(); this.onPlans(); });
+    const plans = button("", this.body, "Kế hoạch lớn ›", () => { this.close(); this.onPlans(); });
     plans.dataset.panel = "plans";
     plans.classList.add("up-plans");
     const row = el("div", "modal-actions", this.body);

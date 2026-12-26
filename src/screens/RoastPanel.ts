@@ -69,7 +69,7 @@ export class RoastPanel extends Modal {
   private render(): void {
     const s = this.state.value, z = ZONES[this.level], price = this.roast.price(), n = this.roast.batches;
     this.body.replaceChildren();
-    el("p", "wh-time", this.body, "Sáng sớm, máy rang nhỏ sau quầy. Hạt xanh rẻ hơn hạt rang sẵn, nhưng phải canh lửa.").dataset.rs = "intro";
+    el("p", "wh-time", this.body, "Hạt xanh rẻ hơn, nhưng phải canh lửa.").dataset.rs = "intro";
     el("p", "shop-money", this.body, "Tiền của bạn: " + formatMoney(s.money)).dataset.rs = "money";
     const seg = el("div", "seg", this.body);
     for (const k of ["light", "dark"] as Level[]) {
@@ -112,8 +112,8 @@ export class RoastPanel extends Modal {
     const drop = button("primary", row, "Ra lò", () => this.drop());
     drop.dataset.panel = "drop";
     (drop as HTMLButtonElement).disabled = !this.running;
-    el("p", "note", this.body, "Ra lò khi kim chạy vào vùng xanh đậm của thang.");
-    el("p", "note", this.body, `Mỗi mẻ ${BATCH_G} g, mất ${BATCH_MIN} phút. Tối đa ${BATCH_MAX} mẻ (đã rang ${n}). Chỉ dùng tiền trong game.`);
+    el("p", "note", this.body, "Ra lò khi kim vào vùng xanh đậm.");
+    el("p", "note", this.body, `Đã rang ${n}/${BATCH_MAX} mẻ · mỗi mẻ ${BATCH_MIN} phút`);
     const home = button("primary", el("div", "modal-actions", this.body), `Về quán (tới ${clock(DAY_START + this.minutes)})`, () => this.done());
     home.dataset.panel = "home";
   }

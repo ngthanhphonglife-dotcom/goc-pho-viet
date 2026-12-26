@@ -4,7 +4,7 @@ import { itemSrc } from "../data/itemIcons";
 import type { Business } from "../core/Business";
 import { formatMoney } from "../core/GameState";
 import { INGREDIENTS, QUALITY, READY_MAX, ingShown, unitOf, type BrewAct, type BrewSpot, type BrewTool, type Recipe } from "../data/items";
-import { button, el, img } from "./dom";
+import { button, el, img, more } from "./dom";
 import { Modal } from "./screens";
 import { sfx, brewSound, type SfxName } from "../core/Sfx";
 import { portraitFile } from "../data/portraitIds";
@@ -47,19 +47,22 @@ export class StallPanel extends Modal {
 
   show(): void {
     this.body.replaceChildren();
+    const extra = el("div", "stall-extra", this.body);
     if (this.onSpecials) {
-      const sp = button("", this.body, "★ Món của quán: tự phối món mới", () => { this.close(); this.onSpecials!(); });
+      const sp = button("", extra, "★ Món của quán", () => { this.close(); this.onSpecials!(); });
       sp.classList.add("sp-open");
       sp.dataset.stall = "specials";
     }
     if (this.onFair) {
-      const fb = button("", this.body, "🎪 Hội chợ cuối tuần", () => { this.close(); this.onFair!(); });
+      const fb = button("", extra, "🎪 Hội chợ", () => { this.close(); this.onFair!(); });
       fb.classList.add("sp-open", "fair-open");
       fb.dataset.stall = "fair";
     }
     const list = el("div", "menu-list", this.body);
-    for (const r of this.biz.menu) {
-      const n = this.biz.canMake(r);
+    // 0.101.109: món pha được ngay lên trước, món thiếu đồ sau, món chưa mở gom xuống cuối
+    const all = this.biz.menu.map((r) => ({ r, n: this.biz.canMake(r), lock: this.biz.isLocked(r) }));
+    const open = all.filter((x) => !x.lock).sort((a, b) => Number(b.n > 0) - Number(a.n > 0)), locked = all.filter((x) => x.lock);
+    const card = (r: Recipe, n: number, list: HTMLElement): void => {
       const c = el("div", "menu-card" + (this.biz.isLocked(r) ? " locked" : ""), list);
       c.dataset.recipe = r.id;
       img(itemSrc(r.icon), "menu-icon", c, r.name);
@@ -68,14 +71,23 @@ export class StallPanel extends Modal {
       const nm = el("strong", "", h, r.name);
       if (r.custom) { nm.dataset.notr = "1"; el("span", "sp-tag", h, "★ Của quán"); }   // tên món người chơi tự đặt: giữ nguyên
       el("span", "menu-price", h, formatMoney(r.price));
-      el("span", "menu-needs", t, Object.entries(r.needs).map(([id, q]) => `${ing(id).name} ${q}${["viên", "miếng", "quả", "cái", "ổ"].includes(ing(id).unit) ? " " + ing(id).unit : ing(id).unit}`).join(" · "));
-      el("span", "menu-cost", t, `Vốn ${formatMoney(costOf(r))} · lãi ${formatMoney(r.price - costOf(r))} mỗi ${unitOf(r)}`);
-      if (this.biz.isLocked(r)) { el("span", "menu-lock", t, "🔒 " + this.biz.lockText(r)); continue; }
-      el("span", "menu-can" + (n ? "" : " none"), t, n ? `Còn pha được ${n} ly` : "Thiếu nguyên liệu");
+      const needs = el("span", "menu-needs", t, Object.entries(r.needs).map(([id, q]) => `${ing(id).name} ${q}${["viên", "miếng", "quả", "cái", "ổ"].includes(ing(id).unit) ? " " + ing(id).unit : ing(id).unit}`).join(" · ") + ` · Vốn ${formatMoney(costOf(r))}`);
+      if (this.biz.isLocked(r)) { el("span", "menu-lock", t, "🔒 " + this.biz.lockText(r)); return; }
+      const lack = Object.entries(r.needs).filter(([id, q]) => this.biz.stock(id) < q).map(([id]) => ing(id).name);
+      el("span", "menu-can" + (n ? "" : " none"), t, n ? `Lãi ${formatMoney(r.price - costOf(r))} · còn ${n} ${unitOf(r)}` : `Thiếu: ${lack.join(" · ")}`);
+      // chạm vào tên món để xem công thức
+      t.classList.add("tapable");
+      t.setAttribute("role", "button"); t.tabIndex = 0; t.setAttribute("aria-expanded", "false");
+      const flip = (): void => { t.setAttribute("aria-expanded", String(c.classList.toggle("open"))); };
+      t.addEventListener("click", flip);
+      t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+      needs.dataset.stall = "needs";
       const b = button("primary", c, r.kind === "food" ? "Làm món" : "Pha chế", () => { this.close(); this.brew(r); });
       b.dataset.brew = r.id;
       b.disabled = n < 1 || this.biz.readyFull;
-    }
+    };
+    for (const x of open) card(x.r, x.n, list);
+    if (locked.length) more("stall-locked", this.body, `Món chưa mở (${locked.length})`, (box) => { box.classList.add("menu-list"); for (const x of locked) card(x.r, x.n, box); });
     const tray = el("div", "tray", this.body);
     tray.dataset.name = "ReadyTray";
     el("strong", "", tray, `Khay pha sẵn: ${this.biz.ready.length}/${READY_MAX}`);
@@ -85,10 +97,10 @@ export class StallPanel extends Modal {
       img(itemSrc(this.biz.recipe(c.recipe).icon), "", chip, this.biz.recipe(c.recipe).name);
       chip.title = QUALITY[c.quality];
     }
-    if (this.biz.readyFull) el("p", "note", this.body, "Khay đã đầy. Bán bớt rồi pha tiếp nhé (bán hàng có ở phase sau).");
+    if (this.biz.readyFull) el("p", "note", this.body, "Khay đầy rồi, bán bớt rồi pha tiếp nhé.");
     else if (!this.biz.ready.length) el("p", "note", this.body, "Pha sẵn vài ly để khách tới là có ngay.");
     const end = el("div", "end-day", this.body);
-    button("", end, "Đóng quầy, xem tổng kết ngày", () => { this.close(); this.endDay(); }).dataset.panel = "end-day";
+    button("", end, "Đóng quầy, tổng kết ngày", () => { this.close(); this.endDay(); }).dataset.panel = "end-day";
     this.open();
   }
 }

@@ -46,7 +46,7 @@ export const RIVAL_EVENTS: EventDef[] = [
     id: "rival-peace", title: "Mỗi quán một gu", ...KHANG,
     text: (c) => `Sáng sớm Khang băng qua đường, cầm hai ly trà sữa: “Em nghĩ rồi. Phố này đủ chỗ cho hai quán. Bên em giỏi trà sữa, đồ máy; bên “${c.shop}” giỏi cà phê phin. Mình đừng giành nhau nữa, khách hỏi gì thì chỉ qua bên kia. Hội chợ cuối tuần mình làm chung một góc, anh chị thấy sao?”`,
     choices: [
-      { text: "Bắt tay. Mỗi quán một gu, cùng làm phố đông vui.", effects: [{ t: "flag", id: "rival-friends" }, { t: "rep", n: 3 }, { t: "mod", id: "rival-friends", rate: 1.06, days: 7, note: "Hai quán chỉ khách qua lại cho nhau" }], result: "Hai người bắt tay giữa vỉa hè. Từ đó khách hỏi trà sữa thì bạn chỉ qua bên kia, khách tìm cà phê phin thì Khang chỉ qua đây. Phố đông hơn hẳn." },
+      { text: "Bắt tay. Mỗi quán một gu, cùng làm phố đông vui.", effects: [{ t: "flag", id: "rival-friends" }, { t: "rep", n: 3 }, { t: "mod", id: "rival-friends", rate: 1.06, days: 7, note: "Hai quán chỉ khách qua lại cho nhau" }], result: "Hai người bắt tay. Từ đó khách hỏi trà sữa thì bạn chỉ qua bên kia, khách tìm cà phê phin thì Khang chỉ qua đây." },
       { text: "Cảm ơn, nhưng để quán mình tự lo thêm một thời gian.", effects: [{ t: "flag", id: "rival-solo" }], result: "Khang hơi buồn nhưng vẫn cười: “Dạ, khi nào anh chị đổi ý thì cứ gọi em.”" },
     ],
   },

@@ -49,7 +49,7 @@ export class RoomPanel extends Modal {
     // nghỉ ngơi
     const acts = el("div", "rm-acts", this.body);
     const napWhy = H.napBlocked(day, minute);
-    const nb = button("primary", acts, `Chợp mắt ${HEALTH.nap.minutes} phút (+${HEALTH.nap.gain + Math.round(H.comfort / 5)}) · còn ${H.napsLeft(day)} lần`, () => this.h.nap());
+    const nb = button("primary", acts, `Chợp mắt ${HEALTH.nap.minutes} phút (+${HEALTH.nap.gain + Math.round(H.comfort / 5)}) · ${H.napsLeft(day)} lần`, () => this.h.nap());
     nb.dataset.room = "nap"; nb.disabled = !!napWhy; if (napWhy) nb.title = napWhy;
     const mealWhy = H.mealBlocked(day, minute, money);
     const mb = button("primary", acts, `Ăn cơm bình dân ${formatMoney(HEALTH.meal.cost)} (+${HEALTH.meal.gain})`, () => this.h.meal());
@@ -57,8 +57,8 @@ export class RoomPanel extends Modal {
     if (napWhy) el("span", "rm-why", acts, napWhy);
     if (mealWhy) el("span", "rm-why", acts, mealWhy);
     // sắm đồ cho phòng
-    el("h3", "q-section", this.body, `Sắm sửa phòng · tiện nghi ${H.comfort}/${ROOM_ITEMS.reduce((n, i) => n + i.comfort, 0)}`);
-    el("p", "note", this.body, `Sáng mai thức dậy: sức khoẻ ${H.morningEnergy(false)}. Phòng tiện nghi thì ngủ ngon, chợp mắt cũng khoẻ hơn.`).dataset.room = "morning";
+    el("h3", "q-section", this.body, `Tiện nghi phòng ${H.comfort}/${ROOM_ITEMS.reduce((n, i) => n + i.comfort, 0)}`);
+    el("p", "note", this.body, `Sáng mai thức dậy: sức khoẻ ${H.morningEnergy(false)}. Càng tiện nghi càng khoẻ.`).dataset.room = "morning";
     const list = el("div", "rm-items", this.body);
     for (const it of ROOM_ITEMS) {
       const own = H.has(it.id);
@@ -66,8 +66,8 @@ export class RoomPanel extends Modal {
       row.dataset.item = it.id;
       img(ROOM_ART + it.id + ".png", "rm-thumb", row, it.name);
       const t = el("div", "rm-txt", row);
-      el("strong", "", t, `${it.name} · +${it.comfort} tiện nghi`);
-      el("span", "", t, it.note);
+      el("strong", "", t, it.name);
+      el("span", "", t, `+${it.comfort} tiện nghi`);
       const b = button(own ? "" : "primary", row, own ? "✓ Đã có" : formatMoney(it.price), () => this.h.buy(it.id));
       b.disabled = own || money < it.price;
     }

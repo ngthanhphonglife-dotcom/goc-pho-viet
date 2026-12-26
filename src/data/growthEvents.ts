@@ -8,7 +8,7 @@ const need = (n: number) => (c: Ctx) => (c.money < n ? "Chưa đủ tiền" : nu
 export const GROWTH_EVENTS: EventDef[] = [
   {
     id: "g-trees", title: "Trồng cây cho phố", who: "story/p_totruong", name: "Bác Sáu tổ trưởng",
-    text: () => "Sáng sớm, bác Sáu tổ trưởng chở một xe cây non tới: “Tổ dân phố trồng hàng cây dọc vỉa hè bên kia, vài năm nữa là có bóng mát. Ai rảnh thì phụ một tay nghen!”",
+    text: () => "Bác Sáu tổ trưởng chở một xe cây non tới: “Trồng hàng cây dọc vỉa hè bên kia, ai rảnh phụ một tay nghen!”",
     choices: [
       { text: "Xắn tay trồng cùng mọi người.", effects: [{ t: "flag", id: "g-trees-help" }, { t: "rep", n: 2 }], result: "Đào hố, đặt cây, nện đất, tưới nước. Bác Sáu cắm thêm tấm bảng nhỏ “Cây của phố Hiên Nhà”. Mai mốt cây lớn, nhớ lại sáng nay chắc vui." },
       { text: "Góp 50.000đ mua thêm cây.", need: need(50_000), effects: [{ t: "money", n: -50_000 }, { t: "rep", n: 1 }], result: "Bác Sáu ghi tên quán vào sổ đóng góp: “Có thêm hai cây sao đen nữa rồi.”" },
@@ -17,7 +17,7 @@ export const GROWTH_EVENTS: EventDef[] = [
   },
   {
     id: "g-baby", title: "Cô Ba lên chức bà nội", who: "chars/portrait_coba", name: "Cô Ba",
-    text: () => "Cô Ba đẩy chiếc xe nôi ra trước tạp hoá, khoe với cả phố: “Thằng cháu nội của cô nè, mới đầy tháng! Từ nay cô phụ con dâu trông cháu buổi sáng.”",
+    text: () => "Cô Ba đẩy xe nôi khoe cả phố: “Cháu nội của cô nè, mới đầy tháng! Từ nay cô trông cháu buổi sáng.”",
     choices: [
       { text: "Mừng cháu bộ đồ sơ sinh.", need: need(120_000), effects: [{ t: "money", n: -120_000 }, { t: "heart", who: "coba", n: 6 }, { t: "rep", n: 1 }], result: "Cô Ba cầm bộ đồ, cười tít mắt: “Con chu đáo quá. Lớn lên cô dạy nó nhớ người mừng nó bộ đồ đầu tiên nghen.”" },
       { text: "Ghé nựng cháu, chúc mừng cô.", effects: [{ t: "heart", who: "coba", n: 3 }], result: "Thằng bé nắm chặt ngón tay bạn không chịu buông. Cả phố đứng coi cười rộ." },
@@ -25,7 +25,7 @@ export const GROWTH_EVENTS: EventDef[] = [
   },
   {
     id: "g-tai", title: "Anh Tài đổi việc", who: "chars/portrait_kh_ship1", name: "Anh Tài", slot: "day",
-    text: () => "Anh Tài ghé quầy, không còn mặc áo giao hàng mà mặc đồng phục xanh: “Anh thôi chạy giao hàng rồi, giờ lái xe buýt tuyến 08, tuyến chạy ngang phố mình đó. Ca sáng sớm lắm, cuối tuần anh mới ghé được.”",
+    text: () => "Anh Tài mặc đồng phục xanh: “Anh thôi giao hàng, giờ lái xe buýt tuyến 08 chạy ngang phố mình. Cuối tuần anh mới ghé được.”",
     choices: [
       { text: "Chúc mừng anh, pha ly đen đá mang theo ca đầu.", effects: [{ t: "rep", n: 1 }], result: "Anh Tài cầm ly cà phê, bấm còi xe buýt chào cả phố lúc chạy ngang. Từ đó, mỗi lần xe tuyến 08 dừng trạm, bác tài vẫy tay vào quầy." },
       { text: "Hỏi anh có mệt không, việc mới có ổn không.", effects: [{ t: "rep", n: 1 }], result: "“Ổn em. Có lương cứng, có bảo hiểm, tối về còn kịp ăn cơm với vợ con.” Anh cười hiền khô." },

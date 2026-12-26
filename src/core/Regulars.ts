@@ -20,14 +20,14 @@ export interface RegularDef {
 }
 
 export const REGULARS: RegularDef[] = [
-  { id: "thu", name: "Chị Thu", look: "cn2", type: "casual", fav: "sua", start: true, brings: "luc", note: "Công nhân xưởng may đi ca sớm. Sáng nào cũng vội, thích cà phê sữa đậm." },
-  { id: "vy", name: "Bé Vy", look: "kh_hs2", type: "student", fav: "tratac", start: true, brings: "bin", note: "Học lớp 9 trường gần đây. Tan học là ghé, mê trà tắc chua chua." },
-  { id: "tai", name: "Anh Tài", look: "kh_ship1", type: "shipper", fav: "den", start: true, brings: "duy", note: "Chạy giao hàng cả ngày. Uống đen đá cho tỉnh, ít khi nói nhiều." },
-  { id: "hoa", name: "Cô Hoa", look: "kh_dl3", type: "casual", fav: "banhmi", start: true, brings: "tam", note: "Đi chợ sớm, ghé mua ổ bánh mì chả cho đứa cháu đi học." },
-  { id: "luc", name: "Anh Lực", look: "cn1", type: "casual", fav: "banhmitrung", note: "Thợ cùng xưởng với chị Thu. Ăn bánh mì ốp la cho chắc bụng rồi mới vào ca." },
-  { id: "bin", name: "Bé Bin", look: "kh_hs1", type: "student", fav: "tradao", note: "Bạn cùng lớp của Vy. Lúc nào cũng hỏi trà đào có nhiều miếng đào không." },
-  { id: "duy", name: "Anh Duy", look: "kh_vp1", type: "office", fav: "bacxiu", note: "Hay đặt hàng do anh Tài giao. Không uống được đắng nên chỉ gọi bạc xỉu." },
-  { id: "tam", name: "Ông Tám", look: "kh_dl2", type: "casual", fav: "den", note: "Hàng xóm của cô Hoa, về hưu. Sáng nào cũng nhâm nhi ly cà phê đen, đọc báo." },
+  { id: "thu", name: "Chị Thu", look: "cn2", type: "casual", fav: "sua", start: true, brings: "luc", note: "Công nhân xưởng may, sáng nào cũng vội." },
+  { id: "vy", name: "Bé Vy", look: "kh_hs2", type: "student", fav: "tratac", start: true, brings: "bin", note: "Học lớp 9, tan học là ghé." },
+  { id: "tai", name: "Anh Tài", look: "kh_ship1", type: "shipper", fav: "den", start: true, brings: "duy", note: "Chạy giao hàng cả ngày, ít nói." },
+  { id: "hoa", name: "Cô Hoa", look: "kh_dl3", type: "casual", fav: "banhmi", start: true, brings: "tam", note: "Đi chợ sớm, mua đồ ăn sáng cho cháu." },
+  { id: "luc", name: "Anh Lực", look: "cn1", type: "casual", fav: "banhmitrung", note: "Thợ cùng xưởng với chị Thu, ăn no mới vào ca." },
+  { id: "bin", name: "Bé Bin", look: "kh_hs1", type: "student", fav: "tradao", note: "Bạn cùng lớp của Vy, mê đào." },
+  { id: "duy", name: "Anh Duy", look: "kh_vp1", type: "office", fav: "bacxiu", note: "Khách của anh Tài, không uống được đắng." },
+  { id: "tam", name: "Ông Tám", look: "kh_dl2", type: "casual", fav: "den", note: "Hàng xóm cô Hoa, sáng nào cũng đọc báo." },
 ];
 export const regular = (id: string): RegularDef | undefined => REGULARS.find((r) => r.id === id);
 

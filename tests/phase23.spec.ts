@@ -186,7 +186,7 @@ test("Phase 23: English — menu, HUD, các bảng, hội thoại, thông báo; 
   // --- HUD ---
   const hud = (await page.locator("#ui").innerText()).replace(/\s+/g, " ");
   for (const word of ["Day 1", "Monday", "Main quest", "Sell 20 coffees", "Talk to Uncle Tư the mechanic", "Map", "Quests", "Bag", "Shop", "Cart", "Ingredients", "Sell", "Upgrade", "Decorate", "Sunny"]) expect(hud, "HUD thiếu: " + word).toContain(word);
-  await expect(page.locator(".toast")).toContainText("Tap the pavement or use the joystick");
+  await expect(page.locator(".toast")).toContainText("Tap the pavement to walk around");
   // chữ HUD không bị cắt sau khi dịch
   expect(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("#ui .fit")].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
   await page.screenshot({ path: shot(info, "en_hud") });
@@ -199,7 +199,7 @@ test("Phase 23: English — menu, HUD, các bảng, hội thoại, thông báo; 
     ["upgrade", "Upgrade", ["Canopy", "Brewer", "Menu board"]],
     ["decorate", "Decorate", ["Cart style", "Small potted plant", "Place"]],
     ["quests", "QuestLog", ["Quest log"]],
-    ["map", "Map", ["Hiên Nhà Street", "Civic area", "Hiên Nhà Market", "Riverside", "Move cart here"]],
+    ["map", "Map", ["Hiên Nhà Street", "Civic area", "Hiên Nhà Market", "Riverside", "Move the cart here"]],
     ["weather", "WeatherForecast", ["Today's forecast", "Morning"]],
     ["settings", "SettingsPanel", ["Music", "Effects", "Ambience", "Button size", "Graphics quality", "Text size", "High contrast", "Reduce motion", "Colour-blind support", "Language", "Save game"]],
   ];

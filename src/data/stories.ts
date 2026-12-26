@@ -25,7 +25,7 @@ export const FRIENDS: Friend[] = [
       "Hồi chú mới ra đây, phố còn đường đất, mưa xuống là lầy tới mắt cá. Vậy mà cũng hai chục năm rồi đó con.", "Hai chục năm lận hả chú? Lâu dữ!",
       "Ừa. Mấy đứa nhỏ hồi đó chú bơm xe giùm, giờ dắt con tụi nó tới sửa. Thấy vậy mà vui."),
     ch(2, "Cái hộp đồ nghề cũ", "Hộp đồ nghề là của ba chú Tư để lại; chú giữ nghề vì lời ba dặn làm cho tử tế.",
-      "Con thấy cái hộp đồ nghề sét sét đó hông? Của ba chú để lại đó. Ổng dặn: sửa xe cho người ta thì phải như sửa xe cho mình.", "Hèn chi ai cũng tin chú.",
+      "Cái hộp đồ nghề sét đó của ba chú để lại. Ổng dặn: sửa xe cho người ta thì phải như sửa xe cho mình.", "Hèn chi ai cũng tin chú.",
       "Chú chỉ ráng làm đúng lời ổng thôi. Con bán cà phê cũng vậy nghen, tử tế là khách nhớ."),
     ch(3, "Đứa con trai ở xa", "Con trai chú Tư làm kỹ sư ở Đà Nẵng, mỗi năm về một lần; chú nhớ nhưng ít nói ra.",
       "Thằng Hai nhà chú làm kỹ sư ngoài Đà Nẵng. Năm về được một lần. Nó kêu chú nghỉ đi, nó nuôi.", "Vậy sao chú chưa nghỉ?",

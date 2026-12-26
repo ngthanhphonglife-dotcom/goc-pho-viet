@@ -20,7 +20,7 @@ const cache = new Map<string, string>();
 const HAS_VI = /[À-ỹ]/;
 const HOLE = /\{(\d)\}/g;
 /** Ký hiệu đứng đầu câu (khoá, dấu tích, tim, cúp, quà) — bỏ khi tra, giữ lại khi trả kết quả. */
-const SYMBOL = /^[🔒✓♥🏆🎁]\s*/u;
+const SYMBOL = /^[🔒✓♥🏆🎁★○•]\s*/u;
 /** Chỗ trống khớp một đoạn KHÔNG vắt qua ranh giới câu (dấu chấm câu + khoảng trắng + chữ hoa) → mẫu ngắn không nuốt cả đoạn nhiều câu. */
 const HOLE_RE = '((?:(?![.!?…] [\\p{Lu}"“(🏆♥✓🔒]).)+?)';
 /** Dấu ngăn các mảnh của câu ghép, từ mạnh tới yếu: thử tách ở dấu mạnh trước để mẫu có dấu yếu bên trong ("…: {1} tim") vẫn khớp trọn. */

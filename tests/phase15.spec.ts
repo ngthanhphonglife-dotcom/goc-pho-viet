@@ -58,7 +58,7 @@ test("Phase 15: tim thân thiết, tặng nước, câu chuyện mở dần, nh�
   await expect(journal.locator(".fr-card")).toHaveCount(7);
   await expect(journal.locator('[data-journal="count"]')).toContainText("0/24");
   await expect(journal.locator('[data-friend="mai"] .fr-hearts')).toHaveAttribute("data-hearts", "0");
-  await expect(journal.locator('[data-friend="mai"]')).toContainText("Chưa biết sở thích");
+  await expect(journal.locator('[data-friend="mai"]')).toContainText("Tặng một ly để biết sở thích");
   await inView(page, "Journal");
   await journal.locator('[data-panel="close"]').tap();
 

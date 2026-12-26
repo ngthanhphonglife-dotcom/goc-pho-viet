@@ -31,12 +31,12 @@ export interface Good {
 
 /** Hàng ở chợ đầu mối. Giá tạp hoá để so: hạt 110.000, sữa 36.000, tắc 18.000, cam 42.000, bánh mì 40.000. */
 export const GOODS: Good[] = [
-  { id: "beans-tn", ing: "beans", name: "Hạt Tây Nguyên rang đậm", note: "Đậm, đắng, thơm khói · để lâu được", amount: 500, label: "Gói 500 g", price: 98_000, grade: 1, shelf: 0 },
-  { id: "beans-cd", ing: "beans", name: "Hạt Cầu Đất thơm", note: "Thơm, chua nhẹ, rất ngon · để lâu được", amount: 500, label: "Gói 500 g", price: 130_000, grade: 2, shelf: 0 },
-  { id: "milk-fresh", ing: "milk", name: "Sữa tươi mới vắt", note: "Tươi trong ngày · dùng trong 2 ngày", amount: 1000, label: "Hộp 1 lít", price: 26_000, grade: 1, shelf: 2 },
-  { id: "kumquat-fresh", ing: "kumquat", name: "Tắc vườn mới hái", note: "Thơm, nhiều nước · dùng trong 2 ngày", amount: 20, label: "Bịch 20 quả", price: 14_000, grade: 1, shelf: 2 },
-  { id: "orange-fresh", ing: "orange", name: "Cam sành mới hái", note: "Ngọt, mọng nước · dùng trong 2 ngày", amount: 12, label: "Túi 12 trái", price: 34_000, grade: 1, shelf: 2 },
-  { id: "bread-hot", ing: "bread", name: "Bánh mì lò sáng nay", note: "Giòn thơm · chỉ dùng trong ngày", amount: 10, label: "Túi 10 ổ", price: 32_000, grade: 1, shelf: 1 },
+  { id: "beans-tn", ing: "beans", name: "Hạt Tây Nguyên rang đậm", note: "Đậm, thơm khói", amount: 500, label: "Gói 500 g", price: 98_000, grade: 1, shelf: 0 },
+  { id: "beans-cd", ing: "beans", name: "Hạt Cầu Đất thơm", note: "Rất ngon, chua nhẹ", amount: 500, label: "Gói 500 g", price: 130_000, grade: 2, shelf: 0 },
+  { id: "milk-fresh", ing: "milk", name: "Sữa tươi mới vắt", note: "Ngon hơn · dùng 2 ngày", amount: 1000, label: "Hộp 1 lít", price: 26_000, grade: 1, shelf: 2 },
+  { id: "kumquat-fresh", ing: "kumquat", name: "Tắc vườn mới hái", note: "Ngon hơn · dùng 2 ngày", amount: 20, label: "Bịch 20 quả", price: 14_000, grade: 1, shelf: 2 },
+  { id: "orange-fresh", ing: "orange", name: "Cam sành mới hái", note: "Ngon hơn · dùng 2 ngày", amount: 12, label: "Túi 12 trái", price: 34_000, grade: 1, shelf: 2 },
+  { id: "bread-hot", ing: "bread", name: "Bánh mì lò sáng nay", note: "Ngon hơn · dùng trong ngày", amount: 10, label: "Túi 10 ổ", price: 32_000, grade: 1, shelf: 1 },
 ];
 
 /** Đi chợ mất bao nhiêu phút đầu ngày (06:00 → 06:45), mỗi lần mặc cả thêm 10 phút, tối đa 2 lần. */

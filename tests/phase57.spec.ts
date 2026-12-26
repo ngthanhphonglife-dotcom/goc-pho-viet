@@ -53,7 +53,7 @@ test("Phase 57: chương 2 — mẹ, chị Vy, anh Quân, ngã rẽ, màn kết 
   await answer(page, "c2-vy", 1);
   // --- ngày 40: anh Quân mời mở chuỗi ---
   await G(page, "(t.set(40, H(10, 5)), b.ch2Tick(), 0)");
-  await answer(page, "c2-quan", 0, "mở chuỗi quán");
+  await answer(page, "c2-quan", 0, "mở chuỗi tên");
   // --- ngày 44, tối đóng cửa: ngã rẽ, chọn mở chuỗi ---
   expect(await G(page, "C.next(44, H(20))")).toBe(null);
   await G(page, "(t.set(44, H(21, 5)), b.ch2Tick(), 0)");
@@ -64,7 +64,7 @@ test("Phase 57: chương 2 — mẹ, chị Vy, anh Quân, ngã rẽ, màn kết 
   const end = page.locator('[data-name="Chapter2"]');
   await expect(end).toBeVisible();
   await expect(end.locator('[data-ch2="title"]')).toContainText("Màn kết chương 2: Thương hiệu của cả phố");
-  await expect(end.locator('[data-ch2="end"]')).toContainText("đã có mặt ở năm quận");
+  await expect(end.locator('[data-ch2="end"]')).toContainText("có mặt ở năm quận");
   await expect(end.locator('[data-ch2="end"]')).toContainText("Mấy hôm mẹ phụ quán năm đó");
   await expect(end.locator('[data-ch2="end"]')).toContainText("Chị Vy giờ lo đào tạo người pha");
   await expect(end.locator('[data-ch2="effect"]')).toContainText("khách đông hơn 8%");
@@ -86,7 +86,7 @@ test("Phase 57: chương 2 — mẹ, chị Vy, anh Quân, ngã rẽ, màn kết 
   // --- các con đường khác: màn kết và tác dụng khác nhau ---
   await G(page, "(st.update((d) => { d.ch2.path = 'slow'; }), E.mark('c2-vy-join', false), E.mark('c2-vy-quit', true), b.ch2Ending(false), 0)");
   await expect(end.locator('[data-ch2="title"]')).toContainText("Một góc phố bình yên");
-  await expect(end.locator('[data-ch2="end"]')).toContainText("vẫn là một quán nhỏ giữa phố Hiên Nhà");
+  await expect(end.locator('[data-ch2="end"]')).toContainText("vẫn là quán nhỏ giữa phố Hiên Nhà");
   await expect(end.locator('[data-ch2="end"]')).toContainText("mở tiệm bánh nhỏ đầu hẻm");
   await expect(end.locator('[data-ch2="effect"]')).toContainText("khách chờ được lâu hơn 15%");
   expect(await G(page, "[C.rateMul(), C.patienceMul(), C.weekly(57)]")).toEqual([1, 1.15, null]);

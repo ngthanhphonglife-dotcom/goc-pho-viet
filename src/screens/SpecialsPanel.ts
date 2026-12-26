@@ -29,7 +29,7 @@ export class SpecialsPanel extends Modal {
     this.body.replaceChildren();
     if (this.draft) { this.renderEditor(this.draft); return; }
     const why = this.sp.blocked;
-    el("p", "intro", this.body, `Tự phối món riêng từ đồ trên quầy pha, đặt tên, định giá, pha thử một ly rồi ghi lên bảng phấn. Tối đa ${SPECIAL.slots} món.`);
+    el("p", "intro", this.body, `Tự phối món, đặt tên, định giá rồi pha thử. Tối đa ${SPECIAL.slots} món.`);
     if (why) el("p", "up-why center", this.body, why).dataset.sp = "why";
     const list = el("div", "menu-list", this.body);
     for (const d of this.sp.list) {

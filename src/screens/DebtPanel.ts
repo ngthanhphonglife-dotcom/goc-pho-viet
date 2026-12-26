@@ -11,6 +11,9 @@ export interface DebtActions { borrow: (kind: "family" | "bank", amount: number)
 export const PART = 200_000;
 
 /** Sổ thu chi (Phase 30): tiền trọ, các khoản đang nợ, vay thêm, mua chịu khi cạn vốn. */
+/** Số tiền gọn trên nút: 500.000đ, 2 triệu. */
+const short = (n: number): string => (n >= 1_000_000 && n % 1_000_000 === 0 ? `${n / 1_000_000} triệu` : formatMoney(n));
+
 export class DebtPanel extends Modal {
   constructor(host: HTMLElement, private debt: Debt, private money: () => number, private canBrew: () => boolean, private act: DebtActions) { super(host, "Sổ thu chi", "Debt"); }
 
@@ -24,7 +27,7 @@ export class DebtPanel extends Modal {
     el("strong", "up-stall", head, d.total ? `Đang nợ: ${formatMoney(d.total)}` : "Không nợ ai đồng nào");
     el("span", "up-money", head, "Đang có: " + formatMoney(money)).dataset.debt = "money";
     head.dataset.debt = "head";
-    if (this.act.roles) { const b = button("", this.body, "Người làm ăn với quán", () => this.act.roles!()); b.classList.add("debt-roles"); b.dataset.debt = "roles"; }
+    if (this.act.roles) { const b = button("", this.body, "Mối làm ăn", () => this.act.roles!()); b.classList.add("debt-roles"); b.dataset.debt = "roles"; }
 
     // ---- tối Chủ Nhật phải trả
     const left = d.rentDue - day;
@@ -36,7 +39,7 @@ export class DebtPanel extends Modal {
     tot.dataset.due = "total";
     el("span", "", tot, "Tổng cộng");
     el("strong", "", tot, formatMoney(d.duesTotal));
-    el("p", "note", this.body, money >= d.duesTotal ? "Tiền đang có đủ trả. Cứ yên tâm bán hàng." : `Còn thiếu ${formatMoney(d.duesTotal - money)}. Thiếu tiền trọ thì được khất sang tuần sau nhưng mất ${RENT.lateRep} uy tín.`);
+    el("p", "note", this.body, money >= d.duesTotal ? "Tiền đang có đủ trả." : `Còn thiếu ${formatMoney(d.duesTotal - money)}. Khất sang tuần sau thì mất ${RENT.lateRep} uy tín.`);
 
     // ---- các khoản đang nợ
     if (d.arrears || d.loans.length) {
@@ -86,8 +89,8 @@ export class DebtPanel extends Modal {
       const row = el("div", "debt-amounts", info);
       for (const n of amounts) { const b = button("", row, label(n), () => this.act.borrow(kind, n)); b.dataset.borrow = kind + "-" + n; b.disabled = !!why; }
     };
-    offer("family", STORY + "p_me.png", "Mượn mẹ", `Mẹ không lấy lãi. Hẹn trả trong ${FAMILY.days} ngày, trả bớt lúc nào cũng được.`, FAMILY.amounts, (n) => formatMoney(n));
-    offer("bank", STORY + "p_hanh.png", "Vay Quỹ tín dụng phường", `Phí vay ${String(d.feePct).replace(".", ",")}%, trả đều ${BANK.weeks} kỳ vào tối Chủ Nhật. Ví dụ vay ${formatMoney(BANK.amounts[0])}: mỗi kỳ ${formatMoney(bankWeekly(BANK.amounts[0], d.feeMul()))}, tổng ${formatMoney(bankTotal(BANK.amounts[0], d.feeMul()))}.`, BANK.amounts, (n) => formatMoney(n));
+    offer("family", STORY + "p_me.png", "Mượn mẹ", `Không lãi. Trả trong ${FAMILY.days} ngày.`, FAMILY.amounts, short);
+    offer("bank", STORY + "p_hanh.png", "Vay Quỹ tín dụng phường", `Phí vay ${String(d.feePct).replace(".", ",")}%, trả ${BANK.weeks} tối Chủ Nhật. Vay ${formatMoney(BANK.amounts[0])}: mỗi kỳ ${formatMoney(bankWeekly(BANK.amounts[0], d.feeMul()))}, tổng ${formatMoney(bankTotal(BANK.amounts[0], d.feeMul()))}.`, BANK.amounts, short);
 
     // ---- làm lại
     el("h3", "q-section", this.body, "Cạn vốn thì làm lại");
@@ -96,14 +99,14 @@ export class DebtPanel extends Modal {
     img(CHARS + "portrait_coba.png", "plan-face", h, "Cô Ba");
     const hi = el("div", "up-info", h);
     el("strong", "plan-name", hi, "Cô Ba cho mua chịu");
-    el("span", "up-tier", hi, `Một gói nguyên liệu đủ pha chừng 10 ly cà phê đen. Ghi sổ ${formatMoney(HELP.owe)}, không lãi, hẹn ${HELP.days} ngày.`);
+    el("span", "up-tier", hi, `Nguyên liệu cho khoảng 10 ly cà phê đen. Ghi sổ ${formatMoney(HELP.owe)}, không lãi, trả trong ${HELP.days} ngày.`);
     const hw = d.helpBlocked(this.canBrew());
     if (hw) el("span", "up-tier debt-why", hi, hw);
     const hb = button("primary", h, "Xin mua chịu", () => this.act.help());
     hb.dataset.debt = "help";
     hb.disabled = !!hw;
 
-    el("p", "note", this.body, "Mô phỏng cho vui, không phải lời khuyên tài chính. Ngoài đời, đừng vay ở nơi không rõ ràng.");
+    el("p", "note", this.body, "Chỉ là trò chơi, không phải lời khuyên tài chính. Ngoài đời, đừng vay nơi không rõ ràng.");
     const row = el("div", "modal-actions", this.body);
     button("", row, "Tới tạp hoá", () => { this.close(); this.act.shop(); }).dataset.debt = "shop";
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";

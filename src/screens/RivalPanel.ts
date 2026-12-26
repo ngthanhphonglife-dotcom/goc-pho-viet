@@ -43,39 +43,38 @@ export class RivalPanel extends Modal {
       const left = R.daysLeft(day);
       el("p", "intro", this.body, `Anh ${RIVAL.owner} đang dựng ki-ốt “${RIVAL.name}” ở vỉa hè bên kia đường.`);
       el("p", "intro", this.body, left > 0 ? `Còn ${left} ngày nữa khai trương.` : "Sáng mai khai trương.").dataset.rival = "status";
-      el("p", "note", this.body, "Quán đông thì có người mở theo. Lo cho ly cà phê của mình thật ngon, khách quen sẽ ở lại.");
+      el("p", "note", this.body, "Pha ngon thì khách quen sẽ ở lại.");
       this.closeRow();
       return;
     }
     el("p", "intro", this.body, st === "friends"
-      ? `Hai quán đã bắt tay: bên ${RIVAL.name} bán trà sữa, đồ máy; quán mình giữ gu cà phê phin. Khách hỏi gì thì chỉ qua bên kia.`
-      : `Ki-ốt “${RIVAL.name}” của anh ${RIVAL.owner} ở vỉa hè bên kia đường. Khách vãng lai thấy rẻ, thấy lạ thì băng qua bên đó; khách quen vẫn ghé quán mình.`);
+      ? `Hai quán đã bắt tay: ${RIVAL.name} bán trà sữa, quán mình giữ gu cà phê phin.`
+      : `Ki-ốt “${RIVAL.name}” của anh ${RIVAL.owner}. Khách vãng lai có thể qua đó, khách quen thì không.`);
     const stats = el("ul", "dr-reqs", this.body);
-    const pr = el("li", "", stats, `Chương trình bên đó: ${promo ? PROMO_TEXT[promo] : "chưa có"}`);
+    const pr = el("li", "", stats, `Khuyến mãi bên đó: ${promo ? PROMO_TEXT[promo] : "chưa có"}`);
     pr.dataset.rival = "promo";
-    const lost = el("li", "", stats, `Khách vãng lai sang bên đó: hôm nay ${R.lostOn(day)} · 7 ngày qua ${R.lostWeek(day)}`);
+    const lost = el("li", "", stats, `Mất khách: hôm nay ${R.lostOn(day)} · 7 ngày qua ${R.lostWeek(day)}`);
     lost.dataset.rival = "lost";
-    const pull = el("li", "", stats, `Lúc này cứ 100 khách vãng lai thì khoảng ${Math.round(R.pull(day) * 100)} người sang bên đó.`);
+    const pull = el("li", "", stats, `Tỉ lệ khách vãng lai qua đó: ${Math.round(R.pull(day) * 100)}%`);
     pull.dataset.rival = "pull";
-    el("h3", "", this.body, "Quán mình giữ khách nhờ");
+    el("h3", "q-section", this.body, "Cách giữ khách");
     const list = el("ul", "dr-reqs", this.body);
     const d = R.defenses(day);
     const item = (id: string, ok: boolean, text: string) => { const li = el("li", ok ? "ok" : "", list, (ok ? "✓ " : "○ ") + text); li.dataset.keep = id; li.dataset.ok = String(ok); };
     const lv = this.h.repLevel(), regs = this.h.regulars();
-    item("rep", d.rep < 1, d.rep < 1 ? `Uy tín Lv.${lv}: bớt ${Math.round((1 - d.rep) * 100)}% khách bỏ qua bên kia` : `Uy tín Lv.${lv}: lên Lv.4 trở lên thì khách tin quán hơn`);
-    item("regs", d.regs < 1, d.regs < 1 ? `Khách quen: ${regs} người, giữ chân thêm ${Math.round((1 - d.regs) * 100)}% khách vãng lai` : `Khách quen: ${regs} người. Khách quen không bao giờ bỏ quán`);
-    item("card", R.hasCard, R.hasCard ? `Thẻ tích điểm: khách đóng dấu mỗi lần ghé, nhớ quán hơn (bớt ${Math.round((1 - RIVAL.card.mul) * 100)}% khách bỏ qua bên kia)` : "Chưa có thẻ tích điểm");
-    item("cookie", R.cookieToday(day), R.cookieToday(day) ? `Hôm nay tặng bánh quy kèm mỗi ly (bớt ${Math.round((1 - RIVAL.cookie.mul) * 100)}% khách bỏ qua bên kia)` :"Hôm nay chưa tặng bánh quy kèm ly");
+    item("rep", d.rep < 1, d.rep < 1 ? `Uy tín Lv.${lv}: bớt ${Math.round((1 - d.rep) * 100)}% khách qua đó` : `Uy tín Lv.${lv}: cần Lv.4`);
+    item("regs", d.regs < 1, d.regs < 1 ? `Khách quen: ${regs} người, bớt ${Math.round((1 - d.regs) * 100)}% khách qua đó` : `Khách quen: ${regs} người`);
+    item("card", R.hasCard, R.hasCard ? `Thẻ tích điểm: bớt ${Math.round((1 - RIVAL.card.mul) * 100)}% khách qua đó` : "Chưa có thẻ tích điểm");
+    item("cookie", R.cookieToday(day), R.cookieToday(day) ? `Tặng bánh quy hôm nay: bớt ${Math.round((1 - RIVAL.cookie.mul) * 100)}% khách qua đó` :"Chưa tặng bánh quy hôm nay");
     if (st === "open") {
       const row = el("div", "modal-actions", this.body);
       const card = button("primary", row, R.hasCard ? "Đã có thẻ tích điểm" : `In thẻ tích điểm (${formatMoney(RIVAL.card.cost)})`, () => this.h.buyCard());
       card.dataset.rival = "card";
       card.disabled = R.hasCard || this.h.money() < RIVAL.card.cost;
-      const ck = button("", row, R.cookieToday(day) ? "Hôm nay đã tặng bánh quy" : `Tặng bánh quy kèm ly hôm nay (${formatMoney(RIVAL.cookie.cost)})`, () => this.h.cookie());
+      const ck = button("", row, R.cookieToday(day) ? "Hôm nay đã tặng bánh quy" : `Tặng bánh quy hôm nay (${formatMoney(RIVAL.cookie.cost)})`, () => this.h.cookie());
       ck.dataset.rival = "cookie";
       ck.disabled = R.cookieToday(day) || this.h.money() < RIVAL.cookie.cost;
     }
-    el("p", "note", this.body, "Cạnh tranh lành mạnh: không nói xấu, không phá quán người ta. Giữ khách bằng ly ngon, giá phải chăng và sự quen thân.");
     this.closeRow();
   }
 

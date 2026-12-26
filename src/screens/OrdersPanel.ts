@@ -65,11 +65,11 @@ export class OrdersPanel extends Modal {
       const box = el("div", "dl-box", this.body);
       box.dataset.party = "offer";
       el("strong", "dl-app", el("div", "dl-head", box), `Tiệc sinh nhật ${PARTY.size} người lúc ${Math.floor(offer.minute / 60)}:00`);
-      el("p", "dl-note", box, `Nhóm bạn muốn mở tiệc nhỏ cạnh xe hôm nay. Phục vụ đủ ${PARTY.size} người thì được thêm ${formatMoney(PARTY.bonus)} và ${PARTY.reputation} uy tín.`);
+      el("p", "dl-note", box, `Phục vụ đủ ${PARTY.size} người: +${formatMoney(PARTY.bonus)}, +${PARTY.reputation} uy tín.`);
       button("primary", box, "Nhận đặt tiệc", () => this.party!.accept()).dataset.party = "accept";
     }
     if (D) this.renderDelivery(D);
-    el("p", "ord-count", this.body, q.length ? `${q.length} khách đang ghé quán` : "Chưa có khách. Pha sẵn vài ly trong lúc chờ nhé!");
+    el("p", "ord-count", this.body, q.length ? `${q.length} khách đang ghé quán` : "Chưa có khách, pha sẵn vài ly nhé!");
     const list = el("div", "ord-list", this.body);
     q.forEach((c, i) => {
       const r = this.biz.recipe(c.recipe);
@@ -166,7 +166,7 @@ export class OrdersPanel extends Modal {
     const del = D.delivery;
     if (!del.on) {
       el("span", "dl-sub", head, "Ứng dụng giao đồ ăn");
-      el("p", "dl-note", box, `Mở bán trên ${APP.name}: khách đặt qua điện thoại, shipper tới quầy lấy món. Ứng dụng giữ ${Math.round(APP.fee * 100)}% tiền món.`);
+      el("p", "dl-note", box, `Khách đặt qua ${APP.name}, shipper tới lấy. Phí ${Math.round(APP.fee * 100)}% tiền món.`);
       const why = del.joinBlocked;
       if (why) el("span", "up-why", box, why);
       const b = button("primary", box, "Đăng ký bán (miễn phí)", () => D.join());

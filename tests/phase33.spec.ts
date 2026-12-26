@@ -66,7 +66,7 @@ test("Phase 33: ngã ba có đèn — chu kỳ đèn, xe dừng đèn đỏ, xe 
   const stop = await G(page, "(until('handling'), w.centerOn(W.state.x - 150, false), w.step(0.05), (() => { const v = of(b.lastRunner.uid), x = W.state; return [v.speed, Math.abs(v.x - v.held) < 8, v.y > 2140, x.result, x.officer.visible, Math.abs(x.officer.x - v.x) < 150, x.ride.x < v.x - 300, L.log[L.log.length - 1]]; })())");
   expect(stop.slice(0, 7)).toEqual([0, true, true, "Nhắc nhở", true, true, true]);
   expect([stop[7].who, stop[7].kind, stop[7].result]).toEqual(["quan", "redlight", "warn"]);
-  await expect(page.locator(".toast")).toContainText("Cảnh sát giao thông xử lý Anh Quân (Giám đốc công ty): Vượt đèn đỏ. Nhắc nhở.");
+  await expect(page.locator(".toast")).not.toContainText("Anh Quân");
   await page.waitForTimeout(500);
   await page.screenshot({ path: shot(info, "vuot_den_do") });
   const freed = await G(page, "(() => { const u = b.lastRunner.uid; until('leaving'); hold('green', 3); const v = of(u); return [v ? v.held : 'gone', v ? v.speed > 30 : true, v ? v.y : 2000, (until(null), W.busy)]; })()");
@@ -207,7 +207,7 @@ test("Phase 33: bản tiếng Anh, xoay ngang", async ({ page }, info) => {
     const check = (vi: string) => { const en = g.tr(vi); if (en === vi && /[À-ỹ]/.test(vi)) out.push(vi.slice(0, 50)); };
     for (const v of g.lawData) check(v);
     for (const id of ["faint", "smoke", "smoke-after", "law-qltt"]) { const e = E.def(id); check(e.title); check(e.name); check(e.text(E.ctx())); for (const c of e.choices) { check(c.text); check(c.result); for (const f of c.effects) { if (f.t === "mod") check(f.note); if (f.t === "service") check(f.label); } } }
-    for (const v of ["Các lực lượng trên phố"]) check(v);
+    for (const v of ["Ai giữ trật tự, giờ nào"]) check(v);
     return out;
   });
   expect(left, "còn chữ chưa dịch").toEqual([]);

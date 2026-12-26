@@ -248,7 +248,7 @@ test("Phase 31: bản tiếng Anh, xoay ngang, tắt được cho test cũ, khô
   await start(page, "old-boss");
   await expect(p.locator(".head")).toContainText("Today's story");
   await expect(p.locator('[data-ev="title"]')).toHaveText("The old boss passes by");
-  await expect(p.locator('[data-ev="text"]')).toContainText("Your old seat is still empty.");
+  await expect(p.locator('[data-ev="text"]')).toContainText("Your old desk is still free.");
   await expect(p.locator('[data-choice="1"]')).toContainText("Ask him to tell everyone at the company about the stall.");
   await page.screenshot({ path: shot(info, "chuyen_en") });
   await pick(page, 1);

@@ -1074,7 +1074,7 @@ export class Boot {
       // save dừng ở 23:59 (thoát khi đang xem tổng kết) → hiện lại bảng tổng kết
       if (this.screen === "game" && this.state.value.minuteOfDay >= DAY_END - 1) this.time.endDay();
       // Phase 63: nhắc nhẹ một lần khi vào game nếu hôm nay chưa điểm danh (chỉ là dòng chữ, không thông báo đẩy)
-      window.setTimeout(() => { if (this.screen === "game" && !this.tutorial.active && checkInDue(this.state.value)) this.ui.toast("Hôm nay bạn chưa điểm danh. Mở Nhiệm vụ để nhận quà nhé!", 3200); }, 3500);
+      window.setTimeout(() => { if (this.screen === "game" && !this.tutorial.active && checkInDue(this.state.value)) this.ui.toast("Chưa điểm danh hôm nay, mở Nhiệm vụ nhé!", 3200); }, 3500);
     });
   }
 
@@ -1101,7 +1101,7 @@ export class Boot {
     if (guided && this.prologueOn && !this.story.data.prologue) await this.runPrologue();
     if (this.screen !== "game") return;
     if (guided) void this.tutorialIntro();
-    else this.ui.toast("Chạm vỉa hè hoặc dùng cần điều khiển để đi dạo phố Hiên Nhà");
+    else this.ui.toast("Chạm vỉa hè để đi dạo");
   }
 
   // ---------------------------------------------------------------- kế hoạch lớn
@@ -1241,7 +1241,7 @@ export class Boot {
         this.staffTrips.n++;
         this.staffWorked(id, 0.5);
         sfx.play("buy");
-        this.ui.toast(`${name} chạy qua tạp hoá Cô Ba mua ${INGREDIENTS.find((i) => i.id === pack.id)?.name.toLowerCase() ?? "nguyên liệu"} cho quán: −${formatMoney(paid)}.`, 3000);
+        this.ui.toast(`${name} đã mua ${INGREDIENTS.find((i) => i.id === pack.id)?.name.toLowerCase() ?? "nguyên liệu"} cho quán: −${formatMoney(paid)}.`, 3000);
         this.saveNow();
         return;
       }
@@ -1291,7 +1291,7 @@ export class Boot {
     if (!open.length) {
       const first = !(this.state.value.today?.cart2?.out);
       this.state.update((s) => { const c = (this.today(s).cart2 ??= { cups: 0, revenue: 0, tips: 0 }); c.out = (c.out ?? 0) + 1; });
-      if (first) this.ui.toast("Xe thứ hai hết nguyên liệu, khách ghé phải về. Mua thêm ở tạp hoá nhé.", 3200);
+      if (first) this.ui.toast("Xe thứ hai hết nguyên liệu, mua thêm nhé", 3200);
       return;
     }
     const r = open[Math.floor(this.staff.rng() * open.length) % open.length];
@@ -1308,14 +1308,14 @@ export class Boot {
   buyCart2(z: ZoneId): void {
     const why = this.cart2.buy(z);
     if (why) { sfx.play("error"); this.ui.toast(why); }
-    else { sfx.play("quest"); this.settings.haptic(30); this.fx.confetti(); this.ui.toast(`Đã mua xe cà phê thứ hai, đặt ở ${zone(z).name}! Giao cho một người phụ trông nhé.`, 3200); this.saveNow(); }
+    else { sfx.play("quest"); this.settings.haptic(30); this.fx.confetti(); this.ui.toast(`Đã đặt xe thứ hai ở ${zone(z).name}! Chọn người trông nhé.`, 3200); this.saveNow(); }
     this.cart2Panel.show();
   }
   /** Phase 74: nâng xe hai thành chi nhánh. */
   upgradeBranch(): void {
     const why = this.cart2.upgradeBranch();
     if (why) { sfx.play("error"); this.ui.toast(why); }
-    else { sfx.play("quest"); this.settings.haptic(30); this.fx.confetti(); this.ui.toast(`Chi nhánh đã khai trương ở ${this.cart2.zone!.name}! Người trông pha được gấp đôi, khách ghé đông hơn.`, 3400); this.saveNow(); }
+    else { sfx.play("quest"); this.settings.haptic(30); this.fx.confetti(); this.ui.toast(`Chi nhánh đã khai trương ở ${this.cart2.zone!.name}!`, 3400); this.saveNow(); }
     this.cart2Panel.show();
   }
   setCart2Zone(z: ZoneId): void {
@@ -1355,7 +1355,7 @@ export class Boot {
     const m = now % 1440;
     for (const o of D.open) {
       if (o.state === "offer" && now - o.offerAt > APP.offer) D.set(o.id, "expired");
-      else if (o.state === "accepted" && now >= o.pickup) { D.set(o.id, "waiting"); sfx.play("tap"); this.ui.toast(`Shipper ${APP.name} tới lấy đơn #${o.id}. Món phải có sẵn trên khay.`, 2600); }
+      else if (o.state === "accepted" && now >= o.pickup) { D.set(o.id, "waiting"); sfx.play("tap"); this.ui.toast(`Shipper tới lấy đơn #${o.id}, món phải có trên khay`, 2600); }
     }
     for (const o of D.open.filter((x) => x.state === "waiting")) this.deliveryPickup(o.id, now);
     // đơn mới: giờ bán của ứng dụng, chưa quá số đơn đang mở
@@ -1368,7 +1368,7 @@ export class Boot {
     const items = Array.from({ length: n }, () => open[Math.floor(D.rng() * open.length) % open.length].id);
     const o = D.offer(items, now);
     sfx.play("quest");
-    this.ui.toast(`Ting! ${APP.name} có đơn mới #${o.id}: ${this.deliveryText(items)}. Mở Bán hàng để nhận đơn.`, 3600);
+    this.ui.toast(`Ting! ${APP.name} có đơn mới #${o.id}: ${this.deliveryText(items)}. Mở Bán hàng để nhận.`, 3600);
     this.ordersPanel.render();
   }
 
@@ -1410,7 +1410,7 @@ export class Boot {
       D.rate(1);
       this.state.update((s) => { const t = (this.today(s).delivery ??= { orders: 0, paid: 0, fee: 0, failed: 0 }); t.failed++; s.reputation = Math.max(0, s.reputation - 2); });
       sfx.play("lost");
-      this.ui.toast(`Shipper chờ lâu quá nên huỷ đơn #${id}. Quán bị đánh giá ★ trên ${APP.name}, uy tín −2.`, 3600);
+      this.ui.toast(`Shipper huỷ đơn #${id} vì chờ lâu: uy tín −2`, 3600);
       this.ordersPanel.render();
     }
   }
@@ -1493,12 +1493,12 @@ export class Boot {
     this.perfCool = 8;
     // Phase 61: đã ở mức thấp nhất mà vẫn giật → 30 khung hình, rồi chế độ nhẹ (bớt người, bớt xe)
     if (!next) {
-      if (s.fps === 60) { this.settings.set({ fps: 30 }); this.ui.toast("Máy vẫn còn giật nên đã chuyển sang 30 khung hình. Đổi lại trong Cài đặt.", 3200); return "low"; }
-      if (!s.lite) { this.settings.set({ lite: true }); this.ui.toast("Đã bật chế độ nhẹ: phố bớt người, bớt xe cho máy chạy mượt. Đổi lại trong Cài đặt.", 3600); return "low"; }
+      if (s.fps === 60) { this.settings.set({ fps: 30 }); this.ui.toast("Đã chuyển sang 30 khung hình cho máy chạy mượt", 3200); return "low"; }
+      if (!s.lite) { this.settings.set({ lite: true }); this.ui.toast("Đã bật chế độ nhẹ cho máy chạy mượt", 3600); return "low"; }
       return null;
     }
     this.settings.set({ quality: next });
-    this.ui.toast("Máy hơi giật nên đã hạ chất lượng hình một bậc. Đổi lại trong Cài đặt.", 3200);
+    this.ui.toast("Đã hạ chất lượng hình cho máy chạy mượt", 3200);
     return next;
   }
 
@@ -1675,7 +1675,7 @@ export class Boot {
     }
     await this.enterGame(r.file.state);
     // Phase 30: ván cũ lần đầu gặp tiền trọ → báo một lần
-    if (this.debt.firstNotice()) window.setTimeout(() => { if (this.screen === "game") this.ui.toast(`Mới: mỗi tối Chủ Nhật trả ${formatMoney(RENT.weekly)} tiền trọ. Chạm vào số tiền để mở Sổ thu chi.`, 5200); }, 2600);
+    if (this.debt.firstNotice()) window.setTimeout(() => { if (this.screen === "game") this.ui.toast(`Tối Chủ Nhật trả ${formatMoney(RENT.weekly)} tiền trọ. Chạm số tiền để xem.`, 5200); }, 2600);
     if (r.fromBackup) this.ui.toast("Đã khôi phục từ bản lưu dự phòng");
     if (this.events.pending) this.showEvent(1500); // chuyện chưa trả lời từ lần chơi trước
     // đang học dở thì làm tiếp: chưa nghe Chú Tư → nghe lại; đang chờ khách đầu tiên → gọi khách tới
@@ -1827,7 +1827,7 @@ export class Boot {
     if (who === "player" && this.papers.valid("price")) {
       // Phase 36: đã đăng ký niêm yết giá & sổ nguồn gốc còn hạn → đội chỉ xem qua sổ, ghi nhận chấp hành tốt
       this.state.update((s) => { s.reputation += 2; });
-      if (this.screen === "game") this.ui.toast("Quản lý thị trường kiểm tra quầy: bảng giá, sổ nguồn gốc hàng đầy đủ — chấp hành tốt. Uy tín +2", 3600);
+      if (this.screen === "game") this.ui.toast("Quản lý thị trường kiểm tra: đủ giấy tờ, +2 uy tín", 3600);
       return who;
     }
     if (who === "player") { if (this.events.enabled && !this.events.pending && !this.tutorial.active && this.events.start("law-qltt")) this.showEvent(0); else return null; }
@@ -1849,13 +1849,13 @@ export class Boot {
   }
   /** Lực lượng đã tới nơi: xử lý theo luật chung, ghi sổ, báo cho người chơi. */
   private settleLaw(who: string, kind: LawKind): { text: string; fine: boolean } {
-    const c = this.law.handle(who, kind), p = person(who)!;
+    const c = this.law.handle(who, kind);
     if (!c) return { text: "", fine: false };
     if (who === "chutu" && c.fine) this.events.mark("chutu-fined", true);
     const res = resultText(c);
     if (this.screen === "game") {
-      sfx.play(who === "player" ? (c.fine ? "error" : "lost") : "tap");
-      this.ui.toast(who === "player" ? `${FORCE_NAME[LAW[kind].by]} xử lý quầy của bạn: ${LAW[kind].name}. ${res}.` : `${FORCE_NAME[LAW[kind].by]} xử lý ${p.name} (${p.cls}): ${LAW[kind].name}. ${res}.`, 4200);
+      // 0.101.109: chuyện của người khác chỉ ghi vào Sổ trật tự, không báo giữa màn hình nữa
+      if (who === "player") { sfx.play(c.fine ? "error" : "lost"); this.ui.toast(`${FORCE_NAME[LAW[kind].by]} xử lý quầy của bạn: ${LAW[kind].name}. ${res}.`, 4200); }
     }
     this.saveNow();
     return { text: tr(res), fine: c.fine > 0 };
@@ -1926,7 +1926,7 @@ export class Boot {
   askHelp(): void {
     if (!this.debt.help(this.canBrewAny())) { sfx.play("error"); this.ui.toast(this.debt.helpBlocked(this.canBrewAny()) ?? "Chưa xin được."); return; }
     sfx.play("quest");
-    this.ui.toast(`Cô Ba: “Cầm đi con, bán được rồi trả cô.” Nhận một gói nguyên liệu, ghi sổ ${formatMoney(HELP.owe)}.`, 4200);
+    this.ui.toast(`Cô Ba: “Cầm đi con, bán được rồi trả cô.” Ghi sổ ${formatMoney(HELP.owe)}.`, 4200);
     this.saveNow();
     this.debtPanel.show();
   }
@@ -2049,11 +2049,11 @@ export class Boot {
     this.quests.count("sell:" + r.id);
     if (sale.mood === "happy") this.quests.count("happy");
     const daily = [...this.daily.count("sell-any"), ...this.daily.count("sell:" + r.id), ...this.daily.count("revenue", sale.price), ...(sale.mood === "happy" ? this.daily.count("happy") : [])];
-    for (const d of daily) this.ui.toast(`Xong việc hằng ngày: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
+    for (const d of daily) this.ui.toast(`✓ ${d.title} · mở Nhiệm vụ nhận thưởng`);
     // Phase 63: nhiệm vụ sự kiện / mùa đếm cùng các khoá, thêm "bán buổi tối" (từ 17:00)
     const ev = [...this.eventq.count("sell-any"), ...this.eventq.count("sell:" + r.id), ...this.eventq.count("revenue", sale.price), ...(sale.mood === "happy" ? this.eventq.count("happy") : []), ...(this.state.value.minuteOfDay >= 17 * 60 ? this.eventq.count("sell-evening") : [])];
-    for (const d of ev) this.ui.toast(`Xong nhiệm vụ sự kiện: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
-    if (capped) this.ui.toast(`Hôm nay quán đã nhận đủ uy tín từ bán hàng (+${REP_SALES_DAILY}). Mai bán tiếp nhé!`);
+    for (const d of ev) this.ui.toast(`✓ ${d.title} · mở Nhiệm vụ nhận thưởng`);
+    if (capped) this.ui.toast(`Hôm nay đã đủ uy tín từ bán hàng (+${REP_SALES_DAILY})`);
     if (this.fair.active(this.state.value.day, this.state.value.minuteOfDay)) this.fair.sale(this.state.value.day, sale.mood === "happy");   // Phase 48
     if (regInfo) this.regularServed(regInfo.id, sale.mood, q, regInfo.right);   // Phase 45: báo sau cùng để không bị lời nhắc khác che
     if (this.hasProgress) { this.ordersPanel.close(); await this.progress(); }
@@ -2355,7 +2355,7 @@ export class Boot {
   }
 
   postFlyer(): void {
-    if (this.areas.flyer()) { this.brand.onFlyer(); sfx.play("quest"); this.ui.toast("Đã dán tờ rơi của quán — hôm nay khách ghé đông hơn 15%!", 2800); this.saveNow(); }
+    if (this.areas.flyer()) { this.brand.onFlyer(); sfx.play("quest"); this.ui.toast("Đã dán tờ rơi: hôm nay khách +15%", 2800); this.saveNow(); }
     else this.ui.toast("Hôm nay bạn đã dán tờ rơi rồi. Mai quay lại nhé.");
   }
 
@@ -2539,7 +2539,7 @@ export class Boot {
   private regularServed(id: string, mood: "happy" | "ok" | "meh", q: number, right: boolean): void {
     const d = regular(id)!;
     const res = this.regulars.served(id, mood, q, right);
-    if (res.becameKnown) { sfx.play("quest"); this.ui.toast(`${d.name} giờ là khách quen! Lần sau chỉ nói "như mọi khi". Món ruột đã ghi vào Sổ tay khách quen.`, 4200); }
+    if (res.becameKnown) { sfx.play("quest"); this.ui.toast(`${d.name} giờ là khách quen! Món ruột đã ghi vào sổ tay.`, 4200); }
     if (res.tierUp === "close") this.ui.toast(`${d.name} giờ thân với quán: boa nhiều hơn, rủ thêm người quen ghé.`, 3600);
     if (res.tierUp === "dear") this.ui.toast(`${d.name} giờ là khách ruột của quán!`, 3600);
     if (res.brings) {
@@ -2617,7 +2617,7 @@ export class Boot {
     const s = this.state.value;
     if (this.musicNow) this.cafe.playedMusic();
     const back = this.cafe.refundMusic(s.day, s.minuteOfDay);
-    if (back) { this.serviceCost(-back); this.ui.toast(`Mưa cả tối, nhóm nhạc không hát được nên trả lại tiền: +${formatMoney(back)}.`, 3600); this.saveNow(); }
+    if (back) { this.serviceCost(-back); this.ui.toast(`Mưa cả tối, đêm nhạc trả lại tiền: +${formatMoney(back)}`, 3600); this.saveNow(); }
   }
 
   /** Đầu ngày có thể có nhóm khách hỏi đặt tiệc; tới giờ thì cả nhóm ra ngồi bàn cạnh xe. */
@@ -2625,7 +2625,7 @@ export class Boot {
     const C = this.cafe, cs = this.world.customers, s = this.state.value, day = s.day, m = s.minuteOfDay;
     if (C.party?.day !== day) {
       const p = C.offerParty(day, m, Math.random);
-      if (p) { sfx.play("quest"); this.ui.toast(`Có nhóm bạn muốn đặt tiệc sinh nhật ${PARTY.size} người lúc ${Math.floor(p.minute / 60)}:00 hôm nay. Mở Bán hàng để nhận.`, 4200); }
+      if (p) { sfx.play("quest"); this.ui.toast(`Có tiệc ${PARTY.size} người lúc ${Math.floor(p.minute / 60)}:00. Mở Bán hàng để nhận.`, 4200); }
       return;
     }
     const p = C.party!;
@@ -2643,7 +2643,7 @@ export class Boot {
     if (!guests) return;
     C.patchParty((q) => { q.started = true; q.served = 0; });
     sfx.play("quest");
-    this.ui.toast("Nhóm tiệc sinh nhật đến rồi! Mang món cho cả nhóm thật nhanh nhé.", 3200);
+    this.ui.toast("Nhóm tiệc sinh nhật đến rồi!", 3200);
   }
   private partyFail(text: string): void {
     const p = this.cafe.party;
@@ -2666,7 +2666,7 @@ export class Boot {
     this.world.customers.endParty();
     sfx.play("quest");
     this.fx.confetti();
-    this.ui.toast(`Tiệc sinh nhật trọn vẹn! Nhóm khách gửi thêm +${formatMoney(PARTY.bonus)}, +${PARTY.reputation} uy tín.`, 3500);
+    this.ui.toast(`Tiệc trọn vẹn! +${formatMoney(PARTY.bonus)}, +${PARTY.reputation} uy tín`, 3500);
     this.saveNow();
     void this.progress();
   }
@@ -2751,7 +2751,7 @@ export class Boot {
       const s = this.state.value, res = this.vips.advance(id, s.day);
       if (!res) return;
       sfx.play("quest");
-      this.ui.toast(`Chuyện của ${sp.name}: xong chương ${res.index + 1}/3 · +${formatMoney(res.chapter.reward.money)}, +${res.chapter.reward.reputation} uy tín`, 3200);
+      this.ui.toast(`${sp.name}: xong chuyện ${res.index + 1}/3 · +${formatMoney(res.chapter.reward.money)}, +${res.chapter.reward.reputation} uy tín`, 3200);
       if (res.last) {
         if (this.album.add(sp.moment, s.day, s.minuteOfDay, { look: sp.look })) this.ui.toast(`📷 Dán vào Sổ ảnh: ${MOMENTS[sp.moment].title}`, 3000);
       } else {
@@ -2773,11 +2773,11 @@ export class Boot {
     else if (a === "music") {
       if (!this.cafe.bookMusic(s.day, s.minuteOfDay)) { sfx.play("error"); this.ui.toast(this.cafe.musicBlocked(s.day, s.minuteOfDay) ?? "Chưa đặt được."); return; }
       this.serviceCost(MUSIC.cost);
-      this.ui.toast(`Đã đặt đêm nhạc acoustic cạnh xe tối nay 18:00–21:00: −${formatMoney(MUSIC.cost)}.`, 3200);
+      this.ui.toast(`Đã đặt đêm nhạc 18:00–21:00 (−${formatMoney(MUSIC.cost)})`, 3200);
     } else {
       if (!this.cafe.partyOffer(s.day, s.minuteOfDay)) return;
       this.cafe.acceptParty();
-      this.ui.toast(`Đã nhận đặt tiệc lúc ${Math.floor(this.cafe.party!.minute / 60)}:00. Nhớ pha sẵn vài ly nhé.`, 3200);
+      this.ui.toast(`Đã nhận tiệc lúc ${Math.floor(this.cafe.party!.minute / 60)}:00, nhớ pha sẵn nhé`, 3200);
     }
     sfx.play("buy");
     this.saveNow();
@@ -2806,8 +2806,8 @@ export class Boot {
     this.achievements.bump({ revenue: price });
     sfx.play("coin");
     this.ui.toast(`${byStaff ? "Người phụ đưa bánh" : "Đưa bánh"}: +${formatMoney(price)}`, 2000);
-    for (const d of this.daily.count("revenue", price)) this.ui.toast(`Xong việc hằng ngày: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
-    for (const d of this.eventq.count("revenue", price)) this.ui.toast(`Xong nhiệm vụ sự kiện: ${d.title} — mở Nhiệm vụ để nhận thưởng`);
+    for (const d of this.daily.count("revenue", price)) this.ui.toast(`✓ ${d.title} · mở Nhiệm vụ nhận thưởng`);
+    for (const d of this.eventq.count("revenue", price)) this.ui.toast(`✓ ${d.title} · mở Nhiệm vụ nhận thưởng`);
     if (party) this.partyServed();
     this.saveNow();
     this.ordersPanel.render();
@@ -2990,7 +2990,7 @@ export class Boot {
       this.rival.announce(day);
       this.world.setRival(this.rival.stage, "");
       this.saveNow();
-      if (!this.events.enabled) this.ui.toast(`Có người dựng ki-ốt cà phê “${RIVAL.name}” ở vỉa hè bên kia đường. ${RIVAL.buildDays} ngày nữa khai trương.`, 4200);
+      if (!this.events.enabled) this.ui.toast(`Bên kia đường sắp mở “${RIVAL.name}”, còn ${RIVAL.buildDays} ngày.`, 4200);
     }
     // bắt tay (chọn trong chuyện với anh Khang)
     if (this.rival.stage === "open" && this.events.flag("rival-friends")) {
@@ -3016,7 +3016,7 @@ export class Boot {
     this.state.update((d) => { d.money -= RIVAL.card.cost; });
     this.rival.buyCard();
     sfx.play("coin");
-    this.ui.toast(`Đã in thẻ tích điểm (−${formatMoney(RIVAL.card.cost)}). Khách đóng dấu mỗi lần ghé, nhớ quán hơn.`, 3600);
+    this.ui.toast(`Đã in thẻ tích điểm (−${formatMoney(RIVAL.card.cost)})`, 3600);
     this.saveNow();
     if (this.rivalPanel.isOpen) this.rivalPanel.render();
   }
@@ -3027,7 +3027,7 @@ export class Boot {
     this.state.update((d) => { d.money -= RIVAL.cookie.cost; });
     this.rival.giveCookie(day);
     sfx.play("coin");
-    this.ui.toast(`Hôm nay mỗi ly tặng kèm một miếng bánh quy (−${formatMoney(RIVAL.cookie.cost)}).`, 3200);
+    this.ui.toast(`Hôm nay tặng kèm bánh quy (−${formatMoney(RIVAL.cookie.cost)})`, 3200);
     this.saveNow();
     if (this.rivalPanel.isOpen) this.rivalPanel.render();
   }
@@ -3039,7 +3039,7 @@ export class Boot {
     this.state.update((d) => { d.money -= DREAM_COST; });
     this.dream.sign(this.state.value.day);
     sfx.play("quest");
-    this.ui.toast(`Đã ký hợp đồng thuê mặt bằng (−${formatMoney(DREAM_COST)})! Thợ sẽ sửa sang trong ${DREAM.buildDays} ngày.`, 4200);
+    this.ui.toast(`Đã ký hợp đồng thuê mặt bằng (−${formatMoney(DREAM_COST)}). ${DREAM.buildDays} ngày nữa khai trương!`, 4200);
     this.world.setShop(this.dream.stage, this.achievements.profile.shop);
     this.saveNow();
     if (this.dreamPanel.isOpen) this.dreamPanel.render();
@@ -3084,8 +3084,8 @@ export class Boot {
   private healthNotice(fainted: boolean): void {
     const t = this.health.tier;
     if (t !== this.healthTier) {
-      if (t === "tired") this.ui.toast("Hơi mệt rồi: tay chậm hơn, khó canh vạch. Chạm thanh sức khoẻ để nghỉ.", 3600);
-      if (t === "exhausted") { sfx.play("error"); this.ui.toast("Mệt lả rồi! Về phòng chợp mắt hoặc ăn bữa cơm cho lại sức.", 3600); }
+      if (t === "tired") this.ui.toast("Hơi mệt rồi, chạm thanh sức khoẻ để nghỉ", 3600);
+      if (t === "exhausted") { sfx.play("error"); this.ui.toast("Mệt lả rồi! Chạm thanh sức khoẻ để nghỉ", 3600); }
       this.healthTier = t;
     }
     const s = this.state.value;
@@ -3095,7 +3095,7 @@ export class Boot {
       this.time.set(s.day, Math.min(24 * 60 - 1, s.minuteOfDay + HEALTH.faint));
       this.healthAt = { day: s.day, minute: this.state.value.minuteOfDay };
       sfx.play("error");
-      this.ui.toast(`Bạn kiệt sức, phải ngồi nghỉ ${HEALTH.faint} phút. Nhớ nghỉ ngơi, ăn uống đàng hoàng nhé!`, 4200);
+      this.ui.toast(`Bạn kiệt sức, phải nghỉ ${HEALTH.faint} phút`, 4200);
       this.saveNow();
     }
   }
@@ -3108,7 +3108,7 @@ export class Boot {
     this.healthAt = { day: s.day, minute: this.state.value.minuteOfDay };
     this.healthTier = this.health.tier;
     sfx.play("done");
-    this.ui.toast(`Chợp mắt ${HEALTH.nap.minutes} phút, khoẻ hơn hẳn! Sức khoẻ ${Math.round(this.health.energy)}/100.`, 3000);
+    this.ui.toast(`Khoẻ hơn hẳn! Sức khoẻ ${Math.round(this.health.energy)}/100`, 3000);
     this.saveNow();
     if (this.roomPanel.isOpen) this.roomPanel.render();
   }
@@ -3120,7 +3120,7 @@ export class Boot {
     this.state.update((x) => { x.money -= HEALTH.meal.cost; });
     this.healthTier = this.health.tier;
     sfx.play("coin");
-    this.ui.toast(`Ăn đĩa cơm nóng, lại sức! Sức khoẻ ${Math.round(this.health.energy)}/100.`, 2600);
+    this.ui.toast(`Lại sức rồi! Sức khoẻ ${Math.round(this.health.energy)}/100`, 2600);
     this.saveNow();
     if (this.roomPanel.isOpen) this.roomPanel.render();
   }
@@ -3132,7 +3132,7 @@ export class Boot {
     this.state.update((x) => { x.money -= it.price; });
     this.health.buy(id);
     sfx.play("buy");
-    this.ui.toast(`Đã sắm ${it.name.toLowerCase()} cho phòng (−${formatMoney(it.price)}). Sáng mai thức dậy khoẻ hơn.`, 2800);
+    this.ui.toast(`Đã sắm ${it.name.toLowerCase()} (−${formatMoney(it.price)})`, 2800);
     this.saveNow();
     if (this.roomPanel.isOpen) this.roomPanel.render();
   }
@@ -3145,7 +3145,7 @@ export class Boot {
     this.state.update((x) => { x.money -= FAIR.fee; });
     this.fair.register(d);
     sfx.play("buy");
-    this.ui.toast(`Đã đăng ký gian hàng ở hội chợ ngày ${d} (−${formatMoney(FAIR.fee)}).`, 2800);
+    this.ui.toast(`Đã có gian hội chợ ngày ${d} (−${formatMoney(FAIR.fee)})`, 2800);
     this.saveNow();
   }
 
@@ -3199,7 +3199,7 @@ export class Boot {
       if (this.big.warned(u.day)) continue;
       this.big.markWarned(u.day);
       sfx.play("quest");
-      this.ui.toast(`Bản tin thời tiết: ${BIG_INFO[u.kind].title} ${this.bigDayLabel(u.day)}. Chạm vào ô thời tiết để xem và chuẩn bị.`, 4600);
+      this.ui.toast(`${BIG_INFO[u.kind].title} ${this.bigDayLabel(u.day)}. Chạm ô thời tiết để xem.`, 4600);
       this.time.sync();
       return;
     }
@@ -3254,7 +3254,7 @@ export class Boot {
     const q = await this.brew(r, () => {});
     if (q !== null && this.specials.get(id)) {
       this.specials.markTried(id);
-      this.ui.toast(`Pha thử xong ${r.name}: ${QUALITY[q]}! Ly để trên khay. Giờ ghi lên bảng phấn được rồi.`, 3600);
+      this.ui.toast(`${r.name}: ${QUALITY[q]}! Giờ ghi lên bảng phấn được rồi.`, 3600);
       this.saveNow();
     }
     if (this.screen === "game") this.specialsPanel.show();

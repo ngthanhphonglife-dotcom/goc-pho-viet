@@ -57,7 +57,7 @@ test("Phase 49: sức khoẻ, mệt thì pha chậm, kiệt sức, phòng trọ,
 
   // --- kiệt sức hẳn: phải ngồi nghỉ 45 phút (mỗi ngày một lần) ---
   await G(page, "(HL.set(0.05), t.set(1, H(11, 2)), step(3), 0)");
-  await expect(page.locator(".toast")).toContainText("Bạn kiệt sức, phải ngồi nghỉ 45 phút");
+  await expect(page.locator(".toast")).toContainText("Bạn kiệt sức, phải nghỉ 45 phút");
   expect(await G(page, "[s.minuteOfDay >= H(11, 47), Math.round(s.health.energy), HL.faintedToday(1), s.health.low]")).toEqual([true, 25, true, 1]);
 
   // --- phòng trọ: về nhà ở đầu phố (hoặc chạm thanh sức khoẻ) ---

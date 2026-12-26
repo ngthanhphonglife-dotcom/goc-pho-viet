@@ -40,7 +40,7 @@ export const ARC_CHAPTER_REP = 1;
 
 export const ARCS: Arc[] = [
   {
-    id: "sach", title: "Tiệm sách cuối phố", blurb: "Anh Hoàng ấp ủ mở một tiệm sách cũ. Bạn là người đã dám nghỉ việc — anh muốn nghe bạn khuyên.",
+    id: "sach", title: "Tiệm sách cuối phố", blurb: "Anh Hoàng muốn nghỉ việc mở tiệm sách cũ, cần bạn khuyên.",
     startDay: 4, needRep: 1,
     chapters: [
       { who: "hoang", title: "Lá đơn chưa nộp", summary: "Anh Hoàng viết đơn nghỉ việc để mở tiệm sách nhưng chưa dám nộp.",
@@ -99,7 +99,7 @@ export const ARCS: Arc[] = [
     ],
   },
   {
-    id: "vannghe", title: "Đêm văn nghệ cuối phố", blurb: "Lan sắp hát đơn ca ở hội diễn của trường, Nam lo chiếc xe đạp hư. Hai đứa nhỏ cần người lớn trong phố phụ một tay.",
+    id: "vannghe", title: "Đêm văn nghệ cuối phố", blurb: "Lan sắp hát ở hội diễn, Nam lo xe đạp hư. Hai đứa cần người giúp.",
     startDay: 6, needRep: 2,
     chapters: [
       { who: "lan", title: "Giọng hát còn run", summary: "Lan được hát đơn ca ở hội diễn của trường nhưng rất run.",
@@ -157,7 +157,7 @@ export const ARCS: Arc[] = [
     ],
   },
   {
-    id: "trienlam", title: "Phố Hiên Nhà trong sổ vẽ", blurb: "Sổ vẽ của Mai đã đủ bốn mùa phố Hiên Nhà. Nhà văn hoá phường mời Mai làm một triển lãm nhỏ.",
+    id: "trienlam", title: "Phố Hiên Nhà trong sổ vẽ", blurb: "Nhà văn hoá phường mời Mai triển lãm sổ vẽ phố Hiên Nhà.",
     startDay: 8, needRep: 3,
     chapters: [
       { who: "mai", title: "Bốn mùa trong sổ vẽ", summary: "Mai được mời làm triển lãm nhưng còn ngại vì tranh toàn vẽ chuyện thường ngày.",
@@ -216,7 +216,7 @@ export const ARCS: Arc[] = [
   },
   // ---- 0.42: ba tuyến mới ----
   {
-    id: "chutu", title: "Hộp đồ nghề của ba", blurb: "Con trai Chú Tư ở Đà Nẵng muốn rước chú ra ở cùng. Chú thương con mà cũng thương góc phố hai chục năm.",
+    id: "chutu", title: "Hộp đồ nghề của ba", blurb: "Con trai muốn rước Chú Tư ra Đà Nẵng, mà chú thương góc phố này.",
     startDay: 10, needRep: 3,
     chapters: [
       { who: "chutu", title: "Lá thư từ Đà Nẵng", summary: "Thằng Hai gửi thư rủ Chú Tư nghỉ sửa xe, ra Đà Nẵng ở với con cháu.",
@@ -275,7 +275,7 @@ export const ARCS: Arc[] = [
     ],
   },
   {
-    id: "coba", title: "Tạp hoá đầu ngõ", blurb: "Đầu phố mới mở một cửa hàng tiện lợi sáng đèn cả đêm. Tiệm tạp hoá của Cô Ba vắng hẳn khách.",
+    id: "coba", title: "Tạp hoá đầu ngõ", blurb: "Đầu phố mở cửa hàng tiện lợi, tiệm Cô Ba vắng hẳn khách.",
     startDay: 12, needRep: 3,
     chapters: [
       { who: "coba", title: "Cửa hàng mới đầu phố", summary: "Cửa hàng tiện lợi mới mở làm tiệm của Cô Ba vắng khách.",
@@ -332,7 +332,7 @@ export const ARCS: Arc[] = [
     ],
   },
   {
-    id: "minh", title: "Trạm nghỉ của shipper", blurb: "Em gái Minh đậu đại học y. Minh vừa mừng vừa lo tiền học, mà anh em shipper trưa nắng chẳng có chỗ nghỉ chân.",
+    id: "minh", title: "Trạm nghỉ của shipper", blurb: "Em gái Minh đậu đại học y, Minh vừa mừng vừa lo tiền học.",
     startDay: 14, needRep: 4,
     chapters: [
       { who: "minh", title: "Tin vui từ quê", summary: "Em gái Minh đậu trường y; Minh lo không đủ tiền học cho em.",

@@ -185,7 +185,7 @@ test("Phase 34: bản tiếng Anh — bảng Người làm ăn với quán và c
   await G(page, "(b.openRoles(), 0)");
   const rp = page.locator('[data-name="Roles"]');
   await expect(rp).toBeVisible();
-  await expect(rp.locator(".head")).toContainText("People you do business with");
+  await expect(rp.locator(".head")).toContainText("Business contacts");
   await expect(rp.locator('[data-role="supplier"] [data-roles="effect"]')).toHaveText("Supply prices −3%");
   await expect(rp.locator('[data-role="rival"] [data-roles="effect"]')).toHaveText("Customers −5%");
   await expect(rp.locator('[data-role="rival"] [data-roles="mood"]')).toHaveText("Wary");

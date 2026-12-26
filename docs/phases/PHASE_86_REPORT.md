@@ -987,6 +987,36 @@ Người chơi "ki te" hỏi qua email sáng 26/12: "Chức năng mở mặt b�
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (hướng dẫn, hỏi đáp, nhật ký 1.17)
 
+## 0.101.109: rà soát chữ trong toàn game (cho bản 1.17)
+
+Chủ app (26/12): "rà soát lại game xem nội dung dài dòng quá không, tất cả mọi thứ, nâng cao giúp người dùng trải nghiệm tốt nhất".
+
+**Cách đo:** `tests/audit_text.spec.ts` mở 35 bảng ở màn dọc, đếm chữ và độ dài phải cuộn; `tests/audit_toast.spec.ts` ghi mọi thông báo trong một ngày bán. Cả hai chỉ chạy khi đặt `AUDIT_OUT`.
+
+**Nguyên tắc từ nay:** mỗi thẻ có tên, một dòng "được gì", nút bấm. Không lặp điều nhãn hoặc nút đã nói. Giải thích phụ đặt trong `more()` (dòng chạm để mở). Giá, điều kiện, hạn dùng, mức phạt, lãi vay luôn hiện. Lời thoại và chuyện không quá 135 ký tự.
+
+| Bảng | Số chữ trước | Sau | Phải cuộn trước (lần màn hình) | Sau |
+|---|---:|---:|---:|---:|
+| Quầy hàng | 572 | 214 | 1,7 | 0,4 |
+| Cơ quan phường | 401 | 190 | 1,1 | 0,7 |
+| Nhật ký hàng xóm | 461 | 262 | 1,4 | 0,7 |
+| Giấy tờ | 573 | 350 | 1,2 | 0,5 |
+| Bản đồ khu phố | 242 | 134 | 0,5 | 0,0 |
+| Kế hoạch lớn | 262 | 140 | 0,7 | 0,2 |
+| Người phụ quán | 326 | 217 | 0,5 | 0,1 |
+| **Cả 35 bảng** | 7342 | 4817 (−34%) | 13,8 | 6,8 (−51%) |
+
+- **Quầy hàng:** món pha được lên trước; thẻ còn tên, giá, "Lãi · còn mấy ly"; chạm món để xem công thức và vốn; thiếu gì ghi đúng món đó; món chưa mở gom vào một dòng. Bỏ câu nội bộ "bán hàng có ở phase sau" bị lọt ra.
+- **Tạp hoá:** đồ hết, sắp hết (của món đã mở) lên đầu; nút "Thêm N món sắp hết".
+- **Giấy tờ, Cơ quan, Sổ trật tự:** tên giấy ngắn lại, bỏ dòng trạng thái lặp, nội quy và mức phạt nằm trong dòng chạm để mở; vụ gần đây lên đầu.
+- **Sổ nhiệm vụ:** việc xong chờ nhận thưởng lên đầu, việc đã nhận xuống cuối.
+- **Thông báo:** chuyện người khác bị xử lý không báo giữa màn hình nữa, chỉ ghi vào Sổ trật tự. Khoảng 35 câu còn lại rút ngắn.
+- **Chuyện đời sống:** 45 đoạn dài rút còn một hơi đọc, giữ ý, giữ lựa chọn và phần thưởng.
+- **Bản tiếng Anh:** dịch mọi câu mới; sửa vài câu ghép sai có sẵn (đơn vị ở tạp hoá, ca làm của người phụ, dấu ★ ○ • đứng đầu câu).
+- **Kiểm thử:** cập nhật câu chữ trong 20 bài. Trượt sẵn từ trước, không do lần này (đã so với bản cũ): `phase0`, `phase3`, `phase9:118`, `phase14` (2), `phase19:35`, `phase19b:29`, `phase26:25`, `phase27:19`, `phase59:23` (lúc được lúc không), `devices0751c`.
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký 1.17, tên giấy phép)
+
 ## Còn kiểu cũ (chờ anh vẽ tiếp)
 Dãy nhà xa phía sau và bầu trời (lớp parallax), xe đậu của chú Bảy (`moto_park`), xe tải (trật tự đô thị, điện lực, cứu hoả), xe nhìn trước / sau ở đường nhánh, người đi bộ nhìn ngang, bảng thông báo công viên, đèn đường. Nhà ống vẫn dùng lại vài mẫu (lật gương) vì bảng A chỉ có 8 nhà ống: nên vẽ thêm 4–6 mẫu (prompt A2 trong `docs/art/PHASE_86_PROMPTS.md`). Bảng xe còn thiếu: xe tải, xe cứu hoả, xe thang điện lực, xe đậu không người.
 

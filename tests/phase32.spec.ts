@@ -35,7 +35,7 @@ test("Phase 32: ai vi phạm cũng bị xử lý như nhau — cảnh trên ph�
   const h = await G(page, "(w.centerOn(W.state.x, false), w.step(0.05), W.state)");
   expect([h.stage, h.result, h.label, h.officer.anim]).toEqual(["handling", "Nhắc nhở", "Nhắc nhở", "talk"]);
   expect(Math.abs(h.officer.x - h.x), "người xử lý đứng cạnh xe vi phạm").toBeLessThan(140);
-  await expect(page.locator(".toast")).toContainText("Cảnh sát giao thông xử lý Anh Quân (Giám đốc công ty): Đậu xe sai chỗ. Nhắc nhở.");
+  await expect(page.locator(".toast")).not.toContainText("Anh Quân");   // 0.101.109: chuyện của người khác chỉ ghi sổ
   await page.waitForTimeout(500);
   await page.screenshot({ path: shot(info, "xu_ly_xe_hoi") });
   expect(await G(page, "(until(null), [W.busy, L.cases, L.log.map((c) => c.who + ':' + c.result)])")).toEqual([false, 2, ["taxi:warn", "quan:warn"]]);
@@ -71,12 +71,12 @@ test("Phase 32: ai vi phạm cũng bị xử lý như nhau — cảnh trên ph�
   await expect(p).toBeVisible();
   const n = await G(page, "[L.cases, L.fines]");
   expect(n).toEqual([19, 300_000 * 3 * 2 + 100_000 * 3 + 150_000 * 3 + 300_000 + 100_000]);
-  await expect(p.locator('[data-law="total"]')).toHaveText(`Đã xử lý 19 vụ · tiền phạt ${n[1].toLocaleString("vi-VN")}đ`);
+  await expect(p.locator('[data-law="total"]')).toHaveText(`19 vụ · tiền phạt ${n[1].toLocaleString("vi-VN")}đ`);
   await expect(p.locator("[data-rule]")).toHaveCount(7);
   await expect(p.locator("[data-case]").first()).toContainText("Bạn");
   await expect(p.locator("[data-case]").first()).toHaveClass(/me/);
   await expect(p.locator("[data-case]").first()).toContainText("Lấn chiếm vỉa hè · Trật tự đô thị");
-  await expect(p.locator('[data-person="quan"]')).toHaveText("Anh Quân (Giám đốc công ty)3 vụ · 3 vụ trong 14 ngày qua");
+  await expect(p.locator('[data-person="quan"]')).toHaveText("Anh Quân (Giám đốc công ty)3 vụ · 14 ngày qua: 3");
   for (const id of ["canbo", "dulich", "hangxom", "hocsinh", "coba", "taxi", "player"]) await expect(p.locator(`[data-person="${id}"]`)).toHaveCount(1);
   const card = (await p.locator(".card").boundingBox())!;
   expect(card.y).toBeGreaterThanOrEqual(0);
@@ -119,7 +119,7 @@ test("Phase 32: chuyện giữa buổi, lựa chọn dẫn tới xử lý trên 
   expect(await G(page, "[W.busy, W.state.who, W.state.officer.id, W.state.stage, L.cases]")).toEqual([true, "coba", "tratu", "notice", 0]);
   await done();
   expect(await G(page, "(until('handling'), w.centerOn(W.state.x, false), w.step(0.05), [W.state.result, L.log[0].who, L.log[0].kind, L.log[0].result])")).toEqual(["Nhắc nhở", "coba", "sidewalk", "warn"]);
-  await expect(page.locator(".toast")).toContainText("Trật tự đô thị xử lý Cô Ba (Tiểu thương): Lấn chiếm vỉa hè. Nhắc nhở.");
+  await expect(page.locator(".toast")).not.toContainText("Trật tự đô thị");
   await page.waitForTimeout(500);
   await page.screenshot({ path: shot(info, "xu_ly_co_ba") });
   await G(page, "(until(null), 0)");
@@ -199,7 +199,7 @@ test("Phase 32: bản tiếng Anh, xoay ngang", async ({ page }, info) => {
   // chữ trên phố và thông báo đều bằng tiếng Anh
   expect(await G(page, "(b.lawAuto = false, W.clear(), b.stageLaw('quan', 'park'), W.state.label)")).toBe("! Parking in the wrong place");
   expect(await G(page, "(until('handling'), W.state.result)")).toBe("Fined 300.000đ");
-  await expect(page.locator(".toast")).toContainText("Traffic police dealt with Mr. Quân (Company director): Parking in the wrong place. Fined 300.000đ.");
+  await expect(page.locator(".toast")).not.toContainText("Mr. Quân");
   await G(page, "(until(null), 0)");
   // sổ trật tự: xoay ngang vẫn gọn, không còn chữ Việt
   const vp = page.viewportSize()!;
@@ -209,8 +209,8 @@ test("Phase 32: bản tiếng Anh, xoay ngang", async ({ page }, info) => {
   const p = page.locator('[data-name="Law"]');
   await expect(p).toBeVisible();
   await expect(p.locator(".head")).toContainText("Neighbourhood order book");
-  await expect(p.locator('[data-law="total"]')).toHaveText("3 cases handled · fines 300.000đ");
-  await expect(p.locator('[data-person="quan"]')).toHaveText("Mr. Quân (Company director)2 cases · 2 in the past 14 days");
+  await expect(p.locator('[data-law="total"]')).toHaveText("3 cases · fines 300.000đ");
+  await expect(p.locator('[data-person="quan"]')).toHaveText("Mr. Quân (Company director)2 cases · last 14 days: 2");
   const card = (await p.locator(".card").boundingBox())!, now = page.viewportSize()!;
   expect(card.y).toBeGreaterThanOrEqual(0);
   expect(card.y + card.height, "sổ tràn dọc khi xoay ngang").toBeLessThanOrEqual(now.height + 0.5);

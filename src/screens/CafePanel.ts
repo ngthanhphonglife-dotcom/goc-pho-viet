@@ -35,23 +35,23 @@ export class CafePanel extends Modal {
   show(): void {
     this.body.replaceChildren();
     const C = this.cafe, day = this.act.day(), min = this.act.minute();
-    el("p", "note", this.body, `Mấy thứ làm góc cà phê vỉa hè xôm hơn. Đang có ${formatMoney(this.act.money())}, khách đứng uống cạnh xe được ${C.seats()} người.`);
+    el("p", "note", this.body, `Đang có ${formatMoney(this.act.money())} · chỗ đứng uống: ${C.seats()} khách`);
     const list = el("div", "staff-list", this.body);
     const p = C.party;
     if (p && p.day === day && p.done !== "none") {
       const live = !p.done && (p.accepted || min < p.minute);
       if (live || p.done) {
         const c = this.item(list, "party", itemSrc("food_banhngot"), `Tiệc sinh nhật ${PARTY.size} người lúc ${Math.floor(p.minute / 60)}:00`, p.accepted, p.done === "ok" ? "Đã xong" : p.accepted && !p.done ? "Đã nhận" : "");
-        this.say(c, p.done === "ok" ? "Đã xong, nhóm khách rất vui." : p.done === "fail" ? "Tiệc không trọn vẹn." : p.started ? "Nhóm khách đang đứng cạnh xe: mang món cho cả nhóm." : `Tới giờ nhóm bạn ra đứng cạnh xe rồi gọi món. Phục vụ đủ ${PARTY.size} người thì được thêm ${formatMoney(PARTY.bonus)} và ${PARTY.reputation} uy tín.`);
+        this.say(c, p.done === "ok" ? "Đã xong, nhóm khách rất vui." : p.done === "fail" ? "Tiệc không trọn vẹn." : p.started ? "Nhóm khách đang đứng cạnh xe: mang món cho cả nhóm." : `Phục vụ đủ ${PARTY.size} người: +${formatMoney(PARTY.bonus)}, +${PARTY.reputation} uy tín.`);
         if (!p.accepted && !p.done) this.go(c, "Nhận đặt tiệc", "party", null, true, () => this.act.act("party"));
       }
     }
     const w = this.item(list, "waiter", CHARS + portraitFile(WAITER.look), `Phục vụ: ${WAITER.name}`, C.waiter, C.waiter ? "Đang thuê" : "");
-    this.say(w, `Chạy quanh xe: mang bánh và ly có sẵn trên khay cho khách đứng uống gọi thêm (không pha). Công ${formatMoney(WAITER.wage)} mỗi ngày có làm.`);
+    this.say(w, `Mang bánh và ly có sẵn trên khay cho khách gọi thêm. ${formatMoney(WAITER.wage)} mỗi ngày có làm.`);
     this.go(w, C.waiter ? "Cho nghỉ" : "Thuê", C.waiter ? "fire" : "hire", C.waiter ? null : C.waiterBlocked, !C.waiter, () => this.act.act(C.waiter ? "fire" : "hire"));
     const booked = C.musicBlocked(day, min) === "Hôm nay đã đặt";
     const m = this.item(list, "music", import.meta.env.BASE_URL + "art/sync/stage.png", "Đêm nhạc acoustic", booked, booked ? "Đã đặt tối nay" : "");
-    this.say(m, `Dựng bục hát cạnh xe tối nay 18:00–21:00: khách đông hơn ${Math.round((MUSIC.rateMul - 1) * 100)}%, tip nhiều hơn ${Math.round((MUSIC.tipMul - 1) * 100)}%. Mưa thì tạm nghỉ, mưa cả tối thì trả lại tiền.`);
+    this.say(m, `Tối nay 18:00–21:00: khách +${Math.round((MUSIC.rateMul - 1) * 100)}%, tip +${Math.round((MUSIC.tipMul - 1) * 100)}%. Mưa cả tối thì trả lại tiền.`);
     if (!booked) this.go(m, `Đặt tối nay ${formatMoney(MUSIC.cost)}`, "music", C.musicBlocked(day, min), true, () => this.act.act("music"));
     for (const it of CAFE_ITEMS) {
       const own = C.has(it.id), c = this.item(list, it.id, itemSrc(it.icon), it.name, own, own ? "Đã có" : "");

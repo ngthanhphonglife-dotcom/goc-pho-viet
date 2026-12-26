@@ -41,7 +41,7 @@ export class ChillPanel extends Modal {
   show(): void {
     this.stop();
     this.body.replaceChildren();
-    el("p", "note", this.body, "Ngoài giờ bán, ra bờ sông, chợ đêm hay công viên chơi một chút cho khoẻ người. Mỗi trò một lần mỗi ngày; đi chơi thì đồng hồ chạy thêm và xe tạm đóng.");
+    el("p", "note", this.body, "Mỗi trò một lần mỗi ngày. Lúc đi chơi, xe tạm đóng.");
     const list = el("div", "staff-list", this.body);
     for (const c of CHILL) {
       const why = this.h.why(c.id);

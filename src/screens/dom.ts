@@ -35,5 +35,22 @@ export function button(cls: string, parent: HTMLElement, label: string, onClick:
   return b;
 }
 
+/** Những mục "Chi tiết" đang mở (nhớ trong phiên chơi, để bảng vẽ lại không tự đóng). */
+const opened = new Set<string>();
+/**
+ * 0.101.109: gom phần giải thích phụ vào một dòng chạm để mở. Bảng chỉ hiện điều cần để quyết định (tên, được gì, giá, điều kiện).
+ * `key` để nhớ đang mở hay đóng; `fill` là đoạn chữ hoặc hàm tự dựng nội dung.
+ */
+export function more(key: string, parent: HTMLElement, label: string, fill: string | ((box: HTMLElement) => void)): HTMLDetailsElement {
+  const d = el("details", "more", parent);
+  d.dataset.more = key;
+  d.open = opened.has(key);
+  el("summary", "", d, label);
+  const box = el("div", "more-box", d);
+  if (typeof fill === "string") el("p", "note", box, fill); else fill(box);
+  d.addEventListener("toggle", () => { if (d.open) opened.add(key); else opened.delete(key); });
+  return d;
+}
+
 export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));

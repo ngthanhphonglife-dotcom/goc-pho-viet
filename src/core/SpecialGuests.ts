@@ -39,19 +39,19 @@ export const SPECIALS: Special[] = [
     id: "ongbay", name: "Ông Bảy", look: "ongbay", story: "Phố Hiên Nhà ngày xưa", recipe: "den", moment: "pho-xua",
     hours: [[H(7), H(10)], [H(15), H(17, 30)]],
     chapters: [
-      { hint: "Ông Bảy hay ghé xe buổi sáng sớm hoặc chiều mát, gọi ly cà phê đen.", reward: { money: 50_000, reputation: 2 },
+      { hint: "Ghé sáng sớm hoặc chiều mát, gọi cà phê đen.", reward: { money: 50_000, reputation: 2 },
         lines: [
           "Xe cà phê của con đứng đúng chỗ ông hay ngồi hóng gió. Hồi ông còn trẻ, chỗ này là con đường đất đỏ, mưa xuống là lội tới mắt cá.",
           "Hàng bằng lăng ngoài kia là ông với mấy ông bạn trồng đó. Giờ cây lớn hơn ông rồi.",
           "Ông mê ly cà phê đen, đắng mà thơm. Con bán được ba ly đen trong một ngày, ông ghé kể tiếp chuyện quán cóc của bà nhà ông.",
         ] },
-      { need: { kind: "sell", recipe: "den", n: 3 }, hint: "Ông Bảy chờ xe bán được 3 ly cà phê đen trong một ngày (ông ghé buổi sáng sớm hoặc chiều mát).", reward: { money: 80_000, reputation: 3 },
+      { need: { kind: "sell", recipe: "den", n: 3 }, hint: "Bán 3 ly cà phê đen trong một ngày, ông sẽ ghé kể tiếp.", reward: { money: 80_000, reputation: 3 },
         lines: [
           "Nghe nói hôm nay con bán cà phê đen chạy lắm. Giống quán cóc của bà nhà ông hồi đó ghê: ly cà phê vợt, ghế đẩu thấp lè tè.",
           "Sáng nào cũng có mấy ông xe ôm, mấy cô bán rau ghé ngồi. Không ai giàu mà ai cũng vui.",
           "Bà nhà ông nói: quán đông là nhờ ly cà phê đen ngon. Con bán được năm ly đen trong một ngày, ông kể tiếp chuyện tấm ảnh cho nghe.",
         ] },
-      { need: { kind: "sell", recipe: "den", n: 5 }, hint: "Ông Bảy chờ xe bán được 5 ly cà phê đen trong một ngày (ông ghé buổi sáng sớm hoặc chiều mát).", reward: { money: 150_000, reputation: 4 },
+      { need: { kind: "sell", recipe: "den", n: 5 }, hint: "Bán 5 ly cà phê đen trong một ngày, ông sẽ ghé kể tiếp.", reward: { money: 150_000, reputation: 4 },
         lines: [
           "Nghe nói hôm nay xe bán cà phê đen chạy lắm. Giống quán bà nhà ông hồi đó ghê.",
           "Đây, tấm ảnh phố mình chụp năm ông ba mươi tuổi. Bà nhà ông đứng cười ở góc trái đó con.",
@@ -63,19 +63,19 @@ export const SPECIALS: Special[] = [
     id: "cosau", name: "Cô Sáu", look: "cosau", story: "Gánh rau của má", recipe: "tratac", moment: "ganh-rau",
     hours: [[H(10, 30), H(13, 30)]],
     chapters: [
-      { hint: "Cô Sáu hay ghé xe lúc trưa, sau buổi chợ, gọi ly trà tắc.", reward: { money: 50_000, reputation: 2 },
+      { hint: "Ghé lúc trưa, gọi trà tắc.", reward: { money: 50_000, reputation: 2 },
         lines: [
           "Dọn sạp xong ghé xe con đứng cho mát. Bán rau từ năm giờ sáng, giờ mới được nghỉ chân.",
           "Hồi nhỏ cô theo má gánh rau từ dưới quê lên, đi bộ cả chục cây số. Má nói rau phải hái lúc còn sương mới ngọt.",
           "Chừng nào xe con có tiếng, lên tới uy tín Lv.3, cô bỏ mối rau thơm với dưa leo cho con, rau sáng nay hái đó.",
         ] },
-      { need: { kind: "rep", min: 90 }, hint: "Cô Sáu chờ quán đạt uy tín Lv.3 (90 điểm) rồi mới bỏ mối rau.", reward: { money: 80_000, reputation: 3 },
+      { need: { kind: "rep", min: 90 }, hint: "Quán đạt uy tín Lv.3 (90 điểm), cô sẽ kể tiếp.", reward: { money: 80_000, reputation: 3 },
         lines: [
           "Cả chợ nhắc xe cà phê của con đó! Vậy là cô yên tâm bỏ mối rau thơm, dưa leo cho con rồi.",
           "Con gái cô đang học trên thành phố, năm nay ra trường. Nó hay nói muốn về phố mình mở tiệm nhỏ như con.",
           "Chừng nào quán lên uy tín Lv.4, cô dắt nó tới đứng coi người ta làm ăn ra sao.",
         ] },
-      { need: { kind: "rep", min: 180 }, hint: "Cô Sáu chờ quán đạt uy tín Lv.4 (180 điểm).", reward: { money: 150_000, reputation: 4 },
+      { need: { kind: "rep", min: 180 }, hint: "Quán đạt uy tín Lv.4 (180 điểm), cô sẽ kể tiếp.", reward: { money: 150_000, reputation: 4 },
         lines: [
           "Con gái cô đây nè, nó về thăm má mấy bữa. Nghe khách khen xe con quá trời nên đòi ghé.",
           "Nó nói chừng ra trường sẽ về phụ má bán rau, rồi dành dụm mở tiệm. Cô mừng muốn khóc.",
@@ -87,19 +87,19 @@ export const SPECIALS: Special[] = [
     id: "anhphong", name: "Anh Phong", look: "anhphong", story: "Tấm ảnh lúc phố lên đèn", recipe: "sua", moment: "hoang-hon",
     hours: [[H(17, 30), H(20, 30)]],
     chapters: [
-      { hint: "Anh Phong hay ghé xe lúc chiều tối, gọi ly cà phê sữa.", reward: { money: 50_000, reputation: 2 },
+      { hint: "Ghé lúc chiều tối, gọi cà phê sữa.", reward: { money: 50_000, reputation: 2 },
         lines: [
           "Tôi đi chụp hoàng hôn ngoài bờ sông về. Ghé xe cà phê của bạn vì ánh đèn vàng đầu phố đẹp quá.",
           "Tôi đang gom ảnh cho một cuộc triển lãm nhỏ, chủ đề là những quán quen trên phố.",
           "Khi nào xe bán được bốn ly cà phê sữa trong một ngày, nhắn tôi nha. Tôi muốn chụp lúc quầy đông khách.",
         ] },
-      { need: { kind: "sell", recipe: "sua", n: 4 }, hint: "Anh Phong chờ xe bán được 4 ly cà phê sữa trong một ngày (anh ghé lúc chiều tối).", reward: { money: 80_000, reputation: 3 },
+      { need: { kind: "sell", recipe: "sua", n: 4 }, hint: "Bán 4 ly cà phê sữa trong một ngày, anh sẽ ghé kể tiếp.", reward: { money: 80_000, reputation: 3 },
         lines: [
           "Đúng cái không khí tôi tìm! Tiếng ly chạm nhau, khách xếp hàng, ai cũng thả lỏng.",
           "Tấm này chắc chọn làm ảnh chính. Mà tôi còn muốn chụp cả lúc phố lên đèn, quầy đông hơn nữa.",
           "Bạn bán đủ sáu ly cà phê sữa trong một ngày đi, lần sau tôi chụp lại, tặng bạn một tấm in thật lớn.",
         ] },
-      { need: { kind: "sell", recipe: "sua", n: 6 }, hint: "Anh Phong chờ xe bán được 6 ly cà phê sữa trong một ngày (anh ghé lúc chiều tối).", reward: { money: 150_000, reputation: 4 },
+      { need: { kind: "sell", recipe: "sua", n: 6 }, hint: "Bán 6 ly cà phê sữa trong một ngày, anh sẽ ghé kể tiếp.", reward: { money: 150_000, reputation: 4 },
         lines: [
           "Đèn vàng đầu phố, khách xếp hàng, ngoài kia phố lên đèn. Đẹp hơn tôi tưởng nhiều.",
           "Triển lãm tuần sau mở rồi. Ảnh xe cà phê của bạn treo ngay cửa vào, ghi tên quán to đùng.",

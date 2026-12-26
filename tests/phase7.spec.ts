@@ -57,8 +57,8 @@ test("Phase 7: kho, thực đơn, pha chế, khay pha sẵn", async ({ page }, i
   await expect(stall.locator(".menu-card")).toHaveCount(7);   // Phase 43: bánh mì chả, bánh mì ốp la
   await expect(stall.locator('[data-recipe="den"]')).toContainText("25.000đ");
   await expect(stall.locator('[data-recipe="tratac"]')).toContainText("20.000đ");
-  await expect(stall.locator('[data-recipe="den"]')).toContainText("Còn pha được 20 ly"); // đá 80 / 4
-  await expect(stall.locator('[data-recipe="tratac"]')).toContainText("Còn pha được 10 ly"); // tắc 30 / 3
+  await expect(stall.locator('[data-recipe="den"]')).toContainText("còn 20 ly"); // đá 80 / 4
+  await expect(stall.locator('[data-recipe="tratac"]')).toContainText("còn 10 ly"); // tắc 30 / 3
   await expect(stall.locator(".menu-card.locked")).toHaveCount(3);
   await expect(stall.locator('[data-brew="bacxiu"]')).toHaveCount(0);
   await expect(stall.locator('[data-name="ReadyTray"]')).toContainText("0/6");
@@ -124,10 +124,10 @@ test("Phase 7: kho, thực đơn, pha chế, khay pha sẵn", async ({ page }, i
   await stall.locator(".x").tap();
   await G(page, "(g.state.update((d) => { d.ready = []; d.stock.kumquat = 2; d.stock.beans = 90; }))");
   await page.locator('[data-action="stall"]').tap();
-  await expect(stall.locator('[data-recipe="tratac"]')).toContainText("Thiếu nguyên liệu");
+  await expect(stall.locator('[data-recipe="tratac"]')).toContainText("Thiếu: Tắc");
   await expect(stall.locator('[data-brew="tratac"]')).toBeDisabled();
   await expect(stall.locator('[data-brew="den"]')).toBeEnabled();
-  await expect(stall.locator('[data-recipe="den"]')).toContainText("Còn pha được 4 ly");
+  await expect(stall.locator('[data-recipe="den"]')).toContainText("còn 4 ly");
   await stall.locator(".x").tap();
   await page.locator('[data-action="ingredients"]').tap();
   await expect(inv.locator('[data-item="beans"] .inv-tag')).toHaveText("Sắp hết");

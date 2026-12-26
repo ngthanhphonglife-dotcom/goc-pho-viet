@@ -19,7 +19,7 @@ export class DaySummaryPanel extends Modal {
   /** Tên thương hiệu — hiện trên đầu sổ. */
   brand: () => string = () => "";
 
-  /** Phase 53: có được chọn "Dậy 5:00 đi chợ đầu mối" không (Boot gắn vào). */
+  /** Phase 53: có được chọn "Đi chợ đầu mối" không (Boot gắn vào). */
   market: () => boolean = () => false;
   roast: () => boolean = () => false;
 
@@ -92,15 +92,15 @@ export class DaySummaryPanel extends Modal {
     const hist: DayRecord[] = [...(s.history ?? []), d].slice(-7);
     if (hist.length > 1) this.chart("Lợi nhuận các ngày gần đây", "history", hist.map((h) => ({ v: h.profit, label: "N" + h.day, title: `Ngày ${h.day}: ${signed(h.profit)}` })), true);
 
-    el("p", "note", this.body, d.cups === 0 ? "Hôm nay chưa bán được ly nào. Mai mở quầy sớm đón khách nhé!" : d.profit >= 0 ? "Một ngày có lãi. Nghỉ ngơi thôi, mai bán tiếp!" : "Hôm nay nhập hàng nhiều hơn bán. Kho đầy rồi, mai sẽ khá hơn!");
+    el("p", "note", this.body, d.cups === 0 ? "Hôm nay chưa bán được ly nào." : d.profit >= 0 ? "Một ngày có lãi!" : "Nhập nhiều hơn bán, kho đầy cho ngày mai.");
 
     return new Promise((resolve) => {
       let answered = false;
       const done = (v: "next" | "stay" | "market" | "roast") => { if (answered) return; answered = true; this.onClose = null; this.close(); resolve(v); };
       const row = el("div", "modal-actions", this.body);
       if (early) button("", row, "Bán tiếp", () => done("stay")).dataset.panel = "stay";
-      if (this.market()) { const m = button("", row, "Dậy 5:00 đi chợ đầu mối", () => done("market")); m.dataset.panel = "market"; m.title = "Hàng rẻ và ngon hơn, nhưng quán mở muộn hơn một chút"; }
-      if (this.roast()) { const r = button("", row, "Dậy sớm rang cà phê", () => done("roast")); r.dataset.panel = "roast"; r.title = "Hạt xanh rẻ hơn, rang đẹp thì ly pha ngon hơn, nhưng quán mở muộn hơn"; }
+      if (this.market()) { const m = button("", row, "Đi chợ đầu mối", () => done("market")); m.dataset.panel = "market"; m.title = "Hàng rẻ và ngon hơn, nhưng quán mở muộn hơn một chút"; }
+      if (this.roast()) { const r = button("", row, "Rang cà phê", () => done("roast")); r.dataset.panel = "roast"; r.title = "Hạt xanh rẻ hơn, rang đẹp thì ly pha ngon hơn, nhưng quán mở muộn hơn"; }
       button("primary", row, "Sang ngày mới", () => done("next")).dataset.panel = "next";
       // đóng bằng X: kết thúc sớm = bán tiếp; hết ngày thật = sang ngày mới
       this.onClose = () => done(early ? "stay" : "next");

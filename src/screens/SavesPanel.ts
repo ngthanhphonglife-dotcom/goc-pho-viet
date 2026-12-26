@@ -63,19 +63,19 @@ export class SavesPanel extends Modal {
 
   render(message = "", bad = false): void {
     this.body.replaceChildren();
-    el("p", "intro", this.body, "Mỗi ô là một ván riêng. Game tự lưu vào ô đang chơi.");
+    el("p", "intro", this.body, "Game tự lưu vào ô đang chơi.");
     this.note = el("p", "sv-note", this.body);
     this.say(message, bad);
     const list = el("div", "sv-slots", this.body);
     for (const s of this.saves.list()) this.slotCard(list, s);
     const foot = el("div", "sv-foot", this.body);
-    el("span", "sv-usage", foot, `Dữ liệu ván chơi đang chiếm khoảng ${Math.max(1, Math.round(this.saves.usage() / 1024))} KB trên máy này.`);
+    el("span", "sv-usage", foot, `Đang chiếm khoảng ${Math.max(1, Math.round(this.saves.usage() / 1024))} KB trên máy.`);
     this.twoStep(foot, "wipe", "Xoá toàn bộ dữ liệu", "Bấm lần nữa để xoá HẾT cả 3 ô", () => {
       this.saves.clearAll();
       this.act.changed();
       this.render("Đã xoá toàn bộ ván chơi. Cài đặt vẫn giữ nguyên.");
     }).dataset.panel = "wipe";
-    el("p", "note", this.body, "File xuất là bản sao để cất giữ hoặc chuyển sang máy khác. Dữ liệu chỉ nằm trên máy bạn, không gửi đi đâu.");
+    el("p", "note", this.body, "Đổi máy thì xuất file rồi nhập ở máy mới. Dữ liệu chỉ nằm trên máy bạn.");
   }
 
   private slotCard(list: HTMLElement, s: SlotInfo): void {
@@ -115,7 +115,7 @@ export class SavesPanel extends Modal {
 
     if (this.openBackups === s.slot && s.status === "ok") {
       const box = el("div", "sv-backups", c);
-      el("span", "sv-bk-title", box, "Bản sao lưu tự động mỗi sáng (giữ 3 ngày gần nhất). Khôi phục thì bản đang chơi được giữ làm dự phòng.");
+      el("span", "sv-bk-title", box, "Tự sao lưu mỗi sáng, giữ 3 ngày. Khôi phục thì bản đang chơi vẫn được giữ.");
       for (const d of this.saves.dailies(s.slot)) {
         const r = el("div", "sv-bk", box);
         el("span", "", r, `Sáng ngày ${d.day} · ${formatMoney(d.money)} · ★ ${d.reputation}`);

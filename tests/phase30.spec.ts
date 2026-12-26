@@ -175,7 +175,7 @@ test("Phase 30: ván cũ được báo luật mới, bản tiếng Anh, xoay nga
   await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await page.locator('[data-menu="continue"]').tap();
   await page.waitForFunction(() => (window as any).__gpv.screen === "game");
-  await expect(page.locator(".toast")).toContainText("mỗi tối Chủ Nhật trả 350.000đ tiền trọ", { timeout: 15_000 });
+  await expect(page.locator(".toast")).toContainText("Tối Chủ Nhật trả 350.000đ tiền trọ", { timeout: 15_000 });
   expect(await G(page, "[s.debt, D.rentDue, D.firstNotice()]")).toEqual([{ told: true }, 14, false]);
 
   // tiếng Anh: không còn chữ Việt trong Sổ thu chi
