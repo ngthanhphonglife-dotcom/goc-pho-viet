@@ -66,6 +66,23 @@ IMAGE 5, customers 9 to 16 of Reference 3, with exactly the same rules, size and
 - number 16 is a businessman around forty, side-parted hair, navy suit jacket over the white shirt.
 ```
 
+### Đã nhận 26/12 18:37 (5 ảnh, nguồn ở `tools/art/trong_quan/src/`)
+
+- Nền quán, mặt quầy, đồ nghề: đẹp, đúng hướng nhìn. Bản gửi chỉ 1344 x 756, **cần bản cỡ đầy đủ (2688 x 1512)** rồi thay cùng tên. Dấu sao của Gemini nằm ngoài phần được cắt dùng.
+- Khách (2 ảnh, đủ cỡ): Gemini vẽ 16 người mới, không theo 16 người trong ảnh số 3. Nét hợp với khách cũ nên dùng làm **khách ghé quán**: 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16. Chưa dùng: 1 (mũ vẽ lẫn mặt trước với mặt sau), 5 và 6 (áo cài khuy kiểu Trung Hoa, không hợp phố Việt).
+- Còn thiếu 8 khách quen nhìn thẳng cho khớp người ngoài phố: ảnh `docs/art/trong_quan/5_khach_quen.png` (1 kh_vp1 anh Duy, 2 kh_ship1 anh Tài, 3 kh_ship2, 4 kh_dl2 ông Tám, 5 cosau, 6 anhphong, 7 cn1 anh Lực, 8 xeom). Bé Bin dùng khách 3, bé Vy dùng khách 4, chị Thu dùng khách 11. Chưa có tranh thì khách quen đó chỉ ghé xe ngoài phố.
+- Dựng ảnh mẫu: `cat.py` (cắt nền) → `lo.py` (vá lỗ trắng) → `gen.py` → `shot.mjs`.
+
+```
+Redraw the 8 people in the attached picture so that they face the viewer. Each number shows the SAME person twice: a close-up of the head and the full figure. Keep each person exactly recognizable: same hair, hat or helmet with the same color, same glasses, same face age, same clothes and colors as in the attached picture. Do not invent new people.
+
+One image, horizontal 16:9, highest resolution, pure white background #FFFFFF, 2 rows of 4 in the same order, wide white gaps, nothing touching. Each person: waist up, looking straight at us, friendly closed-mouth smile, arms relaxed at the sides, same head size, cut off flat at the waist. Same style as the attached picture: hand-painted chibi cartoon, dark brown outlines, soft watercolor shading.
+
+1: office worker, side-parted dark hair, glasses, white shirt, dark green tie. 2: delivery man, ORANGE open-face helmet with a white stripe and black visor, orange jacket. 3: delivery man, BLUE open-face helmet with a white stripe and black visor, blue jacket. 4: man around sixty, grey hair, black baseball cap, grey-green work shirt. 5: Vietnamese market woman around sixty, conical leaf hat, cream blouse with small orange flowers, no shoulder pole. 6: young photographer, messy black hair, white T-shirt, grey vest, backpack straps, camera around the neck. 7: construction worker, YELLOW hard hat, blue shirt, orange safety vest. 8: motorbike-taxi driver around fifty, GREEN open-face helmet, stubble, white T-shirt, grey vest.
+
+No text, no numbers, no logo, no watermark, not a 3D render.
+```
+
 Bản chiều, đêm, mưa: chỉnh màu từ tranh ngày trước, thiếu mới xin vẽ thêm. Noel và Tết dùng lại đồ treo ngoài phố trước.
 
 ## Các bước
