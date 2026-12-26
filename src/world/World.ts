@@ -4,8 +4,8 @@ import { brandLines } from "../core/Story";
 import { itemSrc } from "../data/itemIcons";
 import { Perf } from "../core/Perf";
 import { Vfx } from "./Vfx";
-import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js";
-import { Character, type CharInfo, type CharTextures, type PartCell, type Rig, type WalkSheet } from "./Character";
+import { Application, Container, Graphics, Rectangle, Sprite, Text, Texture, Ticker } from "pixi.js";
+import { Character, type CharInfo, type CharTextures, type PartCell, type Rig } from "./Character";
 import { StreetLife } from "./StreetLife";
 import { NavGrid, type Box } from "./Nav";
 import { PlayerController } from "./Player";
@@ -59,6 +59,9 @@ interface CharMeta { rig: Rig; faces: { file: string; w: number; h: number; part
 const BASE = import.meta.env.BASE_URL + "art/world/";
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 const STREET2D = import.meta.env.BASE_URL + "art/street2d/";
+/** 0.102.1: số khung hình mỗi giây khi phố bị bảng che, khi ở trong quán, hoặc lâu không ai chạm (dt của tick tối đa 0,05 giây nên không thấp hơn 20). */
+const REST_FPS = 20;
+const IDLE_MS = 40_000;
 const MAX_TEX = 4096;
 /** Trần tổng số điểm ảnh của lớp phố chính (thế giới dài 8820 đơn vị — giữ bộ nhớ ngang bản một phố). */
 const MAX_MAIN_PX = 18e6;
@@ -122,7 +125,7 @@ export class World {
   // ---------------- đồ trang trí (Phase 13)
   private decorMeta: Record<string, DecorMeta> = {};
   private vehMeta: Record<string, VehicleMeta> = {};
-  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number; stand?: number; wh?: number; poses?: { file: string; n: number; w: number; h: number; order: string[] } }> = {};
+  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number; stand?: number; wh?: number; legs?: [number, number, number]; poses?: { file: string; n: number; w: number; h: number; order: string[] } }> = {};
   /** Xe cộ trên đường + lực lượng tuần tra (Phase 18). */
   traffic!: Traffic;
   patrol!: Patrol;
@@ -265,7 +268,7 @@ export class World {
       if (!cm || !sp) return;
       const img = this.cartImage(p.id), pw = Math.ceil(p.w * rs), ph = Math.ceil(p.h * rs), cut = Math.round(CANOPY_CUT[Number(cm[1])] * rs);
       const top = this.canopyTops.find((c) => c.main === sp)?.top;
-      const swap = (s: Sprite, tex: Texture) => { const old = s.texture; s.texture = tex; this.textures = this.textures.filter((t) => t !== old); old.destroy(true); };
+      const swap = (s: Sprite, tex: Texture) => { const old = s.texture; s.texture = tex; this.textures = this.textures.filter((t) => t !== old); this.freeTexture(old); };
       swap(sp, this.makeTexture("prop:" + p.id + ":low", pw, ph, (ctx) => { ctx.drawImage(img, 0, 0, pw, ph); ctx.clearRect(0, 0, pw, cut); }));
       if (top) swap(top, this.makeTexture("prop:" + p.id + ":top", pw, cut, (ctx) => ctx.drawImage(img, 0, 0, pw, ph)));
     });
@@ -334,7 +337,6 @@ export class World {
   /** Đạo cụ đang hiện của các nhóm nâng cấp (cho test). */
   get shownVariants(): string[] { return this.meta.props.filter((p, i) => p.group && this.propSprites[i]?.visible).map((p) => p.id); }
   private charMeta!: CharMeta;
-  private charSubTextures: Texture[] = [];
   private charHandlers: ((c: Character) => void)[] = [];
   life!: StreetLife;
   nav!: NavGrid;
@@ -922,17 +924,19 @@ export class World {
   interactive = false;
 
   /** Tạo canvas PixiJS (chưa tải art). */
-  async init(host: HTMLElement): Promise<void> {
+  async init(host: HTMLElement, quality: "low" | "med" | "high" = "med"): Promise<void> {
     this.host = host;
+    this.quality = this.vfx.quality = quality;
     await this.app.init({
       resizeTo: host,
       backgroundColor: 0xcfe8f3,
       antialias: (window.devicePixelRatio || 1) < 2,   // 0.101.64: màn nét (≥2x) không cần khử răng cưa: đỡ nóng máy
       autoDensity: true,
-      resolution: Math.min(window.devicePixelRatio || 1, 2),   // 0.101.64: chất lượng vừa mặc định, setQuality("high") mới nâng tới 3
+      resolution: World.resolutionFor(quality),   // 0.102.1: đúng mức đang chọn ngay từ đầu, khỏi dựng phố hai lần
       preference: "webgl",
       autoStart: false,
     });
+    Ticker.system.autoStart = false; Ticker.system.stop();   // 0.102.1: đồng hồ riêng của PixiJS chạy 60 lần mỗi giây không để làm gì
     this.app.ticker.stop(); // tự vẽ khi có thay đổi (tiết kiệm pin) — xem loop()
     host.appendChild(this.app.canvas);
     this.app.stage.addChild(this.stage);
@@ -961,7 +965,7 @@ export class World {
       ["ui:bub0", HUD_BASE + "bub_cream.png"], ["ui:bub1", HUD_BASE + "bub_yellow.png"],
       ...["coming", "open", "friends"].map((k) => ["rival:" + k, SYNC_BASE + "kiosk_" + k + ".png"]),
       ...SYNC_STREET.map((k) => ["sync:" + k, SYNC_BASE + k + ".png"]),   // 0.101.95: đồ trên phố vẽ chibi
-      ["char:faces", CHARS + this.charMeta.faces.file], ...this.charMeta.chars.map((c) => ["char:" + c.id, CHARS + c.file])];
+    ];   // 0.102.1: không nạp hình khớp vector cũ của nhân vật nữa (ai cũng có bảng đi bộ chibi)
     return files.map(([key, url]) => ({
       name: "world/" + key,
       run: async () => { this.images.set(key, await loadImage(url)); },
@@ -1053,25 +1057,54 @@ export class World {
     window.addEventListener("resize", () => this.scheduleLayout());
     window.visualViewport?.addEventListener("resize", () => this.scheduleLayout());
     this.bindInput();
+    for (const ev of ["pointerdown", "keydown"]) window.addEventListener(ev, () => { this.lastTouch = performance.now(); }, { capture: true, passive: true });
     let last = performance.now();
     const loop = (now: number) => {
       // Phase 23: giới hạn 30 khung hình/giây thì bỏ qua khung đến quá sớm
-      if (this.fps < 60 && now - last < 1000 / this.fps - 4) { requestAnimationFrame(loop); return; }
+      const rest = this.resting(now), cap = rest || this.covered || this.idle(now) ? Math.min(REST_FPS, this.fps) : this.fps;
+      const again = () => {
+        // phố đang nghỉ: hẹn giờ thay vì gọi mỗi khung hình, để máy được ngủ giữa hai nhịp
+        if (cap === REST_FPS && (rest || this.covered)) window.setTimeout(() => requestAnimationFrame(loop), 1000 / REST_FPS - 14); else requestAnimationFrame(loop);
+      };
+      if (cap < 60 && now - last < 1000 / cap - 4) { requestAnimationFrame(loop); return; }
       const t0 = performance.now();
       const dt = now - last;
-      const dirty = this.tick(dt / 1000);
+      const moved = this.tick(dt / 1000);
       last = now;
       const t1 = performance.now();
-      if ((dirty || this.dirty) && !this.covered) {
+      // 0.102.1: bảng đang mở che phố thì phố đứng hình (chỉ vẽ khi có gì đổi thật); trong quán thì không vẽ
+      if ((this.dirty || (moved && !rest)) && !this.covered) {
         this.dirty = false;
         this.cullView();   // Phase 61: không vẽ những thứ nằm ngoài khung nhìn
         this.app.renderer.render(this.app.stage);
+        this.drawn++;
       }
-      if (!document.hidden) this.perf.frame(dt, t1 - t0, performance.now() - t1);
-      requestAnimationFrame(loop);
+      if (!document.hidden && cap === this.fps) this.perf.frame(dt, t1 - t0, performance.now() - t1);   // lúc chủ động chạy chậm thì không tính là máy giật
+      if (now - this.houseAt > 1000) { this.houseAt = now; Ticker.system.update(now); }   // PixiJS dọn texture lâu không dùng: mỗi giây một lần là đủ
+      again();
     };
     requestAnimationFrame(loop);
   }
+
+  // ------------------------------------------------------------------ đỡ nóng máy, đỡ hao pin (0.102.1)
+
+  /** Số lần đã vẽ phố (cho test và đo). */
+  drawn = 0;
+  /** Lần chạm / bấm phím gần nhất. */
+  private lastTouch = performance.now();
+  private houseAt = 0;
+  private restAt = -1e9;
+  private restMem = false;
+  /** Có bảng đang mở che phố (dò mỗi 0,1 giây). Đang sắp đồ trang trí hay trò chuyện thì phố vẫn chạy. */
+  private resting(now: number): boolean {
+    if (now - this.restAt > 100) { this.restAt = now; this.restMem = !!document.querySelector(".overlay.open"); }
+    return this.restMem && !this.editMode;
+  }
+  /** Không ai chạm máy 40 giây: phố chạy chậm lại một chút, chạm vào là trở lại ngay. */
+  private idle(now: number): boolean { return this.idleSlow && now - this.lastTouch > IDLE_MS; }
+  idleSlow = true;
+  /** Nhịp hiện tại — cho test. */
+  get power() { const now = performance.now(); return { resting: this.resting(now), idle: this.idle(now), covered: this.covered }; }
 
   /** Đang ở bố cục ngang. */
   landscape = false;
@@ -1129,16 +1162,20 @@ export class World {
       if (c.zone[0] < this.limit && !this.images.has(key) && !this.chunkLoads.has(key)) need.push([key, BASE + c.file + ".svg"]);
     }
     for (const [key, url] of need) {
-      this.chunkLoads.set(key, loadImage(url).then((img) => {
-        this.images.set(key, img);
-        this.chunkLoads.delete(key);
-        this.rasterScale = 0;      // buộc vẽ lại
-        this.layout(true);
-        this.dirty = true;
-      }).catch((e) => { this.chunkLoads.delete(key); console.warn("[World] Không tải được " + key, e); }));
+      this.chunkLoads.set(key, loadImage(url).then((img) => { this.images.set(key, img); this.chunksFresh = true; })
+        .catch((e) => { console.warn("[World] Không tải được " + key, e); })
+        .then(() => { this.chunkLoads.delete(key); }));
     }
-    return Promise.all(this.chunkLoads.values()).then(() => undefined);
+    // 0.102.1: chờ đủ các khúc rồi mới dựng lại phố MỘT lần (trước đây mỗi khúc tải xong là dựng lại cả phố)
+    return Promise.all(this.chunkLoads.values()).then(() => {
+      if (this.chunkLoads.size || !this.chunksFresh) return;
+      this.chunksFresh = false;
+      this.rasterScale = 0;
+      this.layout(true);
+      this.dirty = true;
+    });
   }
+  private chunksFresh = false;
   private chunkLoads = new Map<string, Promise<void>>();
   /** Các khúc phố đã có hình (cho test). */
   get chunksLoaded(): string[] { return [...this.images.keys()].filter((k) => k.includes("#")).map((k) => k.split("#")[1]).sort(); }
@@ -1183,8 +1220,9 @@ export class World {
   get graphics() { return { quality: this.quality, resolution: this.app.renderer.resolution, fps: this.fps, reduceMotion: this.reduceMotion, petals: this.petals.length }; }
 
   /** Chất lượng hình: thấp = tối đa 1,5 điểm ảnh thật mỗi điểm màn hình, vừa = 2, cao = 3 (máy có bao nhiêu dùng bấy nhiêu). */
+  static resolutionFor(q: "low" | "med" | "high"): number { return Math.min(window.devicePixelRatio || 1, q === "low" ? 1.5 : q === "med" ? 2 : 3); }
   setQuality(q: "low" | "med" | "high"): void {
-    const want = Math.min(window.devicePixelRatio || 1, q === "low" ? 1.5 : q === "med" ? 2 : 3);
+    const want = World.resolutionFor(q);
     const r = this.app.renderer;
     const changed = Math.abs(r.resolution - want) > 0.01;
     this.quality = q;
@@ -2011,6 +2049,13 @@ export class World {
     };
   }
 
+  /** 0.102.1: huỷ texture và trả bộ nhớ của canvas ngay (iOS chỉ dọn canvas bỏ đi khi rảnh; dựng phố liên tiếp thì dồn tới cả GB, máy 4 GB như iPhone XS bị tắt game). */
+  private freeTexture(t: Texture): void {
+    const cv = t.source?.resource as unknown;
+    t.destroy(true);
+    if (cv instanceof HTMLCanvasElement) { cv.width = 0; cv.height = 0; }
+  }
+
   private makeTexture(name: string, cw: number, ch: number, draw: (ctx: CanvasRenderingContext2D) => void): Texture {
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, cw);
@@ -2081,6 +2126,32 @@ export class World {
     this.layerBoxes.get("main")!.addChild(g);
   }
 
+  /**
+   * Đi bộ nhìn ngang: dải 6 khung mỗi bảng → texture con (giữ độ phân giải gốc).
+   * 0.102.1: dựng đúng một lần, dùng thẳng ảnh đã tải (không chép ra canvas), GPU chỉ giữ người đang hiện trên phố.
+   * Trước đây mỗi lần dựng lại phố chép lại cả 58 bảng, khoảng 124 MB một lần.
+   */
+  private buildWalkSheets(): void {
+    if (Character.walkSheets.size) return;
+    const strip = (key: string, im: HTMLImageElement) => { const t = Texture.from(im); t.label = key; return t.source; };
+    for (const [id, m] of Object.entries(this.walkMeta)) {
+      const im = this.images.get("walk:" + id);
+      if (!im) continue;
+      const source = strip("walk:" + id, im);
+      const frames = Array.from({ length: m.n }, (_, i) => new Texture({ source, frame: new Rectangle(i * m.w, 0, m.w, m.h) }));
+      let poses: Record<string, Texture> | undefined;
+      const pm = m.poses, pim = this.images.get("walkp:" + id);
+      if (pm && pim) {
+        const ps = strip("walkp:" + id, pim);
+        poses = {};
+        pm.order.forEach((k, i) => { poses![k] = new Texture({ source: ps, frame: new Rectangle(i * pm.w, 0, pm.w, pm.h) }); });
+      }
+      // 0.101.91: màu đùi / cẳng chân / giày của khung đứng (vẽ chân gập khi ngồi); tính sẵn bằng tools/art/legs.mjs
+      const l = m.legs;
+      Character.walkSheets.set(id, { frames, body: m.body, stand: m.stand ?? 0, poses, legs: l ? { thigh: l[0], shin: l[1], shoe: l[2] } : undefined });
+    }
+  }
+
   /** Vẽ các lớp SVG ra canvas ở tỉ lệ rs (pixel thật / đơn vị thiết kế). */
   private rasterize(rs: number): void {
     for (const c of this.layerBoxes.values()) for (const ch of [...c.children]) if (ch instanceof Sprite) { c.removeChild(ch); ch.destroy(); }
@@ -2088,13 +2159,11 @@ export class World {
     this.propSprites = [];
     this.canopyTops = [];
     this.cart2Sprites = [];
-    for (const t of this.charSubTextures) t.destroy(false);
-    this.charSubTextures = [];
     // 0.101.94: ảnh ki-ốt nằm trong this.textures nên bị huỷ cùng lúc → bỏ bản nhớ cũ, placeRival dựng lại (trước đây còn giữ texture đã huỷ → lỗi vẽ, phố trống)
     for (const [k, t] of this.rivalTex) if (k.endsWith(":front")) t.destroy(false);
     this.rivalTex.clear();
     this.syncTexMap.clear();
-    for (const t of this.textures) t.destroy(true);
+    for (const t of this.textures) this.freeTexture(t);
     this.textures = [];
     this.rasterScale = rs;
     const H = this.meta.height;
@@ -2217,56 +2286,11 @@ export class World {
     this.decorTex.clear(); // texture cũ đã huỷ cùng đợt raster trước
     this.buildDecor();
 
-    // nhân vật: mỗi người một atlas, cắt thành texture con theo từng bộ phận
-    const cut = (key: string, w: number, h: number, cells: Record<string, PartCell>) => {
-      const img = this.images.get(key)!;
-      const base = this.makeTexture(key, Math.ceil(w * rs), Math.ceil(h * rs), (ctx) => ctx.drawImage(img, 0, 0, w * rs, h * rs));
-      const out: Record<string, Texture> = {};
-      for (const [name, c] of Object.entries(cells)) {
-        const t = new Texture({ source: base.source, frame: new Rectangle(c.x * rs, c.y * rs, c.w * rs, c.h * rs) });
-        this.charSubTextures.push(t);
-        out[name] = t;
-      }
-      return out;
-    };
+    // nhân vật: chỉ dùng bảng đi bộ chibi; hình khớp vector cũ không nạp nữa
     const f = this.charMeta.faces;
-    const faces = cut("char:faces", f.w, f.h, f.parts);
     const tex = new Map<string, CharTextures>();
-    for (const c of this.charMeta.chars) tex.set(c.id, { parts: cut("char:" + c.id, c.w, c.h, c.parts), faces, faceCells: f.parts, rs });
-    // đi bộ nhìn ngang: dải 6 khung mỗi bảng → texture con (giữ độ phân giải gốc)
-    Character.walkSheets.clear();
-    for (const [id, m] of Object.entries(this.walkMeta)) {
-      const im = this.images.get("walk:" + id);
-      if (!im) continue;
-      const base = this.makeTexture("walk:" + id, m.w * m.n, m.h, (ctx) => ctx.drawImage(im, 0, 0));
-      const frames: Texture[] = [];
-      for (let i = 0; i < m.n; i++) {
-        const t = new Texture({ source: base.source, frame: new Rectangle(i * m.w, 0, m.w, m.h) });
-        this.charSubTextures.push(t);
-        frames.push(t);
-      }
-      let poses: Record<string, Texture> | undefined;
-      const pm = m.poses, pim = this.images.get("walkp:" + id);
-      if (pm && pim) {
-        const pb = this.makeTexture("walkp:" + id, pm.w * pm.n, pm.h, (ctx) => ctx.drawImage(pim, 0, 0));
-        poses = {};
-        pm.order.forEach((k, i) => { const t = new Texture({ source: pb.source, frame: new Rectangle(i * pm.w, 0, pm.w, pm.h) }); this.charSubTextures.push(t); poses![k] = t; });
-      }
-      // 0.101.91: màu đùi / cẳng chân / giày của khung đứng, để vẽ chân gập cho khách ngồi (chưa có ảnh ngồi đủ chân)
-      let legs: WalkSheet["legs"];
-      try {
-        const sw = m.w, st = m.stand ?? 0, cv = document.createElement("canvas"); cv.width = sw; cv.height = m.h;
-        const cx = cv.getContext("2d", { willReadFrequently: true })!; cx.drawImage(im, st * sw, 0, sw, m.h, 0, 0, sw, m.h);
-        const avg = (y0: number, y1: number, fb: number): number => {
-          const d = cx.getImageData(0, Math.round(m.h * y0), sw, Math.max(1, Math.round(m.h * (y1 - y0)))).data;
-          let r = 0, g = 0, b = 0, n = 0;
-          for (let i = 0; i < d.length; i += 4) { const lum = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; if (d[i + 3] > 220 && lum > 55 && lum < 245) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } }
-          return n > 40 ? ((Math.round(r / n) << 16) | (Math.round(g / n) << 8) | Math.round(b / n)) : fb;
-        };
-        legs = { thigh: avg(0.64, 0.74, 0x3a4a6a), shin: avg(0.80, 0.90, 0x3a4a6a), shoe: avg(0.945, 0.99, 0x5a3a2a) };
-      } catch { legs = undefined; }
-      Character.walkSheets.set(id, { frames, body: m.body, stand: m.stand ?? 0, poses, legs });
-    }
+    for (const c of this.charMeta.chars) tex.set(c.id, { parts: {}, faces: {}, faceCells: f.parts, rs });
+    this.buildWalkSheets();
     this.life.setTextures(tex);
     this.placeBrand();
    

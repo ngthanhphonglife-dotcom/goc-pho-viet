@@ -1,4 +1,4 @@
-import { sfx } from "./Sfx";
+import { glide, sfx } from "./Sfx";
 
 /**
  * 0.43: tiếng hát của Lan trên sân khấu nhỏ — giai điệu ngũ cung tự soạn, tổng hợp trực tiếp bằng Web Audio
@@ -40,7 +40,7 @@ export class Singer {
     if (ctx !== this.ctx) { this.ctx = ctx; this.gain = null; }
     if (!this.gain) { this.gain = ctx.createGain(); this.gain.gain.value = 0; this.gain.connect(ctx.destination); }
     const want = this.level * this.volume() * 0.32;
-    this.gain.gain.setTargetAtTime(want, ctx.currentTime, 0.4);
+    glide(this.gain.gain, want, ctx, 0.4);
     if (this.level <= 0.01) { this.idx = 0; this.beat = 0; this.nextTime = 0; return; }
     if (this.nextTime < ctx.currentTime) this.nextTime = ctx.currentTime + 0.05;
     const spb = 60 / BPM;

@@ -132,6 +132,7 @@ test("Phase 13: trang trí — mua, đặt, sắp xếp (dời/xoay/cất), sứ
   // chạm vào một món trên phố để chọn
   const tgt = await G(page, "dc.placed[0]");
   await G(page, `w.centerOn(${tgt.x}, false)`);
+  await page.waitForTimeout(500);   // bảng Trang trí đóng hẳn (0.102.1: máy chạy nhẹ hơn nên tới đây sớm hơn)
   const at = await screenOf(page, tgt.x, tgt.y - 30);
   await page.mouse.click(at.x, at.y);
   expect(await G(page, "w.selectedDecor")).not.toBeNull();

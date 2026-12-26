@@ -1,4 +1,4 @@
-import { sfx } from "./Sfx";
+import { glide, sfx } from "./Sfx";
 
 /**
  * Âm môi trường nhiều lớp (Phase 21) — tổng hợp trực tiếp bằng Web Audio, không dùng file âm thanh nào (không vướng bản quyền).
@@ -73,6 +73,9 @@ export class Ambience {
   private gains = new Map<Layer, GainNode>();
   private noise: AudioBuffer | null = null;
   private acc = 0;
+  /** Lớp âm đang nối dây / đã im từ lúc nào. */
+  private live = new Set<Layer>();
+  private quietAt = new Map<Layer, number>();
   /** Nhật ký âm rời đã phát (cho test) + số lần mỗi loại. */
   readonly log: string[] = [];
   readonly counts: Record<OneShot, number> = { bird: 0, cricket: 0, thunder: 0, horn: 0, pass: 0, bus: 0 };
@@ -84,7 +87,7 @@ export class Ambience {
   }
 
   /** AudioContext vừa được tạo lại: dựng lại các lớp âm nền ở lần cập nhật tới. */
-  reset(): void { this.master = null; this.gains.clear(); this.noise = null; }
+  reset(): void { this.master = null; this.gains.clear(); this.live.clear(); this.quietAt.clear(); this.noise = null; }
 
   private setup(ctx: AudioContext): void {
     this.master = ctx.createGain();
@@ -120,6 +123,7 @@ export class Ambience {
         f.connect(trem).connect(g);
       } else f.connect(g);
       g.connect(this.master);
+      this.live.add(name);
       src.start(0, Math.random() * 2);
       this.gains.set(name, g);
     }
@@ -132,9 +136,20 @@ export class Ambience {
     if (!ctx || ctx.state !== "running" || document.hidden) return;
     if (!this.master) this.setup(ctx);
     const v = this.volume();
-    this.master!.gain.setTargetAtTime(v, ctx.currentTime, 0.3);
+    glide(this.master!.gain, v, ctx, 0.3);
     const m = mix(scene);
-    for (const [name, g] of this.gains) g.gain.setTargetAtTime(m[name] * LAYERS[name].gain * 0.2, ctx.currentTime, 0.8);
+    for (const [name, g] of this.gains) {
+      const want = v > 0 ? m[name] * LAYERS[name].gain * 0.2 : 0;
+      glide(g.gain, want, ctx, 0.8);
+      // 0.102.1: lớp âm đang im hẳn thì rút dây, máy khỏi phải tính nó
+      const on = this.live.has(name);
+      if (want > 0) { this.quietAt.delete(name); if (!on) { g.connect(this.master!); this.live.add(name); } }
+      else if (on) {
+        const at = this.quietAt.get(name) ?? ctx.currentTime;
+        this.quietAt.set(name, at);
+        if (ctx.currentTime - at > 5) { g.disconnect(); this.live.delete(name); }
+      }
+    }
     // âm rời: xét mỗi 0,25 giây
     this.acc += Math.min(dt, 0.5);
     while (this.acc >= 0.25) {

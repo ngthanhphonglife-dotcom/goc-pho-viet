@@ -217,7 +217,7 @@ export class Character extends Container {
     const inv = 1 / tex.rs;
     for (const { s, part } of this.sprites) {
       const c = this.info.parts[part];
-      s.texture = tex.parts[part];
+      s.texture = tex.parts[part] ?? Texture.EMPTY;   // 0.102.1: hình khớp vector cũ không còn nạp
       s.anchor.set(c.px / c.w, c.py / c.h);
       s.scale.set(inv);
     }
@@ -234,7 +234,7 @@ export class Character extends Container {
   private setFace(name: string): void {
     if (!this.tex || this.faceName === name) return;
     const c = this.tex.faceCells[name];
-    this.face.texture = this.tex.faces[name];
+    this.face.texture = this.tex.faces[name] ?? Texture.EMPTY;
     this.face.anchor.set(c.px / c.w, c.py / c.h);
     this.faceName = name;
   }
