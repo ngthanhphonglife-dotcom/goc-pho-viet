@@ -52,7 +52,7 @@ export class DreamPanel extends Modal {
     pic.dataset.dream = "pic";
     pic.dataset.stage = D.stage;
     if (D.stage === "dream") {
-      el("p", "intro", this.body, "Mặt bằng nhỏ ngay giữa phố Hiên Nhà đang cho thuê. Có chỗ kê vài bộ bàn ghế, khách ngồi lại thong thả. Đó là giấc mơ từ ngày đẩy chiếc xe cà phê đầu tiên.");
+      el("p", "intro", this.body, "Mặt bằng nhỏ ngay giữa phố Hiên Nhà đang cho thuê. Có mái hiên, có bảng hiệu mang tên mình. Đó là giấc mơ từ ngày đẩy chiếc xe cà phê đầu tiên.");
       const list = el("ul", "dr-reqs", this.body);
       for (const r of D.reqs()) { const li = el("li", r.ok ? "ok" : "", list, (r.ok ? "✓ " : "○ ") + r.text); li.dataset.req = r.id; li.dataset.ok = String(r.ok); }
       const bar = el("div", "dr-save", this.body);
@@ -62,6 +62,7 @@ export class DreamPanel extends Modal {
       const tr = el("div", "rm-track", bar);
       el("i", "", tr).style.width = Math.min(100, Math.round((m / DREAM_COST) * 100)) + "%";
       el("p", "note", this.body, `Ký hợp đồng: cọc 2 tháng ${formatMoney(DREAM.deposit)} và sửa sang ${formatMoney(DREAM.renovate)}. Sau khi mở quán, mỗi sáng thứ Hai trả tiền thuê ${formatMoney(DREAM.rent)} cho tuần trước.`);
+      this.gains(true);
       const why = D.signBlocked;
       const row = el("div", "modal-actions", this.body);
       const b = button("primary", row, `Ký hợp đồng thuê (${formatMoney(DREAM_COST)})`, () => this.h.sign());
@@ -81,7 +82,8 @@ export class DreamPanel extends Modal {
       button("", row, "Đóng", () => this.close()).dataset.panel = "close";
       return;
     }
-    el("p", "intro", this.body, `Quán ${this.h.brand()} đã khai trương ngày ${D.openedDay}. Có chỗ ngồi nên khách đông hơn ${Math.round((DREAM.rate - 1) * 100)}%, chờ được lâu hơn ${Math.round((DREAM.patience - 1) * 100)}%.`).dataset.dream = "opened";
+    el("p", "intro", this.body, `Quán ${this.h.brand()} đã khai trương ngày ${D.openedDay}. Căn nhà giữa phố giờ là quán của bạn.`).dataset.dream = "opened";
+    this.gains(false);
     el("p", "note", this.body, `Tiền thuê mặt bằng ${formatMoney(DREAM.rent)} mỗi tuần, trả sáng thứ Hai.` + (D.owed ? ` Đang còn nợ ${formatMoney(D.owed)}.` : "")).dataset.dream = "rent";
     const c2 = this.h.ch2();
     if (c2) el("p", "note", this.body, c2.path ? `Chương 2 đã khép lại: ${c2.path}.` : `Chương 2 đang diễn ra: đã qua ${c2.progress}/4 chuyện. Mẹ, chị Vy, anh Quân sẽ lần lượt ghé quán.`).dataset.dream = "ch2";
@@ -89,6 +91,21 @@ export class DreamPanel extends Modal {
     button("", row, "Xem lại màn kết", () => this.ending(false)).dataset.dream = "ending";
     if (c2?.path) button("", row, "Màn kết chương 2", () => this.h.ch2End()).dataset.dream = "ch2-end";
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";
+  }
+
+  /** 0.101.108: ghi rõ mở quán được gì (người chơi hỏi "mở xong vẫn như cũ"). */
+  private gains(before: boolean): void {
+    el("strong", "", this.body, before ? "Mở quán rồi thì được gì?" : "Quán đang giúp bạn:");
+    const ul = el("ul", "dr-reqs", this.body);
+    ul.dataset.dream = "gains";
+    const out = [
+      `Khách tới xe cà phê đông hơn tới ${Math.round((DREAM.rate - 1) * 100)}%`,
+      `Khách chờ được lâu hơn ${Math.round((DREAM.patience - 1) * 100)}%`,
+      ...(before ? ["Căn nhà trên phố đổi thành quán, treo tên quán của bạn"] : []),
+      "Câu chuyện sang chương 2, và nâng được xe thứ hai thành chi nhánh",
+    ];
+    for (const t of out) el("li", before ? "" : "ok", ul, (before ? "• " : "✓ ") + t);
+    el("p", "note", this.body, "Bạn vẫn đứng bán ở xe cà phê như thường.");
   }
 
   /** Ngày khai trương: lẵng hoa, pháo giấy, bạn bè tới chúc mừng; rồi tới màn kết. */
