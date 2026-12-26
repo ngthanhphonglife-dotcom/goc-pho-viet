@@ -5,7 +5,7 @@ Học cách chơi (đứng sau quầy, ba khách, ba mâm), không chép tranh, 
 Không dùng lại mã, tranh, bố cục phòng cũ (phase 65–86) và bản nháp "phòng vuông" chiều 26/12. Prompt cũ `claude/gemini-trong-quan-v2.md` hết hiệu lực.
 Bản 1.17 giữ nguyên để gửi duyệt; phần này vào bản 1.18.
 
-## Màn hình (ảnh mẫu: `docs/art/trong_quan/mau_quay_trong_quan.png`)
+## Màn hình (ảnh mẫu: `docs/art/trong_quan/trong_quan_that.png`)
 
 Từ trên xuống: thanh thông tin (ngày giờ, tiền, uy tín, "Ra phố", cài đặt) → ba khách nhìn thẳng, mỗi người một phiếu (món, giá, thanh chờ) → mặt quầy bày đồ nghề → ba mâm tráng men, mỗi mâm một ly đang pha và các bước còn lại.
 - Màn ngang: đồ nghề một hàng. Màn dọc: đồ nghề hai hàng, mâm cao hơn. Không có cần điều khiển và thanh menu dưới.
@@ -85,7 +85,7 @@ No text, no numbers, no logo, no watermark, not a 3D render.
 
 Bản chiều, đêm, mưa: chỉnh màu từ tranh ngày trước, thiếu mới xin vẽ thêm. Noel và Tết dùng lại đồ treo ngoài phố trước.
 
-## Các bước
+## Các bước (bước 1, 2 xong 26/12, xem `PHASE_98_REPORT.md`)
 
 1. Nhận 5 ảnh, cắt nền, thay vào ảnh mẫu, gửi chủ app duyệt lại phần nhìn.
 2. Dựng màn sau quầy (dọc, ngang, iPad), vào / ra quán, ba khách, ba mâm, bán được các món nước.

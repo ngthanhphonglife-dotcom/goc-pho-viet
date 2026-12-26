@@ -19,8 +19,8 @@ export interface DreamHooks {
   /** Phase 57: chương 2 (null = chưa bắt đầu): đã qua mấy chuyện, con đường đã chọn */
   ch2(): { progress: number; path: string | null } | null;
   ch2End(): void;
-  /** Phase 65: vào trong quán bán (chỉ khi đã khai trương). */
-  /** Phase 66: mở bảng Nâng cấp quán. */
+  /** Phase 98: vào quán, đứng sau quầy bán trong nhà (chỉ khi đã khai trương). */
+  enter(): void;
 }
 
 const SYNC = import.meta.env.BASE_URL + "art/sync/";
@@ -87,6 +87,8 @@ export class DreamPanel extends Modal {
     el("p", "note", this.body, `Tiền thuê mặt bằng ${formatMoney(DREAM.rent)} mỗi tuần, trả sáng thứ Hai.` + (D.owed ? ` Đang còn nợ ${formatMoney(D.owed)}.` : "")).dataset.dream = "rent";
     const c2 = this.h.ch2();
     if (c2) el("p", "note", this.body, c2.path ? `Chương 2 đã khép lại: ${c2.path}.` : `Chương 2 đang diễn ra: đã qua ${c2.progress}/4 chuyện. Mẹ, chị Vy, anh Quân sẽ lần lượt ghé quán.`).dataset.dream = "ch2";
+    const go = el("div", "modal-actions", this.body);
+    button("primary", go, "Vào quán bán", () => this.h.enter()).dataset.dream = "enter";
     const row = el("div", "modal-actions", this.body);
     button("", row, "Xem lại màn kết", () => this.ending(false)).dataset.dream = "ending";
     if (c2?.path) button("", row, "Màn kết chương 2", () => this.h.ch2End()).dataset.dream = "ch2-end";
@@ -101,11 +103,12 @@ export class DreamPanel extends Modal {
     const out = [
       `Khách đông hơn tới ${Math.round((DREAM.rate - 1) * 100)}%`,
       `Khách chờ lâu hơn ${Math.round((DREAM.patience - 1) * 100)}%`,
+      "Có quầy trong nhà, mưa vẫn đông khách",
       ...(before ? ["Căn nhà trên phố mang tên quán bạn"] : []),
       "Mở chương 2, nâng xe thứ hai thành chi nhánh",
     ];
     for (const t of out) el("li", before ? "" : "ok", ul, (before ? "• " : "✓ ") + t);
-    el("p", "note", this.body, "Bạn vẫn đứng bán ở xe cà phê như thường.");
+    el("p", "note", this.body, "Vào quán thì bán ở quầy trong nhà, ra phố thì bán ở xe.");
   }
 
   /** Ngày khai trương: lẵng hoa, pháo giấy, bạn bè tới chúc mừng; rồi tới màn kết. */
