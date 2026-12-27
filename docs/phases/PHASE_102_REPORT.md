@@ -32,3 +32,5 @@ Tâm giúp nhẹ tay chứ không làm tăng tiền, cân bằng giữ nguyên.
 - Chưa thử trên iPhone thật.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật.
+
+Build iOS chiều 27/12: 1.18 build 1270 (web 0.105.0) đã lên TestFlight, thay build 1268. Trang 1.18 trên App Store Connect chưa mở.
