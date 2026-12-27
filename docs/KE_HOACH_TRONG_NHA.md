@@ -30,17 +30,17 @@ Thuế, Điện lực, Trường chưa có toà nhà trên phố nên gộp như
 ## Tranh cần vẽ: 12 tấm
 8 phòng (mỗi phòng một tấm riêng để đủ nét), 2 tấm quầy, 2 tấm người. Đợt 1 chỉ cần tấm 1, 2, 9, 11. Đính kèm `mau-mat-tien.jpg`.
 
-**Chốt 27/12, 20:35:** tấm 1 đã đạt (`tools/art/p103_src/room1_ubnd_v2.png`, 2986x1280). Góc nhìn: đứng trong nhìn ra phố, cửa nằm đúng chỗ như mặt tiền. Chạm cửa là ra phố. Bàn và người trực đặt hai bên cửa, trước cửa sổ. UBND có hai bàn: "Một cửa" bên trái, "Thuế · Điện" bên phải; biển giữa ghi tên phường. Màn dọc lia sang bàn đang chọn.
+**Chốt 27/12, 20:35:** tấm 1 đã đạt (`tools/art/p103_src/room1_ubnd_v2.png`, 2986x1280); 20:42 chủ app muốn vẽ lại cả bộ từ tấm 1, bản này giữ làm dự phòng. Góc nhìn: đứng trong nhìn ra phố, cửa nằm đúng chỗ như mặt tiền. Chạm cửa là ra phố. Bàn và người trực đặt hai bên cửa, trước cửa sổ. UBND có hai bàn: "Một cửa" bên trái, "Thuế · Điện" bên phải; biển giữa ghi tên phường. Màn dọc lia sang bàn đang chọn.
 
 Prompt gộp, dùng cùng `mau-mat-tien.jpg` (8 mặt tiền và ba nhân vật; chủ app yêu cầu không đưa phòng UBND vào ảnh mẫu vì mỗi nhà một mặt tiền khác nhau):
 
 ```
-You will draw 11 images for my cozy Vietnamese street game, numbered 2 to 12. Image 1 is already finished. Draw them ONE AT A TIME, one image per reply, each at the highest resolution you can. Start with image 2. When I type "next", or a number, draw that one.
+You will draw 12 images for my cozy Vietnamese street game, numbered 1 to 12. Draw them ONE AT A TIME, one image per reply, each at the highest resolution you can. Start with image 1. When I type "next", or a number, draw that one.
 
 THE ATTACHED REFERENCE has two parts.
 Top: the 8 building fronts on my street, numbered 1 to 8.
 Bottom: finished people in my game, for the style of images 11 and 12.
-Rooms 2 to 8 are the INSIDE of the building with the same number. Build each room only from its own front. The 8 buildings are all different, so the rooms must all look different too: different wall colors, different door, different windows, different ceiling and floor. Do not reuse the layout or the furniture of one room in another.
+Rooms 1 to 8 are the INSIDE of the building with the same number. Build each room only from its own front. The 8 buildings are all different, so the rooms must all look different too: different wall colors, different door, different windows, different ceiling and floor. Do not reuse the layout or the furniture of one room in another.
 
 VIEW: we stand inside and look toward the street. The front door is visible and open, and it sits at the same place as on the front of that building: middle door outside means middle door inside, left door outside means left door inside. The door has the same type, shape and color as outside. Through the door and windows we see the same sunny street in every room: tiled sidewalk, gray road with a white dashed line, an old low wall, green trees and a purple flowering tree.
 
@@ -52,7 +52,8 @@ LEAVE SPACE: desks and people will be added later NEXT TO the door, in front of 
 
 STYLE, same as the building fronts in the reference: hand-painted 2D chibi game art, clean dark-brown outlines, soft watercolor texture, warm daylight, crisp sharp lines, not blurry. No text, no letters, no numbers, no logos, no flags, no emblems, no watermark, no 3D, no photo look. Do not copy the words on the signs or the red numbers. All signs and papers stay blank.
 
-IMAGES 2 to 8 are EMPTY ROOMS: wide 21:9 landscape, straight-on, fill the whole frame, no people, no desk or counter.
+IMAGES 1 to 8 are EMPTY ROOMS: wide 21:9 landscape, straight-on, fill the whole frame, no people, no desk or counter.
+1. Ward office (front 1): three arched bays with cream columns like the front, wide open teal-green double door in the middle arch, one window with open teal-green louvered shutters in the left arch and one in the right arch, one blank red sign with a thin gold line above the door and one above each window, round clock like the one on the roof high above the door, cream-yellow peeling walls, teal-green wood panels on the lower wall, wooden ceiling beams with one fan, light cream floor tiles. Left end: filing shelves with folders. Right end: wooden waiting bench, pot of pink flowers like the balcony outside.
 2. Bank (front 2): wide glass double door with metal frame in the middle, blank long blue sign above it, teal wall panels with white columns beside the door, tall metal-framed glass windows left and right, white ceiling with small round lights, shiny light-gray floor tiles. Left end: small steel safe, tall plant in a white pot. Right end: blue waiting sofa, blank blue rate board.
 3. Health station (front 3): wide teal-blue folding glass door in the middle, blank white sign above it, cream walls with moss stains in the lower corners, teal-blue band along the top, one window with open teal-blue louvered shutters on each side, plain white ceiling with one fan, white and mint checkered floor. Left end: tall medicine shelves, wash basin. Right end: white curtain with an exam bed, height scale.
 4. Police post (front 4): low room with red-tile roof rafters, olive-green upper wall and blue lower wall, open blue metal door with bars on the LEFT, wide window with vertical iron bars on the RIGHT, small blank red sign above the door, blank yellow plate between them, worn gray cement floor. Left end: key rack, two red fire extinguishers. Right end: wooden bench, blank notice board, desk fan.
@@ -69,5 +70,5 @@ IMAGES 11 and 12 are PEOPLE. 4:3, plain pure white background, 4 characters in o
 11. (a) ward officer, woman about 35, white shirt, hair in a bun, holding a folder; (b) bank teller, young woman, white blouse and blue scarf; (c) nurse, woman about 40, white uniform and cap; (d) policeman on duty, about 30, plain green uniform without any badge or emblem.
 12. (a) market inspector, man about 45, light-blue shirt, glasses, clipboard; (b) boarding-house landlady, about 60, floral blouse, curly grey hair, key ring; (c) culture-house keeper, cheerful man about 50, beret and brown vest; (d) dentist, man about 35, light-blue scrubs, mask pulled under the chin.
 
-Now draw image 2.
+Now draw image 1.
 ```
