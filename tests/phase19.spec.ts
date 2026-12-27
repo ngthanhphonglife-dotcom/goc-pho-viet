@@ -23,7 +23,12 @@ async function reach(page: Page, rep: number, levels: number) {
     await ok.tap();
     await page.waitForTimeout(450);
   }
-  await page.waitForFunction(() => !(window as any).__gpv.boot.progressing);
+  // lên cấp xong có khi còn bảng thưởng nhiệm vụ uy tín đủ cùng lúc: bấm nhận cho hết
+  for (let i = 0; i < 12 && await G(page, "b.progressing"); i++) {
+    await page.locator('[data-panel="ok"]:visible, [data-panel="claim"]:visible').first().tap({ timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(400);
+  }
+  expect(await G(page, "b.progressing")).toBe(false);
 }
 async function travel(page: Page, id: string) {
   await page.locator('[data-action="map"]').tap();
@@ -53,7 +58,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   await expect(map.locator('.map-card[data-zone="hoasua"]')).toContainText("Bạn đang ở đây");
   await expect(map.locator('.map-card[data-zone="cho"]')).toContainText("Mở khi uy tín đạt Lv.2");
   await expect(map.locator('.map-card[data-zone="bosong"]')).toContainText("Lv.4");
-  await expect(map.locator(".map-quest")).toContainText("Bán 20 ly cà phê — ở Phố Hiên Nhà");
+  await expect(map.locator(".map-quest")).toContainText("Bán 20 ly cà phê · Phố Hiên Nhà");
   await expect(map.locator("[data-go]")).toHaveCount(1);
   for (const im of await map.locator(".map-thumb").all()) expect(await im.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
   // bảng nằm gọn trong màn hình, các thẻ không tràn ngang

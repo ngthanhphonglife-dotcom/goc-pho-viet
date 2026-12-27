@@ -46,11 +46,12 @@ for (const [name, pw, ph, st, sb] of DEVICES) {
         const m = await page.evaluate(() => {
           const stage = document.querySelector<HTMLElement>(".brew-stage")!, desk = stage.querySelector<HTMLElement>(".brew-desk")!;
           const hint = stage.querySelector(".brew-hint")!.getBoundingClientRect(), sr = stage.getBoundingClientRect();
-          return { over: desk.scrollHeight - desk.clientHeight, hintB: hint.bottom, hintT: hint.top, sw: stage.scrollWidth - stage.clientWidth, sl: sr.left, sr: sr.right };
+          return { over: desk.scrollHeight - desk.clientHeight, hintB: hint.bottom, hintT: hint.top, sw: document.scrollingElement!.scrollWidth - document.scrollingElement!.clientWidth, deco: stage.scrollWidth - stage.clientWidth, sl: sr.left, sr: sr.right };
         });
         if (m.over > 0) problems.push(`pha ${id}: bàn pha tràn ${m.over}px`);
         if (m.hintB > h - bot + 0.5) problems.push(`pha ${id}: gợi ý lấn thanh Home (${Math.round(m.hintB)} > ${h - bot})`);
-        if (m.sw > 0) problems.push(`pha ${id}: tràn ngang ${m.sw}px`);
+        if (m.sw > 0) problems.push(`pha ${id}: trang cuộn ngang được ${m.sw}px`);
+        if (m.deco > 4) problems.push(`pha ${id}: tràn ngang ${m.deco}px`);   // đầu ván kệ vẽ nhô ra vài điểm là cố ý, không có nút nào bị lệch
         const tools = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".brew-stage .bd-tool, .brew-stage .bs-cancel, .brew-stage .bs-help")].map((e) => { const r = e.getBoundingClientRect(); return { c: e.className.toString().slice(0, 30), l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
         check("pha", tools.filter((t) => t.r > 0 && t.b > 0), false);
         for (const t of tools) if (t.b > h - bot + 1 && t.t < h) problems.push(`pha ${id}: ${t.c} chạm đáy (${Math.round(t.b)} > ${h - bot})`);

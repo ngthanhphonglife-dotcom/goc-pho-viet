@@ -52,13 +52,14 @@ export type GuestState = "enter" | "wait" | "leave";
 export interface CounterGuest {
   uid: number; slot: number; type: CustomerType; face: string; name: string; recipe: string;
   /** khách quen (id trong REGULARS) */ reg?: string;
+  /** 0.104.0: bạn trong nhóm tiệc sinh nhật */ party?: boolean;
   state: GuestState; t: number; patience: number; max: number; mood?: "happy" | "ok" | "meh" | "angry";
 }
 export interface Tray { guest: number; steps: CounterStep[]; /** số lần làm sai */ slips: number; /** người phụ đang làm mâm này */ by?: string }
 /** 0.103.0: người phụ trong ca đứng quầy cùng. */
 export interface Crew { id: string; /** giây pha một ly */ brew: number; /** giây chuẩn bị trước khi đưa ly */ serve: number; /** mâm đang làm */ slot: number | null; t: number }
 export type Tap = { ok: true; slot: number; step: CounterStep; ready: boolean } | { ok: false; why: "empty" | "wrong" | "cup" | "early" | "busy"; slot: number };
-export interface Visit { type: CustomerType; face: string; name: string; recipe: string; reg?: string; patience?: number; max?: number }
+export interface Visit { type: CustomerType; face: string; name: string; recipe: string; reg?: string; party?: boolean; patience?: number; max?: number }
 
 export class Counter {
   guests: (CounterGuest | null)[] = [null, null, null];
@@ -83,12 +84,17 @@ export class Counter {
   onReady: (slot: number) => void = () => {};
   /** Người phụ đưa ly đã xong cho khách. */
   onCrewServe: (slot: number, id: string) => void = () => {};
+  /** 0.104.0: người đang chờ tới lượt vào quầy (nhóm tiệc bốn bạn mà quầy có ba chỗ): vào trước mọi khách khác. */
+  waitlist: (() => Visit | null)[] = [];
+  private gap = 0;
+  /** Nhóm tiệc còn ai chưa có món. */
+  get partyLeft(): number { return this.waitlist.length + this.waiting.filter((g) => g.party).length; }
   crew: Crew[] = [];
   private hands = 0;
   onChange: () => void = () => {};
 
-  start(): void { this.guests = [null, null, null]; this.trays = [null, null, null]; this.sel = 0; this.hands = 0; for (const c of this.crew) c.slot = null; this.open = true; this.closing = false; this.timer = 1.2; this.onChange(); }
-  stop(): void { this.open = false; this.closing = false; this.guests = [null, null, null]; this.trays = [null, null, null]; this.onChange(); }
+  start(): void { this.guests = [null, null, null]; this.trays = [null, null, null]; this.sel = 0; this.hands = 0; this.waitlist = []; for (const c of this.crew) c.slot = null; this.open = true; this.closing = false; this.timer = 1.2; this.onChange(); }
+  stop(): void { this.open = false; this.closing = false; this.waitlist = []; this.guests = [null, null, null]; this.trays = [null, null, null]; this.onChange(); }
 
   /** Ai đang trong ca (gọi mỗi khung hình; hết ca thì bỏ mâm đang làm dở lại cho chủ). */
   setCrew(list: { id: string; brew: number; serve: number }[]): void {
@@ -141,7 +147,7 @@ export class Counter {
     const slot = [1, 0, 2].find((i) => !this.guests[i]);
     if (!this.open || slot === undefined) return null;
     const max = v.max ?? TYPES[v.type].patience * this.patienceMul() * COUNTER.patience;
-    const g: CounterGuest = { uid: ++this.uid, slot, type: v.type, face: v.face, name: v.name, recipe: v.recipe, ...(v.reg ? { reg: v.reg } : {}), state: "enter", t: 0, patience: v.patience ?? max, max };
+    const g: CounterGuest = { uid: ++this.uid, slot, type: v.type, face: v.face, name: v.name, recipe: v.recipe, ...(v.reg ? { reg: v.reg } : {}), ...(v.party ? { party: true } : {}), state: "enter", t: 0, patience: v.patience ?? max, max };
     this.guests[slot] = g;
     this.trays[slot] = { guest: g.uid, steps: counterSteps(this.recipe(v.recipe)), slips: 0 };
     if (!this.trays[this.sel] || this.done(this.sel)) this.sel = slot;
@@ -216,7 +222,10 @@ export class Counter {
     if (!this.open) return;
     let changed = false;
     this.hands += dt;
-    if (!this.closing) {
+    this.gap -= dt;
+    if (this.waitlist.length) {
+      if (this.gap <= 0 && this.guests.some((g) => !g)) { this.gap = 0.8; const v = this.waitlist[0](); if (v) { this.waitlist.shift(); this.spawn(v); } }
+    } else if (!this.closing) {
       const r = this.rate();
       if (r > 0) {
         this.timer -= dt;

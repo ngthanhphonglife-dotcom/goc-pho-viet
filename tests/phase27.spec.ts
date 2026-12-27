@@ -43,7 +43,7 @@ test("Phase 27: đo khung hình, tự hạ chất lượng khi giật, ô số k
   await G(page, "(set.set({ quality: 'high', fps: 60 }), w.setQuality('high'), 0)");
   expect(await G(page, fed(60, 40, "b.autoQualityCheck()")), "chưa đủ số liệu thì chưa đổi").toBeNull();
   expect(await G(page, fed(120, 40, "[b.autoQualityCheck(), set.value.quality, w.graphics.quality]"))).toEqual(["med", "med", "med"]);
-  await expect(page.locator(".toast")).toContainText("đã hạ chất lượng hình một bậc");
+  await expect(page.locator(".toast")).toContainText("Đã hạ chất lượng hình");
   expect(await G(page, fed(120, 40, "[b.autoQualityCheck(), set.value.quality]")), "đang trong khoảng nghỉ").toEqual([null, "med"]);
   expect(await G(page, fed(120, 40, "(b.perfCool = 0, [b.autoQualityCheck(), set.value.quality])"))).toEqual(["low", "low"]);
   await G(page, "(b.perfCool = 0, 0)");

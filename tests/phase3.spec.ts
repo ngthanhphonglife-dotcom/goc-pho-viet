@@ -30,7 +30,8 @@ test("Phase 3: nhân vật sống trên phố, chuyển động, chạm để ch
     const c0 = by(a, id), c1 = by(b, id);
     expect(c1.anim).toBe("walk");
     expect((c1.x - c0.x) * c0.dir, `${id} không đi đúng hướng`).toBeGreaterThan(3);
-    expect(c1.y).toBe(c0.y);
+    expect(c1.y, `${id} đi ra ngoài vỉa hè`).toBeGreaterThan(1430);   // đi tránh nhau nên không còn giữ một đường thẳng
+    expect(c1.y).toBeLessThan(2300);
   }
   for (const id of ["player", "chutu", "coba", "mai"]) {
     expect(by(b, id).x).toBe(by(a, id).x);

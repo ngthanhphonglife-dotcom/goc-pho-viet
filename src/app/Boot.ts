@@ -6,6 +6,7 @@ import { RolesPanel } from "../screens/RolesPanel";
 import { CARTS, MOTIVES, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
 import { Prologue } from "../screens/Prologue";
 import { PROJECT_REP, Plans } from "../core/Plans";
+import { itemSrc } from "../data/itemIcons";
 import { portraitFile } from "../data/portraitIds";
 import { SHIFTS, SKILL_NAMES, STAFF_ORDER_LV, STAFF_SHOP_KEEP, STAFF_SHOP_LV, STAFF_SHOP_TRIPS, STAFF_STOCK_LV, STAFF_USUAL_LV, Staff, staffDef, type ShiftId } from "../core/Staff";
 import { StaffPanel } from "../screens/StaffPanel";
@@ -23,7 +24,7 @@ import { RoomPanel } from "../screens/RoomPanel";
 import { DREAM, DREAM_COST, Dream } from "../core/Dream";
 import { DreamPanel } from "../screens/DreamPanel";
 import { COUNTER, Counter, type Visit } from "../core/Counter";
-import { CounterPanel } from "../screens/CounterPanel";
+import { CounterPanel, SINGER_FACE, type CounterEvent } from "../screens/CounterPanel";
 import { RIVAL, Rival } from "../core/Rival";
 import { RivalPanel } from "../screens/RivalPanel";
 import { CH2, Chapter2, PATH_NAME, endingLines, type Path } from "../core/Chapter2";
@@ -383,7 +384,7 @@ export class Boot {
     sfx.volume = () => this.settings.value.sfx / 100;
     music.volume = () => this.settings.value.music / 100 * (singer.singing ? 0.35 : 1);   // 0.43: Lan hát thì nhạc nền nhỏ lại
     singer.volume = () => this.settings.value.music / 100;
-    singer.onSongEnd = () => { if (this.stageOn && this.stageLevel > 0.3) sfx.play("clap"); };
+    singer.onSongEnd = () => { if ((this.stageOn || this.indoors) && this.stageLevel > 0.3) sfx.play("clap"); };
     ambience.volume = () => this.settings.value.ambience / 100;
     voice.volume = () => this.settings.value.sfx / 100;
     // chọn "Tiếng Việt" mà máy không có giọng đọc tiếng Việt → tự dùng giọng líu lo
@@ -2656,7 +2657,7 @@ export class Boot {
     C.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay);
     C.ease = () => this.upgrades.brewEase * this.health.speed;
     C.next = () => this.nextVisit();
-    C.onLost = (g) => { this.guestLost(g.reg); this.maybeLeaveCafe(); };
+    C.onLost = (g) => { this.guestLost(g.reg); if (g.party) this.partyFail("Một bạn trong nhóm tiệc sinh nhật bỏ về vì chờ lâu… tiệc không trọn vẹn."); this.maybeLeaveCafe(); };
     C.onArrive = () => sfx.play("arrive");
     C.onCrewServe = (slot, id) => { this.staffWorked(id, 1.5); void this.serveCounter(slot); };
     C.onReady = () => { sfx.play("done"); this.settings.haptic(10); };
@@ -2665,7 +2666,16 @@ export class Boot {
       menu: () => this.biz.openRecipes.filter((r) => this.slotOk(r)),
       cake: () => this.cafe.pastry,
       top: () => { const s = this.state.value; return { day: s.day, minute: s.minuteOfDay, money: formatMoney(s.money), rep: s.reputation }; },
-      look: () => ({ ...(this.brewPanel.scene() ?? { time: "day" as const, rain: false }), fest: this.festNow() }),
+      look: () => ({ ...(this.brewPanel.scene() ?? { time: "day" as const, rain: false }), fest: this.counter.partyLeft ? "party" as const : this.festNow(), music: this.musicNow }),
+      events: () => {
+        const s = this.state.value, K = this.cafe, offer = K.partyOffer(s.day, s.minuteOfDay), p = K.party, out: CounterEvent[] = [];
+        const at = (m: number) => `${Math.floor(m / 60)}:00`;
+        if (offer) out.push({ id: "offer", icon: itemSrc("food_banhngot"), title: `Tiệc ${PARTY.size} người`, sub: `Lúc ${at(offer.minute)}`, act: "Nhận tiệc" });
+        else if (p && p.day === s.day && p.accepted && !p.done) out.push({ id: "party", icon: itemSrc("food_banhngot"), title: "Tiệc sinh nhật", sub: p.started ? `Đã phục vụ ${p.served ?? 0}/${PARTY.size}` : `Lúc ${at(p.minute)}` });
+        if (this.musicNow) out.push({ id: "music", icon: import.meta.env.BASE_URL + "art/sync/stage.png", title: "Đêm nhạc", sub: `Tới ${at(MUSIC.to)}` });
+        return out;
+      },
+      eventAct: (id) => { if (id === "offer") this.cafeAct("party"); },
       crew: (id) => { const d = staffDef(id)!; return { name: d.name, face: import.meta.env.BASE_URL + "art/chars/" + portraitFile(d.look) }; },
       money: (n) => formatMoney(n),
       serve: (slot) => void this.serveCounter(slot),
@@ -2704,6 +2714,7 @@ export class Boot {
         this.time.update(step);
         C.setCrew(this.staff.onDuty(this.state.value.minuteOfDay).map((d) => ({ id: d.id, brew: this.staff.brewTime(d.id, this.upgrades.brewEase), serve: this.staff.deliverEvery(d.id) })));
         C.update(step);
+        if (!this.tutorial.active) this.partyTick();
       }
       P.tick(step);
     });
@@ -2736,7 +2747,7 @@ export class Boot {
     return { type, face: this.freeFace(type), name: "", recipe: order(type) };
   }
   private freeFace(type: CustomerType): string {
-    const all = Boot.FACES[type], here = this.counter.guests.map((g) => g?.face), free = all.filter((f) => !here.includes(f));
+    const all = Boot.FACES[type].filter((f) => !this.musicNow || f !== SINGER_FACE), here = this.counter.guests.map((g) => g?.face), free = all.filter((f) => !here.includes(f));
     return (free.length ? free : all)[Math.floor(Math.random() * (free.length || all.length))];
   }
 
@@ -2766,13 +2777,13 @@ export class Boot {
   }
   /** Ra phố: còn khách thì phục vụ nốt; chạm lần nữa thì ra luôn (khách bỏ về). */
   leaveCafe(force = false): void {
-    const C = this.counter, n = C.waiting.length;
+    const C = this.counter, n = C.waiting.length + C.waitlist.length;
     if (!this.counterPanel.isOpen || this.fader.busy) return;
     if (n && !force) { C.closing = true; C.onChange(); sfx.play("tap"); this.ui.toast(`Còn ${n} khách. Phục vụ nốt rồi ra phố, chạm lần nữa để ra luôn.`, 2800); return; }
-    for (const g of C.waiting) this.guestLost(g.reg);
+    for (const g of C.waiting) if (!g.party) this.guestLost(g.reg);   // nhóm tiệc thì ra xe ngồi tiếp
     void this.fader.run(() => { this.closeCounter(); });
   }
-  private maybeLeaveCafe(): void { if (this.counter.closing && !this.counter.waiting.length) window.setTimeout(() => { if (this.counter.closing && !this.counter.waiting.length) this.leaveCafe(true); }, 1100); }
+  private maybeLeaveCafe(): void { if (this.counter.closing && !this.counter.waiting.length && !this.counter.waitlist.length) window.setTimeout(() => { if (this.counter.closing && !this.counter.waiting.length) this.leaveCafe(true); }, 1100); }
   private closeCounter(): void {
     if (!this.counterPanel?.isOpen) return;
     this.counter.stop(); this.counterPanel.close(); this.world.covered = false;
@@ -2796,6 +2807,7 @@ export class Boot {
     this.fx.coins(at.x, at.y, this.counterPanel.moneyEl, sale.tip ? 5 : 3);
     this.fx.float(at.x, at.y - 50, "+" + formatMoney(sale.price + sale.tip));
     C.serve(slot, sale.mood);
+    if (g.party) this.partyServed();
     this.brand.onSale(sale.mood);
     await this.bookSale(r, q, sale, g.reg ? { id: g.reg, right: true } : null);
     this.maybeLeaveCafe();
@@ -2825,10 +2837,12 @@ export class Boot {
     });
   }
 
-  /** Đang có đêm nhạc hát thật (đúng giờ, không mưa). */
+  /** Đang đứng bán trong quán. */
+  get indoors(): boolean { return !!this.counterPanel?.isOpen; }
+  /** Đang có đêm nhạc hát thật (đúng giờ, không mưa hoặc đang ở trong quán). */
   get musicNow(): boolean {
     const s = this.state.value, k = this.time.kind;
-    return this.screen === "game" && this.cafe.musicOn(s.day, s.minuteOfDay) && k !== "lightRain" && k !== "heavyRain";
+    return this.screen === "game" && this.cafe.musicOn(s.day, s.minuteOfDay) && (this.indoors || (k !== "lightRain" && k !== "heavyRain"));   // 0.104.0: trong quán thì mưa vẫn hát
   }
   private musicTick(): void {
     const s = this.state.value;
@@ -2848,6 +2862,7 @@ export class Boot {
     const p = C.party!;
     if (!p.accepted || p.done || m < p.minute) return;
     const late = m >= p.minute + PARTY.wait;
+    if (this.indoors) { this.partyInside(!!p.started, late); return; }
     if (p.started) {
       if (cs.party.length) return;
       // khách đã bị dọn (đi chơi, tải lại game) mà tiệc chưa xong: còn trong giờ hẹn thì nhóm tới lại
@@ -2862,6 +2877,26 @@ export class Boot {
     sfx.play("quest");
     this.ui.toast("Nhóm tiệc sinh nhật đến rồi!", 3200);
   }
+  /** 0.104.0: tới giờ tiệc mà chủ đang ở trong quán: cả nhóm vào quầy, chờ tới lượt nếu hết chỗ. */
+  private partyInside(started: boolean, late: boolean): void {
+    const C = this.counter;
+    if (C.partyLeft) return;
+    if (late) { this.partyFail("Nhóm tiệc sinh nhật không thấy ai phục vụ nên đi nơi khác rồi."); return; }
+    if (C.closing) return;
+    if (started) this.world.customers.endParty();
+    const visit = (face: string) => (): Visit | null => {
+      const menu = this.counterMenu();
+      if (!menu.length) return null;
+      const id = this.cafe.pastry && Math.random() < PASTRY.share ? PASTRY.id : menu[Math.floor(Math.random() * menu.length)].id;
+      const max = TYPES.student.patience * this.world.customers.patienceMul() * COUNTER.patience * SEAT_RULES.party;
+      return { type: "student", face, name: "", recipe: id, party: true, max };
+    };
+    C.waitlist = Boot.PARTY_FACES.slice(0, PARTY.size).map(visit);
+    this.cafe.patchParty((q) => { q.started = true; q.served = 0; });
+    sfx.play("quest");
+    this.ui.toast("Nhóm tiệc sinh nhật đến rồi!", 3200);
+  }
+  private static PARTY_FACES = ["k9", "k12", "k13", "k7"];
   private partyFail(text: string): void {
     const p = this.cafe.party;
     if (!p || p.done) return;
@@ -3620,9 +3655,9 @@ export class Boot {
     this.world.guestSinger = guest ? this.singerLook() : null;
     // 0.43: tiếng hát to nhỏ theo khoảng cách từ giữa khung nhìn tới sân khấu
     const spot = at ?? guest;
-    this.stageLevel = spot ? Math.max(0, 1 - Math.abs(this.world.camera.center - spot.x) / 1100) : 0;
+    this.stageLevel = this.indoors ? (this.musicNow ? 0.85 : 0) : spot ? Math.max(0, 1 - Math.abs(this.world.camera.center - spot.x) / 1100) : 0;
     singer.update(this.stageLevel);
-    if (!spot) return;
+    if (!spot || this.indoors) return;
     this.noteT -= dt;
     if (this.noteT <= 0) { this.noteT = 0.7 + Math.random() * 0.5; this.world.vfx.emit("note", spot.x, spot.y - 230); }
   }

@@ -4136,4 +4136,12 @@ export const PAIRS: [vi: string, en: string][] = [
   ["Đang rảnh", "Free"],
   ["Chúc mừng năm mới! Nhận lì xì 100.000đ", "Happy Lunar New Year! You got 100.000đ in lucky money"],
   ["Giáng sinh vui vẻ! Nhận 50.000đ và +3 uy tín", "Merry Christmas! You got 50.000đ and +3 reputation"],
+  ["Tiệc {0} người", "Party of {0}"],
+  ["Lúc {0}", "At {0}"],
+  ["Tiệc sinh nhật", "Birthday party"],
+  ["Đã phục vụ {0}", "Served {0}"],
+  ["Đêm nhạc", "Music night"],
+  ["Tới {0}", "Until {0}"],
+  ["Nhận tiệc", "Accept"],
+  ["Sinh nhật", "Birthday"],
 ];
