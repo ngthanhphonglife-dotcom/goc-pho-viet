@@ -36,6 +36,8 @@ Thuế, Điện lực, Trường chưa có toà nhà trên phố nên gộp như
 
 **Chốt tấm 1, 20:56:** `room1_ubnd_v4.png` (2986x1280): máy lấy số, bảng niêm yết, ghế chờ, bình nước. Ghế chờ nằm dưới cửa sổ phải nên UBND chỉ đặt **một quầy bên trái** làm hết việc (đăng ký, vỉa hè, thuế, điện), đúng kiểu "một cửa"; bên phải là khu chờ, khách khác có thể ngồi. Biển: "Một cửa" (trái), "UBND phường Hiên Nhà" (giữa), "Khu vực chờ" (phải). Các phòng khác cũng chỉ cần một bên cửa trống để đặt quầy.
 
+**Chốt tấm 2, 20:57:** dùng `room2_bank_v2_fix.png` (vách và biển đã chỉnh về màu mặt tiền bằng `tools/art/p103_bank_color2.py`). Quầy giao dịch đặt bên trái cửa, khu chờ bên phải.
+
 Prompt gộp, dùng cùng `mau-mat-tien.jpg` (8 mặt tiền và ba nhân vật, không có phòng nào):
 
 ```
