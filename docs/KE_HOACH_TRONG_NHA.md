@@ -10,7 +10,7 @@ Bảng "Cơ quan phường" còn là nơi xem giờ mở cửa và giấy còn t
 ## Từng nơi
 | Nơi | Việc bên trong | Có sẵn trong game? |
 |---|---|---|
-| UBND phường (3 quầy: Một cửa, Thuế, Điện lực) | Đăng ký kinh doanh, giấy vỉa hè, nộp thuế, hợp đồng điện | Có |
+| UBND phường (một quầy Một cửa, gồm Thuế và Điện lực) | Đăng ký kinh doanh, giấy vỉa hè, nộp thuế, hợp đồng điện | Có |
 | Ngân hàng | Mở tài khoản, gửi, rút tiết kiệm | Có |
 | Trạm y tế | Khám sức khoẻ, bài hỏi an toàn thực phẩm | Có |
 | Công an phường | Bình chữa cháy, Sổ trật tự | Có |
@@ -33,6 +33,8 @@ Thuế, Điện lực, Trường chưa có toà nhà trên phố nên gộp như
 **Chốt 27/12, 20:35:** tấm 1 đã đạt (`tools/art/p103_src/room1_ubnd_v2.png`, 2986x1280); 20:42 chủ app muốn vẽ lại cả bộ từ tấm 1, bản này giữ làm dự phòng. Góc nhìn: đứng trong nhìn ra phố, cửa nằm đúng chỗ như mặt tiền. Chạm cửa là ra phố. Bàn và người trực đặt hai bên cửa, trước cửa sổ. UBND có hai bàn: "Một cửa" bên trái, "Thuế · Điện" bên phải; biển giữa ghi tên phường. Màn dọc lia sang bàn đang chọn.
 
 **Soát thực tế 27/12, 20:55:** chủ app muốn phòng vừa khớp mặt tiền vừa giống ngoài đời. Vẽ lại cả bộ; hai tấm UBND (`room1_ubnd_v3.png`) và Ngân hàng (`room2_bank_fix.png`) giữ làm dự phòng.
+
+**Chốt tấm 1, 20:56:** `room1_ubnd_v4.png` (2986x1280): máy lấy số, bảng niêm yết, ghế chờ, bình nước. Ghế chờ nằm dưới cửa sổ phải nên UBND chỉ đặt **một quầy bên trái** làm hết việc (đăng ký, vỉa hè, thuế, điện), đúng kiểu "một cửa"; bên phải là khu chờ, khách khác có thể ngồi. Biển: "Một cửa" (trái), "UBND phường Hiên Nhà" (giữa), "Khu vực chờ" (phải). Các phòng khác cũng chỉ cần một bên cửa trống để đặt quầy.
 
 Prompt gộp, dùng cùng `mau-mat-tien.jpg` (8 mặt tiền và ba nhân vật, không có phòng nào):
 
