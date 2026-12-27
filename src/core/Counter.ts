@@ -28,7 +28,11 @@ export const COUNTER = {
   idle: 5,
   /** người phụ vừa làm vừa phụ việc khác nên chậm hơn lúc đứng xe: một người không gánh nổi cả quán, chủ vẫn phải làm */
   crewSlow: 1.9,
+  /** 0.105.0: phục vụ (Tâm) đi tới chỗ khách / đi về (giây), và nghỉ giữa hai lượt */
+  walk: 0.9, rest: 0.5,
 };
+/** Mã của phục vụ trong tray.by (không phải người phụ, không pha chế). */
+export const WAITER_ID = "tam";
 
 /** Các bước ở quầy, rút gọn từ công thức pha ngoài xe: mỗi nguyên liệu một lần chạm, ly luôn lấy trước, lắc luôn sau cùng. */
 export function counterSteps(r: Recipe): CounterStep[] {
@@ -53,13 +57,19 @@ export interface CounterGuest {
   uid: number; slot: number; type: CustomerType; face: string; name: string; recipe: string;
   /** khách quen (id trong REGULARS) */ reg?: string;
   /** 0.104.0: bạn trong nhóm tiệc sinh nhật */ party?: boolean;
+  /** 0.105.0: khách đặc biệt có chuyện muốn kể (id trong SPECIALS) */ special?: string;
+  /** nhận món rồi nhưng còn nán lại kể chuyện */ stay?: boolean;
   state: GuestState; t: number; patience: number; max: number; mood?: "happy" | "ok" | "meh" | "angry";
 }
 export interface Tray { guest: number; steps: CounterStep[]; /** số lần làm sai */ slips: number; /** người phụ đang làm mâm này */ by?: string }
 /** 0.103.0: người phụ trong ca đứng quầy cùng. */
 export interface Crew { id: string; /** giây pha một ly */ brew: number; /** giây chuẩn bị trước khi đưa ly */ serve: number; /** mâm đang làm */ slot: number | null; t: number }
 export type Tap = { ok: true; slot: number; step: CounterStep; ready: boolean } | { ok: false; why: "empty" | "wrong" | "cup" | "early" | "busy"; slot: number };
-export interface Visit { type: CustomerType; face: string; name: string; recipe: string; reg?: string; party?: boolean; patience?: number; max?: number }
+export interface Visit { type: CustomerType; face: string; name: string; recipe: string; reg?: string; party?: boolean; special?: string; patience?: number; max?: number }
+/** 0.105.0: phục vụ mang ly đã xong, ly pha sẵn và bánh ra cho khách. Không pha. */
+export interface CounterWaiter { phase: "idle" | "go" | "back"; slot: number | null; uid: number; recipe: string; t: number }
+
+const idleWaiter = (): CounterWaiter => ({ phase: "idle", slot: null, uid: 0, recipe: "", t: 0 });
 
 export class Counter {
   guests: (CounterGuest | null)[] = [null, null, null];
@@ -90,10 +100,17 @@ export class Counter {
   /** Nhóm tiệc còn ai chưa có món. */
   get partyLeft(): number { return this.waitlist.length + this.waiting.filter((g) => g.party).length; }
   crew: Crew[] = [];
+  waiter: CounterWaiter | null = null;
+  /** Có ly pha sẵn đúng món không. */
+  hasReady: (recipe: string) => boolean = () => false;
+  /** Trả công cho phục vụ lúc nhận việc đầu tiên trong ngày; false = hôm nay cậu ấy nghỉ. */
+  hireWaiter: () => boolean = () => true;
+  /** Phục vụ tới chỗ khách: đưa ly vừa làm xong hoặc ly pha sẵn. */
+  onWaiterServe: (slot: number, how: "done" | "ready") => void = () => {};
   private hands = 0;
   onChange: () => void = () => {};
 
-  start(): void { this.guests = [null, null, null]; this.trays = [null, null, null]; this.sel = 0; this.hands = 0; this.waitlist = []; for (const c of this.crew) c.slot = null; this.open = true; this.closing = false; this.timer = 1.2; this.onChange(); }
+  start(): void { this.guests = [null, null, null]; this.trays = [null, null, null]; this.sel = 0; this.hands = 0; this.waitlist = []; for (const c of this.crew) c.slot = null; if (this.waiter) this.waiter = idleWaiter(); this.open = true; this.closing = false; this.timer = 1.2; this.onChange(); }
   stop(): void { this.open = false; this.closing = false; this.waitlist = []; this.guests = [null, null, null]; this.trays = [null, null, null]; this.onChange(); }
 
   /** Ai đang trong ca (gọi mỗi khung hình; hết ca thì bỏ mâm đang làm dở lại cho chủ). */
@@ -102,13 +119,13 @@ export class Counter {
     if (same) { list.forEach((c, i) => { this.crew[i].brew = c.brew; this.crew[i].serve = c.serve; }); return; }
     const old = this.crew;
     this.crew = list.map((c) => ({ ...(old.find((o) => o.id === c.id) ?? { slot: null, t: 0 }), ...c }));
-    for (const t of this.trays) if (t?.by && !this.crew.some((c) => c.id === t.by)) delete t.by;
+    for (const t of this.trays) if (t?.by && t.by !== WAITER_ID && !this.crew.some((c) => c.id === t.by)) delete t.by;
     this.onChange();
   }
   /** Người phụ chọn mâm: khách sốt ruột nhất trước, chừa mâm chủ quán đang làm (trừ khi chủ ngưng tay). */
   private crewPick(): number | null {
     const free = this.hands >= COUNTER.idle;
-    const o = this.guests.filter((g): g is CounterGuest => !!g && g.state === "wait" && !!this.trays[g.slot] && !this.trays[g.slot]!.by && (free || (g.slot !== this.sel && !this.done(g.slot))))
+    const o = this.guests.filter((g): g is CounterGuest => !!g && g.state === "wait" && !!this.trays[g.slot] && !this.trays[g.slot]!.by && this.waiter?.slot !== g.slot && (free || (g.slot !== this.sel && !this.done(g.slot))))
       .sort((a, b) => a.patience / a.max - b.patience / b.max)[0];
     return o ? o.slot : null;
   }
@@ -137,6 +154,42 @@ export class Counter {
     return changed;
   }
 
+  /** 0.105.0: có phục vụ trong ca hay không (gọi mỗi khung hình). */
+  setWaiter(on: boolean): void {
+    if (on === !!this.waiter) return;
+    this.waiter = on ? idleWaiter() : null;
+    if (!on) for (const t of this.trays) if (t?.by === WAITER_ID) delete t.by;
+    this.onChange();
+  }
+  private untouched(t: Tray): boolean { return !t.steps.some((s) => s.done || s.left !== undefined); }
+  /** Khách nào phục vụ lo được lúc này: ly chủ vừa pha xong, bánh trong tủ, hoặc ly pha sẵn trên khay. */
+  private waiterPick(): CounterGuest | null {
+    return this.guests.filter((g): g is CounterGuest => {
+      const t = g && g.state === "wait" ? this.trays[g.slot] : null;
+      return !!t && !t.by && (this.done(g!.slot) || (this.untouched(t) && (t.steps[0].st === "cake" || this.hasReady(g!.recipe))));
+    }).sort((a, b) => a.patience / a.max - b.patience / b.max)[0] ?? null;
+  }
+  private waiterWork(dt: number): boolean {
+    const w = this.waiter;
+    if (!w) return false;
+    w.t += dt;
+    if (w.phase === "idle") {
+      if (w.t < COUNTER.rest) return false;
+      const g = this.waiterPick();
+      if (!g || !this.hireWaiter() || !this.waiter) return false;
+      const tray = this.trays[g.slot]!;
+      Object.assign(w, { phase: "go", slot: g.slot, uid: g.uid, recipe: g.recipe, t: 0 });
+      if (tray.steps[0].st === "cake" && this.untouched(tray)) { tray.by = WAITER_ID; const s = tray.steps[0], dur = COUNTER.run.cake!; s.by = "cake"; s.dur = s.left = dur; }
+      return true;
+    }
+    if (w.phase === "back") { if (w.t < COUNTER.walk) return false; Object.assign(w, { phase: "idle", slot: null, t: 0 }); return true; }
+    const slot = w.slot!, g = this.guests[slot], tray = this.trays[slot], here = !!g && g.uid === w.uid && g.state === "wait" && !!tray;
+    if (here && (w.t < COUNTER.walk || (tray.by === WAITER_ID && !this.done(slot)))) return false;   // đang đi, hoặc chờ bánh hâm xong
+    Object.assign(w, { phase: "back", t: 0 });
+    if (here) { if (this.done(slot)) this.onWaiterServe(slot, "done"); else if (this.untouched(tray) && this.hasReady(g.recipe)) this.onWaiterServe(slot, "ready"); }
+    return true;
+  }
+
   stepsFor(r: Recipe): CounterStep[] { return counterSteps(r); }
   get waiting(): CounterGuest[] { return this.guests.filter((g): g is CounterGuest => !!g && g.state !== "leave"); }
   /** Món đang pha dở (để trừ phần nguyên liệu đã hứa cho khách trước). */
@@ -147,7 +200,7 @@ export class Counter {
     const slot = [1, 0, 2].find((i) => !this.guests[i]);
     if (!this.open || slot === undefined) return null;
     const max = v.max ?? TYPES[v.type].patience * this.patienceMul() * COUNTER.patience;
-    const g: CounterGuest = { uid: ++this.uid, slot, type: v.type, face: v.face, name: v.name, recipe: v.recipe, ...(v.reg ? { reg: v.reg } : {}), ...(v.party ? { party: true } : {}), state: "enter", t: 0, patience: v.patience ?? max, max };
+    const g: CounterGuest = { uid: ++this.uid, slot, type: v.type, face: v.face, name: v.name, recipe: v.recipe, ...(v.reg ? { reg: v.reg } : {}), ...(v.party ? { party: true } : {}), ...(v.special ? { special: v.special } : {}), state: "enter", t: 0, patience: v.patience ?? max, max };
     this.guests[slot] = g;
     this.trays[slot] = { guest: g.uid, steps: counterSteps(this.recipe(v.recipe)), slips: 0 };
     if (!this.trays[this.sel] || this.done(this.sel)) this.sel = slot;
@@ -211,6 +264,8 @@ export class Counter {
     this.onChange();
     return g;
   }
+  /** Khách đặc biệt nán lại kể chuyện; kể xong mới ra về. */
+  stay(uid: number, on: boolean): void { const g = this.guests.find((x) => x?.uid === uid); if (!g || !!g.stay === on) return; if (on) g.stay = true; else delete g.stay; g.t = 0; this.onChange(); }
   select(slot: number): void { this.hands = 0; if (this.trays[slot] && this.sel !== slot) { this.sel = slot; this.onChange(); } }
   private reselect(): void {
     if (this.trays[this.sel]) return;
@@ -249,8 +304,9 @@ export class Counter {
       else if (g.state === "wait") {
         g.patience -= dt * this.drainMul();
         if (g.patience <= 0) { g.patience = 0; this.serve(i, "angry"); this.onLost(g); }
-      } else if (g.state === "leave" && g.t >= COUNTER.leave) { this.guests[i] = null; changed = true; }
+      } else if (g.state === "leave" && !g.stay && g.t >= COUNTER.leave) { this.guests[i] = null; changed = true; }
     }
+    if (this.waiterWork(dt)) changed = true;
     if (this.crewWork(dt)) changed = true;
     if (changed) this.onChange();
   }

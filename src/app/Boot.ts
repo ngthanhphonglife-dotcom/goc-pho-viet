@@ -23,7 +23,7 @@ import { HEALTH, Health, ROOM_ITEMS } from "../core/Health";
 import { RoomPanel } from "../screens/RoomPanel";
 import { DREAM, DREAM_COST, Dream } from "../core/Dream";
 import { DreamPanel } from "../screens/DreamPanel";
-import { COUNTER, Counter, type Visit } from "../core/Counter";
+import { COUNTER, Counter, WAITER_ID, type Visit } from "../core/Counter";
 import { CounterPanel, SINGER_FACE, type CounterEvent } from "../screens/CounterPanel";
 import { RIVAL, Rival } from "../core/Rival";
 import { RivalPanel } from "../screens/RivalPanel";
@@ -2489,10 +2489,12 @@ export class Boot {
   // ---------------------------------------------------------------- kiểm tra & xử phạt (Phase 18)
 
   /** Chờ tới khi không còn bảng / hội thoại nào đang mở (tối đa `seconds` giây thật). */
-  private async whenFree(seconds = 40): Promise<boolean> {
+  private async whenFree(seconds = 40, inside = false): Promise<boolean> {
+    // inside: chuyện xảy ra ngay trong quán, màn đứng quầy không tính là đang bận
+    const busy = inside ? ".overlay.open:not(.counter), .dialogue.open" : ".overlay.open, .dialogue.open";
     for (let i = 0; i < seconds * 4; i++) {
       if (this.screen !== "game") return false;
-      if (!this.talking && !this.fader.busy && !this.world.editMode && !document.querySelector(".overlay.open, .dialogue.open")) return true;
+      if (!this.talking && !this.fader.busy && !this.world.editMode && !document.querySelector(busy)) return true;
       await new Promise((r) => window.setTimeout(r, 250));
     }
     return false;
@@ -2648,6 +2650,8 @@ export class Boot {
   /** Hàng xóm thỉnh thoảng ghé (mỗi người một lần mỗi ngày). */
   private static NEIGHBORS: [string, CustomerType, string][] = [["mai", "casual", "mai"], ["hoang", "office", "hoang"], ["lan", "student", "lan"], ["minh", "shipper", "minh"], ["nam", "student", "nam"], ["ongbay", "casual", "ongbay"], ["chutu", "casual", "chutu"], ["coba", "casual", "coba"], ["cosau", "casual", "cosau"], ["anhphong", "casual", "anhphong"]];
   private dropped = { day: 0, ids: new Set<string>() };
+  /** Khách đặc biệt vừa bỏ về trong quán: tới lúc nào (phút tính từ ngày 0) mới ghé lại. */
+  private specialAway: Partial<Record<SpecialId, number>> = {};
 
   private setupCounter(): void {
     const C = this.counter, cs = this.world.customers;
@@ -2657,9 +2661,12 @@ export class Boot {
     C.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay);
     C.ease = () => this.upgrades.brewEase * this.health.speed;
     C.next = () => this.nextVisit();
-    C.onLost = (g) => { this.guestLost(g.reg); if (g.party) this.partyFail("Một bạn trong nhóm tiệc sinh nhật bỏ về vì chờ lâu… tiệc không trọn vẹn."); this.maybeLeaveCafe(); };
+    C.onLost = (g) => { this.guestLost(g.reg); if (isSpecialId(g.special)) this.specialAway[g.special] = this.nowMin + 60; if (g.party) this.partyFail("Một bạn trong nhóm tiệc sinh nhật bỏ về vì chờ lâu… tiệc không trọn vẹn."); this.maybeLeaveCafe(); };
     C.onArrive = () => sfx.play("arrive");
     C.onCrewServe = (slot, id) => { this.staffWorked(id, 1.5); void this.serveCounter(slot); };
+    C.hasReady = (id) => this.biz.ready.some((c) => c.recipe === id);
+    C.hireWaiter = () => this.waiterCome();
+    C.onWaiterServe = (slot, how) => { if (how === "done") void this.serveCounter(slot); else this.serveReadyInside(slot); };
     C.onReady = () => { sfx.play("done"); this.settings.haptic(10); };
     this.counterPanel = new CounterPanel(this.hosts.app, C, {
       recipe: (id) => this.biz.recipe(id),
@@ -2676,14 +2683,11 @@ export class Boot {
         return out;
       },
       eventAct: (id) => { if (id === "offer") this.cafeAct("party"); },
-      crew: (id) => { const d = staffDef(id)!; return { name: d.name, face: import.meta.env.BASE_URL + "art/chars/" + portraitFile(d.look) }; },
+      crew: (id) => { const d = id === WAITER_ID ? WAITER : staffDef(id)!; return { name: d.name, face: import.meta.env.BASE_URL + "art/chars/" + portraitFile(d.look) }; },
       money: (n) => formatMoney(n),
       serve: (slot) => void this.serveCounter(slot),
       ready: (id) => this.biz.ready.some((c) => c.recipe === id),
-      serveReady: (slot) => {
-        const g = C.guests[slot], q = g && g.state !== "leave" ? this.biz.takeReady(g.recipe) : null;
-        if (g && q !== null) void this.counterSale(slot, this.biz.recipe(g.recipe), q);
-      },
+      serveReady: (slot) => this.serveReadyInside(slot),
       leave: (force) => this.leaveCafe(force),
       settings: () => this.settingsPanel.show(() => void this.backToMenu(), () => this.saveManually()),
       idle: () => {
@@ -2713,11 +2717,27 @@ export class Boot {
       if (step) {
         this.time.update(step);
         C.setCrew(this.staff.onDuty(this.state.value.minuteOfDay).map((d) => ({ id: d.id, brew: this.staff.brewTime(d.id, this.upgrades.brewEase), serve: this.staff.deliverEvery(d.id) })));
+        C.setWaiter(this.waiterHere);
         C.update(step);
         if (!this.tutorial.active) this.partyTick();
       }
       P.tick(step);
     });
+  }
+
+  private get nowMin(): number { const s = this.state.value; return s.day * 1440 + s.minuteOfDay; }
+  private serveReadyInside(slot: number): void {
+    const g = this.counter.guests[slot], q = g && g.state !== "leave" ? this.biz.takeReady(g.recipe) : null;
+    if (g && q !== null) void this.counterSale(slot, this.biz.recipe(g.recipe), q);
+  }
+  /** 0.105.0: khách đặc biệt tới giờ quen, đủ việc nhờ thì vào quán gọi món ruột rồi kể chuyện (mỗi lúc một người). */
+  private specialVisit(ok: Set<string>): Visit | null {
+    if (this.specialTelling || this.counter.guests.some((g) => g?.special)) return null;
+    const id = this.specialDue().find((x) => ok.has(SPECIAL_BY_ID[x].recipe) && (this.specialAway[x] ?? 0) <= this.nowMin);
+    if (!id) return null;
+    const sp = SPECIAL_BY_ID[id];
+    this.ui.toast(`${sp.name} ghé quán, có chuyện muốn kể.`, 2600);
+    return { type: "casual", face: sp.look, name: sp.name, recipe: sp.recipe, special: id };
   }
 
   /** Các món đang bán được sau khi trừ phần nguyên liệu đã hứa cho khách đứng trước. */
@@ -2729,7 +2749,10 @@ export class Boot {
   /** Khách kế tiếp bước vào quán: khách quen, hàng xóm hoặc khách ghé. */
   private nextVisit(): Visit | null {
     const cs = this.world.customers, C = this.counter, day = this.state.value.day, menu = this.counterMenu(), ok = new Set(menu.map((r) => r.id));
-    if (!menu.length || cs.toRival()) return null;
+    if (!menu.length) return null;
+    const sp = this.specialVisit(ok);
+    if (sp) return sp;
+    if (cs.toRival()) return null;
     const order = (type: CustomerType) => {
       if (this.cafe.pastry && Math.random() < COUNTER.pastry) return PASTRY.id;
       for (let i = 0; i < 8; i++) { const id = this.pickRecipe(type, true); if (ok.has(id)) return id; }
@@ -2739,9 +2762,9 @@ export class Boot {
     if (reg) { this.regulars.arrived(reg.id, day); return { type: reg.type, face: reg.look, name: reg.name, recipe: reg.fav, reg: reg.id }; }
     if (this.dropped.day !== day) this.dropped = { day, ids: new Set() };
     if (Math.random() < 0.16) {
-      const free = Boot.NEIGHBORS.filter(([id, t]) => !this.dropped.ids.has(id) && !this.growth.moved.includes(id) && (t === "casual" || cs.types().includes(t)));
+      const free = Boot.NEIGHBORS.filter(([id, t]) => !this.dropped.ids.has(id) && !(isSpecialId(id) && (this.vips.next(id) && this.specialDue().includes(id) || C.guests.some((g) => g?.special === id))) && !this.growth.moved.includes(id) && (t === "casual" || cs.types().includes(t)));
       const n = free[Math.floor(Math.random() * free.length)];
-      if (n) { this.dropped.ids.add(n[0]); return { type: n[1], face: n[2], name: friend(n[0])?.name ?? "", recipe: order(n[1]) }; }
+      if (n) { this.dropped.ids.add(n[0]); return { type: n[1], face: n[2], name: friend(n[0])?.name ?? (isSpecialId(n[0]) ? SPECIAL_BY_ID[n[0]].name : ""), recipe: order(n[1]) }; }
     }
     const types = cs.types(), type = types[Math.floor(Math.random() * types.length)];
     return { type, face: this.freeFace(type), name: "", recipe: order(type) };
@@ -2760,14 +2783,16 @@ export class Boot {
     await Promise.race([pic.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
     if (this.screen !== "game") return;
     await this.fader.run(() => {
-      const carry = cs.queue.filter((c) => c.state === "waiting" || c.state === "arriving").slice(0, COUNTER.slots).map((c) => ({ type: c.type, recipe: c.recipe, reg: c.reg, max: c.max, patience: c.patience, look: c.look }));
+      const carry = cs.queue.filter((c) => c.state === "waiting" || c.state === "arriving").slice(0, COUNTER.slots).map((c) => ({ type: c.type, recipe: c.recipe, reg: c.reg, max: c.max, patience: c.patience, who: c.who }));
+      const due = this.specialDue();
       cs.clear();
       this.controls.reset();
       this.world.covered = true;
       this.counter.start();
       for (const c of carry) {
-        const d = c.reg ? regular(c.reg) : undefined;
-        const v = this.counter.spawn({ type: c.type, recipe: c.recipe, name: d?.name ?? "", face: d ? d.look : this.freeFace(c.type), ...(c.reg ? { reg: c.reg } : {}) });
+        const d = c.reg ? regular(c.reg) : undefined, nb = d ? undefined : Boot.NEIGHBORS.find(([id]) => id === c.who), n = nb ? friend(nb[0]) : undefined;   // người quen theo vào thì vẫn là người đó
+        const sp = !!nb && isSpecialId(c.who) && due.includes(c.who);
+        const v = this.counter.spawn({ type: c.type, recipe: c.recipe, name: d?.name ?? n?.name ?? (nb && isSpecialId(nb[0]) ? SPECIAL_BY_ID[nb[0]].name : ""), face: d ? d.look : nb ? nb[2] : this.freeFace(c.type), ...(c.reg ? { reg: c.reg } : {}), ...(sp ? { special: c.who } : {}) });
         if (v) v.patience = v.max * Math.max(0.5, c.patience / c.max);
       }
       this.counterPanel.open();
@@ -2783,7 +2808,7 @@ export class Boot {
     for (const g of C.waiting) if (!g.party) this.guestLost(g.reg);   // nhóm tiệc thì ra xe ngồi tiếp
     void this.fader.run(() => { this.closeCounter(); });
   }
-  private maybeLeaveCafe(): void { if (this.counter.closing && !this.counter.waiting.length && !this.counter.waitlist.length) window.setTimeout(() => { if (this.counter.closing && !this.counter.waiting.length) this.leaveCafe(true); }, 1100); }
+  private maybeLeaveCafe(): void { if (this.counter.closing && !this.counter.guests.some((g) => g?.stay) && !this.counter.waiting.length && !this.counter.waitlist.length) window.setTimeout(() => { if (this.counter.closing && !this.counter.waiting.length && !this.counter.guests.some((g) => g?.stay)) this.leaveCafe(true); }, 1100); }
   private closeCounter(): void {
     if (!this.counterPanel?.isOpen) return;
     this.counter.stop(); this.counterPanel.close(); this.world.covered = false;
@@ -2795,7 +2820,7 @@ export class Boot {
     if (!g || g.state === "leave" || !C.done(slot)) return;
     const r = this.biz.recipe(g.recipe), cake = r.id === PASTRY.id;
     const by = C.trays[slot]?.by;   // 0.103.0: người phụ làm thì ly ngon theo tay nghề của họ
-    const q = cake ? 2 : this.biz.use(r, by ? this.staff.roll(by) : C.quality(slot));
+    const q = cake ? 2 : this.biz.use(r, by && by !== WAITER_ID ? this.staff.roll(by) : C.quality(slot));
     if (q === null) { sfx.play("error"); this.ui.toast("Thiếu nguyên liệu cho món này.", 2000); C.serve(slot, "meh"); this.guestLost(g.reg); this.maybeLeaveCafe(); return; }
     if (!cake) this.healthBrewed();
     await this.counterSale(slot, r, q);
@@ -2808,6 +2833,7 @@ export class Boot {
     this.fx.float(at.x, at.y - 50, "+" + formatMoney(sale.price + sale.tip));
     C.serve(slot, sale.mood);
     if (g.party) this.partyServed();
+    if (isSpecialId(g.special)) { const uid = g.uid; C.stay(uid, true); void this.specialStory(g.special).finally(() => { C.stay(uid, false); this.maybeLeaveCafe(); }); }
     this.brand.onSale(sale.mood);
     await this.bookSale(r, q, sale, g.reg ? { id: g.reg, right: true } : null);
     this.maybeLeaveCafe();
@@ -2926,7 +2952,14 @@ export class Boot {
   /** Phục vụ bàn có mặt: đã thuê, có bàn ghế, trong giờ làm, hôm nay không nghỉ vì thiếu tiền công. */
   private get waiterHere(): boolean {
     const s = this.state.value;
-    return this.cafe.waiter && this.seatsOn && s.minuteOfDay >= WAITER.from && s.minuteOfDay < WAITER.to && this.waiterOff !== s.day;
+    return this.cafe.waiter && (this.indoors || this.seatsOn) && s.minuteOfDay >= WAITER.from && s.minuteOfDay < WAITER.to && this.waiterOff !== s.day;
+  }
+  /** Trả công phục vụ lúc nhận việc đầu tiên trong ngày; không đủ tiền thì hôm nay cậu ấy nghỉ. */
+  private waiterCome(): boolean {
+    const day = this.state.value.day, paid = this.cafe.payWaiter(day);
+    if (paid < 0) { this.waiterOff = day; this.ui.toast(`Không đủ tiền trả công ${WAITER.name} hôm nay, cậu ấy nghỉ.`, 3000); return false; }
+    if (paid) { this.serviceCost(paid); this.ui.toast(`${WAITER.name} phục vụ đến làm: trả công hôm nay −${formatMoney(paid)}.`, 2600); this.saveNow(); }
+    return true;
   }
   /** Phục vụ bàn: đi mang bánh, mang ly có sẵn trên khay ra bàn, dọn bàn bẩn. Không pha. Trả công lúc nhận việc đầu tiên trong ngày. */
   private waiterTick(dt: number): void {
@@ -2937,9 +2970,7 @@ export class Boot {
     const ask = cs.seated.find((c) => c.state === "seated" && c.more && (c.more === PASTRY.id || this.biz.ready.some((x) => x.recipe === c.more)));
     if (!ask) return;
     this.waiterT = 0;
-    const day = this.state.value.day, paid = this.cafe.payWaiter(day);
-    if (paid < 0) { this.waiterOff = day; this.ui.toast(`Không đủ tiền trả công ${WAITER.name} hôm nay, cậu ấy nghỉ.`, 3000); return; }
-    if (paid) { this.serviceCost(paid); this.ui.toast(`${WAITER.name} phục vụ đến làm: trả công hôm nay −${formatMoney(paid)}.`, 2600); this.saveNow(); }
+    if (!this.waiterCome()) return;
     const at = (i: number) => { const s = cs.seats()[i]; return { x: s.x + (s.dir === 1 ? -58 : 58), y: s.y + 14 }; };
     W.go(at(ask.seat ?? 0), () => this.serveTable(ask.uid, true), ask.more !== PASTRY.id);
   }
@@ -2993,10 +3024,11 @@ export class Boot {
     this.specialTelling = true;
     try {
       await new Promise((r) => window.setTimeout(r, 900));
-      if (!(await this.whenFree())) return;
+      const inside = this.indoors;
+      if (!(await this.whenFree(40, inside))) return;
       const sp = SPECIAL_BY_ID[id], c = this.vips.ch(id), last = c >= 2;
       const nodes: Script["nodes"] = {};
-      chapter.lines.forEach((text, i) => { nodes["n" + i] = i < chapter.lines.length - 1 ? { who: "npc", text, goto: "n" + (i + 1) } : { who: "npc", text, choices: [{ text: last ? "Dạ, con cảm ơn nhiều." : "Dạ, để con lo." }] }; });
+      chapter.lines.map((text, i) => (inside && chapter.indoor?.[i]) || text).forEach((text, i) => { nodes["n" + i] = i < chapter.lines.length - 1 ? { who: "npc", text, goto: "n" + (i + 1) } : { who: "npc", text, choices: [{ text: last ? "Dạ, con cảm ơn nhiều." : "Dạ, để con lo." }] }; });
       this.talking = true;
       try { await this.dialogue.run({ id: sp.look, name: sp.name }, { start: "n0", nodes }); } finally { this.talking = false; }
       if (this.screen !== "game") return;

@@ -1939,10 +1939,10 @@
 .ct-guest.low .ct-bar i { background: #e0a030; } .ct-guest.rush .ct-bar i { background: #d0503f; }
 .ct-guest.rush .ct-ticket { animation: ctRush 0.5s ease-in-out 12; }
 @keyframes ctRush { 0%, 100% { transform: translateX(-50%) rotate(-1.4deg); } 50% { transform: translateX(-50%) rotate(1.4deg); } }
-.ct-guest[data-state="leave"] .ct-ticket { visibility: hidden; }
+.ct-guest:is([data-state="leave"], [data-state="stay"]) .ct-ticket { visibility: hidden; }
 .ct-guest[data-state="leave"] .ct-body { animation: ctOut 0.8s ease-in 0.28s both; }
 @keyframes ctOut { 20% { transform: translateY(-3%); opacity: 1; } to { transform: translateY(30%); opacity: 0; } }
-.ct-guest[data-state="leave"]::after { content: ""; position: absolute; left: 50%; bottom: 96%; width: calc(40 * var(--c)); height: calc(40 * var(--c)); margin-left: calc(-20 * var(--c)); background: center / contain no-repeat; animation: ctMood 1s ease-out both; }
+.ct-guest:is([data-state="leave"], [data-state="stay"])::after { content: ""; position: absolute; left: 50%; bottom: 96%; width: calc(40 * var(--c)); height: calc(40 * var(--c)); margin-left: calc(-20 * var(--c)); background: center / contain no-repeat; animation: ctMood 1s ease-out both; }
 .ct-guest[data-mood="happy"]::after, .ct-guest[data-mood="ok"]::after { background-image: url("/art/hud/ic_heart.png"); }
 .ct-guest[data-mood="ok"]::after { transform: scale(0.7); }
 @keyframes ctMood { from { transform: translateY(40%) scale(0.4); opacity: 0; } 30% { transform: none; opacity: 1; } to { transform: translateY(-60%); opacity: 0; } }
@@ -2038,3 +2038,14 @@ button.ct-event { pointer-events: auto; cursor: pointer; border-color: #cf5b4b; 
 .ct-singer b { position: absolute; left: 58%; top: 20%; font-size: calc(34 * var(--b)); line-height: 1; color: #c8553b; text-shadow: 0 0 calc(3 * var(--b)) #fff6df, 0 0 calc(3 * var(--b)) #fff6df; opacity: 0; will-change: transform, opacity; animation: ctNote 3.6s ease-out infinite; }
 .ct-singer b:nth-of-type(2) { color: #8e6fb5; animation-delay: 1.2s; left: 74%; } .ct-singer b:nth-of-type(3) { color: #3f8f86; animation-delay: 2.4s; left: 44%; }
 @keyframes ctNote { 0% { transform: none; opacity: 0; } 18% { opacity: 1; } 100% { transform: translate(calc(40 * var(--b)), calc(-150 * var(--b))) rotate(18deg); opacity: 0; } }
+/* 0.105.0: phục vụ và khách đặc biệt trong quán */
+.ct-waiter { --wh: calc(var(--gh) * 1.36); position: absolute; z-index: 1; left: calc(var(--wh) * -0.24); bottom: calc(var(--gh) * 0.93 - var(--wh)); width: calc(var(--wh) * 0.4785); height: var(--wh); pointer-events: none; transition: transform var(--walk) linear; will-change: transform; }
+.ct-waiter[hidden], .ct-waiter img[hidden] { display: none; }
+.ct-waiter i { position: absolute; inset: 0; background-size: 600% 100%; background-position: 20% 0; }
+.ct-waiter[data-walk="true"] i { animation: ctWalk 0.6s steps(6) infinite; }
+.ct-waiter[data-dir="l"] i { transform: scaleX(-1); }
+.ct-waiter img { position: absolute; width: 40%; height: auto; top: 38%; left: 74%; } .ct-waiter[data-dir="l"] img { left: -14%; }
+@keyframes ctWalk { from { background-position: 0 0; } to { background-position: 120% 0; } }
+.ct-ticket.story { border-color: #8a5aa8; } .ct-ticket.story em { color: #7d4d9c; }
+.ct-ticket u { position: absolute; right: calc(-8 * var(--c)); top: calc(-11 * var(--c)); width: calc(27 * var(--c)); height: calc(18 * var(--c)); border-radius: calc(9 * var(--c)) calc(9 * var(--c)) calc(9 * var(--c)) calc(2 * var(--c)); border: calc(1.6 * var(--c)) solid #fdf5e2; background: radial-gradient(circle, #fff 38%, transparent 44%) center / calc(6 * var(--c)) calc(6 * var(--c)) repeat-x content-box #8a5aa8; padding: 0 calc(3 * var(--c)); box-sizing: border-box; animation: ctTalk 1.6s ease-in-out 5; }
+@keyframes ctTalk { 50% { transform: translateY(calc(-3 * var(--c))); } }

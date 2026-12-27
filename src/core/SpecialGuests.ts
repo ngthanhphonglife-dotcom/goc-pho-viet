@@ -19,6 +19,8 @@ export interface Chapter {
   hint: string;
   /** Lời kể (lần lượt từng câu); câu cuối thường là lời nhờ cho chương sau. */
   lines: string[];
+  /** 0.105.0: câu nói khác đi khi kể ở trong quán (số thứ tự câu trong lines) */
+  indoor?: Record<number, string>;
   reward: { money: number; reputation: number };
 }
 export interface Special {
@@ -40,6 +42,7 @@ export const SPECIALS: Special[] = [
     hours: [[H(7), H(10)], [H(15), H(17, 30)]],
     chapters: [
       { hint: "Ghé sáng sớm hoặc chiều mát, gọi cà phê đen.", reward: { money: 50_000, reputation: 2 },
+        indoor: { 0: "Quán của con nằm đúng chỗ ông hay ngồi hóng gió. Hồi ông còn trẻ, chỗ này là con đường đất đỏ, mưa xuống là lội tới mắt cá." },
         lines: [
           "Xe cà phê của con đứng đúng chỗ ông hay ngồi hóng gió. Hồi ông còn trẻ, chỗ này là con đường đất đỏ, mưa xuống là lội tới mắt cá.",
           "Hàng bằng lăng ngoài kia là ông với mấy ông bạn trồng đó. Giờ cây lớn hơn ông rồi.",
@@ -52,6 +55,7 @@ export const SPECIALS: Special[] = [
           "Bà nhà ông nói: quán đông là nhờ ly cà phê đen ngon. Con bán được năm ly đen trong một ngày, ông kể tiếp chuyện tấm ảnh cho nghe.",
         ] },
       { need: { kind: "sell", recipe: "den", n: 5 }, hint: "Bán 5 ly cà phê đen trong một ngày, ông sẽ ghé kể tiếp.", reward: { money: 150_000, reputation: 4 },
+        indoor: { 0: "Nghe nói hôm nay quán bán cà phê đen chạy lắm. Giống quán bà nhà ông hồi đó ghê." },
         lines: [
           "Nghe nói hôm nay xe bán cà phê đen chạy lắm. Giống quán bà nhà ông hồi đó ghê.",
           "Đây, tấm ảnh phố mình chụp năm ông ba mươi tuổi. Bà nhà ông đứng cười ở góc trái đó con.",
@@ -64,6 +68,7 @@ export const SPECIALS: Special[] = [
     hours: [[H(10, 30), H(13, 30)]],
     chapters: [
       { hint: "Ghé lúc trưa, gọi trà tắc.", reward: { money: 50_000, reputation: 2 },
+        indoor: { 0: "Dọn sạp xong ghé quán con ngồi cho mát. Bán rau từ năm giờ sáng, giờ mới được nghỉ chân.", 2: "Chừng nào quán con có tiếng, lên tới uy tín Lv.3, cô bỏ mối rau thơm với dưa leo cho con, rau sáng nay hái đó." },
         lines: [
           "Dọn sạp xong ghé xe con đứng cho mát. Bán rau từ năm giờ sáng, giờ mới được nghỉ chân.",
           "Hồi nhỏ cô theo má gánh rau từ dưới quê lên, đi bộ cả chục cây số. Má nói rau phải hái lúc còn sương mới ngọt.",
@@ -76,6 +81,7 @@ export const SPECIALS: Special[] = [
           "Chừng nào quán lên uy tín Lv.4, cô dắt nó tới đứng coi người ta làm ăn ra sao.",
         ] },
       { need: { kind: "rep", min: 180 }, hint: "Quán đạt uy tín Lv.4 (180 điểm), cô sẽ kể tiếp.", reward: { money: 150_000, reputation: 4 },
+        indoor: { 0: "Con gái cô đây nè, nó về thăm má mấy bữa. Nghe khách khen quán con quá trời nên đòi ghé." },
         lines: [
           "Con gái cô đây nè, nó về thăm má mấy bữa. Nghe khách khen xe con quá trời nên đòi ghé.",
           "Nó nói chừng ra trường sẽ về phụ má bán rau, rồi dành dụm mở tiệm. Cô mừng muốn khóc.",
@@ -88,6 +94,7 @@ export const SPECIALS: Special[] = [
     hours: [[H(17, 30), H(20, 30)]],
     chapters: [
       { hint: "Ghé lúc chiều tối, gọi cà phê sữa.", reward: { money: 50_000, reputation: 2 },
+        indoor: { 0: "Tôi đi chụp hoàng hôn ngoài bờ sông về. Ghé quán của bạn vì ánh đèn vàng trong cửa sổ đẹp quá.", 2: "Khi nào quán bán được bốn ly cà phê sữa trong một ngày, nhắn tôi nha. Tôi muốn chụp lúc quầy đông khách." },
         lines: [
           "Tôi đi chụp hoàng hôn ngoài bờ sông về. Ghé xe cà phê của bạn vì ánh đèn vàng đầu phố đẹp quá.",
           "Tôi đang gom ảnh cho một cuộc triển lãm nhỏ, chủ đề là những quán quen trên phố.",

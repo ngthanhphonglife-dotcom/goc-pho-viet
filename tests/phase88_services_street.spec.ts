@@ -163,7 +163,7 @@ test("Dịch vụ quán: tiếng Anh đủ chữ; save cũ có đồ quán trong
 test("Khách đặc biệt: mọi câu kể và câu nhắc đều có tiếng Anh", async ({ page }, info) => {
   test.setTimeout(240_000);
   await start(page, info, 200, true);
-  const left = await G(page, "(() => { const S = Object.values(b.vips.constructor && g.specials ? g.specials : {}); return S.flatMap((p) => p.chapters.flatMap((c) => [c.hint, ...c.lines])).filter((x) => g.tr(x) === x); })()");
+  const left = await G(page, "(() => { const S = Object.values(b.vips.constructor && g.specials ? g.specials : {}); return S.flatMap((p) => p.chapters.flatMap((c) => [c.hint, ...c.lines, ...Object.values(c.indoor ?? {})])).filter((x) => g.tr(x) === x); })()");
   expect(left).toEqual([]);
   expect(await G(page, "Object.keys(g.specials).length")).toBe(3);
 });
