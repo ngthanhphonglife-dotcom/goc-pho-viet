@@ -51,7 +51,7 @@ test("Phase 0: Master UI sắc nét, không đè, bấm được, không lỗi",
   // 4) World không mờ: backing store = CSS × DPR, texture raster đúng độ phân giải hiển thị
   const w = await page.evaluate(() => {
     const s = (window as any).__gpv.world.stats;
-    return { ...s, dpr: window.devicePixelRatio };
+    return { ...s, dpr: (window as any).__gpv.world.graphics.resolution };   // 0.101.64: mặc định mức vừa, tối đa 2 điểm ảnh cho đỡ nóng máy
   });
   expect(w.backingWidth).toBe(Math.round(w.cssWidth * w.dpr));
   expect(w.backingHeight).toBe(Math.round(w.cssHeight * w.dpr));

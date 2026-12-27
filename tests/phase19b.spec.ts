@@ -101,7 +101,8 @@ test("Dời quầy: bản đồ, cả quầy đi theo, khách và khách quen t�
   await G(page, "(C.clear(), w.lifeEnabled = false, 0)");
   // khách quen ngồi ở quầy đi theo quầy
   const mai = await G(page, "(t.set(s.day, H(9)), L.setClock(H(9), 'sunny', true), who('mai'))");
-  expect([mai.away, Math.abs(mai.x - (1080 + 10 + 3640)) < 2, mai.anim]).toEqual([false, true, "idle"]);
+  expect([mai.away, Math.abs(mai.x - (1080 + 10 + 3640)) < 2]).toEqual([false, true]);
+  expect(["idle", "talk"]).toContain(mai.anim);   // có khi đang trò chuyện với người bên cạnh
 
   // --- lưu / tải lại: quầy vẫn ở chợ ---
   await G(page, "b.saveNow()");

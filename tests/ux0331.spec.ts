@@ -104,8 +104,9 @@ test("0.33.1: Cài đặt chỉ còn phần cơ bản — âm nhạc, hiệu ứ
   await page.locator('[data-name="SettingsButton"]').tap();
   const body = page.locator(".modal-body[data-basic]");
   await expect(body).toBeVisible();
+  await page.waitForTimeout(450);   // bảng mở xong (đang phóng ra thì nút đo được nhỏ hơn thật)
   const seen = await body.evaluate((b) => [...b.querySelectorAll(".set-label")].filter((e) => (e as HTMLElement).offsetParent).map((e) => e.textContent));
-  expect(seen).toEqual(["Âm nhạc", "Hiệu ứng", "Âm môi trường", "Rung", "Ngôn ngữ"]);
+  expect(seen).toEqual(["Âm nhạc", "Hiệu ứng", "Âm môi trường", "Rung", "Tiết kiệm pin", "Ngôn ngữ"]);
   for (const hidden of ["[data-hud]", "[data-quality]", "[data-fps]", '[data-setting="contrast"]', '[data-panel="benchmark"]', "[data-text]"]) await expect(body.locator(hidden).first()).toBeHidden();
   await expect(body.locator("[data-lang]")).toHaveCount(2);
   const vp = page.viewportSize()!, mb = (await body.boundingBox())!;

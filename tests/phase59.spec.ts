@@ -10,6 +10,14 @@ const shot = (info: any, n: string) => `docs/screens/${n}_${info.project.name.re
 const ev = (page: Page) => page.locator('[data-name="Event"]');
 async function answer(page: Page, id: string, choice: number): Promise<void> {
   await expect(ev(page)).toBeVisible();
+  // chuyện ngẫu nhiên trong ngày có khi chen vào trước: trả lời cho xong rồi mới tới chuyện cần thử
+  for (let i = 0; i < 3 && (await ev(page).getAttribute("data-event")) !== id; i++) {
+    await ev(page).locator('[data-choice="0"]').tap();
+    await ev(page).locator('[data-ev="ok"]').tap();
+    await expect(ev(page)).toBeHidden();
+    await G(page, "(b.growthTick(), 0)");
+    await expect(ev(page)).toBeVisible();
+  }
   await expect(ev(page)).toHaveAttribute("data-event", id);
   const b = ev(page).locator(`[data-choice="${choice}"]`);
   await b.scrollIntoViewIfNeeded();

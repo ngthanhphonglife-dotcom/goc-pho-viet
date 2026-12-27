@@ -11,7 +11,10 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [["list"]],
-  use: { baseURL: "http://localhost:4173/", launchOptions: chromium },
+  use: {
+    actionTimeout: 40_000,   // một cú chạm không trúng nút thì báo lỗi ngay, không treo cả bộ kiểm thử 15 phút
+    baseURL: "http://localhost:4173/", launchOptions: chromium,
+  },
   webServer: { command: "npx vite preview --port 4173 --strictPort", url: "http://localhost:4173/", reuseExistingServer: true },
   projects: [
     { name: "1080x1920 (360x640@3)", use: mobile(360, 640, 3) },

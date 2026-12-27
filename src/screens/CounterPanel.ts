@@ -48,7 +48,10 @@ export interface CounterHooks {
   menu(): Recipe[];
   cake(): boolean;
   top(): { day: number; minute: number; money: string; rep: number };
-  look(): { time: "day" | "eve" | "night"; rain: boolean; /** 0.103.0: trang trí ngày lễ */ fest: Fest | null };
+  look(): { time: "day" | "eve" | "night"; rain: boolean; /** 0.103.0: trang trí ngày lễ */ fest: Fest | null; /** 0.104.0: đang có đêm nhạc */ music: boolean };
+  /** 0.104.0: thẻ việc đang diễn ra trong quán (lời mời tiệc, tiệc, đêm nhạc) */
+  events(): CounterEvent[];
+  eventAct(id: string): void;
   /** 0.103.0: tên và chân dung người phụ */
   crew(id: string): { name: string; face: string };
   money(price: number): string;
@@ -65,14 +68,18 @@ export interface CounterHooks {
   miss(why: "empty" | "wrong" | "cup" | "early" | "busy", slot: number, st: StationId): void;
 }
 /** 0.103.0: đồ trang trí ngày lễ treo trong quán, cùng tranh với ngoài phố. Toạ độ theo tranh nền (1344 x 620): [ảnh, tâm x, mép trên y, bề ngang]. */
-export type Fest = "tet" | "xmas" | "lanterns" | "flags";
+export type Fest = "tet" | "xmas" | "lanterns" | "flags" | "party";
+export interface CounterEvent { id: string; icon: string; title: string; sub: string; /** chữ trên nút (có thì chạm được) */ act?: string }
 const SYNC = import.meta.env.BASE_URL + "art/sync/", DECOR = import.meta.env.BASE_URL + "art/decor/";
 const FEST: Record<Fest, [src: string, x: number, y: number, w: number][]> = {
   tet: [[SYNC + "str_tet.png", 672, 122, 600], [ART + "caudoi_a.png", 420, 268, 56], [ART + "caudoi_b.png", 926, 268, 56], [DECOR + "peach_branch.png", 1246, 346, 204], [DECOR + "peach_branch.png", 190, 397, 94]],
   xmas: [[SYNC + "xm_string.png", 672, 190, 474], [SYNC + "xm_wreath.png", 420, 300, 60], [SYNC + "xm_wreath.png", 926, 300, 60], [SYNC + "xm_wreath.png", 84, 330, 58]],
   lanterns: [[SYNC + "str_lanterns.png", 672, 190, 470], [DECOR + "star_lantern.png", 1246, 330, 178]],
   flags: [[SYNC + "str_flags.png", 672, 190, 470], [DECOR + "fest_flag.png", 1246, 318, 178]],
+  party: [[SYNC + "str_flags.png", 672, 190, 470], [ART + "bongbay.png", 414, 236, 128], [ART + "bongbay.png", 934, 236, 128], [ART + "bongbay.png", 1246, 300, 160]],
 };
+/** Người hát đêm nhạc (tranh khách đội mũ nồi). */
+export const SINGER_FACE = "k15";
 /** Tranh khách nhìn thẳng: public/art/counter/g_<mặt>.webp. */
 const faceSrc = (f: string) => `${ART}g_${f}.webp`;
 
@@ -88,6 +95,8 @@ export class CounterPanel {
   private topKey = "";
   private festBox: HTMLElement; private fest: Fest | null = null;
   private crewBox: HTMLElement; private crewKey = "";
+  private eventBox: HTMLElement; private eventKey = "";
+  private singer: HTMLElement;
   private cupPic: HTMLImageElement | null = null;
   private paintAt = 0;
 
@@ -102,6 +111,9 @@ export class CounterPanel {
     this.festBox = el("div", "ct-fest", this.bg);
     el("i", "ct-tint", this.bg);
     for (const k of ["a", "b", "c", "r"]) el("i", "ct-lamp " + k, this.bg);
+    // 0.104.0: đêm nhạc: người hát đứng sau micro ở góc phòng, nốt nhạc bay lên
+    this.singer = el("div", "ct-singer", this.bg); this.singer.hidden = true;
+    for (let i = 0; i < 3; i++) el("b", "", this.singer, i === 1 ? "♫" : "♪");
     this.people = el("div", "ct-people", this.room);
     for (let i = 0; i < COUNTER.slots; i++) el("div", "ct-seat", this.people).dataset.slot = String(i);
     const top = el("div", "ct-top", this.el);
@@ -114,7 +126,8 @@ export class CounterPanel {
     this.out.dataset.ct = "out";
     const gear = el("button", "ct-gear", top); gear.type = "button"; gear.setAttribute("aria-label", "Cài đặt"); img(HUD + "ic_gear.png", "", gear);
     gear.addEventListener("click", () => this.h.settings());
-    this.crewBox = el("div", "ct-crew", this.el);
+    const side = el("div", "ct-side", this.el);
+    this.crewBox = el("div", "ct-crew", side); this.eventBox = el("div", "ct-crew ct-events", side);
     this.stone = el("div", "ct-stone", this.el);
     const front = el("div", "ct-front", this.el);
     this.trays = el("div", "ct-trays", front);
@@ -129,7 +142,7 @@ export class CounterPanel {
   get isOpen(): boolean { return !this.el.hidden; }
   open(): void {
     this.el.hidden = false; this.el.classList.add("open"); this.el.parentElement?.classList.add("in-cafe");
-    this.stKey = ""; this.topKey = ""; this.crewKey = "-"; this.guestUid = [0, 0, 0];
+    this.stKey = ""; this.topKey = ""; this.crewKey = "-"; this.eventKey = "-"; this.guestUid = [0, 0, 0];
     this.people.querySelectorAll(".ct-guest").forEach((n) => n.remove()); this.guestEl = [null, null, null];
     if (!this.cupPic) { this.cupPic = new Image(); this.cupPic.onload = () => this.render(); this.cupPic.src = itemSrc("tool_cups"); }
     this.layout(); this.render(); this.tick(0);
@@ -239,6 +252,24 @@ export class CounterPanel {
       const tx = el("div", "", p); el("b", "", tx, c.name); el("span", "", tx, c.job || "Đang rảnh");
     }
   }
+  /** 0.104.0: lời mời tiệc, tiệc đang diễn ra, đêm nhạc. */
+  private renderEvents(): void {
+    const list = this.h.events(), key = JSON.stringify(list);
+    if (key === this.eventKey) return;
+    this.eventKey = key; this.eventBox.replaceChildren();
+    for (const e of list) {
+      const p = el(e.act ? "button" : "div", "ct-mate ct-event", this.eventBox); p.dataset.event = e.id;
+      img(e.icon, "", p);
+      const tx = el("div", "", p); el("b", "", tx, e.title); el("span", "", tx, e.sub);
+      if (e.act) { (p as HTMLButtonElement).type = "button"; el("em", "", p, e.act); p.addEventListener("click", () => this.h.eventAct(e.id)); }
+    }
+  }
+  private renderSinger(on: boolean): void {
+    if (this.singer.hidden === !on) return;
+    this.singer.hidden = !on;
+    if (on && !this.singer.querySelector("img")) { img(faceSrc(SINGER_FACE), "ct-voice", this.singer); img(ART + "micro.png", "ct-micro", this.singer); }
+    this.el.dataset.music = String(on);
+  }
   private renderFest(kind: Fest | null): void {
     if (this.fest === kind) return;
     this.fest = kind; this.festBox.replaceChildren(); this.festBox.dataset.fest = kind ?? "";
@@ -265,7 +296,7 @@ export class CounterPanel {
       const r = this.h.recipe(g.recipe), tk = el("div", "ct-ticket", w);
       img(itemSrc(r.icon), "", tk);
       const tx = el("div", "", tk);
-      if (g.reg || g.name) el("em", g.reg ? "reg" : "", tx, g.name);
+      if (g.party) el("em", "party", tx, "Sinh nhật"); else if (g.reg || g.name) el("em", g.reg ? "reg" : "", tx, g.name);
       el("b", "", tx, r.name);
       el("span", "", tx, this.h.money(r.price));
       el("i", "", el("div", "ct-bar", tx));
@@ -348,13 +379,14 @@ export class CounterPanel {
       t.steps.forEach((s, k) => { if (s.left === undefined) return; any = true; (this.trayEl[i].querySelectorAll<HTMLElement>(".ct-step")[k])?.style.setProperty("--p", String(Math.round((1 - s.left / s.dur!) * 100))); });
       if (any && paint) this.paint(i);
     }
-    const t = this.h.top(), look = this.h.look(), key = [t.day, Math.floor(t.minute), t.money, t.rep, look.time, look.rain, look.fest].join("|");
+    const t = this.h.top(), look = this.h.look(), key = [t.day, Math.floor(t.minute), t.money, t.rep, look.time, look.rain, look.fest, look.music].join("|");
+    this.renderEvents();
     if (key !== this.topKey) {
       this.topKey = key;
       const mm = Math.floor(t.minute), hh = String(Math.floor(mm / 60)).padStart(2, "0") + ":" + String(mm % 60).padStart(2, "0");
       this.clock.textContent = `Ngày ${t.day} · ${hh}`;
       this.money.textContent = t.money; this.rep.textContent = String(t.rep);
-      this.renderFest(look.fest);
+      this.renderFest(look.fest); this.renderSinger(look.music);
       this.el.dataset.time = look.time; this.el.dataset.rain = String(look.rain);
       this.clock.parentElement!.querySelector("img")!.src = HUD + (look.rain ? "ic_rain" : look.time === "night" ? "ic_moon" : "ic_sun") + ".png";
       if (!this.c.trays.some(Boolean)) this.renderIdle();

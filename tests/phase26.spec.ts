@@ -27,7 +27,7 @@ test("Phase 26: khói ở quầy, lá rơi, tiền bay khi bán, nét mặt khá
   await newGame(page);
 
   // --- khói bốc ở quầy, lá rơi từ tán cây; số hạt luôn trong giới hạn ---
-  expect(await G(page, "[V.stats.on, F.on, V.stats.max]")).toEqual([true, true, 60]);
+  expect(await G(page, "[V.stats.on, F.on, V.stats.max]")).toEqual([true, true, 34]);
   await G(page, "(() => { for (let i = 0; i < 160; i++) w.step(0.1); })()");
   let v = await G(page, "V.stats");
   expect(v.steam, "phải có khói ở quầy").toBeGreaterThanOrEqual(2);

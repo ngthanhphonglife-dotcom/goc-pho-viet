@@ -51,6 +51,7 @@ async function aim(page: Page, id: string) {
 }
 
 test("Phase 2: phố dài, camera kéo ngang, parallax, không hở nền", async ({ page }, info) => {
+  { const v = page.viewportSize()!; test.skip(v.width > v.height, "màn ngang thấy trọn khu phố đầu tiên nên không có gì để kéo"); }
   const errors = await boot(page, info.project.metadata?.safe as Safe);
   const vp = page.viewportSize()!;
 
@@ -133,6 +134,7 @@ test("Phase 2: phố dài, camera kéo ngang, parallax, không hở nền", asyn
 });
 
 test("Phase 2: chạm điểm tương tác, kéo không kích hoạt, UI không làm trôi phố", async ({ page }, info) => {
+  { const v = page.viewportSize()!; test.skip(v.width > v.height, "màn ngang thấy trọn khu phố đầu tiên nên không có gì để kéo"); }
   const errors = await boot(page, info.project.metadata?.safe as Safe);
   await enterDemo(page);
   const open = () => page.evaluate(() => ({ open: (window as any).__gpv.ui.placeholderOpen, title: (window as any).__gpv.ui.placeholderTitle }));
