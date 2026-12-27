@@ -16,13 +16,13 @@ export const OFFICES: OfficeDef[] = [
   { id: "congan", name: "Công an phường", desk: "Trực ban", hours: "Mỗi ngày · 07:00–21:00", shifts: [[H(7), H(21)]], weekend: true },
   // Phase 36: các cơ quan, đơn vị khác (tên hư cấu, không dùng biểu tượng thật)
   { id: "nganhang", name: "Phòng giao dịch Ngân hàng Hiên Nhà", desk: "Quầy giao dịch", hours: "T2–T6 · 08:00–16:30 · T7 08:00–11:30",
-    shifts: [[H(8), H(16, 30)]], weekend: false, sat: [[H(8), H(11, 30)]], where: "Phố Hiên Nhà, tầng trệt nhà mái tôn gần trạm xe buýt" },
-  { id: "dienluc", name: "Điện lực Hiên Nhà", desk: "Phòng giao dịch khách hàng", hours: "T2–T6 · 07:30–11:30, 13:00–16:30",
-    shifts: [[H(7, 30), H(11, 30)], [H(13), H(16, 30)]], weekend: false, where: "Toà nhà phía sau bờ sông" },
+    shifts: [[H(8), H(16, 30)]], weekend: false, sat: [[H(8), H(11, 30)]], where: "Phố Hiên Nhà, cạnh tạp hoá Cô Ba" },
+  { id: "dienluc", name: "Điện lực Hiên Nhà", desk: "Phòng giao dịch khách hàng", hours: "T2–T6 · 07:30–11:30, 13:30–17:00",
+    shifts: [[H(7, 30), H(11, 30)], [H(13, 30), H(17)]], weekend: false, where: "Bộ phận Một cửa, UBND phường" },
   { id: "qltt", name: "Đội quản lý thị trường", desk: "Bộ phận tiếp dân", hours: "T2–T6 · 08:00–11:30, 13:30–16:30",
     shifts: [[H(8), H(11, 30)], [H(13, 30), H(16, 30)]], weekend: false, where: "Cạnh chợ Hiên Nhà" },
-  { id: "truong", name: "Trường tiểu học Hiên Nhà", desk: "Văn phòng nhà trường", hours: "T2–T6 · 07:00–11:00, 13:30–16:30",
-    shifts: [[H(7), H(11)], [H(13, 30), H(16, 30)]], weekend: false, where: "Phía sau công viên" },
+  { id: "truong", name: "Trường tiểu học Hiên Nhà", desk: "Thùng quỹ khuyến học", hours: "Mỗi ngày · 07:00–21:00",
+    shifts: [[H(7), H(21)]], weekend: true, where: "Nhận tại Nhà văn hoá khu phố" },
 ];
 /** Bốn cơ quan trong khu hành chính phường (các đơn vị còn lại ở các khu khác). */
 export const ADMIN_OFFICES: OfficeId[] = ["ubnd", "yte", "thue", "congan"];

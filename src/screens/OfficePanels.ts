@@ -1,5 +1,6 @@
 import type { Papers } from "../core/Papers";
 import { formatClock, formatMoney, weekdayOf } from "../core/GameState";
+import { INDOOR, ROOMS, type RoomId } from "../data/rooms";
 import { ADMIN_OFFICES, DONATE, OFFICES, PAPERS, QUIZ_PASS, RULES, SAVING_RATE, type PaperId } from "../data/papers";
 import { button, el, more } from "./dom";
 import { Modal } from "./screens";
@@ -45,7 +46,7 @@ export function renderPapers(page: HTMLElement, papers: Papers, go: () => void):
 /** Khu hành chính phường: 4 cơ quan, giờ làm việc, việc làm được ở từng nơi. */
 export class OfficesPanel extends Modal {
   constructor(host: HTMLElement, private papers: Papers, private clock: () => { day: number; minute: number; money: number },
-    private act: { apply: (id: PaperId) => void; quiz: () => void; tax: () => void; law?: () => void; deposit?: (n: number) => void; withdraw?: () => void; donate?: () => void }) { super(host, "Cơ quan phường", "Offices"); }
+    private act: { apply: (id: PaperId) => void; quiz: () => void; law?: () => void; /** Phase 103: đi tới nơi rồi vào trong */ go?: (room: RoomId) => void }) { super(host, "Cơ quan phường", "Offices"); }
 
   /** focus: id cơ quan (hoặc hotspot ubnd / yte / congan / nganhang / qltt) để cuộn tới thẻ đó. */
   show(focus?: string): void {
@@ -62,6 +63,7 @@ export class OfficesPanel extends Modal {
       el("strong", "", h, o.name);
       el("span", "pp-chip " + (open ? "valid" : "expired"), h, open ? "Đang mở" : "Đóng cửa");
       el("span", "of-hours", c, o.hours);
+      const room = INDOOR[o.id];   // Phase 103: nơi vào trong được thì ở đây chỉ xem, việc làm tại quầy
       for (const p of PAPERS.filter((x) => x.office === o.id)) {
         const st = this.papers.status(p.id), why = this.papers.blocked(p.id);
         const row = el("div", "of-row", c);
@@ -72,6 +74,7 @@ export class OfficesPanel extends Modal {
         const say = [this.papers.statusText(p.id), why ?? ""].filter((x) => x && !["Chưa có", "Đã có", "Ngoài giờ làm việc"].includes(x));
         if (say.length) el("span", "", t, say.join(" · "));
         if (st === "valid" && !p.valid) el("span", "daily-done", row, "✓ Đã có");
+        else if (room) el("span", "of-fee", row, st === "pending" ? "Đang chờ" : p.fee ? formatMoney(p.fee) : "Miễn phí");
         else {
           const label = p.id === "food" ? "Làm bài" : st === "valid" || st === "expired" ? `Gia hạn ${formatMoney(p.fee)}` : p.fee ? formatMoney(p.fee) : "Xin cấp";
           const b = button("primary", row, label, () => (p.id === "food" ? this.act.quiz() : this.act.apply(p.id)));
@@ -81,6 +84,7 @@ export class OfficesPanel extends Modal {
       }
       if (o.id === "nganhang") this.bankRow(c);
       if (o.id === "truong") this.schoolRow(c);
+      if (room) { const b = button("primary", el("div", "of-go", c), o.id === room ? "Đi tới đó" : `Làm tại ${ROOMS[room].name}`, () => this.act.go?.(room)); b.dataset.go = o.id; }
       if (o.id === "thue") {
         const owed = this.papers.taxOwed, why = this.papers.taxBlocked();
         const row = el("div", "of-row", c);
@@ -88,11 +92,6 @@ export class OfficesPanel extends Modal {
         const t = el("div", "of-info", row);
         el("strong", "", t, "Thuế hằng tuần");
         el("span", "", t, !this.papers.valid("biz") ? "Chưa đăng ký kinh doanh nên chưa phải nộp" : owed ? `Phải nộp ${formatMoney(owed)}` + (why && why !== "Không có khoản thuế nào phải nộp" ? " · " + why : "") : "Không nợ thuế");
-        if (owed) {
-          const b = button("primary", row, "Nộp " + formatMoney(owed), this.act.tax);
-          b.dataset.apply = "tax";
-          b.disabled = why !== null;
-        }
       }
     }
     const row = el("div", "modal-actions", this.body);
@@ -103,7 +102,7 @@ export class OfficesPanel extends Modal {
     if (card && focus !== "ubnd") requestAnimationFrame(() => card.scrollIntoView({ block: "start" }));
   }
 
-  /** Phase 36: gửi tiết kiệm / rút tiền ở ngân hàng. */
+  /** Phase 36: đang gửi tiết kiệm bao nhiêu (gửi, rút thì vào ngân hàng). */
   bankRow(c: HTMLElement): void {
     const row = el("div", "of-row wrap", c);   // 0.41.1: ba nút → chữ xuống hàng riêng, không bị ép một chữ mỗi dòng trên điện thoại
     row.dataset.paper = "savings";
@@ -111,14 +110,6 @@ export class OfficesPanel extends Modal {
     el("strong", "", t, "Gửi tiết kiệm");
     const sv = this.papers.savings;
     el("span", "", t, `Đang gửi ${formatMoney(sv)} · lãi ${(SAVING_RATE * 100).toLocaleString("vi-VN")}% mỗi tuần`);
-    for (const n of [100_000, 500_000]) {
-      const b = button("primary", row, `Gửi ${formatMoney(n)}`, () => this.act.deposit?.(n));
-      b.dataset.apply = "deposit" + n;
-      b.disabled = this.papers.bankBlocked("in", n) !== null;
-    }
-    const w = button("", row, "Rút hết", () => this.act.withdraw?.());
-    w.dataset.apply = "withdraw";
-    w.disabled = this.papers.bankBlocked("out", sv) !== null;
   }
 
   /** Phase 36: ủng hộ quỹ khuyến học của trường. */
@@ -129,9 +120,7 @@ export class OfficesPanel extends Modal {
     el("strong", "", t, "Ủng hộ quỹ khuyến học");
     const why = this.papers.donateBlocked();
     el("span", "", t, `Mỗi tuần một lần · +${DONATE.rep} uy tín` + (why && why !== "Ngoài giờ làm việc" ? " · " + why : ""));
-    const b = button("primary", row, formatMoney(DONATE.amount), () => this.act.donate?.());
-    b.dataset.apply = "donate";
-    b.disabled = why !== null;
+    el("span", "of-fee", row, formatMoney(DONATE.amount));   // Phase 105: ủng hộ ở Nhà văn hoá
   }
 }
 
