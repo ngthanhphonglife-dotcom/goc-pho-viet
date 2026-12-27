@@ -4133,4 +4133,7 @@ export const PAIRS: [vi: string, en: string][] = [
   ["Tiết kiệm pin", "Battery saver"],
   ["Bật khi máy nóng hoặc giật: hình bớt nét, phố bớt người và xe.", "Turn on if your phone gets hot or stutters: softer picture, fewer people and vehicles."],
   ["Lần trước game bị máy tắt giữa chừng nên đã bật Tiết kiệm pin. Tắt lại trong Cài đặt.", "Your phone closed the game last time, so Battery saver is now on. You can turn it off in Settings."],
+  ["Đang rảnh", "Free"],
+  ["Chúc mừng năm mới! Nhận lì xì 100.000đ", "Happy Lunar New Year! You got 100.000đ in lucky money"],
+  ["Giáng sinh vui vẻ! Nhận 50.000đ và +3 uy tín", "Merry Christmas! You got 50.000đ and +3 reputation"],
 ];

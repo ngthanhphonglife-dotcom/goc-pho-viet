@@ -2006,3 +2006,18 @@
 .counter.land .ct-ticket > div { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(5 * var(--c)); }
 .counter.land .ct-ticket b { order: 1; flex: 0 0 100%; } .counter.land .ct-ticket span { order: 2; font-size: calc(9.5 * var(--c)); } .counter.land .ct-ticket em { order: 3; flex: 1 1 0; min-width: 0; } .counter.land .ct-bar { order: 4; flex: 0 0 100%; height: calc(5 * var(--c)); }
 [data-motion="reduce"] .counter * { animation: none !important; }
+
+/* ---------------- 0.103.0: trang trí ngày lễ và người phụ trong quán ---------------- */
+.ct-fest { position: absolute; inset: 0; pointer-events: none; }
+.ct-fest img { position: absolute; height: auto; display: block; }
+.ct-crew { position: absolute; z-index: 5; left: calc(max(env(safe-area-inset-left, 0px), var(--safe-l, 0px)) + 8 * var(--c)); top: calc(var(--safe-t) + 38 * var(--c)); display: flex; gap: calc(5 * var(--c)); pointer-events: none; }
+.counter.land .ct-crew { flex-direction: column; top: calc(var(--safe-t) + 42 * var(--c)); }
+.ct-mate { display: flex; align-items: center; gap: calc(5 * var(--c)); padding: calc(2 * var(--c)) calc(9 * var(--c)) calc(2 * var(--c)) calc(2 * var(--c)); background: #fdf5e2; border: calc(2 * var(--c)) solid #8a5d3c; border-radius: calc(17 * var(--c)); line-height: 1.15; white-space: nowrap; }
+.ct-mate i { width: calc(26 * var(--c)); height: calc(26 * var(--c)); flex: none; border-radius: 50%; overflow: hidden; background: #f0dcae; }
+.ct-mate i img { width: 150%; margin: -4% 0 0 -25%; display: block; }
+.ct-mate b { display: block; font-size: calc(10.5 * var(--c)); } .ct-mate span { display: block; font-size: calc(9 * var(--c)); color: #8a7355; }
+.ct-mate.busy { border-color: #5b8fb0; } .ct-mate.busy span { color: #3f6f8e; }
+.ct-help { position: absolute; left: calc(2 * var(--c)); top: calc(-10 * var(--c)); width: calc(30 * var(--c)); height: calc(30 * var(--c)); box-sizing: border-box; border: calc(2.5 * var(--c)) solid #5b8fb0; border-radius: 50%; overflow: hidden; background: #f0dcae; z-index: 2; }
+.ct-help[hidden] { display: none; }
+.ct-help img { width: 150%; margin: -4% 0 0 -25%; display: block; }
+.counter.land .ct-help { left: calc(-6 * var(--c)); }

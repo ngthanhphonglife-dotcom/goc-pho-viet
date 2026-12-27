@@ -49,7 +49,7 @@ const WALK_BASE = import.meta.env.BASE_URL + "art/walk/";
 const HUD_BASE = import.meta.env.BASE_URL + "art/hud/";
 const SYNC_BASE = import.meta.env.BASE_URL + "art/sync/";
 /** 0.101.95: ảnh chibi đồ trên phố (bảng hiệu, gian hội chợ, xe bánh mì, bằng lăng). */
-const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "xm_string", "xm_wreath", "deco_flags", "deco_lanterns", "deco_tet", "flower_cart", "scaff_a", "scaff_b", "shop_open", "pastry", "stage"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
+const SYNC_STREET = ["sign_sb", "sign_mb", "stall_red", "stall_teal", "bm_stand", "lilac0", "lilac1", "lilac2", "xm_string", "xm_wreath", "str_flags", "str_lanterns", "str_tet", "flower_cart", "scaff_a", "scaff_b", "shop_open", "pastry", "stage"];   // 0.101.93: tranh chibi vẽ tay (ki-ốt quán đối diện...)
 
 interface NearItem { file: string; kind: string; x: number; foot: number; w: number; h: number }
 interface WorldMeta { near?: NearItem[]; width: number; height: number; focusY: number; layers: LayerInfo[]; props: PropInfo[]; hotspots: Hotspot[]; solids: [number, number, number, number][]; walk: [number, number, number, number]; lights: Light[]; stallBrand?: { dx: number; y: number; w: number; h: number; top: number; cx: number }[] }
@@ -195,8 +195,7 @@ export class World {
       const m = this.decorMeta[i.id], L = DECOR_LIGHTS[i.id];
       return { x: i.x + (i.flip ? -1 : 1) * (0.5 - m.ax) * m.w, y: i.y - m.h * m.ay + m.h * L.at, r: L.r };
     });
-    if (this.seasonLook.deco && this.seasonLook.deco !== "flags") for (const x of this.decoXs()) for (const dx of [-150, 0, 150]) at.push({ x: x + dx, y: World.DECO.foot - (dx ? 315 : 300), r: 190 });
-    if (this.seasonLook.deco === "xmas") for (const [x, y, w] of this.xmasStrings) for (const dx of [-0.3, 0, 0.3]) at.push({ x: x + dx * w, y: y + w * (dx ? 0.13 : 0.19), r: w * 0.3 });
+    if (this.seasonLook.deco && this.seasonLook.deco !== "flags") for (const [x, y, w] of this.xmasStrings) for (const dx of [-0.3, 0, 0.3]) at.push({ x: x + dx * w, y: y + w * (dx ? 0.13 : 0.19), r: w * 0.3 });
     if (this.shopStage === "open") at.push({ x: World.SHOP_OPEN.door.x, y: World.SHOP_OPEN.door.y, r: 230 });   // 0.101.108: quán mở thì tối có ánh đèn trong cửa
     this.vfx.setGlows(at);
   }
@@ -1321,7 +1320,8 @@ export class World {
   }
 
   /** 0.101.104: dây cờ, dây lồng đèn ngày lễ là tranh vẽ tay có hai cột gỗ đứng trên vỉa hè (trước đây dây vẽ bằng mã, treo lơ lửng). Một bộ ôm ngay sau xe cà phê. */
-  static readonly DECO = { x0: 822, step: 900, w: 580, foot: 1455 };   // đứng lùi ra trước nhà: đầu cột nằm dưới bảng hiệu, không che chữ
+  /** Bề ngang dây so với dây Noel cùng chỗ (lồng đèn cao hơn nên thu nhỏ cho khỏi che bảng hiệu). */
+  static readonly STR = { flags: 0.95, lanterns: 0.8, tet: 1.12 };
   /**
    * 0.101.107: Giáng sinh trang trí nhẹ ngay trên mặt nhà (bỏ hẳn các cặp cột đứng trên vỉa hè vì nhìn rối): mỗi nhà một dây đèn dưới mái hoặc
    * trên cửa, vài nhà có vòng thông. [giữa dây, chỗ buộc dây, bề ngang], chọn tay để không đè bảng hiệu.
@@ -1333,21 +1333,20 @@ export class World {
   static readonly XMAS_WREATHS: [x: number, y: number, w: number][] = [[110, 1215, 84], [5157, 930, 84]];
   /** Quán đã khai trương có mái hiên và đèn sẵn: dây Noel dời lên lan can. */
   private get xmasStrings(): [number, number, number][] { return World.XMAS_STRINGS.map((q) => (q[0] === 3056 && this.shopStage === "open" ? [3040, 742, 400] : q)); }
-  private decoXs(): number[] {
-    const { x0, step, w } = World.DECO, out: number[] = [];
-    if (this.seasonLook.deco && this.seasonLook.deco !== "xmas") for (let x = x0; x + w / 2 < this.meta.width; x += step) out.push(x);
-    return out;
-  }
   private drawDeco(): void {
     for (const sp of this.decoSpr) sp.destroy();
     this.decoSpr = [];
-    const kind = this.seasonLook.deco, { w, foot } = World.DECO;
+    const kind = this.seasonLook.deco;
     if (kind === "xmas") {
       const img = this.images.get("sync:xm_string"), wr = this.images.get("sync:xm_wreath");
       if (img) for (const [x, y, sw] of this.xmasStrings) { const sp = this.syncSprite("xm_string", x, y + sw * img.height / img.width * 0.9, sw, 2, "deco-xmas"); if (sp) this.decoSpr.push(sp); }
       if (wr) for (const [x, y, sw] of World.XMAS_WREATHS) { const sp = this.syncSprite("xm_wreath", x, y + sw * wr.height / wr.width / 2, sw, 2, "deco-xmas"); if (sp) this.decoSpr.push(sp); }
     }
-    for (const x of this.decoXs()) { const sp = this.syncSprite("deco_" + kind, x, foot, w, foot, "deco-" + kind); if (sp) this.decoSpr.push(sp); }
+    // 0.103.0: Tết, Trung thu, lễ hội cũng treo trên mặt nhà như Noel, bỏ hẳn cột đứng trên vỉa hè
+    else if (kind) {
+      const name = "str_" + kind, img = this.images.get("sync:" + name);
+      if (img) for (const [x, y, sw0] of this.xmasStrings) { const sw = sw0 * World.STR[kind], h = sw * img.height / img.width, sp = this.syncSprite(name, x, y - 8 + h * (kind === "tet" ? 0.86 : 1), sw, 2, "deco-" + kind); if (sp) this.decoSpr.push(sp); }
+    }
     this.lightGlows();
     this.dirty = true;
   }
@@ -1377,7 +1376,6 @@ export class World {
       boxes.push({ x0: it.x - half, y0: it.y - 22, x1: it.x + half, y1: it.y + 6 });
     }
     // chân cột dây trang trí ngày lễ
-    for (const x of this.decoXs()) for (const dx of [-225, 225]) boxes.push({ x0: x + dx - 26, y0: World.DECO.foot - 26, x1: x + dx + 26, y1: World.DECO.foot + 4 });
     if (this.cart2Off !== null) for (const p of this.meta.props) {
       if (!CART2_PROPS.includes(p.id)) continue;
       const d = this.cart2Off;

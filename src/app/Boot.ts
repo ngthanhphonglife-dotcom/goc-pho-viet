@@ -6,6 +6,7 @@ import { RolesPanel } from "../screens/RolesPanel";
 import { CARTS, MOTIVES, Story, brandLabel, type CartChoice, type Gender } from "../core/Story";
 import { Prologue } from "../screens/Prologue";
 import { PROJECT_REP, Plans } from "../core/Plans";
+import { portraitFile } from "../data/portraitIds";
 import { SHIFTS, SKILL_NAMES, STAFF_ORDER_LV, STAFF_SHOP_KEEP, STAFF_SHOP_LV, STAFF_SHOP_TRIPS, STAFF_STOCK_LV, STAFF_USUAL_LV, Staff, staffDef, type ShiftId } from "../core/Staff";
 import { StaffPanel } from "../screens/StaffPanel";
 import { Mentor, LESSON_MIN, CLASS_MIN } from "../core/Mentor";
@@ -130,6 +131,7 @@ import { trafficRate } from "../world/Traffic";
 import { seasonsOn } from "../data/seasons";
 import { SeasonPanel } from "../screens/SeasonPanel";
 import { XMAS_GIFT, claimXmas, xmasOn } from "../core/Xmas";
+import { TET_GIFT, claimTet, tetOn } from "../core/TetReal";
 import { MapPanel } from "../screens/MapPanel";
 import { MOVE_MINUTES, SUNSET_REP, zone, zoneAt, type ZoneId } from "../data/zones";
 import { Inspections, OFFICER, type InspectKind, type Outcome } from "../core/Inspections";
@@ -910,7 +912,7 @@ export class Boot {
       // Phase 16: thành tựu — mỗi giây xét một lần khi đang chơi và không mở bảng nào
       this.achTimer -= dt;
       if (this.achTimer <= 0) { this.achTimer = 1; if (this.achievementsAuto && inGame && !this.fader.busy && !document.querySelector(".overlay.open, .dialogue.open")) this.checkAchievements(); }
-      music.mood = this.screen !== "game" ? "day" : this.world.atmo.rain > 0.3 ? "rain" : isNight(m) ? "night" : this.seasons.event ? "festival"
+      music.mood = this.screen !== "game" ? "day" : this.world.atmo.rain > 0.3 ? "rain" : isNight(m) ? "night" : this.seasons.event || tetOn() ? "festival"
         : m >= 17 * 60 ? "evening" : m >= 5 * 60 + 30 && m < 8 * 60 + 30 ? "morning" : "day";
       this.soundscape(dt, inGame ? m : 9 * 60, kind, inGame);
       if (this.screen !== "game" || !this.world.lifeEnabled || this.fader.busy || this.world.editMode || document.querySelector(".overlay.open, .dialogue.open")) return;
@@ -1183,6 +1185,17 @@ export class Boot {
     const hidden = this.world.life?.hidden;
     if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai") || c2 === "mai" ) hidden.add("mai"); }   // Mai đang phụ quán (ẩn hẳn, không lúc ẩn lúc hiện)
     if (!duty.length || this.summarizing || this.talking) return;
+    // 0.103.0: đang bán trong quán thì người phụ đứng quầy cùng chủ (làm mâm ở Counter), rảnh thì vẫn làm việc vặt
+    if (this.counterPanel.isOpen) {
+      for (const d of duty) {
+        const run = (this.staffRun[d.id] ??= { t: 0, brewing: null, left: 0, serveT: 0 });
+        run.brewing = null;
+        if (this.counter.crew.some((c) => c.id === d.id && c.slot !== null)) { run.chore = 0; continue; }
+        run.chore = (run.chore ?? 0) + dt;
+        if (run.chore >= 6) { run.chore = 0; this.staffChores(d.id, minute); }
+      }
+      return;
+    }
     const cs = this.world.customers;
     for (const d of duty) {
       const run = (this.staffRun[d.id] ??= { t: 0, brewing: null, left: 0, serveT: 0 });
@@ -2269,15 +2282,23 @@ export class Boot {
 
   /** Đổi vẻ ngoài của phố theo mùa và sự kiện hôm nay. */
   applySeason(): void {
-    const s = this.seasons.season, e = this.seasons.event;
+    const s = this.seasons.season;
     const xmas = xmasOn();   // ngày thật 20/12 → 01/01: đèn dây + tuyết (sự kiện của mùa trong game được ưu tiên về trang trí)
-    this.world.setSeason({ tint: s.tint[0], alpha: s.tint[1], petals: xmas ? 0xffffff : seasonsOn() ? s.petals : null, deco: e?.deco ?? (xmas ? "xmas" : null) });
+    this.world.setSeason({ tint: s.tint[0], alpha: s.tint[1], petals: xmas ? 0xffffff : tetOn() ? 0xf7a8bd : seasonsOn() ? s.petals : null, deco: this.festNow() });
     if (xmas && !this.tutorial.active && claimXmas(this.state)) {
       sfx.play("quest");
       this.ui.toast(`Giáng sinh vui vẻ! Nhận ${XMAS_GIFT.text}`, 3400);
       this.saveNow();
     }
+    if (!this.tutorial.active && claimTet(this.state)) {
+      sfx.play("quest");
+      this.ui.toast(`Chúc mừng năm mới! Nhận ${TET_GIFT.text}`, 3400);
+      this.saveNow();
+    }
   }
+
+  /** Phố và quán đang trang trí gì: sự kiện trong game trước, rồi Giáng sinh, Tết theo ngày thật. */
+  festNow(): "flags" | "lanterns" | "tet" | "xmas" | null { return this.seasons.event?.deco ?? (xmasOn() ? "xmas" : tetOn() ? "tet" : null); }
 
   /** Nhận quà của sự kiện đang diễn ra (mỗi năm một lần). */
   claimEventGift(): void {
@@ -2637,13 +2658,15 @@ export class Boot {
     C.next = () => this.nextVisit();
     C.onLost = (g) => { this.guestLost(g.reg); this.maybeLeaveCafe(); };
     C.onArrive = () => sfx.play("arrive");
+    C.onCrewServe = (slot, id) => { this.staffWorked(id, 1.5); void this.serveCounter(slot); };
     C.onReady = () => { sfx.play("done"); this.settings.haptic(10); };
     this.counterPanel = new CounterPanel(this.hosts.app, C, {
       recipe: (id) => this.biz.recipe(id),
       menu: () => this.biz.openRecipes.filter((r) => this.slotOk(r)),
       cake: () => this.cafe.pastry,
       top: () => { const s = this.state.value; return { day: s.day, minute: s.minuteOfDay, money: formatMoney(s.money), rep: s.reputation }; },
-      look: () => this.brewPanel.scene() ?? { time: "day", rain: false },
+      look: () => ({ ...(this.brewPanel.scene() ?? { time: "day" as const, rain: false }), fest: this.festNow() }),
+      crew: (id) => { const d = staffDef(id)!; return { name: d.name, face: import.meta.env.BASE_URL + "art/chars/" + portraitFile(d.look) }; },
       money: (n) => formatMoney(n),
       serve: (slot) => void this.serveCounter(slot),
       ready: (id) => this.biz.ready.some((c) => c.recipe === id),
@@ -2677,7 +2700,11 @@ export class Boot {
       if (!P.isOpen) return;
       const held = this.screen !== "game" || this.fader.busy || this.summarizing || document.querySelectorAll(".overlay.open").length > 1 || !!document.querySelector(".dialogue.open");
       const step = held ? 0 : Math.min(dt, 0.1);
-      if (step) { this.time.update(step); C.update(step); }
+      if (step) {
+        this.time.update(step);
+        C.setCrew(this.staff.onDuty(this.state.value.minuteOfDay).map((d) => ({ id: d.id, brew: this.staff.brewTime(d.id, this.upgrades.brewEase), serve: this.staff.deliverEvery(d.id) })));
+        C.update(step);
+      }
       P.tick(step);
     });
   }
@@ -2756,7 +2783,8 @@ export class Boot {
     const C = this.counter, g = C.guests[slot];
     if (!g || g.state === "leave" || !C.done(slot)) return;
     const r = this.biz.recipe(g.recipe), cake = r.id === PASTRY.id;
-    const q = cake ? 2 : this.biz.use(r, C.quality(slot));
+    const by = C.trays[slot]?.by;   // 0.103.0: người phụ làm thì ly ngon theo tay nghề của họ
+    const q = cake ? 2 : this.biz.use(r, by ? this.staff.roll(by) : C.quality(slot));
     if (q === null) { sfx.play("error"); this.ui.toast("Thiếu nguyên liệu cho món này.", 2000); C.serve(slot, "meh"); this.guestLost(g.reg); this.maybeLeaveCafe(); return; }
     if (!cake) this.healthBrewed();
     await this.counterSale(slot, r, q);
