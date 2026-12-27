@@ -23,11 +23,11 @@ export interface RoomDef {
   offices: OfficeId[];
 }
 export const ROOMS: Record<RoomId, RoomDef> = {
-  ubnd: { id: "ubnd", name: "UBND phường Hiên Nhà", staff: "Chị Thảo", desk: "Bộ phận Một cửa", x: 697, land: 862, who: [226, 780], door: [1045, 440, 486, 512],
-    signs: [["MỘT CỬA", 585, 369, 226, 64, 37], ["UBND PHƯỜNG HIÊN NHÀ", 1125, 364, 326, 70, 22.5], ["KHU VỰC CHỜ", 1766, 369, 226, 64, 27]],
+  ubnd: { id: "ubnd", name: "UBND phường Hiên Nhà", staff: "Chị Thảo", desk: "Bộ phận Một cửa", x: 652, land: 938, who: [226, 780], door: [945, 462, 688, 536],
+    signs: [["UBND PHƯỜNG HIÊN NHÀ", 1056, 384, 464, 84, 33]],
     hello: "Chào bạn, bạn cần làm giấy tờ gì?", offices: ["ubnd", "thue", "dienluc"] },
-  nganhang: { id: "nganhang", name: "Ngân hàng Hiên Nhà", staff: "Chị Ngân", desk: "Quầy giao dịch", x: 716, land: 965, who: [240, 776], door: [1010, 410, 556, 522],
-    signs: [["NGÂN HÀNG HIÊN NHÀ", 868, 218, 840, 106, 54]],
+  nganhang: { id: "nganhang", name: "Ngân hàng Hiên Nhà", staff: "Chị Ngân", desk: "Quầy giao dịch", x: 1894, land: 1560, who: [240, 776], door: [990, 408, 596, 530],
+    signs: [["NGÂN HÀNG HIÊN NHÀ", 886, 200, 806, 100, 56]],
     hello: "Chào anh chị, hôm nay mình giao dịch gì ạ?", offices: ["nganhang"] },
   // Phase 104
   yte: { id: "yte", name: "Trạm y tế phường", staff: "Cô Hoà", desk: "Phòng khám", x: 668, land: 980, who: [232, 762], door: [1090, 480, 388, 440],
