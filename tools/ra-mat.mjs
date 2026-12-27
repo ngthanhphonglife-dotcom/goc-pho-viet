@@ -11,8 +11,8 @@ const viec = [
   sua("web-only/cap-nhat.html",
     [new RegExp(`<div class="ver panel soon"><span class="v">Bản ${ban}</span>`), `<div class="ver panel"><span class="v">Bản ${ban}</span>`],
     [new RegExp(`<div class="ver panel soon"><span class="v">Version ${ban}</span>`), `<div class="ver panel"><span class="v">Version ${ban}</span>`],
-    [/<p class="note">[^<]*(chờ Apple duyệt|TestFlight)[^<]*<\/p>/, `<p class="note">Có trên App Store từ ${ngay}. Ai đã mua game thì cập nhật, không phải trả thêm.</p>`],
-    [/<p class="note">[^<]*(Apple review|TestFlight)[^<]*<\/p>/, `<p class="note">On the App Store since ${ngay}. If you already own the game, the update costs nothing extra.</p>`]),
+    [new RegExp(`(?<=>Bản ${ban}</span><p class="intro">[^<]*</p>)<p class="note">[^<]*</p>`), `<p class="note">Có trên App Store từ ${ngay}. Ai đã mua game thì cập nhật, không phải trả thêm.</p>`],
+    [new RegExp(`(?<=>Version ${ban}</span><p class="intro">[^<]*</p>)<p class="note">[^<]*</p>`), `<p class="note">On the App Store since ${ngay}. If you already own the game, the update costs nothing extra.</p>`]),
   sua("web-only/tinh-nang.html", [/ \(Bản [\d.]+, đang chờ Apple duyệt\.\)/g, ""], [/ \(Version [\d.]+, waiting for Apple review\.\)/g, ""]),
 ];
 const w = JSON.parse(readFileSync("docs/store/whats-new.json", "utf8")); if (!w[ban]) { console.error(`whats-new.json chưa có khoá ${ban}`); process.exit(1); }
