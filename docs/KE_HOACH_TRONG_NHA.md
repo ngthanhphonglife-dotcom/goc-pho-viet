@@ -28,14 +28,14 @@ Thuế, Điện lực, Trường chưa có toà nhà trên phố nên gộp như
 Để dành: Tạp hoá Cô Ba, Sửa xe Chú Tư. Ra ở bản sau 1.18. Ván đang chơi giữ nguyên giấy tờ, tiền gửi.
 
 ## Tranh cần vẽ: 12 tấm
-8 phòng (mỗi phòng một tấm riêng để đủ nét), 2 tấm quầy, 2 tấm người. Đợt 1 chỉ cần tấm 1 (đã xong), 2, 9, 11. Đính kèm `mau-phong-cach-trong-nha.jpg`: 8 mặt tiền đánh số, phòng UBND đã xong, ba nhân vật.
+8 phòng (mỗi phòng một tấm riêng để đủ nét), 2 tấm quầy, 2 tấm người. Đợt 1 chỉ cần tấm 1, 2, 9, 11. Đính kèm `mau-phong-cach-trong-nha.jpg`: 8 mặt tiền đánh số, phòng UBND bản nháp, ba nhân vật.
 
-Góc nhìn: người chơi vừa bước vào, nhìn về tường trong; cửa ra phố ở sau lưng nên không vẽ. Nhờ vậy cửa ngoài phố nằm giữa hay bên nào cũng không lệch. Số gian, kiểu và vị trí cửa sổ, chia mảng màu theo đúng mặt tiền. Phòng 1 ban đầu có cửa ở mép trái, đã thay bằng cửa sổ (`tools/art/p103_ubnd_nodoor.py`).
+Góc nhìn: người chơi vừa bước vào, nhìn về tường trong; cửa ra phố ở sau lưng nên không vẽ. Nhờ vậy cửa ngoài phố nằm giữa hay bên nào cũng không lệch. Số gian, kiểu và vị trí cửa sổ, chia mảng màu theo đúng mặt tiền. Phòng 1 ban đầu có cửa ở mép trái, đã thay bằng cửa sổ (`tools/art/p103_ubnd_nodoor.py`) để dùng tạm; chủ app muốn vẽ lại từ tấm 1 với ba vòm đều nhau, vòm giữa để trống cho bàn.
 
 ```
-You will draw 11 images for my cozy Vietnamese street game, numbered 2 to 12 (image 1 is already finished). Draw them ONE AT A TIME, one image per reply, each at the highest resolution you can. Start with image 2. When I type "next", or a number, draw that one.
+You will draw 12 images for my cozy Vietnamese street game, numbered 1 to 12. Draw them ONE AT A TIME, one image per reply, each at the highest resolution you can. Start with image 1. When I type "next", or a number, draw that one.
 
-THE ATTACHED REFERENCE has three parts. Top: the 8 building fronts on my street, numbered 1 to 8. Middle: the finished inside of building 1. Bottom: finished people in my game. Rooms 2 to 8 are the INSIDE of the building with the same number. Look at how room 1 follows front 1: three arches outside, three arches inside, same cream paint, same green shutters. Do the same for every other building.
+THE ATTACHED REFERENCE has three parts. Top: the 8 building fronts on my street, numbered 1 to 8. Middle: an old draft of room 1, use it only as a guide for style, camera and scale, do not copy its layout. Bottom: finished people in my game. Rooms 1 to 8 are the INSIDE of the building with the same number.
 
 VIEWPOINT: the player has just walked in through the front door and looks at the BACK WALL. The front door is behind the viewer. So draw NO front door, NO entrance and NO street. Windows look out on a quiet back garden with trees and an old wall. Soft daylight comes from the viewer's side onto the floor.
 
@@ -43,7 +43,8 @@ MATCH THE BUILDING: study the front with the same number before drawing. Keep th
 
 STYLE, same as the reference: hand-painted 2D chibi game art, clean dark-brown outlines, soft watercolor texture, warm daylight, crisp sharp lines, not blurry. No text, no letters, no numbers, no logos, no flags, no emblems, no watermark, no 3D, no photo look. Do not copy the signs or the red numbers. All signs and papers stay blank.
 
-IMAGES 2 to 8 are EMPTY ROOMS. Wide 21:9 landscape, straight-on view, same camera, same wall height, same floor line and same scale as the finished room in the reference. Fill the whole frame. No people. No desk or counter: keep the middle of the wall plain and the floor in front of it empty, because a desk and a person will be added there. Put furniture only near the left and right ends.
+IMAGES 1 to 8 are EMPTY ROOMS. Wide 21:9 landscape, straight-on view, same camera, same wall height, same floor line and same scale as the room in the reference. Fill the whole frame. No people. No desk or counter: keep the middle of the wall plain and the floor in front of it empty, because a desk and a person will be added there. Put furniture only near the left and right ends.
+1. Ward office (front 1). The front has three equal arched bays with cream columns and the gate in the middle, so the back wall also has exactly three equal arches with cream columns, evenly spaced and symmetrical. The left and right arches each hold one window with open teal-green louvered shutters. The middle arch has no window, only plain cream wall. One blank red sign with a thin gold line hangs high inside each arch, three signs in total, same size. A round clock like the one on the roof hangs above the middle arch. Cream-yellow peeling walls, teal-green wood panels on the lower wall, wooden ceiling beams, ceiling fan, light tiled floor. Left end: filing shelves, a flower pot. Right end: wooden waiting bench, a leafy plant.
 2. Bank (front 2). The front is a narrow white part on the left and a wide teal part on the right, so split the back wall the same way: left third white, right two thirds teal panels with white columns. A long plain blue band runs high across the teal part, like the blue sign outside. One wide metal-framed window with several panes, like the upper window outside, placed toward the right, not in the middle. White ceiling with small round lights. Left end: small steel safe door, tall plant in a white pot. Right end: blue waiting sofa, blank blue rate board, plant in a terracotta pot.
 3. Health station (front 3). Cream walls with green moss stains low in the corners, a thick teal-blue band along the top, two windows with open teal-blue louvered shutters placed left and right like the upper floor outside. Left end: tall medicine shelves, as seen through the glass outside, and a wash basin. Right end: white curtain with an exam bed, height and weight scale, eye chart with simple shapes, leafy pot in terracotta.
 4. Police post (front 4). A low one-storey house: lower ceiling with visible red-tile roof rafters. Olive-green upper wall and blue lower wall, split at the same height as outside. One wide window with vertical iron bars and a plain ledge above it, on the right side like outside. Left end: blue metal cabinet with the same bars as the blue door, key rack. Right end: wooden bench, two red fire extinguishers, small desk fan. A blank yellow notice plate and a blank notice board on the wall.
@@ -60,5 +61,5 @@ IMAGES 11 and 12 are PEOPLE. 4:3, plain pure white background, 4 characters in o
 11. (a) ward officer, woman about 35, white shirt, hair in a bun, holding a folder; (b) bank teller, young woman, white blouse and blue scarf; (c) nurse, woman about 40, white uniform and cap; (d) policeman on duty, about 30, plain green uniform without any badge or emblem.
 12. (a) market inspector, man about 45, light-blue shirt, glasses, clipboard; (b) boarding-house landlady, about 60, floral blouse, curly grey hair, key ring; (c) culture-house keeper, cheerful man about 50, beret and brown vest; (d) dentist, man about 35, light-blue scrubs, mask pulled under the chin.
 
-Now draw image 2.
+Now draw image 1.
 ```
