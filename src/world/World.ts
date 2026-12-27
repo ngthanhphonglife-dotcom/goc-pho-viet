@@ -1218,8 +1218,13 @@ export class World {
   private quality: "low" | "med" | "high" = "high";
   get graphics() { return { quality: this.quality, resolution: this.app.renderer.resolution, fps: this.fps, reduceMotion: this.reduceMotion, petals: this.petals.length }; }
 
-  /** Chất lượng hình: thấp = tối đa 1,5 điểm ảnh thật mỗi điểm màn hình, vừa = 2, cao = 3 (máy có bao nhiêu dùng bấy nhiêu). */
-  static resolutionFor(q: "low" | "med" | "high"): number { return Math.min(window.devicePixelRatio || 1, q === "low" ? 1.5 : q === "med" ? 2 : 3); }
+  /** 0.105.2: iPhone 12 trở lên (màn 3x, cạnh ngắn từ 390; 414 là XS Max / 11 Pro Max nên trừ ra): đủ bộ nhớ và sức vẽ để phố nét hơn. */
+  static sharpPhone(): boolean {
+    const side = Math.min(window.screen?.width || innerWidth, window.screen?.height || innerHeight);
+    return /iPhone/.test(navigator.userAgent) && (window.devicePixelRatio || 1) >= 3 && side >= 390 && side !== 414;
+  }
+  /** Chất lượng hình: thấp = tối đa 1,5 điểm ảnh thật mỗi điểm màn hình, vừa = 2 (iPhone 12 trở lên 2,5), cao = 3 (máy có bao nhiêu dùng bấy nhiêu). */
+  static resolutionFor(q: "low" | "med" | "high"): number { return Math.min(window.devicePixelRatio || 1, q === "low" ? 1.5 : q === "high" ? 3 : World.sharpPhone() ? 2.5 : 2); }
   setQuality(q: "low" | "med" | "high"): void {
     const want = World.resolutionFor(q);
     const r = this.app.renderer;
