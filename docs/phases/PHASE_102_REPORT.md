@@ -25,6 +25,10 @@ Làm chiều 27/12 theo lựa chọn của chủ app ("Làm 2 thôi"), trong lú
 
 Tâm giúp nhẹ tay chứ không làm tăng tiền, cân bằng giữ nguyên.
 
+## Trang web (chiều tối 27/12)
+- Chụp lại toàn bộ 40 ảnh hướng dẫn và 10 ảnh ngoài phố từ 0.105.0 (`tests/guide-shots2.spec.ts`), 5 ảnh trong quán (`tools/store/web-inside.mjs`).
+- Sửa tên bảng theo game (Mối làm ăn, Cơ quan phường), nhãn tiếng Anh, chỗ mở "Xem lại hướng dẫn"; thêm Tiết kiệm pin, Giáng sinh và Tết theo ngày thật.
+
 ## Kiểm tra
 - `tests/phase102_story_waiter_inside.spec.ts` (5 bài, dọc và ngang): đạt.
 - Các bài liên quan màn dọc (phase 23, 25, 50, 62, 88, 90, 98 đến 101, bố cục, cỡ máy): đạt. Chưa chạy lại trọn bộ 264 bài sau phase này.
