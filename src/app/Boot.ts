@@ -124,7 +124,8 @@ import { Papers } from "../core/Papers";
 import { OfficesPanel, QuizPanel } from "../screens/OfficePanels";
 import { InsidePanel, type OfficeAct } from "../screens/InsidePanel";
 import { ROOMS, type RoomId } from "../data/rooms";
-import { QUIZ_PASS, office, paper, type PaperId } from "../data/papers";
+import { roomJobs } from "../screens/roomJobs";
+import { QUIZ_PASS, office, paper, type OfficeId, type PaperId } from "../data/papers";
 import { Areas } from "../core/Areas";
 import { Seasons } from "../core/Seasons";
 import { SavesPanel } from "../screens/SavesPanel";
@@ -775,7 +776,7 @@ export class Boot {
     this.upgrades.needPaper = (id, next) => this.papers.upgradeNeeds(id, next);
     this.officesPanel = new OfficesPanel(this.hosts.app, this.papers, () => ({ day: this.state.value.day, minute: this.state.value.minuteOfDay, money: this.state.value.money }), {
       apply: (id) => this.applyPaper(id), quiz: () => void this.takeQuiz(),
-      donate: () => this.donateSchool(), go: (room) => this.goRoom(room),
+      go: (room) => this.goRoom(room),
       ...(this.law.enabled ? { law: () => { this.officesPanel.close(); this.openLaw(); } } : {}),
     });
     this.quizPanel = new QuizPanel(this.hosts.app, this.papers);
@@ -784,6 +785,8 @@ export class Boot {
       act: (kind, arg) => this.officeAct(kind, arg),
       shopName: () => this.achievements.profile.shop || "Chủ quán",
       leave: () => this.leaveRoom(),
+      more: (room, who) => roomJobs(room, { papers: this.papers, health: this.health, debt: this.debt, day: this.state.value.day, minute: this.state.value.minuteOfDay, money: this.state.value.money, law: this.law.enabled, fair: this.fair.enabled, who }),
+      open: (id) => this.openFromRoom(id),
     });
 
     // Phase 15: nhật ký hàng xóm + tặng nước
@@ -2443,7 +2446,8 @@ export class Boot {
   /** Phase 103: bước vào trong. Hết giờ làm việc thì cửa đóng, báo giờ mở. */
   async enterRoom(room: RoomId): Promise<void> {
     if (this.screen !== "game" || this.summarizing || this.talking || this.fader.busy || this.insidePanel.isOpen) return;
-    if (!this.papers.isOpen(room)) { sfx.play("error"); this.ui.toast(`${ROOMS[room].name} đang đóng cửa. Giờ làm việc: ${office(room).hours}`, 3600); return; }
+    const own = ROOMS[room].open, m = this.state.value.minuteOfDay;   // cơ quan theo giờ hành chính; nhà trọ, nhà văn hoá, nha khoa có giờ riêng
+    if (own ? !own.shifts.some(([a, b]) => m >= a && m < b) : !this.papers.isOpen(room as OfficeId)) { sfx.play("error"); this.ui.toast(`${ROOMS[room].name} đang đóng cửa. Giờ làm việc: ${own?.text ?? office(room as OfficeId).hours}`, 3600); return; }
     await InsidePanel.load(room);
     if (this.screen !== "game" || this.fader.busy) return;
     sfx.play("open");
@@ -2464,8 +2468,37 @@ export class Boot {
   private officeBack(): void { if (!this.insidePanel.isOpen) this.officesPanel.show(); }
   private officeAct(kind: OfficeAct, arg: string | number): string | null {
     this.officeNote = "";
-    const ok = kind === "paper" ? this.applyPaper(arg as PaperId) : kind === "tax" ? this.payTax() : kind === "deposit" ? this.bankDeposit(arg as number) : this.bankWithdraw();
+    const ok = kind === "paper" ? this.applyPaper(arg as PaperId) : kind === "tax" ? this.payTax() : kind === "deposit" ? this.bankDeposit(arg as number) : kind === "withdraw" ? this.bankWithdraw()
+      : kind === "rent" ? this.payRentDesk() : kind === "nap" ? this.napRoom() : kind === "meal" ? this.mealRoom() : kind === "donate" ? this.donateSchool() : this.dentist(kind);
     return ok ? this.officeNote || "Xong rồi nhé!" : null;
+  }
+
+  /** Phase 104: từ trong phòng mở bảng khác, đóng lại thì vẫn ở quầy. */
+  private async openFromRoom(id: string): Promise<string | void> {
+    if (id === "quiz") return (await this.takeQuiz()) ?? undefined;
+    if (id === "law") this.lawPanel.show();
+    else if (id === "room") this.roomPanel.show();
+    else if (id === "plans") this.plansPanel.show();
+    else if (id === "fair") this.fairPanel.show();
+    else if (id === "board") this.ui.invoke("quests");
+  }
+  /** Phase 105: trả tiền trọ còn thiếu tận tay Bà Tám. */
+  private payRentDesk(): boolean {
+    const paid = this.debt.repayRent(Infinity);
+    if (!paid) { sfx.play("error"); return false; }
+    sfx.play("buy");
+    this.officeNote = this.debt.arrears ? `Bà nhận ${formatMoney(paid)}. Còn thiếu ${formatMoney(this.debt.arrears)}, thong thả trả sau nghe con.` : "Đủ rồi, cảm ơn con. Buôn bán đắt hàng nha!";
+    this.saveNow();
+    return true;
+  }
+  /** Phase 105: khám răng, lấy cao răng. */
+  private dentist(kind: "dental" | "clean"): boolean {
+    if (!this.health.dentist(kind)) { sfx.play("error"); return false; }
+    sfx.play("buy");
+    this.healthTier = this.health.tier;
+    this.officeNote = kind === "dental" ? `Răng bạn tốt lắm. Hẹn ${HEALTH.dental.days} ngày nữa khám lại nhé.` : "Sạch rồi nhé! Nhớ đánh răng ngày hai lần.";
+    this.saveNow();
+    return true;
   }
 
   applyPaper(id: PaperId): boolean {
@@ -2480,7 +2513,8 @@ export class Boot {
     return true;
   }
 
-  async takeQuiz(): Promise<void> {
+  /** Trả về lời người trực khi làm bài ngay trong trạm y tế. */
+  async takeQuiz(): Promise<string | void> {
     const why = this.papers.blocked("food");
     if (why) { sfx.play("error"); this.ui.toast(why); return; }
     this.officesPanel.close();
@@ -2489,10 +2523,11 @@ export class Boot {
     if (right !== null) {
       const ok = right >= QUIZ_PASS;
       sfx.play(ok ? "quest" : "error");
-      this.ui.toast(ok ? `Đúng ${right}/3 — đạt! Đã ký cam kết an toàn thực phẩm.` : `Đúng ${right}/3 — chưa đạt, làm lại nhé.`, 2600);
       this.saveNow();
+      if (this.insidePanel.isOpen) return ok ? `Đúng ${right}/3, đạt rồi! Bạn đã ký cam kết an toàn thực phẩm.` : `Đúng ${right}/3, chưa đạt. Bạn xem lại rồi làm lại nhé.`;
+      this.ui.toast(ok ? `Đúng ${right}/3 — đạt! Đã ký cam kết an toàn thực phẩm.` : `Đúng ${right}/3 — chưa đạt, làm lại nhé.`, 2600);
     }
-    this.officesPanel.show();
+    this.officeBack();
   }
 
   /** Phase 36: gửi tiết kiệm. */
@@ -2516,13 +2551,14 @@ export class Boot {
     return true;
   }
   /** Phase 36: ủng hộ quỹ khuyến học. */
-  donateSchool(): void {
+  donateSchool(): boolean {
     const why = this.papers.donateBlocked();
-    if (why || !this.papers.donate()) { sfx.play("error"); this.ui.toast(why ?? "Chưa ủng hộ được."); return; }
+    if (why || !this.papers.donate()) { sfx.play("error"); this.ui.toast(why ?? "Chưa ủng hộ được."); return false; }
     sfx.play("quest");
-    this.ui.toast("Cảm ơn quán đã ủng hộ quỹ khuyến học! Uy tín +2", 2800);
+    this.officeSay("Cảm ơn quán đã ủng hộ quỹ khuyến học! Uy tín +2", "Cảm ơn quán! Mấy đứa nhỏ có thêm sách vở. Uy tín +2.");
     this.saveNow();
-    this.officesPanel.show();
+    this.officeBack();
+    return true;
   }
 
   payTax(): boolean {
@@ -3433,30 +3469,34 @@ export class Boot {
       this.saveNow();
     }
   }
+  /** Đang ở quầy Bà Tám thì bà nói, đang mở bảng Phòng trọ thì hiện dòng báo. */
+  private roomSay(text: string, voice: string): void { if (this.insidePanel.isOpen && !this.roomPanel.isOpen) this.officeNote = voice; else this.ui.toast(text, 2800); }
   /** Chợp mắt ở phòng trọ. */
-  napRoom(): void {
+  napRoom(): boolean {
     const s = this.state.value, why = this.health.napBlocked(s.day, s.minuteOfDay);
-    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    if (why) { sfx.play("error"); this.ui.toast(why); return false; }
     this.health.nap(s.day);
     this.time.set(s.day, s.minuteOfDay + HEALTH.nap.minutes);
     this.healthAt = { day: s.day, minute: this.state.value.minuteOfDay };
     this.healthTier = this.health.tier;
     sfx.play("done");
-    this.ui.toast(`Khoẻ hơn hẳn! Sức khoẻ ${Math.round(this.health.energy)}/100`, 3000);
+    this.roomSay(`Khoẻ hơn hẳn! Sức khoẻ ${Math.round(this.health.energy)}/100`, `Dậy rồi hả con? Trông khoẻ hẳn ra. Sức khoẻ ${Math.round(this.health.energy)}/100.`);
     this.saveNow();
     if (this.roomPanel.isOpen) this.roomPanel.render();
+    return true;
   }
   /** Ăn một bữa cơm bình dân. */
-  mealRoom(): void {
+  mealRoom(): boolean {
     const s = this.state.value, why = this.health.mealBlocked(s.day, s.minuteOfDay, s.money);
-    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    if (why) { sfx.play("error"); this.ui.toast(why); return false; }
     this.health.meal(s.day, s.minuteOfDay);
     this.state.update((x) => { x.money -= HEALTH.meal.cost; });
     this.healthTier = this.health.tier;
     sfx.play("coin");
-    this.ui.toast(`Lại sức rồi! Sức khoẻ ${Math.round(this.health.energy)}/100`, 2600);
+    this.roomSay(`Lại sức rồi! Sức khoẻ ${Math.round(this.health.energy)}/100`, `Ăn no mới có sức mà bán. Sức khoẻ ${Math.round(this.health.energy)}/100.`);
     this.saveNow();
     if (this.roomPanel.isOpen) this.roomPanel.render();
+    return true;
   }
   /** Sắm đồ cho phòng trọ. */
   buyRoom(id: string): void {
@@ -3789,11 +3829,11 @@ export class Boot {
     if (this.screen !== "game") return;
     await this.reward(this.quests.event("visit", h.id));
     await this.progress();
-    if (h.id === "home" && this.health.enabled) { this.roomPanel.show(); return; }   // Phase 49: về phòng trọ
+    if (h.id === "home" && this.health.enabled) { await this.enterRoom("home"); return; }   // Phase 105: vào nhà trọ gặp Bà Tám
     if (h.id === "forrent" && this.dream.enabled) { this.dreamPanel.show(); return; }   // Phase 50: mặt bằng cho thuê
     if (h.id === "rival") { this.rivalPanel.show(); return; }   // Phase 56: quán đối diện
     if (h.action === "shop") this.showShop(); // đã đứng ở tiệm
-    else if (h.action === "offices" && h.id in ROOMS) await this.enterRoom(h.id as RoomId);   // Phase 103: vào bên trong
+    else if (h.id !== "home" && h.id in ROOMS) await this.enterRoom(h.id as RoomId);   // Phase 103: vào bên trong
     else if (h.action === "offices") this.officesPanel.show(h.id);   // Phase 36: cuộn tới đúng cơ quan vừa chạm
     else if (h.action === "market") this.showMarket();
     else if (h.action === "fruit") this.showFruit();

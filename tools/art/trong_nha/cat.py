@@ -31,3 +31,24 @@ for (c, m, near), n in zip(parts("desks_a.png", 4, 40000), D):
         for a in (c, m, near): a[y0:, R - k:R + 1] = a[y0:, L:L + k + 1][:, ::-1]
     yy, xx = np.mgrid[:h, :w]; save(c, m, "desk_" + n, near & (yy > h * .55) if n == "yte" else near & (yy > h * .92))
 for (c, m, near), n in zip(parts("people_a.png", 4, 40000), P): save(c, m, "staff_" + n, hand(c, near, n), 14)
+D2 = ["qltt", "home", "nhavanhoa", "nhakhoa"]      # phase 104–105: tấm 10 và 12
+for (c, m, near), n in zip(parts("desks_b.png", 4, 40000), D2):
+    h, w = near.shape; yy, xx = np.mgrid[:h, :w]; save(c, m, "desk_" + n, near & (yy > h * .55) if n == "home" else None)
+for (c, m, near), n in zip(parts("people_b.png", 4, 40000), D2): save(c, m, "staff_" + n, hand(c, near, n), 14)
+def panel(n, poly, tex, tone, lines=(), ln=(75, 45, 40)):
+    """Bàn hở gầm thì thấy người ngồi sau không có chân: thêm tấm chắn giữa hai chân trước (toạ độ điểm ảnh).
+    tex = mảng lấy vân gỗ [x0, x1, y0, y1], hoặc None thì sơn màu tone."""
+    p = OUT + "desk_" + n + ".webp"; a = np.array(Image.open(p).convert("RGBA")).astype(np.float32); h, w = a.shape[:2]; P = np.array(poly, np.int32)
+    x0, y0 = P.min(0); x1, y1 = P.max(0); W, Hh = x1 - x0 + 1, y1 - y0 + 1
+    if tex: t = a[tex[2]:tex[3], tex[0]:tex[1], :3]; t = np.concatenate([t if i % 2 == 0 else t[:, ::-1] for i in range(-(-Hh // t.shape[0]))])[:Hh]; t = cv2.resize(t, (int(W), int(Hh)))
+    else: t = np.full((Hh, W, 3), tone, np.float32) + cv2.resize(np.random.default_rng(5).normal(0, 2.4, (5, 14)).astype(np.float32), (int(W), int(Hh)), interpolation=cv2.INTER_CUBIC)[..., None]
+    t = t * np.linspace(.93, 1, Hh)[:, None, None]; t[:12] *= np.linspace(.82, 1, 12)[:, None, None]
+    c = a.copy(); c[y0:y1 + 1, x0:x1 + 1, :3] = t; c[..., 3] = 255; m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [P], 255, cv2.LINE_AA); k = (m / 255.)[..., None]; a = a * (1 - k) + c * k; a = a.clip(0, 255).astype(np.uint8).copy()
+    cv2.polylines(a, [P], True, ln + (255,), 3, cv2.LINE_AA)
+    for q in lines: cv2.line(a, q[0], q[1], ln + (255,), 2, cv2.LINE_AA)
+    Image.fromarray(a).save(p, quality=90, method=6)
+def leg(n, box, tone):     # chân bàn trắng bị ăn mất ruột khi bỏ nền trắng
+    p = OUT + "desk_" + n + ".webp"; a = np.array(Image.open(p).convert("RGBA")).astype(np.float32); x0, y0, x1, y1 = box; d = a[y0:y1, x0:x1]; al = d[..., 3:] / 255; d[..., :3] = d[..., :3] * al + np.array(tone, np.float32) * (1 - al); d[..., 3] = 255; Image.fromarray(a.astype(np.uint8)).save(p, quality=95, method=6)
+leg("yte", (36, 306, 66, 540), (236, 242, 242)); leg("yte", (901, 306, 930, 540), (236, 242, 242))
+panel("yte", [(67, 306), (899, 306), (899, 524), (67, 524)], None, (222, 232, 233), [((345, 308), (345, 522)), ((621, 308), (621, 522))], (58, 70, 80))
+panel("home", [(80, 222), (863, 222), (872, 459), (72, 459)], (90, 850, 180, 216), None)

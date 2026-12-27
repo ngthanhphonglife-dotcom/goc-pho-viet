@@ -61,7 +61,8 @@ test("Phase 49: sức khoẻ, mệt thì pha chậm, kiệt sức, phòng trọ,
   expect(await G(page, "[s.minuteOfDay >= H(11, 47), Math.round(s.health.energy), HL.faintedToday(1), s.health.low]")).toEqual([true, 25, true, 1]);
 
   // --- phòng trọ: về nhà ở đầu phố (hoặc chạm thanh sức khoẻ) ---
-  await G(page, "(b.visit(w.hotspots.find((h) => h.id === 'home')), 0)");
+  await G(page, "(b.visit(w.hotspots.find((h) => h.id === 'home')), 0)");   // Phase 105: gặp Bà Tám trước, rồi lên phòng
+  await page.locator('[data-name="Inside"] [data-task="room"]').tap();
   const room = page.locator('[data-name="Room"]');
   await expect(room.locator('[data-room="pic"] img.rm-base')).toBeVisible();
   await expect(room.locator('[data-room="energy"]')).toContainText("Sức khoẻ 25/100");
@@ -87,6 +88,8 @@ test("Phase 49: sức khoẻ, mệt thì pha chậm, kiệt sức, phòng trọ,
   expect(await G(page, "[HL.comfort, s.money]")).toEqual([12, money0 - 35_000 - 450_000]);
   await page.screenshot({ path: shot(info, "phong_tro") });
   await room.locator('[data-panel="close"]').tap();
+  await page.locator('[data-name="Inside"] [data-in="out"]').tap();
+  await page.waitForFunction(() => !(window as any).__gpv.boot.insidePanel.isOpen && !(window as any).__gpv.boot.fader.busy);
 
   // --- chạm thanh sức khoẻ cũng mở phòng trọ ---
   await bar.click();

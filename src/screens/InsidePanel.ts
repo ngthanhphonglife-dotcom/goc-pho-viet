@@ -12,18 +12,23 @@ import { button, el, img, wait } from "./dom";
 const ART = import.meta.env.BASE_URL + "art/inside/", HUD = import.meta.env.BASE_URL + "art/hud/";
 const PIC = { w: 2395, h: 1104 }, DESK = { w: 600, floor: 1010 };
 
-export type OfficeAct = "paper" | "tax" | "deposit" | "withdraw";
+export type OfficeAct = "paper" | "tax" | "deposit" | "withdraw" | "rent" | "nap" | "meal" | "donate" | "dental" | "clean";
 export interface InsideHooks {
   top(): { minute: number; money: number; rain: boolean };
   /** Làm việc thật. Trả về lời người trực nói, null = chưa làm được. */
   act(kind: OfficeAct, arg: string | number): string | null;
   shopName(): string;
+  /** Phase 104: việc riêng của nơi này, ngoài giấy tờ. */
+  more(room: RoomId, who: [string, string]): Job[];
+  /** Mở một bảng khác đè lên phòng (Sổ trật tự, bài hỏi, phòng riêng…). Trả về lời người trực nói sau đó (nếu có). */
+  open(id: string): Promise<string | void>;
   leave(): void;
 }
-interface Job {
+export interface Job {
   id: string; name: string; sub: string; /** chữ bên phải: giá, hoặc tình trạng */ tag: string; ok: boolean; done?: boolean;
   /** tờ đơn: các dòng, chữ trên nút, chữ trên dấu */
-  rows: [string, string][]; go: string; stamp: string; kind: OfficeAct; arg: string | number;
+  rows: [string, string][]; go: string; stamp: string; kind: OfficeAct | "open" | "read"; arg: string | number;
+  /** làm ngay khi chạm, không qua tờ đơn */ now?: boolean; /** kind "read": các dòng để đọc */ list?: string[];
 }
 
 export class InsidePanel {
@@ -31,13 +36,14 @@ export class InsidePanel {
   room: RoomId = "ubnd";
   private scene: HTMLElement; private bg: HTMLElement; private pic: HTMLImageElement; private who: HTMLImageElement; private desk: HTMLImageElement; private door: HTMLButtonElement; private signs: HTMLElement;
   private clock: HTMLElement; private money: HTMLElement; private say: HTMLElement; private name: HTMLElement; private role: HTMLElement; private box: HTMLElement;
-  private busy = false;
+  private busy = false; private night: HTMLElement; private poll = 0; private sig = "";
 
   constructor(host: HTMLElement, private papers: Papers, private h: InsideHooks) {
     this.el = el("div", "overlay inside", host); this.el.dataset.name = "Inside"; this.el.hidden = true;
     this.scene = el("div", "in-scene", this.el);
     this.bg = el("div", "in-bg", this.scene);
     this.pic = img("data:,", "in-pic", this.bg); this.pic.removeAttribute("src");
+    this.night = el("div", "in-night", this.bg);
     this.signs = el("div", "", this.bg);
     el("i", "in-tint", this.bg);
     this.door = el("button", "in-door", this.bg); this.door.type = "button"; this.door.dataset.in = "door"; this.door.setAttribute("aria-label", "Ra phố");
@@ -69,16 +75,21 @@ export class InsidePanel {
     this.pic.src = `${ART}room_${room}.webp`; this.desk.src = `${ART}desk_${room}.webp`; this.who.src = `${ART}staff_${room}.webp`;
     this.name.textContent = d.staff; this.role.textContent = d.desk;
     this.signs.replaceChildren();
-    for (const [t, x, y, w, h, z] of d.signs) {
+    const at = (n: HTMLElement, x: number, y: number, w: number, h: number): void => { Object.assign(n.style, { left: `calc(${x} * var(--b))`, top: `calc(${y} * var(--b))`, width: `calc(${w} * var(--b))`, height: `calc(${h} * var(--b))` }); };
+    this.night.replaceChildren(); for (const g of d.glass ?? []) at(el("i", "", this.night), ...g);
+    for (const [t, x, y, w, h, z, ink] of d.signs) {
       const s = el("span", "in-sign", this.signs, t);
-      Object.assign(s.style, { left: `calc(${x} * var(--b))`, top: `calc(${y} * var(--b))`, width: `calc(${w} * var(--b))`, height: `calc(${h} * var(--b))`, fontSize: `calc(${z} * var(--b))` });
+      at(s, x, y, w, h); s.style.fontSize = `calc(${z} * var(--b))`; if (ink) s.style.color = ink;
     }
-    const [x, y, w, h] = d.door; Object.assign(this.door.style, { left: `calc(${x} * var(--b))`, top: `calc(${y} * var(--b))`, width: `calc(${w} * var(--b))`, height: `calc(${h} * var(--b))` });
+    at(this.door, ...d.door);
     this.el.hidden = false; this.el.classList.add("open"); this.el.parentElement?.classList.add("in-cafe");
     this.layout(); this.list(d.hello);
+    // bảng khác đè lên phòng có thể đổi tiền, giờ, sức khoẻ: danh sách việc tự làm mới
+    window.clearInterval(this.poll); this.poll = window.setInterval(() => { if (this.busy || this.el.hidden) return; this.topbar(); if (this.el.dataset.view === "list" && this.sign() !== this.sig) this.list(this.say.textContent ?? ""); }, 400);
   }
   close(): void {
     if (this.el.hidden) return;
+    window.clearInterval(this.poll);
     this.el.classList.remove("open"); this.el.hidden = true; this.el.parentElement?.classList.remove("in-cafe");
     for (const i of [this.pic, this.desk, this.who]) i.removeAttribute("src");   // trả bộ nhớ tranh phòng
   }
@@ -101,7 +112,8 @@ export class InsidePanel {
   private topbar(): void {
     const t = this.h.top();
     this.clock.textContent = formatClock(t.minute); this.money.textContent = formatMoney(t.money);
-    this.el.dataset.rain = String(t.rain);
+    this.el.dataset.rain = String(t.rain); this.el.dataset.sky = t.minute >= 18 * 60 + 30 || t.minute < 5 * 60 + 30 ? "night" : t.minute >= 17 * 60 + 30 ? "dusk" : "day";
+    const ic = HUD + (t.rain ? "ic_rain" : this.el.dataset.sky === "night" ? "ic_moon" : "ic_sun") + ".png", im = this.clock.parentElement!.querySelector("img")!; if (im.getAttribute("src") !== ic) im.src = ic;
   }
 
   /** Những việc làm được ở quầy này. */
@@ -113,8 +125,9 @@ export class InsidePanel {
         id: p.id, name: p.name, sub: have || why === "Hồ sơ đang chờ kết quả" || !why ? (st === "none" || have ? p.why : P.statusText(p.id)) : why, ok: !why, done: have,
         tag: have ? "✓ Đã có" : st === "pending" ? "Đang chờ" : p.fee ? formatMoney(p.fee) : "Miễn phí",
         rows: [who, ["Việc", renew ? "Gia hạn" : "Cấp mới"], ["Lệ phí", p.fee ? formatMoney(p.fee) : "Miễn phí"], ["Kết quả", p.wait ? `Sau ${p.wait} ngày` : "Nhận ngay"], ["Thời hạn", p.valid ? `${p.valid} ngày` : "Lâu dài"]],
-        go: p.fee ? `Nộp đơn · ${formatMoney(p.fee)}` : "Nộp đơn", stamp: p.wait ? "ĐÃ NHẬN" : "ĐÃ CẤP", kind: "paper", arg: p.id,
+        go: p.fee ? `Nộp đơn · ${formatMoney(p.fee)}` : "Nộp đơn", stamp: p.wait ? "ĐÃ NHẬN" : "ĐÃ CẤP", kind: p.id === "food" ? "open" : "paper", arg: p.id === "food" ? "quiz" : p.id,
       });
+      if (p.id === "food" && !have) out[out.length - 1].tag = "Làm bài";
     }
     if (this.room === "ubnd") {
       const owed = P.taxOwed, why = P.taxBlocked();
@@ -132,30 +145,39 @@ export class InsidePanel {
       const why = P.bankBlocked("out", sv);
       out.push({ id: "withdraw", name: "Rút tiền gửi", sub: why ?? "Rút hết, nhận tiền ngay.", ok: !why, tag: sv ? formatMoney(sv) : "", rows: [who, ["Số tiền rút", formatMoney(sv)]], go: `Rút ${formatMoney(sv)}`, stamp: "ĐÃ CHI", kind: "withdraw", arg: 0 });
     }
-    return out;
+    return [...out, ...this.h.more(this.room, who)];
   }
+  private sign(): string { return this.jobs().map((j) => [j.id, j.name, j.sub, j.tag, j.ok].join("|")).join("~"); }
 
   /** Danh sách việc. */
   private list(say: string): void {
     this.topbar(); this.say.textContent = say; this.el.dataset.view = "list";
-    this.box.replaceChildren();
+    this.box.replaceChildren(); this.sig = this.sign();
     for (const j of this.jobs()) {
       const b = el("button", "in-job" + (j.done ? " done" : ""), this.box); b.type = "button"; b.dataset.task = j.id; b.disabled = !j.ok;
       const t = el("span", "in-jt", b); el("b", "", t, j.name); el("em", "", t, j.sub);
       if (j.tag) el("span", "in-tag", b, j.tag);
-      b.addEventListener("click", () => { if (this.busy) return; sfx.play("open"); this.form(j); });
+      b.addEventListener("click", () => { if (this.busy) return; if (j.kind === "open") void this.go(j); else if (j.now) { const said = this.h.act(j.kind as OfficeAct, j.arg); this.list(said ?? "Chưa làm được việc này, bạn xem lại giúp nhé."); } else { sfx.play("open"); this.form(j); } });
     }
     this.box.scrollTop = 0;
   }
 
+  /** Mở bảng khác đè lên phòng, đóng lại thì vẫn đang đứng ở quầy. */
+  private async go(j: Job): Promise<void> {
+    sfx.play("open");
+    const said = await this.h.open(String(j.arg));
+    if (this.isOpen && said) this.list(said);
+  }
   /** Tờ đơn trên bàn: xem lại rồi nộp. */
   private form(j: Job): void {
-    this.el.dataset.view = "form"; this.say.textContent = j.kind === "paper" ? "Bạn xem lại đơn giúp tôi nhé." : "Bạn kiểm tra lại số tiền nhé.";
+    this.el.dataset.view = "form"; this.say.textContent = j.kind === "paper" ? "Bạn xem lại đơn giúp tôi nhé." : j.kind === "read" ? "Bạn đọc kỹ nhé, làm đúng là yên tâm bán." : "Bạn kiểm tra lại số tiền nhé.";
     this.box.replaceChildren();
     const p = el("div", "in-paper", this.box); p.dataset.task = j.id;
     el("strong", "", p, j.name);
     for (const [k, v] of j.rows) { const r = el("div", "in-row", p); el("span", "", r, k); el("b", "", r, v); }
+    if (j.list) { const ol = el("ol", "in-rules", p); for (const t of j.list) el("li", "", ol, t); }
     const acts = el("div", "in-acts", this.box);
+    if (j.kind === "read") { button("primary", acts, "Tôi nhớ rồi", () => { sfx.play("close"); this.list("Cảm ơn bạn. Bạn cần gì nữa không?"); }).dataset.in = "back"; return; }
     button("", acts, "Để sau", () => { if (this.busy) return; sfx.play("close"); this.list("Bạn cần làm việc gì khác không?"); }).dataset.in = "back";
     const ok = button("primary", acts, j.go, () => void this.submit(j, p)); ok.dataset.in = "ok";
   }
@@ -163,7 +185,7 @@ export class InsidePanel {
   private async submit(j: Job, paper: HTMLElement): Promise<void> {
     if (this.busy) return;
     this.busy = true;
-    const said = this.h.act(j.kind, j.arg);
+    const said = this.h.act(j.kind as OfficeAct, j.arg);
     if (said === null) { this.busy = false; this.list("Chưa làm được việc này, bạn xem lại giúp nhé."); return; }
     this.topbar();
     this.box.querySelectorAll<HTMLButtonElement>(".in-acts .btn").forEach((b) => { b.disabled = true; });
@@ -173,5 +195,5 @@ export class InsidePanel {
     if (this.isOpen) this.list(said);
   }
   /** Mở thẳng tờ đơn (chỉ dẫn, bài test). */
-  pick(id: PaperId | string): void { const j = this.jobs().find((x) => x.id === id); if (j?.ok) this.form(j); }
+  pick(id: PaperId | string): void { const j = this.jobs().find((x) => x.id === id); if (j?.ok && j.kind !== "open") this.form(j); }
 }

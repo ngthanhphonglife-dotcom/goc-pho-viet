@@ -11,13 +11,13 @@ const play = async (page: Page) => {
 const box = (page: Page) => page.locator('[data-name="Inside"]');
 
 test("Phase 103: hết giờ thì cửa đóng; trong giờ chạm toà nhà là vào trong, đủ tranh, không gì tràn màn", async ({ page }, info) => {
-  const errors = await boot(page, info.project.metadata?.safe as Safe, { zones: true });
+  const errors = await boot(page, info.project.metadata?.safe as Safe, { zones: true, debt: true, law: true, fair: true, health: true } as any);
   await play(page);
   await G(page, "(t.set(1, 6 * 60), b.visit(w.hotspots.find((h) => h.id === 'ubnd')), 0)");
   await expect(page.locator(".toast")).toContainText("UBND phường Hiên Nhà đang đóng cửa");
   expect(await G(page, "b.insidePanel.isOpen")).toBe(false);
   await G(page, "(t.set(1, 9 * 60), st.update((d) => { d.money = 3_000_000; }), 0)");
-  for (const [id, who, n] of [["ubnd", "Chị Thảo", 4], ["nganhang", "Chị Ngân", 4]] as const) {
+  for (const [id, who, n] of [["ubnd", "Chị Thảo", 4], ["nganhang", "Chị Ngân", 4], ["yte", "Cô Hoà", 2], ["congan", "Anh Dũng", 2], ["qltt", "Chú Quang", 2], ["home", "Bà Tám", 4], ["nhavanhoa", "Chú Lộc", 4], ["nhakhoa", "Bác sĩ Khánh", 2]] as const) {
     await G(page, `(b.visit(w.hotspots.find((h) => h.id === '${id}')), 0)`);
     await expect(box(page)).toBeVisible();
     await page.waitForFunction(() => !(window as any).__gpv.boot.fader.busy);
@@ -69,7 +69,7 @@ test("Phase 103: nộp đơn ở quầy, đóng dấu, gửi rút tiền; chạm
   // bảng Cơ quan phường: chỉ xem, có nút đi tới
   await G(page, "(b.officesPanel.show(), 0)");
   const off = page.locator('[data-name="Offices"]');
-  await expect(off.locator("[data-go]")).toHaveCount(4);
+  await expect(off.locator("[data-go]")).toHaveCount(8);   // Phase 104–105: cơ quan nào cũng làm việc bên trong
   await off.locator('[data-go="nganhang"]').tap();
   await expect(box(page)).toBeVisible({ timeout: 30_000 });
   expect(await G(page, "b.insidePanel.room")).toBe("nganhang");
@@ -77,21 +77,21 @@ test("Phase 103: nộp đơn ở quầy, đóng dấu, gửi rút tiền; chạm
 });
 
 test("Phase 103: tiếng Anh đủ trong phòng", async ({ page }, info) => {
-  await boot(page, info.project.metadata?.safe as Safe, { zones: true });
+  await boot(page, info.project.metadata?.safe as Safe, { zones: true, debt: true, law: true, fair: true, health: true } as any);
   await page.evaluate(() => { sessionStorage.setItem("gpv.test.keep", "1"); localStorage.setItem("gpv.settings", JSON.stringify({ ...JSON.parse(localStorage.getItem("gpv.settings") ?? "{}"), lang: "en", heatV: 1 })); });
   await page.reload();
   await page.waitForFunction(() => (window as any).__gpv?.ready === true, null, { timeout: 240_000 });
   await play(page);
-  await G(page, "(t.set(1, 9 * 60), st.update((d) => { d.money = 3_000_000; }), 0)");
-  for (const [room, task] of [["ubnd", "sidewalk"], ["nganhang", "account"]]) {
+  await G(page, "(t.set(1, 9 * 60), st.update((d) => { d.money = 3_000_000; d.health = { energy: 60 }; d.debt = { arrears: 350_000, lateWeeks: 1 }; }), 0)");
+  for (const [room, task] of [["ubnd", "sidewalk"], ["nganhang", "account"], ["yte", "health"], ["congan", "fire"], ["qltt", "price"], ["qltt", "rules"], ["home", "rent"], ["home", "nap"], ["nhavanhoa", "donate"], ["nhakhoa", "dental"], ["nhakhoa", "clean"]]) {
     await G(page, `b.enterRoom('${room}')`);
     await page.waitForTimeout(400);
-    const vi = () => page.evaluate(() => [...document.querySelectorAll('[data-name="Inside"] *')].filter((e) => !e.children.length).map((e) => e.textContent ?? "").filter((t) => /[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i.test(t.replace(/Hiên Nhà|HIÊN NHÀ|Ms\. \S+|\d[\d.]*đ|Corner Café/g, ""))));
+    const vi = () => page.evaluate(() => [...document.querySelectorAll('[data-name="Inside"] *')].filter((e) => !e.children.length).map((e) => e.textContent ?? "").filter((t) => /[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i.test(t.replace(/Hiên Nhà|HIÊN NHÀ|(?:Ms|Mrs|Mr|Dr)\. \S+|Officer Dũng|Bà Tám|BÀ TÁM|Sổ|\d[\d.]*đ|Corner Café/g, ""))));
     expect(await vi(), room).toEqual([]);
     await box(page).locator(`.in-job[data-task="${task}"]`).tap();
     await page.waitForTimeout(150);
     expect(await vi(), room + " đơn").toEqual([]);
-    await box(page).locator('[data-in="ok"]').tap();
+    const ok = box(page).locator('[data-in="ok"]'); if (await ok.count()) await ok.tap(); else if (await box(page).getAttribute("data-view") === "form") await box(page).locator('[data-in="back"]').tap();
     await page.waitForFunction(() => document.querySelector<HTMLElement>('[data-name="Inside"]')?.dataset.view === "list");
     await page.waitForTimeout(150);
     expect(await vi(), room + " xong").toEqual([]);

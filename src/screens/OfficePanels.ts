@@ -46,7 +46,7 @@ export function renderPapers(page: HTMLElement, papers: Papers, go: () => void):
 /** Khu hành chính phường: 4 cơ quan, giờ làm việc, việc làm được ở từng nơi. */
 export class OfficesPanel extends Modal {
   constructor(host: HTMLElement, private papers: Papers, private clock: () => { day: number; minute: number; money: number },
-    private act: { apply: (id: PaperId) => void; quiz: () => void; law?: () => void; donate?: () => void; /** Phase 103: đi tới nơi rồi vào trong */ go?: (room: RoomId) => void }) { super(host, "Cơ quan phường", "Offices"); }
+    private act: { apply: (id: PaperId) => void; quiz: () => void; law?: () => void; /** Phase 103: đi tới nơi rồi vào trong */ go?: (room: RoomId) => void }) { super(host, "Cơ quan phường", "Offices"); }
 
   /** focus: id cơ quan (hoặc hotspot ubnd / yte / congan / nganhang / qltt) để cuộn tới thẻ đó. */
   show(focus?: string): void {
@@ -83,8 +83,8 @@ export class OfficesPanel extends Modal {
         }
       }
       if (o.id === "nganhang") this.bankRow(c);
-      if (room) { const b = button("primary", el("div", "of-go", c), o.id === room ? "Đi tới đó" : `Làm tại ${ROOMS[room].name}`, () => this.act.go?.(room)); b.dataset.go = o.id; }
       if (o.id === "truong") this.schoolRow(c);
+      if (room) { const b = button("primary", el("div", "of-go", c), o.id === room ? "Đi tới đó" : `Làm tại ${ROOMS[room].name}`, () => this.act.go?.(room)); b.dataset.go = o.id; }
       if (o.id === "thue") {
         const owed = this.papers.taxOwed, why = this.papers.taxBlocked();
         const row = el("div", "of-row", c);
@@ -120,9 +120,7 @@ export class OfficesPanel extends Modal {
     el("strong", "", t, "Ủng hộ quỹ khuyến học");
     const why = this.papers.donateBlocked();
     el("span", "", t, `Mỗi tuần một lần · +${DONATE.rep} uy tín` + (why && why !== "Ngoài giờ làm việc" ? " · " + why : ""));
-    const b = button("primary", row, formatMoney(DONATE.amount), () => this.act.donate?.());
-    b.dataset.apply = "donate";
-    b.disabled = why !== null;
+    el("span", "of-fee", row, formatMoney(DONATE.amount));   // Phase 105: ủng hộ ở Nhà văn hoá
   }
 }
 

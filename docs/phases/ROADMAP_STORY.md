@@ -33,5 +33,5 @@ Hướng mới theo yêu cầu của chủ dự án (05/10/2026): game phải c�
 | Phase | Nội dung | Trạng thái |
 |---|---|---|
 | 103 | Vào trong UBND và ngân hàng làm thủ tục tại quầy | Xong (0.106.0) |
-| 104 | Trạm y tế, Công an phường, Đội quản lý thị trường | Đang làm |
-| 105 | Nhà trọ, Nhà văn hoá, Nha khoa | Đang làm |
+| 104 | Trạm y tế, Công an phường, Đội quản lý thị trường | Xong (0.107.0) |
+| 105 | Nhà trọ, Nhà văn hoá, Nha khoa | Xong (0.107.0) |

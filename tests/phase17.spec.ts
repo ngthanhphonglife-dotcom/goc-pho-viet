@@ -85,20 +85,25 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   await expect(off.locator('[data-paper="sidewalk"]')).toContainText("Còn hạn tới hết Ngày 7");
   await inRoom(page, "ubnd", "sidewalk"); // gia hạn khi còn hạn → cộng nối tiếp
   expect(await G(page, "[P.doc('sidewalk').until, s.money]")).toEqual([14, m0 - 100_000]);
-  await G(page, "b.officesPanel.show()");
-  await expect(off.locator('[data-apply="food"]')).toBeDisabled(); // chưa có giấy khám
-  await off.locator('[data-apply="health"]').tap();
+  const inside = page.locator('[data-name="Inside"]');
+  await G(page, "b.enterRoom('yte')");
+  await expect(inside.locator('[data-task="food"]')).toBeDisabled(); // chưa có giấy khám
+  await inside.locator('[data-in="out"]').tap();
+  await inRoom(page, "yte", "health");
   expect(await G(page, "[P.status('health'), P.doc('health').until]")).toEqual(["valid", 30]);
   await inRoom(page, "ubnd", "biz");
   expect(await G(page, "[P.status('biz'), P.doc('biz'), P.blocked('biz')]")).toEqual(["pending", { readyDay: 2 }, "Hồ sơ đang chờ kết quả"]);
   await G(page, "b.officesPanel.show()");
   await expect(off.locator('[data-paper="biz"]')).toContainText("Đang chờ");
-  await off.locator('[data-apply="fire"]').tap();
+  await inRoom(page, "congan", "fire");
   expect(await G(page, "[P.status('fire'), s.money]")).toEqual(["valid", m0 - 100_000 - 80_000 - 100_000 - 150_000]);
+  await G(page, "b.officesPanel.show()");
   await expect(off.locator('[data-paper="fire"]')).toContainText("✓ Đã có");
+  await page.waitForTimeout(350);
+  await G(page, "(b.officesPanel.close(), b.enterRoom('yte'))");
 
   // --- bài hỏi nhanh an toàn thực phẩm: sai hết → không cấp; đúng → cấp ---
-  await off.locator('[data-apply="food"]').tap();
+  await inside.locator('[data-task="food"]').tap();
   await expect(quiz).toBeVisible();
   await expect(quiz.locator(".qz-q")).toHaveCount(3);
   await expect(quiz.locator('[data-panel="submit"]')).toBeDisabled(); // chưa chọn đủ
@@ -108,16 +113,15 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   for (let i = 0; i < 3; i++) await quiz.locator(`[data-q="${i}"] [data-opt="${(answers[i] + 1) % 3}"]`).tap(); // cố tình sai
   await quiz.locator('[data-panel="submit"]').tap();
   await expect(quiz).toBeHidden();
-  await expect(page.locator(".toast")).toContainText("chưa đạt");
+  await expect(inside.locator(".in-say")).toContainText("chưa đạt");
   expect(await G(page, "[P.status('food'), P.trustMul]")).toEqual(["none", 1]);
-  await expect(off).toBeVisible();
-  await off.locator('[data-apply="food"]').tap();
+  await inside.locator('[data-task="food"]').tap();
   for (let i = 0; i < 3; i++) await quiz.locator(`[data-q="${i}"] [data-opt="${i === 0 ? (answers[0] + 1) % 3 : answers[i]}"]`).tap(); // đúng 2/3 → đạt
   await quiz.locator('[data-panel="submit"]').tap();
   await expect(quiz).toBeHidden();
   expect(await G(page, "[P.status('food'), P.trustMul]")).toEqual(["valid", 1.05]);
   expect(await G(page, "(t.forced = 'sunny', t.set(1, H(7)), cs.rate())")).toBeCloseTo(3.2 * 1.08 ** 0 * 1.05, 5); // khách yên tâm +5%
-  await G(page, "b.officesPanel.close()");
+  await G(page, "b.closeRoom()");
 
   // --- có giấy phép vỉa hè: đặt đồ trang trí được ---
   expect(await G(page, "(b.placeDecor('pot_small'), [b.decor.placed.length, w.editMode])")).toEqual([1, true]);

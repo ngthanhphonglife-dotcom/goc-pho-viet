@@ -117,13 +117,13 @@ export async function enterDemo(page: Page) {
 export const screen = (page: Page) => page.evaluate(() => (window as any).__gpv.screen as string);
 
 /** Phase 103: việc ở UBND, ngân hàng làm bên trong: mở phòng, chọn việc, nộp đơn, chờ đóng dấu. */
-export async function inRoom(page: Page, room: "ubnd" | "nganhang", ...tasks: string[]): Promise<void> {
+export async function inRoom(page: Page, room: "ubnd" | "nganhang" | "yte" | "congan" | "qltt" | "home" | "nhavanhoa" | "nhakhoa", ...tasks: string[]): Promise<void> {
   const box = page.locator('[data-name="Inside"]');
   await page.waitForFunction(() => !(window as any).__gpv.boot.fader.busy);
   await page.evaluate((r) => { const b = (window as any).__gpv.boot; b.officesPanel.close(); return b.enterRoom(r); }, room);
   for (const t of tasks) {
     await box.locator(`.in-job[data-task="${t}"]`).tap();
-    await box.locator('[data-in="ok"]').tap();
+    if (await box.getAttribute("data-view") === "form") await box.locator('[data-in="ok"]').tap();
     await page.waitForFunction(() => document.querySelector<HTMLElement>('[data-name="Inside"]')?.dataset.view === "list");
   }
   await box.locator('[data-in="out"]').tap();

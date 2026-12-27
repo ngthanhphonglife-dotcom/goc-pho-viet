@@ -16,6 +16,8 @@ export const HEALTH = {
   meal: { gain: 15, cost: 35_000, windows: [[11 * 60, 14 * 60], [17 * 60 + 30, 20 * 60 + 30]] as [number, number][] },
   /** sức khoẻ sáng ra = nền + độ tiện nghi của phòng (tối đa 100); hôm qua kiệt sức thì trừ thêm */
   morning: 80, overworked: 10,   // Phase 52: 75 → 80
+  /** Phase 105: khám răng định kỳ (sáng dậy khoẻ hơn trong `days` ngày), lấy cao răng (cộng sức khoẻ ngay). */
+  dental: { cost: 100_000, days: 28, morning: 5 }, clean: { cost: 150_000, every: 14, gain: 15 },
   /** kiệt sức thì ngồi nghỉ bấy nhiêu phút */
   faint: 45,
 };
@@ -32,7 +34,7 @@ export const ROOM_ITEMS: RoomItem[] = [
 ];
 
 export type Tier = "fit" | "tired" | "exhausted";
-export interface HealthState { energy: number; naps?: { day: number; n: number }; meals?: { day: number; slots: number[] }; items?: string[]; low?: number; fainted?: number }
+export interface HealthState { energy: number; naps?: { day: number; n: number }; meals?: { day: number; slots: number[] }; items?: string[]; low?: number; fainted?: number; /** ngày khám răng, ngày lấy cao răng gần nhất */ dental?: number; clean?: number }
 
 export class Health {
   enabled = true;
@@ -55,7 +57,7 @@ export class Health {
   has(id: string): boolean { return this.items.includes(id); }
   get comfort(): number { return ROOM_ITEMS.filter((i) => this.has(i.id)).reduce((n, i) => n + i.comfort, 0); }
   /** Sáng mai thức dậy được bấy nhiêu sức khoẻ. */
-  morningEnergy(overworked: boolean): number { return Math.min(100, HEALTH.morning + this.comfort - (overworked ? HEALTH.overworked : 0)); }
+  morningEnergy(overworked: boolean): number { return Math.min(100, HEALTH.morning + this.comfort + (this.dentalLeft > 0 ? HEALTH.dental.morning : 0) - (overworked ? HEALTH.overworked : 0)); }
 
   /** Thời gian trôi `min` phút (×mul khi nắng gắt). Trả về true nếu vừa kiệt sức. */
   tick(min: number, mul: number, day: number): boolean {
@@ -94,6 +96,16 @@ export class Health {
   meal(day: number, minute: number): void {
     const k = this.mealSlot(minute);
     this.write((h) => { const slots = h.meals && h.meals.day === day ? h.meals.slots : []; h.meals = { day, slots: [...slots, k] }; h.energy = Math.min(100, h.energy + HEALTH.meal.gain); });
+  }
+
+  /** Còn bấy nhiêu ngày mới tới lượt khám răng lại (0 = tới lượt). */
+  get dentalLeft(): number { const d = this.h.dental; return d === undefined ? 0 : Math.max(0, d + HEALTH.dental.days - this.state.value.day); }
+  get cleanLeft(): number { const d = this.h.clean; return d === undefined ? 0 : Math.max(0, d + HEALTH.clean.every - this.state.value.day); }
+  dentist(kind: "dental" | "clean"): boolean {
+    const o = HEALTH[kind], day = this.state.value.day;
+    if ((kind === "dental" ? this.dentalLeft : this.cleanLeft) > 0 || this.state.value.money < o.cost) return false;
+    this.state.update((s) => { s.money -= o.cost; const h = (s.health ??= { energy: 100 }); h[kind] = day; if (kind === "clean") h.energy = Math.min(100, h.energy + HEALTH.clean.gain); });
+    return true;
   }
 
   buyBlocked(id: string, money: number): string | null {

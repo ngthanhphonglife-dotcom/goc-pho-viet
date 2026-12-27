@@ -25,7 +25,7 @@ Thuế, Điện lực, Trường chưa có toà nhà trên phố nên gộp như
 1. Phase 103: khung "vào bên trong" + UBND + Ngân hàng.
 2. Phase 104: Y tế, Công an, Quản lý thị trường.
 3. Phase 105: Nhà trọ, Nhà văn hoá, Nha khoa.
-Để dành: Tạp hoá Cô Ba, Sửa xe Chú Tư. Phase 103 (UBND, ngân hàng) vào luôn bản thử 1.18; phần còn lại ra ở bản sau. Ván đang chơi giữ nguyên giấy tờ, tiền gửi.
+Để dành: Tạp hoá Cô Ba, Sửa xe Chú Tư. **27/12, 22:30: xong cả ba đợt (web 0.106.0 và 0.107.0), vào luôn bản thử 1.18.** Ván đang chơi giữ nguyên giấy tờ, tiền gửi.
 
 ## Tranh cần vẽ: 12 tấm
 8 phòng (mỗi phòng một tấm riêng để đủ nét), 2 tấm quầy, 2 tấm người. Đợt 1 chỉ cần tấm 1, 2, 9, 11. Đính kèm `mau-mat-tien.jpg`.
