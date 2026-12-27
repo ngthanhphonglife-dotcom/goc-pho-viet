@@ -47,7 +47,7 @@ export class CafePanel extends Modal {
       }
     }
     const w = this.item(list, "waiter", CHARS + portraitFile(WAITER.look), `Phục vụ: ${WAITER.name}`, C.waiter, C.waiter ? "Đang thuê" : "");
-    this.say(w, `Mang bánh và ly có sẵn trên khay cho khách gọi thêm. ${formatMoney(WAITER.wage)} mỗi ngày có làm.`);
+    this.say(w, `Mang ly, mang bánh cho khách, ngoài phố lẫn trong quán. ${formatMoney(WAITER.wage)} mỗi ngày có làm.`);
     this.go(w, C.waiter ? "Cho nghỉ" : "Thuê", C.waiter ? "fire" : "hire", C.waiter ? null : C.waiterBlocked, !C.waiter, () => this.act.act(C.waiter ? "fire" : "hire"));
     const booked = C.musicBlocked(day, min) === "Hôm nay đã đặt";
     const m = this.item(list, "music", import.meta.env.BASE_URL + "art/sync/stage.png", "Đêm nhạc acoustic", booked, booked ? "Đã đặt tối nay" : "");

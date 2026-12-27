@@ -1,4 +1,4 @@
-import { COUNTER, type Counter, type CounterGuest, type CounterStep, type StationId } from "../core/Counter";
+import { COUNTER, WAITER_ID, type Counter, type CounterGuest, type CounterStep, type StationId } from "../core/Counter";
 import type { Recipe } from "../data/items";
 import { itemSrc } from "../data/itemIcons";
 import { sfx, type SfxName } from "../core/Sfx";
@@ -97,6 +97,7 @@ export class CounterPanel {
   private crewBox: HTMLElement; private crewKey = "";
   private eventBox: HTMLElement; private eventKey = "";
   private singer: HTMLElement;
+  private waiter: HTMLElement; private waiterCup: HTMLImageElement; private waiterKey = "";
   private cupPic: HTMLImageElement | null = null;
   private paintAt = 0;
 
@@ -114,6 +115,13 @@ export class CounterPanel {
     // 0.104.0: đêm nhạc: người hát đứng sau micro ở góc phòng, nốt nhạc bay lên
     this.singer = el("div", "ct-singer", this.bg); this.singer.hidden = true;
     for (let i = 0; i < 3; i++) el("b", "", this.singer, i === 1 ? "♫" : "♪");
+    // 0.105.0: phục vụ bưng ly đi sau lưng khách, trước khung cửa
+    this.waiter = el("div", "ct-waiter", this.room); this.waiter.hidden = true;
+    el("i", "", this.waiter).style.backgroundImage = `url("${import.meta.env.BASE_URL}art/walk/tam.png")`;
+    this.waiterCup = img("data:,", "", this.waiter); this.waiterCup.removeAttribute("src");
+    this.waiter.style.setProperty("--walk", COUNTER.walk + "s");
+    // tới nơi thì đứng lại (kể cả lúc game đang dừng vì có hội thoại), quay mặt về phía khách
+    this.waiter.addEventListener("transitionend", () => { this.waiter.dataset.walk = "false"; if (this.waiterCup.hidden) this.waiter.dataset.dir = this.el.classList.contains("land") ? "l" : "r"; });
     this.people = el("div", "ct-people", this.room);
     for (let i = 0; i < COUNTER.slots; i++) el("div", "ct-seat", this.people).dataset.slot = String(i);
     const top = el("div", "ct-top", this.el);
@@ -142,7 +150,7 @@ export class CounterPanel {
   get isOpen(): boolean { return !this.el.hidden; }
   open(): void {
     this.el.hidden = false; this.el.classList.add("open"); this.el.parentElement?.classList.add("in-cafe");
-    this.stKey = ""; this.topKey = ""; this.crewKey = "-"; this.eventKey = "-"; this.guestUid = [0, 0, 0];
+    this.stKey = ""; this.topKey = ""; this.crewKey = "-"; this.eventKey = "-"; this.waiterKey = ""; this.guestUid = [0, 0, 0];
     this.people.querySelectorAll(".ct-guest").forEach((n) => n.remove()); this.guestEl = [null, null, null];
     if (!this.cupPic) { this.cupPic = new Image(); this.cupPic.onload = () => this.render(); this.cupPic.src = itemSrc("tool_cups"); }
     this.layout(); this.render(); this.tick(0);
@@ -166,6 +174,26 @@ export class CounterPanel {
     this.bg.style.setProperty("--b", s.toFixed(4) + "px");
     const col = (land ? Math.min(r.width * 0.64, 640 * c) : r.width) / COUNTER.slots;
     this.people.style.setProperty("--gh", Math.min(r.height * (land ? 0.6 : 0.665), col * 1.42).toFixed(1) + "px");
+    this.room.style.setProperty("--gh", this.people.style.getPropertyValue("--gh"));
+    this.waiterKey = ""; this.renderWaiter();
+  }
+  /** Phục vụ đứng chờ ở góc phòng (màn ngang) hoặc ngoài khung hình (màn dọc, đêm nhạc), có việc thì bưng ly tới cạnh khách. */
+  private renderWaiter(): void {
+    const w = this.c.waiter, e = this.waiter;
+    if (e.hidden !== !w) e.hidden = !w;
+    if (!w) { this.waiterKey = ""; return; }
+    const land = this.el.classList.contains("land"), side = land && this.el.dataset.music !== "true" ? 1 : -1, key = [w.phase, w.slot, w.uid, side].join();
+    if (key === this.waiterKey) return;
+    const first = !this.waiterKey; this.waiterKey = key;
+    const W = this.room.clientWidth, seat = (this.people.children[0] as HTMLElement).clientWidth;
+    const home = side > 0 ? Math.min(W / 2 + seat * 1.72, W - seat * 0.2) : -seat * 0.6;
+    const at = w.phase === "go" ? W / 2 + (w.slot! - 1) * seat + side * seat * 0.4 : home;
+    e.style.transition = first ? "none" : "";
+    e.style.transform = `translateX(${at.toFixed(1)}px)`;
+    e.dataset.walk = String(w.phase !== "idle");
+    e.dataset.dir = (w.phase === "go") === (side > 0) || (w.phase === "idle" && side > 0) ? "l" : "r";
+    this.waiterCup.hidden = w.phase !== "go";
+    if (w.phase === "go") { const src = itemSrc(this.h.recipe(w.recipe).icon); if (this.waiterCup.getAttribute("src") !== src) this.waiterCup.src = src; }
   }
 
   private buildTray(i: number): HTMLButtonElement {
@@ -234,7 +262,7 @@ export class CounterPanel {
     for (let i = 0; i < COUNTER.slots; i++) { this.renderGuest(i); this.renderTray(i); }
     this.out.querySelector(".t")!.textContent = C.closing ? "Ra luôn" : "Ra phố";
     this.out.classList.toggle("closing", C.closing);
-    this.renderCrew();
+    this.renderCrew(); this.renderWaiter();
     this.renderIdle();
   }
   /** 0.103.0: người phụ trong ca, đang làm món nào. */
@@ -243,6 +271,8 @@ export class CounterPanel {
       const t = c.slot === null ? null : this.c.trays[c.slot], g = t && t.by === c.id ? this.c.guests[c.slot!] : null;
       return { ...this.h.crew(c.id), id: c.id, job: g ? this.h.recipe(g.recipe).name : "" };
     });
+    const w = this.c.waiter;
+    if (w) list.push({ ...this.h.crew(WAITER_ID), id: WAITER_ID, job: w.phase === "go" ? "Mang " + this.h.recipe(w.recipe).name : "" });
     const key = list.map((c) => c.id + c.job).join("|");
     if (key === this.crewKey) return;
     this.crewKey = key; this.crewBox.replaceChildren();
@@ -296,6 +326,7 @@ export class CounterPanel {
       const r = this.h.recipe(g.recipe), tk = el("div", "ct-ticket", w);
       img(itemSrc(r.icon), "", tk);
       const tx = el("div", "", tk);
+      if (g.special) { tk.classList.add("story"); el("u", "", tk).title = "Có chuyện muốn kể"; }
       if (g.party) el("em", "party", tx, "Sinh nhật"); else if (g.reg || g.name) el("em", g.reg ? "reg" : "", tx, g.name);
       el("b", "", tx, r.name);
       el("span", "", tx, this.h.money(r.price));
@@ -303,7 +334,7 @@ export class CounterPanel {
       this.guestEl[i] = w;
     }
     const e = this.guestEl[i]!;
-    e.dataset.state = g.state;
+    e.dataset.state = g.stay ? "stay" : g.state;
     if (g.mood) e.dataset.mood = g.mood;
   }
 
@@ -386,7 +417,7 @@ export class CounterPanel {
       const mm = Math.floor(t.minute), hh = String(Math.floor(mm / 60)).padStart(2, "0") + ":" + String(mm % 60).padStart(2, "0");
       this.clock.textContent = `Ngày ${t.day} · ${hh}`;
       this.money.textContent = t.money; this.rep.textContent = String(t.rep);
-      this.renderFest(look.fest); this.renderSinger(look.music);
+      this.renderFest(look.fest); this.renderSinger(look.music); this.renderWaiter();
       this.el.dataset.time = look.time; this.el.dataset.rain = String(look.rain);
       this.clock.parentElement!.querySelector("img")!.src = HUD + (look.rain ? "ic_rain" : look.time === "night" ? "ic_moon" : "ic_sun") + ".png";
       if (!this.c.trays.some(Boolean)) this.renderIdle();
