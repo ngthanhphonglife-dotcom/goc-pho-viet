@@ -46,10 +46,12 @@ test("Phase 3: nhân vật sống trên phố, chuyển động, chạm để ch
     const w = (window as any).__gpv.world;
     const kids = w.life.agents[0].c.parent.children as any[];
     const of = (label: string) => kids.find((k) => k.label === label).zIndex;
-    return { cart: of("cart"), stool: of("stool_b") };
+    return { cart: of("cart") };
   });
   expect(by(b, "player").z).toBeLessThan(z.cart);
-  expect(by(b, "hoang").z).toBeGreaterThan(z.stool);
+  // ghế ngoài phố đã bỏ (khách đứng uống); người đứng thấp hơn trên màn hình thì ở trước
+  const walkers = ["hoang", "lan", "nam", "minh"].map((id) => by(b, id)).sort((p, q) => p.y - q.y);
+  for (let i = 1; i < walkers.length; i++) expect(walkers[i].z).toBeGreaterThanOrEqual(walkers[i - 1].z);
 
   await page.screenshot({ path: `docs/screens/life_${info.project.name.replace(/[^\w]+/g, "_")}.png` });
 

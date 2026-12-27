@@ -32,7 +32,7 @@ for (const [name, pw, ph, pst, psb] of DEVICES) for (const land of [true, false]
         const cards = [...document.querySelectorAll<HTMLElement>("#ui .overlay .card, .overlay .card")].filter((c) => c.offsetParent !== null && getComputedStyle(c).visibility !== "hidden" && c.getBoundingClientRect().height > 20);
         const c = cards[cards.length - 1]; if (!c) return null;
         const b = c.getBoundingClientRect(), body = c.querySelector<HTMLElement>(".modal-body, .body");
-        return { t: b.top, b: b.bottom, l: b.left, r: b.right, sw: c.scrollWidth - c.clientWidth, name: c.closest<HTMLElement>("[data-name]")?.dataset.name ?? "?", ob: body ? body.scrollWidth - body.clientWidth : 0 };
+        return { t: b.top, b: b.bottom, l: b.left, r: b.right, sw: Math.max(0, ...[...c.children].filter((k) => !k.matches(".head")).map((k) => k.getBoundingClientRect().right - b.right)),   /* dải ruy băng tiêu đề nhô ra hai bên là cố ý */ name: c.closest<HTMLElement>("[data-name]")?.dataset.name ?? "?", ob: body ? body.scrollWidth - body.clientWidth : 0 };
       });
       if (!r) { problems.push(`${pn}: không thấy bảng`); continue; }
       if (r.t < st - 0.5) problems.push(`${pn}(${r.name}): lấn tai thỏ (top ${Math.round(r.t)} < ${st})`);
