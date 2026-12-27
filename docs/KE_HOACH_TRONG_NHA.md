@@ -38,7 +38,7 @@ Thuế, Điện lực, Trường chưa có toà nhà trên phố nên gộp như
 
 **Chốt tấm 2, 20:57:** dùng `room2_bank_v2_fix.png` (vách và biển đã chỉnh về màu mặt tiền bằng `tools/art/p103_bank_color2.py`). Quầy giao dịch đặt bên trái cửa, khu chờ bên phải.
 
-**Nhận tranh 27/12, 21:40:** chủ app vẽ lại cả 8 phòng, lưu trong `tools/art/p103_src/`: `room1_ubnd_v5`, `room2_bank_v3`, `room3_yte`, `room4_congan`, `room5_qltt`, `room6_nhatro`, `room7_nhavanhoa`, `room8_nhakhoa`. Bản 0.106.0 dùng `room1_ubnd_v4` và `room2_bank_v2_fix`; có đổi sang v5 / v3 không thì chờ chủ app chọn. Tranh công an có tường xanh ngọc, mặt tiền xanh ô liu: chỉnh màu khi làm phase 104. Quạt trần che một phần biển ở tấm 5 và 6. 21:44 nhận nốt tấm 10 (`desks_b.png`) và 12 (`people_b.png`): đủ 12 tấm.
+**Nhận tranh 27/12, 21:40:** chủ app vẽ lại cả 8 phòng, lưu trong `tools/art/p103_src/`: `room1_ubnd_v5`, `room2_bank_v3`, `room3_yte`, `room4_congan`, `room5_qltt`, `room6_nhatro`, `room7_nhavanhoa`, `room8_nhakhoa`. Bản 0.106.0 dùng `room1_ubnd_v4` và `room2_bank_v2_fix`; **28/12, 03:01 chủ app chọn tranh mới cho cả hai: từ 0.107.1 dùng `room1_ubnd_v5` và `room2_bank_v3_fix`.** Tranh công an có tường xanh ngọc, mặt tiền xanh ô liu: chỉnh màu khi làm phase 104. Quạt trần che một phần biển ở tấm 5 và 6. 21:44 nhận nốt tấm 10 (`desks_b.png`) và 12 (`people_b.png`): đủ 12 tấm.
 
 Prompt gộp, dùng cùng `mau-mat-tien.jpg` (8 mặt tiền và ba nhân vật, không có phòng nào):
 
