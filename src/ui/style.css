@@ -433,5 +433,18 @@ body {
 .tut-skip { background: none; border-radius: 0; border-style: solid; border-color: transparent; border-width: 0 calc(36 * var(--u)); padding: 0; min-width: calc(150 * var(--u)); min-height: calc(86 * var(--u)); color: #4b2e2e; border-image: url("/art/hud/btn_cream.png") 0 70 fill / 0 calc(44 * var(--u)) stretch; }
 .tut-text { color: #4b2e2e; }
 
+/* 0.105.1: canh lại chữ trên màn chính cho khớp tranh khung (chữ từng chạm viền, dính nút) */
+.calendar .head { margin-top: calc(-5 * var(--u)); font-size: calc(28 * var(--u)); line-height: 1.2; }
+.calendar .weekday { margin-top: calc(7 * var(--u)); }
+.qrow { right: calc(30 * var(--u)); }
+.weather .icon { margin-left: calc(12 * var(--u)); width: calc(56 * var(--u)); height: calc(56 * var(--u)); }
+.weather .txt { margin-left: calc(5 * var(--u)); margin-right: calc(14 * var(--u)); }
+.weather .label, .weather .temp { white-space: nowrap; }
+.money .value { margin: 0 calc(9 * var(--u)) 0 calc(4 * var(--u)); padding-left: 0; white-space: nowrap; }
+.reputation { padding-right: calc(26 * var(--u)); }
+.rbtn .icon { top: calc(16 * var(--u)); width: calc(90 * var(--u)); height: calc(90 * var(--u)); margin-left: calc(-45 * var(--u)); }
+.rbtn .lbl { left: calc(9 * var(--u)); right: calc(9 * var(--u)); bottom: calc(15 * var(--u)); line-height: 1.25; white-space: nowrap; }
+.nbtn .lbl { left: calc(12 * var(--u)); right: calc(12 * var(--u)); white-space: nowrap; }
+
 @supports (height: 1dvh) { :root { --dvh: 1dvh; } }
 

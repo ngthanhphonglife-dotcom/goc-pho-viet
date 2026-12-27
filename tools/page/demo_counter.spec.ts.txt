@@ -1,0 +1,46 @@
+// Quay màn "đứng sau quầy" theo thời gian thực (CDP screencast 720x1280). Chép thành tests/zz_counter.spec.ts để chạy, xong thì xoá.
+import { test } from "@playwright/test";
+import { boot } from "./helpers";
+import * as fs from "fs";
+test.use({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: 1 });
+test("counter", async ({ page }) => {
+  test.setTimeout(300_000);
+  await boot(page, undefined, { life: true, dream: true, fx: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  const MIN = Number(process.env.MIN || 640);
+  await page.evaluate((MIN) => {
+    const g = (window as any).__gpv, b = g.boot;
+    g.state.update((d: any) => { d.money = 1_000_000; d.reputation = 60; d.repLevel = 2; d.dream = { stage: "open", signed: 1, opened: 1, paidWeek: 1, ended: true }; for (const k of Object.keys(d.stock)) d.stock[k] = 600; });
+    g.time.set(5, MIN);
+    b.counter.rate = () => 0;
+  }, MIN);
+  await page.waitForFunction(() => !(window as any).__gpv.boot.fader.busy);
+  await page.evaluate(() => (window as any).__gpv.boot.enterCafe());
+  await page.waitForFunction(() => { const b = (window as any).__gpv.boot; return b.counterPanel.isOpen && !b.fader.busy; });
+  await page.waitForTimeout(800);
+  const dir = "/tmp/castq_counter"; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const cdp = await page.context().newCDPSession(page); const ts: number[] = []; let n = 0;
+  cdp.on("Page.screencastFrame", async (f: any) => { const i = n++; fs.writeFileSync(`${dir}/${String(i).padStart(5, "0")}.jpg`, Buffer.from(f.data, "base64")); ts.push(f.metadata.timestamp); await cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {}); });
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 90, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 1 });
+  await page.evaluate(() => {
+    const b = (window as any).__gpv.boot, C = b.counter, q = (s: string) => document.querySelector(s) as HTMLElement | null;
+    const G = [[0, "k12", "sua"], [1800, "kh_hs1", "sua"], [3600, "k13", "tratac"]] as const;
+    for (const [t, face, recipe] of G) setTimeout(() => C.spawn({ type: "student", face, name: "", recipe }), t);
+    (window as any).__bot = setInterval(() => {
+      for (let i = 0; i < 3; i++) if (C.trays[i] && C.done(i)) { q(`.ct-tray[data-slot="${i}"]`)?.click(); return; }
+      for (const i of [C.sel, 0, 1, 2]) {
+        const t = C.trays[i]; if (!t) continue; const s = t.steps.find((x: any) => !x.done && x.left === undefined); if (!s) continue;
+        if (s.st !== "cup" && s.st !== "cake" && !t.steps[0].done) continue;
+        if (s.st === "shaker" && t.steps.some((x: any) => x !== s && !x.done)) continue;
+        let st = s.st; if (st === "phin") st = "espresso"; if (st === "espresso" && C.running("espresso") >= 2) continue;
+        q(`.ct-st[data-st="${st}"]`)?.click(); return;
+      }
+    }, 650);
+  });
+  await page.waitForTimeout(Number(process.env.SECS || 15) * 1000);
+  await cdp.send("Page.stopScreencast");
+  fs.writeFileSync(dir + "/ts.json", JSON.stringify(ts));
+  console.log("FRAMES", n);
+});
