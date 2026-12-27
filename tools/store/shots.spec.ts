@@ -1,4 +1,4 @@
-import { test, type Page } from "@playwright/test";
+import { test, type Page } from "playwright/test";
 import { boot, type Safe } from "../../tests/helpers";
 
 /**
@@ -57,21 +57,21 @@ test("ảnh App Store", async ({ page }, info) => {
     a.c.wx = x - 45; a.c.wy = 1752; a.c.dir = 1; c.c.wx = x + 45; c.c.wy = 1752; c.c.dir = -1; M.startChat(a, c);
     for (let i = 0; i < 30; i++) w.step(0.1); w.centerOn(x - ${tall ? 60 : 230}, false); })()`);
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: out("04_cu_dan_tro_chuyen") });
+  await page.screenshot({ path: out("05_cu_dan_tro_chuyen") });
   // 03. chạm vào một người: biết họ đang nghĩ gì
   await G(page, `(() => { const m = M.get('hoang'); m.plan = null; m.needs = { hunger: 10, coffee: 95, tired: 0, social: 0 }; m.coffees = 0; m.c.visible = true; m.c.wx = w.player.home.x - 120; m.c.wy = 1740; void b.talk(m.c); })()`);
   await page.waitForTimeout(2200);
-  await page.screenshot({ path: out("05_suy_nghi") });
+  await page.screenshot({ path: out("06_suy_nghi") });
   await G(page, "(g.dialogue.close(), 0)");
   await page.waitForTimeout(600);
   // 04. mưa
   await scene(5, 16, 10, "heavyRain", 2);
   await aim(190);
-  await page.screenshot({ path: out("06_mua") });
+  await page.screenshot({ path: out("07_mua") });
   // 05. đêm có đèn
   await scene(5, 20, 15, "sunny", 3);
   await aim(190);
-  await page.screenshot({ path: out("07_dem") });
+  await page.screenshot({ path: out("08_dem") });
   // 06. Pha chế
   await scene(6, 9, 5, "sunny", 2);
   await G(page, "(() => { void b.brew(biz.recipe('bacxiu')); })()");
@@ -79,35 +79,20 @@ test("ảnh App Store", async ({ page }, info) => {
   // làm đúng các bước thật: sữa đặc, sữa tươi, gác phin, xay, châm nước, cà phê đang nhỏ giọt
   await G(page, "(() => { const p = b.brewPanel; p.use('cup', 'mat'); p.pourExact('condensed', 'cup', 0.15); p.pourExact('milk', 'cup', 0.35); p.use('phin', 'cup'); p.holdExact('grind', 1); p.kettle.t = 1; p.use('beans', 'phin'); p.pourExact('kettle', 'phin', 1); })()");
   await page.waitForTimeout(2600);
-  await page.screenshot({ path: out("02_pha_che") });
+  await page.screenshot({ path: out("03_pha_che") });
   await G(page, "(b.brewPanel.close?.(), 0)");
   await page.waitForTimeout(900);
   await G(page, "(b.stallPanel.close(), 0)");
   // 07. Thương hiệu quán (0.39)
   await G(page, "(b.openBrand(), 0)");
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: out("08_thuong_hieu") });
+  await page.screenshot({ path: out("09_thuong_hieu") });
   await G(page, "(b.brandPanel.close(), 0)");
-  // 08. Tuyến truyện dài (0.40): anh Hoàng hỏi ý, có hai lựa chọn
-  await G(page, "(b.arcs.enabled = true, 0)");
-  await scene(5, 9, 30, "sunny", 1);
-  await G(page, `(() => { cs.clear(); const m = M.get('hoang'); if (m) { m.plan = null; m.c.visible = true; } const c = w.life.get('hoang'); c.visible = true; c.wx = w.player.home.x - 120; c.wy = 1740; void b.talk(c); })()`);
-  await page.waitForFunction(() => (window as any).__gpv.dialogue.state.open, null, { timeout: 30_000 });
-  for (let i = 0; i < 12; i++) {
-    const st = await G(page, "g.dialogue.state");
-    if (!st.typing && st.choices.length) break;
-    await G(page, "(g.dialogue.advance(), 0)");
-    await page.waitForTimeout(250);
-  }
-  await page.waitForTimeout(800);
-  await page.screenshot({ path: out("09_tuyen_truyen") });
-  await G(page, "(g.dialogue.close(), b.arcs.enabled = false, 0)");
-  await page.waitForTimeout(800);
   // 09. phố lên đèn dịp lễ: dây lồng đèn quanh xe cà phê
   await scene(6, 19, 10, "sunny", 2);
   await G(page, `(() => { w.setSeason({ tint: 0xffffff, alpha: 0, petals: null, deco: "lanterns" }); w.centerOn(w.player.home.x + ${tall ? 190 : 0}, false); for (let i = 0; i < 10; i++) w.step(0.1); })()`);
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: out("03_le_hoi") });
+  await page.screenshot({ path: out("04_le_hoi") });
 });
 
 
@@ -140,4 +125,23 @@ test("ảnh App Store: màn mở đầu cốt truyện", async ({ page }, info) 
     await claim.tap();
     await page.waitForTimeout(900);
   }
+});
+
+/** Ảnh 02 (27/12/2026, thay ảnh tuyến truyện): đứng sau quầy trong quán, ba khách, ba mâm đang làm dở. */
+test("ảnh App Store: đứng quầy trong quán", async ({ page }, info) => {
+  await boot(page, info.project.metadata?.safe as Safe, { dream: true, seasons: false } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-field="shop"]').fill("Cà Phê Góc Phố");
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game" && !(window as any).__gpv.boot.fader.busy);
+  await G(page, `(() => { st.update((d) => { d.money = 2_480_000; d.reputation = 186; d.repLevel = 4; d.upgrades = { canopy: 2, machine: 2, menu: 2, seats: 2 }; d.tips = ["Counter"]; d.dream = { stage: "open", signed: 1, opened: 1, paidWeek: 1, ended: true }; for (const k of Object.keys(d.stock)) d.stock[k] = 600; });
+    b.papers.grantAll(); t.forced = "sunny"; t.set(5, H(8, 40)); b.counter.rate = () => 0; void b.enterCafe(); })()`);
+  await page.waitForFunction(() => { const b = (window as any).__gpv.boot; return b.counterPanel.isOpen && !b.fader.busy; });
+  await G(page, `(() => { const C = b.counter; C.spawn({ type: "student", face: "k13", name: "", recipe: "sua" }); C.spawn({ type: "casual", face: "ongbay", name: "Ông Bảy", recipe: "den" }); C.spawn({ type: "office", face: "k16", name: "", recipe: "tratac" }); })()`);
+  await page.waitForTimeout(1500);
+  // khách giữa đã đủ ly, khách trái đang nhỏ phin, khách phải mới có đá và trà
+  await G(page, `(() => { const C = b.counter, all = (i, n) => { C.sel = i; for (let k = 0; k < n; k++) { const s = C.nextStep(i); if (!s) break; C.sel = i; C.tap(s.st); for (const x of C.trays[i].steps) if (x.left !== undefined && k < n - 1) { delete x.left; x.done = true; } } };
+    const of = (r) => C.guests.findIndex((g) => g && g.recipe === r); all(of("den"), 9); for (const x of C.trays[of("den")].steps) { delete x.left; x.done = true; } all(of("tratac"), 3); all(of("sua"), 3); C.sel = of("sua"); C.onChange(); })()`);
+  await page.waitForTimeout(3200);
+  await page.screenshot({ path: `docs/store/${info.project.name}/02_trong_quan.png` });
 });

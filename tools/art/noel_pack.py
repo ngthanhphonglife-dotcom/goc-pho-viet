@@ -57,7 +57,7 @@ def no_blossom(a):
     return a
 lan = rope(no_blossom(tet)); tet = rope(tet)
 if __name__ == '__main__':
-    for n, a in (('deco_xmas', xmas), ('deco_flags', flags), ('deco_tet', tet), ('deco_lanterns', lan)): save(a, S + n + '.png')
+    for n, a in (('deco_xmas', xmas), ('deco_flags', flags), ('deco_tet', tet), ('deco_lanterns', lan)): save(a, 'tools/art/noel/' + n + '.png')   # 0.103.0: bản có cột chỉ còn là nguồn cho tet_pack.py
     save(trim(cut(465, 420, 812, 752, 0.3)), S + 'flower_cart.png')
     for n, a in (('drink_cacao', cut(100, 760, 335, 1118, 0.42, glow=[(100, 760, 335, 850)])), ('drink_muttac', cut(520, 760, 800, 1118, 0.36, glow=[(520, 760, 800, 853)], wipe=[(728, 1010, 775, 1062)]))):
         a = trim(a, 8); h, w = a.shape[:2]; k = 244 / max(h, w)

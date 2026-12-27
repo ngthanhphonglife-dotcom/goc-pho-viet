@@ -36,6 +36,6 @@ Chưa đo được độ nóng và pin thật: cần chơi trên iPhone.
 
 `tests/phase99_perf.spec.ts` (4 bài): bộ nhớ khi chơi tiếp và xoay máy, phố nghỉ khi mở bảng, nhận biết lần bị tắt, vẽ lại sau khi iOS thu hồi WebGL.
 
-README: đã cập nhật; chính sách riêng tư: không đổi (dấu "đang chạy" chỉ nằm trong máy); trang web giới thiệu: chờ chủ app chọn bản phát hành rồi cập nhật.
+README: đã cập nhật; chính sách riêng tư: không đổi (dấu "đang chạy" chỉ nằm trong máy); trang web giới thiệu: đã cập nhật (bản 1.18).
 
 Đã chạy khoảng 130 bài liên quan (dọc và ngang). Các bài còn trượt đều trượt sẵn ở bản cũ: `phase3`, `phase9:118`, `phase26:25`, `phase27:19`, `phase2` ở màn ngang (2 bài). Chưa chạy trọn cả 253 bài.
