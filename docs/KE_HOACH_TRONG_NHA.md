@@ -30,7 +30,28 @@ Thuế, Điện lực, Trường chưa có toà nhà trên phố nên gộp như
 ## Tranh cần vẽ: 12 tấm
 8 phòng (mỗi phòng một tấm riêng để đủ nét), 2 tấm quầy, 2 tấm người. Đợt 1 chỉ cần tấm 1, 2, 9, 11. Đính kèm `mau-phong-cach-trong-nha.jpg`: 8 mặt tiền đánh số, phòng UBND bản nháp, ba nhân vật.
 
-Góc nhìn: người chơi vừa bước vào, nhìn về tường trong; cửa ra phố ở sau lưng nên không vẽ. Nhờ vậy cửa ngoài phố nằm giữa hay bên nào cũng không lệch. Số gian, kiểu và vị trí cửa sổ, chia mảng màu theo đúng mặt tiền. Phòng 1 ban đầu có cửa ở mép trái, đã thay bằng cửa sổ (`tools/art/p103_ubnd_nodoor.py`) để dùng tạm; chủ app muốn vẽ lại từ tấm 1 với ba vòm đều nhau, vòm giữa để trống cho bàn.
+**Chốt 27/12, 20:35:** tấm 1 đã đạt (`tools/art/p103_src/room1_ubnd_v2.png`, 2986x1280). Góc nhìn: đứng trong nhìn ra phố, cửa nằm đúng chỗ như mặt tiền. Chạm cửa là ra phố. Bàn và người trực đặt hai bên cửa, trước cửa sổ. UBND có hai bàn: "Một cửa" bên trái, "Thuế · Điện" bên phải; biển giữa ghi tên phường. Màn dọc lia sang bàn đang chọn.
+
+Sau khi dán prompt gốc ở dưới, dán thêm đoạn chỉnh này (thay quy tắc VIEWPOINT và mô tả phòng 2 đến 8):
+
+```
+Image 1 is perfect and approved. From now on image 1 is the master for layout, camera, floor line and style. Forget the earlier VIEWPOINT rule. New rule for images 2 to 8:
+
+We stand inside and look toward the street. The front door IS visible, open, and it sits at the same place as on the front of that building in the reference: middle door outside means middle door inside, left door outside means left door inside. The door has the same type, shape and color as outside. Through the door and windows we see the same street as in image 1.
+Desks and people will be added later NEXT TO the door, in front of the wall or window beside it. So keep the wall parts beside the door simple, and keep the floor in front of them empty. Never put furniture in front of the door. Tall furniture only at the far left and far right ends. No people, no desk, no text, all signs blank, wide 21:9, highest resolution.
+
+2. Bank (front 2): wide glass double door with metal frame in the middle, blank long blue sign above it, teal wall panels with white columns beside the door, tall metal-framed glass windows left and right, white ceiling with small round lights. Left end: small steel safe, tall plant in a white pot. Right end: blue waiting sofa, blank blue rate board.
+3. Health station (front 3): wide teal-blue folding glass door in the middle, blank white sign above it, cream walls with moss stains in the lower corners, teal-blue band along the top, one window with open teal-blue louvered shutters on each side. Left end: tall medicine shelves, wash basin. Right end: white curtain with an exam bed, height scale.
+4. Police post (front 4): low room with red-tile roof rafters, olive-green upper wall and blue lower wall, open blue metal door with bars on the LEFT, wide window with vertical iron bars on the RIGHT, small blank red sign above the door, blank yellow plate between them. Left end: key rack, two red fire extinguishers. Right end: wooden bench, blank notice board, desk fan.
+5. Market inspection office (front 5): wide entrance in the middle with the gray roller shutter rolled up, blank green sign above it, lilac walls with brown peeling patches in the lower corners, one tall white-framed window with a gray slatted awning on each side. Left end: shelves with sample goods (jars, coffee bags, boxes). Right end: old weighing scale, stacks of blank green folders.
+6. Boarding house (front 6): wide entrance in the middle-left with the cream roller shutter rolled up and the cream awning visible outside, narrow open doorway just right of it, blank yellow sign above, mint-green peeling walls, wooden beams, one window with brown louvered shutters on the right. Left end: mailboxes, key board, plants in terracotta pots. Right end: wooden staircase going up, shoes at its foot.
+7. Culture house (front 7): brown wooden double door on the LEFT, window with iron bars and open brown louvered shutters on the RIGHT, blank white sign above, off-white walls with green moss stains, small dark air vent above the door, string lights. Left end: stacked plastic chairs, drum, guitar. Right end: small low stage with a red curtain, bookshelf.
+8. Dental clinic (front 8): wide glass double door with white frame in the middle and tall glass panels beside it, blank white sign with a blue-gray border above, clean blue-gray walls, round flat ceiling lights. Left end: small tool cabinet, large-leaf plant in a terracotta pot. Right end: dental chair with a lamp, tooth-shaped wall clock.
+
+Images 9 to 12 stay as described before. Now draw image 2.
+```
+
+Prompt gốc:
 
 ```
 You will draw 12 images for my cozy Vietnamese street game, numbered 1 to 12. Draw them ONE AT A TIME, one image per reply, each at the highest resolution you can. Start with image 1. When I type "next", or a number, draw that one.
