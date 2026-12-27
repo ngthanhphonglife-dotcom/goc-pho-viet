@@ -25,3 +25,5 @@ Các bài dưới đây trượt cả ở những bản cũ vì so với số li
 Chạy trọn bộ màn dọc (iPhone 15, 259 bài) trên bản dựng 0.104.0, chia hai lượt vì máy kiểm thử khởi động lại giữa chừng: không thấy lỗi game nào. Các bài trượt trong lúc chạy đều do bài kiểm thử cũ, đã sửa và chạy lại đạt. Màn ngang chạy nhóm quầy trong quán, hiệu năng và bố cục (`phase98` đến `phase101`, `phase9`, `ui-layout`): đạt. Chưa thử trên iPhone thật.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật.
+
+Build iOS trưa 27/12: 1.18 build 1268 (web 0.104.0) đã lên TestFlight, thay build 1267. 1.17 vẫn giữ nguyên, chưa mở trang 1.18 trên App Store Connect.
