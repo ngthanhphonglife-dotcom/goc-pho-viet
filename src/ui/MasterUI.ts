@@ -179,7 +179,7 @@ export class MasterUI {
       const d = el("i", "divider", nav);
       d.style.left = x + "%";
     }
-    const slots: [ActionId, number, number][] = [["stall", 1, 18], ["ingredients", 19, 36], ["upgrade", 64, 81], ["decorate", 82, 99]];
+    const slots: [ActionId, number, number][] = [["stall", 1.8, 18.2], ["ingredients", 18.8, 35], ["upgrade", 65, 81.2], ["decorate", 81.8, 98.2]];
     for (const [id, x0, x1] of slots) {
       const b = this.button(id, "nbtn", nav);
       b.style.left = x0 + "%";

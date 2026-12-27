@@ -202,6 +202,38 @@ export class MainMenu {
 /** 0.101.95: tên bảng → tranh banner đầu bảng (public/art/sync). */
 const MODAL_BANNER: Record<string, string> = { Chill: "ban_chill", Fair: "ban_fair", Law: "ban_law", Plans: "ban_plan", Offices: "ban_office", Season: "ban_season", Mentor: "ban_mentor", Arcs: "ban_story" };
 
+/**
+ * 0.105.1: chữ trong nút luôn nằm gọn giữa khung. Chữ dài thì thu nhẹ cho vừa một dòng (tối đa 22%); vẫn dài thì cho xuống hàng
+ * nhưng thu tới khi không chạm mép trên, dưới. Chỉ đụng tới nút đang bị chật, còn lại giữ nguyên.
+ */
+function fitButtons(root: HTMLElement): void {
+  const range = document.createRange();
+  // bảng đang phóng ra (scale) thì kích thước đo được nhỏ hơn thật: chia lại theo tỉ lệ
+  const text = (b: HTMLElement) => { range.selectNodeContents(b); const r = range.getBoundingClientRect(), k = b.getBoundingClientRect().width / b.offsetWidth || 1; return { width: r.width / k, height: r.height / k }; };
+  const all = [...root.querySelectorAll<HTMLElement>(".btn:not(.x)")].filter((b) => b.offsetParent && b.childElementCount <= 1 && b.textContent!.trim());
+  for (const b of all) if (b.style.fontSize || b.style.whiteSpace) { b.style.fontSize = ""; b.style.whiteSpace = ""; }
+  const room = (b: HTMLElement) => { const c = getComputedStyle(b); return { w: b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), h: b.clientHeight, fs: parseFloat(c.fontSize) }; };
+  const tight = all.map((b) => ({ b, t: text(b), r: room(b) })).filter(({ t, r }) => t.height > r.fs * 1.75 || t.width > r.w - 3);
+  for (const { b, r } of tight) {
+    const lo = Math.max(9, r.fs * 0.78);
+    b.style.whiteSpace = "nowrap";
+    let fs = r.fs, ok = false;
+    for (let i = 0; i < 6 && fs >= lo - 0.01; i++) {
+      b.style.fontSize = fs + "px";
+      const w = text(b).width;
+      if (w <= r.w - 3) { ok = true; break; }
+      fs = fs <= lo ? 0 : Math.max(lo, Math.min(fs * 0.97, fs * ((r.w - 4) / w)));
+    }
+    if (ok) continue;
+    b.style.whiteSpace = ""; b.style.fontSize = "";
+    for (let f = r.fs, i = 0; i < 8; i++) {
+      const c = b.clientHeight, h = text(b).height;
+      if (h <= c * 0.74 || f <= lo) break;
+      f = Math.max(lo, f * 0.94); b.style.fontSize = f + "px";
+    }
+  }
+}
+
 export abstract class Modal {
   readonly el: HTMLElement;
   protected card: HTMLElement;
@@ -234,7 +266,15 @@ export abstract class Modal {
   private onResizeFit = () => this.scheduleFit();
   protected scheduleFit(): void {
     if (this.fitRaf || this.el.hidden) return;
-    this.fitRaf = requestAnimationFrame(() => { this.fitRaf = 0; this.fit(); });
+    this.fitRaf = requestAnimationFrame(() => { this.fitRaf = 0; this.fit(); this.fitTitle(); fitButtons(this.body); });
+  }
+  /** Tên bảng dài trên máy nhỏ: thu chữ cho vừa một dòng (tối đa 25%) thay vì xuống hàng chạm mép dải. */
+  private fitTitle(): void {
+    const t = this.card.querySelector<HTMLElement>(".head > span");
+    if (!t) return;
+    t.style.fontSize = "";
+    const fs = parseFloat(getComputedStyle(t).fontSize);
+    for (let f = 0.96; f >= 0.75 && t.clientHeight > parseFloat(getComputedStyle(t).fontSize) * 1.9; f -= 0.04) t.style.fontSize = fs * f + "px";
   }
   /** Màn ngang thấp: thu cỡ (qua biến --u của thân bảng) tới tối đa 22% nếu như vậy là hết phải kéo; dài hơn nữa thì giữ cỡ thường và cho cuộn. */
   fit(): void {

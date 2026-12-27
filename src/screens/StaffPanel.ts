@@ -48,7 +48,8 @@ export class StaffPanel extends Modal {
       const row = el("div", "staff-shifts", c);
       for (const id of SHIFT_ORDER) {
         const s = SHIFTS[id];
-        const b = button(id === sh ? "primary" : "", row, id === "off" ? s.name : `${s.name} ${hh(s.from)}–${hh(s.to)}`, () => this.act.shift(d.id, id));
+        const b = button(id === sh ? "primary" : "", row, s.name, () => this.act.shift(d.id, id));
+        if (id !== "off") el("small", "", b, ` ${hh(s.from)}–${hh(s.to)}`);
         b.dataset.shift = id;
         b.classList.toggle("on", id === sh);
         b.disabled = !!why && id !== "off";

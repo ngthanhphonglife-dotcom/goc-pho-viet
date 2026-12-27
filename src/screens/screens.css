@@ -1537,7 +1537,7 @@
 
 /* 0.101.46: sửa tràn/chật ở thẻ và tiêu đề */
 .card .head { padding-left: calc(120 * var(--u)); padding-right: calc(120 * var(--u)); }
-.card .head > span:first-child { min-width: 0; line-height: 1.05; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.card .head > span:first-child { min-width: 0; line-height: 1.16; padding: 0.1em 0; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .map-card, .plan-card { flex-wrap: wrap; }
 .map-info { flex: 1 1 calc(330 * var(--u)); }
 .plan-card .up-info { flex: 1 1 calc(330 * var(--u)); }
@@ -2049,3 +2049,33 @@ button.ct-event { pointer-events: auto; cursor: pointer; border-color: #cf5b4b; 
 .ct-ticket.story { border-color: #8a5aa8; } .ct-ticket.story em { color: #7d4d9c; }
 .ct-ticket u { position: absolute; right: calc(-8 * var(--c)); top: calc(-11 * var(--c)); width: calc(27 * var(--c)); height: calc(18 * var(--c)); border-radius: calc(9 * var(--c)) calc(9 * var(--c)) calc(9 * var(--c)) calc(2 * var(--c)); border: calc(1.6 * var(--c)) solid #fdf5e2; background: radial-gradient(circle, #fff 38%, transparent 44%) center / calc(6 * var(--c)) calc(6 * var(--c)) repeat-x content-box #8a5aa8; padding: 0 calc(3 * var(--c)); box-sizing: border-box; animation: ctTalk 1.6s ease-in-out 5; }
 @keyframes ctTalk { 50% { transform: translateY(calc(-3 * var(--c))); } }
+/* 0.105.1: phần dải đỏ của tranh ruy băng chỉ cao 78% (dưới là đuôi nơ), tâm ở 39,4%: đẩy chữ và nút đóng lên đúng giữa dải */
+.card .head { padding-bottom: calc(29.7 * var(--u)); }
+.card .head .x { top: 39.4%; }
+.card .head > span:first-child { max-height: 100%; }
+@media (min-aspect-ratio: 6/5) { .modal:not(.brew-full) .card .head { padding-bottom: calc(21.2 * var(--u)); } }
+/* 0.105.1: chữ xuống hàng cho cân (không để một chữ rơi xuống dòng cuối), các hàng thẳng nhau */
+.modal .btn, .modal .note, .modal .shop-have, .modal .up-tier { text-wrap: balance; }
+.modal .btn .t { line-height: 1.14; }
+.menu-head { font-size: max(var(--fs-min), calc(30 * var(--u))); }
+.menu-price { white-space: nowrap; }
+.modal .menu-card .btn { min-width: calc(200 * var(--u)) !important; }
+.ss-in { width: auto; min-width: calc(178 * var(--u)); box-sizing: border-box; padding-left: calc(14 * var(--u)) !important; padding-right: calc(14 * var(--u)) !important; white-space: nowrap; font-size: max(9.5px, calc(23 * var(--u))) !important; }
+[data-arc] .fr-role { display: block; }
+.staff-shifts { align-items: center; }
+.modal .modal-actions { align-items: stretch; }
+.menu-head { column-gap: calc(8 * var(--u)); } .menu-head strong { font-size: 0.95em; }
+[data-name="Rival"] .modal-actions > button, [data-name="Roast"] .modal-actions > button { flex: 1 1 100% !important; }
+.of-law { margin-top: 0; }
+@media (min-aspect-ratio: 6/5) { [data-name="Rival"] .modal-actions > button, [data-name="Roast"] .modal-actions > button { flex: 1 1 0 !important; } }
+.staff-shifts .btn small { display: block; font-size: 0.92em; line-height: 1.14; white-space: nowrap; }
+/* nút đóng: canh theo tâm thật của dải, dù cỡ chạm tối thiểu làm nút to hơn */
+.modal .card .head .x { margin-top: 0 !important; translate: 0 -50%; }
+.menu-card:has(.tapable)::before { left: calc(56 * var(--u)); }
+@media (max-aspect-ratio: 6/5) { .modal .menu-can { font-size: max(10.2px, calc(24 * var(--u))); } }
+.role-bar em { white-space: nowrap; margin-left: 4px; } .role-bar i { width: 19px; }
+.staff-shifts .btn .t { white-space: nowrap; }
+@media (min-aspect-ratio: 6/5) { .modal .staff-shifts .btn .t { font-size: 0.92em; } .modal .staff-shifts .btn small { font-size: 0.86em; } [data-name="Decorate"] .dc-card .btn { font-size: max(9px, calc(23 * var(--u))) !important; } }
+.modal .stall-extra .btn.sp-open { padding-left: calc(8 * var(--u)); padding-right: calc(8 * var(--u)); }
+.modal .set-links .btn { font-size: max(10px, calc(25 * var(--u))); }
+.modal .staff-shifts [data-act] { grid-column: 1 / -1; justify-self: start; width: max-content; min-width: 50%; max-width: 100%; } @media (min-aspect-ratio: 6/5) { .modal .staff-shifts [data-act] { min-width: calc(260 * var(--u)); } }
