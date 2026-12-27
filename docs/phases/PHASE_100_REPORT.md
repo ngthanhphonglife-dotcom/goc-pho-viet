@@ -20,4 +20,6 @@ Thêm `02_trong_quan.png` (chụp từ bản 0.102.1), bỏ ảnh tuyến truy�
 ## Kiểm tra
 `tests/phase100_tet_crew.spec.ts` (3 bài). Đã chạy lại phase 20, 41, 42, 55, 63, 64, 86, 90, 98, 99 (dọc; 90, 98, 99, 100 cả ngang): đạt. Sửa `phase42` để chờ một nhịp, `phase90` theo cách treo mới.
 
-README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: chờ 1.18 lên TestFlight.
+Build iOS sáng 27/12 với số 1.18 theo ý chủ app (1.17 vẫn chờ duyệt với build 1262).
+
+README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật.
