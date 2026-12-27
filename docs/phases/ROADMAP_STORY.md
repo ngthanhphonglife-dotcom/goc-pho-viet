@@ -27,3 +27,11 @@ Hướng mới theo yêu cầu của chủ dự án (05/10/2026): game phải c�
 | 37 | **Phát triển thương hiệu:** độ nhận biết, bảng hiệu, ly in tên, khách quen theo thương hiệu, tin đồn tốt / xấu | Xong (0.39.0) |
 | 38 | **Tuyến truyện dài:** vài tuyến nhiều chương, kết khác nhau theo lựa chọn | Xong (0.40.0) |
 | 39 | **Cân bằng lại và kiểm tra toàn bộ** | Xong (0.41.0) |
+
+## Vào bên trong các toà nhà (từ 27/12/2026)
+
+| Phase | Nội dung | Trạng thái |
+|---|---|---|
+| 103 | Vào trong UBND và ngân hàng làm thủ tục tại quầy | Xong (0.106.0) |
+| 104 | Trạm y tế, Công an phường, Đội quản lý thị trường | Đang làm |
+| 105 | Nhà trọ, Nhà văn hoá, Nha khoa | Đang làm |

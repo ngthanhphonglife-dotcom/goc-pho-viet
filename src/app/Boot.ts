@@ -122,7 +122,9 @@ import { Achievements } from "../core/Achievements";
 import { BagPanel } from "../screens/BagPanel";
 import { Papers } from "../core/Papers";
 import { OfficesPanel, QuizPanel } from "../screens/OfficePanels";
-import { QUIZ_PASS, paper, type PaperId } from "../data/papers";
+import { InsidePanel, type OfficeAct } from "../screens/InsidePanel";
+import { ROOMS, type RoomId } from "../data/rooms";
+import { QUIZ_PASS, office, paper, type PaperId } from "../data/papers";
 import { Areas } from "../core/Areas";
 import { Seasons } from "../core/Seasons";
 import { SavesPanel } from "../screens/SavesPanel";
@@ -317,6 +319,8 @@ export class Boot {
   private streetOnly = (() => { try { return sessionStorage.getItem("gpv.test.street") === "1"; } catch { return false; } })();
   private inspecting = false;
   officesPanel!: OfficesPanel;
+  /** Phase 103: bên trong UBND, ngân hàng. */
+  insidePanel!: InsidePanel;
   quizPanel!: QuizPanel;
   bagPanel!: BagPanel;
   private achTimer = 0;
@@ -770,11 +774,17 @@ export class Boot {
     // Phase 17: giấy tờ, cơ quan, thuế
     this.upgrades.needPaper = (id, next) => this.papers.upgradeNeeds(id, next);
     this.officesPanel = new OfficesPanel(this.hosts.app, this.papers, () => ({ day: this.state.value.day, minute: this.state.value.minuteOfDay, money: this.state.value.money }), {
-      apply: (id) => this.applyPaper(id), quiz: () => void this.takeQuiz(), tax: () => this.payTax(),
-      deposit: (n) => this.bankDeposit(n), withdraw: () => this.bankWithdraw(), donate: () => this.donateSchool(),
+      apply: (id) => this.applyPaper(id), quiz: () => void this.takeQuiz(),
+      donate: () => this.donateSchool(), go: (room) => this.goRoom(room),
       ...(this.law.enabled ? { law: () => { this.officesPanel.close(); this.openLaw(); } } : {}),
     });
     this.quizPanel = new QuizPanel(this.hosts.app, this.papers);
+    this.insidePanel = new InsidePanel(this.hosts.app, this.papers, {
+      top: () => ({ minute: this.state.value.minuteOfDay, money: this.state.value.money, rain: this.brewPanel.scene()?.rain ?? false }),
+      act: (kind, arg) => this.officeAct(kind, arg),
+      shopName: () => this.achievements.profile.shop || "Chủ quán",
+      leave: () => this.leaveRoom(),
+    });
 
     // Phase 15: nhật ký hàng xóm + tặng nước
     this.journalPanel = new JournalPanel(this.hosts.app, this.relations, (id) => this.biz.recipe(id).name, () => { this.journalPanel.close(); this.openArcs(); });
@@ -1723,6 +1733,7 @@ export class Boot {
     if (this.summarizing || this.screen !== "game" || this.eventPanel.isOpen) return;
     this.summarizing = true;
     this.closeCounter();   // Phase 98: hết ngày thì quán trong nhà cũng đóng
+    this.closeRoom();
     this.controls.reset();
     for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.roastPanel, this.mentorPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
     this.endEdit();
@@ -2423,14 +2434,50 @@ export class Boot {
     else this.ui.toast(this.areas.sunsetToday ? "Hôm nay bạn đã ngắm hoàng hôn rồi." : "Gió sông mát rượi. Hoàng hôn đẹp nhất lúc 17:00–18:30.");
   }
 
-  applyPaper(id: PaperId): void {
+  /** Đi bộ tới UBND / ngân hàng rồi bước vào trong. */
+  goRoom(room: RoomId): void {
+    if (this.screen !== "game") return;
+    this.officesPanel.close();
+    this.world.walkToHotspot(room, () => { if (this.screen === "game") void this.enterRoom(room); });
+  }
+  /** Phase 103: bước vào trong. Hết giờ làm việc thì cửa đóng, báo giờ mở. */
+  async enterRoom(room: RoomId): Promise<void> {
+    if (this.screen !== "game" || this.summarizing || this.talking || this.fader.busy || this.insidePanel.isOpen) return;
+    if (!this.papers.isOpen(room)) { sfx.play("error"); this.ui.toast(`${ROOMS[room].name} đang đóng cửa. Giờ làm việc: ${office(room).hours}`, 3600); return; }
+    await InsidePanel.load(room);
+    if (this.screen !== "game" || this.fader.busy) return;
+    sfx.play("open");
+    await this.fader.run(() => { this.controls.reset(); this.world.covered = true; this.insidePanel.open(room); }, 220);
+  }
+  leaveRoom(): void {
+    if (!this.insidePanel.isOpen || this.fader.busy) return;
+    sfx.play("close");
+    void this.fader.run(() => this.closeRoom(), 220);
+  }
+  private closeRoom(): void {
+    if (!this.insidePanel?.isOpen) return;
+    this.insidePanel.close(); this.world.covered = false;
+  }
+  /** Lời báo sau khi làm việc: ở trong phòng thì người trực nói, ngoài bảng Cơ quan phường thì hiện dòng báo. */
+  private officeNote = "";
+  private officeSay(text: string, voice: string): void { if (this.insidePanel.isOpen) this.officeNote = voice; else this.ui.toast(text, 2600); }
+  private officeBack(): void { if (!this.insidePanel.isOpen) this.officesPanel.show(); }
+  private officeAct(kind: OfficeAct, arg: string | number): string | null {
+    this.officeNote = "";
+    const ok = kind === "paper" ? this.applyPaper(arg as PaperId) : kind === "tax" ? this.payTax() : kind === "deposit" ? this.bankDeposit(arg as number) : this.bankWithdraw();
+    return ok ? this.officeNote || "Xong rồi nhé!" : null;
+  }
+
+  applyPaper(id: PaperId): boolean {
     const why = this.papers.blocked(id);
-    if (why || !this.papers.apply(id)) { sfx.play("error"); this.ui.toast(why ?? "Chưa làm được."); return; }
+    if (why || !this.papers.apply(id)) { sfx.play("error"); this.ui.toast(why ?? "Chưa làm được."); return false; }
     const p = paper(id);
     sfx.play("buy");
-    this.ui.toast(p.wait ? `Đã nộp hồ sơ ${p.name} — ${p.wait} ngày nữa có kết quả` : `${p.name}: ${this.papers.statusText(id)}`, 2600);
+    this.officeSay(p.wait ? `Đã nộp hồ sơ ${p.name} — ${p.wait} ngày nữa có kết quả` : `${p.name}: ${this.papers.statusText(id)}`,
+      p.wait ? `Hồ sơ đủ rồi. ${p.wait} ngày nữa bạn có kết quả nhé.` : p.valid ? `Xong rồi nhé! ${this.papers.statusText(id)}.` : "Xong rồi, dùng được ngay nhé!");
     this.saveNow();
-    this.officesPanel.show();
+    this.officeBack();
+    return true;
   }
 
   async takeQuiz(): Promise<void> {
@@ -2449,22 +2496,24 @@ export class Boot {
   }
 
   /** Phase 36: gửi tiết kiệm. */
-  bankDeposit(n: number): void {
+  bankDeposit(n: number): boolean {
     const why = this.papers.bankBlocked("in", n);
-    if (why || !this.papers.deposit(n)) { sfx.play("error"); this.ui.toast(why ?? "Chưa gửi được."); return; }
+    if (why || !this.papers.deposit(n)) { sfx.play("error"); this.ui.toast(why ?? "Chưa gửi được."); return false; }
     sfx.play("buy");
-    this.ui.toast(`Đã gửi tiết kiệm ${formatMoney(n)} · đang gửi ${formatMoney(this.papers.savings)}`, 2600);
+    this.officeSay(`Đã gửi tiết kiệm ${formatMoney(n)} · đang gửi ${formatMoney(this.papers.savings)}`, `Đã nhận tiền. Bạn đang gửi ${formatMoney(this.papers.savings)}.`);
     this.saveNow();
-    this.officesPanel.show();
+    this.officeBack();
+    return true;
   }
   /** Phase 36: rút hết tiền gửi. */
-  bankWithdraw(): void {
+  bankWithdraw(): boolean {
     const n = this.papers.savings, why = this.papers.bankBlocked("out", n);
-    if (why || !this.papers.withdraw(n)) { sfx.play("error"); this.ui.toast(why ?? "Chưa rút được."); return; }
+    if (why || !this.papers.withdraw(n)) { sfx.play("error"); this.ui.toast(why ?? "Chưa rút được."); return false; }
     sfx.play("coin");
-    this.ui.toast(`Đã rút ${formatMoney(n)} tiền gửi`, 2600);
+    this.officeSay(`Đã rút ${formatMoney(n)} tiền gửi`, `Gửi bạn đủ ${formatMoney(n)}. Bạn đếm lại giúp nhé.`);
     this.saveNow();
-    this.officesPanel.show();
+    this.officeBack();
+    return true;
   }
   /** Phase 36: ủng hộ quỹ khuyến học. */
   donateSchool(): void {
@@ -2476,14 +2525,15 @@ export class Boot {
     this.officesPanel.show();
   }
 
-  payTax(): void {
+  payTax(): boolean {
     const why = this.papers.taxBlocked();
     const paid = why ? 0 : this.papers.payTax();
-    if (!paid) { sfx.play("error"); this.ui.toast(why ?? "Chưa nộp được."); return; }
+    if (!paid) { sfx.play("error"); this.ui.toast(why ?? "Chưa nộp được."); return false; }
     sfx.play("buy");
-    this.ui.toast(`Đã nộp thuế ${formatMoney(paid)}`);
+    this.officeSay(`Đã nộp thuế ${formatMoney(paid)}`, `Đã thu đủ ${formatMoney(paid)}. Cảm ơn bạn đã nộp thuế!`);
     this.saveNow();
-    this.officesPanel.show();
+    this.officeBack();
+    return true;
   }
 
   // ---------------------------------------------------------------- kiểm tra & xử phạt (Phase 18)
@@ -3743,6 +3793,7 @@ export class Boot {
     if (h.id === "forrent" && this.dream.enabled) { this.dreamPanel.show(); return; }   // Phase 50: mặt bằng cho thuê
     if (h.id === "rival") { this.rivalPanel.show(); return; }   // Phase 56: quán đối diện
     if (h.action === "shop") this.showShop(); // đã đứng ở tiệm
+    else if (h.action === "offices" && h.id in ROOMS) await this.enterRoom(h.id as RoomId);   // Phase 103: vào bên trong
     else if (h.action === "offices") this.officesPanel.show(h.id);   // Phase 36: cuộn tới đúng cơ quan vừa chạm
     else if (h.action === "market") this.showMarket();
     else if (h.action === "fruit") this.showFruit();
@@ -3777,6 +3828,7 @@ export class Boot {
   async backToMenu(): Promise<void> {
     this.abortTalk = true;
     this.closeCounter();
+    this.closeRoom();
     this.dialogue.close();
     this.brewPanel.close();
     this.ordersPanel.close();

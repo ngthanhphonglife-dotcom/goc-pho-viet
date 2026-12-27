@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { boot, type Safe } from "./helpers";
+import { boot, inRoom, type Safe } from "./helpers";
 
 // PHASE 17 — Giấy phép, cơ quan & quy định bán hàng.
 
@@ -71,7 +71,7 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   expect(await G(page, "s.minuteOfDay")).toBeLessThan(6 * 60 + 5);
   await expect(off.locator(".of-card")).toHaveCount(8);          // Phase 36: thêm ngân hàng, điện lực, quản lý thị trường, trường học
   await expect(off.locator(".of-card.closed")).toHaveCount(8);
-  await expect(off.locator('[data-apply="biz"]')).toBeDisabled();
+  await expect(off.locator('[data-apply="biz"], [data-apply="tax"]')).toHaveCount(0);   // Phase 103: làm ở quầy trong UBND
   await expect(off.locator('[data-office="ubnd"]')).toContainText("Đóng cửa");
   await inView(page, "Offices");
 
@@ -79,17 +79,20 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   await G(page, "(t.set(1, H(8)), b.officesPanel.show())");
   await expect(off.locator(".of-card.open")).toHaveCount(8);
   await page.screenshot({ path: shot(info, "offices") });
-  await off.locator('[data-apply="sidewalk"]').tap();
+  await inRoom(page, "ubnd", "sidewalk");
   expect(await G(page, "[P.status('sidewalk'), P.doc('sidewalk'), s.money]")).toEqual(["valid", { issued: 1, until: 7 }, m0 - 50_000]);
+  await G(page, "b.officesPanel.show()");
   await expect(off.locator('[data-paper="sidewalk"]')).toContainText("Còn hạn tới hết Ngày 7");
-  await off.locator('[data-apply="sidewalk"]').tap(); // gia hạn khi còn hạn → cộng nối tiếp
+  await inRoom(page, "ubnd", "sidewalk"); // gia hạn khi còn hạn → cộng nối tiếp
   expect(await G(page, "[P.doc('sidewalk').until, s.money]")).toEqual([14, m0 - 100_000]);
+  await G(page, "b.officesPanel.show()");
   await expect(off.locator('[data-apply="food"]')).toBeDisabled(); // chưa có giấy khám
   await off.locator('[data-apply="health"]').tap();
   expect(await G(page, "[P.status('health'), P.doc('health').until]")).toEqual(["valid", 30]);
-  await off.locator('[data-apply="biz"]').tap();
+  await inRoom(page, "ubnd", "biz");
   expect(await G(page, "[P.status('biz'), P.doc('biz'), P.blocked('biz')]")).toEqual(["pending", { readyDay: 2 }, "Hồ sơ đang chờ kết quả"]);
-  await expect(off.locator('[data-apply="biz"]')).toBeDisabled();
+  await G(page, "b.officesPanel.show()");
+  await expect(off.locator('[data-paper="biz"]')).toContainText("Đang chờ");
   await off.locator('[data-apply="fire"]').tap();
   expect(await G(page, "[P.status('fire'), s.money]")).toEqual(["valid", m0 - 100_000 - 80_000 - 100_000 - 150_000]);
   await expect(off.locator('[data-paper="fire"]')).toContainText("✓ Đã có");
@@ -146,8 +149,9 @@ test("Phase 17: giấy tờ, giờ làm việc, điều kiện nâng cấp / tra
   const m2 = await G(page, "s.money");
   await G(page, "(t.set(29, H(9)), b.officesPanel.show())"); // Ngày 29 = Thứ Hai
   await expect(off.locator('[data-paper="tax"]')).toContainText("Phải nộp 113.000đ");
-  await off.locator('[data-apply="tax"]').tap();
+  await inRoom(page, "ubnd", "tax");
   expect(await G(page, "[P.taxOwed, s.money, P.data.taxPaidTotal]")).toEqual([0, m2 - 113_000, 113_000]);
+  await G(page, "b.officesPanel.show()");
   await expect(off.locator('[data-paper="tax"]')).toContainText("Không nợ thuế");
   await off.locator('[data-panel="close"]').tap();
   // chưa đăng ký hộ kinh doanh thì không tính thuế

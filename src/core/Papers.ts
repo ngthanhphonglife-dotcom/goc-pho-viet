@@ -166,7 +166,7 @@ export class Papers {
         this.state.update((s) => { s.reputation = Math.max(0, s.reputation - TAX_LATE_REPUTATION); });
         notes.push(`Nợ thuế quá hạn: uy tín −${TAX_LATE_REPUTATION}`);
       }
-      notes.push(amount ? `Thuế tuần trước: ${amount.toLocaleString("vi-VN")}đ${carry ? " (gồm khoản nộp trễ +10%)" : ""} — nộp ở Đội thuế phường` : "Tuần trước doanh thu dưới 1.000.000đ — được miễn thuế");
+      notes.push(amount ? `Thuế tuần trước: ${amount.toLocaleString("vi-VN")}đ${carry ? " (gồm khoản nộp trễ +10%)" : ""} — nộp ở UBND phường` : "Tuần trước doanh thu dưới 1.000.000đ — được miễn thuế");
     }
     return notes;
   }

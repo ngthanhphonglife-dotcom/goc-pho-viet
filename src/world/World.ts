@@ -419,6 +419,7 @@ export class World {
   }
   get shopShown() { return { stage: this.shopStage, visible: !!this.shopFx?.g.visible, texts: this.shopFx?.texts.map((t) => t.text) ?? [] }; }
   /** 0.101.108: mặt tiền quán đã khai trương thay hẳn căn nhà "CHO THUÊ" (trước đây mở xong nhà vẫn đóng cửa cuốn, treo bảng cho thuê). */
+  static readonly SCAFF = { x: 3053, foot: 1300, w: 560 };
   static readonly SHOP_OPEN = { x: 2769, y: 479, w: 580, h: 861, sign: { x: 3056, y: 920, w: 262 }, door: { x: 3050, y: 1190 } };
   /** Chỗ chạm trước nhà đổi tên theo giai đoạn. */
   private nameShop(): void {
@@ -454,7 +455,7 @@ export class World {
       this.shopFx!.texts.push(t);
     };
     if (this.shopStage === "signed") {
-      const sc = this.syncSprite("scaff_a", 3046, 1282, 420, 1271, "shop-scaff");   // 0.101.97: giàn giáo chibi (đã có bảng "ĐANG SỬA SANG" trên tranh)
+      const sc = this.syncSprite("scaff_a", World.SCAFF.x, World.SCAFF.foot, World.SCAFF.w, 1271, "shop-scaff");   // 0.106.0: giàn giáo phủ hết mặt tiền, tranh có sẵn mảng cửa cuốn che bảng "CHO THUÊ" (tools/art/scaff_front.py)
       if (sc) { this.shopSpr.push(sc); return; }
       for (const x of [2886, 2966, 3046, 3126, 3198]) g.rect(R(x), R(880), R(10), R(392)).fill(0xc8a46a).stroke({ width: R(2), color: O });
       for (const y of [960, 1060, 1160]) g.rect(R(2876), R(y), R(334), R(12)).fill(0xb98a5e).stroke({ width: R(2), color: O });
@@ -542,7 +543,7 @@ export class World {
       }
     }
     // tạp hoá Cô Ba: giàn giáo khi đang sửa; mái hiên mới, đèn dây, chậu hoa khi đã sửa
-    if (v.coba === "fixing" && this.syncSprite("scaff_b", 2030, 1285, 390, 1286, "growth")) {
+    if (v.coba === "fixing" && this.syncSprite("scaff_b", 2085, 1294, 520, 1286, "growth")) {
       /* 0.101.97: giàn giáo chibi thay hình vẽ bằng mã */
     } else if (v.coba === "fixing") {
       const g = layer(1286);
@@ -576,12 +577,12 @@ export class World {
     // bảng hiệu mới của Chú Tư (thêm rửa xe), viền đèn
     if (v.chutu) {
       const g = layer(960);
-      g.roundRect(R(1530), R(808), R(300), R(140), R(10)).fill(0xfdfaf2).stroke({ width: R(6), color: 0x2b4a6b });
-      g.roundRect(R(1542), R(820), R(276), R(116), R(6)).stroke({ width: R(2), color: 0xe0a21b });
-      for (let i = 0; i < 12; i++) g.circle(R(1545 + i * 24.5), R(948), R(5)).fill(0xffe08a).stroke({ width: R(1.5), color: O });
-      label("SỬA XE", 1680, 850, 240, 46, 0xc8362e, 961);
-      label("Chú Tư", 1680, 892, 200, 32, 0x2b4a6b, 961);
-      label("THAY NHỚT · VÁ XE · RỬA XE", 1680, 924, 260, 18, 0x4b2e2e, 961);
+      g.roundRect(R(1448), R(856), R(300), R(140), R(10)).fill(0xfdfaf2).stroke({ width: R(6), color: 0x2b4a6b });
+      g.roundRect(R(1460), R(868), R(276), R(116), R(6)).stroke({ width: R(2), color: 0xe0a21b });
+      for (let i = 0; i < 12; i++) g.circle(R(1463 + i * 24.5), R(996), R(5)).fill(0xffe08a).stroke({ width: R(1.5), color: O });
+      label("SỬA XE", 1598, 898, 240, 46, 0xc8362e, 961);
+      label("Chú Tư", 1598, 940, 200, 32, 0x2b4a6b, 961);
+      label("THAY NHỚT · VÁ XE · RỬA XE", 1598, 972, 260, 18, 0x4b2e2e, 961);
     }
     // xe hoa chị Hồng bên kia đường
     if (v.flowers) {
@@ -1332,12 +1333,12 @@ export class World {
    * trên cửa, vài nhà có vòng thông. [giữa dây, chỗ buộc dây, bề ngang], chọn tay để không đè bảng hiệu.
    */
   static readonly XMAS_STRINGS: [x: number, y: number, w: number][] = [
-    [172, 772, 270], [664, 990, 390], [1130, 1012, 330], [1612, 748, 420], [2070, 748, 380], [2625, 1054, 280], [3056, 1060, 320],
-    [3612, 748, 400], [4200, 1072, 340], [4745, 1010, 270], [5632, 924, 310],
+    [172, 720, 270], [664, 990, 390], [1130, 1012, 330], [1606, 724, 420], [2070, 748, 380], [2625, 1054, 280], [3056, 1018, 320],
+    [3612, 748, 400], [4200, 1072, 340], [4745, 1010, 270], [5632, 878, 310],
   ];
-  static readonly XMAS_WREATHS: [x: number, y: number, w: number][] = [[110, 1215, 84], [5157, 930, 84]];
+  static readonly XMAS_WREATHS: [x: number, y: number, w: number][] = [[110, 1163, 84], [5157, 930, 84]];
   /** Quán đã khai trương có mái hiên và đèn sẵn: dây Noel dời lên lan can. */
-  private get xmasStrings(): [number, number, number][] { return World.XMAS_STRINGS.map((q) => (q[0] === 3056 && this.shopStage === "open" ? [3040, 742, 400] : q)); }
+  private get xmasStrings(): [number, number, number][] { return World.XMAS_STRINGS.filter((q) => q[0] !== 3056 || this.shopStage !== "signed").map((q) => (q[0] === 3056 && this.shopStage === "open" ? [3040, 742, 400] : q)); }   // đang sửa thì chưa treo đèn
   private drawDeco(): void {
     for (const sp of this.decoSpr) sp.destroy();
     this.decoSpr = [];

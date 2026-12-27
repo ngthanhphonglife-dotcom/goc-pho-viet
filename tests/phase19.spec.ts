@@ -84,7 +84,7 @@ test("Phase 19: bản đồ, mở khu theo uy tín, đi tới bằng bản đồ
   // ba cơ quan đều là điểm tương tác mở bảng giấy tờ
   const hs = await G(page, "w.hotspots.filter((h) => h.action === 'offices').map((h) => h.id)");
   expect(hs).toEqual(["ubnd", "yte", "congan", "qltt", "nganhang"]);   // 0.38: thêm đội quản lý thị trường, ngân hàng
-  await G(page, "(b.visit(w.hotspots.find((h) => h.id === 'ubnd')), 0)");
+  await G(page, "(b.visit(w.hotspots.find((h) => h.id === 'yte')), 0)");   // Phase 103: ubnd, ngân hàng thì vào bên trong
   await expect(page.locator('[data-name="Offices"]')).toBeVisible();
   await page.waitForTimeout(350);
   await page.locator('[data-name="Offices"] .btn.x').tap();

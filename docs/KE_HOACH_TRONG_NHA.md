@@ -25,7 +25,7 @@ Thuế, Điện lực, Trường chưa có toà nhà trên phố nên gộp như
 1. Phase 103: khung "vào bên trong" + UBND + Ngân hàng.
 2. Phase 104: Y tế, Công an, Quản lý thị trường.
 3. Phase 105: Nhà trọ, Nhà văn hoá, Nha khoa.
-Để dành: Tạp hoá Cô Ba, Sửa xe Chú Tư. Ra ở bản sau 1.18. Ván đang chơi giữ nguyên giấy tờ, tiền gửi.
+Để dành: Tạp hoá Cô Ba, Sửa xe Chú Tư. Phase 103 (UBND, ngân hàng) vào luôn bản thử 1.18; phần còn lại ra ở bản sau. Ván đang chơi giữ nguyên giấy tờ, tiền gửi.
 
 ## Tranh cần vẽ: 12 tấm
 8 phòng (mỗi phòng một tấm riêng để đủ nét), 2 tấm quầy, 2 tấm người. Đợt 1 chỉ cần tấm 1, 2, 9, 11. Đính kèm `mau-mat-tien.jpg`.
@@ -37,6 +37,8 @@ Thuế, Điện lực, Trường chưa có toà nhà trên phố nên gộp như
 **Chốt tấm 1, 20:56:** `room1_ubnd_v4.png` (2986x1280): máy lấy số, bảng niêm yết, ghế chờ, bình nước. Ghế chờ nằm dưới cửa sổ phải nên UBND chỉ đặt **một quầy bên trái** làm hết việc (đăng ký, vỉa hè, thuế, điện), đúng kiểu "một cửa"; bên phải là khu chờ, khách khác có thể ngồi. Biển: "Một cửa" (trái), "UBND phường Hiên Nhà" (giữa), "Khu vực chờ" (phải). Các phòng khác cũng chỉ cần một bên cửa trống để đặt quầy.
 
 **Chốt tấm 2, 20:57:** dùng `room2_bank_v2_fix.png` (vách và biển đã chỉnh về màu mặt tiền bằng `tools/art/p103_bank_color2.py`). Quầy giao dịch đặt bên trái cửa, khu chờ bên phải.
+
+**Nhận tranh 27/12, 21:40:** chủ app vẽ lại cả 8 phòng, lưu trong `tools/art/p103_src/`: `room1_ubnd_v5`, `room2_bank_v3`, `room3_yte`, `room4_congan`, `room5_qltt`, `room6_nhatro`, `room7_nhavanhoa`, `room8_nhakhoa`. Bản 0.106.0 dùng `room1_ubnd_v4` và `room2_bank_v2_fix`; có đổi sang v5 / v3 không thì chờ chủ app chọn. Tranh công an có tường xanh ngọc, mặt tiền xanh ô liu: chỉnh màu khi làm phase 104. Quạt trần che một phần biển ở tấm 5 và 6. 21:44 nhận nốt tấm 10 (`desks_b.png`) và 12 (`people_b.png`): đủ 12 tấm.
 
 Prompt gộp, dùng cùng `mau-mat-tien.jpg` (8 mặt tiền và ba nhân vật, không có phòng nào):
 
