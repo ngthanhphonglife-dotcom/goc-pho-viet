@@ -1,0 +1,29 @@
+<!doctype html><script src=k.js></script><script src=tap.js></script><script>
+// Nhạc 100 bpm bằng bộ nhạc và tiếng động của game; 20,4 giây. Ngoài phố nghe nhạc vọng ra từ quán, bay qua cửa thì nhạc mở hẳn.
+window.make=async()=>{const SR=48000,D=20.4,c=new OfflineAudioContext(2,SR*D,SR);let now=0,dst;Object.defineProperty(c,'currentTime',{get:()=>now});Object.defineProperty(c,'state',{get:()=>'running'});
+const real=c.destination,out=c.createGain(),lp=c.createBiquadFilter();out.connect(real);lp.type='lowpass';lp.Q.value=.5;lp.frequency.setValueAtTime(750,0);lp.frequency.setValueAtTime(750,2.1);lp.frequency.exponentialRampToValueAtTime(16000,3.05);lp.connect(out);dst=lp;Object.defineProperty(c,'destination',{get:()=>dst});
+const mu=new K.Music(),S=.6/2,md=n=>440*2**((n-69)/12);mu.setup(c);mu.gain.gain.setValueAtTime(.8,0);mu.filter.frequency.value=2900;
+const st=(t,m)=>{mu.playStep(c,t+(mu.step%2?S*.12:0),S,m);mu.step++};
+const B=(d,me=.16)=>({bpm:100,cutoff:3000,drums:d,melody:me,shift:0,from:1});
+for(let i=0;i<58;i++)st(i*S,B(i<10?1.2:1.35));for(let i=58;i<66;i++)st(i*S,B(i<62?.6:.25));
+const pl=(t,n,v=.2)=>{for(const [h,a,d] of [[1,1,.55],[2,.32,.28],[4,.1,.12]]){const o=c.createOscillator(),g=c.createGain();o.type=h===1?'triangle':'sine';o.frequency.value=md(n)*h;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);const p=c.createStereoPanner();p.pan.value=.18;o.connect(g).connect(p).connect(lp);o.start(t);o.stop(t+d+.02)}};
+
+const ML=[[0,0,74,0,76,0,79,0],[81,0,79,76,0,74,0,0],[76,0,79,0,81,0,84,81],[0,79,0,76,0,74,76,0],[79,0,81,79,0,76,0,74],[72,0,74,0,76,0,79,0],[84,0,81,0,79,81,0,0],[76,0,74,0,72,0,0,0]];
+ML.slice(0,7).forEach((b,i)=>b.forEach((n,j)=>{if(n&&i*2.4+j*S<16.6)pl(i*2.4+j*S+(j%2?S*.12:0),n,i?.16:.2)}));
+[72,76,79,84].forEach((n,i)=>pl(17.4+i*.085,n+(i>2?0:0),.17));[48,55,60,64,67,72].forEach((n,i)=>mu.tone(c,17.4+i*.045,md(n),2.2,.09,'triangle'));mu.tone(c,17.4,md(36),1.8,.22,'sine');
+dst=out;
+const fx=new K.Sfx();fx.ctx=c;fx.master=c.createGain();fx.master.connect(out);let V=.8;fx.volume=()=>V;const F=(t,n,v=.8)=>{now=t;V=v;fx.play(n);now=0};
+const nz=c.createBuffer(1,SR*2,SR),nd=nz.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+const sw=(t,d,f0,f1,v,type='bandpass')=>{const s=c.createBufferSource();s.buffer=nz;const f=c.createBiquadFilter();f.type=type;f.Q.value=.8;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.55);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(out);s.start(t,Math.random()*.5,d+.05)};
+
+sw(0,2.2,500,700,.05);for(let t=.1;t<2.1;t+=.29)F(t,'step',.35);
+F(1.8,'tap',.9);F(1.95,'latch',.6);sw(2.1,1.0,250,2600,.22);F(2.62,'clink',.75);F(2.8,'arrive',.6);
+[3.3,5.4,7.5,11.1].forEach(t=>{sw(t-.02,.3,900,300,.07);F(t+.22,'tap',.35)});
+const M={cup:'clink',condensed:'pour',milk:'pour',espresso:'shot',ice:'ice',sugar:'scoop',tea:'pour',kumquat:'squeeze',shaker:'pour',pick:'tap',serve:'coin'};
+for(const [a,k] of TAP){const t=a+2.1;if(t>17.6)continue;const q=t>14.7?.4:1;F(t,M[k]||'tap',(k==='serve'?.95:.7)*q);if(k==='shaker')for(let i=0;i<8;i++)F(t+.1+i*.15,'ice',.4);if(k==='serve'&&t<14.6)F(t+.3,'perfect',.45)}
+sw(14.7,.3,1500,350,.12);F(14.95,'latch',.6);
+[0,.15,.3,.45,.6,.75,.9,1.05,1.2,1.35,1.5].forEach(s=>{const t=14.85+s;sw(t,.1,2600,1700,.2);sw(t,.03,5200,3800,.12,'highpass');F(t+.09,'tap',.16)});
+sw(16.48,.16,3600,900,.2);F(17.4,'seal',1);F(17.4,'tamp',.9);F(17.46,'quest',.6);
+const b=await c.startRendering(),L=b.getChannelData(0),R=b.getChannelData(1),o=new Int16Array(L.length*2);let pk=0;for(let i=0;i<L.length;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));for(let i=0;i<L.length;i++){o[2*i]=L[i]/pk*31000;o[2*i+1]=R[i]/pk*31000}
+const u=new Uint8Array(o.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return pk+'|'+btoa(s)}
+</script>
