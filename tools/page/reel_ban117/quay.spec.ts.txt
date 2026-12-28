@@ -1,0 +1,100 @@
+import { test, type Page } from "@playwright/test";
+import * as fs from "fs";
+import { boot } from "./helpers";
+const DIR = "/home/claude/reel117", VH = Number(process.env.VH ?? 700), N = Number(process.env.N ?? 1), EV = Number(process.env.EVERY ?? 1);
+test.use({ viewport: { width: 432, height: VH }, deviceScaleFactor: 2.5 });
+test("B", async ({ page }) => {
+  test.setTimeout(3600_000);
+  await page.addInitScript(() => {
+    let sd = 20261228; Math.random = () => { sd = (sd + 0x6d2b79f5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    // đồng hồ giả: khung hình, hẹn giờ và hoạt hình CSS cùng chạy theo __step
+    const W = window as any, raf = window.requestAnimationFrame.bind(window), st = window.setTimeout.bind(window), ct = window.clearTimeout.bind(window), pn = performance.now.bind(performance); let q: any[] = [], now = 0, off = 0, id = 1e6; const tm = new Map<number, any>(); W.__man = false;
+    window.requestAnimationFrame = (cb: any) => { if (W.__man) { q.push(cb); return 1; } return raf((t) => { now = t; W.__man ? q.push(cb) : cb(t); }); };
+    (window as any).setTimeout = (f: any, ms = 0, ...a: any[]) => { if (!W.__man) return st(f, ms, ...a); tm.set(++id, { at: now + ms, f: () => f(...a) }); return id; };
+    (window as any).clearTimeout = (i: any) => { if (tm.has(i)) tm.delete(i); else ct(i); };
+    performance.now = () => (W.__man ? now : pn());
+    const seen = new WeakMap<Animation, number>();
+    W.__step = (dt: number) => { now += dt;
+      for (const [k, v] of [...tm].sort((a, b) => a[1].at - b[1].at)) if (v.at <= now) { tm.delete(k); v.f(); }
+      const l = q; q = []; for (const c of l) c(now);
+      for (const a of document.getAnimations()) { const e = a.effect!.getComputedTiming(); let t = seen.get(a); if (t === undefined) { a.pause(); t = Number(a.currentTime ?? 0); } else t += dt; seen.set(a, t); if (t >= Number(e.endTime)) { a.finish(); } else a.currentTime = t; } };
+  });
+  await boot(page, undefined, { life: true, dream: true, fx: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-field="shop"]').fill("Cà Phê Góc Phố");
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.evaluate(() => { const g = (window as any).__gpv, b = g.boot;
+    g.state.update((d: any) => { d.money = 2_480_000; d.reputation = 186; d.repLevel = 4; d.tips = ["Counter"]; d.dream = { stage: "open", signed: 1, opened: 1, paidWeek: 1, ended: true }; for (const k of Object.keys(d.stock)) d.stock[k] = 600; });
+    b.papers.grantAll(); g.time.forced = "sunny"; g.time.set(5, 9 * 60); b.counter.rate = () => 0; });
+  await page.waitForFunction(() => !(window as any).__gpv.boot.fader.busy);
+  await page.evaluate(() => (window as any).__gpv.boot.enterCafe());
+  await page.waitForFunction(() => { const b = (window as any).__gpv.boot; return b.counterPanel.isOpen && !b.fader.busy; });
+  await page.addStyleTag({ content: ".toast,.ct-top,.ct-tip{display:none!important}" });
+  await page.waitForTimeout(800);
+  await page.evaluate(() => { (window as any).__man = true; }); await page.waitForTimeout(200);
+  const log: any[] = [];
+  for (let i = 0; i < N; i++) {
+    const ev = await page.evaluate((i) => {
+      const W = window as any, b = W.__gpv.boot, C = b.counter, out: any[] = [], T = i / 60, beat = 0.6;
+      const G: [number, string, string, string][] = [[6, "k13", "", "sua"], [24, "ongbay", "Ông Bảy", "den"], [42, "k16", "", "tratac"]];
+      if (i === 0) for (let s = 0; s < 3; s++) document.querySelector(".ct-idle")?.setAttribute("style", "visibility:hidden");
+      for (const [f, face, name, recipe] of G) if (i === f) C.spawn({ type: "casual", face, name, recipe });
+      const first = (s: number) => Object.keys(W.__sv ?? {}).length >= 3 || ["k13", "ongbay", "k16"].includes(C.guests[s]?.face);
+      const Q: [string, string, string][] = [["coba", "Cô Ba", "den"], ["kh_hs1", "", "sua"], ["k12", "", "tratac"], ["cosau", "Cô Sáu", "sua"], ["k9", "", "den"], ["kh_vp1", "", "sua"]];
+      for (const at of (W.__out ??= [])) if (i === at + 78) { const n = (W.__qn ??= 0); if (Q[n] && C.spawn({ type: "casual", face: Q[n][0], name: Q[n][1], recipe: Q[n][2] })) W.__qn++; }
+      const cen = (e: Element) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+      // mỗi phách (và nửa phách) chạm một món, như người chơi quen tay
+      if (i >= 90 && [0, 36].includes((i - 90) % 54)) {
+        for (let s = 0; s < 3; s++) if (first(s) && C.trays[s] && C.done(s) && W.__srv !== C.guests[s]?.uid) { W.__srv = C.guests[s].uid; (W.__sv ??= {})[C.guests[s].uid] = 1; (W.__out ??= []).push(i); const e = document.querySelector(`.ct-tray[data-slot="${s}"]`) as HTMLElement; out.push([T, "serve", ...cen(e)]); e.click(); return out; }
+        for (const s of [C.sel, 0, 1, 2]) { const t = C.trays[s]; if (!t || !first(s) || C.done(s)) continue; const x = t.steps.find((x: any) => !x.done && x.left === undefined); if (!x) continue;
+          if (x.st !== "cup" && !t.steps[0].done) continue; if (x.st === "shaker" && t.steps.some((y: any) => y !== x && !y.done)) continue;
+          const st = x.st === "phin" ? "espresso" : x.st; if (st === "espresso" && C.running("espresso") >= 2) continue;
+          if (C.sel !== s) { const e = document.querySelector(`.ct-tray[data-slot="${s}"]`) as HTMLElement; out.push([T, "pick", ...cen(e)]); e.click(); return out; }
+          const e = document.querySelector(`.ct-st[data-st="${st}"]`) as HTMLElement; out.push([T, st, ...cen(e)]); e.click(); return out; }
+      }
+      return out;
+    }, i);
+    log.push(...ev);
+    await page.evaluate(() => (window as any).__step(1000 / 60));
+    if (i % EV === 0) await page.screenshot({ path: `${DIR}/cnt2/${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 93 });
+  }
+  fs.writeFileSync(`${DIR}/tap.json`, JSON.stringify(log)); console.log(JSON.stringify(log.map((l) => [l[0].toFixed(2), l[1]])));
+});
+
+test("A", async ({ page }) => {
+  test.setTimeout(3600_000);
+  await page.addInitScript(() => {
+    let sd = 20261228; Math.random = () => { sd = (sd + 0x6d2b79f5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    // đồng hồ giả: khung hình, hẹn giờ và hoạt hình CSS cùng chạy theo __step
+    const W = window as any, raf = window.requestAnimationFrame.bind(window), st = window.setTimeout.bind(window), ct = window.clearTimeout.bind(window), pn = performance.now.bind(performance); let q: any[] = [], now = 0, off = 0, id = 1e6; const tm = new Map<number, any>(); W.__man = false;
+    window.requestAnimationFrame = (cb: any) => { if (W.__man) { q.push(cb); return 1; } return raf((t) => { now = t; W.__man ? q.push(cb) : cb(t); }); };
+    (window as any).setTimeout = (f: any, ms = 0, ...a: any[]) => { if (!W.__man) return st(f, ms, ...a); tm.set(++id, { at: now + ms, f: () => f(...a) }); return id; };
+    (window as any).clearTimeout = (i: any) => { if (tm.has(i)) tm.delete(i); else ct(i); };
+    performance.now = () => (W.__man ? now : pn());
+    const seen = new WeakMap<Animation, number>();
+    W.__step = (dt: number) => { now += dt;
+      for (const [k, v] of [...tm].sort((a, b) => a[1].at - b[1].at)) if (v.at <= now) { tm.delete(k); v.f(); }
+      const l = q; q = []; for (const c of l) c(now);
+      for (const a of document.getAnimations()) { const e = a.effect!.getComputedTiming(); let t = seen.get(a); if (t === undefined) { a.pause(); t = Number(a.currentTime ?? 0); } else t += dt; seen.set(a, t); if (t >= Number(e.endTime)) { a.finish(); } else a.currentTime = t; } };
+  });
+  await boot(page, undefined, { life: true, dream: true, fx: true, crowd: true, traffic: true, zones: true, seasons: true, calm: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-field="shop"]').fill("Cà Phê Góc Phố");
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game");
+  await page.evaluate(async () => { const g = (window as any).__gpv, b = g.boot, w = g.world;
+    g.state.update((d: any) => { d.money = 2_480_000; d.reputation = 186; d.repLevel = 4; d.dream = { stage: "open", signed: 1, opened: 1, paidWeek: 1, ended: true }; for (const k of Object.keys(d.stock)) d.stock[k] = 600; });
+    b.papers.grantAll(); b.applyZones(); b.arcs.enabled = false; b.toast = () => {}; b.settings.set({ fps: 60, quality: "high", autoQuality: false }); w.customers.say = () => {}; w.traffic.auto = false; g.time.forced = "sunny"; g.time.set(6, 540); b.applySeason(); w.setShop("open", "Cà Phê Góc Phố"); });
+  await page.waitForFunction(() => (window as any).__gpv.world.chunksLoaded.length >= 5, null, { timeout: 120_000 });
+  await page.addStyleTag({ content: "#ui,#controls,#screens{visibility:hidden!important} #ui *,#controls *,#screens *{visibility:hidden!important}" });
+  await page.evaluate(() => { const w = (window as any).__gpv.world; w.player.setPos(2560, 1700); w.follow = false; w.centerOn(3046, false); for (let i = 0; i < 160; i++) w.step(0.1); w.traffic.clear(); w.setSeason({ tint: 0xffffff, alpha: 0, petals: 0xf3c6d8, deco: null }); });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => { (window as any).__man = true; }); await page.waitForTimeout(200);
+  for (let k = 0; k < 90; k++) await page.evaluate(() => { const W = window as any, w = W.__gpv.world; w.follow = false; w.centerOn(3046, false); W.__step(1000 / 60); });
+  for (let i = 0; i < N; i++) {
+    await page.evaluate((i) => { const W = window as any, g = W.__gpv, w = g.world; w.fps = 60; const V = (id: string, lane: number, x: number) => { const v = w.traffic.spawn(id, lane, true); v.x = x; w.traffic.place(v); };
+      if (i === 0) { V("moto_girl", 0, 3350); V("taxi", 1, 2350); w.player.goTo(2985, 1420); } w.follow = false; w.centerOn(3046, false); g.time.set(6, 540); W.__step(1000 / 60); }, i);
+    if (i % EV === 0) await page.screenshot({ path: `${DIR}/str/${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 93 });
+  }
+});

@@ -100,3 +100,18 @@ test("Phase 103: tiếng Anh đủ trong phòng", async ({ page }, info) => {
     await page.waitForFunction(() => !(window as any).__gpv.boot.fader.busy);
   }
 });
+
+test("Phase 105.2: iPad nằm ngang vẫn thấy trọn người trực và cái bàn ở cả 8 nơi", async ({ page }, info) => {
+  test.skip(info.project.name !== "iPhone 15 (390x844@3)", "tự đặt cỡ màn, chạy một lần là đủ");
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await boot(page, undefined, { zones: true, debt: true, law: true, fair: true, health: true } as any);
+  await play(page);
+  await G(page, "(t.set(1, 9 * 60), 0)");
+  for (const id of ["ubnd", "nganhang", "yte", "congan", "qltt", "home", "nhavanhoa", "nhakhoa"]) for (const [width, height] of [[1180, 820], [1376, 1032], [1024, 768]]) {
+    await page.setViewportSize({ width, height });
+    await G(page, `(b.closeRoom(), b.enterRoom('${id}'))`);
+    await page.waitForFunction(() => !(window as any).__gpv.boot.fader.busy);
+    const v = await page.evaluate(() => { const q = (c: string) => document.querySelector('[data-name="Inside"] ' + c)!.getBoundingClientRect(), s = q(".in-scene"); return [q(".in-desk"), q(".in-who")].every((r) => r.left >= s.left - 1 && r.right <= s.right + 1); });
+    expect(v, `${id} ${width}x${height}`).toBe(true);
+  }
+});

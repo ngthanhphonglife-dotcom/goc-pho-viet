@@ -100,7 +100,9 @@ export class InsidePanel {
     const W = window.innerWidth, H = window.innerHeight, land = W / H >= 1.2, c = Math.min(W / (land ? 956 : 440), H / (land ? 440 : 956), 2);
     this.el.classList.toggle("land", land); this.el.style.setProperty("--c", c.toFixed(4) + "px");
     const r = this.scene.getBoundingClientRect(), s = Math.max(r.height / PIC.h, r.width / PIC.w), w = PIC.w * s, d = this.def;
-    const left = Math.min(0, Math.max(r.width - w, r.width / 2 - (land ? d.land : d.x) * s));
+    const half = r.width / 2 / s, desk = 320;   // iPad nằm ngang: khung hẹp hơn điện thoại, người trực và cái bàn vẫn phải nằm trọn trong khung
+    const mid = !land || half <= desk ? d.x : Math.min(d.x - desk + half, Math.max(d.x + desk - half, d.land));
+    const left = Math.min(0, Math.max(r.width - w, r.width / 2 - mid * s));
     Object.assign(this.bg.style, { width: w + "px", height: PIC.h * s + "px", left: left + "px", top: (r.height - PIC.h * s) / 2 + "px" });
     this.bg.style.setProperty("--b", s.toFixed(5) + "px");
     const b = (n: number) => `calc(${n} * var(--b))`;
