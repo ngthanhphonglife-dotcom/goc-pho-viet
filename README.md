@@ -2,12 +2,12 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.107.2.** Bản app trên App Store đánh số riêng (đang phát hành: 1.17, tương ứng web 0.102.0).
+**Phiên bản web hiện tại: 0.107.3.** Bản app trên App Store đánh số riêng (đang phát hành: 1.17, tương ứng web 0.102.0).
 
 - **Chơi trên web: ĐÃ ĐÓNG từ 06/12/2026** (https://goc-pho-viet.netlify.app/ là trang giới thiệu game cho nhà phát triển, phong cách game: ảnh, tính năng, trang Hướng dẫn chơi, nhật ký cập nhật, nút App Store, liên hệ; cùng trang hỗ trợ và chính sách riêng tư). Game chỉ có trên App Store. Mở lại: xem ghi chú đầu `netlify.toml`.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (trả phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.107.2)
+## Game có gì (đến bản web 0.107.3)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -103,7 +103,7 @@ npm test           # Playwright: 5 màn hình (cần Chromium)
 npm run sim        # mô phỏng kinh tế 90 ngày → docs/balance/SIMULATION.md
 ```
 
-Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `phase44`, `phase45`, `phase46`, `phase47`, `phase48`, `phase49`, `phase50`, `phase51`, `brew047`, `full052` (bật hết tính năng cùng lúc), `phase56`, `phase57`, `phase58`, `phase59`, `phase60`, `phase61`, `phase62`, `phase63`, `phase64`, `phase65`, `phase66`, `phase67`, `phase68`, `phase69`, `phase70`, `phase71`, `phase72`, `phase74`, `phase75`, `phase76`, `phase77`, `phase78`, `phase79`, `phase80`, `phase81`, `phase82`, `phase84`, `phase86`, `phase87`, `phase88`, `phase90`, `phase98`, `phase99`, `phase100`, `phase101`, `phase102`, `phase103_inside`, `phase104_rooms`, `phase64`, `fix067`, `phase53`, `phase54`, `phase55`, `devices0751`, `devices0751b`, `devices0751c`, `devices0751d`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
+Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `phase44`, `phase45`, `phase46`, `phase47`, `phase48`, `phase49`, `phase50`, `phase51`, `brew047`, `full052` (bật hết tính năng cùng lúc), `phase56`, `phase57`, `phase58`, `phase59`, `phase60`, `phase61`, `phase62`, `phase63`, `phase64`, `phase65`, `phase66`, `phase67`, `phase68`, `phase69`, `phase70`, `phase71`, `phase72`, `phase74`, `phase75`, `phase76`, `phase77`, `phase78`, `phase79`, `phase80`, `phase81`, `phase82`, `phase84`, `phase86`, `phase87`, `phase88`, `phase90`, `phase98`, `phase99`, `phase100`, `phase101`, `phase102`, `phase103_inside`, `phase104_rooms`, `phase106_rotate` (xoay máy), `phase64`, `fix067`, `phase53`, `phase54`, `phase55`, `devices0751`, `devices0751b`, `devices0751c`, `devices0751d`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
 
 ## Cấu trúc thư mục
 

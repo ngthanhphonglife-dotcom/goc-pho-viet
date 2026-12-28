@@ -25,12 +25,13 @@ import * as rep from "./core/Reputation";
 import { makeDaily } from "./core/Daily";
 import * as schedules from "./data/schedules";
 import { trafficRate } from "./world/Traffic";
-import { installViewportFallback } from "./ui/viewport";
+import { installViewportFallback, installViewportSettle } from "./ui/viewport";
 
 const $ = (id: string) => document.getElementById(id)!;
 // Phase 23: ngôn ngữ phải biết trước khi dựng giao diện
 initI18n(() => fitTexts(document.body));
 installViewportFallback();
+installViewportSettle();
 const boot = new Boot({ app: $("app"), world: $("world"), ui: $("ui"), screens: $("screens"), controls: $("controls") });
 
 // cổng kiểm tra cho test tự động (không ảnh hưởng người chơi)
