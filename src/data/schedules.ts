@@ -30,12 +30,12 @@ const SHELTER_SCRIPT: Script = [["idle", 5], ["talk", 2]];
 /** Chỗ Dì Chín đứng bán: trên vỉa hè, sát bên trái chiếc xe trái cây (xe ở x 2430–2666, đậu sát lề). */
 export const FRUIT_SPOT = { x: 2396, y: 1800 };
 
-/** 0.35: góc chờ khách của chú Bảy xe ôm (chỗ trống sát lề, trước đây là xe trái cây); chiếc xe máy đậu ngay bên phải. */
-export const XEOM_SPOT = { x: 2380, y: 1790 };
+/** 0.35: góc chờ khách của chú Bảy xe ôm; chiếc xe máy đậu ngay bên phải. 0.108.0: dời ra đầu dãy xe đậu cạnh biển tên đường, không chen vào hàng chờ và trạm buýt nữa. */
+export const XEOM_SPOT = { x: 428, y: 1782 };
 
 export const ROUTINES: Record<string, Routine> = {
   xeom: {
-    door: { x: -200, y: 1790 },
+    door: { x: -200, y: 1782 },
     slots: [
       { from: H(0), to: H(6), what: "Ở nhà", ...XEOM_SPOT, dir: 1, script: [["idle", 5]], away: true },
       { from: H(6), to: H(21), what: "Chờ khách xe ôm", ...XEOM_SPOT, dir: 1, script: [["idle", 6], ["wave", 1.6], ["idle", 5], ["talk", 2]] },

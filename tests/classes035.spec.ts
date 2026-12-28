@@ -52,11 +52,11 @@ test("0.35: chú Bảy xe ôm chờ khách sát lề, có khách thì chở đi 
   await newGame(page);
   await G(page, "(g.time.set(1, 9 * 60), step(2), 0)");
   const a0 = await G(page, "(() => { const a = L.agent('xeom'); const bike = w.actors.children.find((c) => c.label === 'xeom:bike'); return [a.away, a.c.visible, Math.round(a.c.wx), Math.round(a.c.wy), !!bike && bike.visible, w.xeom.riding]; })()");
-  expect(a0).toEqual([false, true, 2380, 1790, true, 0]);
-  await G(page, "(w.centerOn(2380, false), step(0.4), 0)");
+  expect(a0).toEqual([false, true, 428, 1782, true, 0]);
+  await G(page, "(w.centerOn(540, false), step(0.4), 0)");
   await page.screenshot({ path: shot(info, "xe_om") });
   // có khách: khách lên xe, chú biến khỏi chỗ chờ, một chiếc xe máy chạy ra làn gần
-  const r = await G(page, "(() => { const p = L.spawnPasser(true, 'neighbor'); p.c.wx = 2420; const n0 = T.vehicles.length; const ok = w.xeomRide(p.c); const v = T.vehicles[T.vehicles.length - 1]; return [ok, L.crowd.includes(p), L.agent('xeom').c.visible, T.vehicles.length - n0, v && Math.abs(v.x - 2490) < 5, w.xeom.rides]; })()");
+  const r = await G(page, "(() => { const p = L.spawnPasser(true, 'neighbor'); p.c.wx = 470; const n0 = T.vehicles.length; const ok = w.xeomRide(p.c); const v = T.vehicles[T.vehicles.length - 1]; return [ok, L.crowd.includes(p), L.agent('xeom').c.visible, T.vehicles.length - n0, v && Math.abs(v.x - 546) < 5, w.xeom.rides]; })()");
   expect(r).toEqual([true, false, false, 1, true, 1]);
   expect(await G(page, "(step(3), w.actors.children.find((c) => c.label === 'xeom:bike').visible)")).toBe(false);
   await G(page, "(step(70), 0)");
