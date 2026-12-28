@@ -2,7 +2,7 @@ import { test, type Page } from "playwright/test";
 import { boot, type Safe } from "../../tests/helpers";
 
 /**
- * Bộ 10 ảnh App Store (bản 0.41.1): phố, cư dân trò chuyện, suy nghĩ, mưa, đêm, pha chế, thương hiệu quán, tuyến truyện dài, phố dịp lễ, cốt truyện.
+ * Bộ 10 ảnh App Store (28/12/2026): phố, đứng quầy, pha chế, trong UBND, phố dịp lễ, trong nhà trọ, cư dân trò chuyện, mưa, đêm, cốt truyện.
  * Ảnh ra ở docs/store/<iphone|ipad>/NN_ten.png. Mọi thứ trong ảnh là hình thật của game (không ghép).
  */
 const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, w = g.world, M = g.world.minds, cs = w.customers, D = b.decor, biz = b.biz, t = g.time, st = g.state, s = g.state.value; const H = (h, m = 0) => h * 60 + m; return ${fn}; })()`) as Promise<any>;
@@ -42,10 +42,15 @@ test("ảnh App Store", async ({ page }, info) => {
     await page.waitForTimeout(600);
   };
 
+  // ảnh phố không để bong bóng thoại (hay đè nhau, bị mép màn hoặc cột nút cắt); chỉ ảnh "cư dân trò chuyện" mới hiện
+  await G(page, "(() => { const f = M.placeBubble; M.placeBubble = function (m) { f.call(this, m); if (window.__quiet && m !== window.__only) { const q = this.bubbles.get(m); if (q) { q.t.visible = false; q.g.visible = false; if (q.s) q.s.visible = false; } } }; window.__quiet = true; })()");
+  const tidy = async (quiet = true) => { await G(page, `(window.__quiet = ${quiet}, [...M.bubbles.keys()].forEach((m) => M.placeBubble(m)), 0)`); await page.waitForTimeout(250); };
+
   // 0.37.1: bộ ảnh theo bản hiện tại — khu phố có chiều sâu, cư dân có suy nghĩ, người làm ăn với quán
   // 01. phố ban ngày
   await scene(5, 8, 20, "sunny", 3);
   await aim(190);
+  await tidy();
   await page.screenshot({ path: out("01_pho_ban_ngay") });
   // 02. hai cư dân dừng lại trò chuyện (bong bóng câu nói)
   await scene(5, 9, 10, "sunny", 2);
@@ -54,24 +59,22 @@ test("ảnh App Store", async ({ page }, info) => {
     const pa = sp(true), pb = sp(false);
     const a = M.list.find((m) => m.c === pa.c), c = M.list.find((m) => m.c === pb.c);
     for (const m of [a, c]) { m.plan = null; m.c.visible = true; m.needs = { hunger: 0, coffee: 0, tired: 0, social: 95 }; m.chatty = true; }
-    a.c.wx = x - 45; a.c.wy = 1752; a.c.dir = 1; c.c.wx = x + 45; c.c.wy = 1752; c.c.dir = -1; M.startChat(a, c);
+    a.c.wx = x - 45; a.c.wy = 1752; a.c.dir = 1; c.c.wx = x + 45; c.c.wy = 1752; c.c.dir = -1; M.startChat(a, c); window.__only = a;
     for (let i = 0; i < 30; i++) w.step(0.1); w.centerOn(x - ${tall ? 60 : 230}, false); })()`);
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: out("05_cu_dan_tro_chuyen") });
-  // 03. chạm vào một người: biết họ đang nghĩ gì
-  await G(page, `(() => { const m = M.get('hoang'); m.plan = null; m.needs = { hunger: 10, coffee: 95, tired: 0, social: 0 }; m.coffees = 0; m.c.visible = true; m.c.wx = w.player.home.x - 120; m.c.wy = 1740; void b.talk(m.c); })()`);
-  await page.waitForTimeout(2200);
-  await page.screenshot({ path: out("06_suy_nghi") });
-  await G(page, "(g.dialogue.close(), 0)");
-  await page.waitForTimeout(600);
+  await G(page, "(() => { const m = window.__only; m.say = 'Đi làm nè, còn bạn?'; m.sayT = 60; m.think = false; M.drawBubble(m); })()");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: out("07_cu_dan_tro_chuyen") });
+  await G(page, "(window.__only = null, 0)"); await tidy();
   // 04. mưa
   await scene(5, 16, 10, "heavyRain", 2);
   await aim(190);
-  await page.screenshot({ path: out("07_mua") });
+  await tidy();
+  await page.screenshot({ path: out("08_mua") });
   // 05. đêm có đèn
   await scene(5, 20, 15, "sunny", 3);
   await aim(190);
-  await page.screenshot({ path: out("08_dem") });
+  await tidy();
+  await page.screenshot({ path: out("09_dem") });
   // 06. Pha chế
   await scene(6, 9, 5, "sunny", 2);
   await G(page, "(() => { void b.brew(biz.recipe('bacxiu')); })()");
@@ -83,16 +86,12 @@ test("ảnh App Store", async ({ page }, info) => {
   await G(page, "(b.brewPanel.close?.(), 0)");
   await page.waitForTimeout(900);
   await G(page, "(b.stallPanel.close(), 0)");
-  // 07. Thương hiệu quán (0.39)
-  await G(page, "(b.openBrand(), 0)");
-  await page.waitForTimeout(1200);
-  await page.screenshot({ path: out("09_thuong_hieu") });
-  await G(page, "(b.brandPanel.close(), 0)");
   // 09. phố lên đèn dịp lễ: dây lồng đèn quanh xe cà phê
   await scene(6, 19, 10, "sunny", 2);
   await G(page, `(() => { w.setSeason({ tint: 0xffffff, alpha: 0, petals: null, deco: "lanterns" }); w.centerOn(w.player.home.x + ${tall ? 190 : 0}, false); for (let i = 0; i < 10; i++) w.step(0.1); })()`);
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: out("04_le_hoi") });
+  await tidy();
+  await page.screenshot({ path: out("05_le_hoi") });
 });
 
 
@@ -144,4 +143,30 @@ test("ảnh App Store: đứng quầy trong quán", async ({ page }, info) => {
     const of = (r) => C.guests.findIndex((g) => g && g.recipe === r); all(of("den"), 9); for (const x of C.trays[of("den")].steps) { delete x.left; x.done = true; } all(of("tratac"), 3); all(of("sua"), 3); C.sel = of("sua"); C.onChange(); })()`);
   await page.waitForTimeout(3200);
   await page.screenshot({ path: `docs/store/${info.project.name}/02_trong_quan.png` });
+});
+
+/** Ảnh 04 và 06 (28/12/2026, thay ảnh thương hiệu và suy nghĩ): vào bên trong toà nhà, gặp người trực ở quầy. */
+test("ảnh App Store: trong các toà nhà", async ({ page }, info) => {
+  const out = (n: string) => `docs/store/${info.project.name}/${n}.png`, box = page.locator('[data-name="Inside"]');
+  await boot(page, info.project.metadata?.safe as Safe, { zones: true, debt: true, law: true, fair: true, health: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-field="shop"]').fill("Cà Phê Góc Phố");
+  await page.locator('[data-panel="start"]').tap();
+  const idle = () => page.waitForFunction(() => (window as any).__gpv.screen === "game" && !(window as any).__gpv.boot.fader.busy);
+  await idle();
+  await G(page, "(t.forced = 'sunny', t.set(5, H(9, 20)), st.update((d) => { d.money = 2_480_000; d.reputation = 186; d.repLevel = 4; d.health = { energy: 62 }; }), 0)");
+  await page.addStyleTag({ content: ".toast{display:none!important}" });
+  await G(page, "(void b.enterRoom('ubnd'), 0)");
+  await box.waitFor({ state: "visible" }); await idle();
+  await box.locator('[data-task="biz"]').tap();
+  await page.waitForTimeout(700);
+  await box.locator('[data-in="ok"]').tap();
+  await page.waitForTimeout(520);   // dấu "ĐÃ CẤP" vừa đóng xuống
+  await page.screenshot({ path: out("04_trong_ubnd") });
+  await page.waitForTimeout(2500);
+  await box.locator('[data-in="out"]').tap(); await box.waitFor({ state: "hidden" }); await idle();
+  await G(page, "(t.set(5, H(12, 10)), void b.enterRoom('home'), 0)");
+  await box.waitFor({ state: "visible" }); await idle();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: out("06_trong_nha_tro") });
 });
