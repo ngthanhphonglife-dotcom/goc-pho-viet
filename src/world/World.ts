@@ -299,7 +299,7 @@ export class World {
     if (this.rivalStage !== "none") base.push({ x0: World.RIVAL.x - 160, y0: World.RIVAL.base - 40, x1: World.RIVAL.x + 170, y1: World.RIVAL.base + 6 });
     const v = this.growthView;
     if (v.trees) for (const t of World.TREES) base.push({ x0: t - 24, y0: 2622, x1: t + 24, y1: 2654 });
-    if (v.flowers) base.push({ x0: 2966, y0: 2612, x1: 3154, y1: 2644 });
+    if (v.flowers) base.push({ x0: World.FLOWER_X - 94, y0: 2612, x1: World.FLOWER_X + 94, y1: 2644 });
     if (v.bakery) base.push({ x0: 838, y0: 2606, x1: 1122, y1: 2646 });
     this.walkNav.setObstacles(base);
   }
@@ -447,7 +447,6 @@ export class World {
     this.shopSpr = [];
     g.clear(); front.clear();
     g.visible = front.visible = this.shopStage !== "dream";
-    for (const [i, p] of this.meta.props.entries()) if (p.id === "bench_r" && this.propSprites[i]) this.propSprites[i].visible = this.shopStage === "dream";   // 0.101.66: ghế đá không chắn cửa khi đã có giàn giáo / quán
     if (this.shopStage === "dream") return;
     const R = (n: number) => n * rs, O = 0x4b2e2e;
     const label = (text: string, x: number, y: number, w: number, size: number, fill: number, z: number) => {
@@ -475,7 +474,9 @@ export class World {
 
   /** Phase 59: phố đổi thay theo năm tháng — hàng cây bên kia đường lớn dần, tạp hoá Cô Ba sửa sang, xe nôi, bảng hiệu mới
    *  của Chú Tư, xe hoa, tiệm bánh. Vẽ thêm bằng mã trên nền phố có sẵn. */
-  static readonly TREES = [460, 1500, 2540, 3580, 4620, 5660, 6700, 7740];
+  /** 0.108.0: bằng lăng bên này đường, tránh các vạch qua đường; xen giữa là ghế và xe hàng (khớp tools/art/street_layout107.py). */
+  static readonly TREES = [380, 1330, 2660, 3500, 4460, 5640, 6070, 7060, 7490, 8480];
+  static readonly FLOWER_X = 2970;
   private growthKey = "";
   private growthFx: { g: Graphics; texts: Text[] } | null = null;
   growthView: { trees: number; coba: "old" | "fixing" | "new"; baby: boolean; chutu: boolean; flowers: boolean; bakery: string | null } = { trees: 0, coba: "old", baby: false, chutu: false, flowers: false, bakery: null };
@@ -590,7 +591,7 @@ export class World {
     }
     // xe hoa chị Hồng bên kia đường
     if (v.flowers) {
-      const x = 3060, b = 2640;
+      const x = World.FLOWER_X, b = 2640;
       this.syncSprite("flower_cart", x, b + 4, 310, 2640, "growth");   // 0.101.104: xe hoa chibi vẽ tay thay hình vẽ bằng mã
       label("HOA TƯƠI", x - 14, b - 84, 62, 20, 0xfff3e0, 2641);
     }
@@ -616,7 +617,7 @@ export class World {
   }
 
   /** Phase 56: quán đối diện — ki-ốt "Phố Mới Coffee" trên vỉa hè bên kia đường (bên này khung nhìn), anh Khang đứng quầy. */
-  static readonly RIVAL = { x: 2020, base: 2615, spot: { x: 2175, y: 2680 } };   // giữa hai bồn cây, ngay đầu vạch qua đường
+  static readonly RIVAL = { x: 2330, base: 2640, spot: { x: 2485, y: 2690 } };   // 0.108.0: sang bên phải vạch qua đường (trước đứng chắn một phần ba vạch)
   private rivalStage: "none" | "coming" | "open" | "friends" = "none";
   private rivalPromo = "";
   private rivalFx: { g: Graphics; front: Graphics; texts: Text[]; spr: Sprite[] } | null = null;
@@ -1811,8 +1812,8 @@ export class World {
       bike.visible = !a.away && this.xeom.riding <= 0 && this.lifeEnabled;
       if (m) bike.anchor.set(m.ax, m.ay);
       bike.scale.set(0.86);
-      bike.position.set((a.c.wx + 110) * rs, 1812 * rs);
-      bike.zIndex = 1812;
+      bike.position.set((a.c.wx + 118) * rs, 1794 * rs);   // 0.108.0: đầu dãy xe đậu sát lề
+      bike.zIndex = 1786;
     }
   }
   /** Chở một khách (test gọi trực tiếp được): khách lên xe, xe chạy vào làn gần rồi đi khuất. */
@@ -1821,7 +1822,7 @@ export class World {
     if (!a || a.away || this.xeom.riding > 0) return false;
     if (rider) { const p = this.life.crowd.find((q) => q.c === rider); if (p) { this.minds.remove(rider); this.life.dropPasser(p); } }
     const v = this.traffic.spawn("moto_xeom", 0, true);
-    if (v) { v.x = a.c.wx + 110; v.speed = 60; }
+    if (v) { v.x = a.c.wx + 118; v.speed = 60; }
     this.xeom.riding = 70; this.xeom.rides++; this.xeom.next = 80 + Math.random() * 120;
     a.c.visible = false; a.c.tappable = false;
     return true;

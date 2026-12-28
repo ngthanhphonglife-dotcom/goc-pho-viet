@@ -35,7 +35,7 @@ const STATIONED: Stationed[] = [
   { id: "bena", x: 6480, y: 1500, dir: -1, script: [["idle", 2.5], ["wave", 1.6], ["idle", 2], ["talk", 2.2]] },
   { id: "anhphong", x: 7900, y: 1316, dir: 1, script: [["idle", 4], ["talk", 2.4], ["idle", 3], ["wave", 1.4]] },
   // 0.35: chú Bảy xe ôm ngồi chờ khách sát lề
-  { id: "xeom", x: 2380, y: 1790, dir: 1, script: [["idle", 5], ["wave", 1.8], ["idle", 4], ["talk", 2.4]] },
+  { id: "xeom", x: 428, y: 1782, dir: 1, script: [["idle", 5], ["wave", 1.8], ["idle", 4], ["talk", 2.4]] },
 ];
 
 /** 0.101.10: mỗi người đứng tại chỗ có câu nói riêng, bật ra khi tới bước "nói" hay "vẫy" trong kịch bản. */

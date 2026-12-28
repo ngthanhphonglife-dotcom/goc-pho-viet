@@ -1205,103 +1205,94 @@
   },
   {
    "id": "zbench_1",
-   "x": 7598,
+   "x": 7894,
    "y": 1299,
    "w": 191,
    "h": 131,
    "foot": 1420,
    "solid": [
-    7615.78,
-    7770.22
+    7914,
+    8066
    ],
    "file": "props/zbench_1.png"
   },
   {
    "id": "street_sign",
-   "x": 1109,
-   "y": 1229,
+   "x": 229,
+   "y": 1325,
    "w": 142,
    "h": 461,
-   "foot": 1680,
-   "solid": [
-    1112.32,
-    1129.6
-   ],
+   "foot": 1776,
+   "solid": null,
    "file": "props/street_sign.png"
   },
   {
    "id": "bin",
-   "x": 2607,
-   "y": 1486,
+   "x": 2624,
+   "y": 1592,
    "w": 132,
    "h": 200,
-   "foot": 1676,
-   "solid": [
-    2619.432,
-    2726.568
-   ],
+   "foot": 1782,
+   "solid": null,
    "file": "props/bin.png"
   },
   {
    "id": "cat",
-   "x": 807,
-   "y": 1480,
+   "x": 939,
+   "y": 1240,
    "w": 106,
    "h": 104,
-   "foot": 1641,
+   "foot": 1401,
    "solid": null,
    "file": "props/cat.png"
   },
   {
    "id": "pot_alley",
-   "x": 504,
-   "y": 1235,
+   "x": 356,
+   "y": 1221,
    "w": 100,
    "h": 119,
-   "foot": 1345,
+   "foot": 1330,
    "solid": [
-    524.768,
-    583.232
+    376,
+    436
    ],
    "file": "props/pot_alley.png"
   },
   {
    "id": "bench_l",
-   "x": 758,
-   "y": 1519,
+   "x": 890,
+   "y": 1279,
    "w": 191,
    "h": 131,
-   "foot": 1640,
+   "foot": 1400,
    "solid": [
-    781.1800000000001,
-    924.8199999999999
+    912,
+    1058
    ],
    "file": "props/bench_l.png"
   },
   {
    "id": "bike_red",
-   "x": 696,
-   "y": 1231,
+   "x": 7,
+   "y": 1225,
    "w": 222,
    "h": 157,
-   "foot": 1370,
+   "foot": 1372,
    "solid": [
-    734.0999999999999,
-    879.9000000000001
+    45,
+    191
    ],
    "file": "props/bike_red.png"
   },
   {
    "id": "bike_blue",
-   "x": 872,
-   "y": 1244,
+   "x": 601,
+   "y": 1634,
    "w": 222,
    "h": 160,
-   "foot": 1385,
-   "solid": [
-    910.0999999999999,
-    1055.9
-   ],
+   "foot": 1784,
+   "solid": null,
    "file": "props/bike_blue.png"
   },
   {
@@ -1337,80 +1328,58 @@
   },
   {
    "id": "pot_c1",
-   "x": 2242,
-   "y": 1241,
+   "x": 2216,
+   "y": 1227,
    "w": 113,
    "h": 119,
-   "foot": 1350,
+   "foot": 1336,
    "solid": [
-    2268.768,
-    2327.232
+    2243,
+    2301
    ],
    "file": "props/pot_c1.png"
   },
   {
-   "id": "pot_c2",
-   "x": 2567,
-   "y": 1241,
-   "w": 98,
-   "h": 119,
-   "foot": 1350,
-   "solid": [
-    2585.76,
-    2646.24
-   ],
-   "file": "props/pot_c2.png"
-  },
-  {
    "id": "bicycle",
-   "x": 2325,
-   "y": 1275,
+   "x": 779,
+   "y": 1653,
    "w": 210,
    "h": 141,
-   "foot": 1400,
-   "solid": [
-    2358.576,
-    2501.424
-   ],
+   "foot": 1784,
+   "solid": null,
    "file": "props/bicycle.png"
   },
   {
    "id": "bench_r",
-   "x": 2878,
-   "y": 1299,
+   "x": 2716,
+   "y": 1275,
    "w": 191,
    "h": 131,
-   "foot": 1420,
+   "foot": 1396,
    "solid": [
-    2895.7799999999997,
-    3050.2200000000003
+    2736,
+    2888
    ],
    "file": "props/bench_r.png"
   },
   {
    "id": "bus_stop",
    "x": 2769,
-   "y": 1366,
+   "y": 1410,
    "w": 122,
    "h": 376,
-   "foot": 1730,
-   "solid": [
-    2820.4,
-    2839.6
-   ],
+   "foot": 1776,
+   "solid": null,
    "file": "props/bus_stop.png"
   },
   {
    "id": "river_sign",
    "x": 3038,
-   "y": 1290,
+   "y": 1346,
    "w": 184,
-   "h": 322,
-   "foot": 1600,
-   "solid": [
-    3128.5,
-    3146.5
-   ],
+   "h": 440,
+   "foot": 1776,
+   "solid": null,
    "file": "props/river_sign.png"
   }
  ],
@@ -1425,8 +1394,8 @@
     1290
    ],
    "stand": [
-    158,
-    1326
+    288,
+    1340
    ]
   },
   {
@@ -1552,14 +1521,14 @@
    "id": "sunset",
    "name": "Bờ sông — ngắm hoàng hôn",
    "rect": [
-    7560,
-    1100,
-    7810,
-    1300
+    7890,
+    1240,
+    8090,
+    1430
    ],
    "stand": [
-    7685,
-    1336
+    7990,
+    1452
    ],
    "action": "sunset"
   },
@@ -1573,8 +1542,8 @@
     1290
    ],
    "stand": [
-    2540,
-    1326
+    2618,
+    1340
    ],
    "action": "offices"
   },
@@ -1642,28 +1611,28 @@
    "id": "bin",
    "name": "Thùng rác — Giữ phố sạch đẹp",
    "rect": [
-    2588,
-    1450,
-    2732,
-    1676
+    2620,
+    1580,
+    2760,
+    1790
    ],
    "stand": [
-    2660,
-    1712
+    2690,
+    1752
    ]
   },
   {
    "id": "bus",
    "name": "Trạm xe buýt — tuyến 08",
    "rect": [
-    2750,
-    1150,
-    3080,
-    1740
+    2760,
+    1400,
+    2900,
+    1786
    ],
    "stand": [
-    2915,
-    1770
+    2830,
+    1752
    ]
   },
   {
@@ -1671,13 +1640,13 @@
    "name": "Biển chỉ đường — xem bản đồ khu phố",
    "rect": [
     3030,
-    1200,
+    1340,
     3230,
-    1610
+    1786
    ],
    "stand": [
     3130,
-    1646
+    1752
    ],
    "action": "map"
   },
@@ -1691,8 +1660,8 @@
     1000
    ],
    "stand": [
-    760,
-    1330
+    528,
+    1340
    ]
   },
   {
@@ -1705,7 +1674,7 @@
     1230
    ],
    "stand": [
-    1130,
+    1175,
     1340
    ]
   }
@@ -1772,88 +1741,100 @@
    1348
   ],
   [
-   163,
+   1543,
    2428,
-   237,
+   1617,
    2464
   ],
   [
-   1183,
+   2093,
    2428,
-   1257,
+   2167,
    2464
   ],
   [
-   2881,
+   3648,
    2428,
-   2959,
+   3722,
    2464
   ],
   [
-   4243,
+   4198,
    2428,
-   4317,
+   4272,
    2464
   ],
   [
-   5941,
+   4838,
    2428,
-   6019,
+   4912,
    2464
   ],
   [
-   6961,
+   5388,
    2428,
-   7039,
+   5462,
    2464
   ],
   [
-   7303,
+   6248,
    2428,
-   7377,
+   6322,
    2464
   ],
   [
-   8323,
+   6798,
    2428,
-   8397,
+   6872,
    2464
   ],
   [
-   1210,
-   2670,
-   1390,
-   2706
+   7678,
+   2428,
+   7752,
+   2464
   ],
   [
-   2270,
-   2670,
-   2450,
-   2706
+   8228,
+   2428,
+   8302,
+   2464
   ],
   [
-   4150,
-   2670,
-   4330,
-   2706
+   570,
+   2626,
+   750,
+   2662
   ],
   [
-   5310,
-   2670,
-   5490,
-   2706
+   3150,
+   2626,
+   3330,
+   2662
   ],
   [
-   6910,
-   2670,
-   7090,
-   2706
+   4630,
+   2626,
+   4810,
+   2662
   ],
   [
-   8330,
-   2670,
-   8510,
-   2706
+   5765,
+   2626,
+   5945,
+   2662
+  ],
+  [
+   7185,
+   2626,
+   7365,
+   2662
+  ],
+  [
+   8610,
+   2626,
+   8790,
+   2662
   ]
  ],
  "lights": [
@@ -2175,7 +2156,7 @@
   {
    "file": "prop_plant_a.png",
    "kind": "pot",
-   "x": 200,
+   "x": 1580,
    "foot": 2458,
    "w": 124,
    "h": 147
@@ -2183,47 +2164,7 @@
   {
    "file": "prop_plant_a.png",
    "kind": "pot",
-   "x": 1220,
-   "foot": 2458,
-   "w": 124,
-   "h": 147
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "pot",
-   "x": 2920,
-   "foot": 2458,
-   "w": 130,
-   "h": 158
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "pot",
-   "x": 4280,
-   "foot": 2458,
-   "w": 124,
-   "h": 147
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "pot",
-   "x": 5980,
-   "foot": 2458,
-   "w": 130,
-   "h": 158
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "pot",
-   "x": 7000,
-   "foot": 2458,
-   "w": 130,
-   "h": 158
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "pot",
-   "x": 7340,
+   "x": 2130,
    "foot": 2458,
    "w": 124,
    "h": 147
@@ -2231,7 +2172,63 @@
   {
    "file": "prop_plant_a.png",
    "kind": "pot",
-   "x": 8360,
+   "x": 3685,
+   "foot": 2458,
+   "w": 124,
+   "h": 147
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "pot",
+   "x": 4235,
+   "foot": 2458,
+   "w": 124,
+   "h": 147
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "pot",
+   "x": 4875,
+   "foot": 2458,
+   "w": 124,
+   "h": 147
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "pot",
+   "x": 5425,
+   "foot": 2458,
+   "w": 124,
+   "h": 147
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "pot",
+   "x": 6285,
+   "foot": 2458,
+   "w": 124,
+   "h": 147
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "pot",
+   "x": 6835,
+   "foot": 2458,
+   "w": 124,
+   "h": 147
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "pot",
+   "x": 7715,
+   "foot": 2458,
+   "w": 124,
+   "h": 147
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "pot",
+   "x": 8265,
    "foot": 2458,
    "w": 124,
    "h": 147
@@ -2239,63 +2236,263 @@
   {
    "file": "prop_bench.png",
    "kind": "bench",
-   "x": 1300,
-   "foot": 2700,
+   "x": 660,
+   "foot": 2656,
    "w": 196,
    "h": 134
   },
   {
    "file": "prop_bench.png",
    "kind": "bench",
-   "x": 2360,
-   "foot": 2700,
+   "x": 3240,
+   "foot": 2656,
    "w": 196,
    "h": 134
   },
   {
    "file": "prop_bench.png",
    "kind": "bench",
-   "x": 4240,
-   "foot": 2700,
+   "x": 4720,
+   "foot": 2656,
    "w": 196,
    "h": 134
   },
   {
    "file": "prop_bench.png",
    "kind": "bench",
+   "x": 5855,
+   "foot": 2656,
+   "w": 196,
+   "h": 134
+  },
+  {
+   "file": "prop_bench.png",
+   "kind": "bench",
+   "x": 7275,
+   "foot": 2656,
+   "w": 196,
+   "h": 134
+  },
+  {
+   "file": "prop_bench.png",
+   "kind": "bench",
+   "x": 8700,
+   "foot": 2656,
+   "w": 196,
+   "h": 134
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "row",
+   "x": 110,
+   "foot": 3134,
+   "w": 170,
+   "h": 202
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 340,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_c.png",
+   "kind": "row",
+   "x": 570,
+   "foot": 3134,
+   "w": 176,
+   "h": 213
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 800,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "row",
+   "x": 1030,
+   "foot": 3134,
+   "w": 170,
+   "h": 202
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 1260,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_c.png",
+   "kind": "row",
+   "x": 1490,
+   "foot": 3134,
+   "w": 176,
+   "h": 213
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 1720,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "row",
+   "x": 1950,
+   "foot": 3134,
+   "w": 170,
+   "h": 202
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 2180,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_c.png",
+   "kind": "row",
+   "x": 2410,
+   "foot": 3134,
+   "w": 176,
+   "h": 213
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 2640,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "row",
+   "x": 2870,
+   "foot": 3134,
+   "w": 170,
+   "h": 202
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 3100,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_c.png",
+   "kind": "row",
+   "x": 3330,
+   "foot": 3134,
+   "w": 176,
+   "h": 213
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 3560,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "row",
+   "x": 3790,
+   "foot": 3134,
+   "w": 170,
+   "h": 202
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 4020,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_c.png",
+   "kind": "row",
+   "x": 4250,
+   "foot": 3134,
+   "w": 176,
+   "h": 213
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 4480,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_a.png",
+   "kind": "row",
+   "x": 4710,
+   "foot": 3134,
+   "w": 170,
+   "h": 202
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 4940,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
+   "file": "prop_plant_c.png",
+   "kind": "row",
+   "x": 5170,
+   "foot": 3134,
+   "w": 176,
+   "h": 213
+  },
+  {
+   "file": "prop_plant_b.png",
+   "kind": "row",
    "x": 5400,
-   "foot": 2700,
-   "w": 196,
-   "h": 134
-  },
-  {
-   "file": "prop_bench.png",
-   "kind": "bench",
-   "x": 7000,
-   "foot": 2700,
-   "w": 196,
-   "h": 134
-  },
-  {
-   "file": "prop_bench.png",
-   "kind": "bench",
-   "x": 8420,
-   "foot": 2700,
-   "w": 196,
-   "h": 134
+   "foot": 3134,
+   "w": 188,
+   "h": 199
   },
   {
    "file": "prop_plant_a.png",
    "kind": "row",
-   "x": 90,
-   "foot": 3120,
+   "x": 5630,
+   "foot": 3134,
    "w": 170,
    "h": 202
   },
   {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 5860,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
    "file": "prop_plant_c.png",
    "kind": "row",
-   "x": 350,
+   "x": 6090,
    "foot": 3134,
    "w": 176,
    "h": 213
@@ -2303,23 +2500,31 @@
   {
    "file": "prop_plant_b.png",
    "kind": "row",
-   "x": 550,
-   "foot": 3148,
+   "x": 6320,
+   "foot": 3134,
    "w": 188,
    "h": 199
   },
   {
    "file": "prop_plant_a.png",
    "kind": "row",
-   "x": 810,
-   "foot": 3120,
+   "x": 6550,
+   "foot": 3134,
    "w": 170,
    "h": 202
   },
   {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 6780,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
    "file": "prop_plant_c.png",
    "kind": "row",
-   "x": 1010,
+   "x": 7010,
    "foot": 3134,
    "w": 176,
    "h": 213
@@ -2327,23 +2532,31 @@
   {
    "file": "prop_plant_b.png",
    "kind": "row",
-   "x": 1270,
-   "foot": 3148,
+   "x": 7240,
+   "foot": 3134,
    "w": 188,
    "h": 199
   },
   {
    "file": "prop_plant_a.png",
    "kind": "row",
-   "x": 1470,
-   "foot": 3120,
+   "x": 7470,
+   "foot": 3134,
    "w": 170,
    "h": 202
   },
   {
+   "file": "prop_plant_b.png",
+   "kind": "row",
+   "x": 7700,
+   "foot": 3134,
+   "w": 188,
+   "h": 199
+  },
+  {
    "file": "prop_plant_c.png",
    "kind": "row",
-   "x": 1730,
+   "x": 7930,
    "foot": 3134,
    "w": 176,
    "h": 213
@@ -2351,242 +2564,26 @@
   {
    "file": "prop_plant_b.png",
    "kind": "row",
-   "x": 1930,
-   "foot": 3148,
+   "x": 8160,
+   "foot": 3134,
    "w": 188,
    "h": 199
   },
   {
    "file": "prop_plant_a.png",
    "kind": "row",
-   "x": 2190,
-   "foot": 3120,
+   "x": 8390,
+   "foot": 3134,
    "w": 170,
    "h": 202
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "row",
-   "x": 2390,
-   "foot": 3134,
-   "w": 176,
-   "h": 213
   },
   {
    "file": "prop_plant_b.png",
    "kind": "row",
-   "x": 2650,
-   "foot": 3148,
+   "x": 8620,
+   "foot": 3134,
    "w": 188,
    "h": 199
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "row",
-   "x": 2850,
-   "foot": 3120,
-   "w": 170,
-   "h": 202
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "row",
-   "x": 3110,
-   "foot": 3134,
-   "w": 176,
-   "h": 213
-  },
-  {
-   "file": "prop_plant_b.png",
-   "kind": "row",
-   "x": 3310,
-   "foot": 3148,
-   "w": 188,
-   "h": 199
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "row",
-   "x": 3570,
-   "foot": 3120,
-   "w": 170,
-   "h": 202
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "row",
-   "x": 3770,
-   "foot": 3134,
-   "w": 176,
-   "h": 213
-  },
-  {
-   "file": "prop_plant_b.png",
-   "kind": "row",
-   "x": 4030,
-   "foot": 3148,
-   "w": 188,
-   "h": 199
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "row",
-   "x": 4230,
-   "foot": 3120,
-   "w": 170,
-   "h": 202
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "row",
-   "x": 4490,
-   "foot": 3134,
-   "w": 176,
-   "h": 213
-  },
-  {
-   "file": "prop_plant_b.png",
-   "kind": "row",
-   "x": 4690,
-   "foot": 3148,
-   "w": 188,
-   "h": 199
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "row",
-   "x": 4950,
-   "foot": 3120,
-   "w": 170,
-   "h": 202
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "row",
-   "x": 5150,
-   "foot": 3134,
-   "w": 176,
-   "h": 213
-  },
-  {
-   "file": "prop_plant_b.png",
-   "kind": "row",
-   "x": 5410,
-   "foot": 3148,
-   "w": 188,
-   "h": 199
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "row",
-   "x": 5610,
-   "foot": 3120,
-   "w": 170,
-   "h": 202
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "row",
-   "x": 5870,
-   "foot": 3134,
-   "w": 176,
-   "h": 213
-  },
-  {
-   "file": "prop_plant_b.png",
-   "kind": "row",
-   "x": 6070,
-   "foot": 3148,
-   "w": 188,
-   "h": 199
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "row",
-   "x": 6330,
-   "foot": 3120,
-   "w": 170,
-   "h": 202
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "row",
-   "x": 6530,
-   "foot": 3134,
-   "w": 176,
-   "h": 213
-  },
-  {
-   "file": "prop_plant_b.png",
-   "kind": "row",
-   "x": 6790,
-   "foot": 3148,
-   "w": 188,
-   "h": 199
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "row",
-   "x": 6990,
-   "foot": 3120,
-   "w": 170,
-   "h": 202
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "row",
-   "x": 7250,
-   "foot": 3134,
-   "w": 176,
-   "h": 213
-  },
-  {
-   "file": "prop_plant_b.png",
-   "kind": "row",
-   "x": 7450,
-   "foot": 3148,
-   "w": 188,
-   "h": 199
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "row",
-   "x": 7710,
-   "foot": 3120,
-   "w": 170,
-   "h": 202
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "row",
-   "x": 7910,
-   "foot": 3134,
-   "w": 176,
-   "h": 213
-  },
-  {
-   "file": "prop_plant_b.png",
-   "kind": "row",
-   "x": 8170,
-   "foot": 3148,
-   "w": 188,
-   "h": 199
-  },
-  {
-   "file": "prop_plant_a.png",
-   "kind": "row",
-   "x": 8370,
-   "foot": 3120,
-   "w": 170,
-   "h": 202
-  },
-  {
-   "file": "prop_plant_c.png",
-   "kind": "row",
-   "x": 8630,
-   "foot": 3134,
-   "w": 176,
-   "h": 213
   }
  ]
 }
