@@ -199,7 +199,8 @@ async function attach(version, build) {
     } catch (e) { console.log(`::warning::Không tự tạo được phiên bản ${version}: ${e.message}`); }
   }
   if (!target) { console.log(`::notice::Chưa có phiên bản ${version} trên App Store Connect. Bấm dấu + cạnh iOS App để tạo, rồi chạy lại (store_only).`); return; }
-  if (target.state !== "PREPARE_FOR_SUBMISSION") {
+  // chủ app đã rút đơn (hoặc bị từ chối) thì phiên bản sửa lại được: gắn build mới như thường
+  if (!["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"].includes(target.state)) {
     console.log(`::notice::Phiên bản ${version} đang ở trạng thái ${target.state}, không tự gắn build hay sửa "What's new". Bản build vẫn có trong TestFlight.`);
     return;
   }

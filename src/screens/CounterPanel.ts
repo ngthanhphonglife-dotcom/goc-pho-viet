@@ -144,7 +144,9 @@ export class CounterPanel {
     this.idleText = el("span", "", this.idle);
     this.idleShop = button("", this.idle, "Mua nguyên liệu", () => this.h.shop());
     c.onChange = () => { if (!this.el.hidden) this.render(); };
-    window.addEventListener("resize", () => { if (!this.el.hidden) this.layout(); });
+    const fit = () => { if (!this.el.hidden) this.layout(); };
+    window.addEventListener("resize", fit);
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(this.el);   // 0.107.3: xoay máy
   }
 
   get isOpen(): boolean { return !this.el.hidden; }
@@ -165,7 +167,8 @@ export class CounterPanel {
 
   /** Cỡ chữ, cỡ đồ theo màn hình; tranh nền luôn phủ kín phần trên quầy, mép quầy trùng bậu cửa sổ. */
   layout(): void {
-    const W = window.innerWidth, H = window.innerHeight, land = W / H >= 1.2, [bw, bh] = land ? BASE_L : BASE_P;
+    const W = this.el.clientWidth, H = this.el.clientHeight; if (!W || !H) return;
+    const land = W / H >= 1.2, [bw, bh] = land ? BASE_L : BASE_P;
     const c = Math.min(W / bw, H / bh, 2);
     this.el.classList.toggle("land", land);
     this.el.style.setProperty("--c", c.toFixed(4) + "px");

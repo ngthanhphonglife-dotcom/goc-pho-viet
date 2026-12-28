@@ -58,7 +58,10 @@ export class InsidePanel {
     this.name = el("strong", "", plate); this.role = el("span", "", plate);
     this.say = el("p", "in-say", head);
     this.box = el("div", "in-box", card);
-    window.addEventListener("resize", () => { if (!this.el.hidden) this.layout(); });
+    const fit = () => { if (!this.el.hidden) this.layout(); };
+    window.addEventListener("resize", fit);
+    // 0.107.3: xoay máy: khung đổi cỡ thật lúc nào thì dàn lại lúc đó, không chỉ dựa vào "resize"
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(fit).observe(this.el);
   }
 
   get isOpen(): boolean { return !this.el.hidden; }
@@ -97,7 +100,8 @@ export class InsidePanel {
 
   /** Tranh phủ kín phần nhìn; màn dọc nhìn thẳng vào quầy, màn ngang thấy cả cửa. */
   layout(): void {
-    const W = window.innerWidth, H = window.innerHeight, land = W / H >= 1.2, c = Math.min(W / (land ? 956 : 440), H / (land ? 440 : 956), 2);
+    const W = this.el.clientWidth, H = this.el.clientHeight; if (!W || !H) return;
+    const land = W / H >= 1.2, c = Math.min(W / (land ? 956 : 440), H / (land ? 440 : 956), 2);
     this.el.classList.toggle("land", land); this.el.style.setProperty("--c", c.toFixed(4) + "px");
     const r = this.scene.getBoundingClientRect(), s = Math.max(r.height / PIC.h, r.width / PIC.w), w = PIC.w * s, d = this.def;
     const half = r.width / 2 / s, desk = 320;   // iPad nằm ngang: khung hẹp hơn điện thoại, người trực và cái bàn vẫn phải nằm trọn trong khung

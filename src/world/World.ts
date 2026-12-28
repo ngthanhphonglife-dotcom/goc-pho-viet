@@ -351,7 +351,11 @@ export class World {
   /** Phase 98: đang đứng trong quán, phố bị che kín: ngừng chạy và ngừng vẽ phố cho mát máy. */
   private _covered = false;
   get covered(): boolean { return this._covered; }
-  set covered(v: boolean) { this._covered = v; if (!v) this.dirty = true; }
+  set covered(v: boolean) {
+    const was = this._covered; this._covered = v;
+    if (was && !v) { window.clearTimeout(this.resizeTimer); this.layout(true); }   // 0.107.3: máy đã xoay lúc ở trong nhà thì dựng lại phố một lần, đúng cỡ màn hình bây giờ
+    if (!v) this.dirty = true;
+  }
   private customerHandlers: ((c: Customer) => void)[] = [];
   private tickHandlers: ((dt: number) => void)[] = [];
   player!: PlayerController;
@@ -906,6 +910,8 @@ export class World {
   private sprayT = 0;
   private textures: Texture[] = [];
   private rasterScale = 0;
+  private rasterFail = 0;
+  private drawFail = 0;
   private resizeTimer = 0;
   private scale = 1;
   private stageY = 0;
@@ -940,6 +946,8 @@ export class World {
     this.app.ticker.stop(); // tự vẽ khi có thay đổi (tiết kiệm pin) — xem loop()
     host.appendChild(this.app.canvas);
     this.app.stage.addChild(this.stage);
+    // 0.107.3: iPhone thu hồi bộ nhớ vẽ (xoay máy nhiều lần, chuyển app) rồi trả lại: dựng lại phố, không để nền trống
+    this.app.canvas.addEventListener("webglcontextrestored", () => { if (this.meta) this.scheduleRebuild(60); });
   }
 
   /** Việc tải cho màn Loading: layers.json rồi từng lớp + đạo cụ SVG (mỗi file = 1 bước tiến độ). */
@@ -1075,9 +1083,13 @@ export class World {
       // 0.102.1: bảng đang mở che phố thì phố đứng hình (chỉ vẽ khi có gì đổi thật); trong quán thì không vẽ
       if ((this.dirty || (moved && !rest)) && !this.covered) {
         this.dirty = false;
-        this.cullView();   // Phase 61: không vẽ những thứ nằm ngoài khung nhìn
-        this.app.renderer.render(this.app.stage);
-        this.drawn++;
+        try {
+          this.cullView();   // Phase 61: không vẽ những thứ nằm ngoài khung nhìn
+          this.app.renderer.render(this.app.stage);
+          this.drawn++; this.drawFail = 0;
+        } catch (e) {   // 0.107.3: một khung hình lỗi không được làm đứng cả phố: dựng lại rồi vẽ tiếp
+          if (this.drawFail++ < 3) { console.warn("vẽ phố lỗi, dựng lại", e); this.scheduleRebuild(300); }
+        }
       }
       if (!document.hidden && cap === this.fps) this.perf.frame(dt, t1 - t0, performance.now() - t1);   // lúc chủ động chạy chậm thì không tính là máy giật
       if (now - this.houseAt > 1000) { this.houseAt = now; Ticker.system.update(now); }   // PixiJS dọn texture lâu không dùng: mỗi giây một lần là đủ
@@ -2010,16 +2022,25 @@ export class World {
 
   // ------------------------------------------------------------------ bố cục + raster
 
+  /** Dựng lại toàn bộ tranh phố sau `ms` (mất ngữ cảnh vẽ, khung hình lỗi). */
+  private scheduleRebuild(ms: number): void {
+    window.clearTimeout(this.resizeTimer);
+    this.resizeTimer = window.setTimeout(() => { this.rasterScale = 0; this.layout(true); }, ms);
+  }
+
   private scheduleLayout(): void {
     window.clearTimeout(this.resizeTimer);
     // vị trí cập nhật ngay; raster lại (tốn hơn) sau khi người dùng ngừng đổi kích thước
     this.layout(false);
-    this.resizeTimer = window.setTimeout(() => this.layout(true), 160);
+    this.resizeTimer = window.setTimeout(() => this.layout(true), 240);
   }
 
   private layout(rasterize: boolean): void {
     const r = this.app.renderer;
-    r.resize(this.host.clientWidth, this.host.clientHeight);
+    const hostW = this.host.clientWidth, hostH = this.host.clientHeight;
+    if (hostW < 2 || hostH < 2) return;   // màn hình đang xoay dở, chưa có số đo
+    r.resize(hostW, hostH);
+    this.dirty = true;                    // đổi cỡ khung là hình cũ bị xoá: phải vẽ lại
     const cssW = r.screen.width;
     const cssH = r.screen.height;
     const { height: H, focusY } = this.meta;
@@ -2041,7 +2062,15 @@ export class World {
 
     const dpr = r.resolution;
     const rs = Math.min(scale * dpr, MAX_TEX / H, Math.sqrt(MAX_MAIN_PX / (this.loadedWidth * H))); // giới hạn texture
-    if (rasterize && Math.abs(rs - this.rasterScale) > 0.01) this.rasterize(rs);
+    // 0.107.3: đang ở trong nhà thì khoan dựng lại phố. Xoay máy vài lần liền là dựng vài lần, tốn cả trăm MB cho hình không ai thấy,
+    // iPhone có thể thu hồi bộ nhớ vẽ và ra phố chỉ còn nền xanh.
+    if (rasterize && Math.abs(rs - this.rasterScale) > 0.01 && !(this._covered && this.rasterScale)) {
+      try { this.rasterize(rs); this.rasterFail = 0; }
+      catch (e) {   // máy thiếu bộ nhớ giữa chừng: thử lại sau, đừng để phố trống
+        this.rasterScale = rs;
+        if (this.rasterFail++ < 5) { console.warn("dựng phố chưa xong, thử lại", e); window.clearTimeout(this.resizeTimer); this.resizeTimer = window.setTimeout(() => { this.rasterScale = 0; this.layout(true); }, 500); }
+      }
+    }
     this.stage.scale.set(scale / this.rasterScale);
     this.applyCamera();
 
