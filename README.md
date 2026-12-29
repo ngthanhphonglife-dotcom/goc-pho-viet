@@ -2,12 +2,12 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có Tiếng Việt và English.
 
-**Phiên bản web hiện tại: 0.110.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.18, tương ứng web 0.107.3).
+**Phiên bản web hiện tại: 0.110.1.** Bản app trên App Store đánh số riêng (đang phát hành: 1.18, tương ứng web 0.107.3).
 
 - **Chơi trên web: ĐÃ ĐÓNG từ 06/12/2026** (https://goc-pho-viet.netlify.app/ là trang giới thiệu game cho nhà phát triển, phong cách game: ảnh, tính năng, trang Hướng dẫn chơi, nhật ký cập nhật, nút App Store, liên hệ; cùng trang hỗ trợ và chính sách riêng tư). Game chỉ có trên App Store. Mở lại: xem ghi chú đầu `netlify.toml`.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (trả phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.110.0)
+## Game có gì (đến bản web 0.110.1)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -172,7 +172,7 @@ Các khoá ký của Apple nằm trong GitHub Secrets (`APPSTORE_*`), không có
 - **Lộ trình trong nhà (phase 103–105):** xong. Phase 103 (0.106.0: UBND, ngân hàng), phase 104 và phase 105 (0.107.0: trạm y tế, công an, quản lý thị trường, nhà trọ, nhà văn hoá, nha khoa). Để dành: tạp hoá Cô Ba, sửa xe Chú Tư. Chi tiết trong `docs/KE_HOACH_TRONG_NHA.md`.
 - **Phase 106 (0.108.0):** xong. Sắp lại vỉa hè hai bên đường.
 - **Phase 107 (0.109.0):** xong. Giao ly không theo hàng, trang trí và chia ca xe thứ hai (góp ý của người chơi 29/12).
-- **Phase 108 (0.110.0):** xong. Uy tín Lv.6–10, nhiệm vụ chính nối tiếp, chuỗi quán. Tiếp theo: chờ góp ý của người chơi; có thể cho bước vào đứng quầy ở các quán trong chuỗi.
+- **Phase 108 (0.110.0–0.110.1):** xong. Uy tín Lv.6–10, nhiệm vụ chính nối tiếp, chuỗi quán; 0.110.1: không ai đi xuyên xe cà phê, Xuất file trong app iPhone mở bảng lưu của máy. Tiếp theo: chờ góp ý của người chơi; có thể cho bước vào đứng quầy ở các quán trong chuỗi.
 
 Việc còn lại ngoài hai lộ trình: đo hiệu năng trên iPhone thật, Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư) và nhờ người bản ngữ soát bản tiếng Anh.
 

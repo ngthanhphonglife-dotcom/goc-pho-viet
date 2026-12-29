@@ -102,6 +102,8 @@ export interface SeasonLook { tint: number; alpha: number; petals: number | null
 /** Hàng ảnh (đơn vị thiết kế) nơi mái vải kết thúc ở mỗi kiểu mái xe canopy_0..3; z của mái vải: sau lưng người bán đứng ở y~1395. */
 const CANOPY_CUT = [94, 96, 98, 122];
 const CANOPY_TOP_Z = 1380 + CART_DY;
+/** Mép sau chỗ người bán đứng: người khác đi sau xe phải ở trên mức này (dải đi sau xe 1424–1484). */
+const SELLER_Y0 = 1370 + CART_DY;
 /** 0.101.102: ảnh xe theo kiểu quầy (tools/art/cart_styles.py): canopy_<cấp>_s<kiểu>. */
 const CART_STYLES = ["canopy_0_s1", "canopy_0_s2", "canopy_1_s0", "canopy_1_s1", "canopy_1_s2", "canopy_2_s0", "canopy_2_s1", "canopy_2_s2", "canopy_3_s0", "canopy_3_s2"];
 const CART2_PROPS = ["cart", "canopy_0", "machine_0", "chalkboard"];
@@ -291,8 +293,8 @@ export class World {
   private zebraList: { x0: number; x1: number }[] | null = null;
   private syncNav(): void {
     if (!this.nav) return;
+    this.nav.setObstacles(this.navBoxes(true));
     const base = this.navBoxes();
-    this.nav.setObstacles(base);
     if (!this.walkNav) return;
     let x = -200;
     for (const z of [...this.zebras, { x0: this.meta.width + 400, x1: 0 }]) { base.push({ x0: x, y0: ROAD.y0 + 4, x1: z.x0, y1: ROAD.y1 - 4 }); x = z.x1; }   // lòng đường ngoài vạch: không đi được
@@ -1021,7 +1023,7 @@ export class World {
     this.life = new StreetLife(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
     // Phase 4: vỉa hè đi được + vật cản quanh chân đạo cụ, gốc cây, người đang đứng
     const [wx0, wy0, wx1, wy1] = this.meta.walk;
-    this.nav = new NavGrid({ x0: wx0, y0: wy0, x1: wx1, y1: wy1 }, this.navBoxes());
+    this.nav = new NavGrid({ x0: wx0, y0: wy0, x1: wx1, y1: wy1 }, this.navBoxes(true));
     this.life.nav = this.nav;
     this.traffic = new Traffic(this.actors, this.meta.width);
     this.patrol = new Patrol(this.charMeta.chars, this.charMeta.rig, this.actors, this.meta.width);
@@ -1395,12 +1397,14 @@ export class World {
   get stallDX(): number { return this.stallOff; }
 
   /** Vật cản trên vỉa hè: gốc cây, cột, chân đạo cụ (đạo cụ của quầy tính theo chỗ quầy đang đứng), người đứng tại chỗ. */
-  private navBoxes(): Box[] {
+  /** `others`: lưới của mọi người trừ người chơi. Chỗ người bán đứng (giữa thân xe và mái) cũng là vật cản, không ai đi ngang lòng xe (0.110.1). */
+  private navBoxes(others = false): Box[] {
     const boxes: Box[] = this.meta.solids.map(([x0, y0, x1, y1]) => ({ x0, y0, x1, y1 }));
+    const seller = (id: string, y0: number) => (others && id === "cart" ? Math.min(y0, SELLER_Y0) : y0);
     this.meta.props.forEach((p, i) => {
       const d = p.stall ? this.stallOff : 0;
       if (p.group && this.propSprites[i] && !this.propSprites[i].visible) return;     // 0.37.1: đồ nâng cấp đang ẩn thì không chắn đường
-      if (p.boxes) for (const [x0, y0, x1, y1] of p.boxes) boxes.push({ x0: x0 + d, y0, x1: x1 + d, y1 });
+      if (p.boxes) for (const [x0, y0, x1, y1] of p.boxes) boxes.push({ x0: x0 + d, y0: y0 < 1690 ? seller(p.id, y0) : y0, x1: x1 + d, y1 });
       else if (p.solid) boxes.push({ x0: p.solid[0] + d, y0: p.foot - 30, x1: p.solid[1] + d, y1: p.foot + 6 });
     });
     // 0.37.1: đồ trang trí người chơi đặt trên vỉa hè cũng là vật cản (trước đây người đi xuyên qua)
@@ -1414,7 +1418,7 @@ export class World {
     if (this.cart2Off !== null) for (const p of this.meta.props) {
       if (!CART2_PROPS.includes(p.id)) continue;
       const d = this.cart2Off;
-      if (p.boxes) for (const [x0, y0, x1, y1] of p.boxes) boxes.push({ x0: x0 + d, y0, x1: x1 + d, y1 });
+      if (p.boxes) for (const [x0, y0, x1, y1] of p.boxes) boxes.push({ x0: x0 + d, y0: y0 < 1690 ? seller(p.id, y0) : y0, x1: x1 + d, y1 });
       else if (p.solid) boxes.push({ x0: p.solid[0] + d, y0: p.foot - 30, x1: p.solid[1] + d, y1: p.foot + 6 });
     }
     if (this.player) for (const k of ["pastry", "stage"] as const) if (this.extrasOn[k]) { const e = World.EXTRAS[k], x = this.player.home.x + e.dx; boxes.push({ x0: x - e.w / 2, y0: e.foot - 40, x1: x + e.w / 2, y1: e.foot + 4 }); }

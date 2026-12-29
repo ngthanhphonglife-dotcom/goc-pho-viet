@@ -47,12 +47,15 @@ async function film(page: Page, name: string, n: number, each = "0") {
   await page.evaluate(() => (window as any).__auto()); await page.waitForTimeout(300);
 }
 
+/** 9 giờ sáng: người bán đứng ở xe, khách xếp hàng (0.110.1: trước đây người chơi bỏ xe đi nên cảnh trông như ai cũng đi xuyên xe). */
+const GHE = `(() => { w.customers.say = () => {}; delete w.customers.spawn; w.life.crowdScale = 0.35; t.forced = "sunny"; t.set(6, H(9, 20)); w.player.setPos(w.player.home.x, w.player.home.y); w.player.c.dir = 1; w.customers.clear(); ["student", "office", "casual"].forEach((k, i) => { const c = w.customers.spawn(k, undefined, false, { x: w.player.home.x + 400 + i * 120 }); if (c) c.patience = c.max = 999; }); w.customers.spawn = () => null; for (let i = 0; i < 120; i++) w.step(1 / 15); return 0; })()`;
+
 test("phố", async ({ page }, info) => {
   test.setTimeout(1800_000);
   await start(page, info.project.metadata?.safe as Safe);
   const only = process.env.ONLY?.split(",") ?? null, on = (n: string) => !only || only.includes(n);
-  if (on("v-pho")) { await G(page, "(t.set(6, H(8, 30)), 0)"); await page.waitForTimeout(5000); await film(page, "v-pho", 240, "w.fps = 60; if (i === 0) { const V = (id, lane, x) => { const v = w.traffic.spawn(id, lane, true); v.x = x; w.traffic.place(v); }; V('moto_girl', 0, w.player.x + 700); V('taxi', 1, w.player.x - 900); } if (i === 60) w.player.goTo(w.player.x + 150, w.player.y + 70); if (i === 150) w.player.goTo(w.player.x - 150, w.player.y - 70)"); }
-  if (on("s-pho")) { await G(page, "(t.set(6, H(9, 20)), 0)"); await still(page, "s-pho", 5000); }
+  if (on("v-pho")) { const hide = await page.addStyleTag({ content: "#app *{visibility:hidden!important} #app canvas{visibility:visible!important}" }); await G(page, "(t.set(6, H(9, 0)), 0)"); await page.waitForTimeout(2500); await G(page, GHE); await G(page, "(w.follow = false, w.centerOn(w.player.home.x + 90, false), 0)"); await page.waitForTimeout(5000); await film(page, "v-pho", 180, "w.fps = 60; for (const c of w.customers.list) c.patience = c.max; if (i === 0) { const V = (id, lane, x) => { const v = w.traffic.spawn(id, lane, true); v.x = x; w.traffic.place(v); }; V('moto_girl', 0, w.player.x + 700); V('taxi', 1, w.player.x - 900); }"); await hide.evaluate((e: any) => e.remove()); await G(page, "(w.follow = true, 0)"); }
+  if (on("s-pho")) { await G(page, GHE); await still(page, "s-pho", 5000); }
   if (on("s-hoithoai")) { await G(page, `(d.run({ id: 'coba', name: 'Cô Ba' }, { start: 'a', nodes: { a: { who: 'npc', text: 'Dạo này quán đông khách ghê. Hôm nào qua tạp hoá cô lấy cho cân đường rẻ nhé.', goto: 'b' }, b: { who: 'me', text: 'Dạ cảm ơn cô Ba, con ghé liền ạ!' } } }), 0)`); await still(page, "s-hoithoai", 3000); await G(page, "(d.close(), 0)"); }
   if (on("s-mua")) { await G(page, "(t.forced = 'heavyRain', t.set(6, H(15, 10)), 0)"); await still(page, "s-mua", 5000); await G(page, "(t.forced = 'sunny', 0)"); }
   if (on("s-dem")) { await G(page, "(t.set(6, H(20, 30)), 0)"); await still(page, "s-dem", 5000); }

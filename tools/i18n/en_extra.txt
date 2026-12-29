@@ -3422,3 +3422,6 @@ Bạn ấy hẹn quay lại sau. => They'll come back later.
 Chuỗi quán: {0} quán, {1} ly (đã trừ chi phí) => Café chain: {0} cafés, {1} cups (after costs)
 Cộng cả hai nơi => Both places combined
 Cộng lại hôm nay => Total today
+Máy này chưa hỗ trợ xuất file. Ván chơi của bạn vẫn còn nguyên. => This device can't export files yet. Your game is safe.
+Chưa xuất file. Muốn giữ file thì chọn Lưu vào Tệp. => Nothing exported. To keep the file, choose Save to Files.
+Không mở được bảng lưu file. Hãy thử lại. => Couldn't open the save sheet. Please try again.

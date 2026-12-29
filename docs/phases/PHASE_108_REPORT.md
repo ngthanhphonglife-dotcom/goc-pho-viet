@@ -24,3 +24,12 @@ Từ đánh giá 1 sao ngày 29/12/2026: "tới Lv.5 là hết nhiệm vụ", "m
 **Chưa build TestFlight:** App Store Connect chỉ cho một phiên bản đang soạn; bản 1.19 gửi duyệt xong mới tạo 1.20.
 
 README: đã cập nhật; chính sách riêng tư: không đổi; trang web giới thiệu: đã cập nhật (nhật ký 1.20).
+
+## 0.110.1 (29/12/2026): đi xuyên xe, Xuất file trong app iPhone
+
+- **Đi xuyên xe cà phê** (người dùng thấy ở khung 09:00 trên trang web, nhưng là lỗi của game từ 0.101.107): khách tới từ bên trái đi vòng sau xe ở mức y 1536, trúng chỗ người bán đứng, trước lớp mái vải. Nay đi ở 1432, khuất hẳn sau mái (`AROUND.back`). Lưới đường đi của mọi người trừ người chơi coi cả chỗ người bán là vật cản (`navBoxes(true)`, `SELLER_Y0`). Người qua đường rẽ lên dải sau sớm hơn (`DETOUR.left` 820), né nhau trong dải đó (1410–1512), không tràn ra lối trước xe. Đo 10 phút giả lập: lượt khách trong lòng xe 1.006 → 0, lượt người qua đường ở lối trước xe 458 → 190, thời gian khách tới quầy 16 → 17 giây.
+- **Xuất file trong app iPhone:** khung Capacitor chặn link `blob:` có `download`, nên bấm Xuất file không ra gì mà game vẫn báo "Đã xuất". Nay trong app thì mở bảng chia sẻ của máy (`navigator.share` kèm file), chỉ báo xong khi máy đã nhận file; huỷ thì nói chưa xuất. Trình duyệt vẫn tải file như cũ. **Chưa thử được trên iPhone thật: cần bấm thử trên TestFlight khi build 1.20.**
+- Trang web: quay lại khung 09:00 (`m-pho`) và ảnh số 1; `tests/site-media.spec.ts` giữ người bán ở xe, có ba khách xếp hàng.
+- Kiểm tra: `tests/phase110_street.spec.ts` (đi 400 giây với 33 khách; xuất, huỷ, nhập lại file) trên iPhone 15, 15 ngang, iPad; mã cũ trượt bài này. 40 bài cũ về phố, khách, ván lưu đạt. `minds035` sửa chỗ cư dân đang nghỉ ngoài đầu phố.
+
+README: đã cập nhật; chính sách riêng tư: không đổi (câu về Xuất file, Nhập file vẫn đúng); trang web giới thiệu: đã cập nhật (phim, ảnh, nhật ký 1.20, hỏi đáp chuyển máy).
