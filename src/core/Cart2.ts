@@ -15,6 +15,8 @@ export const CART2 = {
   upkeep: 40_000,
   /** Xe nhỏ, chưa có thương hiệu bằng xe chính: khách ghé ít hơn. */
   rate: 0.7,
+  /** 0.109.0: số người trông tối đa (chia ca sáng / chiều tối). */
+  helpers: 2,
 };
 
 /**
@@ -31,7 +33,7 @@ export const BRANCH = {
   zones: ["congvien", "bosong"] as ZoneId[],
 };
 
-export interface Cart2State { zone: ZoneId; helper?: string | null; branch?: boolean }
+export interface Cart2State { zone: ZoneId; /** bản cũ: một người trông */ helper?: string | null; /** 0.109.0: những người trông */ helpers?: string[]; branch?: boolean; /** 0.109.0: kiểu sơn của xe hai */ style?: number }
 /** Số liệu xe hai trong ngày. */
 export interface Cart2Day { cups: number; revenue: number; tips: number; out?: number }
 
@@ -46,7 +48,10 @@ export class Cart2 {
   get d(): Cart2State | null { return this.state.value.cart2 ?? null; }
   get owned(): boolean { return !!this.d; }
   get zone(): ZoneDef | null { return this.d ? zone(this.d.zone) : null; }
-  get helper(): string | null { return this.d?.helper ?? null; }
+  get helpers(): string[] { return this.d?.helpers ?? (this.d?.helper ? [this.d.helper] : []); }
+  get helper(): string | null { return this.helpers[0] ?? null; }
+  get style(): number { return this.d?.style ?? 0; }
+  setStyle(style: number): void { if (this.d) this.state.update((s) => { s.cart2 = { ...s.cart2!, style }; }); }
   get branch(): boolean { return !!this.d?.branch; }
   /** Chi phí giữ chỗ mỗi ngày có bán. */
   get upkeep(): number { return this.branch ? BRANCH.upkeep : CART2.upkeep; }
@@ -98,10 +103,10 @@ export class Cart2 {
     this.state.update((s) => { s.cart2 = { ...s.cart2!, zone: z }; });
     return null;
   }
-  /** Giao xe cho người phụ `id` (null = chưa ai trông). */
-  setHelper(id: string | null): void {
+  /** Giao xe cho những người phụ này (rỗng = chưa ai trông). */
+  setHelpers(ids: string[]): void {
     if (!this.d) return;
-    this.state.update((s) => { s.cart2 = { ...s.cart2!, helper: id }; });
+    this.state.update((s) => { s.cart2 = { ...s.cart2!, helper: ids[0] ?? null, helpers: ids.slice(0, CART2.helpers) }; });
   }
   /** Tỉ lệ khách của khu xe hai vào phút `m`. */
   zoneRate(m: number): number { return (this.zone?.stall?.rate(m) ?? 1) * (this.branch ? BRANCH.rate : CART2.rate); }

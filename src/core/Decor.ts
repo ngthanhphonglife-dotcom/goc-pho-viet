@@ -1,9 +1,9 @@
 import type { EventId } from "../data/seasons";
-import { CHARM_MAX, DECOR, DECOR_AREA, DECOR_SPAWN, OWN_MAX, PLACED_MAX, STYLES, type DecorDef } from "../data/decor";
+import { CHARM_MAX, DECOR, DECOR_AREA, DECOR_SPAWN, OWN_MAX, PLACED2_MAX, PLACED_MAX, STYLES, type DecorDef } from "../data/decor";
 import type { GameState } from "./GameState";
 
 /** Trang trí & tuỳ biến (Phase 13): mua đồ, đặt lên vỉa hè, dời / lật / cất; chọn kiểu quầy. */
-export interface Placed { uid: number; id: string; x: number; y: number; flip: boolean }
+export interface Placed { uid: number; id: string; x: number; y: number; flip: boolean; /** 0.109.0: đồ của xe thứ hai */ two?: boolean }
 export interface DecorState { owned: Record<string, number>; placed: Placed[]; style: number; styles: number[]; nextUid: number }
 
 const EMPTY = (): DecorState => ({ owned: {}, placed: [], style: 0, styles: [0], nextUid: 1 });
@@ -22,16 +22,24 @@ export class Decor {
   /** Số cái đang cất trong kho (đã mua nhưng chưa đặt). */
   inStock(id: string): number { return this.owned(id) - this.placedCount(id); }
   get placed(): Placed[] { return this.data.placed; }
+  /** 0.109.0: đồ đặt quanh xe chính (false) hoặc xe thứ hai (true). */
+  placedAt(two: boolean): Placed[] { return this.placed.filter((p) => !!p.two === two); }
+  static max(two: boolean): number { return two ? PLACED2_MAX : PLACED_MAX; }
+  /** Mỗi món mua tối đa mấy cái (Boot: có xe thứ hai thì gấp đôi). */
+  ownMax: () => number = () => OWN_MAX;
+  private charmOf(two: boolean): number { return Math.min(CHARM_MAX, this.placedAt(two).reduce((sum, p) => sum + (this.def(p.id)?.charm ?? 0), 0)); }
 
   /** Tổng sức hút của đồ đang đặt (tối đa CHARM_MAX). */
-  get charm(): number { return Math.min(CHARM_MAX, this.placed.reduce((sum, p) => sum + (this.def(p.id)?.charm ?? 0), 0)); }
+  get charm(): number { return this.charmOf(false); }
+  /** Sức hút của đồ quanh xe thứ hai. */
+  get charm2(): number { return this.charmOf(true); }
   /** Hệ số lượng khách: mỗi điểm sức hút +1%. */
   get rateMul(): number { return 1 + this.charm / 100; }
 
   /** Mua một món (vào kho). Trả về false nếu thiếu tiền hoặc đã đủ số lượng. */
   buy(id: string): boolean {
     const d = this.def(id);
-    if (!d || this.owned(id) >= OWN_MAX || this.state.value.money < d.price || !this.onSale(id)) return false;
+    if (!d || this.owned(id) >= this.ownMax() || this.state.value.money < d.price || !this.onSale(id)) return false;
     this.write((dc, s) => { s.money -= d.price; dc.owned[id] = (dc.owned[id] ?? 0) + 1; });
     return true;
   }
@@ -43,7 +51,7 @@ export class Decor {
   get catalog(): DecorDef[] { return DECOR.filter((d) => d.story ? this.owned(d.id) > 0 : !d.event || this.onSale(d.id) || this.owned(d.id) > 0); }
   /** Tặng một món (quà sự kiện). */
   grant(id: string): boolean {
-    if (!this.def(id) || this.owned(id) >= OWN_MAX) return false;
+    if (!this.def(id) || this.owned(id) >= this.ownMax()) return false;
     this.write((dc) => { dc.owned[id] = (dc.owned[id] ?? 0) + 1; });
     return true;
   }
@@ -53,12 +61,12 @@ export class Decor {
   }
 
   /** Lấy một món trong kho đặt ra phố. Trả về món vừa đặt, hoặc null (hết trong kho / phố đã đủ PLACED_MAX món). */
-  place(id: string, at?: { x: number; y: number }): Placed | null {
-    if (this.inStock(id) < 1 || this.placed.length >= PLACED_MAX) return null;
-    const n = this.placed.length;
+  place(id: string, at?: { x: number; y: number }, two = false): Placed | null {
+    const n = this.placedAt(two).length;
+    if (this.inStock(id) < 1 || n >= Decor.max(two)) return null;
     const pos = Decor.clamp(at?.x ?? DECOR_SPAWN.x + (n % 4) * 70, at?.y ?? DECOR_SPAWN.y + Math.floor(n / 4) * 50);
     let item!: Placed;
-    this.write((dc) => { item = { uid: dc.nextUid++, id, x: pos.x, y: pos.y, flip: false }; dc.placed.push(item); });
+    this.write((dc) => { item = { uid: dc.nextUid++, id, x: pos.x, y: pos.y, flip: false, ...(two ? { two } : {}) }; dc.placed.push(item); });
     return item;
   }
 
@@ -84,13 +92,18 @@ export class Decor {
   hasStyle(id: number): boolean { return this.data.styles.includes(id); }
   /** Chọn kiểu quầy; chưa có thì mua. Trả về false nếu thiếu tiền. */
   pickStyle(id: number): boolean {
+    if (!this.buyStyle(id)) return false;
+    this.write((dc) => { dc.style = id; });
+    return true;
+  }
+  /** Mua một kiểu sơn (đã có thì thôi). Mua một lần, dùng cho cả hai xe. */
+  buyStyle(id: number): boolean {
     const st = STYLES.find((s) => s.id === id);
     if (!st) return false;
     if (!this.hasStyle(id)) {
       if (this.state.value.money < st.price) return false;
       this.write((dc, s) => { s.money -= st.price; dc.styles.push(id); });
     }
-    this.write((dc) => { dc.style = id; });
     return true;
   }
 }

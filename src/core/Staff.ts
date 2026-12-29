@@ -98,11 +98,11 @@ export class Staff {
   lessonGood: (id: string) => number = () => 0;
   lessonFast: (id: string) => number = () => 1;
 
-  /** Phase 42: người đang trông xe thứ hai (không đứng quầy chính). */
-  cart2Helper: () => string | null = () => null;
+  /** Phase 42: người này có đang trông xe thứ hai không (không đứng quầy chính). */
+  onCart2: (id: string) => boolean = () => false;
   /** Người phụ trong ca lúc `minute` ở quầy chính (không tính người trông xe hai). */
   onDuty(minute: number): StaffDef[] {
-    return STAFF.filter((def) => def.id !== this.cart2Helper() && this.working(def.id, minute));
+    return STAFF.filter((def) => !this.onCart2(def.id) && this.working(def.id, minute));
   }
   /** Phase 63: có người đang trong ca ở quầy chính nhớ được món quen của khách quen. */
   knowsUsual(minute: number): boolean { return this.onDuty(minute).some((d) => this.level(d.id) >= STAFF_USUAL_LV); }
@@ -120,8 +120,8 @@ export class Staff {
       if (why) return why;
       const sh = SHIFTS[shift];
       for (let m = sh.from; m < sh.to; m += 60) {
-        if (id === this.cart2Helper()) break;   // trông xe hai: không tính vào chỗ đứng ở quầy chính
-        const n = STAFF.filter((d) => d.id !== id && d.id !== this.cart2Helper() && this.working(d.id, m)).length;
+        if (this.onCart2(id)) break;   // trông xe hai: không tính vào chỗ đứng ở quầy chính
+        const n = STAFF.filter((d) => d.id !== id && !this.onCart2(d.id) && this.working(d.id, m)).length;
         if (n >= STAFF_MAX) return `Xe nhỏ, cùng lúc chỉ đứng được ${STAFF_MAX} người phụ. Đổi ca người khác trước nhé.`;
       }
     }

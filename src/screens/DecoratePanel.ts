@@ -1,6 +1,6 @@
-import type { Decor } from "../core/Decor";
+import { Decor } from "../core/Decor";
 import { formatMoney } from "../core/GameState";
-import { CHARM_MAX, OWN_MAX, PLACED_MAX, STYLES } from "../data/decor";
+import { CHARM_MAX, STYLES } from "../data/decor";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 
@@ -13,12 +13,28 @@ export interface DecorateActions { buy: (id: string) => void; place: (id: string
 export class DecoratePanel extends Modal {
   constructor(host: HTMLElement, private decor: Decor, private money: () => number, private act: DecorateActions, private needPermit: () => string | null = () => null) { super(host, "Trang trí", "Decorate"); }
 
+  /** 0.109.0: đang trang trí xe thứ hai. */
+  two = false;
+  has2: () => boolean = () => false;
+  /** Kiểu sơn của xe thứ hai (Boot). */
+  style2: () => number = () => 0;
+
   show(): void {
     this.body.replaceChildren();
+    if (!this.has2()) this.two = false;
+    else {
+      const seg = el("div", "seg dc-which", this.body);
+      for (const [t, name] of [[false, "Xe chính"], [true, "Xe thứ hai"]] as const) {
+        const b = el("button", "seg-btn" + (this.two === t ? " on" : ""), seg, name);
+        b.type = "button"; b.dataset.which = t ? "2" : "1";
+        b.addEventListener("click", () => { this.two = t; this.show(); });
+      }
+    }
+    const placed = this.decor.placedAt(this.two), max = Decor.max(this.two), own = this.decor.ownMax();
     const head = el("div", "up-head", this.body);
-    const charm = this.decor.charm;
+    const charm = this.two ? this.decor.charm2 : this.decor.charm;
     el("strong", "up-stall", head, `Sức hút: ${charm}/${CHARM_MAX}`).dataset.decor = "charm";
-    el("span", "up-hint", head, charm ? `Khách ghé nhiều hơn ${charm}% · đang đặt ${this.decor.placed.length}/${PLACED_MAX} món` : "Mỗi điểm thêm 1% khách");
+    el("span", "up-hint", head, charm ? `Khách ghé nhiều hơn ${charm}% · đang đặt ${placed.length}/${max} món` : "Mỗi điểm thêm 1% khách");
     el("span", "up-money", head, "Đang có: " + formatMoney(this.money()));
 
     // 0.101.106: nói trước khi mua là phải có giấy phép, kèm lối đi xin (người chơi từng mua xong mới biết không đặt được)
@@ -35,7 +51,7 @@ export class DecoratePanel extends Modal {
     el("h3", "q-section", this.body, "Kiểu quầy");
     const styles = el("div", "dc-styles", this.body);
     for (const st of STYLES) {
-      const has = this.decor.hasStyle(st.id), on = this.decor.style === st.id;
+      const has = this.decor.hasStyle(st.id), on = (this.two ? this.style2() : this.decor.style) === st.id;
       const b = el("button", "btn dc-style" + (on ? " on" : ""), styles);
       b.type = "button";
       b.dataset.style = String(st.id);
@@ -48,7 +64,7 @@ export class DecoratePanel extends Modal {
 
     el("h3", "q-section", this.body, "Đồ trang trí");
     const list = el("div", "dc-list", this.body);
-    const full = this.decor.placed.length >= PLACED_MAX;
+    const full = placed.length >= max;
     for (const d of this.decor.catalog) {
       const owned = this.decor.owned(d.id), stock = this.decor.inStock(d.id);
       const c = el("div", "dc-card", list);
@@ -59,11 +75,11 @@ export class DecoratePanel extends Modal {
       el("span", "dc-meta", c, `Sức hút +${d.charm}`);
       if (d.story) { c.classList.add("limited"); el("span", "dc-limited", c, "Quà từ tuyến truyện"); }
       if (d.event) { c.classList.add("limited"); el("span", "dc-limited", c, this.decor.onSale(d.id) ? "Chỉ bán dịp này" : "Đồ giới hạn — hết dịp bán"); }
-      if (owned) el("span", "dc-own", c, `Có ${owned}/${OWN_MAX} · trong kho ${stock}`);
+      if (owned) el("span", "dc-own", c, `Có ${owned}/${own} · trong kho ${stock}`);
       const row = el("div", "dc-row", c);
       const buy = button("", row, d.story ? "Quà tặng" : formatMoney(d.price), () => this.act.buy(d.id));
       buy.dataset.buy = d.id;
-      buy.disabled = owned >= OWN_MAX || this.money() < d.price || !this.decor.onSale(d.id);
+      buy.disabled = owned >= own || this.money() < d.price || !this.decor.onSale(d.id);
       const put = button("primary", row, "Đặt", () => this.act.place(d.id));
       put.dataset.place = d.id;
       put.disabled = stock < 1 || full;
@@ -72,7 +88,7 @@ export class DecoratePanel extends Modal {
     button("", row, "Đóng", () => this.close()).dataset.panel = "close";
     const arr = button("primary", row, "Sắp xếp", () => this.act.arrange());
     arr.dataset.panel = "arrange";
-    arr.disabled = !this.decor.placed.length;
+    arr.disabled = !placed.length;
     this.open();
   }
 }

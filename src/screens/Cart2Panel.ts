@@ -1,6 +1,6 @@
 import { BRANCH, CART2, type Cart2 } from "../core/Cart2";
 import { formatMoney, type GameStateData } from "../core/GameState";
-import { SHIFTS, STAFF, type Staff } from "../core/Staff";
+import { SHIFTS, STAFF, staffDef, type ShiftId, type Staff } from "../core/Staff";
 import { ZONES, type ZoneId } from "../data/zones";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
@@ -12,7 +12,10 @@ const THUMBS = import.meta.env.BASE_URL + "art/world/zones/";
 /** Phase 42: bảng Xe cà phê thứ hai — mua xe, chọn khu đặt xe, giao người trông, sổ bán hàng riêng của xe hai. */
 export class Cart2Panel extends Modal {
   constructor(host: HTMLElement, private cart2: Cart2, private staff: Staff, private st: () => Readonly<GameStateData>,
-    private act: { buy: (z: ZoneId) => void; zone: (z: ZoneId) => void; helper: (id: string | null) => void; branch: () => void; staff: () => void }) { super(host, "Xe thứ hai", "Cart2"); }
+    private act: { buy: (z: ZoneId) => void; zone: (z: ZoneId) => void; helper: (id: string | null) => void; branch: () => void; staff: () => void; shift: (id: string, sh: ShiftId) => void; decorate: () => void }) { super(host, "Xe thứ hai", "Cart2"); }
+
+  /** Sức hút của đồ quanh xe hai (Boot). */
+  charm: () => number = () => 0;
 
   show(): void {
     this.body.replaceChildren();
@@ -24,7 +27,7 @@ export class Cart2Panel extends Modal {
       el("h3", "q-section", this.body, `Chọn chỗ đặt xe (${formatMoney(CART2.price)})`);
       this.zones(why ? null : (z) => this.act.buy(z), "Mua xe, đặt ở đây");
     } else {
-      const z = c.zone!, hid = c.helper, sh = hid ? this.staff.shiftOf(hid) : "off";
+      const z = c.zone!, ids = c.helpers, now = ids.filter((id) => this.staff.working(id, s.minuteOfDay)), hid = now[0] ?? ids[0] ?? null, sh = hid ? this.staff.shiftOf(hid) : "off";
       const head = el("div", "c2-head", this.body);
       img(THUMBS + z.id + ".png", "c2-thumb", head, z.name);
       const hi = el("div", "up-info", head);
@@ -73,15 +76,34 @@ export class Cart2Panel extends Modal {
       el("h3", "q-section", this.body, c.branch ? "Người trông chi nhánh" : "Người trông xe");
       const list = el("div", "c2-staff", this.body);
       for (const d of STAFF) {
-        const why = this.staff.blocked(d.id);
-        const b = button(d.id === hid ? "primary" : "", list, "", () => this.act.helper(d.id === hid ? null : d.id));
+        const why = this.staff.blocked(d.id), on = ids.includes(d.id);
+        const b = button(on ? "primary" : "", list, "", () => this.act.helper(d.id));
         b.dataset.helper = d.id;
         img(CHARS + portraitFile(d.look), "c2-face", b, d.name);
-        el("span", "", b, d.id === hid ? `${d.name} ✓` : d.name);
+        el("span", "", b, on ? `${d.name} ✓` : d.name);
         b.disabled = !!why;
         if (why) b.title = why;
       }
-      button("small", this.body, "Xếp ca người phụ", () => this.act.staff()).dataset.cart2 = "staff";
+      // 0.109.0: hai người chia ca ngay tại đây
+      if (ids.length < CART2.helpers) el("p", "note", this.body, ids.length ? "Chọn thêm một người để chia ca sáng, chiều tối." : `Chọn tối đa ${CART2.helpers} người, chia ca sáng, chiều tối.`);
+      for (const id of ids) {
+        const d = staffDef(id)!, row = el("div", "c2-shift", this.body);
+        row.dataset.c2shift = id;
+        el("strong", "", row, d.name);
+        const seg = el("div", "seg", row);
+        for (const k of ["sang", "chieu", "ca"] as ShiftId[]) {
+          const b = el("button", "seg-btn" + (this.staff.shiftOf(id) === k ? " on" : ""), seg, SHIFTS[k].name);
+          b.type = "button"; b.dataset.shift = k;
+          b.addEventListener("click", () => this.act.shift(id, k));
+        }
+      }
+      button("small", this.body, "Bảng người phụ quán", () => this.act.staff()).dataset.cart2 = "staff";
+      // 0.109.0: trang trí riêng cho xe hai
+      const dc = el("div", "plan-card", this.body);
+      const di = el("div", "up-info", dc);
+      el("strong", "plan-name", di, "Trang trí xe thứ hai");
+      el("span", "up-tier", di, this.charm() ? `Đổi màu xe, đặt đồ quanh xe. Sức hút ${this.charm()}: khách ghé nhiều hơn ${this.charm()}%.` : "Đổi màu xe, đặt đồ quanh xe để khách ghé nhiều hơn.");
+      button("primary", dc, "Trang trí", () => this.act.decorate()).dataset.cart2 = "decorate";
       el("h3", "q-section", this.body, "Dời xe hai");
       this.zones((zid) => this.act.zone(zid), "Dời tới đây", z.id);
     }

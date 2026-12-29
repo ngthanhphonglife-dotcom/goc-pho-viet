@@ -142,6 +142,9 @@ export class Customers {
   get waiting(): number { return this.queue.filter((c) => c.state === "waiting").length; }
   get front(): Customer | null { const f = this.queue[0]; return f && f.state === "waiting" && f.slot === 0 ? f : null; }
 
+  /** 0.109.0: khách này đang đứng chờ ở quầy (không cần đứng đầu hàng) thì giao ly được. */
+  waitingBy(uid: number): Customer | null { return this.queue.find((c) => c.uid === uid && c.state === "waiting") ?? null; }
+
   /** Thêm một khách (test có thể chỉ định loại/món/hướng). Trả về null nếu hàng đã đủ 6. */
   spawn(type?: CustomerType, recipe?: string, fromLeft = Math.random() < 0.5, opts: { look?: string; x?: number; y?: number; who?: string; reg?: string; usual?: boolean } = {}): Customer | null {
     if (this.queue.length >= QUEUE_MAX || !this.tex) return null;
@@ -344,10 +347,10 @@ export class Customers {
   /** Phase 51: dọn một bàn bẩn. */
   clean(i: number): boolean { const ok = this.dirty.delete(i); if (ok) this.onChange(); return ok; }
 
-  /** Giao ly cho khách đầu hàng. Trả về khách (đã rời hàng) hoặc null nếu khách không còn ở đầu hàng. */
+  /** Giao ly cho một khách đang chờ. Trả về khách (đã rời hàng) hoặc null nếu khách không còn đứng chờ. */
   serve(uid: number, mood: "happy" | "ok" | "meh"): Customer | null {
-    const cu = this.front;
-    if (!cu || cu.uid !== uid) return null;
+    const cu = this.waitingBy(uid);
+    if (!cu) return null;
     const seat = mood !== "meh" && Math.random() < this.sitChance() ? this.freeSeat() : -1;
     if (seat >= 0) { this.sitDown(cu, seat, mood); cu.c.react(1.2); return cu; }
     this.leave(cu, mood);
@@ -355,10 +358,10 @@ export class Customers {
     return cu;
   }
 
-  /** Mời khách đầu hàng đi (hết món) — không mất uy tín. */
+  /** Mời một khách đang chờ đi (hết món) — không mất uy tín. */
   dismiss(uid: number): boolean {
-    const cu = this.front;
-    if (!cu || cu.uid !== uid) return false;
+    const cu = this.waitingBy(uid);
+    if (!cu) return false;
     this.leave(cu, "meh");
     return true;
   }

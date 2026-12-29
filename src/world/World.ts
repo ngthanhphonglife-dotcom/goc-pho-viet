@@ -401,6 +401,22 @@ export class World {
       t.position.set((this.player.home.x + sb.dx) * rs, sb.y * rs);
     } else t.position.set((this.player.home.x - 28) * rs, (1421 + CART_DY) * rs);
     t.zIndex = 1535 + CART_DY;                                           // ngay trên thân xe (xe xếp lớp ở y 1534), dưới khách đứng trước xe
+    this.placeBrand2();
+  }
+  /** 0.109.0: tên quán trên biển của xe thứ hai. */
+  private brand2: Text | null = null;
+  private placeBrand2(): void {
+    const rs = this.rasterScale, sb = this.meta.stallBrand?.[0], dx = this.cart2Off;
+    if (!rs || !this.brandText || !sb) return;
+    const t = (this.brand2 ??= (() => { const q = new Text({ text: "", style: this.brandText!.style.clone() }); q.anchor.set(0.5); q.label = "brand2"; this.actors.addChild(q); return q; })());
+    t.visible = dx !== null;
+    if (dx === null) return;
+    t.text = this.brandText.text;
+    t.style.fill = [0x4a2e22, 0x1f5c4a, 0x8c2a1c][this.cart2Style] ?? 0x4a2e22;
+    t.scale.set(1);
+    t.scale.set(Math.min(1, (sb.w - 26) / Math.max(1, t.width), (sb.h - 18) / Math.max(1, t.height)) * rs);
+    t.position.set((this.homeBase + dx + sb.dx) * rs, sb.y * rs);
+    t.zIndex = 1535 + CART_DY;
   }
   /** Phase 37: bảng hiệu tên quán. 0.101.103: không treo thêm tấm nào trên mái nữa (thân xe đã có biển tên), chỉ làm chữ trên biển đó nổi hơn: 1 viền kem, 2 thêm đèn rọi. */
   private signTier = 0;
@@ -1012,8 +1028,8 @@ export class World {
     this.patrol.nav = this.nav;
     this.staffView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors);
     this.pickupView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 330, dy: 60, dir: -1 }]);
-    this.cart2View = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);
-    this.rivalKhang = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }]);   // Phase 56: anh Khang đứng quầy bên kia
+    this.cart2View = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }, { dx: 92, dy: 6, dir: -1 }]);
+    this.rivalKhang = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: 1 }, { dx: 92, dy: 6, dir: -1 }]);   // Phase 56: anh Khang đứng quầy bên kia
     this.singerView = new StaffView(this.charMeta.chars, this.charMeta.rig, this.actors, [{ dx: 0, dy: 0, dir: -1 }], 0.94, 0);
     this.waiter = new Waiter(this.charMeta.chars.find((c) => c.id === "tam")!, this.charMeta.rig, this.actors, this.nav);
     this.waiter.canStep = (c, x, y) => this.life.canStep(c, x, y);
@@ -1435,14 +1451,31 @@ export class World {
   }
 
   /** Phase 42: đặt (hoặc cất) xe thứ hai ở chỗ lệch dx so với quầy gốc. */
-  setCart2(dx: number | null): void {
+  setCart2(dx: number | null, style = 0): void {
+    if (style !== this.cart2Style) { this.cart2Style = style; this.paintCart2(); this.placeBrand2(); }
     if (dx === this.cart2Off) return;
     this.cart2Off = dx;
     this.placeCart2();
+    this.placeBrand2();
     this.syncNav();
     this.dirty = true;
   }
   get cart2DX(): number | null { return this.cart2Off; }
+  /** 0.109.0: xe thứ hai có kiểu sơn riêng. */
+  private cart2Style = 0;
+  private cart2Image(id: string): HTMLImageElement { return this.images.get(`prop:${id}_s${this.cart2Style}`) ?? this.images.get("prop:" + id)!; }
+  private paintCart2(): void {
+    const rs = this.rasterScale;
+    if (!rs) return;
+    this.meta.props.filter((p) => CART2_PROPS.includes(p.id)).forEach((p, i) => {
+      const sp = this.cart2Sprites[i];
+      if (!sp || !p.id.startsWith("canopy_")) return;
+      const pw = Math.ceil(p.w * rs), ph = Math.ceil(p.h * rs), old = sp.texture;
+      sp.texture = this.makeTexture("cart2:" + p.id, pw, ph, (ctx) => ctx.drawImage(this.cart2Image(p.id), 0, 0, pw, ph));
+      if (this.textures.includes(old) && !this.propSprites.some((q) => q.texture === old)) { this.textures = this.textures.filter((t) => t !== old); this.freeTexture(old); }
+    });
+    this.dirty = true;
+  }
   private placeCart2(): void {
     const rs = this.rasterScale, props = this.meta.props.filter((p) => CART2_PROPS.includes(p.id));
     this.cart2Sprites.forEach((sp, i) => {
@@ -2316,6 +2349,7 @@ export class World {
       }
     }
     this.placeCart2();
+    if (this.cart2Style) this.paintCart2();
     this.applyVariants();
     this.decorTex.clear(); // texture cũ đã huỷ cùng đợt raster trước
     this.buildDecor();
