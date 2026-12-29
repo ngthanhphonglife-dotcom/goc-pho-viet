@@ -450,6 +450,6 @@ body {
 
 
 /* ---- Phase 109: chữ Nhật, Hàn, Pháp, Đức ---- */
-html:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
-html:lang(ja) body { line-break: strict; overflow-wrap: anywhere; }
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+html:lang(ja) body { line-break: strict; overflow-wrap: break-word; }
 html:lang(fr) body, html:lang(de) body { overflow-wrap: break-word; }

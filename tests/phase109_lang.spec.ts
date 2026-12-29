@@ -17,7 +17,9 @@ const cut = (page: Page, sel: string) => page.evaluate((q) => {
     if (!e.offsetParent || !e.childNodes.length || ![...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue!.trim())) continue;
     const c = getComputedStyle(e), r = document.createRange(); r.selectNodeContents(e);
     const b = r.getBoundingClientRect(), o = e.getBoundingClientRect();
-    if (c.overflowX !== "visible" ? e.scrollWidth > e.clientWidth + 1 : b.width > o.width + 2 && c.display !== "inline") out.push(e.className + ": " + e.textContent!.trim().slice(0, 50));
+    let bad = c.overflowX !== "visible" ? e.scrollWidth > e.clientWidth + 1 : c.display !== "inline" && b.width > o.width - parseFloat(c.borderLeftWidth) / 2 - parseFloat(c.borderRightWidth) / 2 + 1;
+    for (let a = e.parentElement; !bad && a && a !== root.parentElement; a = a.parentElement) { const q = a.getBoundingClientRect(); bad = getComputedStyle(a).overflowX !== "visible" && (b.right > q.right + 1 || b.left < q.left - 1); }
+    if (bad) out.push(e.className + ": " + e.textContent!.trim().slice(0, 50));
   }
   return [...new Set(out)];
 }, sel);
@@ -82,6 +84,7 @@ for (const lang of ["ja", "ko", "fr", "de"] as const) test.describe(lang, () => 
     expect(d.speaker).not.toBe("Chú Tư");
     expect(d.text).not.toContain("sửa xe");
 
+    if (OUT && clipped.length) console.log(lang, [...new Set(clipped)]);
     expect(await G(page, "[...g.untranslated]"), "còn tiếng Việt").toEqual([]);
     expect(await G(page, "[...g.fallbacks]"), "còn dùng tạm tiếng Anh").toEqual([]);
     expect([...new Set(clipped)], "chữ bị cắt").toEqual([]);

@@ -68,7 +68,7 @@ function build(): void {
     if (letters < 2) { if (!/^\{0\} \p{L}+$/u.test(k)) continue; patterns.push({ re: new RegExp("^(\\d[\\d.,]*) " + k.slice(4) + "$", "u"), en: v, weight: 1, key: k }); continue; }
     const src = k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\\?\{(\d)\\?\}/g, HOLE_RE);
     const re = new RegExp("^" + src + "$", "su");
-    if (bare && /^\p{L}{2}/u.test(k)) plainPatterns.push(re);
+    if (bare) plainPatterns.push(re);
     patterns.push({ re, en: v, weight: literal.length, key: k });
   }
   patterns.sort((a, b) => b.weight - a.weight);        // mẫu cụ thể hơn thử trước
@@ -86,6 +86,12 @@ function lookup(core: string, depth: number): string | null {
   const k = clean(core);
   const hit = exact.get(k);
   if (hit !== undefined) { if (borrowed.has(k)) fallbacks.add(k); return hit; }
+  // tên món viết thường giữa câu ("cho mình một ly cà phê đen") → tra theo dạng viết hoa đầu câu
+  const cap = k[0]?.toLocaleUpperCase("vi") + k.slice(1), up = cap !== k ? exact.get(cap) : undefined;
+  if (up !== undefined) {
+    if (borrowed.has(cap)) fallbacks.add(cap);
+    return (lang === "en" || lang === "fr") && !/^(Bánh|Bạc|Hiên|Phin|Xôi|Chè)/.test(up) ? up[0].toLocaleLowerCase() + up.slice(1) : up;
+  }
   if (!needs(k)) return null;
   for (const p of patterns) {
     const m = p.re.exec(k);
@@ -109,8 +115,8 @@ function piece(s: string, depth: number): string {
   return s;
 }
 
-/** Dấu ngăn giữa hai mảnh: tiếng Nhật dùng dấu hai chấm rộng, không có khoảng trắng sau dấu câu. */
-const gap = (p: string): string => (lang === "ja" ? p.replace(/:\s?/, "：") : p);
+/** Dấu ngăn giữa hai mảnh: tiếng Nhật dùng dấu hai chấm rộng, tiếng Pháp có khoảng trắng trước dấu hai chấm. */
+const gap = (p: string): string => (lang === "ja" ? p.replace(/:\s?/, "：") : lang === "fr" ? p.replace(/^:/, "\u00a0:") : p);
 
 /** Giữ khoảng trắng và dấu ở hai đầu của câu gốc (clean() đã bỏ khi tra). */
 function keepEdges(src: string, en: string): string {

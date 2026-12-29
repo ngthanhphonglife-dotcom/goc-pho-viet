@@ -150,7 +150,7 @@
 .q-card.done .q-title { font-size: max(var(--fs-min), calc(32 * var(--u))); color: #2f7d3a; }
 
 /* ---------- Phase 7: kho, thực đơn, pha chế ---------- */
-.inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(14 * var(--u)); }
+.inv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(14 * var(--u)); }
 .inv-cell { position: relative; display: flex; flex-direction: column; align-items: center; padding: calc(14 * var(--u)) calc(6 * var(--u)); background: #fffaf1; border-radius: calc(22 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); text-align: center; }
 .inv-icon { width: calc(120 * var(--u)); height: calc(120 * var(--u)); }
 .inv-name { font-size: max(var(--fs-min), calc(26 * var(--u))); line-height: 1.15; }
@@ -2196,3 +2196,5 @@ button.ct-event { pointer-events: auto; cursor: pointer; border-color: #cf5b4b; 
 .set-row.set-lang { flex-wrap: wrap; row-gap: calc(12 * var(--u)); }
 .modal .set-row.set-lang .seg { flex: 1 1 100%; margin-left: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .modal .set-lang .seg-btn { font-family: inherit; white-space: nowrap; }
+html:lang(de) .modal .inv-name, html:lang(fr) .modal .inv-name, html:lang(de) .modal .dc-name, html:lang(fr) .modal .dc-name { font-size: max(9px, calc(23 * var(--u))); hyphens: auto; -webkit-hyphens: auto; max-width: 100%; }
+html:lang(de) .map-seg-name, html:lang(fr) .map-seg-name { font-size: max(8.5px, calc(20 * var(--u))); padding: 0; letter-spacing: -0.01em; }
