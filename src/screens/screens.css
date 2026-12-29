@@ -2199,3 +2199,54 @@ button.ct-event { pointer-events: auto; cursor: pointer; border-color: #cf5b4b; 
 html:lang(de) .modal .inv-name, html:lang(fr) .modal .inv-name, html:lang(de) .modal .dc-name, html:lang(fr) .modal .dc-name { font-size: max(9px, calc(23 * var(--u))); hyphens: auto; -webkit-hyphens: auto; max-width: 100%; }
 html:lang(de) .map-seg-name, html:lang(fr) .map-seg-name { font-size: max(8.5px, calc(20 * var(--u))); padding: 0; letter-spacing: -0.01em; }
 html:lang(de) .ct-st > span, html:lang(fr) .ct-st > span { font-size: calc(7.7 * var(--c)); letter-spacing: -.02em; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+
+/* 0.112.0 — màn pha nằm ngang vẽ lại: dùng hết bề rộng. Trái: khách + công thức; giữa: hai kệ (hũ, máy); phải: mặt quầy (ly, thảm pha, đá, muỗng, thùng) */
+@media (orientation: landscape) {
+  .brew-stage { --fs-min: 10.5px; --w: calc(100vw - max(var(--safe-l, 0px), 10px) - max(var(--safe-r, 0px), 10px));
+    --s: calc(min(calc(var(--dvh) * 100) / 1240, var(--w) / 2330)); width: var(--w); max-width: calc(2700 * var(--s));
+    grid-template-columns: calc(620 * var(--s)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; column-gap: calc(24 * var(--s)); }
+  .bs-top { grid-row: 1 / span 3; align-self: start; padding: calc(18 * var(--s)) calc(18 * var(--s)) 66px; gap: calc(10 * var(--s)); }
+  .bs-guest { flex-direction: row; justify-content: flex-start; gap: calc(20 * var(--s)); }
+  .bs-face { width: calc(170 * var(--s)); height: calc(170 * var(--s)); }
+  .bs-who { font-size: max(12px, calc(32 * var(--s))); margin: 0; }
+  .bs-bubble { font-size: max(12px, calc(32 * var(--s))); }
+  .bs-card { transform: none; grid-template-columns: calc(70 * var(--s)) 1fr; }
+  .bs-card .brew-cup { grid-row: 1; width: calc(70 * var(--s)); height: calc(70 * var(--s)); }
+  .bs-card .q-title { font-size: max(12.5px, calc(34 * var(--s))); }
+  .bs-card .brew-steps { grid-column: 1 / -1; font-size: max(11.5px, calc(30 * var(--s))); line-height: 1.32; padding-left: 1.5em; }
+  .brew-desk { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: calc(20 * var(--s)) calc(26 * var(--s)); padding: calc(10 * var(--s)) 0; }
+  .brew-desk > .bs-back { grid-column: 1; grid-row: 1; flex-wrap: nowrap; }
+  .brew-desk > .bs-mach { grid-column: 1; grid-row: 2 / span 2; align-self: end; margin-bottom: calc(34 * var(--s)); }
+  .brew-desk > .bs-mid { grid-column: 2; grid-row: 1 / span 2; }
+  .brew-desk > .bs-front { grid-column: 2; grid-row: 3; }
+  .brew-full[data-scene] .bs-mid, .brew-full[data-scene] .bs-front { background: none; border: 0; box-shadow: none; }
+  .brew-full[data-scene] .brew-desk::before { content: ""; grid-column: 2; grid-row: 1 / -1; align-self: stretch; margin: calc(-6 * var(--s)) 0; border: calc(5 * var(--s)) solid #6a4426; border-radius: calc(26 * var(--s)); background: #c8955f url("/art/brew/desk_wood.jpg") center / cover no-repeat; box-shadow: 0 calc(8 * var(--s)) calc(12 * var(--s)) rgba(60, 30, 10, 0.28); }
+  .brew-full[data-scene] .bs-mid { padding: calc(14 * var(--s)); min-height: 0; z-index: 1; }
+  .brew-full[data-scene] .bs-front { padding: 0 calc(10 * var(--s)) calc(16 * var(--s)); z-index: 1; }
+  .bs-mid, .bs-front { position: relative; }
+  .bd-mat { min-height: calc(500 * var(--s)); }
+  .bs-center { max-width: calc(600 * var(--s)); }
+  .bs-machimg { width: calc(205 * var(--s)); height: calc(205 * var(--s)); }
+  .bs-sealslot { top: calc(70 * var(--s)); }
+  .bs-kettle .bd-tool img { width: calc(190 * var(--s)); height: calc(190 * var(--s)); }
+  .bs-back .bd-tool { width: calc(150 * var(--s)); }
+  .bs-back .bd-tool img { width: calc(136 * var(--s)); height: calc(136 * var(--s)); }
+  .bd-rack > .bd-label { display: none; }
+  .bs-gauge { width: calc(122 * var(--s)); right: calc(14 * var(--s)); }
+  .bs-gname { font-size: max(9.5px, calc(24 * var(--s))); line-height: 1.05; text-align: center; }
+  .brew-desk .bd-mode { top: calc(10 * var(--s)); right: calc(12 * var(--s)); font-size: max(11px, calc(30 * var(--s))); padding: calc(18 * var(--s)) calc(22 * var(--s)); }
+  .bs-front .bd-tool img { width: calc(130 * var(--s)); height: calc(130 * var(--s)); }
+  .bs-bin { width: calc(170 * var(--s)); height: calc(170 * var(--s)); }
+  .bs-help.btn { left: auto; right: 12px; }
+  .bs-bin .bd-label { white-space: normal; width: calc(290 * var(--s)); padding: calc(2 * var(--s)) calc(4 * var(--s)); line-height: 1.05; text-align: center; box-sizing: border-box; bottom: calc(-10 * var(--s)); }
+  .brew-hint { margin: calc(4 * var(--s)) 0 0; font-size: max(13px, calc(36 * var(--s))); }
+  .brew-verdict { margin: 0; min-height: calc(20 * var(--s)); }
+  .brew-howto { top: calc(60 * var(--s)); left: calc(660 * var(--s)); }
+  .brew-review { left: calc(660 * var(--s)); }
+}
+/* 0.112.0 — nút giữ (xay, dập, chiết): vùng chạm cao hơn hình */
+.bs-hold { position: relative; }
+.bs-hold::after { content: ""; position: absolute; inset: -9px -8px; }
+.bs-btns .bs-hold::after { inset: -3px -6px; }
+@media (orientation: landscape) { .bs-hold { padding-top: calc(16 * var(--s)); padding-bottom: calc(16 * var(--s)); } .bs-cancel.btn, .bs-help.btn { font-size: 13px; } .modal .close::after, .card .head .x::after { inset: -6px; } }
+html:is([lang="fr"], [lang="de"]) .counter.land .ct-ticket { width: calc(178 * var(--c)); max-width: 112%; }   /* 0.112.0: tên khách dài ("Grand-père Bảy") không bị cắt */

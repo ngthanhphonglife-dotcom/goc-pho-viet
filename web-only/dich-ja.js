@@ -191,6 +191,8 @@ window.GPV_T={
 "{0}Reputation up to Lv.10:{1} five more levels and thirteen main quests, so there is always a next goal.":"{0}評判が Lv.10 まで：{1}五つの新レベルと十三のメインクエストで、いつも次の目標があります。",
 "{0}Café chain:{1} open cafés at the school gate, the bus station, the night market and downtown. Pick a manager, serve the drink customers there want, and upgrade each café through three sizes.":"{0}チェーン店：{1}校門前、バスターミナル、夜市、中心街に開店。店長を選び、その土地で人気のドリンクを出し、三段階まで広げます。",
 "{0}Be the owner:{1} visit to keep each café tidy, and decide what to do when a machine breaks, a server calls in sick or a group wants to book.":"{0}オーナーになる：{1}店を見に行って整え、機械の故障、接客係の病欠、団体の予約にどう応じるか決めましょう。",
+"{0}Better in landscape:{1} the brewing counter uses the full width of the screen, with bigger tools and text; small buttons are easier to tap.":"{0}横向きが快適に：{1}ドリンクを作るカウンターが画面の幅いっぱいに広がり、道具も文字も大きくなりました。小さなボタンも押しやすくなっています。",
+"{0}No more blank street:{1} fixed the street sometimes showing only a blue background after opening your café or rotating the phone.":"{0}通りが消えません：{1}開店後や画面を回したあとに、青い背景だけになることがある不具合を修正しました。",
 "{0}Fixes:{1} customers no longer walk through the coffee cart; Export file opens the iPhone save sheet so you can keep or move your game.":"{0}修正：{1}お客さんが屋台をすり抜けなくなりました。書き出しで iPhone の保存画面が開き、データを保管・移行できます。",
 "Built from player feedback":"ご意見から生まれた更新",
 "Waiting for Apple’s review.":"Apple の審査待ちです。",

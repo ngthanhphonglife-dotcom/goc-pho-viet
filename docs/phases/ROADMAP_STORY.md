@@ -39,3 +39,4 @@ Hướng mới theo yêu cầu của chủ dự án (05/10/2026): game phải c�
 | 107 | Giao ly không theo hàng; trang trí, đổi màu, chia ca cho xe thứ hai | Xong (0.109.0) |
 | 108 | Uy tín Lv.6–10, nhiệm vụ chính nối tiếp, chuỗi quán bốn nơi | Xong (0.110.1) |
 | 109 | Thêm tiếng Nhật, Hàn, Pháp, Đức cho game, trang web, trang App Store | Xong (0.111.0) |
+| 110 | Rà màn dọc, màn ngang, hiệu năng: quầy pha ngang mới, vùng chạm lớn hơn, phố không còn trống | Xong (0.112.0) |

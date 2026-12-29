@@ -191,6 +191,8 @@ window.GPV_T={
 "{0}Reputation up to Lv.10:{1} five more levels and thirteen main quests, so there is always a next goal.":"{0}평판이 Lv.10까지:{1} 새 레벨 다섯 개와 메인 퀘스트 열세 개로 늘 다음 목표가 있어요.",
 "{0}Café chain:{1} open cafés at the school gate, the bus station, the night market and downtown. Pick a manager, serve the drink customers there want, and upgrade each café through three sizes.":"{0}체인점:{1} 학교 앞, 버스 터미널, 야시장, 시내에 카페를 여세요. 매니저를 고르고 그곳 손님이 원하는 음료를 내고 세 단계까지 넓혀요.",
 "{0}Be the owner:{1} visit to keep each café tidy, and decide what to do when a machine breaks, a server calls in sick or a group wants to book.":"{0}사장이 되어:{1} 가게에 들러 정돈하고, 기계 고장이나 직원 결근, 단체 예약에 어떻게 할지 정해요.",
+"{0}Better in landscape:{1} the brewing counter uses the full width of the screen, with bigger tools and text; small buttons are easier to tap.":"{0}가로 화면이 더 편하게:{1} 음료 만드는 카운터가 화면 전체 너비를 쓰고, 도구와 글자가 커졌어요. 작은 버튼도 누르기 쉬워요.",
+"{0}No more blank street:{1} fixed the street sometimes showing only a blue background after opening your café or rotating the phone.":"{0}거리가 비지 않아요:{1} 가게를 연 뒤나 화면을 돌린 뒤 파란 배경만 보이던 문제를 고쳤어요.",
 "{0}Fixes:{1} customers no longer walk through the coffee cart; Export file opens the iPhone save sheet so you can keep or move your game.":"{0}수정:{1} 손님이 수레를 뚫고 지나가지 않아요. 내보내기를 누르면 iPhone 저장 창이 열려 게임을 보관하거나 옮길 수 있어요.",
 "Built from player feedback":"플레이어 의견으로 만든 업데이트",
 "Waiting for Apple’s review.":"Apple 심사를 기다리는 중이에요.",

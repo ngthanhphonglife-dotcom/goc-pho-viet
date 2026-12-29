@@ -1107,7 +1107,9 @@ export class World {
           this.app.renderer.render(this.app.stage);
           this.drawn++; this.drawFail = 0;
         } catch (e) {   // 0.107.3: một khung hình lỗi không được làm đứng cả phố: dựng lại rồi vẽ tiếp
-          if (this.drawFail++ < 3) { console.warn("vẽ phố lỗi, dựng lại", e); this.scheduleRebuild(300); }
+          const n = this.dropDead();   // 0.112.0: hình nào giữ ảnh đã huỷ thì bỏ riêng hình đó, phố vẫn hiện
+          if (n) this.dirty = true;
+          if (this.drawFail++ < 3) { console.warn("vẽ phố lỗi, dựng lại", n, e); this.scheduleRebuild(300); }
         }
       }
       if (!document.hidden && cap === this.fps) this.perf.frame(dt, t1 - t0, performance.now() - t1);   // lúc chủ động chạy chậm thì không tính là máy giật
@@ -1115,6 +1117,20 @@ export class World {
       again();
     };
     requestAnimationFrame(loop);
+  }
+
+  /** Gỡ ảnh đã huỷ khỏi mọi hình trên phố (thay bằng ảnh rỗng); trả về số hình đã gỡ. */
+  private dropDead(): number {
+    let n = 0;
+    const go = (c: Container): void => {
+      if (c instanceof Sprite) { const t = c.texture; if (t.destroyed || !t.source || t.source.destroyed) { c.texture = Texture.EMPTY; n++; } }
+      for (const ch of c.children) go(ch as Container);
+    };
+    go(this.app.stage);
+    // Lỗi giữa chừng để lại danh sách hình dở dang trong bộ gom lệnh vẽ của PixiJS 8: không dọn thì khung nào sau đó cũng lỗi y vậy, phố trống mãi
+    const sets = (this.app.renderer.renderPipes.batch as unknown as { _batchersByInstructionSet: Record<string, Record<string, { _elements: unknown[] }>> })._batchersByInstructionSet;
+    for (const set of Object.values(sets ?? {})) for (const b of Object.values(set)) if (b._elements) b._elements.length = 0;
+    return n;
   }
 
   // ------------------------------------------------------------------ đỡ nóng máy, đỡ hao pin (0.102.1)
@@ -1127,8 +1143,9 @@ export class World {
   private restAt = -1e9;
   private restMem = false;
   /** Có bảng đang mở che phố (dò mỗi 0,1 giây). Đang sắp đồ trang trí hay trò chuyện thì phố vẫn chạy. */
+  private openBoards = document.getElementsByClassName("overlay open");
   private resting(now: number): boolean {
-    if (now - this.restAt > 100) { this.restAt = now; this.restMem = !!document.querySelector(".overlay.open"); }
+    if (now - this.restAt > 100) { this.restAt = now; this.restMem = this.openBoards.length > 0; }
     return this.restMem && !this.editMode;
   }
   /** Không ai chạm máy 40 giây: phố chạy chậm lại một chút, chạm vào là trở lại ngay. */
@@ -2394,6 +2411,7 @@ export class World {
       });
     }
     this.traffic.setTextures(veh, this.vehMeta, rs);
+    if (this.xeomBike) this.xeomBike.texture = veh.get("moto_park") ?? Texture.EMPTY;   // 0.112.0: ảnh cũ vừa bị huỷ; để lại thì khung hình sau lỗi, phố trống
     this.law.setTextures(tex, veh, this.vehMeta, rs);
     this.signals.setScale(rs);
     this.minds.setScale(rs);

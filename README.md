@@ -2,12 +2,12 @@
 
 Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiên Nhà. Bạn điều hành một xe cà phê nhỏ: đi mua nguyên liệu, pha chế, phục vụ khách, làm giấy tờ với phường, nâng cấp quầy, kết bạn với hàng xóm và mở rộng ra các khu mới của phố. Chạy trên trình duyệt (PWA), chơi được cả màn hình dọc và ngang, có sáu ngôn ngữ: Việt, Anh, Nhật, Hàn, Pháp, Đức.
 
-**Phiên bản web hiện tại: 0.111.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.18, tương ứng web 0.107.3).
+**Phiên bản web hiện tại: 0.112.0.** Bản app trên App Store đánh số riêng (đang phát hành: 1.18, tương ứng web 0.107.3).
 
 - **Chơi trên web: ĐÃ ĐÓNG từ 06/12/2026** (https://goc-pho-viet.netlify.app/ là trang giới thiệu game cho nhà phát triển, phong cách game: ảnh, tính năng, trang Hướng dẫn chơi, nhật ký cập nhật, nút App Store, liên hệ; cùng trang hỗ trợ và chính sách riêng tư). Game chỉ có trên App Store. Mở lại: xem ghi chú đầu `netlify.toml`.
 - **Bản app iOS:** [Góc Phố Việt trên App Store](https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562) (trả phí). Mỗi bản mới tự lên TestFlight trước khi gửi duyệt (xem mục [Phát hành](#phát-hành)).
 
-## Game có gì (đến bản web 0.111.0)
+## Game có gì (đến bản web 0.112.0)
 
 | Nhóm | Nội dung |
 |---|---|
@@ -54,6 +54,7 @@ Game mô phỏng đời sống và quản lý quầy cà phê ở khu phố Hiê
 | **Giao ly không cần theo hàng (phase 107, 0.109.0)** | Ở xe ngoài phố, khách nào đang đứng chờ cũng giao ly hoặc pha ngay được; ai có ly sẵn trên khay thì sáng viền xanh. Người phụ cũng đưa ly cho bất kỳ ai có ly trên khay, đưa xong mới pha ly khác. |
 | **Uy tín tới Lv.10 và chuỗi quán (phase 108, 0.110.0)** | Thêm năm cấp uy tín (Lv.6–10) và mười ba nhiệm vụ chính nối tiếp. Từ Lv.6 mở thêm tối đa bốn quán: cổng trường, bến xe, chợ đêm, trung tâm. Mỗi quán chọn quản lý, món chủ lực theo ý khách từng tuần, ghé thăm giữ nề nếp, nâng ba mức; có ngày xảy ra chuyện cần quyết định. Tiền lời cộng vào sổ mỗi tối. |
 | **Sáu ngôn ngữ (phase 109, 0.111.0)** | Việt, Anh, Nhật, Hàn, Pháp, Đức. Lần đầu mở, game theo ngôn ngữ của máy (máy tiếng Anh ở Việt Nam vẫn là tiếng Việt); đổi trong Cài đặt. Biển hiệu trên phố và tên riêng giữ tiếng Việt. |
+| **Chơi dọc và ngang (phase 110, 0.112.0)** | Quầy pha nằm ngang dàn lại ba cột, dùng hết bề rộng: khách và công thức, hai kệ đồ, mặt quầy gỗ. Nút nhỏ có vùng chạm 40–47 điểm. Phố tự hồi phục khi một hình bị lỗi, không còn trống. |
 | **Khách đặc biệt và phục vụ Tâm trong quán (phase 102, 0.105.0)** | Ông Bảy, Cô Sáu, Anh Phong tới giờ quen thì vào quán gọi món ruột (phiếu viền tím), nhận ly rồi nán lại kể chuyện. Tâm đi bưng ly chủ vừa pha xong, ly pha sẵn trên khay và bánh trong tủ ra cho khách; không pha, trả công một lần mỗi ngày như ngoài phố |
 | **Đỡ nóng máy, đỡ hao pin, máy 4 GB vào được (phase 99, 0.102.1)** | Bộ nhớ tranh lúc Chơi tiếp giảm từ khoảng 900 MB xuống 63 MB; mở bảng hay vào quán thì phố ngừng vẽ; lâu không chạm thì chạy chậm lại; hiệu ứng lặp mãi và âm thanh được gọn bớt; công tắc "Tiết kiệm pin" trong Cài đặt; lần trước bị máy tắt giữa chừng thì tự bật. Số đo: `docs/phases/PHASE_99_REPORT.md` |
 | **Bán trong quán, đứng sau quầy (phase 98, 0.102.0)** | Đã khai trương mặt bằng: chạm căn nhà của quán, bấm "Vào quán bán". Khách đứng trước quầy nhìn thẳng vào mình (tối đa ba người), mỗi người một phiếu món và một mâm. Chạm đồ nghề, nguyên liệu theo thứ tự trên mâm; phin, máy pha, bình lắc tự chạy nên pha được nhiều ly một lúc; đủ bước thì chạm mâm để đưa khách. Làm đúng thứ tự được ly Tuyệt hảo, lộn hoặc nhầm thì kém ngon; đổ bỏ làm lại mất cái ly. Khách quen, hàng xóm ghé đúng mặt; ly pha sẵn trên khay đưa ngay được; hết nguyên liệu thì mua tại chỗ. Trong nhà mưa không mất khách. Vào quán thì xe nghỉ (khách ở xe theo vào), ra phố thì quán nghỉ. Cảnh đổi theo chiều, đêm, mưa; chơi được dọc, ngang, iPad |
@@ -107,7 +108,7 @@ npm test           # Playwright: 5 màn hình (cần Chromium)
 npm run sim        # mô phỏng kinh tế 90 ngày → docs/balance/SIMULATION.md
 ```
 
-Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `phase44`, `phase45`, `phase46`, `phase47`, `phase48`, `phase49`, `phase50`, `phase51`, `brew047`, `full052` (bật hết tính năng cùng lúc), `phase56`, `phase57`, `phase58`, `phase59`, `phase60`, `phase61`, `phase62`, `phase63`, `phase64`, `phase65`, `phase66`, `phase67`, `phase68`, `phase69`, `phase70`, `phase71`, `phase72`, `phase74`, `phase75`, `phase76`, `phase77`, `phase78`, `phase79`, `phase80`, `phase81`, `phase82`, `phase84`, `phase86`, `phase87`, `phase88`, `phase90`, `phase98`, `phase99`, `phase100`, `phase101`, `phase102`, `phase103_inside`, `phase104_rooms`, `phase106_rotate` (xoay máy), `phase108_sidewalk` (đồ trên vỉa hè), `phase109_serve_cart2` (giao ly, xe thứ hai), `phase109_lang` (sáu ngôn ngữ), `phase110_chain`, `phase110_street`, `phase64`, `fix067`, `phase53`, `phase54`, `phase55`, `devices0751`, `devices0751b`, `devices0751c`, `devices0751d`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
+Các test chạy theo từng phase (`tests/phaseNN.spec.ts`, đến `phase34`, cộng `minds035`, `classes035`, `street037`, `phase36`, `phase37`, `phase38`, `story042`, `phase41`, `phase42`, `phase43`, `phase44`, `phase45`, `phase46`, `phase47`, `phase48`, `phase49`, `phase50`, `phase51`, `brew047`, `full052` (bật hết tính năng cùng lúc), `phase56`, `phase57`, `phase58`, `phase59`, `phase60`, `phase61`, `phase62`, `phase63`, `phase64`, `phase65`, `phase66`, `phase67`, `phase68`, `phase69`, `phase70`, `phase71`, `phase72`, `phase74`, `phase75`, `phase76`, `phase77`, `phase78`, `phase79`, `phase80`, `phase81`, `phase82`, `phase84`, `phase86`, `phase87`, `phase88`, `phase90`, `phase98`, `phase99`, `phase100`, `phase101`, `phase102`, `phase103_inside`, `phase104_rooms`, `phase106_rotate` (xoay máy), `phase108_sidewalk` (đồ trên vỉa hè), `phase109_serve_cart2` (giao ly, xe thứ hai), `phase109_lang` (sáu ngôn ngữ), `phase110_chain`, `phase110_street`, `phase110_play` (dọc, ngang, phố không trống), `phase64`, `fix067`, `phase53`, `phase54`, `phase55`, `devices0751`, `devices0751b`, `devices0751c`, `devices0751d`) cộng với `audio.spec.ts` và `ui-layout.spec.ts` (bố cục dọc / ngang). Có thể trỏ tới Chromium riêng bằng biến môi trường `PW_CHROMIUM`.
 
 ## Cấu trúc thư mục
 
@@ -174,7 +175,8 @@ Các khoá ký của Apple nằm trong GitHub Secrets (`APPSTORE_*`), không có
 - **Phase 106 (0.108.0):** xong. Sắp lại vỉa hè hai bên đường.
 - **Phase 107 (0.109.0):** xong. Giao ly không theo hàng, trang trí và chia ca xe thứ hai (góp ý của người chơi 29/12).
 - **Phase 108 (0.110.0–0.110.1):** xong. Uy tín Lv.6–10, nhiệm vụ chính nối tiếp, chuỗi quán; 0.110.1: không ai đi xuyên xe cà phê, Xuất file trong app iPhone mở bảng lưu của máy. 
-- **Phase 109 (0.111.0):** xong. Thêm tiếng Nhật, Hàn, Pháp, Đức cho game, trang web và trang App Store. Tiếp theo: phase 110, rà màn dọc, màn ngang, hiệu năng và nhịp chơi.
+- **Phase 109 (0.111.0):** xong. Thêm tiếng Nhật, Hàn, Pháp, Đức cho game, trang web và trang App Store. 
+- **Phase 110 (0.112.0):** xong. Rà màn dọc, màn ngang và hiệu năng; quầy pha ngang mới, sửa lỗi phố trống. Tiếp theo: chọn từ danh sách đề xuất trong `docs/phases/PHASE_110_REPORT.md`.
 
 Việc còn lại ngoài hai lộ trình: đo hiệu năng trên iPhone thật, Google Play, mua trong ứng dụng (cần cập nhật chính sách riêng tư) và nhờ người bản ngữ soát bản Anh, Nhật, Hàn, Pháp, Đức.
 

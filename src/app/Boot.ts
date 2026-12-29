@@ -577,7 +577,9 @@ export class Boot {
       this.regulars.arrived(d.id, day);
       return { id: d.id, look: d.look, type: d.type, recipe: d.fav, usual: this.regulars.known(d.id) };
     };
-    this.world.isPaused = () => this.fader.busy || this.world.editMode || !!document.querySelector(".overlay.open, .dialogue.open");
+    // 0.112.0: danh sách sống của trình duyệt, không phải dò cả trang mỗi khung hình
+    const openBoards = document.getElementsByClassName("overlay open"), openTalks = document.getElementsByClassName("dialogue open");
+    this.world.isPaused = () => this.fader.busy || this.world.editMode || openBoards.length > 0 || openTalks.length > 0;
     cs.rate = () => this.guestRate(this.time.kind);
     cs.patienceMul = () => this.upgrades.patienceMul * this.dream.patienceMul * this.ch2.patienceMul();   // Phase 50: quán có chỗ ngồi, khách chờ được lâu hơn
     cs.drainMul = () => this.staff.calmMul(this.state.value.minuteOfDay) * this.big.drainMul(this.state.value.day, this.state.value.minuteOfDay);
