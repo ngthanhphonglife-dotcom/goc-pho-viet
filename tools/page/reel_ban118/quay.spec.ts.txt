@@ -1,0 +1,56 @@
+import { test } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "fs";
+import { boot } from "./helpers";
+const DIR = "/home/claude/reel118/room", N = Number(process.env.N ?? 1);
+const R: [string, number, number, number][] = [["ubnd", 9, 0, 1], ["nganhang", 9, 10, 1], ["yte", 9, 20, 1], ["congan", 9, 30, 0], ["qltt", 9, 40, 0], ["nhavanhoa", 19, 0, 0], ["nhakhoa", 18, 30, 0], ["home", 19, 20, 2]];
+test.use({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5 });
+test("rooms", async ({ page }) => {
+  test.setTimeout(3600_000);
+  await page.addInitScript(() => { const W = window as any, raf = window.requestAnimationFrame.bind(window), st = window.setTimeout.bind(window), ct = window.clearTimeout.bind(window), pn = performance.now.bind(performance); let q: any[] = [], now = 0, id = 1e6; const tm = new Map<number, any>(); W.__man = false;
+    window.requestAnimationFrame = (cb: any) => { if (W.__man) { q.push(cb); return 1; } return raf((t) => { now = t; W.__man ? q.push(cb) : cb(t); }); };
+    (window as any).setTimeout = (f: any, ms = 0, ...a: any[]) => { if (!W.__man) return st(f, ms, ...a); tm.set(++id, { at: now + ms, f: () => f(...a) }); return id; };
+    (window as any).clearTimeout = (i: any) => { if (tm.has(i)) tm.delete(i); else ct(i); };
+    performance.now = () => (W.__man ? now : pn()); let seen = new WeakMap<Animation, number>();
+    W.__auto = () => { W.__man = false; const l = q; q = []; for (const c of l) raf(c); for (const [k, v] of tm) st(v.f, Math.max(0, v.at - now)); tm.clear(); for (const a of document.getAnimations()) a.play(); seen = new WeakMap(); };
+    W.__step = (dt: number) => { now += dt; for (const [k, v] of [...tm].sort((a, b) => a[1].at - b[1].at)) if (v.at <= now) { tm.delete(k); v.f(); } const l = q; q = []; for (const c of l) c(now);
+      for (const a of document.getAnimations()) { const e = a.effect!.getComputedTiming(); let t = seen.get(a); if (t === undefined) { a.pause(); t = Number(a.currentTime ?? 0); } else t += dt; seen.set(a, t); if (t >= Number(e.endTime)) a.finish(); else a.currentTime = t; } }; });
+  await boot(page, undefined, { zones: true, life: false, seasons: true, rent: true, health: true, dream: true } as any);
+  await page.locator('[data-menu="new"]').tap(); await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game" && !(window as any).__gpv.boot.fader.busy);
+  await page.evaluate(() => { const g = (window as any).__gpv, b = g.boot; g.state.update((d: any) => { d.money = 2_480_000; d.reputation = 186; d.repLevel = 4; d.upgrades = { canopy: 2, machine: 2, menu: 2, seats: 2 }; d.tips = ["Counter", "Inside"]; d.dream = { stage: "open", signed: 1, opened: 1, paidWeek: 1, ended: true }; for (const k of Object.keys(d.stock)) d.stock[k] = 600; }); b.counter.rate = () => 0; g.time.forced = "sunny"; });
+  await page.addStyleTag({ content: ".toast,.in-top,.ct-top,.ct-tip{visibility:hidden!important}" });
+  const only = process.env.ONLY?.split(","), log: any = {};
+  const TASK: Record<string, string> = JSON.parse(process.env.TASK ?? "{}");
+  for (const [id, h, m, long] of R as any) {
+    if (only && !only.includes(id)) continue;
+    mkdirSync(`${DIR}/${id}`, { recursive: true });
+    await page.evaluate(([id, t]: any) => { const g = (window as any).__gpv; g.time.set(9, t); g.boot.enterRoom(id); }, [id, h * 60 + m]);
+    await page.waitForFunction(() => { const b = (window as any).__gpv.boot; return b.insidePanel.isOpen && !b.fader.busy; });
+    if (process.env.JOBS) { console.log(id, JSON.stringify(await page.evaluate(() => (window as any).__gpv.boot.insidePanel.jobs().map((j: any) => [j.id, j.name, j.ok, j.now, j.stamp])))); }
+    if (!long) await page.evaluate((t) => (window as any).__gpv.boot.insidePanel.pick(t), TASK[id]);
+    await page.waitForTimeout(900);
+    await page.evaluate(() => { (window as any).__man = true; }); await page.waitForTimeout(120);
+    const n = process.env.N ? N : long ? 192 : 132, ev: any[] = [];
+    for (let i = 0; i < n; i++) {
+      const sel = long === 2 ? (i === 66 ? '[data-task="meal"]' : "") : long ? (i === 63 ? `[data-task="${TASK[id]}"]` : i === 126 ? '[data-in="ok"]' : "") : i === 54 ? (id === "home" ? '[data-task="meal"]' : '[data-in="ok"]') : "";
+      const hit = await page.evaluate(([sel]) => { let r: any = null; if (sel) { const e = [...document.querySelectorAll(".inside " + sel)].pop() as HTMLElement; if (e) { const q = e.getBoundingClientRect(); r = [q.left + q.width / 2, q.top + q.height / 2]; e.click(); } } (window as any).__step(1000 / 60); return r; }, [sel]);
+      if (hit) ev.push([i, ...hit]);
+      await page.screenshot({ path: `${DIR}/${id}/${String(i).padStart(3, "0")}.jpg`, type: "jpeg", quality: 92 });
+    }
+    log[id] = ev;
+    await page.evaluate(() => (window as any).__auto()); await page.waitForTimeout(1500);
+    await page.evaluate(() => (window as any).__gpv.boot.leaveRoom());
+    await page.waitForFunction(() => { const b = (window as any).__gpv.boot; return !b.insidePanel.isOpen && !b.fader.busy; });
+  }
+  if (!only || only.includes("cafe")) {
+    mkdirSync(`${DIR}/cafe`, { recursive: true });
+    await page.evaluate(() => { const g = (window as any).__gpv; g.state.update((d: any) => { (d.cafe ??= { owned: [] }).music = 12; d.cafe.musicPlayed = false; }); g.time.set(12, 19 * 60 + 5); void g.boot.enterCafe(); });
+    await page.waitForFunction(() => { const b = (window as any).__gpv.boot; return b.counterPanel.isOpen && !b.fader.busy; });
+    
+    await page.waitForTimeout(5000);
+    await page.evaluate(() => { (window as any).__man = true; }); await page.waitForTimeout(120);
+    const n = process.env.N ? N : 440;
+    for (let i = 0; i < n; i++) { await page.evaluate(() => (window as any).__step(1000 / 60)); await page.screenshot({ path: `${DIR}/cafe/${String(i).padStart(3, "0")}.jpg`, type: "jpeg", quality: 92 }); }
+  }
+  writeFileSync(`${DIR}/hit.json`, JSON.stringify(log));
+});
