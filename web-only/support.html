@@ -12,8 +12,8 @@
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="preload" href="./fonts/BeVietnamPro-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/BeVietnamPro-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./site.css?v=20261222a">
-<script src="./theme.js?v=20261222a" defer></script>
+<link rel="stylesheet" href="./site.css?v=8a83f00c">
+<script src="./theme.js?v=8a83f00c" defer></script>
 <script>
 (function(){var T={vi:'Góp ý và hỗ trợ - Góc Phố Việt',en:'Feedback and support - Góc Phố Việt'};
 function set(l,save){document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;document.title=T[l];
@@ -32,61 +32,63 @@ if(u.hash&&u.origin===location.origin&&u.pathname.replace(/\/index\.html$/,"/")=
 </script>
 </head>
 <body>
-<nav class="nav"><div class="wrap">
-  <a class="brand" href="./index.html"><img src="./icons/icon-192.png" alt="" width="34" height="34"><span>Góc Phố Việt</span></a>
-  <button class="navbtn" type="button" aria-expanded="false" aria-controls="navlinks"><span class="vi">Menu</span><span class="en">Menu</span><i></i></button><div class="links" id="navlinks"><a class="l" href="./tinh-nang.html"><span class="vi">Tính năng</span><span class="en">Features</span></a><a class="l" href="./hinh-anh.html"><span class="vi">Hình ảnh</span><span class="en">Screenshots</span></a><a class="l" href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a class="l" href="./cap-nhat.html"><span class="vi">Cập nhật</span><span class="en">Updates</span></a><a class="l on" aria-current="page" href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback</span></a><a class="l" href="./ung-ho.html"><span class="vi">Ủng hộ tác giả</span><span class="en">Donate</span></a><a class="l" href="./privacy.html"><span class="vi">Quyền riêng tư</span><span class="en">Privacy</span></a></div>
+<nav class="nav" aria-label="Menu"><div class="wrap">
+  <a class="brand" href="./index.html"><img src="./icons/icon-192.png" alt="" width="38" height="38"><span>Góc Phố Việt</span></a>
+  <button class="navbtn" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><i></i></button>
+  <div class="links" id="navlinks"><a class="l" href="./tinh-nang.html"><span class="vi">Tính năng</span><span class="en">Features</span></a><a class="l" href="./hinh-anh.html"><span class="vi">Hình ảnh</span><span class="en">Screenshots</span></a><a class="l" href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a class="l" href="./cap-nhat.html"><span class="vi">Cập nhật</span><span class="en">Updates</span></a><a class="l on" aria-current="page" href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback</span></a><div class="more"><button class="morebtn" type="button" aria-expanded="false"><span class="vi">Khác</span><span class="en">More</span></button><div class="morelist"><a class="l" href="./ung-ho.html"><span class="vi">Ủng hộ tác giả</span><span class="en">Donate</span></a><a class="l" href="./privacy.html"><span class="vi">Quyền riêng tư</span><span class="en">Privacy</span></a></div></div></div>
   <span class="langs"><button class="flag flag-vi" type="button" data-l="vi" aria-label="Tiếng Việt" title="Tiếng Việt"></button><button class="flag flag-en" type="button" data-l="en" aria-label="English" title="English"></button></span>
+  <a class="get" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562"><span class="vi">Tải game</span><span class="en">Get the game</span></a>
 </div></nav>
 <header class="hero">
   
   <div class="wrap">
-    <div class="signboard"><h1><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback &amp; support</span></h1></div>
+    <h1><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback &amp; support</span></h1>
     <p class="tag"><span class="vi">Gặp lỗi, có ý tưởng hay chỉ muốn nhắn vài lời? Tác giả đọc từng thư.</span><span class="en">Found a bug, have an idea or just want to say hi? The author reads every message.</span></p>
   </div>
   
 </header>
-<main class="wrap vi" style="max-width:46rem">
+<main class="wrap vi helpgrid">
   <section id="gui-gop-y">
-    <h2 class="rib">Gửi góp ý</h2>
+    <h2>Gửi góp ý</h2>
     <p class="lead">Bấm một nút bên dưới, ứng dụng thư trên máy bạn sẽ mở sẵn nội dung mẫu để điền. Thư gửi tới <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a>. Nhiều thay đổi trong game đến từ góp ý của người chơi.</p>
     <div class="grid">
       <div class="panel"><h3><img class="hi" src="./i-bug.webp" alt="" width="64" height="64" loading="lazy" decoding="async"> Báo lỗi</h3><p>Ghi rõ mẫu iPhone, bản iOS, phiên bản game (xem trong Cài đặt) và lỗi xảy ra khi nào. Có ảnh chụp màn hình thì càng tốt.</p><p class="cta" style="margin:.8rem 0 0;text-align:left"><a class="btn" href="mailto:ngthanhphong.life@gmail.com?subject=%5BG%C3%B3c%20Ph%E1%BB%91%20Vi%E1%BB%87t%5D%20B%C3%A1o%20l%E1%BB%97i&body=M%E1%BA%ABu%20iPhone%3A%0APhi%C3%AAn%20b%E1%BA%A3n%20iOS%3A%0APhi%C3%AAn%20b%E1%BA%A3n%20game%20%28xem%20trong%20C%C3%A0i%20%C4%91%E1%BA%B7t%29%3A%0A%0AL%E1%BB%97i%20g%E1%BA%B7p%20ph%E1%BA%A3i%20%28x%E1%BA%A3y%20ra%20khi%20n%C3%A0o%2C%20l%C3%A0m%20g%C3%AC%20th%C3%AC%20b%E1%BB%8B%29%3A%0A">Báo lỗi</a></p></div>
       <div class="panel"><h3><img class="hi" src="./i-star_lantern.webp" alt="" width="64" height="64" loading="lazy" decoding="async"> Góp ý ý tưởng</h3><p>Muốn thêm món, nhân vật, cốt truyện hay sửa chỗ chơi chưa thuận tay? Cứ kể cho tác giả.</p><p class="cta" style="margin:.8rem 0 0;text-align:left"><a class="btn" href="mailto:ngthanhphong.life@gmail.com?subject=%5BG%C3%B3c%20Ph%E1%BB%91%20Vi%E1%BB%87t%5D%20G%C3%B3p%20%C3%BD&body=M%E1%BA%ABu%20iPhone%3A%0APhi%C3%AAn%20b%E1%BA%A3n%20iOS%3A%0APhi%C3%AAn%20b%E1%BA%A3n%20game%20%28xem%20trong%20C%C3%A0i%20%C4%91%E1%BA%B7t%29%3A%0A%0A%C3%9D%20t%C6%B0%E1%BB%9Fng%20/%20g%C3%B3p%20%C3%BD%20c%E1%BB%A7a%20b%E1%BA%A1n%3A%0A">Góp ý</a></p></div>
       <div class="panel"><h3><img class="hi" src="./i-bub_cream.webp" alt="" width="64" height="64" loading="lazy" decoding="async"> Cảm nhận khi chơi</h3><p>Bạn thích gì, chưa vừa ý gì? Vài dòng thôi cũng giúp game tốt hơn.</p><p class="cta" style="margin:.8rem 0 0;text-align:left"><a class="btn alt" href="mailto:ngthanhphong.life@gmail.com?subject=%5BG%C3%B3c%20Ph%E1%BB%91%20Vi%E1%BB%87t%5D%20C%E1%BA%A3m%20nh%E1%BA%ADn%20khi%20ch%C6%A1i&body=B%E1%BA%A1n%20th%C3%ADch%20g%C3%AC%20%E1%BB%9F%20game%3F%20%C4%90i%E1%BB%81u%20g%C3%AC%20l%C3%A0m%20b%E1%BA%A1n%20ch%C6%B0a%20v%E1%BB%ABa%20%C3%BD%3F%0A">Nhắn vài lời</a></p></div>
     </div>
-    <p class="small" style="text-align:center;margin-top:1rem">Nếu nút không mở được ứng dụng thư, hãy gửi thẳng tới ngthanhphong.life@gmail.com. Tác giả sẽ trả lời sớm nhất có thể. Nếu thích game, bạn có thể <a href="./ung-ho.html">ủng hộ tác giả</a>, hoàn toàn không bắt buộc.</p>
+    <p class="small" style="margin-top:2rem;max-width:40rem">Nếu nút không mở được ứng dụng thư, hãy gửi thẳng tới ngthanhphong.life@gmail.com. Tác giả sẽ trả lời sớm nhất có thể. Nếu thích game, bạn có thể <a href="./ung-ho.html">ủng hộ tác giả</a>, hoàn toàn không bắt buộc.</p>
   </section>
 
   <section id="hoi-dap">
-    <h2 class="rib">Câu hỏi thường gặp</h2>
+    <h2>Câu hỏi thường gặp</h2>
     <details><summary>Game có cần tài khoản hay mạng không?</summary><p>Không cần tài khoản. Game chạy ngay trên máy và có thể chơi không cần mạng.</p></details><details><summary>Ván chơi của tôi được lưu ở đâu? Làm sao chuyển sang máy khác?</summary><p>Ván chơi được lưu ngay trên thiết bị của bạn (3 ô lưu và sao lưu tự động). Để chuyển máy, mở bảng lưu game, chọn <b>Xuất file</b> trên máy cũ, rồi <b>Nhập file</b> trên máy mới. Xoá game khỏi máy sẽ làm mất dữ liệu chưa xuất.</p></details><details><summary>Mở mặt bằng xong sao phố vẫn như cũ?</summary><p>Quán đã mở và đang có tác dụng: khách tới xe cà phê đông hơn tới 25%, chờ được lâu hơn 30%, câu chuyện sang chương 2 và xe thứ hai nâng được thành chi nhánh. Ở bản 1.15 và 1.16, căn nhà trên phố chưa đổi hình nên nhìn như chưa mở; đây là lỗi hiển thị, bản 1.17 đã sửa. Bạn chỉ cần cập nhật game, không phải làm lại gì. Từ bản này, chạm căn nhà của quán rồi bấm “Vào quán bán” là đứng quầy bán trong nhà được.</p></details><details><summary>Mua đồ trang trí rồi mà không đặt được?</summary><p>Đặt đồ ra vỉa hè cần <b>Giấy phép vỉa hè</b> còn hạn. Bấm <b>Túi đồ</b>, chọn <b>Giấy tờ</b>, kéo xuống bấm <b>Đi tới khu hành chính</b>, rồi bấm 50.000đ ở Uỷ ban phường. Uỷ ban mở cửa 07:30–11:30 và 13:30–17:00, thứ Hai đến thứ Sáu (giờ trong game). Giấy dùng 7 ngày. Món đã mua vẫn nằm trong kho, không mất.</p></details><details><summary>Game chạy chậm hoặc giật thì sao?</summary><p>Game tự giảm chất lượng hình khi thấy máy chậm. Game chạy mát hơn, dùng ít bộ nhớ hơn và có công tắc “Tiết kiệm pin” trong Cài đặt. Nếu vẫn giật hoặc nóng máy, hãy gửi góp ý kèm mẫu iPhone và phiên bản iOS để tác giả xem lại.</p></details><details><summary>Tôi không nghe thấy âm thanh?</summary><p>Kiểm tra công tắc im lặng và âm lượng của máy, rồi kiểm tra phần âm thanh (Âm nhạc, Hiệu ứng, Âm môi trường) trong Cài đặt của game.</p></details><details><summary>Dữ liệu cá nhân của tôi có bị thu thập không?</summary><p>Không. Xem chi tiết tại <a href="./privacy.html">Chính sách quyền riêng tư</a>.</p></details>
   </section>
 
   
   <p class="cta"><a class="btn alt" href="./privacy.html">Chính sách quyền riêng tư</a></p>
 </main>
-<main class="wrap en" style="max-width:46rem">
+<main class="wrap en helpgrid">
   <section id="gui-gop-y-en">
-    <h2 class="rib">Send feedback</h2>
+    <h2>Send feedback</h2>
     <p class="lead">Press a button below and your mail app opens with a template to fill in. It goes to <a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a>. Many changes in the game come from player feedback.</p>
     <div class="grid">
       <div class="panel"><h3><img class="hi" src="./i-bug.webp" alt="" width="64" height="64" loading="lazy" decoding="async"> Report a bug</h3><p>Include your iPhone model, iOS version, game version (see Settings) and when it happened. A screenshot helps a lot.</p><p class="cta" style="margin:.8rem 0 0;text-align:left"><a class="btn" href="mailto:ngthanhphong.life@gmail.com?subject=%5BG%C3%B3c%20Ph%E1%BB%91%20Vi%E1%BB%87t%5D%20Bug%20report&body=iPhone%20model%3A%0AiOS%20version%3A%0AGame%20version%20%28see%20Settings%29%3A%0A%0AWhat%20went%20wrong%20%28when%2C%20and%20what%20you%20were%20doing%29%3A%0A">Report a bug</a></p></div>
       <div class="panel"><h3><img class="hi" src="./i-star_lantern.webp" alt="" width="64" height="64" loading="lazy" decoding="async"> Share an idea</h3><p>Want a new drink, character, story or a smoother way to play? Tell the author.</p><p class="cta" style="margin:.8rem 0 0;text-align:left"><a class="btn" href="mailto:ngthanhphong.life@gmail.com?subject=%5BG%C3%B3c%20Ph%E1%BB%91%20Vi%E1%BB%87t%5D%20Feedback&body=iPhone%20model%3A%0AiOS%20version%3A%0AGame%20version%20%28see%20Settings%29%3A%0A%0AYour%20idea%20/%20feedback%3A%0A">Send feedback</a></p></div>
       <div class="panel"><h3><img class="hi" src="./i-bub_cream.webp" alt="" width="64" height="64" loading="lazy" decoding="async"> Your thoughts</h3><p>What do you like, what is not right yet? A few lines is enough to make the game better.</p><p class="cta" style="margin:.8rem 0 0;text-align:left"><a class="btn alt" href="mailto:ngthanhphong.life@gmail.com?subject=%5BG%C3%B3c%20Ph%E1%BB%91%20Vi%E1%BB%87t%5D%20Thoughts%20on%20the%20game&body=What%20do%20you%20like%20about%20the%20game%3F%20What%20could%20be%20better%3F%0A">Say a few words</a></p></div>
     </div>
-    <p class="small" style="text-align:center;margin-top:1rem">If a button does not open a mail app, email ngthanhphong.life@gmail.com directly. I will reply as soon as I can. If you enjoy the game you can <a href="./ung-ho.html">support the author</a>, entirely optional.</p>
+    <p class="small" style="margin-top:2rem;max-width:40rem">If a button does not open a mail app, email ngthanhphong.life@gmail.com directly. I will reply as soon as I can. If you enjoy the game you can <a href="./ung-ho.html">support the author</a>, entirely optional.</p>
   </section>
   <section id="hoi-dap-en">
-    <h2 class="rib">FAQ</h2>
+    <h2>FAQ</h2>
     <details><summary>Do I need an account or internet?</summary><p>No account is needed. The game runs on your device and can be played offline.</p></details><details><summary>Where is my progress saved? How do I move to another device?</summary><p>Progress is stored on your device (3 save slots plus automatic backups). To move, open the save-slot screen, choose <b>Export file</b> on the old device and <b>Import file</b> on the new one. Deleting the app removes data you have not exported.</p></details><details><summary>I opened the storefront, so why does the street look the same?</summary><p>Your café is open and working: up to 25% more customers come to your cart, they wait 30% longer, the story moves on to chapter 2 and your second cart can become a branch. In versions 1.15 and 1.16 the house on the street does not change its look; that is a display bug, fixed in version 1.17. You do not need to redo anything. Also from version 1.17, tap your café and choose “Work the counter” to sell inside.</p></details><details><summary>I bought a decoration but cannot place it?</summary><p>Placing items on the pavement needs a valid <b>pavement permit</b>. Open your <b>Bag</b>, choose <b>Papers</b>, scroll down and go to the offices, then pay 50,000đ at the Ward Office. It is open 07:30–11:30 and 13:30–17:00, Monday to Friday (in-game time). The permit lasts 7 days. What you bought stays in storage, nothing is lost.</p></details><details><summary>The game is slow or choppy.</summary><p>The game runs cooler, uses less memory and has a “Battery saver” switch in Settings. The game lowers graphics quality by itself when it detects a slow device. If it is still choppy or the phone gets hot, send feedback with your iPhone model and iOS version.</p></details><details><summary>I cannot hear any sound.</summary><p>Check the silent switch and volume on your device, then the sound options (Music, Effects, Ambience) in the game's Settings.</p></details><details><summary>Is my personal data collected?</summary><p>No. See the <a href="./privacy.html">Privacy Policy</a>.</p></details>
   </section>
   <p class="cta"><a class="btn alt" href="./privacy.html">Privacy Policy</a></p>
 </main>
 <footer><div class="wrap">
-  <p class="fbrand"><b>Góc Phố Việt</b><span class="vi">Xe cà phê trên phố Việt, game trả phí mua một lần, không quảng cáo, chơi ngoại tuyến.</span><span class="en">A coffee cart on a Vietnamese street: a one-time purchase, no ads, plays offline.</span></p>
-  <p class="fcta"><a class="btn" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562"><span class="vi">Tải về trên App Store</span><span class="en">Download on the App Store</span></a></p>
-  <p class="fmail"><span class="vi">Góp ý, báo lỗi: </span><span class="en">Feedback and bug reports: </span><a href="mailto:ngthanhphong.life@gmail.com">ngthanhphong.life@gmail.com</a></p>
-  <p class="flinks flinks-min"><a href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback &amp; support</span></a><a href="./privacy.html"><span class="vi">Quyền riêng tư</span><span class="en">Privacy</span></a></p>
+  <div class="fbrand"><b>Góc Phố Việt</b><p><span class="vi">Trò chơi trả phí, mua một lần trên App Store. Không quảng cáo, chơi ngoại tuyến.</span><span class="en">A paid game, bought once on the App Store. No ads, plays offline.</span></p></div>
+  <div><h2><span class="vi">Trò chơi</span><span class="en">The game</span></h2><ul><li><a href="./tinh-nang.html"><span class="vi">Tính năng</span><span class="en">Features</span></a></li><li><a href="./hinh-anh.html"><span class="vi">Hình ảnh</span><span class="en">Screenshots</span></a></li><li><a href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a></li><li><a href="./cap-nhat.html"><span class="vi">Cập nhật</span><span class="en">Updates</span></a></li></ul></div>
+  <div><h2><span class="vi">Hỗ trợ</span><span class="en">Help</span></h2><ul><li><a href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback</span></a></li><li><a href="./ung-ho.html"><span class="vi">Ủng hộ tác giả</span><span class="en">Donate</span></a></li><li><a href="./privacy.html"><span class="vi">Quyền riêng tư</span><span class="en">Privacy</span></a></li></ul></div>
+  <div><h2><span class="vi">Liên hệ</span><span class="en">Contact</span></h2><ul><li><a href="mailto:ngthanhphong.life@gmail.com">Email</a></li><li><a href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562">App Store</a></li></ul></div>
   <p class="small vi">Góc Phố Việt là trò chơi hư cấu. Nhân vật, địa danh, cơ quan, ứng dụng và mức phạt trong game đều là tên tưởng tượng, đã giản lược. © 2026 Nguyễn Thanh Phong.</p>
   <p class="small en">Góc Phố Việt is a work of fiction. Characters, places, agencies, apps and fines in the game are imaginary and simplified. © 2026 Nguyen Thanh Phong.</p>
 </div></footer>
