@@ -566,7 +566,7 @@ export class Customers {
     const old = b.getChildByLabel("line");
     if (old) { b.removeChild(old); old.destroy({ children: true }); }
     if (!cu.line || cu.state !== "waiting") return;
-    const t = new Text({ text: this.tr(cu.line), style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 34, fill: 0x2a1a18, wordWrap: true, wordWrapWidth: 300, align: "center", lineHeight: 41 } });
+    const t = new Text({ text: this.tr(cu.line), style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 34, fill: 0x2a1a18, wordWrap: true, breakWords: document.documentElement.lang === "ja", wordWrapWidth: 300, align: "center", lineHeight: 41 } });
     t.anchor.set(0.5, 1);
     const w = t.width + 28, h = t.height + 16;
     const g = new Graphics();

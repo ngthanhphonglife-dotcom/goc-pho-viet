@@ -54,7 +54,7 @@ html, body {
 }
 
 body {
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: "Be Vietnam Pro", system-ui, "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans JP", "Noto Sans KR", sans-serif;
   font-weight: 500;
   color: var(--ink);
 }
@@ -448,3 +448,8 @@ body {
 
 @supports (height: 1dvh) { :root { --dvh: 1dvh; } }
 
+
+/* ---- Phase 109: chữ Nhật, Hàn, Pháp, Đức ---- */
+html:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
+html:lang(ja) body { line-break: strict; overflow-wrap: anywhere; }
+html:lang(fr) body, html:lang(de) body { overflow-wrap: break-word; }

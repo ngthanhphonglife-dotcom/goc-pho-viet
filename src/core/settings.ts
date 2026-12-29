@@ -1,5 +1,6 @@
 import type { SaveStore } from "./save";
 import { LocalSaveStore } from "./save";
+import { detectLang, isLang, type Lang } from "../i18n/lang";
 
 export interface Settings {
   /** 0–100 */
@@ -14,7 +15,8 @@ export interface Settings {
   /** Cỡ nút trên màn hình chơi: nhỏ / vừa / lớn (lớn = cỡ gốc của Master UI). */
   hud: HudSize;
   // ---- Phase 23: ngôn ngữ, đồ hoạ, trợ năng ----
-  lang: "vi" | "en";
+  /** Chưa chọn thì theo ngôn ngữ của máy. */
+  lang: Lang;
   /** Chất lượng hình: thấp (nhẹ máy) / vừa / cao. */
   quality: Quality;
   /** Số khung hình mỗi giây tối đa. */
@@ -48,7 +50,7 @@ export type HudSize = "s" | "m" | "l";
 export const HUD_SCALE: Record<HudSize, number> = { s: 0.74, m: 0.86, l: 1 };
 
 export const DEFAULT_SETTINGS: Settings = { music: 70, sfx: 80, ambience: 70, vibration: true, voice: "tts", hud: "m",
-  lang: "vi", quality: "med", fps: 30, text: 0, contrast: false,
+  lang: detectLang(), quality: "med", fps: 30, text: 0, contrast: false,
   reduceMotion: (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })(), colorblind: false, autoQuality: true, showFps: false, lite: false, heatV: 1 }; // mặc định nói tiếng Việt bằng giọng đọc của máy; máy không có thì dùng file giọng nói có sẵn
 const KEY = "gpv.settings";
 
@@ -71,7 +73,7 @@ export class SettingsService {
       vibration: typeof raw.vibration === "boolean" ? raw.vibration : DEFAULT_SETTINGS.vibration,
       voice: raw.voice === "off" ? "off" : "tts", // bản cũ lưu "babble" (líu lo, đã bỏ) → Tiếng Việt
       hud: raw.hud === "s" || raw.hud === "l" ? raw.hud : "m",
-      lang: raw.lang === "en" ? "en" : "vi",
+      lang: isLang(raw.lang) ? raw.lang : DEFAULT_SETTINGS.lang,
       // 0.101.64: máy nóng — mặc định mới là chất lượng vừa + 30 khung hình. Người đã lưu cài đặt cũ (chưa có heatV) mà còn đang ở mức cao nhất / 60 thì hạ một lần; ai tự chỉnh sau đó được giữ nguyên.
       quality: raw.quality === "low" || raw.quality === "med" ? raw.quality : raw.quality === "high" ? (raw.heatV === 1 ? "high" : "med") : DEFAULT_SETTINGS.quality,
       fps: raw.fps === 60 ? (raw.heatV === 1 ? 60 : 30) : DEFAULT_SETTINGS.fps,

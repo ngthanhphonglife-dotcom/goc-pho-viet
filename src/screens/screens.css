@@ -2191,3 +2191,8 @@ button.ct-event { pointer-events: auto; cursor: pointer; border-color: #cf5b4b; 
 .ch-acts { display: grid; grid-template-columns: 1fr 1fr; gap: calc(12 * var(--u)); }
 .modal .ch-acts .btn { font-size: calc(28 * var(--u)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); min-width: 0; min-height: calc(132 * var(--u)); padding: calc(12 * var(--u)) calc(4 * var(--u)); line-height: 1.2; }
 .modal .ch-open, .modal .ch-more { width: 100%; }
+
+/* Phase 109: sáu ngôn ngữ, xếp 3 cột × 2 hàng */
+.set-row.set-lang { flex-wrap: wrap; row-gap: calc(12 * var(--u)); }
+.modal .set-row.set-lang .seg { flex: 1 1 100%; margin-left: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.modal .set-lang .seg-btn { font-family: inherit; white-space: nowrap; }

@@ -374,7 +374,7 @@ export class Minds {
     if (!m.say) return;
     let b = this.bubbles.get(m);
     if (!b) {
-      const g = new Graphics(), t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 36, fill: 0x2a1a18, wordWrap: true, wordWrapWidth: 330, align: "center", lineHeight: 43 } });
+      const g = new Graphics(), t = new Text({ text: "", style: { fontFamily: '"Be Vietnam Pro", sans-serif', fontWeight: "700", fontSize: 36, fill: 0x2a1a18, wordWrap: true, breakWords: document.documentElement.lang === "ja", wordWrapWidth: 330, align: "center", lineHeight: 43 } });
       t.anchor.set(0.5, 1);
       this.layer.addChild(g, t);
       b = { g, t };
