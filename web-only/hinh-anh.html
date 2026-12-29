@@ -13,20 +13,27 @@
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="preload" href="./fonts/BeVietnamPro-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./fonts/BeVietnamPro-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./site.css?v=b74da471">
-<script src="./theme.js?v=b74da471" defer></script>
+<link rel="stylesheet" href="./site.css?v=3a084e77">
+<script src="./theme.js?v=3a084e77" defer></script>
 <script>
 (function(){var T={vi:'Hình ảnh — Góc Phố Việt',en:'Screenshots — Góc Phố Việt'};
-function set(l,save){document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;document.title=T[l];
-var f=document.querySelectorAll(".flag");for(var i=0;i<f.length;i++)f[i].setAttribute("aria-pressed",f[i].getAttribute("data-l")===l?"true":"false");
-if(save){try{localStorage.setItem("gpv.lang",l)}catch(e){}}}
-var l="vi";try{l=localStorage.getItem("gpv.lang")||((navigator.language||"vi").toLowerCase().indexOf("vi")===0?"vi":"en")}catch(e){}
-if(l!=="vi"&&l!=="en")l="vi";
-document.documentElement.setAttribute("data-lang",l);document.documentElement.lang=l;
+var N={"vi":"Tiếng Việt","en":"English","ja":"日本語","ko":"한국어","fr":"Français","de":"Deutsch"},H=document.documentElement,V="3a084e77",cur="vi";
+function show(l){cur=l;H.setAttribute("data-lang",l==="vi"?"vi":"en");H.lang=l;}
+function done(){if(window.gpvDich)window.gpvDich(cur);H.classList.remove("cho");
+var t=T[cur]||T.en,D=window.GPV_T;if(cur!=="vi"&&cur!=="en"&&D)t=T.en.split(/( — | - )/).map(function(x){return D[x]||x}).join("");document.title=t;
+var f=document.querySelectorAll(".lang");for(var i=0;i<f.length;i++)f[i].setAttribute("aria-pressed",f[i].getAttribute("data-l")===cur?"true":"false");
+var n=document.querySelector(".langnow");if(n)n.textContent=N[cur];}
+function set(l,save){if(save){try{localStorage.setItem("gpv.lang",l)}catch(e){}}show(l);
+if(l==="vi"||l==="en"){done();return}
+H.classList.add("cho");setTimeout(function(){H.classList.remove("cho")},1500);
+var s=document.createElement("script");s.src="./dich-"+l+".js?v="+V;s.onload=function(){if(cur===l)done()};s.onerror=done;document.head.appendChild(s);}
+var l="";try{l=(location.search.match(/[?&]lang=(\w\w)/)||[])[1]||localStorage.getItem("gpv.lang")||(navigator.language||"vi").slice(0,2).toLowerCase()}catch(e){}
+if(!N[l])l="en";
+show(l);if(l!=="vi"&&l!=="en")H.classList.add("cho");
 document.addEventListener("DOMContentLoaded",function(){set(l,false)});
 function jump(id){var el=document.getElementById(id);if(!el||el.offsetParent===null)el=document.getElementById(id+"-en")||document.getElementById(id.replace(/-en$/,""))||el;if(el&&el.offsetParent!==null)el.scrollIntoView();}
 document.addEventListener("DOMContentLoaded",function(){if(location.hash)jump(decodeURIComponent(location.hash.slice(1)))});
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".flag");if(b){set(b.getAttribute("data-l"),true);return}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".lang");if(b){set(b.getAttribute("data-l"),true);return}
 var a=e.target.closest&&e.target.closest("a[href*='#']");if(!a)return;var u;try{u=new URL(a.href,location.href)}catch(x){return}
 if(u.hash&&u.origin===location.origin&&u.pathname.replace(/\/index\.html$/,"/")===location.pathname.replace(/\/index\.html$/,"/")){e.preventDefault();jump(decodeURIComponent(u.hash.slice(1)));try{history.pushState(null,"",u.hash)}catch(x){}}});
 })();
@@ -37,7 +44,7 @@ if(u.hash&&u.origin===location.origin&&u.pathname.replace(/\/index\.html$/,"/")=
   <a class="brand" href="./index.html"><img src="./icons/icon-192.png" alt="" width="38" height="38"><span>Góc Phố Việt</span></a>
   <button class="navbtn" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="Menu"><i></i></button>
   <div class="links" id="navlinks"><a class="l" href="./tinh-nang.html"><span class="vi">Tính năng</span><span class="en">Features</span></a><a class="l on" aria-current="page" href="./hinh-anh.html"><span class="vi">Hình ảnh</span><span class="en">Screenshots</span></a><a class="l" href="./huong-dan.html"><span class="vi">Hướng dẫn chơi</span><span class="en">How to play</span></a><a class="l" href="./cap-nhat.html"><span class="vi">Cập nhật</span><span class="en">Updates</span></a><a class="l" href="./support.html"><span class="vi">Góp ý &amp; hỗ trợ</span><span class="en">Feedback</span></a><div class="more"><button class="morebtn" type="button" aria-expanded="false"><span class="vi">Khác</span><span class="en">More</span></button><div class="morelist"><a class="l" href="./ung-ho.html"><span class="vi">Ủng hộ tác giả</span><span class="en">Donate</span></a><a class="l" href="./privacy.html"><span class="vi">Quyền riêng tư</span><span class="en">Privacy</span></a></div></div></div>
-  <span class="langs"><button class="flag flag-vi" type="button" data-l="vi" aria-label="Tiếng Việt" title="Tiếng Việt"></button><button class="flag flag-en" type="button" data-l="en" aria-label="English" title="English"></button></span>
+  <div class="langs"><button class="langbtn" type="button" aria-expanded="false" aria-label="Ngôn ngữ / Language"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3.6 9h16.8M3.6 15h16.8M12 3c2.6 2.6 3.8 5.7 3.8 9S14.6 18.4 12 21c-2.6-2.6-3.8-5.7-3.8-9S9.400 5.600 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="langnow"></span></button><div class="langlist"><button class="lang" type="button" data-l="vi" lang="vi">Tiếng Việt</button><button class="lang" type="button" data-l="en" lang="en">English</button><button class="lang" type="button" data-l="ja" lang="ja">日本語</button><button class="lang" type="button" data-l="ko" lang="ko">한국어</button><button class="lang" type="button" data-l="fr" lang="fr">Français</button><button class="lang" type="button" data-l="de" lang="de">Deutsch</button></div></div>
   <a class="get" href="https://apps.apple.com/us/app/g%C3%B3c-ph%E1%BB%91-vi%E1%BB%87t/id6819031562"><span class="vi">Tải game</span><span class="en">Get the game</span></a>
 </div></nav>
 <header class="hero"><div class="wrap"><h1><span class="vi">Hình ảnh trong game</span><span class="en">Screenshots</span></h1><p class="tag"><span class="vi">Mười lăm khung hình chụp thẳng từ game. Bấm vào để xem lớn.</span><span class="en">Fifteen frames straight from the game. Tap one to enlarge.</span></p></div></header>

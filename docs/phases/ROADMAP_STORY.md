@@ -38,3 +38,4 @@ Hướng mới theo yêu cầu của chủ dự án (05/10/2026): game phải c�
 | 106 | Sắp lại đồ trên vỉa hè hai bên đường theo ba dải | Xong (0.108.0) |
 | 107 | Giao ly không theo hàng; trang trí, đổi màu, chia ca cho xe thứ hai | Xong (0.109.0) |
 | 108 | Uy tín Lv.6–10, nhiệm vụ chính nối tiếp, chuỗi quán bốn nơi | Xong (0.110.1) |
+| 109 | Thêm tiếng Nhật, Hàn, Pháp, Đức cho game, trang web, trang App Store | Xong (0.111.0) |

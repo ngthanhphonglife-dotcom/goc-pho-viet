@@ -1,3 +1,24 @@
+/* Nhật, Hàn, Pháp, Đức: thay chữ trong phần tiếng Anh theo window.GPV_T (tệp dich-<mã>.js). Khoá là câu tiếng Anh, thẻ HTML đổi thành {0}, {1}…
+   Thiếu câu nào thì giữ tiếng Anh. Bản gốc được nhớ lại để đổi qua đổi lại. */
+(function () {
+  var BLOCK = "p,li,h1,h2,h3,h4,summary,td,th,dt,dd,figcaption,button,label,div,ul,ol,table,details,section,article,figure,main,nav,header", kept = [];
+  function leaf(e, D) {
+    if (!e.textContent.trim()) return;
+    if (!e.classList.contains("en") && e.querySelector(".en")) { Array.prototype.forEach.call(e.querySelectorAll(".en"), function (c) { leaf(c, D); }); return; }
+    if (e.querySelector(BLOCK)) { Array.prototype.forEach.call(e.children, function (c) { leaf(c, D); }); return; }
+    var src = e.innerHTML.replace(/\s+/g, " ").trim(), tags = src.match(/<[^>]+>/g) || [], n = 0, k = src.replace(/<[^>]+>/g, function () { return "{" + n++ + "}"; }), v = D[k], num;
+    if (v === undefined && (num = k.replace(/\{\d+\}/g, "").match(/\d[\d.]*/g))) { v = D[k.replace(/\{\d+\}|\d[\d.]*/g, function (x) { return x[0] === "{" ? x : "#"; })]; if (v !== undefined) v = v.replace(/#/g, function () { return num.shift(); }); }
+    if (v === undefined) { if (window.GPV_MISS) window.GPV_MISS.push(k); return; }
+    kept.push([e, e.innerHTML]); e.innerHTML = v.replace(/\{(\d+)\}/g, function (_, i) { return tags[+i] || ""; });
+  }
+  window.gpvT = function (s) { var D = window.GPV_T, l = document.documentElement.lang; return l !== "vi" && l !== "en" && D && D[s] || s; };
+  window.gpvDich = function (l) {
+    kept.forEach(function (x) { x[0].innerHTML = x[1]; }); kept = [];
+    if (l === "vi" || l === "en" || !window.GPV_T) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".en"), function (e) { if (!e.parentElement.closest(".en")) leaf(e, window.GPV_T); });
+  };
+})();
+
 /* Giao diện trang giới thiệu đổi theo mùa và ngày lễ (theo ngày của người xem). Không gọi mạng.
    Xem thử: thêm ?theme=tet | trungthu | noel | newyear | quockhanh | 30-4  hoặc ?season=xuan | ha | thu | dong vào địa chỉ trang. */
 (function () {
@@ -88,9 +109,9 @@
     var b = document.createElement("button");
     b.type = "button"; b.className = "totop"; b.hidden = true;
     b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V6M6 11.5 12 5.5l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    function label() { var en = document.documentElement.getAttribute("data-lang") === "en"; b.setAttribute("aria-label", en ? "Back to top" : "Lên đầu trang"); b.title = en ? "Back to top" : "Lên đầu trang"; }
+    function label() { var en = document.documentElement.getAttribute("data-lang") === "en"; b.setAttribute("aria-label", en ? gpvT("Back to top") : "Lên đầu trang"); b.title = en ? gpvT("Back to top") : "Lên đầu trang"; }
     label();
-    try { new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang"] }); } catch (e) {}
+    try { new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ["data-lang", "lang", "class"] }); } catch (e) {}
     var shown = false, tick = false;
     function upd() { tick = false; var on = (window.pageYOffset || document.documentElement.scrollTop) > 600; if (on !== shown) { shown = on; if (on) b.hidden = false; requestAnimationFrame(function () { b.classList.toggle("on", on); }); if (!on) setTimeout(function () { if (!shown) b.hidden = true; }, 250); } }
     window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
@@ -130,6 +151,13 @@
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
     });
 
+    // danh sách ngôn ngữ
+    each(".langs", function (m) {
+      var b = m.querySelector(".langbtn"); function set(o) { m.classList.toggle("open", o); b.setAttribute("aria-expanded", o ? "true" : "false"); }
+      document.addEventListener("click", function (e) { if (b.contains(e.target)) set(!m.classList.contains("open")); else set(false); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+    });
+
     // phim ngắn trong game: chỉ tải và chạy khi nhìn thấy; người xem chọn giảm chuyển động hoặc tiết kiệm dữ liệu thì chỉ hiện ảnh
     var still = false; try { still = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData); } catch (e) {}
     if (!still && "IntersectionObserver" in window) {
@@ -144,7 +172,7 @@
       d.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure><button type="button" class="p">‹</button><button type="button" class="n">›</button><button type="button" class="x">×</button>';
       document.body.appendChild(d); var im = d.querySelector("img"), cp = d.querySelector("figcaption"), B = d.querySelectorAll("button");
       var go = function (i) { at = (i + shots.length) % shots.length; var s = shots[at]; im.src = s.getAttribute("data-full"); cp.innerHTML = s.parentNode.querySelector("figcaption").innerHTML; im.alt = cp.textContent; };
-      var open = function (i) { B[0].setAttribute("aria-label", en() ? "Previous" : "Ảnh trước"); B[1].setAttribute("aria-label", en() ? "Next" : "Ảnh sau"); B[2].setAttribute("aria-label", en() ? "Close" : "Đóng"); go(i); d.showModal(); };
+      var open = function (i) { B[0].setAttribute("aria-label", en() ? gpvT("Previous") : "Ảnh trước"); B[1].setAttribute("aria-label", en() ? gpvT("Next") : "Ảnh sau"); B[2].setAttribute("aria-label", en() ? gpvT("Close") : "Đóng"); go(i); d.showModal(); };
       shots.forEach(function (s, i) { s.addEventListener("click", function () { open(i); }); });
       B[0].onclick = function () { go(at - 1); }; B[1].onclick = function () { go(at + 1); }; B[2].onclick = function () { d.close(); };
       d.addEventListener("click", function (e) { if (e.target === d || e.target.tagName === "FIGURE") d.close(); });

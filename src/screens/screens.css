@@ -2198,3 +2198,4 @@ button.ct-event { pointer-events: auto; cursor: pointer; border-color: #cf5b4b; 
 .modal .set-lang .seg-btn { font-family: inherit; white-space: nowrap; }
 html:lang(de) .modal .inv-name, html:lang(fr) .modal .inv-name, html:lang(de) .modal .dc-name, html:lang(fr) .modal .dc-name { font-size: max(9px, calc(23 * var(--u))); hyphens: auto; -webkit-hyphens: auto; max-width: 100%; }
 html:lang(de) .map-seg-name, html:lang(fr) .map-seg-name { font-size: max(8.5px, calc(20 * var(--u))); padding: 0; letter-spacing: -0.01em; }
+html:lang(de) .ct-st > span, html:lang(fr) .ct-st > span { font-size: calc(7.7 * var(--c)); letter-spacing: -.02em; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
