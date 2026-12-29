@@ -76,6 +76,7 @@ html:not([data-lang="en"]) .en { display: none !important; }
   .more { position: static; } .morebtn { display: none; }
   .morelist, .more:hover .morelist { position: static; display: grid; min-width: 0; padding: 0; border: 0; box-shadow: none; background: none; }
 }
+@media (max-width: 359px) { .nav .brand span { display: none; } }
 
 /* ---------- Nút như trong game ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.4rem; padding: .2rem .5rem .35rem; border-style: solid; border-color: transparent; border-width: 0 26px; border-image: url("./w-btn-red.webp") 0 38 fill / 0 26px stretch; background: none; color: #fff8ea; font: inherit; font-weight: 800; font-size: 1.0625rem; line-height: 1.2; text-decoration: none; text-shadow: 0 2px 0 rgba(110,30,20,.75); cursor: pointer; filter: drop-shadow(0 3px 0 rgba(75,46,46,.28)); transition: transform .12s, filter .12s; }
@@ -107,8 +108,7 @@ html:not([data-lang="en"]) .en { display: none !important; }
 .hero-home .facts { margin: 1.4rem 0 0; font-size: .9375rem; color: var(--ink-2); max-width: 26rem; }
 .hero-home .phone { justify-self: end; width: clamp(13.5rem, 35svh, 17.5rem); margin-bottom: -7rem; z-index: 3; }
 @media (max-width: 899px) {
-  .day { padding-top: 9rem; }
-  .hero-home { background-position: 78% 100%; background-size: auto 21rem; background-color: #f8edd3; }
+  .hero-home { background-position: 78% 100%; background-size: max(100%, 49.1rem) auto; background-color: #f8edd3; }
   .hero-home::before { background: linear-gradient(180deg, #f8edd3 0 calc(100% - 22rem), rgba(248,237,211,0) calc(100% - 13rem)); }
   .hero-home .wrap { grid-template-columns: 1fr; justify-items: center; text-align: center; min-height: 0; padding-top: 1rem; padding-bottom: 0; }
   .hero-home .logo { width: min(48vw, 13rem); margin: 0 auto .5rem; }
@@ -118,6 +118,7 @@ html:not([data-lang="en"]) .en { display: none !important; }
 
 /* ---------- Trang chủ: một ngày ở phố Hiên Nhà ---------- */
 .day { position: relative; padding: clamp(5rem, 8vw, 6.5rem) 0 clamp(4rem, 9vw, 7rem); background: linear-gradient(180deg, #fdf4df 0%, #fbe7bd 22%, #f9d49a 42%, #eaa07c 58%, #8f648c 73%, #453f6e 86%, var(--night) 100%); }
+@media (max-width: 899px) { .day { padding-top: 9.5rem; } }
 .day .intro { max-width: var(--measure); }
 .stops { --road: 3.5rem; position: relative; display: grid; gap: clamp(3rem, 7vw, 5.5rem); margin-top: clamp(2.5rem, 5vw, 4rem); padding: 1.5rem 0; }
 .stops::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(50% - var(--road) / 2); width: var(--road); border-radius: 10px; background: linear-gradient(#f6ebd5, #f6ebd5) 50% 0 / 5px 100% no-repeat, #6d6460; background: repeating-linear-gradient(180deg, #f3e6c8 0 26px, transparent 26px 52px) 50% 0 / 5px 100% no-repeat, #6d6460; box-shadow: inset 4px 0 0 rgba(255,255,255,.16), inset -4px 0 0 rgba(0,0,0,.14); }

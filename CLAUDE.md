@@ -15,7 +15,7 @@ Người dùng nói tiếng Việt, thích trả lời ngắn, thực dụng. Ch
    - **Ảnh và phim ngắn:** `SITE_MEDIA=/thư/mục npx playwright test tests/site-media.spec.ts --project "iPhone 17 Pro Max (440x956@3)"` rồi `python3 tools/site_media.py /thư/mục`. Ảnh trong hướng dẫn vẫn là `g-*.webp`.
    - `web-only/theme.js`: mùa và ngày lễ, phim chạy khi nhìn thấy, xem ảnh lớn, gập chương hướng dẫn trên điện thoại, gập bản cập nhật cũ. Không đặt `max-age` cho html/css/js trong `netlify.toml`.
    - `web-only/privacy.html` được **tạo từ** `public/privacy.html` bằng `node tools/wrap-privacy.mjs`: sửa chính sách thì sửa `public/privacy.html`, chạy script rồi `node tools/site-frame.mjs`, commit cả hai file. `web-only/support.html` ghi đè `public/support.html` trên Netlify: sửa hỏi đáp thì sửa cả hai.
-   - Trang chạy chính trên GitHub Pages (`https://ngthanhphonglife-dotcom.github.io/goc-pho-viet-site/`, kho `goc-pho-viet-site`; Netlify chỉ còn dự phòng): sửa gì trong `web-only/` thì chạy `npm run sync:site` rồi commit và push kho đó.
+   - Trang chạy chính trên GitHub Pages (`https://ngthanhphonglife-dotcom.github.io/goc-pho-viet-site/`, kho `goc-pho-viet-site`; Netlify chỉ còn dự phòng): sửa gì trong `web-only/` thì chạy `npm run sync:site` rồi commit và push kho đó. Sửa `site.css` hay bố cục thì chạy thêm `node tools/check-site.mjs` (dò chữ bị che) trước khi push.
 6. **Sổ tay phát hành trong Project** (`claude/app-release-runbook.md` qua công cụ Projects): cập nhật trạng thái phiên bản khi có thay đổi (gửi duyệt, được duyệt, giá, địa chỉ).
 7. Thêm 1 dòng "README: đã cập nhật; chính sách riêng tư: đã sửa / không đổi; trang web giới thiệu: đã cập nhật / không đổi" vào cuối báo cáo phase.
 8. Đẩy tất cả lên GitHub (kho game; kho `goc-pho-viet-site` nếu đổi trang pháp lý).
