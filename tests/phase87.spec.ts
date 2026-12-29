@@ -126,7 +126,7 @@ test("0.101.4: Chú Năm, Cô Út có bảng đi bộ; xe mới (cứu hoả, đ
     const miss = ["chunam", "dongnat"].filter((n) => !sheets.has(n));
     const nw: Record<string, number> = {};
     for (const id of ["firetruck", "dienluc_truck", "tratu_truck", "moto_girl", "moto_office", "moto_worker", "moto_mom"]) nw[id] = (w.vehMeta[id]?.wheels ?? []).length;
-    return { miss, nw, pngs: ["car_back", "car_front", "moto_back", "moto_front", "moto_park"].filter((id) => !String(w.vehMeta[id]?.file ?? "").endsWith(".png")) };
+    return { miss, nw, pngs: ["car_back", "car_front", "moto_back", "moto_front", "moto_park"].filter((id) => !String(w.vehMeta[id]?.file ?? "").match(/\.(png|webp)$/)) };
   });
   expect(r.miss).toEqual([]);
   expect(r.pngs).toEqual([]);

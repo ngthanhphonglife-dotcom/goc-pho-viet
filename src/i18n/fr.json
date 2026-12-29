@@ -4212,5 +4212,18 @@
 "{0} · +{1}, +{2} uy tín": "{0} · +{1}, +{2} réputation",
 "Ô 1": "Emplacement 1",
 "Ô 2": "Emplacement 2",
-"Ô 3": "Emplacement 3"
+"Ô 3": "Emplacement 3",
+"Pha nhanh": "Vite fait",
+"Làm nhanh": "Vite fait",
+"Tự pha": "À la main",
+"Quen tay {0}/{1}": "Tour de main {0}/{1}",
+"Quen tay món {0}: từ giờ có nút Pha nhanh.": "Tu maîtrises {0} : le bouton « Vite fait » est disponible.",
+"Quen tay một món": "Maîtriser une recette",
+"Tự pha 8 ly Ngon trở lên của cùng một món. Quen tay rồi thì có nút Pha nhanh.": "Prépare toi-même 8 fois la même recette, notée Bon ou mieux. Ensuite, le bouton « Vite fait » apparaît.",
+"Có 2 khách quen": "Avoir 2 clients réguliers",
+"Khách ghé nhiều lần, được phục vụ chu đáo thì thành khách quen.": "Les clients qui reviennent et sont bien servis deviennent des clients réguliers.",
+"Quen tay 3 món": "Maîtriser 3 recettes",
+"Tự pha mỗi món 8 ly Ngon trở lên, giờ cao điểm đỡ cập rập.": "Prépare chacune 8 fois toi-même, notée Bon ou mieux. L’heure de pointe devient plus simple.",
+"Nâng quầy lên Lv.3": "Passer le chariot au Nv.3",
+"Vào Nâng cấp, đưa mọi hạng mục của quầy lên mức 2.": "Ouvre Améliorer et passe chaque élément du chariot au niveau 2."
 }

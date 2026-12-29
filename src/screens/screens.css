@@ -2250,3 +2250,16 @@ html:lang(de) .ct-st > span, html:lang(fr) .ct-st > span { font-size: calc(7.7 *
 .bs-btns .bs-hold::after { inset: -3px -6px; }
 @media (orientation: landscape) { .bs-hold { padding-top: calc(16 * var(--s)); padding-bottom: calc(16 * var(--s)); } .bs-cancel.btn, .bs-help.btn { font-size: 13px; } .modal .close::after, .card .head .x::after { inset: -6px; } }
 html:is([lang="fr"], [lang="de"]) .counter.land .ct-ticket { width: calc(178 * var(--c)); max-width: 112%; }   /* 0.112.0: tên khách dài ("Grand-père Bảy") không bị cắt */
+
+/* 0.113.0 — quen tay: nút Pha nhanh cạnh nút Tự pha */
+.menu-skill { font-size: max(var(--fs-min), calc(24 * var(--u))); color: #8a5a12; font-weight: 700; }
+.menu-acts { flex: none; display: grid; gap: calc(8 * var(--u)); }
+.modal .menu-card .menu-acts .btn { min-height: max(32px, calc(74 * var(--u))); }
+.btn.busy { animation: qbBusy 0.7s ease-in-out; }
+@keyframes qbBusy { 50% { transform: scale(0.94); filter: brightness(1.12); } }
+@media (orientation: landscape) {
+  .modal .menu-card .menu-acts { grid-column: 3; grid-row: 1 / span 3; grid-auto-flow: column; align-self: center; }
+  .modal .menu-card:has(.menu-acts) .menu-head { grid-column: 2; }
+  .modal .menu-card .menu-acts .btn { grid-column: auto; grid-row: 1; }
+  .modal .menu-card .menu-skill { grid-column: 2; }
+}

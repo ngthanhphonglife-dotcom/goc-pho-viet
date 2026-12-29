@@ -76,7 +76,7 @@ def main():
         f.write("// Tạo bởi tools/art/portrait_pack.py — các id có chân dung ảnh AI (.png); còn lại dùng .svg cũ.\n")
         f.write("export const PORTRAIT_PNG = new Set<string>(%s);\n" % json.dumps(ids))
         f.write("/** Đường dẫn chân dung của một nhân vật / kiểu khách (đã có ảnh AI thì .png, chưa thì .svg). */\n")
-        f.write("export const portraitFile = (id: string): string => `portrait_${id}.${PORTRAIT_PNG.has(id) ? \"png\" : \"svg\"}`;\n")
+        f.write("export const portraitFile = (id: string): string => `portrait_${id}${PORTRAIT_PNG.has(id) ? \".png\" : \".svg\"}`;\n")
     print(len(ids), "chân dung")
 
 

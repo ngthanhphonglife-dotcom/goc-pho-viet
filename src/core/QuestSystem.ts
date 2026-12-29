@@ -33,7 +33,13 @@ export const QUESTS: Record<string, QuestDef> = {
   "sell-bacxiu-10": {
     id: "sell-bacxiu-10", title: "Bán 10 ly Bạc xỉu", giver: "player", giverName: "Mục tiêu của quán",
     desc: "Món mới Bạc xỉu cần sữa tươi — mua ở tạp hoá Cô Ba rồi bán thử 10 ly.", steps: [], count: { key: "sell:bacxiu", target: 10 },
-    reward: { money: 120_000, reputation: 8 }, kind: "main", next: "rep-80",
+    reward: { money: 120_000, reputation: 8 }, kind: "main", next: "skill-1",
+  },
+  // 0.113.0: mốc nhỏ xen giữa, để đoạn đầu không dài lê thê
+  "skill-1": {
+    id: "skill-1", title: "Quen tay một món", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Tự pha 8 ly Ngon trở lên của cùng một món. Quen tay rồi thì có nút Pha nhanh.", steps: [], count: { key: "skills", target: 1 },
+    reward: { money: 80_000, reputation: 3 }, kind: "main", next: "rep-80",
   },
   "rep-80": {
     id: "rep-80", title: "Đạt 80 uy tín", giver: "player", giverName: "Mục tiêu của quán",
@@ -48,12 +54,27 @@ export const QUESTS: Record<string, QuestDef> = {
   "happy-50": {
     id: "happy-50", title: "Làm hài lòng 50 khách", giver: "player", giverName: "Mục tiêu của quán",
     desc: "Pha ngon và giao nhanh để 50 khách ra về vui vẻ.", steps: [], count: { key: "happy", target: 50 },
-    reward: { money: 200_000, reputation: 15 }, kind: "main", next: "rep-160",
+    reward: { money: 200_000, reputation: 15 }, kind: "main", next: "regulars-2",
+  },
+  "regulars-2": {
+    id: "regulars-2", title: "Có 2 khách quen", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Khách ghé nhiều lần, được phục vụ chu đáo thì thành khách quen.", steps: [], count: { key: "regulars", target: 2 },
+    reward: { money: 100_000, reputation: 4 }, kind: "main", next: "rep-160",
   },
   "rep-160": {
     id: "rep-160", title: "Đạt 160 uy tín", giver: "player", giverName: "Mục tiêu của quán",
     desc: "Quán đông khách hẳn lên (uy tín Lv.4).", steps: [], count: { key: "rep", target: 160 },
-    reward: { money: 150_000, reputation: 3 }, kind: "main", next: "rep-280",
+    reward: { money: 150_000, reputation: 3 }, kind: "main", next: "skill-3",
+  },
+  "skill-3": {
+    id: "skill-3", title: "Quen tay 3 món", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Tự pha mỗi món 8 ly Ngon trở lên, giờ cao điểm đỡ cập rập.", steps: [], count: { key: "skills", target: 3 },
+    reward: { money: 150_000, reputation: 4 }, kind: "main", next: "stall-3",
+  },
+  "stall-3": {
+    id: "stall-3", title: "Nâng quầy lên Lv.3", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Vào Nâng cấp, đưa mọi hạng mục của quầy lên mức 2.", steps: [], count: { key: "stall", target: 3 },
+    reward: { money: 200_000, reputation: 5 }, kind: "main", next: "rep-280",
   },
   "rep-280": {
     id: "rep-280", title: "Đạt 280 uy tín", giver: "player", giverName: "Mục tiêu của quán",

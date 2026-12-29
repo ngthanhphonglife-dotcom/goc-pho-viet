@@ -4212,5 +4212,18 @@
 "{0} · +{1}, +{2} uy tín": "{0} · +{1}, 평판 +{2}",
 "Ô 1": "칸 1",
 "Ô 2": "칸 2",
-"Ô 3": "칸 3"
+"Ô 3": "칸 3",
+"Pha nhanh": "빨리 만들기",
+"Làm nhanh": "빨리 조리",
+"Tự pha": "직접 만들기",
+"Quen tay {0}/{1}": "손에 익음 {0}/{1}",
+"Quen tay món {0}: từ giờ có nút Pha nhanh.": "{0} 만들기가 손에 익었어요. 이제 '빨리 만들기' 버튼을 쓸 수 있어요.",
+"Quen tay một món": "메뉴 하나 손에 익히기",
+"Tự pha 8 ly Ngon trở lên của cùng một món. Quen tay rồi thì có nút Pha nhanh.": "같은 메뉴를 직접 8잔, '맛있음' 이상으로 만들어 보세요. 손에 익으면 '빨리 만들기' 버튼이 생겨요.",
+"Có 2 khách quen": "단골손님 2명 만들기",
+"Khách ghé nhiều lần, được phục vụ chu đáo thì thành khách quen.": "여러 번 찾아와 좋은 대접을 받은 손님은 단골이 돼요.",
+"Quen tay 3 món": "메뉴 3개 손에 익히기",
+"Tự pha mỗi món 8 ly Ngon trở lên, giờ cao điểm đỡ cập rập.": "각각 직접 8잔씩 '맛있음' 이상으로 만들어 보세요. 바쁜 시간이 한결 편해져요.",
+"Nâng quầy lên Lv.3": "수레를 Lv.3으로 올리기",
+"Vào Nâng cấp, đưa mọi hạng mục của quầy lên mức 2.": "업그레이드에서 수레의 모든 항목을 2단계로 올려 보세요."
 }

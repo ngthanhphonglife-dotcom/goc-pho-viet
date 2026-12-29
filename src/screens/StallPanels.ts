@@ -1,7 +1,7 @@
 import { CUP_H, CUP_W, cupLevel, cupSurfaceY, paintCup } from "./cup";
 import { costOf } from "../data/economy";
 import { itemSrc } from "../data/itemIcons";
-import type { Business } from "../core/Business";
+import { SKILL_NEED, type Business } from "../core/Business";
 import { formatMoney } from "../core/GameState";
 import { INGREDIENTS, QUALITY, READY_MAX, ingShown, unitOf, type BrewAct, type BrewSpot, type BrewTool, type Recipe } from "../data/items";
 import { button, el, img, more } from "./dom";
@@ -42,6 +42,8 @@ export class StallPanel extends Modal {
   constructor(host: HTMLElement, private biz: Business, private brew: (r: Recipe) => void, private endDay: () => void = () => {}) { super(host, "Quầy hàng", "Stall"); }
   /** Phase 46: mở bảng Món của quán. */
   onSpecials: (() => void) | null = null;
+  /** 0.113.0: pha nhanh một chạm, đặt lên khay. */
+  onQuick: ((r: Recipe) => void) | null = null;
   /** Phase 48: mở bảng Hội chợ cuối tuần. */
   onFair: (() => void) | null = null;
 
@@ -75,6 +77,8 @@ export class StallPanel extends Modal {
       if (this.biz.isLocked(r)) { el("span", "menu-lock", t, "🔒 " + this.biz.lockText(r)); return; }
       const lack = Object.entries(r.needs).filter(([id, q]) => this.biz.stock(id) < q).map(([id]) => ing(id).name);
       el("span", "menu-can" + (n ? "" : " none"), t, n ? `Lãi ${formatMoney(r.price - costOf(r))} · còn ${n} ${unitOf(r)}` : `Thiếu: ${lack.join(" · ")}`);
+      const sk = this.biz.skill(r.id), fast = this.biz.mastered(r.id) && !!this.onQuick;
+      if (sk > 0 && !fast) el("span", "menu-skill", t, `Quen tay ${sk}/${SKILL_NEED}`);
       // chạm vào tên món để xem công thức
       t.classList.add("tapable");
       t.setAttribute("role", "button"); t.tabIndex = 0; t.setAttribute("aria-expanded", "false");
@@ -82,7 +86,13 @@ export class StallPanel extends Modal {
       t.addEventListener("click", flip);
       t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
       needs.dataset.stall = "needs";
-      const b = button("primary", c, r.kind === "food" ? "Làm món" : "Pha chế", () => { this.close(); this.brew(r); });
+      const acts = fast ? el("div", "menu-acts", c) : c;
+      if (fast) {
+        const k = button("primary", acts, r.kind === "food" ? "Làm nhanh" : "Pha nhanh", () => { k.disabled = true; k.classList.add("busy"); this.onQuick!(r); });
+        k.dataset.quick = r.id;
+        k.disabled = n < 1 || this.biz.readyFull;
+      }
+      const b = button(fast ? "" : "primary", acts, fast ? "Tự pha" : r.kind === "food" ? "Làm món" : "Pha chế", () => { this.close(); this.brew(r); });
       b.dataset.brew = r.id;
       b.disabled = n < 1 || this.biz.readyFull;
     };

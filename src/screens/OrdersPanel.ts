@@ -10,12 +10,12 @@ import { PARTY, PASTRY, type CafeParty } from "../core/Cafe";
 
 const CHARS = import.meta.env.BASE_URL + "art/chars/";
 
-export interface OrderActions { ready(uid: number): void; brew(uid: number): void; dismiss(uid: number): void }
+export interface OrderActions { ready(uid: number): void; brew(uid: number): void; quick(uid: number): void; dismiss(uid: number): void }
 /** Phase 44: phần đơn giao hàng (ứng dụng ĂnNgay) ở đầu bảng Đơn hàng. */
 export interface DeliveryHooks { delivery: Delivery; now: () => number; text: (items: string[]) => string; join(): void; accept(id: number): void; decline(id: number): void }
 
 /** Phase 51: bàn ghế — khách ngồi lại, gọi thêm, mang ra bàn, dọn bàn. */
-export interface TableHooks { seats(): Seat[]; serve(uid: number): void; brew(uid: number): void; }
+export interface TableHooks { seats(): Seat[]; serve(uid: number): void; brew(uid: number): void; quick(uid: number): void }
 
 /** Phase 45: khách quen — tên, mốc thân, chọn món "như mọi khi", mở Sổ tay khách quen. */
 export interface RegularHooks { name(id: string): string; tier(id: string): string; guess(uid: number, recipe: string): void; notebook(): void }
@@ -50,7 +50,7 @@ export class OrdersPanel extends Modal {
     const T = this.tables, seats = T && this.customers.seated.length ? T.seats() : [];   // 0.101.103: không ai đứng lại thì khỏi hiện mục này
     const tsig = seats.length ? seats.map((_, i) => { const c = this.customers.takenBy(i); return this.customers.dirty.has(i) ? "d" : c ? c.state + (c.more ?? "") : "-"; }).join("") : "";
     const offer = this.party?.offer() ?? null;
-    const sig = (offer ? "p" : "") + tsig + "#" + q.map((c) => c.uid + c.state + (c.guessed ? "g" : "")).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + q.map((c) => this.biz.canMake(this.biz.recipe(c.recipe)) > 0 ? 1 : 0).join("") + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
+    const sig = (offer ? "p" : "") + tsig + "#" + q.map((c) => c.uid + c.state + (c.guessed ? "g" : "")).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + q.map((c) => (this.biz.canMake(this.biz.recipe(c.recipe)) > 0 ? 1 : 0) + (this.biz.mastered(c.recipe) ? "m" : "")).join("") + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
       + "|" + (D ? `${D.delivery.on}${D.delivery.joinBlocked ?? ""}${D.delivery.open.map((o) => o.id + o.state).join(",")}${D.now()}` : "");
     if (sig === this.sig) {
       for (const c of [...q, ...this.customers.seated]) {
@@ -112,6 +112,14 @@ export class OrdersPanel extends Modal {
         const has = this.biz.ready.some((x) => x.recipe === c.recipe);
         row.classList.toggle("has", has);
         const can = this.biz.canMake(r) > 0;
+        // 0.113.0: món đã quen tay thì pha một chạm; vẫn có nút tự pha để làm ly Tuyệt hảo
+        if (can && !has && this.biz.mastered(c.recipe)) {
+          const k = button("primary", acts, "Pha nhanh", () => { k.disabled = true; k.classList.add("busy"); this.actions.quick(c.uid); });
+          k.dataset.serve = "quick";
+          button("", acts, "Tự pha", () => this.actions.brew(c.uid)).dataset.serve = "brew";
+          if (isFront) button("", acts, "Hết món", () => this.actions.dismiss(c.uid)).dataset.serve = "dismiss";
+          return;
+        }
         if (!isFront) {   // khách đứng sau: một nút đúng việc cho gọn
           const b = button("primary", acts, has ? "Giao ly pha sẵn" : can ? "Pha ngay" : "Thiếu nguyên liệu", () => (has ? this.actions.ready(c.uid) : this.actions.brew(c.uid)));
           b.dataset.serve = has ? "ready" : "brew";
@@ -157,7 +165,8 @@ export class OrdersPanel extends Modal {
         b1.dataset.table = "serve";
         b1.disabled = !cake && !this.biz.ready.some((x) => x.recipe === cu.more);
         if (cake) return;   // bánh có sẵn trong tủ, không phải pha
-        const b2 = button("", acts, "Pha", () => T.brew(cu.uid));
+        const fast = this.biz.mastered(cu.more) && this.biz.canMake(r) > 0;
+        const b2 = button("", acts, fast ? "Pha nhanh" : "Pha", () => (fast ? T.quick(cu.uid) : T.brew(cu.uid)));
         b2.dataset.table = "brew";
         b2.disabled = this.biz.canMake(r) < 1;
       } else el("span", "tb-txt", row, cu.state === "toSeat" ? "Khách đang bước sang một bên" : "Khách đang đứng uống");

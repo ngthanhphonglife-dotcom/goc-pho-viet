@@ -80,7 +80,7 @@ import { dialogueFor } from "../data/dialogues";
 import { QuestDonePanel, QuestLogPanel, QuestOfferPanel } from "../screens/QuestPanels";
 import type { Character } from "../world/Character";
 import type { Hotspot } from "../world/World";
-import { Business } from "../core/Business";
+import { Business, QUICK_QUALITY, SKILL_NEED } from "../core/Business";
 import { BrewPanel, IngredientsPanel, StallPanel } from "../screens/StallPanels";
 import { QUALITY, type Recipe } from "../data/items";
 import { OrdersPanel } from "../screens/OrdersPanel";
@@ -562,6 +562,7 @@ export class Boot {
     this.ordersPanel = new OrdersPanel(this.hosts.app, cs, this.biz, {
       ready: (uid) => this.serveReady(uid),
       brew: (uid) => void this.brewFor(uid),
+      quick: (uid) => { const c = cs.waitingBy(uid); if (c && (!c.usual || c.guessed)) void this.quickBrew(this.biz.recipe(c.recipe), { uid }); },
       dismiss: (uid) => { if (cs.dismiss(uid)) this.ui.toast("Đã báo khách hết món."); this.ordersPanel.render(); },
     });
     this.ordersPanel.delivery = { delivery: this.delivery, now: () => this.state.value.day * 1440 + this.state.value.minuteOfDay, text: (items) => this.deliveryText(items),
@@ -623,6 +624,7 @@ export class Boot {
     // Phase 7: kho, thực đơn, pha chế
     this.ingredientsPanel = new IngredientsPanel(this.hosts.app, this.biz, () => this.ui.invoke("shop"));
     this.stallPanel = new StallPanel(this.hosts.app, this.biz, (r) => void this.brew(r), () => void this.daySummary(true));
+    this.stallPanel.onQuick = (r) => void this.quickBrew(r);
     // Phase 46: món của riêng quán
     this.biz.specials = this.specials;
     this.specialsPanel = new SpecialsPanel(this.hosts.app, this.specials, { tryBrew: (id) => void this.trySpecial(id), changed: () => this.specialsChanged(), toast: (t) => this.ui.toast(t, 3200) });
@@ -886,7 +888,8 @@ export class Boot {
     this.world.customers.seats = () => this.seatList();
     this.world.customers.sitChance = () => (this.seatsOn && !this.cafe.partySoon(this.state.value.day, this.state.value.minuteOfDay) ? 0.45 : 0);   // 0.101.100: sắp có tiệc thì chừa bàn
     this.world.customers.onSit = () => this.tableStat((t) => { t.sat++; });
-    this.ordersPanel.tables = { seats: () => this.seatList(), serve: (uid) => this.serveTable(uid), brew: (uid) => void this.brewTable(uid) };
+    this.ordersPanel.tables = { seats: () => this.seatList(), serve: (uid) => this.serveTable(uid), brew: (uid) => void this.brewTable(uid),
+      quick: (uid) => { const c = this.world.customers.seated.find((x) => x.uid === uid); if (c?.more) void this.quickBrew(this.biz.recipe(c.more), { seat: uid }); } };
     this.world.onTick(() => { if (this.screen === "game" && this.dream.enabled) this.world.setShop(this.dream.stage, this.achievements.profile.shop); });
     this.setupCafe();
     this.setupCounter();
@@ -1096,6 +1099,8 @@ export class Boot {
       this.applySeason();
       // save cũ chưa có cấp uy tín → lấy theo điểm hiện có, không hiện bảng lên cấp dồn
       if (this.state.value.repLevel === undefined) this.state.patchQuiet({ repLevel: levelOf(this.state.value.reputation) });
+      // 0.113.0: người đã bán nhiều ly Tuyệt hảo trước bản này thì quen tay sẵn hai món đầu
+      if (!this.state.value.skills) this.state.patchQuiet({ skills: (this.state.value.lifetime?.perfect ?? 0) >= 20 ? { den: SKILL_NEED, sua: SKILL_NEED } : {} });
       this.quests.resume();   // 0.110.0: save cũ đã xong chuỗi nhiệm vụ chính thì nhận tiếp
       this.quests.setCount("rep", this.state.value.reputation);
       const seatBack = this.upgrades.refundSeats();   // 0.101.103: bỏ bàn ghế quanh xe, hoàn tiền đã mua
@@ -1394,7 +1399,7 @@ export class Boot {
     this.saveNow(); this.chainPanel.show(id);
   }
   /** Tiến độ nhiệm vụ của chuỗi quán. */
-  private chainQuests(): void { this.quests.setCount("chain-sites", this.chain.owned.length); this.quests.setCount("chain-level", this.chain.topLevel); }
+  private chainQuests(): void { this.quests.setCount("skills", this.biz.masteredCount); this.quests.setCount("regulars", this.regulars.knownCount); this.quests.setCount("stall", this.upgrades.stallLevel); this.quests.setCount("chain-sites", this.chain.owned.length); this.quests.setCount("chain-level", this.chain.topLevel); }
 
   upgradeBranch(): void {
     const why = this.cart2.upgradeBranch();
@@ -2801,11 +2806,54 @@ export class Boot {
     if (this.abortTalk || this.screen !== "game") return;
     const q2 = q === null ? null : this.biz.use(r, q);   // Phase 53: nguyên liệu chợ đầu mối thì ly lên hạng
     if (q2 !== null) {
+      this.practiced(r, q!);
       this.healthBrewed();
       me.play("serve");
       await this.finishSale(uid, r, q2);
     }
     if (this.screen === "game" && !document.querySelector(".overlay.open") && this.world.customers.queue.length) this.ordersPanel.show();
+  }
+
+  /** 0.113.0: ghi một ly tự tay pha; vừa đủ thì báo quen tay. */
+  private practiced(r: Recipe, q: number): void {
+    if (!this.biz.practice(r.id, q)) return;
+    sfx.play("quest");
+    window.setTimeout(() => this.ui.toast(`Quen tay món ${r.name}: từ giờ có nút Pha nhanh.`, 3600), 1200);
+    this.saveNow();
+  }
+  private quicking = false;
+  /** 0.113.0: pha nhanh một chạm món đã quen tay (ly Ngon). uid = pha cho khách đang chờ ở xe, seat = khách đứng uống; không ghi = đặt lên khay. */
+  async quickBrew(r: Recipe, to: { uid?: number; seat?: number } = {}): Promise<void> {
+    if (this.quicking || !this.biz.mastered(r.id) || this.biz.canMake(r) < 1) return;
+    if (to.uid === undefined && to.seat === undefined && this.biz.readyFull) return;
+    this.quicking = true;
+    const me = this.world.player.c;
+    try {
+      if (this.world.player.atHome) me.play("brew");
+      sfx.play(r.kind === "food" ? "tap" : "pour");
+      await new Promise((done) => window.setTimeout(done, 700));
+      if (this.abortTalk || this.screen !== "game") return;
+      if (to.uid === undefined && to.seat === undefined) {
+        if (!this.biz.finishBrew(r, QUICK_QUALITY)) return;
+        this.healthBrewed();
+        sfx.play("done");
+        this.tutorialEvent("brewed");
+        this.saveNow();
+        return;
+      }
+      const cu = to.seat === undefined ? null : this.world.customers.seated.find((c) => c.uid === to.seat);
+      if (to.seat !== undefined && cu?.more !== r.id) return;
+      const q = this.biz.use(r, QUICK_QUALITY);
+      if (q === null) return;
+      this.healthBrewed();
+      if (cu) this.tableSale(cu, q, false);
+      else { me.play("serve"); await this.finishSale(to.uid!, r, q); }
+    } finally {
+      this.quicking = false;
+      if (this.world.player.atHome) me.play("idle");
+      if (this.screen === "game" && this.ordersPanel.isOpen) this.ordersPanel.render();
+      if (this.screen === "game" && this.stallPanel.isOpen) this.stallPanel.show();
+    }
   }
 
   /** Pha một ly (minigame). Xong thì trừ nguyên liệu, đặt ly lên khay rồi quay lại thực đơn. */
@@ -2988,7 +3036,7 @@ export class Boot {
     const by = C.trays[slot]?.by;   // 0.103.0: người phụ làm thì ly ngon theo tay nghề của họ
     const q = cake ? 2 : this.biz.use(r, by && by !== WAITER_ID ? this.staff.roll(by) : C.quality(slot));
     if (q === null) { sfx.play("error"); this.ui.toast("Thiếu nguyên liệu cho món này.", 2000); C.serve(slot, "meh"); this.guestLost(g.reg); this.maybeLeaveCafe(); return; }
-    if (!cake) this.healthBrewed();
+    if (!cake) { this.healthBrewed(); if (!by || by === WAITER_ID) this.practiced(r, C.quality(slot)); }
     await this.counterSale(slot, r, q);
   }
   private async counterSale(slot: number, r: Recipe, q: number): Promise<void> {
@@ -3292,6 +3340,7 @@ export class Boot {
     if (this.abortTalk || this.screen !== "game") return;
     const q2 = q === null ? null : this.biz.use(r, q);
     if (q2 !== null) {
+      this.practiced(r, q!);
       this.healthBrewed();
       if (cu.more === r.id && cu.state === "seated") this.tableSale(cu, q2, false);
       else this.ui.toast(this.biz.addReady(r.id, q2) ? "Khách đi mất rồi — ly để lên khay." : "Khách đi mất rồi, khay cũng đầy…");
@@ -3731,6 +3780,7 @@ export class Boot {
     if (this.abortTalk || this.screen !== "game") return null;
     let done: number | null = null;
     if (q !== null && this.biz.finishBrew(r, q)) {
+      this.practiced(r, q);
       const lifted = this.biz.lastQuality;   // Phase 53: nguyên liệu chợ đầu mối thì ly lên hạng
       this.healthBrewed();
       this.ui.toast(`${r.name} — ${QUALITY[lifted]}!${lifted > q ? " (nhờ nguyên liệu ngon)" : ""} Đã đặt lên khay.`);

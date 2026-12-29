@@ -49,7 +49,7 @@ test("0.101.103: ly đang pha nằm gọn trong lòng ly; xong mọi bước th�
   await page.waitForTimeout(300);
   const out = await page.evaluate(async () => {
     const cv = document.querySelector('[data-name="Brew"] canvas.bd-cv') as HTMLCanvasElement, c = cv.getContext("2d")!, k = cv.width / 256;
-    const im = new Image(); im.src = "./art/items/tool_cups.png"; await im.decode().catch(() => undefined);
+    const im = new Image(); im.src = "./art/items/tool_cups.webp"; await im.decode().catch(() => undefined);
     const t = document.createElement("canvas"); t.width = cv.width; t.height = cv.height; const tc = t.getContext("2d")!; tc.drawImage(im, 0, 52 * k, 256 * k, 256 * k);
     const a = c.getImageData(0, 0, cv.width, cv.height).data, m = tc.getImageData(0, 0, cv.width, cv.height).data; let n = 0, ink = 0;
     for (let i = 3; i < a.length; i += 4) { if (a[i] > 60) { ink++; if (m[i] < 8) n++; } }

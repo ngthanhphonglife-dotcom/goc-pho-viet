@@ -120,7 +120,7 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 6 && d.state.open && !d.state.text.includes("Con mới mua xe"); i++) { if (d.state.typing) d.advance(); d.advance(); await new Promise((r) => setTimeout(r, 60)); } });
   expect(await G(page, "d.state.text")).toContain("đặt tên “Cà phê Mộc Miên”");
   expect(await G(page, "b.story.motive")).toBe("dream");
-  expect(await page.locator(".dlg-portrait").getAttribute("src")).toContain("portrait_player_f.png");
+  expect(await page.locator(".dlg-portrait").getAttribute("src")).toMatch(/portrait_player_f\.(png|webp)/);
   await page.waitForTimeout(400);
   await page.screenshot({ path: shot(info, "chu_quay_nu") });
   await page.evaluate(async () => { const d = (window as any).__gpv.dialogue; for (let i = 0; i < 40 && d.state.open; i++) { const s = d.state; if (s.typing) d.advance(); else if (s.choices.length) d.choose(1); else d.advance(); await new Promise((r) => setTimeout(r, 30)); } });
@@ -129,7 +129,7 @@ test("Phase 29: chọn nữ, đi hết phần mở đầu, mua xe mới, đặt 
   await G(page, "(b.bagPanel.show('profile'), 0)");
   const bag = page.locator('[data-name="Bag"]');
   await expect(bag).toBeVisible();
-  expect(await bag.locator(".fr-portrait").first().getAttribute("src")).toContain("portrait_player_f.png");
+  expect(await bag.locator(".fr-portrait").first().getAttribute("src")).toMatch(/portrait_player_f\.(png|webp)/);
   await expect(bag.locator('[data-field="motive"]')).toHaveText("Vì sao ra bán cà phê: Mê cà phê");
   const shopInput = bag.locator('[data-field="shop"]');
   await shopInput.fill("Tiệm Nắng");
@@ -286,7 +286,7 @@ test("Phase 29: màn mở đầu khi xoay ngang và bản tiếng Anh", async ({
 test("0.29.1: tranh có người theo nam / nữ, lý do nghỉ việc có tác dụng, thương hiệu trên sổ", async ({ page }, info) => {
   const errors = await boot(page, info.project.metadata?.safe as Safe, { tutorial: true, prologue: true });
   // đủ 12 tranh (6 cảnh × nam / nữ) và 9 chân dung truyện, tất cả tải được và là ảnh thật
-  const arts = await page.evaluate(async () => { const out: [string, number, string, number][] = []; const files = [...["m", "f"].flatMap((g) => ["office", "resign", "cart", "spot", "dayone", "room"].map((n) => `${n}_${g}.jpg`)), ...["me", "batam", "boss", "mate", "totruong", "hanh", "hai", "khoa", "khachla"].map((n) => `p_${n}.png`)]; for (const f of files) { const r = await fetch(`art/story/${f}`); const b = await r.blob(); out.push([f, r.status, r.headers.get("content-type") ?? "", b.size]); } return out; });
+  const arts = await page.evaluate(async () => { const out: [string, number, string, number][] = []; const files = [...["m", "f"].flatMap((g) => ["office", "resign", "cart", "spot", "dayone", "room"].map((n) => `${n}_${g}.jpg`)), ...["me", "batam", "boss", "mate", "totruong", "hanh", "hai", "khoa", "khachla"].map((n) => `p_${n}.webp`)]; for (const f of files) { const r = await fetch(`art/story/${f}`); const b = await r.blob(); out.push([f, r.status, r.headers.get("content-type") ?? "", b.size]); } return out; });
   expect(arts.length).toBe(21);
   for (const [n, status, type, size] of arts) { expect(status, n).toBe(200); expect(type, n).toMatch(/^image\//); expect(size, n).toBeGreaterThan(8_000); }
 

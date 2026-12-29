@@ -10,6 +10,11 @@ import { PASTRY } from "./Cafe";
 const PASTRY_ITEM: Recipe = { id: PASTRY.id, name: PASTRY.name, price: PASTRY.price, icon: PASTRY.icon, needs: {}, steps: [] };
 
 /** Kho nguyên liệu + khay ly pha sẵn (Phase 7). */
+/** Số ly Ngon trở lên phải tự pha để quen tay một món. */
+export const SKILL_NEED = 8;
+/** Ly pha nhanh luôn ở mức Ngon (Tuyệt hảo thì phải tự tay pha). */
+export const QUICK_QUALITY = 2;
+
 export class Business {
   constructor(private state: GameState) {}
 
@@ -37,6 +42,17 @@ export class Business {
     return RECIPES.find((r) => r.id === id) ?? this.specials?.recipe(id)
       // món riêng đã bỏ mà còn ly trên khay / khách đang gọi: vẫn hiện được, không pha thêm được
       ?? { id, name: "Món riêng cũ", price: 20_000, icon: "drink_rieng_cf", needs: { cup: 1, beans: 99_999 }, steps: [], custom: true };
+  }
+
+  // 0.113.0 — quen tay: tự pha đủ số ly Ngon trở lên của một món thì có nút Pha nhanh
+  skill(id: string): number { return Math.min(SKILL_NEED, this.state.value.skills?.[id] ?? 0); }
+  mastered(id: string): boolean { return this.skill(id) >= SKILL_NEED; }
+  get masteredCount(): number { return Object.values(this.state.value.skills ?? {}).filter((n) => n >= SKILL_NEED).length; }
+  /** Ghi một ly tự tay pha. Trả về true khi vừa quen tay món này. */
+  practice(id: string, quality: number): boolean {
+    if (quality < 2 || this.mastered(id)) return false;
+    this.state.update((s) => { (s.skills ??= {})[id] = (s.skills[id] ?? 0) + 1; });
+    return this.mastered(id);
   }
 
   /** Cấp uy tín hiện tại. */

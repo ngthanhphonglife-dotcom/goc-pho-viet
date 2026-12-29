@@ -72,7 +72,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
   const life = { cups: 0, revenue: 0, tips: 0, happy: 0, lost: 0, perfect: 0, dailies: 0, quests: 0 };
   const done = new Set<string>();
   const gifts = new Set<string>();
-  const chain = ["sell-20-coffee", "rep-30", "sell-bacxiu-10", "rep-80", "sell-tradao-10", "happy-50", "rep-160", "rep-280"];
+  const chain = ["sell-20-coffee", "rep-30", "sell-bacxiu-10", "skill-1", "rep-80", "sell-tradao-10", "happy-50", "regulars-2", "rep-160", "skill-3", "stall-3", "rep-280"];
   let chainAt = 0, chainCount = 0, projects = 0, dreamDay = 0;
   const cafe = new Set<string>();   // Phase 67: đồ đã mua cho quán
   let cafeMul = 1, cafeExtra = 0, cafeCap = 1;
@@ -304,7 +304,7 @@ export function simulate(daysCount: number, style: Style, tune: Partial<Tuning> 
     }
     for (let guard = 0; guard < 4 && chainAt < chain.length; guard++) {
       const q = QUESTS[chain[chainAt]], key = q.count!.key;
-      chainCount = key === "rep" ? rep : chainCount + (guard ? 0 : key === "sell-coffee" ? byRecipe("den") + byRecipe("sua") : key === "happy" ? happy : byRecipe(key.slice(5)));
+      chainCount = key === "rep" ? rep : key === "stall" ? stallLevel() : key === "regulars" ? day / 4 : key === "skills" ? life.cups / 30 : chainCount + (guard ? 0 : key === "sell-coffee" ? byRecipe("den") + byRecipe("sua") : key === "happy" ? happy : byRecipe(key.slice(5)));
       if (chainCount < q.count!.target) break;
       gain(q.reward.money); rep += q.reward.reputation; life.quests++; chainAt++; chainCount = 0;
     }
