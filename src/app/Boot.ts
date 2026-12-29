@@ -59,6 +59,8 @@ import { PlansPanel } from "../screens/PlansPanel";
 import { advise, lowerQuality, slowBelow, type Quality } from "../core/Perf";
 import { PerfPanel, type BenchResult } from "../screens/PerfPanel";
 import { Fx } from "../ui/Fx";
+import { CHAIN, Chain, site as chainSite, type SiteId } from "../core/Chain";
+import { ChainPanel } from "../screens/ChainPanel";
 import { RATE_MAX, REP_SALES_DAILY, finalRate } from "../data/economy";
 import { GameState, newGameState, type GameStateData } from "../core/GameState";
 import { AssetLoader, loadImage, type LoadTask } from "../core/preload";
@@ -238,6 +240,9 @@ export class Boot {
   /** Phase 42: xe cà phê thứ hai. */
   readonly cart2 = new Cart2(this.state);
   cart2Panel!: Cart2Panel;
+  /** Phase 108: chuỗi quán. */
+  readonly chain = new Chain(this.state);
+  chainPanel!: ChainPanel;
   /** Phút (tuyệt đối) xe hai đã tính tới; số khách dồn lại; vừa bán xong (để người trông làm động tác đưa ly). */
   private cart2Last = -1;
   private cart2Acc = 0;
@@ -739,7 +744,7 @@ export class Boot {
     this.world.law.onHandle = (who) => { const k = this.lawNow; this.lawNow = null; return k && k.who === who ? this.settleLaw(k.who, k.kind) : { text: "", fine: false }; };
     this.debtPanel.mods = () => (this.events.enabled ? modLines(this.events.mods, this.state.value.day) : []);
     this.summaryPanel.dues = () => (this.debt.enabled && isDueDay(this.state.value.day) ? this.debt.dues() : []);
-    this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id), staff: () => { this.plansPanel.close(); this.staffPanel.show(); }, cart2: () => { this.plansPanel.close(); this.cart2Panel.show(); }, dream: () => { this.plansPanel.close(); this.dreamPanel.show(); }, dreamOn: () => this.dream.enabled });
+    this.plansPanel = new PlansPanel(this.hosts.app, this.plans, () => this.state.value.money, { helper: (on) => this.setHelper(on), fund: (id) => this.fundProject(id), staff: () => { this.plansPanel.close(); this.staffPanel.show(); }, cart2: () => { this.plansPanel.close(); this.cart2Panel.show(); }, dream: () => { this.plansPanel.close(); this.dreamPanel.show(); }, dreamOn: () => this.dream.enabled, chain: () => { this.plansPanel.close(); this.chainPanel.show(); }, chainLine: () => (this.chain.owned.length ? `Đang có ${this.chain.owned.length} quán. Chọn quản lý, món chủ lực, ghé thăm.` : this.chain.level < 6 ? `Mở thêm quán ở nơi khác. Cần uy tín Lv.6.` : "Mở thêm quán ở nơi khác, giao quản lý trông.") });
     // Phase 55: dạy nghề
     this.staff.lessonGood = (id) => this.mentor.goodBonus(id);
     this.staff.lessonFast = (id) => this.mentor.fastMul(id);
@@ -748,6 +753,16 @@ export class Boot {
     this.staffPanel = new StaffPanel(this.hosts.app, this.staff, () => this.state.value.minuteOfDay, { shift: (id, sh) => this.setStaffShift(id, sh), mentor: () => this.mentor.available(), openMentor: () => { this.staffPanel.close(); this.mentorPanel.show(); } });
     this.cart2Panel = new Cart2Panel(this.hosts.app, this.cart2, this.staff, () => this.state.value, { buy: (z) => this.buyCart2(z), zone: (z) => this.setCart2Zone(z), helper: (id) => this.setCart2Helper(id), shift: (id, sh) => this.setCart2Shift(id, sh), decorate: () => { this.cart2Panel.close(); this.decoratePanel.two = true; this.decoratePanel.show(); }, branch: () => this.upgradeBranch(), staff: () => { this.cart2Panel.close(); this.staffPanel.show(); } });
     this.cart2Panel.charm = () => this.decor.charm2;
+    this.chain.cafeOpen = () => this.dream.open;
+    this.chain.raining = () => this.time.kind === "lightRain" || this.time.kind === "heavyRain";
+    this.chainPanel = new ChainPanel(this.hosts.app, this.chain, () => this.state.value.money, {
+      open: (id) => this.chainDo(id, () => this.chain.openSite(id), `${chainSite(id).name} đã khai trương!`, true),
+      up: (id) => this.chainDo(id, () => this.chain.upgrade(id), `${chainSite(id).name} rộng rãi hơn rồi.`, true),
+      visit: (id) => this.visitSite(id),
+      mgr: (id, m) => { sfx.play("tap"); this.chain.setManager(id, m); this.chainPanel.show(id); },
+      dish: (id, d) => { sfx.play("tap"); this.chain.setDish(id, d); this.chainPanel.show(id); },
+      answer: (p) => { const r = this.chain.answer(p); if (typeof r === "string") { sfx.play("error"); this.ui.toast(r); } else { sfx.play(p === "a" ? "done" : "tap"); this.saveNow(); } this.chainPanel.show(); },
+    });
 
     // Phase 6: hội thoại + nhiệm vụ
     this.dialogue = new Dialogue(this.hosts.app, import.meta.env.BASE_URL + "art/chars/");
@@ -946,6 +961,8 @@ export class Boot {
       // Phase 31: khất tiền trọ từ 3 tuần → mất chỗ gửi xe trong sân, mở quầy trễ; rồi xét chuyện của hôm nay
       if (this.debt.yardLost) { this.time.set(day, YARD.open); this.paperNotes.push(`Xe gửi ngoài bãi xa, ${YARD.open / 60} giờ mới mở quầy được`); }
       this.paperNotes.push(...this.events.notes(day));
+      const news = this.chain.onNewDay(day);   // Phase 108
+      if (news) this.paperNotes.push(news);
       // Phase 50: tiền thuê mặt bằng (sáng thứ Hai), sửa sang xong
       if (this.dream.enabled) {
         const r = this.dream.rentDue(day, this.state.value.money);
@@ -1077,6 +1094,7 @@ export class Boot {
       this.applySeason();
       // save cũ chưa có cấp uy tín → lấy theo điểm hiện có, không hiện bảng lên cấp dồn
       if (this.state.value.repLevel === undefined) this.state.patchQuiet({ repLevel: levelOf(this.state.value.reputation) });
+      this.quests.resume();   // 0.110.0: save cũ đã xong chuỗi nhiệm vụ chính thì nhận tiếp
       this.quests.setCount("rep", this.state.value.reputation);
       const seatBack = this.upgrades.refundSeats();   // 0.101.103: bỏ bàn ghế quanh xe, hoàn tiền đã mua
       if (seatBack) window.setTimeout(() => this.ui.toast(`Quán không kê bàn ghế quanh xe nữa: hoàn lại ${formatMoney(seatBack)} tiền bàn ghế đã mua.`, 4600), 1800);
@@ -1356,6 +1374,26 @@ export class Boot {
     this.cart2Panel.show();
   }
   /** Phase 74: nâng xe hai thành chi nhánh. */
+  /** Phase 108: mở quán, nâng quán trong chuỗi. */
+  private chainDo(id: SiteId, run: () => string | null, ok: string, party = false): void {
+    const why = run();
+    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    sfx.play("quest"); if (party) { this.settings.haptic(30); this.fx.confetti(); }
+    this.ui.toast(ok, 3000); this.saveNow(); this.chainPanel.show(id);
+  }
+  /** Ghé thăm một quán: tốn thời gian, nề nếp đầy lại. */
+  visitSite(id: SiteId): void {
+    const why = this.chain.visit(id);
+    if (why) { sfx.play("error"); this.ui.toast(why); return; }
+    sfx.play("done");
+    this.time.set(this.state.value.day, this.state.value.minuteOfDay + CHAIN.visit);
+    this.healthAt = { day: this.state.value.day, minute: this.state.value.minuteOfDay };
+    this.ui.toast(`Bạn ghé ${chainSite(id).name.toLowerCase()}, dặn dò mọi người. Nề nếp đầy lại.`, 3000);
+    this.saveNow(); this.chainPanel.show(id);
+  }
+  /** Tiến độ nhiệm vụ của chuỗi quán. */
+  private chainQuests(): void { this.quests.setCount("chain-sites", this.chain.owned.length); this.quests.setCount("chain-level", this.chain.topLevel); }
+
   upgradeBranch(): void {
     const why = this.cart2.upgradeBranch();
     if (why) { sfx.play("error"); this.ui.toast(why); }
@@ -1766,9 +1804,11 @@ export class Boot {
     this.closeCounter();   // Phase 98: hết ngày thì quán trong nhà cũng đóng
     this.closeRoom();
     this.controls.reset();
-    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.roastPanel, this.mentorPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel]) p.close();
+    for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.roastPanel, this.mentorPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel, this.chainPanel]) p.close();
     this.endEdit();
     this.ui.closePlaceholder();
+    const book = this.chain.settle();   // Phase 108: chốt sổ chuỗi quán
+    if (book) this.state.update((s) => { this.today(s).chain = book; });
     this.saveNow();
     const choice = await this.summaryPanel.show(this.state.value, early);
     this.summarizing = false;
@@ -1778,11 +1818,14 @@ export class Boot {
     // Phase 24: chi phí cố định của ngày có mở bán — trừ một lần khi sang ngày mới, không bao giờ làm tiền âm
     const upkeep = Math.min((rec.upkeep ?? 0) + (rec.cart2?.upkeep ?? 0), this.state.value.money);   // Phase 42: cộng phí giữ xe hai
     const wage = Math.min(rec.wage ?? 0, this.state.value.money - upkeep); // tiền công Mai (nếu hôm nay có phụ)
+    const chain = this.state.value.today?.chain;
     this.state.patchQuiet({
-      money: this.state.value.money - upkeep - wage,
-      history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups, upkeep, ...(wage ? { wage } : {}), ...(rec.cart2 ? { cart2: rec.cart2 } : {}), ...(rec.delivery ? { delivery: rec.delivery } : {}) }].slice(-HISTORY_MAX),
+      money: Math.max(0, this.state.value.money - upkeep - wage + (chain?.net ?? 0)),
+      reputation: Math.max(0, this.state.value.reputation + (chain?.rep ?? 0)),
+      history: [...(this.state.value.history ?? []), { day: rec.day, revenue: rec.revenue, tips: rec.tips, cost: rec.cost, profit: rec.profit, cups: rec.cups, upkeep, ...(wage ? { wage } : {}), ...(rec.cart2 ? { cart2: rec.cart2 } : {}), ...(rec.chain ? { chain: rec.chain } : {}), ...(rec.delivery ? { delivery: rec.delivery } : {}) }].slice(-HISTORY_MAX),
       today: undefined,
     });
+    if (chain) { this.chain.closeDay(chain); this.quests.count("chain-cups", chain.cups); }
     this.delivery.clearOpen();   // Phase 44: đơn còn dở cuối ngày thì ứng dụng tự huỷ
     // Phase 30: tối Chủ Nhật trả tiền trọ và kỳ góp
     this.weekNote = "";
@@ -2158,6 +2201,7 @@ export class Boot {
   get hasProgress(): boolean {
     const s = this.state.value;
     this.quests.setCount("rep", s.reputation);
+    this.chainQuests();
     return levelOf(s.reputation) > (s.repLevel ?? 1) || this.quests.ready.length > 0;
   }
 
@@ -2180,6 +2224,7 @@ export class Boot {
           continue;
         }
         this.quests.setCount("rep", s.reputation);
+        this.chainQuests();
         const ready = this.quests.ready;
         if (!ready.length) break;
         await this.reward(ready);

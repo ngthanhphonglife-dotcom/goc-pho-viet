@@ -25,6 +25,7 @@ export function metrics(s: Readonly<GameStateData>) {
     bestFriends: rel.filter((r) => heartsOf(r.pts) >= HEART_MAX).length,
     stories: rel.reduce((n, r) => n + r.seen.length, 0),
     quests: (s.completed ?? []).length,
+    chain: Object.keys(s.chain?.sites ?? {}).length,
   };
 }
 export type Metrics = ReturnType<typeof metrics>;
@@ -43,8 +44,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   A("rep-2", "Được biết đến", "Đạt uy tín Lv.2", "repLevel", 2, 20_000),
   A("rep-3", "Quán quen của phố", "Đạt uy tín Lv.3", "repLevel", 3, 40_000),
   A("rep-5", "Nổi tiếng khu phố", "Đạt uy tín Lv.5", "repLevel", 5, 150_000),
+  A("rep-8", "Có tiếng khắp quận", "Đạt uy tín Lv.8", "repLevel", 8, 500_000),
+  A("rep-10", "Huyền thoại cà phê vỉa hè", "Đạt uy tín Lv.10", "repLevel", 10, 2_000_000),
   A("stall-2", "Xe cà phê khang trang", "Nâng quầy lên Lv.2", "stallLevel", 2, 30_000),
   A("stall-4", "Quán cà phê góc phố", "Nâng quầy lên Lv.4", "stallLevel", 4, 150_000),
+  A("chain-1", "Quán thứ hai", "Mở một quán trong chuỗi", "chain", 1, 200_000),
+  A("chain-4", "Ông chủ chuỗi quán", "Có đủ 4 quán trong chuỗi", "chain", 4, 1_000_000),
   A("decor-5", "Góc phố xinh", "Đặt 5 món trang trí", "decor", 5, 30_000),
   A("hearts-5", "Hàng xóm thân tình", "Tổng cộng 5 tim thân thiết", "hearts", 5, 30_000),
   A("hearts-15", "Người của phố", "Tổng cộng 15 tim thân thiết", "hearts", 15, 80_000),

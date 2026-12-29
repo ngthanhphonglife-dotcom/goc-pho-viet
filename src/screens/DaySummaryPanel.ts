@@ -46,6 +46,7 @@ export class DaySummaryPanel extends Modal {
       line(`Xe thứ hai: ${d.cart2.cups} ly (doanh thu và tip)`, "+" + formatMoney(d.cart2.revenue + d.cart2.tips), "", "cart2");
       line("Giữ xe thứ hai, điện nước", "−" + formatMoney(d.cart2.upkeep), "cost", "cart2-upkeep");
     }
+    if (d.chain) line(`Chuỗi quán: ${d.chain.shops} quán, ${d.chain.cups} ly (đã trừ chi phí)`, signed(d.chain.net), d.chain.net < 0 ? "cost" : "", "chain");
     if (d.delivery) {
       line(`Đơn giao hàng ${APP.name}: ${d.delivery.orders} đơn (đã trừ phí ứng dụng)`, "+" + formatMoney(d.delivery.paid), "", "delivery");
       if (d.delivery.failed) line("Đơn bị huỷ vì shipper chờ lâu", String(d.delivery.failed), "cost", "delivery-failed");

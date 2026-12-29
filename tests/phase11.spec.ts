@@ -37,7 +37,7 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   const log = page.locator('[data-name="QuestLog"]');
 
   // --- mốc cấp ---
-  expect(await G(page, "[0, 39, 40, 89, 90, 179, 180, 299, 300, 9999].map(g.rep.levelOf)")).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  expect(await G(page, "[0, 39, 40, 89, 90, 179, 180, 299, 300, 9999].map(g.rep.levelOf)")).toEqual([1, 1, 2, 2, 3, 3, 4, 4, 5, 10]);
   expect(await G(page, "[1, 2, 3, 5].map((l) => g.rep.customerTypes(l).length)")).toEqual([2, 3, 4, 4]);
 
   // --- Lv.1: Bạc xỉu, Trà đào còn khoá; khách không gọi món chưa mở; chỉ có khách ghé quán + học sinh ---
@@ -55,7 +55,7 @@ test("Phase 11: cấp uy tín, mở khoá, chuỗi nhiệm vụ chính, nhiệm 
   await expect(repPanel).toBeVisible();
   await expect(repPanel).toContainText("Lv.1 — Quán mới");
   await expect(repPanel.locator('[data-rep="next"]')).toContainText("Còn 40 điểm nữa lên Lv.2");
-  await expect(repPanel.locator(".rep-row")).toHaveCount(5);
+  await expect(repPanel.locator(".rep-row")).toHaveCount(10);
   await expect(repPanel.locator(".rep-row.got")).toHaveCount(1);
   await inView(page, "Reputation");
   await repPanel.locator('[data-panel="close"]').tap();

@@ -96,6 +96,8 @@ export interface GameStateData {
   staff?: import("./Staff").StaffState;
   /** Phase 42: xe cà phê thứ hai (khu đặt xe, người trông). */
   cart2?: import("./Cart2").Cart2State;
+  /** Phase 108: chuỗi quán (Lv.6–10). */
+  chain?: import("./Chain").ChainState;
   /** Phase 44: đơn giao hàng qua ứng dụng. */
   delivery?: import("./Delivery").DeliveryState;
   /** Phase 45: khách quen (số lần ghé, độ thân, đã thành khách quen chưa). */
