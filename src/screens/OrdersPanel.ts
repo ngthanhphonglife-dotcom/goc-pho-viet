@@ -20,7 +20,7 @@ export interface TableHooks { seats(): Seat[]; serve(uid: number): void; brew(ui
 /** Phase 45: khách quen — tên, mốc thân, chọn món "như mọi khi", mở Sổ tay khách quen. */
 export interface RegularHooks { name(id: string): string; tier(id: string): string; guess(uid: number, recipe: string): void; notebook(): void }
 
-/** Bảng Đơn hàng (Phase 8): khách đang chờ; khách đầu hàng có nút giao ly / pha ngay / hết món. */
+/** Bảng Đơn hàng (Phase 8): khách đang chờ; 0.109.0: khách nào đang đứng chờ cũng có nút giao ly / pha ngay, không cần tới lượt. */
 export class OrdersPanel extends Modal {
   private timer = 0;
   private sig = "";
@@ -50,7 +50,7 @@ export class OrdersPanel extends Modal {
     const T = this.tables, seats = T && this.customers.seated.length ? T.seats() : [];   // 0.101.103: không ai đứng lại thì khỏi hiện mục này
     const tsig = seats.length ? seats.map((_, i) => { const c = this.customers.takenBy(i); return this.customers.dirty.has(i) ? "d" : c ? c.state + (c.more ?? "") : "-"; }).join("") : "";
     const offer = this.party?.offer() ?? null;
-    const sig = (offer ? "p" : "") + tsig + "#" + q.map((c) => c.uid + c.state + (c.guessed ? "g" : "")).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
+    const sig = (offer ? "p" : "") + tsig + "#" + q.map((c) => c.uid + c.state + (c.guessed ? "g" : "")).join(",") + "|" + (front?.uid ?? 0) + "|" + this.biz.ready.map((c) => c.recipe).join(",") + "|" + q.map((c) => this.biz.canMake(this.biz.recipe(c.recipe)) > 0 ? 1 : 0).join("") + (front ? this.biz.canMake(this.biz.recipe(front.recipe)) : 0)
       + "|" + (D ? `${D.delivery.on}${D.delivery.joinBlocked ?? ""}${D.delivery.open.map((o) => o.id + o.state).join(",")}${D.now()}` : "");
     if (sig === this.sig) {
       for (const c of [...q, ...this.customers.seated]) {
@@ -73,7 +73,7 @@ export class OrdersPanel extends Modal {
     const list = el("div", "ord-list", this.body);
     q.forEach((c, i) => {
       const r = this.biz.recipe(c.recipe);
-      const isFront = front === c;
+      const isFront = front === c, here = c.state === "waiting";
       const R = c.reg ? this.regulars : null;
       const hidden = !!c.usual && !c.guessed;
       const row = el("div", "ord-row" + (isFront ? " front" : "") + (c.state === "arriving" ? " coming" : ""), list);
@@ -93,7 +93,7 @@ export class OrdersPanel extends Modal {
       }
       const bar = el("div", "ord-bar", info);
       el("i", "", bar).style.width = Math.max(0, (c.patience / c.max) * 100).toFixed(0) + "%";
-      if (isFront && hidden && R) {
+      if (here && hidden && R) {
         // Phase 45: nhớ xem khách quen hay uống gì
         const box = el("div", "ord-usual", row);
         el("span", "ord-ask", box, "Món gì nhỉ?");
@@ -107,10 +107,17 @@ export class OrdersPanel extends Modal {
         const acts = el("div", "ord-actions", box);
         button("small", acts, "Giở sổ tay", () => R.notebook()).dataset.serve = "notebook";
         button("", acts, "Hết món", () => this.actions.dismiss(c.uid)).dataset.serve = "dismiss";
-      } else if (isFront) {
+      } else if (here) {
         const acts = el("div", "ord-actions", row);
         const has = this.biz.ready.some((x) => x.recipe === c.recipe);
+        row.classList.toggle("has", has);
         const can = this.biz.canMake(r) > 0;
+        if (!isFront) {   // khách đứng sau: một nút đúng việc cho gọn
+          const b = button("primary", acts, has ? "Giao ly pha sẵn" : can ? "Pha ngay" : "Thiếu nguyên liệu", () => (has ? this.actions.ready(c.uid) : this.actions.brew(c.uid)));
+          b.dataset.serve = has ? "ready" : "brew";
+          b.disabled = !has && !can;
+          return;
+        }
         const b1 = button("primary", acts, "Giao ly pha sẵn", () => this.actions.ready(c.uid));
         b1.dataset.serve = "ready";
         b1.disabled = !has;

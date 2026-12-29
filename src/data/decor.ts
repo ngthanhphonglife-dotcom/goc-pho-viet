@@ -33,6 +33,8 @@ export const DECOR: DecorDef[] = [
 /** Mỗi món sở hữu tối đa bấy nhiêu cái; trên phố đặt tối đa PLACED_MAX món. */
 export const OWN_MAX = 3;
 export const PLACED_MAX = 12;
+/** 0.109.0: quanh xe thứ hai đặt tối đa bấy nhiêu món. */
+export const PLACED2_MAX = 8;
 /** Sức hút tối đa được tính (mỗi điểm = +1% khách). */
 export const CHARM_MAX = 25;
 

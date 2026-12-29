@@ -31,7 +31,7 @@ export class StaffPanel extends Modal {
       const info = el("div", "up-info", top);
       const nm = el("div", "staff-head", info);
       el("strong", "plan-name", nm, d.name);
-      if (this.staff.cart2Helper() === d.id) el("span", "staff-duty c2", nm, "Trông xe thứ hai");
+      if (this.staff.onCart2(d.id)) el("span", "staff-duty c2", nm, "Trông xe thứ hai");
       else if (duty.has(d.id)) el("span", "staff-duty", nm, "Đang đứng quầy");
       info.title = d.trait;
       el("span", "staff-strength", info, "★ " + d.strength);

@@ -12,7 +12,7 @@ import { SHIFTS, SKILL_NAMES, STAFF_ORDER_LV, STAFF_SHOP_KEEP, STAFF_SHOP_LV, ST
 import { StaffPanel } from "../screens/StaffPanel";
 import { Mentor, LESSON_MIN, CLASS_MIN } from "../core/Mentor";
 import { MentorPanel } from "../screens/MentorPanel";
-import { BRANCH, Cart2 } from "../core/Cart2";
+import { BRANCH, Cart2, CART2 } from "../core/Cart2";
 import { APP, Delivery } from "../core/Delivery";
 import { REGULARS, Regulars, TIER_NAME, regular } from "../core/Regulars";
 import { RegularsPanel } from "../screens/RegularsPanel";
@@ -110,7 +110,7 @@ import { STALL_NAMES, Upgrades, type UpgradeId } from "../core/Upgrades";
 import { UpgradePanel } from "../screens/UpgradePanel";
 import { Decor } from "../core/Decor";
 import { DecoratePanel, EditBar } from "../screens/DecoratePanel";
-import { STYLES } from "../data/decor";
+import { OWN_MAX, STYLES } from "../data/decor";
 import { Relations, TASTE_TEXT } from "../core/Relations";
 import { ArcsPanel, GiftPanel, JournalPanel } from "../screens/FriendPanels";
 import { Arcs, type ArcPending } from "../core/Arcs";
@@ -498,6 +498,7 @@ export class Boot {
         return true;
       }
       if (id === "decorate") {
+        this.decoratePanel.two = false;
         this.decoratePanel.show();
         return true;
       }
@@ -601,8 +602,7 @@ export class Boot {
     };
     this.world.onCustomer((c) => {
       if (c.state === "leaving") return;
-      if (cs.front === c || c.state === "seated" || c.state === "toSeat") this.openOrders();   // Phase 51: chạm khách đang ngồi cũng mở bảng (phần Bàn ghế)
-      else this.ui.toast(`${TYPES[c.type].name} đang chờ tới lượt`);
+      this.openOrders();   // 0.109.0: khách nào cũng phục vụ được, không phải đợi tới lượt
     });
     this.summaryPanel = new DaySummaryPanel(this.hosts.app);
     this.summaryPanel.brand = () => this.achievements.profile.shop;
@@ -640,15 +640,19 @@ export class Boot {
       store: () => { const u = this.world.selectedDecor; if (u !== null && this.decor.store(u)) { this.world.selectDecor(null); this.showDecor(); this.ui.toast("Đã cất vào kho."); } },
       done: () => this.endEdit(),
     });
-    this.world.decorClamp = (x, y) => this.decorToWorld(Decor.clamp(x - this.world.stallDX, y));
+    const twoOf = (uid: number | null) => !!this.decor.placed.find((q) => q.uid === uid)?.two;
+    this.decoratePanel.has2 = () => this.cart2.owned;
+    this.decoratePanel.style2 = () => this.cart2.style;
+    this.decor.ownMax = () => (this.cart2.owned ? OWN_MAX * 2 : OWN_MAX);
+    this.world.decorClamp = (x, y) => { const two = twoOf(this.world.selectedDecor); return this.decorToWorld({ ...Decor.clamp(x - this.decorDX(two), y), two }); };
     this.world.onDecorSelect = (uid) => { const p = this.decor.placed.find((q) => q.uid === uid); this.editBar.select(p ? this.decor.def(p.id).name : null); };
-    this.world.onDecorMove = (uid, x, y) => { this.decor.move(uid, x - this.world.stallDX, y); this.showDecor(); };
+    this.world.onDecorMove = (uid, x, y) => { this.decor.move(uid, x - this.decorDX(twoOf(uid)), y); this.showDecor(); };
 
     // Phase 12: nâng cấp quầy
     this.upgradePanel = new UpgradePanel(this.hosts.app, this.upgrades, () => this.state.value.money, (id) => this.buyUpgrade(id), () => this.plansPanel.show(), () => this.cafePanel.show());
     this.plans.stallLevel = () => this.upgrades.stallLevel;
     this.staff.stallLevel = () => this.upgrades.stallLevel;
-    this.staff.cart2Helper = () => (this.cart2.owned ? this.cart2.helper : null);
+    this.staff.onCart2 = (id) => this.cart2.owned && this.cart2.helpers.includes(id);
     this.cart2.mainZone = () => this.areas.stall.id;
     this.cart2.unlocked = (id) => this.areas.unlocked(id);
     this.cart2.cafeOpen = () => this.dream.open;
@@ -742,7 +746,8 @@ export class Boot {
     try { if (sessionStorage.getItem("gpv.test.nomentor") === "1") this.mentor.enabled = false; } catch { /* bỏ qua */ }
     this.mentorPanel = new MentorPanel(this.hosts.app, this.mentor, this.staff, { teach: (id) => this.teachStaff(id), holdClass: () => this.holdMentorClass() });
     this.staffPanel = new StaffPanel(this.hosts.app, this.staff, () => this.state.value.minuteOfDay, { shift: (id, sh) => this.setStaffShift(id, sh), mentor: () => this.mentor.available(), openMentor: () => { this.staffPanel.close(); this.mentorPanel.show(); } });
-    this.cart2Panel = new Cart2Panel(this.hosts.app, this.cart2, this.staff, () => this.state.value, { buy: (z) => this.buyCart2(z), zone: (z) => this.setCart2Zone(z), helper: (id) => this.setCart2Helper(id), branch: () => this.upgradeBranch(), staff: () => { this.cart2Panel.close(); this.staffPanel.show(); } });
+    this.cart2Panel = new Cart2Panel(this.hosts.app, this.cart2, this.staff, () => this.state.value, { buy: (z) => this.buyCart2(z), zone: (z) => this.setCart2Zone(z), helper: (id) => this.setCart2Helper(id), shift: (id, sh) => this.setCart2Shift(id, sh), decorate: () => { this.cart2Panel.close(); this.decoratePanel.two = true; this.decoratePanel.show(); }, branch: () => this.upgradeBranch(), staff: () => { this.cart2Panel.close(); this.staffPanel.show(); } });
+    this.cart2Panel.charm = () => this.decor.charm2;
 
     // Phase 6: hội thoại + nhiệm vụ
     this.dialogue = new Dialogue(this.hosts.app, import.meta.env.BASE_URL + "art/chars/");
@@ -1197,7 +1202,7 @@ export class Boot {
     const c2 = this.cart2Tick(dt, minute);
     this.world.setSpecials(this.specials.onMenu.map((r) => ({ name: r.name, price: r.price })));   // Phase 46: tấm giấy món của quán trên bảng phấn
     const hidden = this.world.life?.hidden;
-    if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai") || c2 === "mai" ) hidden.add("mai"); }   // Mai đang phụ quán (ẩn hẳn, không lúc ẩn lúc hiện)
+    if (hidden) { hidden.clear(); if (duty.some((d) => d.id === "mai") || c2.includes("mai")) hidden.add("mai"); }   // Mai đang phụ quán (ẩn hẳn, không lúc ẩn lúc hiện)
     if (!duty.length || this.summarizing || this.talking) return;
     // 0.103.0: đang bán trong quán thì người phụ đứng quầy cùng chủ (làm mâm ở Counter), rảnh thì vẫn làm việc vặt
     if (this.counterPanel.isOpen) {
@@ -1223,13 +1228,16 @@ export class Boot {
         continue;
       }
       run.t += dt;
-      const front = cs.front;
       // Phase 63: người phụ lành nghề nhớ món "như mọi khi" của khách quen, khỏi nhờ chủ đoán
-      if (front && front.usual && !front.guessed && front.reg && this.staff.level(d.id) >= STAFF_USUAL_LV) { this.guessUsual(front.uid, regular(front.reg)!.fav, d.id); continue; }
-      if (run.t >= this.staff.deliverEvery(d.id) && front && front.state === "waiting" && !(front.usual && !front.guessed) && this.biz.ready.some((c) => c.recipe === front.recipe)) {
+      const wait = cs.queue.filter((c) => c.state === "waiting"), vague = wait.find((c) => c.usual && !c.guessed && c.reg);
+      if (vague && this.staff.level(d.id) >= STAFF_USUAL_LV) { this.guessUsual(vague.uid, regular(vague.reg!)!.fav, d.id); continue; }
+      // 0.109.0: khay có ly của ai thì đưa người đó (ai tới trước được đưa trước)
+      const next = wait.find((c) => !(c.usual && !c.guessed) && this.biz.ready.some((x) => x.recipe === c.recipe));
+      if (next) {
+        if (run.t < this.staff.deliverEvery(d.id)) continue;   // có ly chờ đưa thì đưa đã, chưa pha ly khác
         run.t = 0; run.serveT = 0.8;
         this.staffWorked(d.id, 0.5);
-        this.serveReady(front.uid);
+        this.serveReady(next.uid);
         continue;
       }
       // Phase 51: người phụ mang món ra bàn, dọn bàn bẩn (đã thuê phục vụ bàn thì để cậu ấy làm)
@@ -1297,29 +1305,30 @@ export class Boot {
   // ---------------------------------------------------------------- xe thứ hai (Phase 42)
 
   /** Đặt xe hai trên phố, cho người trông đứng sau xe, và bán theo từng phút game. Trả về id người trông đang trong ca (nếu có). */
-  private cart2Tick(dt: number, minute: number): string | null {
+  private cart2Tick(dt: number, minute: number): string[] {
     const z = this.cart2.zone;
-    this.world.setCart2(z?.stall ? z.stall.dx : null);
-    const id = this.cart2.helper, on = !!(z && id && this.screen === "game" && this.staff.working(id, minute));
+    this.world.setCart2(z?.stall ? z.stall.dx : null, this.cart2.style);
+    const on = z && this.screen === "game" ? this.cart2.helpers.filter((id) => this.staff.working(id, minute)) : [];
     this.cart2SellT = Math.max(0, this.cart2SellT - dt);
-    this.world.cart2Shown = on ? [{ look: this.staff.lookOf(id!), anim: this.cart2SellT > 0 ? "serve" : "brew" }] : [];
+    this.world.cart2Shown = on.map((id, i) => ({ look: this.staff.lookOf(id), anim: i === 0 && this.cart2SellT > 0 ? "serve" as const : "brew" as const }));
     const now = this.state.value.day * 1440 + minute;
     if (this.cart2Last < 0 || now < this.cart2Last || now - this.cart2Last > 120) this.cart2Last = now;
-    if (!on || this.summarizing) { this.cart2Last = now; return on ? id : null; }
+    if (!on.length || this.summarizing) { this.cart2Last = now; return on; }
     while (this.cart2Last < now) { this.cart2Last++; this.cart2Minute(this.cart2Last % 1440); }
-    return id;
+    return on;
   }
 
-  /** Một phút game ở xe hai: khách ghé theo khu và giờ, người trông pha kịp bao nhiêu thì bán bấy nhiêu. */
+  /** Một phút game ở xe hai: khách ghé theo khu, giờ và đồ trang trí; những người đang trong ca pha kịp bao nhiêu thì bán bấy nhiêu. */
   cart2Minute(m: number): void {
-    const id = this.cart2.helper;
-    if (!this.cart2.owned || !id || !this.staff.working(id, m)) return;
+    const on = this.cart2.owned ? this.cart2.helpers.filter((id) => this.staff.working(id, m)) : [];
+    if (!on.length) return;
     const per = SECONDS_PER_MINUTE / 60;
-    const demand = customerRate(m, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.cart2.zoneRate(m) * per;
-    const cap = (SECONDS_PER_MINUTE / this.staff.brewTime(id, this.upgrades.brewEase)) * (this.cart2.branch ? BRANCH.cap : 1);
+    const demand = customerRate(m, this.time.kind, this.state.value.reputation, this.upgrades.shelter) * this.cart2.zoneRate(m) * (1 + this.decor.charm2 / 100) * per;
+    const cap = on.reduce((a, id) => a + SECONDS_PER_MINUTE / this.staff.brewTime(id, this.upgrades.brewEase), 0) * (this.cart2.branch ? BRANCH.cap : 1);
     this.cart2Acc += Math.min(demand, cap);
-    while (this.cart2Acc >= 1) { this.cart2Acc -= 1; this.cart2Sell(id); }
+    while (this.cart2Acc >= 1) { this.cart2Acc -= 1; this.cart2Sell(on[this.cart2Turn++ % on.length]); }
   }
+  private cart2Turn = 0;
 
   private cart2Sell(id: string): void {
     const open = this.biz.openRecipes.filter((r) => this.biz.canMake(r) >= 1 && this.slotOk(r));
@@ -1355,20 +1364,39 @@ export class Boot {
   }
   setCart2Zone(z: ZoneId): void {
     const why = this.cart2.setZone(z);
-    if (why) { sfx.play("error"); this.ui.toast(why); } else { sfx.play("open"); this.ui.toast(`Xe thứ hai dời tới ${zone(z).name}.`); this.saveNow(); }
+    if (why) { sfx.play("error"); this.ui.toast(why); } else { sfx.play("open"); this.ui.toast(`Xe thứ hai dời tới ${zone(z).name}.`); this.showDecor(); this.saveNow(); }
     this.cart2Panel.show();
   }
-  /** Giao xe hai cho người phụ id (null = cất xe, không ai trông). Người trông cũ về nghỉ; người mới chưa có ca thì làm cả ngày. */
+  /**
+   * Giao xe hai cho người phụ `id`, hoặc cho người đang trông nghỉ (null = cất xe, không ai trông).
+   * 0.109.0: tối đa hai người. Người mới chưa có ca thì làm cả ngày; người kia đang làm cả ngày thì tự chia: một người sáng, một người chiều tối.
+   */
   setCart2Helper(id: string | null): void {
-    const old = this.cart2.helper;
-    if (id && this.staff.blocked(id)) { sfx.play("error"); this.ui.toast(this.staff.blocked(id)!); return; }
-    this.cart2.setHelper(id);
-    if (old && old !== id) this.staff.setShift(old, "off");
-    if (id && this.staff.get(id).shift === "off") this.staff.setShift(id, "ca");
+    const C = this.cart2, on = C.helpers;
+    if (id && !on.includes(id)) {
+      const why = this.staff.blocked(id) ?? (on.length >= CART2.helpers ? `Xe thứ hai đứng được ${CART2.helpers} người. Cho một người nghỉ trước nhé.` : null);
+      if (why) { sfx.play("error"); this.ui.toast(why); return; }
+      C.setHelpers([...on, id]);
+      const mate = on[0];
+      if (mate && this.staff.shiftOf(mate) === "ca") { this.staff.setShift(mate, "sang"); this.staff.setShift(id, "chieu"); }
+      else if (mate) this.staff.setShift(id, this.staff.shiftOf(mate) === "sang" ? "chieu" : "sang");
+      else if (this.staff.get(id).shift === "off") this.staff.setShift(id, "ca");
+      const name = (x: string) => `${staffDef(x)!.name} (${SHIFTS[this.staff.shiftOf(x)].name.toLowerCase()})`;
+      this.ui.toast(mate ? `Xe thứ hai: ${name(mate)}, ${name(id)}.` : `${staffDef(id)!.name} trông xe thứ hai (${SHIFTS[this.staff.shiftOf(id)].name.toLowerCase()}).`);
+    } else {
+      const gone = id ? [id] : on;
+      C.setHelpers(on.filter((x) => !gone.includes(x)));
+      for (const x of gone) this.staff.setShift(x, "off");
+      this.ui.toast(C.helpers.length ? `${staffDef(gone[0])!.name} nghỉ trông xe.` : "Xe thứ hai tạm nghỉ, chưa ai trông.");
+    }
     sfx.play("quest");
-    const d = id ? staffDef(id)! : null;
-    this.ui.toast(d ? `${d.name} trông xe thứ hai (${SHIFTS[this.staff.shiftOf(id!)].name.toLowerCase()}). Đổi ca trong bảng Người phụ quán.` : "Xe thứ hai tạm nghỉ, chưa ai trông.");
     this.saveNow();
+    this.cart2Panel.show();
+  }
+  /** 0.109.0: đổi ca người trông xe hai ngay trong bảng của xe. */
+  setCart2Shift(id: string, shift: ShiftId): void {
+    const why = this.staff.setShift(id, shift);
+    if (why) { sfx.play("error"); this.ui.toast(why); } else { sfx.play("tap"); this.saveNow(); }
     this.cart2Panel.show();
   }
 
@@ -2046,8 +2074,8 @@ export class Boot {
   /** Giao ly cho khách uid với chất lượng q: nhận tiền, tip, uy tín, tính nhiệm vụ. */
   private async finishSale(uid: number, r: Recipe, q: number): Promise<void> {
     const cs = this.world.customers;
-    const front = cs.front;
-    if (!front || front.uid !== uid) {
+    const front = cs.waitingBy(uid);
+    if (!front) {
       // khách đã bỏ đi trong lúc pha → để ly lên khay
       this.ui.toast(this.biz.addReady(r.id, q) ? "Khách đi mất rồi — ly để lên khay." : "Khách đi mất rồi, khay cũng đầy…");
       return;
@@ -2164,7 +2192,7 @@ export class Boot {
   /** 0.101.103: xe cà phê dời xuống gần đường: đồ trang trí đang đặt đúng chỗ đó (hoặc chỗ khách đứng uống) thì dạt sang hai bên. */
   private clearCartSpot(): void {
     let side = 0;
-    for (const p of this.decor.placed.filter((q) => q.y > 1530 && q.x > 1230 && q.x < 1990)) {
+    for (const p of this.decor.placed.filter((q) => !q.two && q.y > 1530 && q.x > 1230 && q.x < 1990)) {
       const left = p.x < 1610;
       this.decor.move(p.uid, left ? 1010 - (side % 3) * 90 : 2230 + (side % 4) * 100, left ? 1600 : 1600);
       side++;
@@ -2181,14 +2209,17 @@ export class Boot {
 
   /** Vẽ lại đồ trang trí trên phố theo save. */
   /** Đồ trang trí lưu theo toạ độ phố Hiên Nhà; quầy dời đi đâu thì đồ theo tới đó, gom trong phạm vi khu ấy (Phase 19). */
-  private decorToWorld<T extends { x: number; y: number }>(p: T): T {
-    const dx = this.world.stallDX;
+  private decorToWorld<T extends { x: number; y: number; two?: boolean }>(p: T): T {
+    const dx = this.decorDX(p.two);
     if (!dx) return p;
-    const z = this.areas.stall;
+    const z = p.two ? this.cart2.zone! : this.areas.stall;
     return { ...p, x: Math.min(z.x1 - 80, Math.max(z.x0 + 80, p.x + dx)) };
   }
+  /** Xe mà món đồ đi theo đang lệch bao nhiêu so với chỗ gốc (0.109.0: đồ của xe thứ hai đi theo xe thứ hai). */
+  private decorDX(two?: boolean): number { return two ? this.cart2.zone?.stall?.dx ?? 0 : this.world.stallDX; }
   showDecor(): void {
-    this.world.setDecor(this.decor.placed.map((p) => this.decorToWorld(p)));
+    const two = !!this.cart2.zone?.stall;
+    this.world.setDecor(this.decor.placed.filter((p) => two || !p.two).map((p) => this.decorToWorld(p)));
   }
 
   buyDecor(id: string): void {
@@ -2203,7 +2234,7 @@ export class Boot {
   placeDecor(id: string): void {
     const need = this.papers.decorNeeds();
     if (need) { sfx.play("error"); this.ui.toast(need + " — bấm Đi xin giấy ở đầu bảng.", 3600); return; }
-    const item = this.decor.place(id);
+    const item = this.decor.place(id, undefined, this.decoratePanel.two);
     if (!item) { sfx.play("error"); this.ui.toast("Chưa đặt được (hết trong kho hoặc phố đã đủ đồ)."); return; }
     this.showDecor();
     this.saveNow();
@@ -2212,11 +2243,13 @@ export class Boot {
 
   pickStyle(id: number): void {
     const had = this.decor.hasStyle(id);
-    if (!this.decor.pickStyle(id)) { sfx.play("error"); this.ui.toast("Chưa đủ tiền."); return; }
+    const two = this.decoratePanel.two;
+    if (!(two ? this.decor.buyStyle(id) : this.decor.pickStyle(id))) { sfx.play("error"); this.ui.toast("Chưa đủ tiền."); return; }
+    if (two) { this.cart2.setStyle(id); this.world.setCart2(this.cart2.zone?.stall?.dx ?? null, id); }
     this.applyLook();
     sfx.play(had ? "tap" : "buy");
     this.showStall();
-    this.ui.toast("Kiểu quầy: " + STYLES[id].name);
+    this.ui.toast((two ? "Xe thứ hai: " : "Kiểu quầy: ") + STYLES[id].name);
     this.saveNow();
     this.decoratePanel.show();
   }
@@ -2229,8 +2262,8 @@ export class Boot {
     this.hosts.controls.classList.add("hidden");
     this.world.setEditMode(true);
     this.editBar.show();
-    const p = this.decor.placed.find((q) => q.uid === select) ?? this.decor.placed[0];
-    if (p) this.world.centerOn(p.x, false);
+    const p = this.decor.placed.find((q) => q.uid === select) ?? this.decor.placedAt(this.decoratePanel.two)[0];
+    if (p) this.world.centerOn(this.decorToWorld(p).x, false);
     this.world.selectDecor(select);
   }
 
@@ -2696,16 +2729,16 @@ export class Boot {
   }
 
   serveReady(uid: number): void {
-    const front = this.world.customers.front;
-    if (!front || front.uid !== uid || (front.usual && !front.guessed)) return;
+    const front = this.world.customers.waitingBy(uid);
+    if (!front || (front.usual && !front.guessed)) return;
     const q = this.biz.takeReady(front.recipe);
     if (q === null) return;
     void this.finishSale(uid, this.biz.recipe(front.recipe), q).then(() => this.ordersPanel.render());
   }
 
   async brewFor(uid: number): Promise<void> {
-    const front = this.world.customers.front;
-    if (!front || front.uid !== uid || (front.usual && !front.guessed)) return;
+    const front = this.world.customers.waitingBy(uid);
+    if (!front || (front.usual && !front.guessed)) return;
     const r = this.biz.recipe(front.recipe);
     if (this.biz.canMake(r) < 1) return;
     this.ordersPanel.close();
@@ -3764,7 +3797,7 @@ export class Boot {
   private noteT = 0;
   get stageShow(): { x: number; y: number } | null {
     if (this.arcs.get("vannghe").ending !== "demnhac") return null;
-    const p = this.decor.placed.find((d) => d.id === "mini_stage");
+    const p = this.decor.placed.find((d) => d.id === "mini_stage" && !d.two);
     return p ? { x: p.x + (p.flip ? -20 : 20), y: p.y - 44 } : null;
   }
   stageOn = false;

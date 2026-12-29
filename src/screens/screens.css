@@ -2144,3 +2144,9 @@ button.ct-event { pointer-events: auto; cursor: pointer; border-color: #cf5b4b; 
 .inside.land .in-say { font-size: calc(13 * var(--c)); }
 .of-go { margin-top: calc(10 * var(--u)); } .of-go .btn { width: 100%; }
 .of-fee { flex: none; font-weight: 800; color: #8a3a22; white-space: nowrap; }
+/* 0.109.0: khách nào có ly sẵn trên khay thì sáng viền xanh; bảng xe thứ hai xếp ca hai người */
+.ord-row.has { border-color: #6fa35c; background: #f3f9ec; }
+.dc-which { margin-bottom: calc(14 * var(--u)); }
+.c2-shift { display: flex; align-items: center; gap: calc(14 * var(--u)); margin: calc(10 * var(--u)) 0; }
+.c2-shift strong { flex: 0 0 calc(130 * var(--u)); font-size: max(var(--fs-min), calc(30 * var(--u))); }
+.c2-shift .seg-btn { font-size: max(var(--fs-min), calc(26 * var(--u))); line-height: 1.15; min-height: max(40px, calc(84 * var(--u))); }

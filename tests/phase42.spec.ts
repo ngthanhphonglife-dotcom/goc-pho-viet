@@ -72,7 +72,7 @@ test("Phase 42: xe cà phê thứ hai — mua, đặt khu khác, người trông
   await page.waitForTimeout(400);
   await page.locator('[data-name="Cart2"] [data-panel="close"]').tap();
   await expect(page.locator('[data-name="Cart2"]')).toBeHidden();
-  expect(await G(page, "[C2.zone.id, w.cart2DX, C2.helper, SF.shiftOf('tu'), SF.shiftOf('ngan')]")).toEqual(["congvien", 5060, "ngan", "off", "ca"]);
+  expect(await G(page, "[C2.zone.id, w.cart2DX, C2.helper, SF.shiftOf('tu'), SF.shiftOf('ngan')]")).toEqual(["congvien", 5060, "tu", "sang", "chieu"]);   // 0.109.0: hai người cùng trông, tự chia ca
   // ra công viên xem xe hai
   await G(page, "(w.setLimit(b.areas.limitX), void b.travel('congvien'), 0)");
   await page.waitForTimeout(2500);
