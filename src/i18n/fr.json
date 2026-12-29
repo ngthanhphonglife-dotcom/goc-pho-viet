@@ -3007,7 +3007,7 @@
 "Chợ đầu mối": "Marché de gros",
 "Dậy 5:00 đi chợ đầu mối": "Se lever à 5:00 pour le marché de gros",
 "Hàng rẻ và ngon hơn, nhưng quán mở muộn hơn một chút": "Moins cher et meilleur, mais le stand ouvre un peu plus tard",
-"Mặc cả": "Marchander",
+"Mặc cả": "Négocier",
 "Mặc cả được: {0} bớt 10%.": "Marchandage réussi : 10 % de moins ({0}).",
 "Bà bán hàng lắc đầu: giá chợ là giá chợ.": "La vendeuse secoue la tête : le prix du marché, c’est le prix du marché.",
 "Về quán (tới {0})": "Retour au stand (à {0})",
@@ -3442,7 +3442,7 @@
 "Một ngày có lãi!": "Une journée rentable !",
 "Nhập nhiều hơn bán, kho đầy cho ngày mai.": "Tu as plus acheté que vendu : te voilà prêt pour demain.",
 "Đi chợ đầu mối": "Aller au marché de gros",
-"{0} triệu": "{0} millions",
+"{0} triệu": "{0} M đ",
 "Mối làm ăn": "Relations d’affaires",
 "Tiền đang có đủ trả.": "Tu as de quoi payer.",
 "Còn thiếu {0}. Khất sang tuần sau thì mất {1} uy tín.": "Il te manque {0}. Reporter à la semaine prochaine coûte {1} de réputation.",
@@ -4209,5 +4209,8 @@
 "Album": "Album",
 "Anh shipper": "Le livreur",
 "Khang": "Khang",
-"{0} · +{1}, +{2} uy tín": "{0} · +{1}, +{2} réputation"
+"{0} · +{1}, +{2} uy tín": "{0} · +{1}, +{2} réputation",
+"Ô 1": "Emplacement 1",
+"Ô 2": "Emplacement 2",
+"Ô 3": "Emplacement 3"
 }

@@ -4557,4 +4557,7 @@ export const PAIRS: [vi: string, en: string][] = [
   ["Anh shipper", "The rider"],
   ["Khang", "Khang"],
   ["{0} · +{1}, +{2} uy tín", "{0} · +{1}, +{2} reputation"],
+  ["Ô 1", "Slot 1"],
+  ["Ô 2", "Slot 2"],
+  ["Ô 3", "Slot 3"],
 ];

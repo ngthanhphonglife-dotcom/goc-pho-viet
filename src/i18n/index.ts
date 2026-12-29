@@ -165,7 +165,7 @@ export function tr(s: string): string {
 export const untranslated = new Set<string>();
 
 /** Chỉ gồm số tiền ("1.000.000đ"), tên riêng giữ nguyên tiếng Việt, ký hiệu → không tính là chưa dịch. */
-const NAME_ONLY = /^(?:[\d.,:+\-−–★♥✓▲▼%/()\s·]|đ|Góc Phố Việt|Hiên Nhà|Chú Tư|Cô Ba|Bạc xỉu|Tết|Bánh mì|Tư|Sáu|Năm|Bảy|Hoàng|Đà Nẵng|ĂnNgay|Phin)+$/u;
+const NAME_ONLY = /^(?:[\d.,:+\-−–★♥✓▲▼%/()\s·“”]|đ|Cà Phê Góc Phố|Góc Phố Việt|Hiên Nhà|Chú Tư|Cô Ba|Bạc xỉu|Tết|Bánh mì|Tư|Sáu|Năm|Bảy|Hoàng|Đà Nẵng|ĂnNgay|Phin)+$/u;
 const ATTRS = ["aria-label", "alt", "placeholder", "title"];
 function translateNode(n: Node): void {
   if (n.nodeType === Node.TEXT_NODE) {
@@ -176,7 +176,7 @@ function translateNode(n: Node): void {
     const t = tr(v);
     if (t !== v) { produced.add(t); n.nodeValue = t; }
     // chữ đang hiện dần từng ký tự (hội thoại) là một đoạn đầu của câu đã dịch → không tính là chưa dịch
-    else if (v.trim().length > 1 && !produced.has(v) && !NAME_ONLY.test(v.trim()) && ![...produced].some((p) => p.startsWith(v.trim()))) untranslated.add(v.trim());
+    else if (v.trim().length > 1 && !exact.has(clean(v)) && !produced.has(v) && !NAME_ONLY.test(v.trim()) && ![...produced].some((p) => p.startsWith(v.trim()))) untranslated.add(v.trim());
     return;
   }
   if (n.nodeType !== Node.ELEMENT_NODE) return;

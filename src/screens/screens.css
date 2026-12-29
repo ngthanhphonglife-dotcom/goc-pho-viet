@@ -1956,7 +1956,7 @@
 .ct-st > span { height: calc(16 * var(--c)); font-size: calc(9.5 * var(--c)); line-height: calc(15 * var(--c)); white-space: nowrap; pointer-events: none; }
 .counter.land .ct-st { height: calc(118 * var(--c)); margin-top: calc(-58 * var(--c)); }
 .counter.land .ct-st > img { height: calc(var(--w) * 72 * var(--c)); }
-[lang="en"] .ct-st > span { width: 100%; display: flex; align-items: center; justify-content: center; white-space: normal; text-align: center; font-size: calc(8.4 * var(--c)); line-height: calc(8.4 * var(--c)); }
+html:not([lang="vi"]):not([lang="ja"]):not([lang="ko"]) .ct-st > span { width: 100%; display: flex; align-items: center; justify-content: center; white-space: normal; text-align: center; font-size: calc(8.4 * var(--c)); line-height: calc(8.4 * var(--c)); }
 .ct-st.hit > img { animation: ctHit 0.28s ease-out; }
 @keyframes ctHit { 40% { transform: scale(1.1, 0.92); } 70% { transform: scale(0.97, 1.05); } }
 .ct-st.hint > img { animation: ctHint 1.3s ease-in-out 3; filter: drop-shadow(0 0 calc(3 * var(--c)) #ffc93c) drop-shadow(0 0 calc(7 * var(--c)) rgba(255, 201, 60, 0.9)); }

@@ -92,6 +92,44 @@ for (const lang of ["ja", "ko", "fr", "de"] as const) test.describe(lang, () => 
   });
 });
 
+for (const lang of ["ja", "ko", "fr", "de"] as const) test.describe(lang + " về sau", () => {
+  test.use({ locale: LOCALE[lang] });
+  test(`Phase 109: ${lang} giai đoạn sau — chuỗi quán, người phụ, tiền, luật, chuyện dài, trong quán, tổng kết ngày`, async ({ page }, info) => {
+    const errors = await boot(page, info.project.metadata?.safe as Safe, { seasons: true, zones: true, basicSettings: true, dream: true, vips: true, debt: true, law: true, roles: true, arcs: true, fair: true } as any);
+    const snap = async (n: string) => { if (OUT) await page.screenshot({ path: `${OUT}/${lang}_${info.project.name.replace(/[^\w]+/g, "_")}_${n}.png` }); };
+    const clipped: string[] = [];
+    await page.locator('[data-menu="new"]').tap();
+    await page.locator('[data-panel="start"]').tap();
+    await page.waitForFunction(() => (window as any).__gpv.screen === "game" && !(window as any).__gpv.boot.fader.busy);
+    await G(page, `(() => { st.update((d) => { d.money = 90_000_000; d.reputation = 900; d.repLevel = 7; d.upgrades = { canopy: 2, machine: 2, menu: 2, seats: 2 }; d.tips = ["Counter"]; d.cafe = { owned: ["pastry"], waiter: true };
+      d.dream = { stage: "open", signed: 1, opened: 1, paidWeek: 1, ended: true }; for (const k of Object.keys(d.stock)) d.stock[k] = 600; }); t.forced = "sunny"; b.applyZones(); t.set(5, 9 * 60); })()`);
+    for (const n of ["chainPanel", "staffPanel", "plansPanel", "cart2Panel", "debtPanel", "lawPanel", "rolesPanel", "arcsPanel", "journalPanel", "mentorPanel", "brandPanel", "roomPanel", "chillPanel", "fairPanel", "dreamPanel", "rivalPanel", "cafePanel", "specialsPanel", "savesPanel", "wholesalePanel", "roastPanel", "quizPanel", "albumPanel"]) {
+      const ok = await G(page, `(() => { try { const p = b.${n}; if (!p) return false; void Promise.resolve(p.show()).catch(() => {}); return true; } catch { return false; } })()`);
+      if (!ok) continue;
+      await page.waitForTimeout(400);
+      if (!(await page.locator(".overlay.modal.open").count())) continue;
+      await snap("3_" + n);
+      clipped.push(...(await cut(page, ".overlay.modal.open")).map((x) => n + " · " + x));
+      for (let i = 0; i < 6; i++) { if (!(await page.locator(".overlay.modal.open").count())) break; await page.keyboard.press("Escape"); await page.waitForTimeout(300); }
+      await G(page, `(() => { const p = b.${n}; if (p.isOpen) p.close(); return 0; })()`);
+    }
+    await G(page, "(void b.enterCafe(), 0)");
+    await page.waitForFunction(() => (window as any).__gpv.boot.counterPanel.isOpen, null, { timeout: 30_000 });
+    await page.waitForTimeout(3500);
+    await snap("4_counter");
+    clipped.push(...(await cut(page, ".ct-root, .counter")).map((x) => "counter · " + x));
+    await G(page, "(b.counterPanel.close?.(), void b.summaryPanel.show(s, false), 0)");
+    await page.waitForTimeout(900);
+    await snap("5_summary");
+    clipped.push(...(await cut(page, ".overlay.modal.open")).map((x) => "summary · " + x));
+    if (OUT && clipped.length) console.log(lang, [...new Set(clipped)]);
+    expect(await G(page, "[...g.untranslated]"), "còn tiếng Việt").toEqual([]);
+    expect(await G(page, "[...g.fallbacks]"), "còn dùng tạm tiếng Anh").toEqual([]);
+    expect([...new Set(clipped)], "chữ bị cắt").toEqual([]);
+    expect(errors, errors.join("\n")).toEqual([]);
+  });
+});
+
 test.describe("chọn ngôn ngữ theo máy", () => {
   for (const [locale, timezoneId, want] of [["en-US", "America/New_York", "en"], ["en-US", "Asia/Ho_Chi_Minh", "vi"], ["vi-VN", "Asia/Ho_Chi_Minh", "vi"], ["es-ES", "Europe/Madrid", "en"]] as const) {
     test.describe(locale + " " + timezoneId, () => {

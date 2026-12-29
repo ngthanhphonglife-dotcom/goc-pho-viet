@@ -3442,7 +3442,7 @@
 "Một ngày có lãi!": "Ein Tag mit Gewinn!",
 "Nhập nhiều hơn bán, kho đầy cho ngày mai.": "Mehr gekauft als verkauft, dafür bist du für morgen versorgt.",
 "Đi chợ đầu mối": "Zum Großmarkt",
-"{0} triệu": "{0} Mio.",
+"{0} triệu": "{0} Mio. đ",
 "Mối làm ăn": "Geschäftskontakte",
 "Tiền đang có đủ trả.": "Du hast genug zum Bezahlen.",
 "Còn thiếu {0}. Khất sang tuần sau thì mất {1} uy tín.": "Dir fehlen {0}. Aufschub auf nächste Woche kostet {1} Ruf.",
@@ -4209,5 +4209,8 @@
 "Album": "Album",
 "Anh shipper": "Der Kurier",
 "Khang": "Khang",
-"{0} · +{1}, +{2} uy tín": "{0} · +{1}, +{2} Ruf"
+"{0} · +{1}, +{2} uy tín": "{0} · +{1}, +{2} Ruf",
+"Ô 1": "Platz 1",
+"Ô 2": "Platz 2",
+"Ô 3": "Platz 3"
 }
