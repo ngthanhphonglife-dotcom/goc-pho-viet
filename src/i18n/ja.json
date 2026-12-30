@@ -4212,5 +4212,18 @@
 "{0} · +{1}, +{2} uy tín": "{0}・+{1}、評判 +{2}",
 "Ô 1": "枠 1",
 "Ô 2": "枠 2",
-"Ô 3": "枠 3"
+"Ô 3": "枠 3",
+"Pha nhanh": "手早くいれる",
+"Làm nhanh": "手早く作る",
+"Tự pha": "自分でいれる",
+"Quen tay {0}/{1}": "慣れ {0}/{1}",
+"Quen tay món {0}: từ giờ có nút Pha nhanh.": "{0}に慣れました。これから「手早くいれる」ボタンが使えます。",
+"Quen tay một món": "ひとつのメニューに慣れる",
+"Tự pha 8 ly Ngon trở lên của cùng một món. Quen tay rồi thì có nút Pha nhanh.": "同じメニューを自分で8杯、「おいしい」以上でいれましょう。慣れると「手早くいれる」ボタンが出ます。",
+"Có 2 khách quen": "常連さんを2人つくる",
+"Khách ghé nhiều lần, được phục vụ chu đáo thì thành khách quen.": "何度も来て、ていねいに接客されたお客さんは常連さんになります。",
+"Quen tay 3 món": "3つのメニューに慣れる",
+"Tự pha mỗi món 8 ly Ngon trở lên, giờ cao điểm đỡ cập rập.": "それぞれ自分で8杯、「おいしい」以上でいれましょう。混む時間もぐっと楽になります。",
+"Nâng quầy lên Lv.3": "屋台をLv.3にする",
+"Vào Nâng cấp, đưa mọi hạng mục của quầy lên mức 2.": "「強化」を開き、屋台のすべての項目をレベル2にしましょう。"
 }

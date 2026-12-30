@@ -53,6 +53,8 @@ export interface GameStateData {
   completed?: string[];
   /** Các việc đã làm của từng nhiệm vụ đang nhận: { questId: ["talk:coba", …] }. */
   questFlags?: Record<string, string[]>;
+  /** 0.113.0: số ly Ngon trở lên đã tự tay pha của từng món; đủ SKILL_NEED thì quen tay, pha nhanh được. */
+  skills?: Record<string, number>;
   /** Kho nguyên liệu (Phase 7): { id: số lượng }. */
   stock?: Record<string, number>;
   /** Khay ly pha sẵn: món + chất lượng 1–3. */

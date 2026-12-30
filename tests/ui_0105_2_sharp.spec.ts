@@ -8,7 +8,7 @@ test("0.105.2: tranh nhà đủ điểm ảnh ở mức hình Cao", async ({ pag
     const w = (window as any).__gpv.world, out: string[] = [], rs = w.scale * 3;
     for (const l of w.meta.layers) for (const s of l.sprites ?? []) {
       const im = w.images.get("spr:" + s.file);
-      if (im && /^(h\d+|ubnd|yte|congan|cho)\.png$/.test(s.file) && (s.w * rs) / im.width > 1.05) out.push(`${s.file} ${((s.w * rs) / im.width).toFixed(2)}`);
+      if (im && /^(h\d+|ubnd|yte|congan|cho)\.(png|webp)$/.test(s.file) && (s.w * rs) / im.width > 1.05) out.push(`${s.file} ${((s.w * rs) / im.width).toFixed(2)}`);
     }
     return out;
   });
