@@ -85,7 +85,7 @@ test("Phase 14: lịch sinh hoạt, tìm đường, đêm về nhà, trú mưa, 
   expect(await G(page, "['chutu', 'mai'].map((id) => { const a = of(id); return [a.moving, Math.round(a.x), Math.round(a.y), a.umbrella]; })")).toEqual([[false, CX + 230, 1326, false], [false, CX + 860, 1342, false]]);
   // người đi đường và khách che ô; chủ quầy đứng dưới mái thì không
   const wet = await G(page, `(() => { const c = cs.spawn("casual", "den", false); for (let i = 0; i < 12; i++) w.step(0.25); const walkers = L.snapshot().filter((a) => !a.stationed && a.anim === "walk");
-    const r = [cs.raining, c.c.umbrellaShown, walkers.length ? walkers.every((a) => a.umbrella) : true, w.player.c.umbrellaShown]; cs.clear(); return r; })()`);
+    const r = [cs.raining, c.c.umbrellaShown, walkers.length ? walkers.every((a) => a.umbrella === a.brolly) : true, w.player.c.umbrellaShown]; cs.clear(); return r; })()`);
   expect(wet).toEqual([true, true, true, false]);
   await G(page, "(t.forced = 'sunny', w.step(0.6))");
   expect(await G(page, "[of('chutu').what, of('chutu').moving]")).toEqual(["Sửa xe", true]);
@@ -126,7 +126,7 @@ test("Phase 14: đám đông theo giờ và thời tiết, người qua đườn
   // --- mưa to: người mới gần như không ra đường; người đang đi thì che ô ---
   await G(page, "(t.forced = 'heavyRain', w.step(1))");
   crowd = await G(page, "L.crowdSnapshot()");
-  expect(crowd.every((c: any) => c.umbrella)).toBe(true);
+  expect(crowd.every((c: any) => c.umbrella === c.brolly)).toBe(true);   // 0.115.0: đội nón lá, mũ bảo hiểm thì không cầm dù
   await G(page, "(t.set(1, H(8)), w.step(60))");
   const rainy = (await G(page, "L.crowdSnapshot()")).length;
   expect(rainy, `mưa to phải vắng hơn (${rainy} so với ${peak})`).toBeLessThanOrEqual(2);

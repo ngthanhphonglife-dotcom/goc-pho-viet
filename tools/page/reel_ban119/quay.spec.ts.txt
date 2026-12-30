@@ -1,0 +1,63 @@
+import { test, type Page } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "fs";
+import { boot } from "./helpers";
+const DIR = "/home/claude/reel119/room2", EV = Number(process.env.EVERY ?? 1);
+test.use({ viewport: { width: 432, height: 768 }, deviceScaleFactor: 2.5 });
+const G = (page: Page, code: string) => page.evaluate((c) => { const g = (window as any).__gpv, b = g.boot, w = g.world; return new Function("g", "b", "s", "w", "st", "t", "cs", "biz", "C2", "SF", "D", `return ${c}`)(g, b, g.state.value, w, g.state, b.time, w.customers, b.biz, b.cart2, b.staff, b.decor); }, code);
+async function open(page: Page) {
+  test.setTimeout(3600_000);
+  await page.addInitScript(() => { const W = window as any, raf = window.requestAnimationFrame.bind(window), st = window.setTimeout.bind(window), ct = window.clearTimeout.bind(window), pn = performance.now.bind(performance); let q: any[] = [], now = 0, id = 1e6; const tm = new Map<number, any>(); W.__man = false;
+    let sd = 20261230; Math.random = () => { sd = (sd + 0x6d2b79f5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    window.requestAnimationFrame = (cb: any) => { if (W.__man) { if (/fitRaf/.test(String(cb))) queueMicrotask(() => cb(now)); else q.push(cb); return 1; } return raf((t) => { now = Math.max(now, t); W.__man ? q.push(cb) : cb(t); }); };
+    (window as any).setTimeout = (f: any, ms = 0, ...a: any[]) => { if (!W.__man) return st(f, ms, ...a); tm.set(++id, { at: now + ms, f: () => f(...a) }); return id; };
+    (window as any).clearTimeout = (i: any) => { if (tm.has(i)) tm.delete(i); else ct(i); };
+    performance.now = () => (W.__man ? now : pn()); let seen = new WeakMap<Animation, number>();
+    W.__step = (dt: number) => { now += dt; for (const [k, v] of [...tm].sort((a, b) => a[1].at - b[1].at)) if (v.at <= now) { tm.delete(k); v.f(); } const l = q; q = []; for (const c of l) c(now);
+      for (const a of document.getAnimations()) { const e = a.effect!.getComputedTiming(); let t = seen.get(a); if (t === undefined) { a.pause(); t = Number(a.currentTime ?? 0); } else t += dt; seen.set(a, t); if (t >= Number(e.endTime)) a.finish(); else a.currentTime = t; } }; });
+  await boot(page, undefined, { fx: true, life: true, crowd: true, traffic: true, zones: true, seasons: true, calm: true, decor: true, staff: true } as any);
+  await page.locator('[data-menu="new"]').tap(); await page.locator('[data-field="shop"]').fill("Cà Phê Góc Phố"); await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game" && !(window as any).__gpv.boot.fader.busy);
+  await G(page, `(() => { st.update((d) => { d.money = 12_480_000; d.reputation = 200; d.repLevel = 4; d.upgrades = { canopy: 2, machine: 2, menu: 2 }; d.tips = ["Counter", "Upgrade", "Decorate", "Map", "Offices", "Ingredients", "Reputation", "Bag", "QuestLog", "Season", "Journal", "Plans", "Cart2", "Orders"]; for (const k of Object.keys(d.stock)) d.stock[k] = 600; d.brand = { aw: 62, buzz: 20, sign: 2, cups: 80 }; });
+    b.papers.grantAll(); b.applyZones(); b.showStall(); b.papers.decorNeeds = () => null; b.arcs.enabled = false; w.setBrandSign(2); b.settings.set({ fps: 60, quality: "high", autoQuality: false }); cs.say = () => {}; cs.autoSpawn = false; w.traffic.auto = false;
+    for (const [id, x, y] of [["lantern_stand", 1330, 1560], ["pot_flower", 1180, 1560], ["tree_pot", 2060, 1500], ["bike_flower", 2230, 1640]]) { D.grant(id); D.place(id, { x, y }); } b.showDecor(); t.forced = "sunny"; })()`);
+  await page.waitForFunction(() => (window as any).__gpv.world.chunksLoaded.length >= 5, null, { timeout: 120_000 });
+  await page.addStyleTag({ content: "#ui,#controls{visibility:hidden!important} #ui *,#controls *{visibility:hidden!important} .toast{display:none!important}" });
+}
+const log: any = {};
+async function film(page: Page, dir: string, n: number, per: (i: number) => string, tap: Record<number, string> = {}, pn: [number, number] | null = null) {
+  mkdirSync(`${DIR}/${dir}`, { recursive: true }); await page.evaluate(() => { (window as any).__man = true; }); await page.waitForTimeout(150); const hits: any[] = [];
+  for (let i = 0; i < n; i++) {
+    const h = await page.evaluate(async ([js, sel, i, pn]) => { const g = (window as any).__gpv, b = g.boot, w = g.world; w.fps = 60; let r = null; if (sel) { const e = document.querySelector<HTMLElement>(sel); if (e) { const q = e.getBoundingClientRect(); r = [q.left + q.width / 2, q.top + q.height / 2]; e.click(); } else r = [0, 0]; }
+      new Function("g", "b", "w", "st", "t", "cs", "C2", "SF", "D", js)(g, b, w, g.state, b.time, w.customers, b.cart2, b.staff, b.decor); (window as any).__step(1000 / 60); await Promise.resolve(); await Promise.resolve();
+      if (pn) for (const o of document.querySelectorAll<HTMLElement>(".overlay:not([hidden])")) { const c = o.querySelector<HTMLElement>(":scope > .card"); if (!c) continue; const cl = (v: number) => Math.max(0, Math.min(1, v)), a = cl((i - pn[0] + 1) / 14), z = cl((i - pn[1]) / 14), ea = a * a * (3 - 2 * a), ez = z * z * (3 - 2 * z), k = a - 1, bk = 1 + 2.1 * k * k * k + 1.1 * k * k;
+        for (const e of [o, c]) e.style.setProperty("transition", "none", "important"); o.style.setProperty("opacity", String(ea * (1 - ez)), "important"); c.style.setProperty("transform", "none", "important"); c.style.setProperty("scale", String(0.86 * (0.84 + 0.16 * bk) * (1 - 0.07 * ez)), "important"); }
+      return r; }, [per(i), tap[i] ?? "", i, pn] as const);
+    if (h) hits.push([i, ...h]);
+    if (i % EV === 0) await page.screenshot({ path: `${DIR}/${dir}/${String(i).padStart(3, "0")}.jpg`, type: "jpeg", quality: 92 });
+  }
+  log[dir] = hits; writeFileSync(`${DIR}/hit_${dir}.json`, JSON.stringify(hits)); console.log(dir, JSON.stringify(hits));
+}
+
+const CSS = ".overlay.modal>*{scale:.86;translate:0 52px;transform-origin:50% 50%} .overlay{background-color:rgba(40,24,14,.28)!important}";
+const go = (page: Page, h: number) => G(page, `(t.set(6, ${h} * 60), 0)`);
+const wait3 = `((() => { cs.clear(); cs.spawn('office', 'den', true, { x: 2100, y: 1736 }); cs.spawn('student', 'sua', true, { x: 2200, y: 1736 }); cs.spawn('casual', 'tratac', true, { x: 2300, y: 1736 }); for (let i = 0; i < 200 && cs.waiting < 3; i++) w.step(0.1); cs.queue.forEach((c) => { c.patience = c.max = 99999; }); })(), 0)`;
+const V = "const V = (id, lane, x) => { const v = w.traffic.spawn(id, lane, true); if (v) { v.x = x; w.traffic.place(v); } }, e = (u) => u < 0 ? 0 : u > 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 10);";
+const prep2 = `(() => { b.buyCart2('cho'); b.cart2Panel.close(); st.update((d) => { d.money = 12_480_000; }); C2.toggleHelper?.('tu'); })()`;
+const shut = async (page: Page) => { await page.waitForTimeout(1600); await G(page, "(b.cart2Panel.close(), 0)"); await page.waitForTimeout(700); };
+const settle = `((() => { w.setLimit(8820); w.centerOn(5400, false); for (let i = 0; i < 8; i++) { b.staffTick(0.05); w.step(0.1); } })(), 0)`;
+const items = [["tree_pot", 1340, 1560], ["lantern_stand", 2150, 1580], ["pot_flower", 2300, 1660], ["light_pole", 1500, 1540]];
+test("O", async ({ page }) => { await open(page); await go(page, 7.5); await G(page, wait3); await go(page, 7.5); await G(page, "(w.traffic.clear(), w.follow = false, w.centerOn(2560, false), w.step(0.05), 0)"); await page.waitForTimeout(1500);
+  await film(page, "O", 294, (i) => `${V} w.follow = false; w.centerOn(2560 - 710 * e(${i} / 294), false); t.set(6, 450 + ${i} / 30); if (${i} === 0) { V("moto_office", 0, 3300); V("moto_girl", 1, 1500); } if (${i} === 90) V("taxi", 0, 3200);`); });
+test("A", async ({ page }) => { await open(page); await go(page, 9); await G(page, wait3); await go(page, 9); await G(page, "(g.state.update((d) => { d.ready = []; }), biz.addReady('tratac', 3), w.traffic.clear(), w.follow = false, w.centerOn(1850, false), w.step(0.05), 0)"); await page.addStyleTag({ content: CSS + '[data-name="Orders"] :has(> .btn):not(.ord-row):not(.ord-actions):not(:has(.ord-row)):not(.actions){}' });
+  await page.waitForTimeout(1500); await page.evaluate(() => { const o = new MutationObserver(() => document.querySelectorAll('[data-name="Orders"] *').forEach((e) => { if (/^ĂnNgay/.test((e.textContent ?? "").trim()) && !e.querySelector(".ord-row") && (e as HTMLElement).style.display !== "none") (e as HTMLElement).style.display = "none"; })); o.observe(document.body, { childList: true, subtree: true }); });
+  const u3 = await G(page, "cs.queue[2].uid");
+  await film(page, "A", 510, (i) => `${V} w.isPaused = () => false; w.follow = false; w.centerOn(1850 + 30 * e(${i} / 510), false); t.set(6, 540 + ${i} / 30); if (${i} === 0) V("moto_blue", 1, 700); if (${i} === 330) V("moto_ship", 0, 3000); if (${i} === 180) b.openOrders(); if (${i} === 358) b.ordersPanel.close();`, { 270: `[data-order="${u3}"] [data-serve="ready"]` }, [180, 342]); });
+test("B", async ({ page }) => { await open(page); await go(page, 9); await G(page, prep2); await shut(page);  await G(page, "(st.update((d) => { d.cart2.helpers = ['tu']; }), SF.setShift('tu', 'ca'), 0)"); await G(page, settle); await go(page, 9.5); await page.addStyleTag({ content: CSS }); await G(page, "(w.traffic.clear(), 0)"); await page.waitForTimeout(1500);
+  console.log("người trông", JSON.stringify(await G(page, "[C2.helpers, w.cart2View.shown.length]")));
+  await film(page, "B", 510, (i) => `${V} w.follow = false; w.centerOn(5380 + 30 * e(${i} / 510), false); t.set(6, 570 + ${i} / 30); if (${i} % 6 === 0) b.staffTick(0.05); if (${i} === 20) V("moto_mom", 1, 4300); if (${i} === 340) V("moto_red", 0, 6700); if (${i} === 162) b.cart2Panel.act.decorate(); if (${i} === 304) b.decoratePanel.close();
+    const I = ${JSON.stringify(items)}, k = [324, 360, 396, 432].indexOf(${i}); if (k >= 0) { D.grant(I[k][0]); D.place(I[k][0], { x: I[k][1], y: I[k][2] }, true); b.showDecor(); }`, { 234: '[data-name="Decorate"] [data-style="2"]' }, [162, 288]); console.log(JSON.stringify(await G(page, "[D.placed, w.decorSnapshot.length]"))); });
+test("C", async ({ page }) => { await open(page); await go(page, 9); await G(page, prep2); await shut(page); await G(page, `(st.update((d) => { d.cart2.helpers = ['tu']; }), SF.setShift('tu', 'ca'), D.buyStyle(2), ${JSON.stringify(items)}.forEach(([id, x, y]) => { D.grant(id); D.place(id, { x, y }, true); }), b.showDecor(), 0)`); await G(page, "(D.pickStyle.length > 1 ? D.pickStyle(2, true) : 0, st.update((d) => { d.cart2.style = 2; d.decor.style = 0; }), b.showDecor(), 0)"); await G(page, settle); await go(page, 10); await page.addStyleTag({ content: CSS }); await G(page, "(w.traffic.clear(), 0)"); await page.waitForTimeout(1500);
+  await film(page, "C", 510, (i) => `${V} const E = document.querySelector('[data-name="Cart2"]'); w.follow = false; w.centerOn(5410 - 30 * e(${i} / 510), false); t.set(6, ${i} < 336 ? 600 + ${i} / 30 : 611 + 540 * Math.min(1, (${i} - 336) / 130)); if (${i} % 6 === 0) b.staffTick(0.05); if (${i} === 30) V("moto_girl", 0, 6500); if (${i} === 330) V("moto_office", 1, 4300);
+    if (${i} === 162) b.cart2Panel.show(); if (${i} >= 162 && ${i} < 340) { const h = [...E.querySelectorAll('*')].find((x) => x.children.length === 0 && x.textContent.trim() === 'Người trông xe'); let sc = h; while (sc && !(sc.scrollHeight > sc.clientHeight + 30 && getComputedStyle(sc).overflowY !== 'visible')) sc = sc.parentElement; if (sc && h) sc.scrollTop += h.getBoundingClientRect().top - sc.getBoundingClientRect().top - 40; } if (${i} === 340) b.cart2Panel.close();`, { 234: '[data-name="Cart2"] [data-helper="mai"]' }, [162, 324]); });
+test("D", async ({ page }) => { await open(page); await go(page, 9); await G(page, prep2); await shut(page); await G(page, `(st.update((d) => { d.cart2.helpers = ['tu', 'mai']; d.cart2.style = 2; d.decor.style = 0; }), SF.setShift('tu', 'sang'), SF.setShift('mai', 'chieu'), ${JSON.stringify(items)}.forEach(([id, x, y]) => { D.grant(id); D.place(id, { x, y }, true); }), b.showDecor(), 0)`); await G(page, wait3); await G(page, settle); await go(page, 19.2); await G(page, settle); await go(page, 19.2); await G(page, "(w.traffic.clear(), 0)"); await page.waitForTimeout(1800);
+  await film(page, "D", 504, (i) => `${V} w.follow = false; w.centerOn(5400 - 3560 * ((u) => u * u * (3 - 2 * u))(Math.max(0, Math.min(1, (${i} - 4) / 290))), false); t.set(6, 1152 + ${i} / 30); if (${i} % 6 === 0) b.staffTick(0.05); if (${i} === 0) { V("moto_blue", 1, 3300); V("taxi", 0, 4700); V("moto_red", 0, 3000); } if (${i} === 200) V("moto_grey", 1, 900);`); });

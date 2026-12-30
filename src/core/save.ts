@@ -5,6 +5,7 @@ import { cleanRoles } from "./Roles";
 import { cleanDebt } from "./Debt";
 import { cleanEvents } from "./Events";
 import { cleanLaw } from "./Law";
+import { cleanGoal } from "./Goal";
 import { EVENTS } from "../data/events";
 import { STOCK_MAX, cleanMoney, cleanReputation } from "../data/economy";
 import { READY_MAX } from "../data/items";
@@ -79,6 +80,7 @@ export function validate(raw: unknown): SaveFile | null {
   if (s.stock && typeof s.stock === "object") for (const k of Object.keys(s.stock)) { const n = s.stock[k]; s.stock[k] = isNum(n) ? Math.min(STOCK_MAX, Math.max(0, Math.floor(n))) : 0; }
   if (s.debt !== undefined) s.debt = cleanDebt(s.debt);
   if (s.law !== undefined) s.law = cleanLaw(s.law);
+  if (s.goal !== undefined) s.goal = cleanGoal(s.goal);   // Phase 112
   if (s.roles !== undefined) s.roles = cleanRoles(s.roles);
   if (s.album !== undefined) s.album = cleanAlbum(s.album);   // Phase 58
   if (s.vips !== undefined) {   // Phase 70: khách đặc biệt (chỉ giữ id hợp lệ, số chương 0–3)

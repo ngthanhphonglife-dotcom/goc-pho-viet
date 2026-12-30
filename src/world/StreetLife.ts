@@ -597,11 +597,11 @@ export class StreetLife {
     return this.agents.map(({ c, script, away, what, path }) => ({
       id: c.info.id, name: c.info.name, x: c.wx, y: c.wy, dir: c.dir, anim: c.anim, face: c.faceShown, z: c.zIndex,
       stationed: !!script, reacting: c.reacting > 0, pose: { ...c.pose }, parts: Object.keys(c.info.parts).length, inLayer: c.parent === this.layer,
-      away: !!away, what: what ?? "", moving: !!path, umbrella: c.umbrellaShown,
+      away: !!away, what: what ?? "", moving: !!path, umbrella: c.umbrellaShown, brolly: c.usesUmbrella,
     }));
   }
 
   crowdSnapshot() {
-    return this.crowd.map(({ c, lane, cls, pause, buddy }) => ({ id: c.info.id, x: c.wx, y: c.wy, lane, dir: c.dir, umbrella: c.umbrellaShown, cls: cls?.id ?? null, habit: cls?.habit ?? null, paused: pause > 0, buddy: !!buddy }));
+    return this.crowd.map(({ c, lane, cls, pause, buddy }) => ({ id: c.info.id, x: c.wx, y: c.wy, lane, dir: c.dir, umbrella: c.umbrellaShown, brolly: c.usesUmbrella, cls: cls?.id ?? null, habit: cls?.habit ?? null, paused: pause > 0, buddy: !!buddy }));
   }
 }

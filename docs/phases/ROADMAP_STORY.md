@@ -40,3 +40,6 @@ Hướng mới theo yêu cầu của chủ dự án (05/10/2026): game phải c�
 | 108 | Uy tín Lv.6–10, nhiệm vụ chính nối tiếp, chuỗi quán bốn nơi | Xong (0.110.1) |
 | 109 | Thêm tiếng Nhật, Hàn, Pháp, Đức cho game, trang web, trang App Store | Xong (0.111.0) |
 | 110 | Rà màn dọc, màn ngang, hiệu năng: quầy pha ngang mới, vùng chạm lớn hơn, phố không còn trống | Xong (0.112.0) |
+| 111 | Pha nhanh khi quen tay, bốn mốc nhỏ trong nhiệm vụ chính, tranh WebP cho app nhẹ | Xong (0.113.0) |
+| 112 | Mục tiêu ngày mai: mỗi tối gợi ý một việc vừa sức cho hôm sau | Xong (0.114.0) |
+| 113 | Dù che mưa cùng nét tranh, cầm ở tay, không đè lên mặt | Xong (0.115.0) |

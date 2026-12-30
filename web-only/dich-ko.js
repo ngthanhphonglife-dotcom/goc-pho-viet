@@ -191,6 +191,12 @@ window.GPV_T={
 "{0}Reputation up to Lv.10:{1} five more levels and thirteen main quests, so there is always a next goal.":"{0}평판이 Lv.10까지:{1} 새 레벨 다섯 개와 메인 퀘스트 열세 개로 늘 다음 목표가 있어요.",
 "{0}Café chain:{1} open cafés at the school gate, the bus station, the night market and downtown. Pick a manager, serve the drink customers there want, and upgrade each café through three sizes.":"{0}체인점:{1} 학교 앞, 버스 터미널, 야시장, 시내에 카페를 여세요. 매니저를 고르고 그곳 손님이 원하는 음료를 내고 세 단계까지 넓혀요.",
 "{0}Be the owner:{1} visit to keep each café tidy, and decide what to do when a machine breaks, a server calls in sick or a group wants to book.":"{0}사장이 되어:{1} 가게에 들러 정돈하고, 기계 고장이나 직원 결근, 단체 예약에 어떻게 할지 정해요.",
+"Practice makes quick":"손에 익으면 빨라져요",
+"In preparation, coming after 1.20.":"준비 중이에요. 1.20 다음에 나와요.",
+"Going to Apple for review soon.":"곧 Apple 심사에 보낼 거예요.",
+"{0}Quick brew:{1} make 8 cups of an item by hand, rated Good or better, and one tap does it from then on; an Excellent cup still has to be brewed by hand.":"{0}빨리 만들기:{1} 한 메뉴를 직접 8잔, '맛있음' 이상으로 만들면 그다음부터는 한 번만 누르면 돼요. '최고' 한 잔은 직접 만들어야 해요.",
+"{0}Four new small goals:{1} placed along the main quests, so early on there is always something close to reach.":"{0}작은 목표 4개 추가:{1} 메인 퀘스트 사이에 있어서 초반에도 금방 이룰 목표가 늘 있어요.",
+"{0}A lighter app:{1} the art is compressed and still looks crisp.":"{0}가벼워진 앱:{1} 그림을 압축했지만 여전히 선명해요.",
 "{0}Better in landscape:{1} the brewing counter uses the full width of the screen, with bigger tools and text; small buttons are easier to tap.":"{0}가로 화면이 더 편하게:{1} 음료 만드는 카운터가 화면 전체 너비를 쓰고, 도구와 글자가 커졌어요. 작은 버튼도 누르기 쉬워요.",
 "{0}No more blank street:{1} fixed the street sometimes showing only a blue background after opening your café or rotating the phone.":"{0}거리가 비지 않아요:{1} 가게를 연 뒤나 화면을 돌린 뒤 파란 배경만 보이던 문제를 고쳤어요.",
 "{0}Fixes:{1} customers no longer walk through the coffee cart; Export file opens the iPhone save sheet so you can keep or move your game.":"{0}수정:{1} 손님이 수레를 뚫고 지나가지 않아요. 내보내기를 누르면 iPhone 저장 창이 열려 게임을 보관하거나 옮길 수 있어요.",
@@ -441,5 +447,7 @@ window.GPV_T={
 "{0}Messages you can see:{1} notices always show on top of open panels.":"{0}잘 보이는 알림:{1} 열린 창 위에 늘 표시돼요.",
 "{0}More room around the cart:{1} arriving and leaving customers now take separate paths and no longer get stuck in front of it.":"{0}수레 주변이 넓어졌어요:{1} 오는 손님과 가는 손님의 길을 나눠 앞에서 막히지 않아요.",
 "{0}A tidier Christmas:{1} lights and wreaths hang on the houses, and the wooden posts on the pavement are gone.":"{0}깔끔해진 크리스마스:{1} 전구와 리스는 건물에 걸고, 보도의 나무 기둥은 없앴어요.",
-"{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"주민센터 옆에 {0}남아 있던 신호등{1}을 없애고, 밤의 {2}초승달{3}을 바로잡았어요."
+"{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"주민센터 옆에 {0}남아 있던 신호등{1}을 없애고, 밤의 {2}초승달{3}을 바로잡았어요.",
+"{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}내일의 목표:{1} 매일 저녁 다음 날 할 만한 목표를 하나 추천해요. 이루면 보상이 있고, 다른 목표로 바꿀 수도 있어요.",
+"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}새 우산:{1} 거리 그림에 맞춰 새로 그리고 손에 들어서 얼굴을 가리지 않아요."
 };

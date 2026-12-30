@@ -29,7 +29,12 @@ export interface CharInfo { id: string; name: string; role: string; file: string
 export interface CharTextures { parts: Record<string, Texture>; faces: Record<string, Texture>; faceCells: Record<string, PartCell>; rs: number }
 
 /** Đi bộ nhìn ngang bằng ảnh AI (Phase 87): dải 6 khung; body = chiều cao thân trong khung (px). */
-export interface WalkSheet { frames: Texture[]; body: number; /** khung chân khép nhất: dùng làm dáng đứng khi đứng yên / nói chuyện */ stand: number; /** dáng riêng (nói, vẫy, ngồi, bưng ly, sửa xe) cùng tỉ lệ với khung đi bộ */ poses?: Record<string, Texture>; /** màu đùi / cẳng chân / giày lấy từ khung đứng (vẽ chân gập khi ngồi) */ legs?: { thigh: number; shin: number; shoe: number } }
+export interface WalkSheet { frames: Texture[]; body: number; h: number; /** đầu nhân vật ở từng khung: [lệch ngang so với giữa khung, y đỉnh đầu] */ head?: [number, number][]; /** khung chân khép nhất: dùng làm dáng đứng khi đứng yên / nói chuyện */ stand: number; /** dáng riêng (nói, vẫy, ngồi, bưng ly, sửa xe) cùng tỉ lệ với khung đi bộ */ poses?: Record<string, Texture>; /** màu đùi / cẳng chân / giày lấy từ khung đứng (vẽ chân gập khi ngồi) */ legs?: { thigh: number; shin: number; shoe: number } }
+/** 0.115.0: dù cầm tay cùng nét với nhân vật (tools/art/umbrella.py): sáu màu tán, cán, tay cầm (tay trần / áo dài tay). Đơn vị là px của khung đi bộ. */
+export interface BrollyArt { canopies: Texture[]; shaft: Texture; bare: Texture; sleeve: Texture }
+/** Nón lá, mũ bảo hiểm, hoặc tay đang bận (đẩy xe, bưng hàng, chống gậy, cầm bóng bay) thì không cầm dù. */
+const NO_BROLLY = new Set(["chunam", "cosau", "fruit", "csgt", "dienluc", "pccc", "shipper", "shipper_o", "shipper_b", "worker", "worker_b", "xeom", "granny", "bena"]);
+const LONG_SLEEVE = new Set(["office", "office_b", "doctor"]);
 /** Nhân vật (id) → bảng đi bộ ảnh. */
 export const WALK_LOOK: Record<string, string> = {
   tam: "tam", hanh: "hanh", player: "ban_nam", player_f: "ban_nu", mai: "mai", khang: "khang", xeom: "xeom", cosau: "cosau", ongbay: "ongbay", bena: "bena", anhphong: "anhphong", dienluc: "dienluc", pccc: "pccc", kh_dl1: "dulich", chunam: "chunam", dongnat: "dongnat", chutu: "chutu", coba: "coba", cn1: "worker", cn2: "worker_b", nam: "boy", kh_hs1: "boy_b", lan: "girl", kh_hs2: "girl_b", sv1: "boy_b", sv2: "girl_b",
@@ -99,7 +104,13 @@ export class Character extends Container {
   private headC = new Container();
   private face = new Sprite();
   private shadow = new Graphics();
-  private brolly = new Graphics();
+  /** Dù: cán và tay cầm nằm sau người, tán nằm trước. */
+  static brollyArt: BrollyArt | null = null;
+  private brollyBack = new Container();
+  private brollyShaft = new Sprite();
+  private brollyArm = new Sprite();
+  private brollyTop = new Sprite();
+  private brollyHue = Math.floor(Math.random() * 6);
   /** Đang che ô (trời mưa — Phase 14). */
   umbrella = false;
   /** Cộng thêm vào lớp vẽ (khách ngồi ghế phải nằm trên ghế/bàn phía sau họ). */
@@ -140,7 +151,7 @@ export class Character extends Container {
     this.shadow.ellipse(0, 0, 60, 11).fill({ color: 0x000000, alpha: 0.16 });
     this.addChild(this.shadow, this.body);
     this.walkS.visible = false;
-    this.addChild(this.sitShin, this.sitLegs, this.walkS);
+    this.addChild(this.brollyBack, this.sitShin, this.sitLegs, this.walkS);
     this.sitLegs.visible = false; this.sitShin.visible = false;
     this.addChild(this.overHolder, this.cupHolder);
     // thứ tự vẽ: đồ đeo lưng, tay sau → chân sau, chân trước → thân, đầu, mặt, kính → tay trước (+ đồ cầm)
@@ -173,17 +184,13 @@ export class Character extends Container {
     this.armB.position.set(-r.shoulderX, r.shoulderY);
     this.armF.position.set(r.shoulderX, r.shoulderY);
     this.headC.position.set(0, r.headY);
-    // ô che mưa: vẽ sẵn, chỉ hiện khi umbrella = true
-    const cols = [0xd9463b, 0x3f7db5, 0xf2c14e, 0x3f8f6b, 0x8e5bb5, 0xe8756a];
-    let hsh = 0;
-    for (const ch of info.id) hsh = (hsh * 31 + ch.charCodeAt(0)) >>> 0;
-    const top = -r.height - 70, cx = 14;
-    this.brolly.moveTo(cx, r.shoulderY + 40).lineTo(cx, top - 40).stroke({ width: 7, color: 0x4b2e2e });
-    this.brolly.moveTo(cx - 118, top + 26).quadraticCurveTo(cx - 100, top - 60, cx, top - 66).quadraticCurveTo(cx + 100, top - 60, cx + 118, top + 26)
-      .quadraticCurveTo(cx + 60, top + 2, cx, top + 26).quadraticCurveTo(cx - 60, top + 2, cx - 118, top + 26)
-      .fill({ color: cols[hsh % cols.length] }).stroke({ width: 6, color: 0x4b2e2e, join: "round" });
-    this.brolly.visible = false;
-    this.overHolder.addChild(this.brolly);
+    // dù che mưa: chỉ hiện khi umbrella = true (đặt vị trí ở placeBrolly)
+    this.brollyShaft.anchor.set(24 / 60, 318 / 420);
+    this.brollyArm.anchor.set(0.5, 130 / 420);
+    this.brollyTop.anchor.set(0.5, 124 / 142);
+    this.brollyBack.addChild(this.brollyShaft, this.brollyArm);
+    this.overHolder.addChild(this.brollyTop);
+    this.brollyBack.visible = this.brollyTop.visible = false;
     this.applyPose(0);
   }
 
@@ -202,7 +209,25 @@ export class Character extends Container {
   get cupShown(): number { return this.cupG.visible ? this.cup : 0; }
 
   /** Ô có đang hiện không (cho test). */
-  get umbrellaShown(): boolean { return this.brolly.visible; }
+  get umbrellaShown(): boolean { return this.brollyTop.visible; }
+  /** Đang che dù thì bong bóng trên đầu phải nằm cao hơn tán dù (đơn vị phố). */
+  get brollyLift(): number { return this.umbrellaShown ? 114 * this.size : 0; }
+  /** Đội nón lá, mũ bảo hiểm hay tay đang bận thì đi mưa không cầm dù. */
+  get usesUmbrella(): boolean { return !NO_BROLLY.has(WALK_LOOK[this.info.id] ?? ""); }
+  /** Đặt dù theo đầu ở khung đang hiện; mọi số là px của khung đi bộ, đã tính theo hướng nhìn (scale.x âm khi quay trái). */
+  private placeBrolly(ws: WalkSheet, frame: number, k: number, face: number, t: number): void {
+    const art = Character.brollyArt, look = WALK_LOOK[this.info.id] ?? "";
+    if (!art) return;
+    const heads = ws.head, hx = heads ? heads.reduce((n, h) => n + h[0], 0) / heads.length : 0, top = -ws.h + (heads?.[frame]?.[1] ?? 0);
+    const long = LONG_SLEEVE.has(look), arm = long ? art.sleeve : art.bare, fist = long ? [57, -32] : [53, -36];
+    const handX = hx + 74, handY = -214 + (heads?.[frame]?.[1] ?? 0), tipX = hx + 14 + 3 * Math.sin(t * 1.7), tipY = top - 120;
+    const lean = Math.atan2(handX - tipX, handY - tipY);
+    this.brollyShaft.texture = art.shaft; this.brollyArm.texture = arm; this.brollyTop.texture = art.canopies[this.brollyHue % art.canopies.length];
+    this.brollyShaft.position.set(handX, handY); this.brollyShaft.rotation = -lean;
+    this.brollyArm.position.set(handX - fist[0], handY - fist[1]);
+    this.brollyTop.position.set(tipX, top - 22); this.brollyTop.rotation = -lean * 0.5;
+    for (const c of [this.brollyBack, this.overHolder]) { c.position.copyFrom(this.walkS.position); c.scale.set(k * face, this.walkS.scale.y); c.rotation = this.walkS.rotation; }
+  }
 
   /** Đổi bộ hình (vd. chủ quầy nam ↔ nữ — Phase 29): cùng bộ khớp, khác atlas. */
   setLook(info: CharInfo, tex: CharTextures): void {
@@ -269,9 +294,9 @@ export class Character extends Container {
     if (this.blinkIn <= 0) { this.blink = 0.12; this.blinkIn = 2.2 + Math.random() * 3; }
     if (this.blink > 0) this.blink -= dt;
     this.fidgetStep(dt);
-    this.brolly.visible = this.umbrella && this.anim !== "sit" && this.anim !== "fix";
+    this.brollyTop.visible = this.brollyBack.visible = this.umbrella && this.usesUmbrella && this.anim !== "sit" && this.anim !== "fix";
     if (this.cup !== this.cupKind) this.drawCup();
-    this.cupG.visible = this.cup > 0 && !this.umbrella && this.anim !== "sit" && this.anim !== "fix";
+    this.cupG.visible = this.cup > 0 && !this.brollyTop.visible && this.anim !== "sit" && this.anim !== "fix";
     this.applyPose(this.t);
     this.place();
   }
@@ -362,8 +387,7 @@ export class Character extends Container {
     }
     const speaking = this.talkMode === "speak";
     if (speaking && anim !== "fix") armF = (seated ? -0.9 : -0.55) + 0.25 * Math.sin(t * 4.2);
-    if (this.brolly.visible) armF = -1.35; // tay trước giơ cầm ô
-    if ((anim === "wave" || reacting) && !this.brolly.visible) {
+    if ((anim === "wave" || reacting) && !this.brollyTop.visible) {
       armF = -2.65 + 0.35 * Math.sin(t * 11);
       if (!seated && anim !== "walk") lean = -0.03;
     }
@@ -387,7 +411,7 @@ export class Character extends Container {
       : (anim === "wave" || reacting) ? firstPose(sm ? ["sit_wave", "sit_talk", "wave", "sit"] : ["wave"])
       : anim === "sit" ? firstPose(["sit"]) : anim === "serve" ? firstPose(["serve"]) : anim === "fix" ? firstPose(["fix"])
       : (anim === "talk" || (speaking && anim !== "walk")) ? firstPose(sm ? ["sit_talk", "talk"] : ["talk"]) : "";
-    const poseTex = poseKey && !this.brolly.visible ? ws?.poses?.[poseKey] : undefined;
+    const poseTex = poseKey && !this.brollyTop.visible ? ws?.poses?.[poseKey] : undefined;
     // 0.101.11: có ảnh mới thì LUÔN dùng ảnh mới (vẫy tay, phản ứng, che ô, cầm ly, vừa đi vừa nói chuyện) — hình cũ chỉ còn cho ngồi / pha / sửa xe không có dáng riêng
     const waving = (anim === "wave" || !!reacting) && !sm && !poseTex;
     // ngồi / sửa xe / vẫy khi đang ngồi mà không có dáng riêng → nửa thân trên ảnh mới; bưng ly không có dáng riêng → khung đứng
@@ -399,7 +423,8 @@ export class Character extends Container {
     if (useWalk && ws) {
       const k = r.height / ws.body;
       const fidgeting = this.fid.t > 0 && anim === "idle";
-      this.walkS.texture = poseTex ?? (seatCrop ? seatTexture(ws.frames[ws.stand]) : (anim === "walk" || fidgeting) ? ws.frames[Math.floor(t * 8) % ws.frames.length] : ws.frames[ws.stand]);
+      const fi = anim === "walk" || fidgeting ? Math.floor(t * 8) % ws.frames.length : ws.stand;
+      this.walkS.texture = poseTex ?? (seatCrop ? seatTexture(ws.frames[ws.stand]) : ws.frames[fi]);
       this.walkS.anchor.set(0.5, 1);
       const face = fidgeting || (this.fid.hold > 0 && anim === "idle") ? this.fid.face : this.dir;
       this.walkS.scale.set(k * face, k);
@@ -424,11 +449,10 @@ export class Character extends Container {
       // ô / ly cầm tay vẽ đè lên ảnh mới
       this.cupHolder.position.set(this.walkS.x + face * r.height * 0.16, r.shoulderY + this.walkS.y - 3);
       this.cupHolder.scale.x = face;
-      this.overHolder.position.set(this.walkS.x, this.walkS.y - 3);
-      this.overHolder.scale.x = face;
+      if (this.brollyTop.visible) this.placeBrolly(ws, fi, k, face, t);
       if (this.cupG.parent !== this.cupHolder) this.cupHolder.addChild(this.cupG);
     } else {
-      this.overHolder.position.set(0, this.body.y); this.overHolder.scale.x = this.dir;
+      this.brollyTop.visible = this.brollyBack.visible = false;
       this.cupHolder.position.set(0, 0);
       if (this.cupG.parent && this.cupG.parent !== this.armF) this.armF.addChild(this.cupG);
     }

@@ -5,10 +5,13 @@ import { boot, type Safe } from "../../tests/helpers";
  * Bộ 10 ảnh App Store (28/12/2026): phố, đứng quầy, pha chế, trong UBND, phố dịp lễ, trong nhà trọ, cư dân trò chuyện, mưa, đêm, cốt truyện.
  * Ảnh ra ở docs/store/<iphone|ipad>/NN_ten.png. Mọi thứ trong ảnh là hình thật của game (không ghép).
  */
+/** SHOT_LANG=en (ja, ko, fr, de): chụp game ở ngôn ngữ đó, ảnh ra docs/store/<ngôn ngữ>/<máy>/. Không đặt thì chụp tiếng Việt. */
+const L = process.env.SHOT_LANG || "vi", DIR = `docs/store/${L === "vi" ? "" : L + "/"}`;
+test.use({ locale: { vi: "vi-VN", en: "en-US", ja: "ja-JP", ko: "ko-KR", fr: "fr-FR", de: "de-DE" }[L], timezoneId: { vi: "Asia/Ho_Chi_Minh", en: "America/New_York", ja: "Asia/Tokyo", ko: "Asia/Seoul", fr: "Europe/Paris", de: "Europe/Berlin" }[L] });
 const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, w = g.world, M = g.world.minds, cs = w.customers, D = b.decor, biz = b.biz, t = g.time, st = g.state, s = g.state.value; const H = (h, m = 0) => h * 60 + m; return ${fn}; })()`) as Promise<any>;
 
 test("ảnh App Store", async ({ page }, info) => {
-  const out = (n: string) => `docs/store/${info.project.name}/${n}.png`, tall = info.project.name === "iphone";
+  const out = (n: string) => `${DIR}${info.project.name}/${n}.png`, tall = info.project.name === "iphone";
   // màn dọc hẹp hơn: đưa khách ra khỏi cột nút bên phải
   const aim = async (dx: number) => { if (tall) { await G(page, `(w.centerOn(w.player.home.x + ${dx}, false), w.step(0.05), 0)`); await page.waitForTimeout(500); } };
   await boot(page, info.project.metadata?.safe as Safe, { fx: true, life: true, crowd: true, traffic: true, zones: true, seasons: true, minds: true, classes: true, calm: true, arcs: true } as any);
@@ -31,7 +34,7 @@ test("ảnh App Store", async ({ page }, info) => {
   })()`);
   await page.waitForFunction(() => (window as any).__gpv.world.chunksLoaded.length >= 5, null, { timeout: 120_000 });
   const settle = async (seconds = 25) => { await G(page, `(() => { for (let i = 0; i < ${seconds * 10}; i++) w.step(0.1); })()`); await page.waitForTimeout(1800); };
-  const queue = (n: number, recipes = ["sua", "den", "tratac", "bacxiu"]) => G(page, `(() => { cs.clear(); const r = ${JSON.stringify(recipes)}; for (let i = 0; i < ${n}; i++) { const c = cs.spawn(undefined, r[i % r.length]); if (c) c.patience = c.max = 99999; } for (let i = 0; i < 400 && cs.list.some((c) => c.state === "arriving"); i++) w.step(0.25); })()`);
+  const queue = (n: number, recipes = ["sua", "den", "tratac", "bacxiu"]) => G(page, `(() => { cs.clear(); const r = ${JSON.stringify(recipes)}; for (let i = 0; i < ${n}; i++) { const c = cs.spawn(undefined, r[i % r.length]); if (c) { c.patience = c.max = 99999; } } for (let i = 0; i < 400 && cs.list.some((c) => c.state === "arriving"); i++) w.step(0.25); })()`);
   const scene = async (day: number, h: number, m: number, kind: string, customers: number) => {
     await G(page, "(b.stallPanel.close(), b.ordersPanel.close(), 0)");   // 0.37.1: không để bảng nào mở sót sang ảnh phố
     await G(page, `(t.forced = "${kind}", t.set(${day}, H(${h}, ${m})), b.applySeason(), 0)`);
@@ -43,7 +46,7 @@ test("ảnh App Store", async ({ page }, info) => {
   };
 
   // ảnh phố không để bong bóng thoại (hay đè nhau, bị mép màn hoặc cột nút cắt); chỉ ảnh "cư dân trò chuyện" mới hiện
-  await G(page, "(() => { const f = M.placeBubble; M.placeBubble = function (m) { f.call(this, m); if (window.__quiet && m !== window.__only) { const q = this.bubbles.get(m); if (q) { q.t.visible = false; q.g.visible = false; if (q.s) q.s.visible = false; } } }; window.__quiet = true; })()");
+  await G(page, "(() => { const f = M.placeBubble; M.placeBubble = function (m) { f.call(this, m); if (window.__quiet && m !== window.__only) { const q = this.bubbles.get(m); if (q) { q.t.visible = false; q.g.visible = false; if (q.s) q.s.visible = false; } } }; const dr = M.drawBubble; M.drawBubble = function (m, ...r) { if (window.__quiet && m !== window.__only) { m.say = null; const q = this.bubbles.get(m); if (q) { q.t.visible = false; q.g.visible = false; if (q.s) q.s.visible = false; } return; } return dr.call(this, m, ...r); }; cs.drawLine = () => {}; window.__quiet = true; })()");
   const tidy = async (quiet = true) => { await G(page, `(window.__quiet = ${quiet}, [...M.bubbles.keys()].forEach((m) => M.placeBubble(m)), 0)`); await page.waitForTimeout(250); };
 
   // 0.37.1: bộ ảnh theo bản hiện tại — khu phố có chiều sâu, cư dân có suy nghĩ, người làm ăn với quán
@@ -61,7 +64,7 @@ test("ảnh App Store", async ({ page }, info) => {
     for (const m of [a, c]) { m.plan = null; m.c.visible = true; m.needs = { hunger: 0, coffee: 0, tired: 0, social: 95 }; m.chatty = true; }
     a.c.wx = x - 45; a.c.wy = 1752; a.c.dir = 1; c.c.wx = x + 45; c.c.wy = 1752; c.c.dir = -1; M.startChat(a, c); window.__only = a;
     for (let i = 0; i < 30; i++) w.step(0.1); w.centerOn(x - ${tall ? 60 : 230}, false); })()`);
-  await G(page, "(() => { const m = window.__only; m.say = 'Đi làm nè, còn bạn?'; m.sayT = 60; m.think = false; M.drawBubble(m); })()");
+  await G(page, "(() => { const m = window.__only; m.say = 'Đi làm nè, còn bạn?'; m.sayT = 60; m.think = false; M.drawBubble(m); for (const v of w.traffic.vehicles) if (Math.abs(v.x - m.c.wx) < 620) v.x += v.x < m.c.wx ? -1400 : 1400; })()");   // xe không che hai người
   await page.waitForTimeout(400);
   await page.screenshot({ path: out("07_cu_dan_tro_chuyen") });
   await G(page, "(window.__only = null, 0)"); await tidy();
@@ -102,7 +105,7 @@ test("ảnh App Store", async ({ page }, info) => {
 const G2 = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, w = g.world, E = g.events, D = g.debt, P = g.prologue, t = g.time, st = g.state, s = g.state.value; const H = (h, m = 0) => h * 60 + m; return ${fn}; })()`) as Promise<any>;
 
 test("ảnh App Store: màn mở đầu cốt truyện", async ({ page }, info) => {
-  const out = (n: string) => `docs/store/${info.project.name}/${n}.png`;
+  const out = (n: string) => `${DIR}${info.project.name}/${n}.png`;
   await boot(page, info.project.metadata?.safe as Safe, { fx: true, life: true, tutorial: true, prologue: true, debt: true, events: true, zones: true, roles: true } as any);
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-field="name"]').fill("Thảo");
@@ -142,12 +145,12 @@ test("ảnh App Store: đứng quầy trong quán", async ({ page }, info) => {
   await G(page, `(() => { const C = b.counter, all = (i, n) => { C.sel = i; for (let k = 0; k < n; k++) { const s = C.nextStep(i); if (!s) break; C.sel = i; C.tap(s.st); for (const x of C.trays[i].steps) if (x.left !== undefined && k < n - 1) { delete x.left; x.done = true; } } };
     const of = (r) => C.guests.findIndex((g) => g && g.recipe === r); all(of("den"), 9); for (const x of C.trays[of("den")].steps) { delete x.left; x.done = true; } all(of("tratac"), 3); all(of("sua"), 3); C.sel = of("sua"); C.onChange(); })()`);
   await page.waitForTimeout(3200);
-  await page.screenshot({ path: `docs/store/${info.project.name}/02_trong_quan.png` });
+  await page.screenshot({ path: `${DIR}${info.project.name}/02_trong_quan.png` });
 });
 
 /** Ảnh 04 và 06 (28/12/2026, thay ảnh thương hiệu và suy nghĩ): vào bên trong toà nhà, gặp người trực ở quầy. */
 test("ảnh App Store: trong các toà nhà", async ({ page }, info) => {
-  const out = (n: string) => `docs/store/${info.project.name}/${n}.png`, box = page.locator('[data-name="Inside"]');
+  const out = (n: string) => `${DIR}${info.project.name}/${n}.png`, box = page.locator('[data-name="Inside"]');
   await boot(page, info.project.metadata?.safe as Safe, { zones: true, debt: true, law: true, fair: true, health: true } as any);
   await page.locator('[data-menu="new"]').tap();
   await page.locator('[data-field="shop"]').fill("Cà Phê Góc Phố");

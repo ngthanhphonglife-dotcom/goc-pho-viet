@@ -191,6 +191,12 @@ window.GPV_T={
 "{0}Reputation up to Lv.10:{1} five more levels and thirteen main quests, so there is always a next goal.":"{0}Réputation jusqu’au Lv.10 :{1} cinq niveaux et treize quêtes principales de plus, toujours un prochain but.",
 "{0}Café chain:{1} open cafés at the school gate, the bus station, the night market and downtown. Pick a manager, serve the drink customers there want, and upgrade each café through three sizes.":"{0}Chaîne de cafés :{1} ouvre près de l’école, à la gare routière, au marché de nuit et au centre. Choisis un gérant, sers la boisson demandée et agrandis sur trois niveaux.",
 "{0}Be the owner:{1} visit to keep each café tidy, and decide what to do when a machine breaks, a server calls in sick or a group wants to book.":"{0}Sois le patron :{1} passe voir tes cafés, et décide quand une machine tombe en panne, qu’un serveur est malade ou qu’un groupe réserve.",
+"Practice makes quick":"Le coup de main vient vite",
+"In preparation, coming after 1.20.":"En préparation, prévue après la 1.20.",
+"Going to Apple for review soon.":"Bientôt envoyée à Apple pour validation.",
+"{0}Quick brew:{1} make 8 cups of an item by hand, rated Good or better, and one tap does it from then on; an Excellent cup still has to be brewed by hand.":"{0}Vite fait :{1} prépare 8 fois toi-même une recette, notée Bon ou mieux, puis un seul geste suffit ; une tasse Excellente se fait toujours à la main.",
+"{0}Four new small goals:{1} placed along the main quests, so early on there is always something close to reach.":"{0}Quatre petits objectifs de plus :{1} placés le long des quêtes principales, pour avoir toujours un but proche au début.",
+"{0}A lighter app:{1} the art is compressed and still looks crisp.":"{0}Une application plus légère :{1} les dessins sont compressés et restent nets.",
 "{0}Better in landscape:{1} the brewing counter uses the full width of the screen, with bigger tools and text; small buttons are easier to tap.":"{0}Mieux en paysage :{1} le comptoir de préparation occupe toute la largeur de l’écran, avec des outils et des textes plus grands ; les petits boutons sont plus faciles à toucher.",
 "{0}No more blank street:{1} fixed the street sometimes showing only a blue background after opening your café or rotating the phone.":"{0}Fini la rue vide :{1} la rue n’affiche plus un simple fond bleu après l’ouverture du café ou la rotation du téléphone.",
 "{0}Fixes:{1} customers no longer walk through the coffee cart; Export file opens the iPhone save sheet so you can keep or move your game.":"{0}Corrections :{1} les clients ne traversent plus le chariot ; Exporter ouvre la feuille d’enregistrement de l’iPhone.",
@@ -441,5 +447,7 @@ window.GPV_T={
 "{0}Messages you can see:{1} notices always show on top of open panels.":"{0}Des messages visibles :{1} ils s’affichent toujours par-dessus les panneaux.",
 "{0}More room around the cart:{1} arriving and leaving customers now take separate paths and no longer get stuck in front of it.":"{0}Plus de place autour du chariot :{1} arrivées et départs ont chacun leur passage, fini les bouchons.",
 "{0}A tidier Christmas:{1} lights and wreaths hang on the houses, and the wooden posts on the pavement are gone.":"{0}Un Noël mieux rangé :{1} guirlandes et couronnes sont sur les maisons, les poteaux en bois ont disparu.",
-"{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"Les {0}feux oubliés{1} près de la mairie sont retirés, et le {2}croissant de lune{3} est correct la nuit."
+"{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"Les {0}feux oubliés{1} près de la mairie sont retirés, et le {2}croissant de lune{3} est correct la nuit.",
+"{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}Objectif de demain :{1} chaque soir, un but à ta portée pour le lendemain, avec une récompense ; tu peux en changer.",
+"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}Nouveaux parapluies :{1} dessinés dans le style de la rue et tenus en main, ils ne cachent plus les visages."
 };

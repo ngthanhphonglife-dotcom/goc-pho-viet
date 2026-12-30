@@ -1,0 +1,25 @@
+<!doctype html><script src=k.js></script><script>
+// Nhạc 100 bpm, 10 giây: đêm yên, tờ lịch bay đi thì nhạc bừng lên, pháo hoa nổ xa và êm.
+window.make=async()=>{const SR=48000,D=10,c=new OfflineAudioContext(2,SR*D,SR);let now=0,dst;Object.defineProperty(c,'currentTime',{get:()=>now});Object.defineProperty(c,'state',{get:()=>'running'});
+const real=c.destination,out=c.createGain(),lp=c.createBiquadFilter();out.connect(real);lp.type='lowpass';lp.Q.value=.5;lp.frequency.setValueAtTime(3600,0);lp.frequency.setValueAtTime(3600,2.9);lp.frequency.exponentialRampToValueAtTime(15000,3.7);lp.connect(out);dst=lp;Object.defineProperty(c,'destination',{get:()=>dst});
+const mu=new K.Music(),S=.6/2,md=n=>440*2**((n-69)/12);mu.setup(c);mu.gain.gain.setValueAtTime(.8,0);mu.filter.frequency.value=2900;
+const st=(t,m)=>{mu.playStep(c,t+(mu.step%2?S*.12:0),S,m);mu.step++};
+const B=(d,me=.16)=>({bpm:100,cutoff:3000,drums:d,melody:me,shift:0,from:1});
+for(let i=0;i<32;i++)st(i*S,B(i<10?.45:i<12?.2:i>=30?.4:1.3));
+const pl=(t,n,v=.2)=>{for(const [h,a,d] of [[1,1,.55],[2,.32,.28],[4,.1,.12]]){const o=c.createOscillator(),g=c.createGain();o.type=h===1?'triangle':'sine';o.frequency.value=md(n)*h;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);const p=c.createStereoPanner();p.pan.value=.18;o.connect(g).connect(p).connect(lp);o.start(t);o.stop(t+d+.02)}};
+
+[[0,67],[2,72],[4,74],[6,76],[8,79],[12,84],[14,83],[15,84],[16,88],[19,86],[20,84],[22,81],[23,79],[24,84],[26,86],[28,88],[30,91]].forEach(([i,n])=>pl(i*S+(i%2?S*.12:0),n,i<10?.15:.2));[60,64,67,72,76].forEach((n,i)=>mu.tone(c,3.6+i*.05,md(n),1.8,.07,'triangle'));[48,55,64,67,72].forEach((n,i)=>mu.tone(c,8.4+i*.045,md(n),1.5,.085,'triangle'));mu.tone(c,8.4,md(36),1.4,.18,'sine');
+dst=out;
+const fx=new K.Sfx();fx.ctx=c;fx.master=c.createGain();fx.master.connect(out);let V=.8;fx.volume=()=>V;const F=(t,n,v=.8)=>{now=t;V=v;fx.play(n);now=0};
+const nz=c.createBuffer(1,SR*2,SR),nd=nz.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+const sw=(t,d,f0,f1,v,type='bandpass')=>{const s=c.createBufferSource();s.buffer=nz;const f=c.createBiquadFilter();f.type=type;f.Q.value=.8;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.55);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(out);s.start(t,Math.random()*.5,d+.05)};
+
+// giấy: nhiều hạt nhiễu ngắn cao
+const rust=(t,d,v=.3)=>{for(let k=0;k<d*34;k++){const a=t+Math.random()*d;sw(a,.03+Math.random()*.04,2600+Math.random()*4200,1800+Math.random()*2400,v*(.35+Math.random()*.65))}};
+const wh=(t,d,v=.2)=>{sw(t,d,380,2600,v);sw(t+d*.45,d*.8,2400,420,v*.8)};
+rust(2.98,.42,.42);F(3.34,'latch',.5);wh(3.36,.9,.3);rust(3.9,.5,.12);F(3.9,'latch',.9);F(4.05,'perfect',.5);
+const boom=(t,v)=>{sw(t-.72,.68,500,1500,.035);sw(t,.32,210,60,v,'lowpass');mu.tone(c,t,md(33),.3,v*.35,'sine');for(let k=0;k<26;k++)sw(t+.18+Math.random()*.9,.03,3200+Math.random()*3000,2600,.05*Math.random())};
+[3.8,4.4,5,5.6,6.2,6.8,7.4,8,8.5,9].forEach((t,i)=>boom(t,i%2?.42:.55));
+const b=await c.startRendering(),L=b.getChannelData(0),R=b.getChannelData(1),o=new Int16Array(L.length*2);let pk=0;for(let i=0;i<L.length;i++)pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));for(let i=0;i<L.length;i++){o[2*i]=L[i]/pk*31000;o[2*i+1]=R[i]/pk*31000}
+const u=new Uint8Array(o.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return pk+'|'+btoa(s)}
+</script>

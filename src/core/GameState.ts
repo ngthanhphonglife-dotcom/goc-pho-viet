@@ -53,6 +53,8 @@ export interface GameStateData {
   completed?: string[];
   /** Các việc đã làm của từng nhiệm vụ đang nhận: { questId: ["talk:coba", …] }. */
   questFlags?: Record<string, string[]>;
+  /** 0.113.0: số ly Ngon trở lên đã tự tay pha của từng món; đủ SKILL_NEED thì quen tay, pha nhanh được. */
+  skills?: Record<string, number>;
   /** Kho nguyên liệu (Phase 7): { id: số lượng }. */
   stock?: Record<string, number>;
   /** Khay ly pha sẵn: món + chất lượng 1–3. */
@@ -69,6 +71,8 @@ export interface GameStateData {
   checkin?: import("./CheckIn").CheckInState;
   /** Phase 63: nhiệm vụ của sự kiện / mùa đang mở. */
   eventq?: import("./EventQuests").EQState;
+  /** Phase 112: mục tiêu đã chọn cho một ngày. */
+  goal?: import("./Goal").GoalState;
   /** Mức nâng cấp quầy (Phase 12): { canopy, machine, menu, seats } mỗi cái 0–3. */
   /** Đồ trang trí + kiểu quầy (Phase 13). */
   decor?: DecorState;

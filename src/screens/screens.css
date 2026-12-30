@@ -440,6 +440,15 @@
 .sum-tile { display: flex; flex-direction: column; align-items: center; padding: calc(10 * var(--u)) calc(4 * var(--u)); background: #fffaf1; border-radius: calc(20 * var(--u)); border: calc(3 * var(--u)) solid rgba(75, 46, 46, 0.2); }
 .sum-tile strong { font-size: calc(44 * var(--u)); color: var(--ink); }
 .sum-tile span { font-size: max(var(--fs-min), calc(22 * var(--u))); color: var(--sub); text-align: center; line-height: 1.15; }
+.sum-goal { display: grid; gap: calc(6 * var(--u)); margin-top: calc(14 * var(--u)); padding: calc(16 * var(--u)) calc(22 * var(--u)); text-align: left; background: #f6fbe9; border: calc(3 * var(--u)) solid #7fae55; border-radius: calc(22 * var(--u)); }
+.sum-goal-today { font-size: max(var(--fs-min), calc(24 * var(--u))); color: var(--sub); }
+.sum-goal-today.ok { color: #2f7d3a; font-weight: 700; }
+.sum-goal-head { font-size: max(var(--fs-min), calc(26 * var(--u))); font-weight: 700; color: #2f7d3a; }
+.sum-goal > strong { font-size: max(var(--fs-min), calc(36 * var(--u))); line-height: 1.2; color: var(--ink); }
+.sum-goal-why { font-size: max(var(--fs-min), calc(26 * var(--u))); line-height: 1.3; color: var(--sub); }
+.sum-goal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(12 * var(--u)); }
+.sum-goal-gift { font-size: max(var(--fs-min), calc(28 * var(--u))); font-weight: 700; color: var(--ink); }
+.modal .sum-goal-foot .btn { flex: none; min-height: calc(84 * var(--u)); padding: calc(8 * var(--u)) calc(24 * var(--u)); font-size: max(var(--fs-min), calc(28 * var(--u))); }
 .sum-best { display: flex; align-items: center; gap: calc(8 * var(--u)); margin-top: calc(12 * var(--u)); font-size: max(var(--fs-min), calc(28 * var(--u))); color: var(--sub); }
 .sum-best img { width: calc(64 * var(--u)); height: calc(64 * var(--u)); }
 .sum-best strong { color: var(--ink); }
@@ -2249,4 +2258,33 @@ html:lang(de) .ct-st > span, html:lang(fr) .ct-st > span { font-size: calc(7.7 *
 .bs-hold::after { content: ""; position: absolute; inset: -9px -8px; }
 .bs-btns .bs-hold::after { inset: -3px -6px; }
 @media (orientation: landscape) { .bs-hold { padding-top: calc(16 * var(--s)); padding-bottom: calc(16 * var(--s)); } .bs-cancel.btn, .bs-help.btn { font-size: 13px; } .modal .close::after, .card .head .x::after { inset: -6px; } }
-html:is([lang="fr"], [lang="de"]) .counter.land .ct-ticket { width: calc(178 * var(--c)); max-width: 112%; }   /* 0.112.0: tên khách dài ("Grand-père Bảy") không bị cắt */
+html:not([lang="vi"]) .counter.land .ct-ticket { width: calc(178 * var(--c)); max-width: 112%; }   /* 0.112.0: tên khách dài ("Grand-père Bảy") không bị cắt */
+
+/* 0.113.0 — quen tay: nút Pha nhanh cạnh nút Tự pha */
+.menu-skill { font-size: max(var(--fs-min), calc(24 * var(--u))); color: #8a5a12; font-weight: 700; }
+.menu-acts { flex: none; display: grid; gap: calc(8 * var(--u)); }
+.modal .menu-card .menu-acts .btn { min-height: max(32px, calc(74 * var(--u))); }
+.btn.busy { animation: qbBusy 0.7s ease-in-out; }
+@keyframes qbBusy { 50% { transform: scale(0.94); filter: brightness(1.12); } }
+@media (orientation: landscape) {
+  .modal .menu-card .menu-acts { grid-column: 3; grid-row: 1 / span 3; grid-auto-flow: column; align-self: center; }
+  .modal .menu-card:has(.menu-acts) .menu-head { grid-column: 2; }
+  .modal .menu-card .menu-acts .btn { grid-column: auto; grid-row: 1; }
+  .modal .menu-card .menu-skill { grid-column: 2; }
+}
+
+/* 0.113.0 — quầy pha ngang trên màn vuông vức (iPad): mặt quầy và kệ không kéo dài lê thê, nằm gọn phía dưới; thảm pha to hơn */
+@media (orientation: landscape) and (max-aspect-ratio: 8/5) {
+  .brew-stage .brew-desk { align-self: end; height: calc(1330 * var(--s)); max-height: 100%; }
+  .brew-stage .bd-mat { min-height: calc(640 * var(--s)); }
+}
+
+/* 0.113.0 — quầy pha màn dọc: nút "?" nằm ngoài cùng, nút Huỷ bên trái nó, nên chữ Huỷ dài ở tiếng khác không bị che; nhãn, câu nhắc tiếng Đức, Pháp gọn một dòng */
+@media (orientation: portrait) {
+  .bs-help.btn { right: calc(16 * var(--s)); }
+  .bs-cancel.btn { right: calc(28 * var(--s) + var(--tap-min)); }
+  html:is([lang="fr"], [lang="de"]) .brew-hint { font-size: max(var(--fs-min), calc(27 * var(--s))); line-height: 1.1; }
+}
+html[lang="de"] .bs-back .bd-tool .bd-name { width: auto; white-space: nowrap; margin: 0 calc(-40 * var(--s)); }
+.bs-boil:disabled { color: #8a6a4c; text-shadow: none; opacity: 1; }
+.bs-kettle.hot .bs-boil.btn, .bs-kettle.hot .bs-boil.btn:disabled { color: #4f7a24; text-shadow: none; }   /* chữ "Đã sôi" trước đây màu trắng trên nền kem, không đọc được */

@@ -1,0 +1,45 @@
+diff --git a/src/world/World.ts b/src/world/World.ts
+index 1e7acf5e..9c8cba36 100644
+--- a/src/world/World.ts
++++ b/src/world/World.ts
+@@ -1086,7 +1086,7 @@ export class World {
+     let last = performance.now();
+     const loop = (now: number) => {
+       // Phase 23: giới hạn 30 khung hình/giây thì bỏ qua khung đến quá sớm
+-      const rest = this.resting(now), cap = rest || this.covered || this.idle(now) ? Math.min(REST_FPS, this.fps) : this.fps;
++      const rest = false as boolean, cap = 1 > 0 ? 999 : rest || this.covered || this.idle(now) ? Math.min(REST_FPS, this.fps) : this.fps;
+       const again = () => {
+         // phố đang nghỉ: hẹn giờ thay vì gọi mỗi khung hình, để máy được ngủ giữa hai nhịp
+         if (cap === REST_FPS && (rest || this.covered)) window.setTimeout(() => requestAnimationFrame(loop), 1000 / REST_FPS - 14); else requestAnimationFrame(loop);
+@@ -1648,10 +1648,10 @@ export class World {
+     for (const l of this.meta.layers) {
+       const box = this.layerBoxes.get(l.name)!;
+       box.scale.x = this.layerStretch(l);
+-      box.x = Math.round(this.layerX(l) * rs);
+-      if (l.name === "front") box.y = Math.round(this.frontDrop * rs);
++      box.x = (this.layerX(l) * rs);
++      if (l.name === "front") box.y = (this.frontDrop * rs);
+     }
+-    const mainX = Math.round(-this.camX * rs);
++    const mainX = (-this.camX * rs);
+     this.actors.x = mainX;
+     this.fx.x = mainX;
+     this.vfx.layer.x = this.vfx.glowLayer.x = mainX;
+@@ -1907,7 +1907,7 @@ export class World {
+       const k = (wm.wh ?? p.h) / wm.body * rs;
+       sp.scale.set(sx * k * m.dir, sy * k);
+       sp.rotation = rot;
+-      sp.position.set(Math.round((p.x + p.w / 2 + m.x) * rs), Math.round((p.y + p.h + dy) * rs));
++      sp.position.set(((p.x + p.w / 2 + m.x) * rs), ((p.y + p.h + dy) * rs));
+     }
+   }
+ 
+@@ -1921,7 +1921,7 @@ export class World {
+     if (x === this.fruitCart.x && visible === this.fruitCart.visible) return;
+     this.fruitCart = { x, visible, pushed: far && visible };
+     sp.visible = visible;
+-    sp.position.x = Math.round(x * this.rasterScale);
++    sp.position.x = (x * this.rasterScale);
+   }
+ 
+   /** Điểm tương tác tại toạ độ phố (ưu tiên vùng nhỏ nhất). */

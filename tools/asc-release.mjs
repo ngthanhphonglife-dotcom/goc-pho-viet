@@ -121,7 +121,7 @@ async function ensureLocales(appId, versionId) {
   try {
     const have = (await api("GET", `/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations?limit=50`)).data || [];
     const infos = ((await api("GET", `/v1/apps/${appId}/appInfos`)).data || []).filter((i) => ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"].includes(i.attributes.appStoreState || i.attributes.state || ""));
-    for (const [locale, key] of Object.entries(want)) {
+    for (const [locale, key] of Object.entries(want)) try {
       const set = all[key];
       for (const info of infos) {
         const ls = (await api("GET", `/v1/appInfos/${info.id}/appInfoLocalizations?limit=50`)).data || [];
@@ -130,11 +130,13 @@ async function ensureLocales(appId, versionId) {
         if (!old) await api("POST", "/v1/appInfoLocalizations", { data: { type: "appInfoLocalizations", attributes: { locale, ...attributes }, relationships: { appInfo: { data: { type: "appInfos", id: info.id } } } } });
         else if (Object.entries(attributes).some(([k, v]) => old.attributes[k] !== v)) await api("PATCH", `/v1/appInfoLocalizations/${old.id}`, { data: { type: "appInfoLocalizations", id: old.id, attributes } });
       }
-      if (!have.some((l) => l.attributes.locale === locale)) {
+      // Thêm tên app cho một ngôn ngữ thì Apple tự tạo luôn trang phiên bản của ngôn ngữ đó: hỏi lại trước khi tạo (30/12/2026 từng dừng giữa chừng vì vậy)
+      const now = have.some((l) => l.attributes.locale === locale) ? have : (await api("GET", `/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations?limit=50`)).data || [];
+      if (!now.some((l) => l.attributes.locale === locale)) {
         await api("POST", "/v1/appStoreVersionLocalizations", { data: { type: "appStoreVersionLocalizations", attributes: { locale }, relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: versionId } } } } });
         console.log(`::notice::Đã thêm ngôn ngữ ${locale} vào trang App Store`);
       }
-    }
+    } catch (e) { console.log(`::warning::Chưa thêm được ngôn ngữ ${locale}: ${e.message}`); }
   } catch (e) { console.log(`::warning::Không thêm được ngôn ngữ mới: ${e.message}`); }
 }
 
@@ -155,9 +157,11 @@ async function uploadShot(setId, file) {
 }
 async function syncShots(loc) {
   const sets = await api("GET", `/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?limit=50`);
-  for (const [dir, type] of SHOT_SETS) {
+  for (const [base, type] of SHOT_SETS) {
+    // 30/12/2026: mỗi ngôn ngữ một bộ ảnh ở docs/store/<en|ja|ko|fr|de>/<iphone|ipad>; chưa có thì dùng bộ tiếng Việt
+    const own = base.replace("docs/store/", `docs/store/${loc.attributes.locale.split("-")[0]}/`), dir = existsSync(own) ? own : base;
     if (!existsSync(dir)) continue;
-    const files = readdirSync(dir).filter((f) => f.endsWith(".png")).sort().slice(0, 10).map((f) => `${dir}/${f}`);
+    const files = readdirSync(dir).filter((f) => /\.(png|jpg)$/.test(f)).sort().slice(0, 10).map((f) => `${dir}/${f}`);
     if (!files.length) continue;
     const want = files.map((f) => md5(readFileSync(f)));
     let set = (sets.data || []).find((x) => x.attributes.screenshotDisplayType === type);
