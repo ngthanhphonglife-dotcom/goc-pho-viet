@@ -304,7 +304,7 @@ export class StreetLife {
    * Trả về hệ số tốc độ (0 = đứng chờ, 1 = đi bình thường).
    */
   /** 0.101.103: xe cà phê đứng sát đường nên người qua lại đi vòng phía sau xe và hàng chờ (dải trống trước cửa các tiệm). */
-  static readonly DETOUR = { left: 640, right: 1000, y0: 1440, y1: 1512 };
+  static readonly DETOUR = { left: 820, right: 1000, y0: 1410, y1: 1490 };
   private behindCart(x: number): boolean { const s = CX + 662 + this.stallDX; return x > s - StreetLife.DETOUR.left && x < s + StreetLife.DETOUR.right; }
   steer(c: Character, lane: number, dt: number): number {
     const nav = this.nav;
@@ -312,7 +312,8 @@ export class StreetLife {
     const back = this.behindCart(c.wx), D = StreetLife.DETOUR;
     if (back) lane = D.y0 + (Math.max(0, Math.min(82, lane - 1690)) / 82) * (D.y1 - D.y0);
     const look = 84, ahead = c.wx + c.dir * look;
-    const y0 = back || c.wy < 1684 ? Math.max(nav.area.y0, D.y0 - 20) : 1684, y1 = nav.area.y1;   // không lấn vào sát cửa nhà
+    const y0 = back || c.wy < 1684 ? Math.max(nav.area.y0, D.y0 - 30) : 1684;   // không lấn vào sát cửa nhà
+    const y1 = back && c.wy < 1560 ? D.y1 + 22 : nav.area.y1;                    // 0.110.1: đã ở dải sau xe thì né trong dải đó, không tràn ra lối trước xe của khách
     const inside = (x: number) => x > nav.area.x0 && x < Math.min(nav.area.x1, nav.maxX);
     const obs = this.obstacles().filter((o) => Math.abs(o.x - c.wx) > 0.5 || Math.abs(o.y - c.wy) > 0.5), bodies = this.bodies();   // bỏ chính mình (người đang đi mua đồ cũng nằm trong danh sách)
     // người đứng yên (khách xếp hàng, người trò chuyện) chỉ chắn khi ở phía trước mặt; người đứng sát bên / phía sau không làm mình kẹt (0.37.1)
@@ -344,7 +345,7 @@ export class StreetLife {
     if (blockedAt(ahead, c.wy) || blockedAt(c.wx + c.dir * 24, c.wy)) {
       want = c.wy;
       let found = false;
-      const side = c.dir === 1 ? 1 : -1;   // hai người đi ngược chiều né về hai phía khác nhau, không cùng né một bên rồi lại đụng
+      const side = back && c.wy > D.y1 ? -1 : c.dir === 1 ? 1 : -1;   // (đang lên dải sau xe thì né lên trước) hai người đi ngược chiều né về hai phía khác nhau, không cùng né một bên rồi lại đụng
       for (let k = 1; k <= 5 && !found; k++) for (const y of [c.wy + side * k * 26, c.wy - side * k * 26]) if (free(y)) { want = y; found = true; break; }
       if (found) { W._wait = 0; W._side = want; }   // nhớ làn đã chọn để bước hẳn sang, không lướt sát mép vật cản
       else {

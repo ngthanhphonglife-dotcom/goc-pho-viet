@@ -35,7 +35,7 @@ test("Phase 74: chi nhánh — điều kiện, nâng cấp, bán nhiều hơn, s
   // nâng lên chi nhánh qua bảng
   await G(page, "(b.cart2Panel.show(), 0)");
   const panel = page.locator('[data-name="Cart2"]');
-  await expect(panel.locator('[data-cart2="chain"]')).toContainText("Cả chuỗi hôm nay");
+  await expect(panel.locator('[data-cart2="chain"]')).toContainText("Cộng lại hôm nay");
   const money0 = await G(page, "s.money");
   await panel.locator('[data-cart2="branch-go"]').tap();
   await expect(page.locator(".toast")).toContainText("Chi nhánh đã khai trương");

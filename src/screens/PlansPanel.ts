@@ -8,7 +8,7 @@ const CHARS = import.meta.env.BASE_URL + "art/chars/";
 
 /** Bảng Kế hoạch lớn: nhờ Mai phụ bán + góp sức cho phố. */
 export class PlansPanel extends Modal {
-  constructor(host: HTMLElement, private plans: Plans, private money: () => number, private act: { helper: (on: boolean) => void; fund: (id: string) => void; staff: () => void; cart2: () => void; dream?: () => void; dreamOn?: () => boolean }) { super(host, "Kế hoạch lớn", "Plans"); }
+  constructor(host: HTMLElement, private plans: Plans, private money: () => number, private act: { helper: (on: boolean) => void; fund: (id: string) => void; staff: () => void; cart2: () => void; dream?: () => void; dreamOn?: () => boolean; chain?: () => void; chainLine?: () => string }) { super(host, "Kế hoạch lớn", "Plans"); }
 
   show(): void {
     this.body.replaceChildren();
@@ -37,6 +37,15 @@ export class PlansPanel extends Modal {
       el("strong", "plan-name", di, "Giấc mơ có mặt bằng");
       el("span", "up-tier", di, "Mở quán giữa phố: khách đông hơn, chờ lâu hơn.");
       button("primary", dr, "Xem", () => this.act.dream!()).dataset.plan = "dream-open";
+    }
+    if (this.act.chain) {
+      // Phase 108: chuỗi quán
+      const cc = el("div", "plan-card", this.body);
+      cc.dataset.plan = "chain";
+      const ci2 = el("div", "up-info", cc);
+      el("strong", "plan-name", ci2, "Chuỗi quán");
+      el("span", "up-tier", ci2, this.act.chainLine?.() ?? "");
+      button("primary", cc, "Xem", () => this.act.chain!()).dataset.plan = "chain-open";
     }
     const h = el("div", "plan-card" + (this.plans.helper ? " on" : ""), this.body);
     h.dataset.plan = "helper";

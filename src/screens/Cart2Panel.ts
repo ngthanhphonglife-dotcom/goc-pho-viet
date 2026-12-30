@@ -48,14 +48,14 @@ export class Cart2Panel extends Modal {
       const past = (s.history ?? []).filter((h) => h.cart2).slice(-3);
       if (past.length) el("span", "staff-stats", this.body, "Mấy ngày trước: " + past.map((h) => `Ngày ${h.day}: ${h.cart2!.cups} ly, ${formatMoney(h.cart2!.revenue + h.cart2!.tips)}`).join(" · "));
       // sổ chuỗi: quán chính + chi nhánh, hôm nay và vài ngày gần nhất
-      el("h3", "q-section", this.body, "Doanh thu chuỗi");
+      el("h3", "q-section", this.body, "Cộng cả hai nơi");
       const chain = el("div", "sum-money", this.body);
       chain.dataset.cart2 = "chain";
       const cl = (label: string, value: string, cls = "") => { const r = el("div", "sum-line " + cls, chain); el("span", "", r, label); el("strong", "", r, value); };
       const mainToday = (s.today?.revenue ?? 0) + (s.today?.tips ?? 0), brToday = (t?.revenue ?? 0) + (t?.tips ?? 0);
       cl("Quán chính hôm nay", formatMoney(mainToday));
       cl(c.branch ? "Chi nhánh hôm nay" : "Xe thứ hai hôm nay", formatMoney(brToday));
-      cl("Cả chuỗi hôm nay", formatMoney(mainToday + brToday), "total");
+      cl("Cộng lại hôm nay", formatMoney(mainToday + brToday), "total");
       const week = (s.history ?? []).slice(-7);
       if (week.length) {
         const m = week.reduce((a, h) => a + h.revenue + h.tips, 0), b = week.reduce((a, h) => a + (h.cart2 ? h.cart2.revenue + h.cart2.tips - h.cart2.upkeep : 0), 0);

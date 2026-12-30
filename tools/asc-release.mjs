@@ -106,10 +106,36 @@ function listingFor(locale) {
   if (set.promotionalText) out.promotionalText = set.promotionalText.slice(0, 170);
   if (set.keywords) {   // tối đa 100 byte: bớt từ khoá cuối nếu dài quá
     const ks = set.keywords.split(",");
-    while (ks.length > 1 && Buffer.byteLength(ks.join(",")) > 100) ks.pop();
+    const size = (t) => (/^(ja|ko)/.test(locale) ? [...t].length : Buffer.byteLength(t));   // chữ Nhật, Hàn tính theo ký tự
+    while (ks.length > 1 && size(ks.join(",")) > 100) ks.pop();
     out.keywords = ks.join(",");
   }
   return out;
+}
+
+// Tạo trang ngôn ngữ còn thiếu theo khoá "_locales" trong listing.json (tên + phụ đề ở appInfo, mô tả ở phiên bản).
+async function ensureLocales(appId, versionId) {
+  const file = process.env.LISTING_FILE || "docs/store/listing.json";
+  if (!existsSync(file)) return;
+  const all = JSON.parse(readFileSync(file, "utf8")), want = all._locales || {};
+  try {
+    const have = (await api("GET", `/v1/appStoreVersions/${versionId}/appStoreVersionLocalizations?limit=50`)).data || [];
+    const infos = ((await api("GET", `/v1/apps/${appId}/appInfos`)).data || []).filter((i) => ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"].includes(i.attributes.appStoreState || i.attributes.state || ""));
+    for (const [locale, key] of Object.entries(want)) {
+      const set = all[key];
+      for (const info of infos) {
+        const ls = (await api("GET", `/v1/appInfos/${info.id}/appInfoLocalizations?limit=50`)).data || [];
+        const old = ls.find((l) => l.attributes.locale === locale);
+        const attributes = { ...(set.name ? { name: set.name.slice(0, 30) } : {}), ...(set.subtitle ? { subtitle: set.subtitle.slice(0, 30) } : {}) };
+        if (!old) await api("POST", "/v1/appInfoLocalizations", { data: { type: "appInfoLocalizations", attributes: { locale, ...attributes }, relationships: { appInfo: { data: { type: "appInfos", id: info.id } } } } });
+        else if (Object.entries(attributes).some(([k, v]) => old.attributes[k] !== v)) await api("PATCH", `/v1/appInfoLocalizations/${old.id}`, { data: { type: "appInfoLocalizations", id: old.id, attributes } });
+      }
+      if (!have.some((l) => l.attributes.locale === locale)) {
+        await api("POST", "/v1/appStoreVersionLocalizations", { data: { type: "appStoreVersionLocalizations", attributes: { locale }, relationships: { appStoreVersion: { data: { type: "appStoreVersions", id: versionId } } } } });
+        console.log(`::notice::Đã thêm ngôn ngữ ${locale} vào trang App Store`);
+      }
+    }
+  } catch (e) { console.log(`::warning::Không thêm được ngôn ngữ mới: ${e.message}`); }
 }
 
 // Ảnh màn hình: thay cả bộ khi ảnh trong kho khác ảnh đang có trên App Store Connect (so bằng md5).
@@ -221,6 +247,8 @@ async function attach(version, build) {
   // 2. Gắn build vào phiên bản
   await api("PATCH", `/v1/appStoreVersions/${target.id}/relationships/build`, { data: { type: "builds", id: b.id } });
   console.log(`Đã gắn build ${b.build} vào phiên bản ${version}`);
+  // 2b. Phase 109: thêm trang cho ngôn ngữ mới (ja, ko, fr-FR, de-DE) nếu chưa có
+  await ensureLocales(appId, target.id);
   // 3. Điền "What's new" cho từng ngôn ngữ đã có
   const locs = await api("GET", `/v1/appStoreVersions/${target.id}/appStoreVersionLocalizations?limit=50`);
   for (const l of locs.data || []) {

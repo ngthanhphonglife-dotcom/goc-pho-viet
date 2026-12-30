@@ -5,7 +5,7 @@ import os, sys
 from PIL import Image
 src = sys.argv[1]
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web-only")
-for i in range(1, 11):
+for i in (4, 6):   # các ảnh còn lại nay chụp bằng tests/site-media.spec.ts + tools/site_media.py
     p = os.path.join(src, f"shot-{i}.png")
     if not os.path.exists(p): continue
     im = Image.open(p).convert("RGB")

@@ -3,6 +3,7 @@ import { formatClock, formatMoney, weekdayOf, newGameState, type GameStateData }
 import { SAVER_OFF, SAVER_ON, saverOn, type SettingsService } from "../core/settings";
 import type { Settings } from "../core/settings";
 import { ICONS, UI_ART, button, el, img, nextFrame, wait } from "./dom";
+import { LANGS, LANG_NAME, type Lang } from "../i18n/lang";
 import { sfx } from "../core/Sfx";
 import { voice, VOICE_ENABLED } from "../core/Voice";
 import { portraitFile } from "../data/portraitIds";
@@ -421,7 +422,7 @@ export class SettingsPanel extends Modal {
   private onMenu: (() => void) | null = null;
   private onSave: (() => void) | null = null;
   /** Người chơi chọn ngôn ngữ khác (Boot lưu game rồi tải lại trang). */
-  onLang: ((lang: "vi" | "en") => void) | null = null;
+  onLang: ((lang: Lang) => void) | null = null;
   private saveBtn!: HTMLButtonElement;
   private replayBtn!: HTMLButtonElement;
   private benchBtn!: HTMLButtonElement;
@@ -557,8 +558,9 @@ export class SettingsPanel extends Modal {
       el("span", "set-label", row, "Ngôn ngữ");
       const box = el("div", "seg", row);
       box.dataset.notr = "1";
-      for (const [v, text] of [["vi", "Tiếng Việt"], ["en", "English"]] as const) {
-        const b = el("button", "seg-btn", box, text);
+      for (const v of LANGS) {
+        const b = el("button", "seg-btn", box, LANG_NAME[v]);
+        b.lang = v;
         b.type = "button";
         b.dataset.lang = v;
         b.addEventListener("click", () => { if (settings.value.lang !== v) this.onLang?.(v); });

@@ -7,6 +7,12 @@ export const REP_LEVELS: RepLevel[] = [
   { level: 3, name: "Quen thuộc", need: 90, unlocks: ["Món mới: Trà đào", "Shipper ghé mua mang đi", "Khu mới trên bản đồ: Công viên Hiên Nhà"] },
   { level: 4, name: "Đông khách", need: 180, unlocks: ["Khách tip thêm 1.000đ mỗi ly Ngon trở lên", "Khu mới trên bản đồ: Bờ sông"] },
   { level: 5, name: "Nổi tiếng khu phố", need: 300, unlocks: ["Khách tip thêm 2.000đ mỗi ly Ngon trở lên"] },
+  // 0.110.0 (Phase 108): từ một chiếc xe thành chuỗi quán
+  { level: 6, name: "Cả phường nhắc tên", need: 480, unlocks: ["Chuỗi quán: mở Quán cổng trường"] },
+  { level: 7, name: "Đi đâu cũng gặp", need: 720, unlocks: ["Chuỗi quán: mở Quán bến xe", "Nâng quán trong chuỗi lên mức 2", "Khách tip thêm 3.000đ mỗi ly Ngon trở lên"] },
+  { level: 8, name: "Có tiếng khắp quận", need: 1040, unlocks: ["Chuỗi quán: mở Quán chợ đêm", "Nâng quán trong chuỗi lên mức 3"] },
+  { level: 9, name: "Niềm tự hào Hiên Nhà", need: 1450, unlocks: ["Chuỗi quán: mở Quán trung tâm", "Khách tip thêm 4.000đ mỗi ly Ngon trở lên"] },
+  { level: 10, name: "Huyền thoại cà phê vỉa hè", need: 2000, unlocks: ["Cả chuỗi đông khách thêm 15%"] },
 ];
 export const MAX_LEVEL = REP_LEVELS.length;
 
@@ -34,7 +40,7 @@ export function progress(s: { reputation: number; repLevel?: number }): { ratio:
 }
 
 /** Tip thêm theo cấp cho ly Ngon trở lên. */
-export const tipBonus = (level: number): number => (level >= 5 ? 2000 : level >= 4 ? 1000 : 0);
+export const tipBonus = (level: number): number => (level >= 9 ? 4000 : level >= 7 ? 3000 : level >= 5 ? 2000 : level >= 4 ? 1000 : 0);
 
 /** Loại khách ghé quán theo cấp. */
 export function customerTypes(level: number): ("office" | "student" | "shipper" | "casual")[] {

@@ -58,7 +58,73 @@ export const QUESTS: Record<string, QuestDef> = {
   "rep-280": {
     id: "rep-280", title: "Đạt 280 uy tín", giver: "player", giverName: "Mục tiêu của quán",
     desc: "Trở thành quán cà phê nổi tiếng nhất phố Hiên Nhà (uy tín Lv.5).", steps: [], count: { key: "rep", target: 280 },
-    reward: { money: 300_000, reputation: 5 }, kind: "main",
+    reward: { money: 300_000, reputation: 5 }, kind: "main", next: "rep-480",
+  },
+  // 0.110.0 (Phase 108): từ Lv.6, dựng chuỗi quán
+  "rep-480": {
+    id: "rep-480", title: "Đạt 480 uy tín", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Cả phường nhắc tên quán bạn (uy tín Lv.6).", steps: [], count: { key: "rep", target: 480 },
+    reward: { money: 300_000, reputation: 5 }, kind: "main", next: "chain-1",
+  },
+  "chain-1": {
+    id: "chain-1", title: "Mở quán thứ hai của bạn", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Vào Quầy hàng, Kế hoạch lớn, Chuỗi quán để mở Quán cổng trường.", steps: [], count: { key: "chain-sites", target: 1 },
+    reward: { money: 500_000, reputation: 8 }, kind: "main", next: "chain-cups-200",
+  },
+  "chain-cups-200": {
+    id: "chain-cups-200", title: "Chuỗi quán bán 200 ly", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Chọn món khách đang thích và ghé thăm để quán giữ nề nếp.", steps: [], count: { key: "chain-cups", target: 200 },
+    reward: { money: 500_000, reputation: 8 }, kind: "main", next: "rep-720",
+  },
+  "rep-720": {
+    id: "rep-720", title: "Đạt 720 uy tín", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Đi đâu cũng gặp người biết quán (uy tín Lv.7).", steps: [], count: { key: "rep", target: 720 },
+    reward: { money: 400_000, reputation: 5 }, kind: "main", next: "chain-up-2",
+  },
+  "chain-up-2": {
+    id: "chain-up-2", title: "Nâng một quán lên mức 2", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Quán rộng hơn, đón thêm khách.", steps: [], count: { key: "chain-level", target: 2 },
+    reward: { money: 600_000, reputation: 8 }, kind: "main", next: "chain-2",
+  },
+  "chain-2": {
+    id: "chain-2", title: "Có 2 quán trong chuỗi", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Quán bến xe đông khách từ sáng sớm.", steps: [], count: { key: "chain-sites", target: 2 },
+    reward: { money: 800_000, reputation: 10 }, kind: "main", next: "rep-1040",
+  },
+  "rep-1040": {
+    id: "rep-1040", title: "Đạt 1.040 uy tín", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Có tiếng khắp quận (uy tín Lv.8).", steps: [], count: { key: "rep", target: 1040 },
+    reward: { money: 600_000, reputation: 5 }, kind: "main", next: "chain-3",
+  },
+  "chain-3": {
+    id: "chain-3", title: "Có 3 quán trong chuỗi", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Quán chợ đêm cuối tuần rất đông.", steps: [], count: { key: "chain-sites", target: 3 },
+    reward: { money: 1_000_000, reputation: 10 }, kind: "main", next: "chain-cups-3000",
+  },
+  "chain-cups-3000": {
+    id: "chain-cups-3000", title: "Chuỗi quán bán 3.000 ly", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Giữ các quán đều tay, ngày nào cũng có lời.", steps: [], count: { key: "chain-cups", target: 3000 },
+    reward: { money: 1_200_000, reputation: 10 }, kind: "main", next: "rep-1450",
+  },
+  "rep-1450": {
+    id: "rep-1450", title: "Đạt 1.450 uy tín", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Niềm tự hào của phố Hiên Nhà (uy tín Lv.9).", steps: [], count: { key: "rep", target: 1450 },
+    reward: { money: 800_000, reputation: 5 }, kind: "main", next: "chain-4",
+  },
+  "chain-4": {
+    id: "chain-4", title: "Có đủ 4 quán trong chuỗi", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Quán trung tâm là quán lớn nhất của bạn.", steps: [], count: { key: "chain-sites", target: 4 },
+    reward: { money: 2_000_000, reputation: 15 }, kind: "main", next: "chain-up-3",
+  },
+  "chain-up-3": {
+    id: "chain-up-3", title: "Nâng một quán lên mức 3", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Một quán lớn nhất, đẹp nhất.", steps: [], count: { key: "chain-level", target: 3 },
+    reward: { money: 2_000_000, reputation: 15 }, kind: "main", next: "rep-2000",
+  },
+  "rep-2000": {
+    id: "rep-2000", title: "Đạt 2.000 uy tín", giver: "player", giverName: "Mục tiêu của quán",
+    desc: "Từ một chiếc xe thành huyền thoại cà phê vỉa hè (uy tín Lv.10).", steps: [], count: { key: "rep", target: 2000 },
+    reward: { money: 3_000_000, reputation: 0 }, kind: "main",
   },
   "talk-chu-tu": {
     id: "talk-chu-tu", title: "Nói chuyện với chú Tư sửa xe", giver: "chutu", giverName: "Chú Tư",
@@ -102,6 +168,9 @@ export class QuestSystem {
     if (!this.isNew(id)) return;
     this.state.update((s) => { s.quests = [this.row(QUESTS[id], 0), ...s.quests]; });
   }
+
+  /** Save cũ đã xong chuỗi nhiệm vụ chính của bản trước: nhận tiếp nhiệm vụ mới thêm. */
+  resume(): void { for (const d of this.completed) if (d.next && this.isNew(d.next)) this.accept(d.next); }
 
   /**
    * Báo một sự kiện (nói chuyện / ghé thăm). Trả về các nhiệm vụ vừa đủ điều kiện hoàn thành

@@ -14,6 +14,7 @@ export default defineConfig({
   use: {
     actionTimeout: 40_000,   // một cú chạm không trúng nút thì báo lỗi ngay, không treo cả bộ kiểm thử 15 phút
     baseURL: "http://localhost:4173/", launchOptions: chromium,
+    locale: "vi-VN",   // game chọn ngôn ngữ theo máy (Phase 109) → bài kiểm thử chạy bằng tiếng Việt trừ khi tự đặt khác
   },
   webServer: { command: "npx vite preview --port 4173 --strictPort", url: "http://localhost:4173/", reuseExistingServer: true },
   projects: [

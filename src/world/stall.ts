@@ -11,4 +11,4 @@ export const STAND_SPOTS: { x: number; y: number; dir: 1 | -1 }[] = [{ x: 1024, 
  * 0.101.107: đi một chiều quanh xe. Lối trước bánh xe (y 1738–1772) chỉ vừa một người nên dành cho khách cầm ly đi về bên trái;
  * khách tới từ bên trái đi vòng phía sau xe (dải trống trước cửa tiệm) rồi nhập vào hàng chờ bên phải.
  */
-export const AROUND = { /** rẽ lên dải sau từ đây, trước khi tới chỗ khách đứng uống */ up: 760, left: 1490, right: 2010, back: 1536, front: 1768 };
+export const AROUND = { /** rẽ lên dải sau từ đây, trước khi tới chỗ khách đứng uống */ up: 760, left: 1490, right: 2010, /** 0.110.1: 1536 → 1432: hẳn sau lưng người bán (mái vải xếp lớp ở 1530), trước đây khách bước ngay trong lòng xe */ back: 1432, front: 1768 };

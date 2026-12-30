@@ -40,7 +40,7 @@ test("0.35: cư dân tự ghé quầy khi thèm cà phê, nhớ được phục 
   await G(page, "(mind('hoang').coffees = 2, mind('hoang').needs.coffee = 99, step(1), 0)");
   expect(await G(page, "[mind('hoang').plan, M.thought(mind('hoang'))]")).toEqual([null, "Hôm nay uống đủ cà phê rồi."]);
   // để khách chờ tới bỏ đi → cảm nhận −2, lần sau nghĩ tới chỗ khác
-  await G(page, "(mind('lan').needs.coffee = 99, mind('lan').c.wx = 1700, step(1), 0)");
+  await G(page, "(mind('lan').needs.coffee = 99, mind('lan').c.wx = 1700, window.__gpv.world.life.agent('lan').rest = 0, step(1), 0)");
   await G(page, "(() => { const cu = C.list.find((c) => c.who === 'lan'); cu.state = 'waiting'; cu.path = []; cu.patience = 0.01; })()");
   await G(page, "(step(5), 0)");
   expect(await G(page, "[mind('lan').opinion, mind('lan').c.visible, mind('lan').last.includes('bỏ đi')]")).toEqual([-2, true, true]);

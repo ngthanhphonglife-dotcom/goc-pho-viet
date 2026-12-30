@@ -21,6 +21,8 @@ export interface DayStats {
   staffPay?: Record<string, number>;
   /** Phase 42: số liệu xe thứ hai hôm nay. */
   cart2?: import("./Cart2").Cart2Day;
+  /** Phase 108: sổ chuỗi quán, chốt lúc xem sổ cuối ngày. */
+  chain?: import("./Chain").ChainDay;
   /** Phase 44: đơn giao hàng hôm nay. */
   delivery?: import("./Delivery").DeliveryDay;
   /** Phase 51: khách ngồi lại, ly mang ra bàn, bàn đã dọn hôm nay. */
@@ -30,7 +32,7 @@ export interface DayStats {
   /** Phase 56: khách vãng lai sang quán đối diện hôm nay. */
   rival?: number;
 }
-export interface DayRecord { day: number; revenue: number; tips: number; cost: number; profit: number; cups: number; upkeep?: number; wage?: number; cakes?: number; service?: number; cart2?: { cups: number; revenue: number; tips: number; upkeep: number }; delivery?: { orders: number; paid: number; fee: number; failed: number }; tables?: { sat: number; served: number; cleaned: number }; rival?: number }
+export interface DayRecord { day: number; revenue: number; tips: number; cost: number; profit: number; cups: number; upkeep?: number; wage?: number; cakes?: number; service?: number; cart2?: { cups: number; revenue: number; tips: number; upkeep: number }; chain?: { shops: number; cups: number; net: number; rep: number }; delivery?: { orders: number; paid: number; fee: number; failed: number }; tables?: { sat: number; served: number; cleaned: number }; rival?: number }
 export const HISTORY_MAX = 7;
 export const HOURS = 18;
 
@@ -63,10 +65,11 @@ export function summarize(s: Readonly<GameStateData>): Summary {
   // Phase 42: xe thứ hai — doanh thu, tip đã vào ví lúc bán; chi phí giữ xe trừ cuối ngày nếu hôm nay có bán
   const c2 = t.cart2 && t.cart2.cups ? { cups: t.cart2.cups, revenue: t.cart2.revenue, tips: t.cart2.tips, upkeep: s.cart2?.branch ? BRANCH.upkeep : CART2.upkeep } : undefined;
   const c2net = c2 ? c2.revenue + c2.tips - c2.upkeep : 0;
+  const ch = t.chain ? { shops: Object.keys(t.chain.per).length, cups: t.chain.cups, net: t.chain.net, rep: t.chain.rep } : undefined;
   // Phase 44: đơn giao hàng — tiền (đã trừ phí ứng dụng) vào ví lúc shipper lấy đơn
   const dl = t.delivery && (t.delivery.orders || t.delivery.failed) ? { ...t.delivery } : undefined;
   return {
-    day: s.day, revenue: t.revenue, tips: t.tips, cost, upkeep, ...(wage ? { wage } : {}), ...(c2 ? { cart2: c2 } : {}), ...(dl ? { delivery: dl } : {}), ...(t.tables && (t.tables.sat || t.tables.served) ? { tables: { ...t.tables } } : {}), ...(t.rival ? { rival: t.rival } : {}), ...(t.cakes ? { cakes: t.cakes } : {}), ...(t.service ? { service: t.service } : {}), profit: t.revenue + t.tips - cost - upkeep - wage - (t.service ?? 0) + c2net + (dl?.paid ?? 0), cups: t.cups,
+    day: s.day, revenue: t.revenue, tips: t.tips, cost, upkeep, ...(wage ? { wage } : {}), ...(c2 ? { cart2: c2 } : {}), ...(ch ? { chain: ch } : {}), ...(dl ? { delivery: dl } : {}), ...(t.tables && (t.tables.sat || t.tables.served) ? { tables: { ...t.tables } } : {}), ...(t.rival ? { rival: t.rival } : {}), ...(t.cakes ? { cakes: t.cakes } : {}), ...(t.service ? { service: t.service } : {}), profit: t.revenue + t.tips - cost - upkeep - wage - (t.service ?? 0) + c2net + (ch?.net ?? 0) + (dl?.paid ?? 0), cups: t.cups,
     served: t.happy + t.okay, happy: t.happy, okay: t.okay, lost: t.lost,
     satisfaction: total ? Math.round((t.happy / total) * 100) : null,
     repDelta: s.reputation - (t.repStart ?? s.reputation), best, byHour,

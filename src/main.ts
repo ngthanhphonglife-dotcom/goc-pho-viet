@@ -5,7 +5,7 @@ import { brandLabel, brandLines } from "./core/Story";
 import { Perf, advise, lowerQuality, slowBelow } from "./core/Perf";
 import { BONUS_MAX, MONEY_MAX, RATE_MAX, REP_SALES_DAILY, UPKEEP, bonusOf, cleanMoney, costOf, finalRate, priceTable, upkeepOf } from "./data/economy";
 import { simulate } from "./sim/economy";
-import { getLang, initI18n, tr, untranslated } from "./i18n";
+import { fallbacks, getLang, initI18n, tr, untranslated } from "./i18n";
 import { fitTexts } from "./ui/MasterUI";
 import { checksum } from "./core/save";
 import { ambience, chances, mix } from "./core/Ambience";
@@ -29,14 +29,14 @@ import { installViewportFallback, installViewportSettle } from "./ui/viewport";
 
 const $ = (id: string) => document.getElementById(id)!;
 // Phase 23: ngôn ngữ phải biết trước khi dựng giao diện
-initI18n(() => fitTexts(document.body));
+const dictReady = initI18n(() => fitTexts(document.body));
 installViewportFallback();
 installViewportSettle();
-const boot = new Boot({ app: $("app"), world: $("world"), ui: $("ui"), screens: $("screens"), controls: $("controls") });
+let boot: Boot;
 
 // cổng kiểm tra cho test tự động (không ảnh hưởng người chơi)
 const hook = {
-  boot,
+  get boot() { return boot; },
   get state() { return boot.state; },
   get ui() { return boot.ui; },
   get world() { return boot.world; },
@@ -55,7 +55,7 @@ const hook = {
   get seasons() { return boot.seasons; },
   get saves() { return boot.saves; },
   economy: { priceTable, costOf, finalRate, bonusOf, cleanMoney, upkeepOf, simulate, RATE_MAX, BONUS_MAX, REP_SALES_DAILY, MONEY_MAX, UPKEEP },
-  forecast, checksum, tr, getLang, untranslated,
+  forecast, checksum, tr, getLang, untranslated, fallbacks,
   ambience, mix, chances, brewSound,
   get achievements() { return boot.achievements; },
   get tutorial() { return boot.tutorial; },
@@ -93,7 +93,12 @@ const hook = {
 };
 (window as unknown as { __gpv: typeof hook }).__gpv = hook;
 
-boot.start().then(() => { hook.ready = true; }).catch((e) => console.error(e));
+function start(): void {
+  boot = new Boot({ app: $("app"), world: $("world"), ui: $("ui"), screens: $("screens"), controls: $("controls") });
+  boot.start().then(() => { hook.ready = true; }).catch((e) => console.error(e));
+}
+// Phase 109: tiếng Nhật, Hàn, Pháp, Đức tải tệp dịch trước rồi mới dựng game; tiếng Việt và tiếng Anh dựng ngay
+if (dictReady) void dictReady.then(start); else start();
 
 // PWA: service worker (chỉ bản build, tránh cache khi đang phát triển)
 if ("serviceWorker" in navigator && import.meta.env.PROD && import.meta.env.MODE !== "app") {

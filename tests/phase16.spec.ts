@@ -49,7 +49,7 @@ test("Phase 16: túi đồ, hồ sơ (đổi tên, số liệu cả đời), th�
   await expect(bag.locator('[data-stat="rep"]')).toContainText("Lv.1 — Quán mới");
   await expect(bag.locator('[data-stat="stall"]')).toContainText("Lv.1 — Xe cà phê nhỏ");
   await expect(bag.locator('[data-stat="cups"]')).toContainText("0");
-  await expect(bag.locator('[data-stat="ach"]')).toContainText("0/24");
+  await expect(bag.locator('[data-stat="ach"]')).toContainText("0/28");
   await inView(page, "Hồ sơ");
   await bag.locator('[data-field="name"]').fill(" Phong  Cà Phê ");
   await bag.locator('[data-field="name"]').dispatchEvent("change");
@@ -96,8 +96,8 @@ test("Phase 16: túi đồ, hồ sơ (đổi tên, số liệu cả đời), th�
   await G(page, "(biz.addReady('den', 2), b.decor.buy('pot_flower'), b.decor.place('pot_flower'), b.showDecor())");
   await page.locator('[data-action="inventory"]').tap();
   await tab("achievements");
-  await expect(bag.locator('[data-ach="count"]')).toContainText("8/24");
-  await expect(bag.locator(".ach-card")).toHaveCount(24);
+  await expect(bag.locator('[data-ach="count"]')).toContainText("8/28");
+  await expect(bag.locator(".ach-card")).toHaveCount(28);
   await expect(bag.locator(".ach-card.got")).toHaveCount(8);
   expect(await bag.locator(".ach-card").evaluateAll((els) => els.slice(0, 8).every((e) => e.classList.contains("got")))).toBe(true);
   await expect(bag.locator('[data-ach="cups-200"]')).toContainText("60/200");
@@ -110,7 +110,7 @@ test("Phase 16: túi đồ, hồ sơ (đổi tên, số liệu cả đời), th�
   await expect(bag.locator('[data-stat="cups"]')).toContainText("60");
   await expect(bag.locator('[data-stat="revenue"]')).toContainText("1.200.000đ");
   await expect(bag.locator('[data-stat="rep"]')).toContainText("Lv.3 — Quen thuộc");
-  await expect(bag.locator('[data-stat="ach"]')).toContainText("8/24");
+  await expect(bag.locator('[data-stat="ach"]')).toContainText("8/28");
   // Túi đồ có ly pha sẵn và đồ trang trí
   await tab("bag");
   await expect(bag.locator('[data-bag="cup:0"]')).toContainText("Cà phê đen");

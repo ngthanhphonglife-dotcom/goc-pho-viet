@@ -11,7 +11,8 @@ Mẫu chuẩn: reel "Góc Phố Việt đang cập nhật". Áp dụng cho reel,
 - **Giọng:** gần gũi, vui, 1–2 emoji. Game trả phí nên không viết "miễn phí". Không hứa ngày ra mắt, chỉ nói điều có thật trong game.
 
 ## Reel
-- 1080×1920, 60 hình/giây, khoảng 20–30 giây, có nhạc và tiếng động của game, khớp nhịp 100 bpm.
+- **Nhịp đủ chậm để đọc** (chủ app nhắc 29/12/2026 "clip hơi nhanh"): mỗi cảnh có chữ hoặc bảng của game đứng yên ít nhất 2,4 giây, cảnh có hai thao tác 3,6 giây; chuyển cảnh khoảng 0,9 giây. Nhiều cảnh thì kéo dài reel (tới 35 giây) hoặc bớt cảnh, không cắt ngắn từng cảnh.
+- 1080×1920, 60 hình/giây, khoảng 20–35 giây, có nhạc và tiếng động của game, khớp nhịp 100 bpm.
 - Một ý tưởng dẫn suốt reel (lần này là thanh tải), không phải các cảnh rời ghép lại.
 - Chuyển cảnh bằng đồ vật trong thế giới game (cửa cuốn, cà phê dâng, vòng tròn mở từ ly), không cắt hay mờ dần kiểu mặc định.
 - Chuyển động có nảy và lắng; xe cộ, người đi bộ, thời tiết đều sống. Chữ hiện ngay khung đầu, khung cuối giữ ít nhất 2,5 giây.
@@ -35,7 +36,11 @@ Xem khung hình cỡ thật ở chỗ nhiều chi tiết nhất; nhân vật đ�
 3. Trong thư mục làm việc: `python3 on_dinh.py clipA` khử rung; sửa `comp.js` (hình) và `audio.html` (nhạc).
 4. `node render.mjs still 0,5,10` xem mẫu; `node render.mjs v 0 864 out/p1.mp4` dựng từng nửa; `node audio.mjs` ra nhạc; ghép bằng ffmpeg, âm lượng -14 LUFS.
 
+Quay đúng bản đang phát hành khi bản trên `main` đã đi trước: mở mã của bản đó bằng `git worktree` rồi quay ở đó (xem `tools/page/reel_ban117/README.md`).
+
 Lỗi game đã biết khi quay: mặt trăng ban đêm có mảng xám (`Atmosphere.ts`, sửa ở 1.16); nếu chưa sửa thì xoá mặt trăng khỏi khung.
+
+**Dùng bộ dựng này, không dùng các script Python 24 hình/giây** (`demo_*.py`, `noel_*.py`): người dùng đã nhắc 26/12/2026 là phải làm theo kiểu reel mẫu (bảng gỗ, cửa cuốn, 60 hình/giây, nhạc game). Mẫu gọn nhất để sao chép: `tools/page/reel_ban116`; mẫu mới nhất: `tools/page/reel_ban118`.
 
 ## Đã làm
 | Ngày | Loại | Ý tưởng | Chuyển cảnh |
@@ -48,3 +53,10 @@ Lỗi game đã biết khi quay: mặt trăng ban đêm có mảng xám (`Atmosp
 | 24/12/2026 | Tin | Video icon do Apple tạo, "Cập nhật ngày 24 tháng 12" | Không chỉnh |
 | 24/12/2026 | Reel | Top 1 trò chơi trả phí: lướt lên đầu bảng (`tools/page/reel_top_1`) | Đẩy lên, phiếu lật thành cửa sổ, ảnh kỷ niệm có đèn chớp |
 | 24/12/2026 | Reel | Top 1, bản đêm: cả phố bật đèn, dây đèn xếp thành số 1 trên trời (`tools/page/reel_top_1_dem`) | Một mạch máy quay lên trời rồi hạ xuống phố |
+| 26/12/2026 | Reel | Bản 1.16 "phố thoáng hơn": ba bảng gỗ treo từ trên xuống, mỗi bản vá một bảng (`tools/page/reel_ban116`) | Cửa cuốn kéo lên và hạ xuống, icon rơi, bốn cư dân đi vào |
+| 28/12/2026 | Reel | Ra mắt 1.17 "Quán mình mở cửa rồi!": vào quán đứng quầy, pha và đưa ly theo nhịp (`tools/page/reel_ban117`) | Máy quay bay qua khe cửa vào quán, hoá đơn in ra làm màn kết, đóng dấu "ĐÃ MỞ CỬA" |
+| 28/12/2026 | Bài ảnh | "Vào quán, đứng quầy bán!": ba khách trước quầy, thẻ icon báo bản 1.17 | Bảng gỗ treo dây |
+| 28/12/2026 | Tin | "Pha cho ai trước đây?": ba khách đánh số 1, 2, 3 (gắn nhãn dán bình chọn) | Bảng gỗ, ba số |
+| 29/12/2026 | Reel | Ra mắt 1.18 "Phố mình có 8 cánh cửa": cả nhà tối mở mặt trước, tới phòng nào đèn phòng đó bật, đóng dấu đúng phách (`tools/page/reel_ban118`, 34 giây) | Máy quay lướt từ phòng này sang phòng kia trong một ngôi nhà cắt lớp, kéo ra thấy cả nhà sáng đèn với 8 dấu đỏ |
+| 29/12/2026 | Bài ảnh | "Vào được 8 căn nhà rồi!": ngôi nhà cắt lớp sáng đèn, mỗi phòng một dấu đỏ | Bảng gỗ, thẻ icon |
+| 29/12/2026 | Tin | "Bạn vào nhà nào trước?": tám phòng đánh số 1–8 (gắn nhãn dán đặt câu hỏi) | Bảng gỗ, tám số |

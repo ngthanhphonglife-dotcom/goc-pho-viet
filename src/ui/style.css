@@ -54,7 +54,7 @@ html, body {
 }
 
 body {
-  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-family: "Be Vietnam Pro", system-ui, "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans JP", "Noto Sans KR", sans-serif;
   font-weight: 500;
   color: var(--ink);
 }
@@ -65,6 +65,7 @@ body {
   height: calc(var(--dvh) * 100);
   margin: 0 auto;
   overflow: hidden;
+  overflow: clip;   /* 0.112.0: khung game không bao giờ bị cuộn lệch, kể cả khi trình duyệt tự kéo tới một nút */
   background: #cfe8f3;
 }
 
@@ -448,3 +449,15 @@ body {
 
 @supports (height: 1dvh) { :root { --dvh: 1dvh; } }
 
+
+/* ---- Phase 109: chữ Nhật, Hàn, Pháp, Đức ---- */
+html:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+html:lang(ja) body { line-break: strict; overflow-wrap: break-word; }
+html:lang(fr) body, html:lang(de) body { overflow-wrap: break-word; }
+
+/* 0.112.0 — nút nhỏ trên màn chơi: hình giữ nguyên, vùng chạm nới ra khoảng 40–44px cho dễ bấm */
+.add-money::after, .quest-toggle::after, .settings-btn::after { content: ""; position: absolute; inset: -10px; }
+.settings-btn::after { inset: -10px 0 -12px -8px; }   /* không thò ra ngoài mép màn hình: trang sẽ bị đẩy lệch */
+.add-money::after { inset: -12px -8px -12px -14px; }
+.quest-toggle::after { inset: -8px -8px -10px -14px; }
+@media (orientation: landscape) { .add-money::after { inset: -13px -8px -13px -18px; } .settings-btn::after { inset: -8px 0 -8px -12px; } }

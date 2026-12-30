@@ -26,7 +26,7 @@ export class ReputationPanel extends Modal {
       row.dataset.level = String(l.level);
       el("span", "rep-lv", row, l.level <= lv ? "✓" : "🔒");
       const c = el("div", "rep-rowtxt", row);
-      el("strong", "", c, `Lv.${l.level} — ${l.name}` + (l.need ? ` (${l.need} điểm)` : ""));
+      el("strong", "", c, `Lv.${l.level} — ${l.name}` + (l.need ? ` (${l.need.toLocaleString("vi-VN")} điểm)` : ""));
       el("span", "", c, l.unlocks.join(" · "));
     }
     el("p", "note", this.body, "Khách vui thì tăng, khách bỏ đi thì giảm. Cấp đã đạt không tụt.");
@@ -34,6 +34,8 @@ export class ReputationPanel extends Modal {
     if (this.onBrand) button("", row, "Thương hiệu quán", this.onBrand).dataset.panel = "brand";   // Phase 37
     button("primary", row, "Đóng", () => this.close()).dataset.panel = "close";
     this.open();
+    const now = list.querySelector<HTMLElement>(".now"), box = list.scrollHeight > list.clientHeight + 4 ? list : this.body;   // 0.110.0: mười cấp, cuộn tới cấp đang có
+    if (now) box.scrollTop = Math.max(0, now.offsetTop - box.offsetTop - box.clientHeight / 2 + now.offsetHeight / 2);
   }
 }
 

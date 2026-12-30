@@ -9,6 +9,9 @@ function when(iso?: string): string {
   return d && !Number.isNaN(d.getTime()) ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}` : "";
 }
 
+/** Đang chạy trong app (khung Capacitor), không phải trình duyệt. */
+const inApp = (): boolean => (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() ?? location.protocol === "capacitor:";
+
 export interface SavesActions {
   /** Chơi tiếp ván ở ô này. */
   play(slot: number): void;
@@ -128,11 +131,16 @@ export class SavesPanel extends Modal {
     }
   }
 
+  /**
+   * Xuất file. 0.110.1: trong app iPhone, khung web không tải file xuống được (trước đây bấm vào không có gì mà vẫn báo "Đã xuất"),
+   * nên mở bảng chia sẻ của máy để người chơi tự chọn "Lưu vào Tệp", AirDrop… Trình duyệt vẫn tải file như cũ.
+   */
   private export(slot: number): void {
     const text = this.saves.exportText(slot);
     if (!text) { this.render("Ô này không có gì để xuất.", true); return; }
     const name = this.saves.exportName(slot);
     this.lastExport = { name, text };
+    if (inApp()) { void this.share(slot, name, text); return; }
     try {
       const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
       const a = document.createElement("a");
@@ -145,6 +153,19 @@ export class SavesPanel extends Modal {
       this.render(`Đã xuất ô ${slot} ra file ${name}.`);
     } catch {
       this.render("Trình duyệt không cho tải file xuống.", true);
+    }
+  }
+
+  /** Chỉ báo "đã xuất" khi máy xác nhận file đã được lưu / gửi. */
+  private async share(slot: number, name: string, text: string): Promise<void> {
+    try {
+      const files = [new File([text], name, { type: "application/json" })];
+      if (!navigator.share || !navigator.canShare?.({ files })) { this.render("Máy này chưa hỗ trợ xuất file. Ván chơi của bạn vẫn còn nguyên.", true); return; }
+      await navigator.share({ files });
+      this.render(`Đã xuất ô ${slot} ra file ${name}.`);
+    } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") this.render("Chưa xuất file. Muốn giữ file thì chọn Lưu vào Tệp.");
+      else this.render("Không mở được bảng lưu file. Hãy thử lại.", true);
     }
   }
 
