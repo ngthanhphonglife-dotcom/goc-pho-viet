@@ -281,35 +281,6 @@ async function attach(version, build) {
   }
   await syncUrls(appId, target.id, locs.data || []);
   console.log(`::notice::Phiên bản ${version} đã sẵn sàng. Việc còn lại của bạn: kiểm tra rồi bấm Add for Review.`);
-  await submitOnce(appId, target, b.build);
-}
-
-/**
- * MỘT LẦN, theo lời nhờ của chủ app trong chat 31/12/2026 05:22: gửi duyệt đúng phiên bản + build ghi trong docs/store/submit-once.json.
- * Sai số bản, sai build hay sai trạng thái thì dừng. Tệp và đoạn này được gỡ ngay sau khi gửi.
- */
-async function submitOnce(appId, target, build) {
-  const f = "docs/store/submit-once.json";
-  if (!existsSync(f)) return;
-  const want = JSON.parse(readFileSync(f, "utf8"));
-  if (want.version !== target.version || String(want.build) !== String(build)) throw new Error(`Không gửi duyệt: đang là ${target.version} (${build}), cần ${want.version} (${want.build})`);
-  const live = await api("GET", `/v1/appStoreVersions/${target.id}/build`);
-  if (String(live.data?.attributes?.version) !== String(want.build)) throw new Error(`Không gửi duyệt: App Store Connect đang gắn build ${live.data?.attributes?.version}`);
-  const open = await api("GET", `/v1/reviewSubmissions?filter[app]=${appId}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW,WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES,CANCELING`);
-  for (const r of open.data || []) console.log(`Đơn đang có: ${r.id} ${r.attributes.state}`);
-  if ((open.data || []).some((r) => r.attributes.state !== "READY_FOR_REVIEW")) throw new Error("Không gửi duyệt: còn một đơn khác chưa xong");
-  let sub = open.data?.[0];
-  if (sub) {
-    const items = await api("GET", `/v1/reviewSubmissions/${sub.id}/items?include=appStoreVersion`);
-    const ids = (items.data || []).map((i) => i.relationships?.appStoreVersion?.data?.id);
-    if (ids.some((i) => i !== target.id)) throw new Error("Không gửi duyệt: đơn nháp có mục khác ngoài phiên bản này");
-    if (!ids.length) await api("POST", "/v1/reviewSubmissionItems", { data: { type: "reviewSubmissionItems", relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub.id } }, appStoreVersion: { data: { type: "appStoreVersions", id: target.id } } } } });
-  } else {
-    sub = (await api("POST", "/v1/reviewSubmissions", { data: { type: "reviewSubmissions", attributes: { platform: "IOS" }, relationships: { app: { data: { type: "apps", id: appId } } } } })).data;
-    await api("POST", "/v1/reviewSubmissionItems", { data: { type: "reviewSubmissionItems", relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub.id } }, appStoreVersion: { data: { type: "appStoreVersions", id: target.id } } } } });
-  }
-  const done = await api("PATCH", `/v1/reviewSubmissions/${sub.id}`, { data: { type: "reviewSubmissions", id: sub.id, attributes: { submitted: true } } });
-  console.log(`::notice::ĐÃ GỬI DUYỆT ${target.version} (${build}): ${done.data?.attributes?.state}`);
 }
 
 const [cmd, a1, a2] = process.argv.slice(2);
