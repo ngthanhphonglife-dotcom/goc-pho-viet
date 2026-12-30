@@ -1,0 +1,4 @@
+import {createRequire} from 'module';import http from 'http';import fs from 'fs';const {chromium}=createRequire('/home/claude/goc-pho-viet/package.json')('@playwright/test');const R=process.cwd(),mt={html:'text/html',js:'text/javascript',png:'image/png',jpg:'image/jpeg',woff2:'font/woff2',json:'application/json'};
+const sv=http.createServer((q,s)=>fs.readFile(R+q.url.split('?')[0],(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':mt[q.url.split('.').pop()]||''});s.end(d)})).listen(0);
+const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto(`http://localhost:${sv.address().port}/page.html`);await p.evaluate(()=>window.ready);await p.addScriptTag({content:fs.readFileSync('extra.js','utf8')});
+for(const k of ['post','tin'])fs.writeFileSync(`out/${k}.png`,Buffer.from((await p.evaluate(k=>window[k](),k)).split(',')[1],'base64'));await b.close();sv.close();

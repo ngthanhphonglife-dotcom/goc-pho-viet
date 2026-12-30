@@ -1,0 +1,36 @@
+import { expect, test, type Page } from "@playwright/test";
+import { boot, type Safe } from "./helpers";
+
+// Phase 108 (0.110.0): uy tín Lv.6–10, chuỗi quán, nhiệm vụ chính nối tiếp.
+const G = (page: Page, fn: string) => page.evaluate(`(() => { const g = window.__gpv, b = g.boot, C = b.chain, st = g.state, s = g.state.value, t = g.time; return ${fn}; })()`) as Promise<any>;
+async function start(page: Page, safe: Safe, rep = 480, lv = 6, done = "[]") {
+  const errors = await boot(page, safe, { dream: true, life: true } as any);
+  await page.locator('[data-menu="new"]').tap();
+  await page.locator('[data-panel="start"]').tap();
+  await page.waitForFunction(() => (window as any).__gpv.screen === "game" && !(window as any).__gpv.boot.fader.busy);
+  await G(page, `(() => { st.update((d) => { d.money = 100_000_000; d.reputation = ${rep}; d.repLevel = ${lv}; d.completed = ${done}; d.quests = []; d.dream = { stage: "open", signed: 1, opened: 1, paidWeek: 1, ended: true }; }); t.forced = "sunny"; t.set(8, 9 * 60); })()`);
+  return errors;
+}
+
+
+test("ve", async ({ page }, info) => {
+  await start(page, info.project.metadata?.safe as Safe, 1500, 9);
+  await G(page, "(['truong','benxe','chodem','trungtam'].forEach((id) => C.openSite(id)), C.setManager('truong','bao'), C.setManager('benxe','binh'), C.setManager('chodem','tram'), C.setManager('trungtam','diep'), C.setDish('trungtam','sua'), 0)");
+  await page.addStyleTag({ content: ".toast{display:none!important} .ch-card,.ch-event{border-color:transparent!important;box-shadow:none!important;background:#fffaf0!important} .ch-tile{transition:none!important} .hide{display:none!important} .ch-dish{grid-template-columns:repeat(3,1fr)!important} .ch-acts:has(.hide){grid-template-columns:1fr!important}" });
+  const P = page.locator('.overlay[data-name="Chain"]'), shot = async (sel: string, name: string) => { await page.waitForTimeout(250); await P.locator(sel).first().scrollIntoViewIfNeeded(); await page.waitForTimeout(150); await P.locator(sel).first().screenshot({ path: `/home/claude/r120/t/${name}.png` });
+    const r = await P.locator(sel).first().evaluate((c) => { const b = c.getBoundingClientRect(); return [...c.querySelectorAll("button")].map((x) => { const q = x.getBoundingClientRect(); return [(x as HTMLElement).dataset.mgr ?? (x as HTMLElement).dataset.dish ?? (x as HTMLElement).dataset.pick ?? (x as HTMLElement).dataset.up ?? "", (q.x + q.width / 2 - b.x) / b.width, (q.y + q.height / 2 - b.y) / b.height]; }).filter((q) => q[0]); }); console.log(name, JSON.stringify(r)); };
+  const hide = (id: string, keep: string[], extra = "") => page.evaluate(([id, keep, extra]) => { const c = document.querySelector(`.overlay[data-name="Chain"] [data-site="${id}"]`)!; for (const k of [...c.children] as HTMLElement[]) { const t = k.tagName === "H4" ? "h4:" + k.textContent : k.className || k.tagName; if (!(keep as string[]).some((x) => t.includes(x))) k.classList.add("hide"); } if (extra) c.querySelectorAll(extra as string).forEach((e) => e.classList.add("hide")); }, [id, keep, extra] as const);
+  const sm = '[data-mgr="diep"],[data-mgr="tram"]';
+  // cổng trường: chọn quản lý
+  await G(page, "(b.chainPanel.show('truong'), 0)"); await hide("truong", ["ch-mgr", "h4:Quản lý"], sm); await shot('[data-site="truong"]', "s1a");
+  await G(page, "(C.setManager('truong','binh'), b.chainPanel.show('truong'), 0)"); await hide("truong", ["ch-mgr", "h4:Quản lý"], sm); await shot('[data-site="truong"]', "s1b");
+  // bến xe: món chủ lực
+  await G(page, "(C.setDish('benxe','den'), b.chainPanel.show('benxe'), 0)"); await hide("benxe", ["ch-dish", "note"]); await shot('[data-site="benxe"]', "s2a");
+  await G(page, "(C.setDish('benxe',C.liking('benxe')), b.chainPanel.show('benxe'), 0)"); await hide("benxe", ["ch-dish", "note"]); await shot('[data-site="benxe"]', "s2b");
+  // chợ đêm: cúp điện
+  await G(page, "(st.update((d) => { d.chain.event = { day: d.day, site: 'chodem', id: 'dien' }; }), b.chainPanel.show(), 0)"); await shot(".ch-event", "s3a");
+  await G(page, "(C.answer('a'), b.chainPanel.show(), 0)"); await shot(".ch-event", "s3b");
+  // trung tâm: nâng mức
+  await G(page, "(b.chainPanel.show('trungtam'), 0)"); await hide("trungtam", ["ch-head", "ch-acts"], "[data-visit]"); await shot('[data-site="trungtam"]', "s4a");
+  await G(page, "(st.update((d) => { d.reputation = 2100; d.money = 90000000; }), C.upgrade('trungtam'), b.chainPanel.show('trungtam'), 0)"); await hide("trungtam", ["ch-head", "ch-acts"], "[data-visit]"); await shot('[data-site="trungtam"]', "s4b");
+});
