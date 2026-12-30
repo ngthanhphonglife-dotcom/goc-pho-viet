@@ -461,3 +461,8 @@ html:lang(fr) body, html:lang(de) body { overflow-wrap: break-word; }
 .add-money::after { inset: -12px -8px -12px -14px; }
 .quest-toggle::after { inset: -8px -8px -10px -14px; }
 @media (orientation: landscape) { .add-money::after { inset: -13px -8px -13px -18px; } .settings-btn::after { inset: -8px 0 -8px -12px; } }
+
+/* 0.113.0 — thời tiết bằng tiếng khác thường dài hơn tiếng Việt ("Clear night", "Forte pluie"): chữ nhỏ lại, xuống dòng được, không thò ra ngoài khung */
+html:not(:lang(vi)) .weather .label { font-size: calc(20 * var(--u)); line-height: 1.05; letter-spacing: -0.02em; }
+/* 0.113.0 — iPad nằm ngang: nút trò chuyện nằm trên thanh dưới, không đè nút Trang trí */
+@media (min-aspect-ratio: 6/5) and (max-aspect-ratio: 8/5) { #controls .interact { bottom: calc(var(--safe-b) + 260 * var(--u)); right: calc(var(--safe-r) + 40 * var(--u)); } }

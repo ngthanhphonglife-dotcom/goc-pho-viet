@@ -157,9 +157,11 @@ async function uploadShot(setId, file) {
 }
 async function syncShots(loc) {
   const sets = await api("GET", `/v1/appStoreVersionLocalizations/${loc.id}/appScreenshotSets?limit=50`);
-  for (const [dir, type] of SHOT_SETS) {
+  for (const [base, type] of SHOT_SETS) {
+    // 30/12/2026: mỗi ngôn ngữ một bộ ảnh ở docs/store/<en|ja|ko|fr|de>/<iphone|ipad>; chưa có thì dùng bộ tiếng Việt
+    const own = base.replace("docs/store/", `docs/store/${loc.attributes.locale.split("-")[0]}/`), dir = existsSync(own) ? own : base;
     if (!existsSync(dir)) continue;
-    const files = readdirSync(dir).filter((f) => f.endsWith(".png")).sort().slice(0, 10).map((f) => `${dir}/${f}`);
+    const files = readdirSync(dir).filter((f) => /\.(png|jpg)$/.test(f)).sort().slice(0, 10).map((f) => `${dir}/${f}`);
     if (!files.length) continue;
     const want = files.map((f) => md5(readFileSync(f)));
     let set = (sets.data || []).find((x) => x.attributes.screenshotDisplayType === type);
