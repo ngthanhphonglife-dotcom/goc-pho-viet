@@ -13,7 +13,7 @@ window.GPV_T={
 "Run a little coffee cart on Hiên Nhà street, brew every cup by hand and get to know the neighbours.":"Tiens un petit chariot à café rue Hiên Nhà, prépare chaque tasse à la main et fais connaissance avec les voisins.",
 "Download on the App Store":"Télécharger sur l’App Store",
 "See a day in the game":"Voir une journée dans le jeu",
-"A one-time purchase. No ads, plays offline. iPhone and iPad, iOS 15.0 or later.":"Achat unique. Sans publicité, jouable hors ligne. iPhone et iPad, iOS 15.0 ou plus. Le français arrive avec la version 1.20.",
+"A one-time purchase. No ads, plays offline. iPhone and iPad, iOS 15.0 or later.":"Achat unique. Sans publicité, jouable hors ligne. iPhone et iPad, iOS 15.0 ou plus. Entièrement en français.",
 "A day on Hiên Nhà street":"Une journée rue Hiên Nhà",
 "You just quit your office job and put your savings into an old coffee cart. Every day brings work to do and people to meet.":"Tu viens de quitter ton bureau et de mettre tes économies dans un vieux chariot à café. Chaque jour, du travail et des gens à rencontrer.",
 "The first cup":"La première tasse",
@@ -414,7 +414,7 @@ window.GPV_T={
 "I want to send feedback or report a bug":"Envoyer un avis ou signaler un bug",
 "Email {0}ngthanhphong.life@gmail.com{1} with your iPhone model and iOS version. Thank you!":"Écris à {0}ngthanhphong.life@gmail.com{1} avec ton modèle d’iPhone et la version d’iOS. Merci !",
 "{0}Download on the App Store{1}":"{0}Télécharger sur l’App Store{1}",
-"The game comes in Vietnamese and English; from version 1.20 also in Japanese, Korean, French and German. It follows your device; change it under Settings › Language (the game reloads). Street signs and proper names remain Vietnamese.":"Le jeu est en vietnamien et en anglais ; la version 1.20 ajoute le japonais, le coréen, le français et l’allemand. Change dans Réglages › Langue (le jeu se recharge). Les enseignes et les noms restent en vietnamien.",
+"The game comes in six languages: Vietnamese, English, Japanese, Korean, French and German. It follows your device; change it under Settings › Language (the game reloads). Street signs and proper names remain Vietnamese.":"Le jeu existe en six langues : vietnamien, anglais, japonais, coréen, français et allemand. Change dans Réglages › Langue (le jeu se recharge). Les enseignes et les noms restent en vietnamien.",
 "{0}Six languages:{1} Japanese, Korean, French and German join Vietnamese and English, in the game and on this website.":"{0}Six langues :{1} le japonais, le coréen, le français et l’allemand rejoignent le vietnamien et l’anglais, dans le jeu et sur ce site.",
 "Back to top":"Haut de page",
 "Coming":"Bientôt",
@@ -449,5 +449,7 @@ window.GPV_T={
 "{0}A tidier Christmas:{1} lights and wreaths hang on the houses, and the wooden posts on the pavement are gone.":"{0}Un Noël mieux rangé :{1} guirlandes et couronnes sont sur les maisons, les poteaux en bois ont disparu.",
 "{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"Les {0}feux oubliés{1} près de la mairie sont retirés, et le {2}croissant de lune{3} est correct la nuit.",
 "{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}Objectif de demain :{1} chaque soir, un but à ta portée pour le lendemain, avec une récompense ; tu peux en changer.",
-"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}Nouveaux parapluies :{1} dessinés dans le style de la rue et tenus en main, ils ne cachent plus les visages."
+"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}Nouveaux parapluies :{1} dessinés dans le style de la rue et tenus en main, ils ne cachent plus les visages.",
+"On the App Store since 31/12/2026. If you already own the game, the update costs nothing extra.":"Sur l’App Store depuis le 31/12/2026. Rien à payer en plus si tu as déjà le jeu.",
+"Final testing before we send it to Apple.":"Derniers essais avant l’envoi à Apple."
 };

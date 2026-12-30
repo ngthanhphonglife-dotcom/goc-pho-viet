@@ -13,7 +13,7 @@ window.GPV_T={
 "Run a little coffee cart on Hiên Nhà street, brew every cup by hand and get to know the neighbours.":"Führ einen kleinen Kaffeewagen in der Hiên-Nhà-Straße, brüh jeden Becher von Hand und lern die Nachbarn kennen.",
 "Download on the App Store":"Im App Store laden",
 "See a day in the game":"Einen Tag im Spiel ansehen",
-"A one-time purchase. No ads, plays offline. iPhone and iPad, iOS 15.0 or later.":"Einmal kaufen. Keine Werbung, offline spielbar. iPhone und iPad, ab iOS 15.0. Deutsch gibt es ab Version 1.20.",
+"A one-time purchase. No ads, plays offline. iPhone and iPad, iOS 15.0 or later.":"Einmal kaufen. Keine Werbung, offline spielbar. iPhone und iPad, ab iOS 15.0. Komplett auf Deutsch.",
 "A day on Hiên Nhà street":"Ein Tag in der Hiên-Nhà-Straße",
 "You just quit your office job and put your savings into an old coffee cart. Every day brings work to do and people to meet.":"Du hast gerade im Büro gekündigt und dein Erspartes in einen alten Kaffeewagen gesteckt. Jeden Tag gibt es etwas zu tun und jemanden zu treffen.",
 "The first cup":"Der erste Becher",
@@ -414,7 +414,7 @@ window.GPV_T={
 "I want to send feedback or report a bug":"Feedback oder Fehler melden",
 "Email {0}ngthanhphong.life@gmail.com{1} with your iPhone model and iOS version. Thank you!":"Schreib an {0}ngthanhphong.life@gmail.com{1} mit iPhone-Modell und iOS-Version. Danke!",
 "{0}Download on the App Store{1}":"{0}Im App Store laden{1}",
-"The game comes in Vietnamese and English; from version 1.20 also in Japanese, Korean, French and German. It follows your device; change it under Settings › Language (the game reloads). Street signs and proper names remain Vietnamese.":"Das Spiel gibt es auf Vietnamesisch und Englisch; Version 1.20 bringt Japanisch, Koreanisch, Französisch und Deutsch. Ändern unter Einstellungen › Sprache (das Spiel lädt neu). Schilder und Namen bleiben vietnamesisch.",
+"The game comes in six languages: Vietnamese, English, Japanese, Korean, French and German. It follows your device; change it under Settings › Language (the game reloads). Street signs and proper names remain Vietnamese.":"Das Spiel gibt es in sechs Sprachen: Vietnamesisch, Englisch, Japanisch, Koreanisch, Französisch und Deutsch. Ändern unter Einstellungen › Sprache (das Spiel lädt neu). Schilder und Namen bleiben vietnamesisch.",
 "{0}Six languages:{1} Japanese, Korean, French and German join Vietnamese and English, in the game and on this website.":"{0}Sechs Sprachen:{1} Zu Vietnamesisch und Englisch kommen Japanisch, Koreanisch, Französisch und Deutsch, im Spiel und auf dieser Website.",
 "Back to top":"Nach oben",
 "Coming":"Demnächst",
@@ -449,5 +449,7 @@ window.GPV_T={
 "{0}A tidier Christmas:{1} lights and wreaths hang on the houses, and the wooden posts on the pavement are gone.":"{0}Aufgeräumte Weihnachten:{1} Lichter und Kränze hängen an den Häusern, die Holzpfosten sind weg.",
 "{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"{0}Übrige Ampeln{1} am Bezirksamt sind weg, und die {2}Mondsichel{3} stimmt nachts.",
 "{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}Ziel für morgen:{1} jeden Abend ein machbares Ziel für den nächsten Tag, mit Belohnung; du kannst es tauschen.",
-"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}Neue Schirme:{1} passend zur Straße gezeichnet und in der Hand gehalten, sie verdecken keine Gesichter mehr."
+"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}Neue Schirme:{1} passend zur Straße gezeichnet und in der Hand gehalten, sie verdecken keine Gesichter mehr.",
+"On the App Store since 31/12/2026. If you already own the game, the update costs nothing extra.":"Seit 31.12.2026 im App Store. Wer das Spiel hat, zahlt nichts extra.",
+"Final testing before we send it to Apple.":"Letzte Tests, bevor es an Apple geht."
 };

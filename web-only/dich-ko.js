@@ -13,7 +13,7 @@ window.GPV_T={
 "Run a little coffee cart on Hiên Nhà street, brew every cup by hand and get to know the neighbours.":"히엔냐 거리 보도에 작은 커피 수레를 열고, 한 잔씩 손으로 내리며 이웃과 친해져 보세요.",
 "Download on the App Store":"App Store에서 다운로드",
 "See a day in the game":"게임 속 하루 보기",
-"A one-time purchase. No ads, plays offline. iPhone and iPad, iOS 15.0 or later.":"한 번만 구매. 광고 없음, 오프라인 플레이. iPhone과 iPad, iOS 15.0 이상. 한국어는 1.20 버전부터 지원해요.",
+"A one-time purchase. No ads, plays offline. iPhone and iPad, iOS 15.0 or later.":"한 번만 구매. 광고 없음, 오프라인 플레이. iPhone과 iPad, iOS 15.0 이상. 한국어도 지원해요.",
 "A day on Hiên Nhà street":"히엔냐 거리의 하루",
 "You just quit your office job and put your savings into an old coffee cart. Every day brings work to do and people to meet.":"회사를 그만두고 모은 돈으로 낡은 커피 수레를 샀어요. 날마다 할 일이 있고 만날 사람이 있어요.",
 "The first cup":"첫 잔",
@@ -414,7 +414,7 @@ window.GPV_T={
 "I want to send feedback or report a bug":"의견이나 버그를 보내고 싶어요",
 "Email {0}ngthanhphong.life@gmail.com{1} with your iPhone model and iOS version. Thank you!":"{0}ngthanhphong.life@gmail.com{1}으로 iPhone 기종과 iOS 버전을 적어 보내 주세요. 고맙습니다!",
 "{0}Download on the App Store{1}":"{0}App Store에서 다운로드{1}",
-"The game comes in Vietnamese and English; from version 1.20 also in Japanese, Korean, French and German. It follows your device; change it under Settings › Language (the game reloads). Street signs and proper names remain Vietnamese.":"베트남어와 영어를 지원하고, 1.20 버전부터 일본어, 한국어, 프랑스어, 독일어가 추가돼요. 설정 › 언어에서 바꿔요(게임을 다시 불러와요). 거리 간판과 이름은 베트남어 그대로예요.",
+"The game comes in six languages: Vietnamese, English, Japanese, Korean, French and German. It follows your device; change it under Settings › Language (the game reloads). Street signs and proper names remain Vietnamese.":"베트남어, 영어, 일본어, 한국어, 프랑스어, 독일어 여섯 언어를 지원해요. 설정 › 언어에서 바꿔요(게임을 다시 불러와요). 거리 간판과 이름은 베트남어 그대로예요.",
 "{0}Six languages:{1} Japanese, Korean, French and German join Vietnamese and English, in the game and on this website.":"{0}여섯 가지 언어:{1} 베트남어와 영어에 일본어, 한국어, 프랑스어, 독일어가 더해졌어요. 게임과 이 웹사이트 모두요.",
 "Back to top":"맨 위로",
 "Coming":"곧 출시",
@@ -449,5 +449,7 @@ window.GPV_T={
 "{0}A tidier Christmas:{1} lights and wreaths hang on the houses, and the wooden posts on the pavement are gone.":"{0}깔끔해진 크리스마스:{1} 전구와 리스는 건물에 걸고, 보도의 나무 기둥은 없앴어요.",
 "{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"주민센터 옆에 {0}남아 있던 신호등{1}을 없애고, 밤의 {2}초승달{3}을 바로잡았어요.",
 "{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}내일의 목표:{1} 매일 저녁 다음 날 할 만한 목표를 하나 추천해요. 이루면 보상이 있고, 다른 목표로 바꿀 수도 있어요.",
-"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}새 우산:{1} 거리 그림에 맞춰 새로 그리고 손에 들어서 얼굴을 가리지 않아요."
+"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}새 우산:{1} 거리 그림에 맞춰 새로 그리고 손에 들어서 얼굴을 가리지 않아요.",
+"On the App Store since 31/12/2026. If you already own the game, the update costs nothing extra.":"2026년 12월 31일부터 App Store에 있어요. 이미 샀다면 추가 비용이 없어요.",
+"Final testing before we send it to Apple.":"Apple에 보내기 전 마지막으로 시험하고 있어요."
 };

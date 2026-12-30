@@ -13,7 +13,7 @@ window.GPV_T={
 "Run a little coffee cart on Hiên Nhà street, brew every cup by hand and get to know the neighbours.":"ヒエンニャー通りの歩道に小さなコーヒー屋台を出し、一杯ずつ手で淹れ、ご近所さんと仲良くなりましょう。",
 "Download on the App Store":"App Store でダウンロード",
 "See a day in the game":"ゲームの一日を見る",
-"A one-time purchase. No ads, plays offline. iPhone and iPad, iOS 15.0 or later.":"買い切り。広告なし、オフラインで遊べます。iPhone と iPad、iOS 15.0 以降。日本語はバージョン 1.20 から対応します。",
+"A one-time purchase. No ads, plays offline. iPhone and iPad, iOS 15.0 or later.":"買い切り。広告なし、オフラインで遊べます。iPhone と iPad、iOS 15.0 以降。日本語にも対応。",
 "A day on Hiên Nhà street":"ヒエンニャー通りの一日",
 "You just quit your office job and put your savings into an old coffee cart. Every day brings work to do and people to meet.":"会社を辞め、貯金で古いコーヒー屋台を買ったばかり。毎日、やることがあり、会う人がいます。",
 "The first cup":"最初の一杯",
@@ -414,7 +414,7 @@ window.GPV_T={
 "I want to send feedback or report a bug":"意見や不具合を送りたい",
 "Email {0}ngthanhphong.life@gmail.com{1} with your iPhone model and iOS version. Thank you!":"{0}ngthanhphong.life@gmail.com{1} へ、iPhone の機種と iOS のバージョンを添えてどうぞ。ありがとうございます！",
 "{0}Download on the App Store{1}":"{0}App Store でダウンロード{1}",
-"The game comes in Vietnamese and English; from version 1.20 also in Japanese, Korean, French and German. It follows your device; change it under Settings › Language (the game reloads). Street signs and proper names remain Vietnamese.":"ベトナム語と英語に対応し、バージョン 1.20 から日本語、韓国語、フランス語、ドイツ語が加わります。設定 › 言語で変えられます（ゲームを読み直します）。看板と固有名詞はベトナム語のままです。",
+"The game comes in six languages: Vietnamese, English, Japanese, Korean, French and German. It follows your device; change it under Settings › Language (the game reloads). Street signs and proper names remain Vietnamese.":"ベトナム語、英語、日本語、韓国語、フランス語、ドイツ語の6言語に対応しています。設定 › 言語で変えられます（ゲームを読み直します）。看板と固有名詞はベトナム語のままです。",
 "{0}Six languages:{1} Japanese, Korean, French and German join Vietnamese and English, in the game and on this website.":"{0}六つの言語：{1}ベトナム語と英語に、日本語、韓国語、フランス語、ドイツ語が加わりました。ゲームもこのサイトも対応しています。",
 "Back to top":"トップへ戻る",
 "Coming":"近日公開",
@@ -450,5 +450,7 @@ window.GPV_T={
 "{0}A tidier Christmas:{1} lights and wreaths hang on the houses, and the wooden posts on the pavement are gone.":"{0}すっきりしたクリスマス：{1}電飾とリースは建物に飾り、歩道の木の柱はなくしました。",
 "{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"役場のそばに{0}残っていた信号{1}を取りのぞき、夜の{2}三日月{3}を正しく直しました。",
 "{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}明日の目標：{1}毎晩、次の日にちょうどいい目標をひとつ提案。達成でごほうび、別の目標にも変えられます。",
-"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}新しい傘：{1}町の絵に合わせて描き直し、手でちゃんと持つので顔にかぶりません。"
+"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}新しい傘：{1}町の絵に合わせて描き直し、手でちゃんと持つので顔にかぶりません。",
+"On the App Store since 31/12/2026. If you already own the game, the update costs nothing extra.":"2026年12月31日から App Store で配信中。購入ずみなら追加料金なしで更新できます。",
+"Final testing before we send it to Apple.":"Apple に提出する前の最終テスト中です。"
 };
