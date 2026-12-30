@@ -71,6 +71,8 @@ export interface GameStateData {
   checkin?: import("./CheckIn").CheckInState;
   /** Phase 63: nhiệm vụ của sự kiện / mùa đang mở. */
   eventq?: import("./EventQuests").EQState;
+  /** Phase 112: mục tiêu đã chọn cho một ngày. */
+  goal?: import("./Goal").GoalState;
   /** Mức nâng cấp quầy (Phase 12): { canopy, machine, menu, seats } mỗi cái 0–3. */
   /** Đồ trang trí + kiểu quầy (Phase 13). */
   decor?: DecorState;

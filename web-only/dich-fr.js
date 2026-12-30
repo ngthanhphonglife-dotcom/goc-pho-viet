@@ -447,5 +447,6 @@ window.GPV_T={
 "{0}Messages you can see:{1} notices always show on top of open panels.":"{0}Des messages visibles :{1} ils s’affichent toujours par-dessus les panneaux.",
 "{0}More room around the cart:{1} arriving and leaving customers now take separate paths and no longer get stuck in front of it.":"{0}Plus de place autour du chariot :{1} arrivées et départs ont chacun leur passage, fini les bouchons.",
 "{0}A tidier Christmas:{1} lights and wreaths hang on the houses, and the wooden posts on the pavement are gone.":"{0}Un Noël mieux rangé :{1} guirlandes et couronnes sont sur les maisons, les poteaux en bois ont disparu.",
-"{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"Les {0}feux oubliés{1} près de la mairie sont retirés, et le {2}croissant de lune{3} est correct la nuit."
+"{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"Les {0}feux oubliés{1} près de la mairie sont retirés, et le {2}croissant de lune{3} est correct la nuit.",
+"{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}Objectif de demain :{1} chaque soir, un but à ta portée pour le lendemain, avec une récompense ; tu peux en changer."
 };

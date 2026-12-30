@@ -447,5 +447,6 @@ window.GPV_T={
 "{0}Messages you can see:{1} notices always show on top of open panels.":"{0}잘 보이는 알림:{1} 열린 창 위에 늘 표시돼요.",
 "{0}More room around the cart:{1} arriving and leaving customers now take separate paths and no longer get stuck in front of it.":"{0}수레 주변이 넓어졌어요:{1} 오는 손님과 가는 손님의 길을 나눠 앞에서 막히지 않아요.",
 "{0}A tidier Christmas:{1} lights and wreaths hang on the houses, and the wooden posts on the pavement are gone.":"{0}깔끔해진 크리스마스:{1} 전구와 리스는 건물에 걸고, 보도의 나무 기둥은 없앴어요.",
-"{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"주민센터 옆에 {0}남아 있던 신호등{1}을 없애고, 밤의 {2}초승달{3}을 바로잡았어요."
+"{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"주민센터 옆에 {0}남아 있던 신호등{1}을 없애고, 밤의 {2}초승달{3}을 바로잡았어요.",
+"{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}내일의 목표:{1} 매일 저녁 다음 날 할 만한 목표를 하나 추천해요. 이루면 보상이 있고, 다른 목표로 바꿀 수도 있어요."
 };

@@ -273,6 +273,8 @@ export class MasterUI {
   needDaily: (() => void) | null = null;
   /** Phase 63: có nhiệm vụ (hằng ngày / sự kiện) đã xong chờ nhận thưởng không. */
   hasReward: (() => boolean) | null = null;
+  /** Phase 112: mục tiêu hôm nay, hiện vào dòng còn trống khi chỉ có một nhiệm vụ chính. */
+  goal: (() => { title: string; current: number; target: number; done: boolean } | null) | null = null;
   /** Phase 49: chạm thanh sức khoẻ. */
   onEnergy: (() => void) | null = null;
   questMode: "mini" | "main" | "full" = (() => { try { const v = localStorage.getItem("gpv.questbox"); return v === "mini" || v === "full" ? v : "main"; } catch { return "main"; } })();
@@ -315,7 +317,8 @@ export class MasterUI {
     if (this.questMode === "full" && (!s.daily || s.daily.day !== s.day)) this.needDaily?.();
     const dq = this.state.value.daily;
     const side = this.questMode === "full" && dq && dq.day === s.day ? dq.items.slice(0, 3) : [];
-    const qkey = JSON.stringify([this.questMode, s.quests.slice(0, 2), side.map((d) => [d.id, d.current, d.claimed])]);
+    const goal = this.questMode !== "mini" && s.quests.length < 2 ? this.goal?.() ?? null : null;
+    const qkey = JSON.stringify([this.questMode, goal, s.quests.slice(0, 2), side.map((d) => [d.id, d.current, d.claimed])]);
     if (qkey === this.questKey) { for (const e of changed) if (e.classList.contains("fit")) fitOne(e); return; }
     this.questKey = qkey;
     r.quests.replaceChildren();
@@ -359,6 +362,15 @@ export class MasterUI {
         fill.style.width = (100 * Math.min(1, q.current / q.target)).toFixed(1) + "%";
       }
     });
+    if (goal) {
+      const row = el("div", "qrow goal" + (goal.done ? " done" : ""), r.quests);
+      row.style.top = `calc(${mainN ? 146 : 72} * var(--u))`;
+      row.dataset.goal = goal.done ? "done" : "open";
+      icon("icon_check", el("span", "box", row));
+      el("span", "qtitle fit", row, goal.title);
+      el("span", "qprog", row, goal.target >= 1000 ? `${Math.floor((100 * goal.current) / goal.target)}%` : `${goal.current}/${goal.target}`);
+      el("i", "", el("span", "bar", row)).style.width = (100 * goal.current / goal.target).toFixed(1) + "%";
+    }
     fitTexts(this.root);
   }
 }

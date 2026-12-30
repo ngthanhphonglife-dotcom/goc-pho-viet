@@ -104,6 +104,7 @@ import { World } from "../world/World";
 import type { ActionId } from "../core/actions";
 import { VERSION } from "../version";
 import { Daily } from "../core/Daily";
+import { Goals } from "../core/Goal";
 import { CheckIn, checkInDue } from "../core/CheckIn";
 import { EventQuests } from "../core/EventQuests";
 import { currentLevel, customerTypes, levelOf, tipBonus } from "../core/Reputation";
@@ -317,6 +318,7 @@ export class Boot {
   readonly seasons = new Seasons(this.state);
   /** Phase 63: điểm danh hằng ngày + nhiệm vụ sự kiện / mùa. */
   readonly checkin = new CheckIn(this.state);
+  goals!: Goals;
   readonly eventq = new EventQuests(this.state, this.seasons, () => currentLevel(this.state.value));
   seasonPanel!: SeasonPanel;
   savesPanel!: SavesPanel;
@@ -615,6 +617,12 @@ export class Boot {
     this.summaryPanel = new DaySummaryPanel(this.hosts.app);
     this.summaryPanel.brand = () => this.achievements.profile.shop;
     this.summaryPanel.recipeOf = (id) => this.biz.recipe(id);
+    // Phase 112: mục tiêu ngày mai
+    this.goals = new Goals(this.state, this.biz, this.upgrades);
+    try { if (sessionStorage.getItem("gpv.test.nogoal") === "1") this.goals.enabled = false; } catch { /* bỏ qua */ }
+    this.goals.dueTomorrow = () => (this.debt.enabled && isDueDay(this.state.value.day + 1) ? this.debt.dues().reduce((n, x) => n + x.amount, 0) : 0);
+    this.summaryPanel.goals = () => (this.goals.enabled ? { today: this.goals.now, offers: this.goals.offers(summarize(this.state.value)) } : { today: null, offers: [] });
+    this.ui.goal = () => this.goals.now;
     this.summaryPanel.market = () => this.wholesale.available();
     this.summaryPanel.roast = () => this.roast.available();
     this.fx = new Fx(this.hosts.app);
@@ -775,6 +783,7 @@ export class Boot {
     this.questLog = new QuestLogPanel(this.hosts.app, this.quests, (id) => this.state.value.quests.find((q) => q.id === id)?.current ?? 0,
       this.daily, () => this.state.value.day, (id) => this.claimDaily(id), () => this.journalPanel.show(),
       { checkin: this.checkin, events: this.eventq, onCheckIn: () => this.claimCheckIn(), onClaimEvent: (id) => this.claimEventQuest(id) });
+    this.questLog.goal = () => this.goals.now;
 
     // Phase 16: túi đồ + hồ sơ + thành tựu
     this.bagPanel = new BagPanel(this.hosts.app, this.biz, this.decor, this.achievements, () => { this.applyLook(); this.saveNow(); }, this.papers, () => this.goOffices());
@@ -950,7 +959,7 @@ export class Boot {
       this.stageTick(dt, inGame ? m : 9 * 60, kind);   // 0.42.1: Lan hát trên sân khấu nhỏ buổi tối
       // Phase 16: thành tựu — mỗi giây xét một lần khi đang chơi và không mở bảng nào
       this.achTimer -= dt;
-      if (this.achTimer <= 0) { this.achTimer = 1; if (this.achievementsAuto && inGame && !this.fader.busy && !document.querySelector(".overlay.open, .dialogue.open")) this.checkAchievements(); }
+      if (this.achTimer <= 0) { this.achTimer = 1; if (inGame && !this.fader.busy) this.checkGoal(); if (this.achievementsAuto && inGame && !this.fader.busy && !document.querySelector(".overlay.open, .dialogue.open")) this.checkAchievements(); }
       music.mood = this.screen !== "game" ? "day" : this.world.atmo.rain > 0.3 ? "rain" : isNight(m) ? "night" : this.seasons.event || tetOn() ? "festival"
         : m >= 17 * 60 ? "evening" : m >= 5 * 60 + 30 && m < 8 * 60 + 30 ? "morning" : "day";
       this.soundscape(dt, inGame ? m : 9 * 60, kind, inGame);
@@ -968,6 +977,7 @@ export class Boot {
       this.paperNotes.push(...this.events.notes(day));
       const news = this.chain.onNewDay(day);   // Phase 108
       if (news) this.paperNotes.push(news);
+      const goal = this.goals.now; if (goal) this.paperNotes.unshift(`Mục tiêu hôm nay: ${goal.title}`);
       // Phase 50: tiền thuê mặt bằng (sáng thứ Hai), sửa sang xong
       if (this.dream.enabled) {
         const r = this.dream.rentDue(day, this.state.value.money);
@@ -1814,6 +1824,7 @@ export class Boot {
     for (const p of [this.ordersPanel, this.stallPanel, this.ingredientsPanel, this.shopPanel, this.wholesalePanel, this.roastPanel, this.mentorPanel, this.weatherPanel, this.questLog, this.reputationPanel, this.upgradePanel, this.decoratePanel, this.journalPanel, this.arcsPanel, this.giftPanel, this.bagPanel, this.officesPanel, this.quizPanel, this.debtPanel, this.chainPanel]) p.close();
     this.endEdit();
     this.ui.closePlaceholder();
+    this.checkGoal();
     const book = this.chain.settle();   // Phase 108: chốt sổ chuỗi quán
     if (book) this.state.update((s) => { this.today(s).chain = book; });
     this.saveNow();
@@ -1851,6 +1862,7 @@ export class Boot {
       this.weekNote = w.notes.join(" ") + (w.repLost ? ` −${w.repLost} uy tín.` : "");
     }
     this.world.customers.clear();
+    this.goals.choose(this.goals.enabled ? this.summaryPanel.picked : null);
     this.time.ended = false;
     this.time.startNewDay();
     this.tutorialEvent("newDay");
@@ -2713,6 +2725,15 @@ export class Boot {
       this.saveNow();
     }
     return fresh.map((a) => a.id);
+  }
+
+  /** Phase 112: đạt mục tiêu hôm nay thì nhận thưởng liền. */
+  checkGoal(): void {
+    const g = this.goals.check();
+    if (!g) return;
+    sfx.play("coin");
+    this.ui.toast(`✓ Đạt mục tiêu hôm nay: +${formatMoney(g.money)}, +${g.reputation} uy tín`, 3200);
+    this.saveNow();
   }
 
   /** Phase 63: điểm danh hôm nay. */

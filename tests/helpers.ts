@@ -86,6 +86,8 @@ export async function boot(page: Page, safe?: Safe, opts: { clear?: boolean; lif
   if (!(opts as any).slots) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noslots", "1"));
   // Phase 53: chợ đầu mối sáng sớm (nút đi chợ, hàng ngon làm ly lên hạng) → test các phase cũ tắt đi
   if (!(opts as any).wholesale) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nowholesale", "1"));
+  // Phase 112: mục tiêu ngày mai (thưởng tiền, uy tín khi đạt) → test các phase cũ tắt đi
+  if (!(opts as any).goal) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nogoal", "1"));
   if (!(opts as any).mentor) await page.addInitScript(() => sessionStorage.setItem("gpv.test.nomentor", "1"));
   if (!(opts as any).roast) await page.addInitScript(() => sessionStorage.setItem("gpv.test.noroast", "1"));
   // Bản 0.67: 10 ly đầu dễ tính hơn (vạch rót rộng, không trừ sai thứ tự) — test cũ chấm như cũ

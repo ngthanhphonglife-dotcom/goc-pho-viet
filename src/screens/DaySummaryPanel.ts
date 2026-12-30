@@ -5,6 +5,7 @@ import { RECIPES } from "../data/items";
 import { button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { APP } from "../core/Delivery";
+import type { GoalNow, GoalState, GoalView } from "../core/Goal";
 
 const signed = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "") + formatMoney(Math.abs(n));
 
@@ -22,6 +23,10 @@ export class DaySummaryPanel extends Modal {
   /** Phase 53: có được chọn "Đi chợ đầu mối" không (Boot gắn vào). */
   market: () => boolean = () => false;
   roast: () => boolean = () => false;
+  /** Phase 112: mục tiêu hôm nay và các việc gợi ý cho ngày mai (null = tắt). */
+  goals: (() => { today: GoalNow | null; offers: GoalView[] }) | null = null;
+  /** Mục tiêu đang chọn trên bảng: Boot ghi vào ván khi sang ngày mới. */
+  picked: GoalState | null = null;
 
   show(s: Readonly<GameStateData>, early: boolean): Promise<"next" | "stay" | "market" | "roast"> {
     const d = summarize(s);
@@ -78,6 +83,8 @@ export class DaySummaryPanel extends Modal {
     tile("lost", String(d.lost), "khách bỏ đi");
     tile("rep", (d.repDelta > 0 ? "+" : "") + d.repDelta, "uy tín");
 
+    this.goalCard();
+
     if (d.best) {
       const r = RECIPES.find((x) => x.id === d.best) ?? this.recipeOf(d.best);
       const b = el("div", "sum-best", this.body);
@@ -107,6 +114,29 @@ export class DaySummaryPanel extends Modal {
       this.onClose = () => done(early ? "stay" : "next");
       this.open();
     });
+  }
+
+  /** Phase 112: một việc vừa sức cho ngày mai; không thích thì đổi việc khác. */
+  private goalCard(): void {
+    this.picked = null;
+    const g = this.goals?.();
+    if (!g || !g.offers.length) return;
+    const box = el("div", "sum-goal", this.body);
+    box.dataset.sum = "goal";
+    if (g.today) { const t = el("span", "sum-goal-today" + (g.today.done ? " ok" : ""), box, g.today.done ? "✓ Mục tiêu hôm nay đã đạt" : "Mục tiêu hôm nay chưa đạt, mai làm tiếp"); t.dataset.sum = "goal-today"; }
+    el("span", "sum-goal-head", box, "Mục tiêu ngày mai");
+    const name = el("strong", "", box), why = el("span", "sum-goal-why", box);
+    const foot = el("div", "sum-goal-foot", box), gift = el("span", "sum-goal-gift", foot);
+    let i = 0;
+    const draw = () => {
+      const v = g.offers[i];
+      this.picked = v.goal;
+      box.dataset.goal = v.goal.kind;
+      name.textContent = v.title; why.textContent = v.why;
+      gift.textContent = `+${formatMoney(v.money)}, +${v.reputation} uy tín`;
+    };
+    if (g.offers.length > 1) button("", foot, "Đổi việc khác", () => { i = (i + 1) % g.offers.length; draw(); }).dataset.panel = "goal-next";
+    draw();
   }
 
   private chart(title: string, key: string, bars: { v: number; label: string; title: string }[], signedBars: boolean): void {

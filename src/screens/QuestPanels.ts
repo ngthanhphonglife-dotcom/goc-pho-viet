@@ -3,6 +3,7 @@ import type { QuestDef, QuestSystem } from "../core/QuestSystem";
 import type { Daily } from "../core/Daily";
 import { CHECKIN_REWARDS, type CheckIn } from "../core/CheckIn";
 import type { EQItem, EventQuests } from "../core/EventQuests";
+import type { GoalNow } from "../core/Goal";
 import { ICONS, button, el, img } from "./dom";
 import { Modal } from "./screens";
 import { portraitFile } from "../data/portraitIds";
@@ -85,6 +86,21 @@ export class QuestLogPanel extends Modal {
     private onJournal: (() => void) | null = null,
     private extra: { checkin: CheckIn; events: EventQuests; onCheckIn: () => void; onClaimEvent: (id: string) => void } | null = null) { super(host, "Sổ nhiệm vụ", "QuestLog"); }
 
+  /** Phase 112: mục tiêu hôm nay (chọn từ tối qua) — tự nhận thưởng khi đạt. */
+  goal: () => GoalNow | null = () => null;
+  private goalBlock(list: HTMLElement): void {
+    const g = this.goal();
+    if (!g) return;
+    el("h3", "q-section", list, "Mục tiêu hôm nay");
+    const c = el("div", "daily-card" + (g.done ? " claimed" : ""), list);
+    c.dataset.goal = g.done ? "done" : "open";
+    const t = el("div", "daily-info", c);
+    el("strong", "", t, g.title);
+    el("span", "daily-prog", t, `${g.asMoney ? `${formatMoney(g.current)} / ${formatMoney(g.target)}` : `${g.current}/${g.target}`} · +${formatMoney(g.money)}, +${g.reputation} uy tín`);
+    el("i", "", el("div", "daily-bar", t)).style.width = Math.round((g.current / g.target) * 100) + "%";
+    if (g.done) el("span", "daily-done", c, "✓ Đã nhận");
+  }
+
   /** Phase 63: dải điểm danh 7 ngày. */
   private checkinBlock(list: HTMLElement): void {
     const x = this.extra!, st = x.checkin.status;
@@ -139,6 +155,7 @@ export class QuestLogPanel extends Modal {
   show(): void {
     this.body.replaceChildren();
     const list = el("div", "q-list", this.body);
+    this.goalBlock(list);
     if (this.extra) this.checkinBlock(list);
     if (this.extra) this.eventBlock(list);
     el("h3", "q-section", list, "Đang làm");

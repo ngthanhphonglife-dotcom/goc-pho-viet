@@ -41,3 +41,4 @@ Hướng mới theo yêu cầu của chủ dự án (05/10/2026): game phải c�
 | 109 | Thêm tiếng Nhật, Hàn, Pháp, Đức cho game, trang web, trang App Store | Xong (0.111.0) |
 | 110 | Rà màn dọc, màn ngang, hiệu năng: quầy pha ngang mới, vùng chạm lớn hơn, phố không còn trống | Xong (0.112.0) |
 | 111 | Pha nhanh khi quen tay, bốn mốc nhỏ trong nhiệm vụ chính, tranh WebP cho app nhẹ | Xong (0.113.0) |
+| 112 | Mục tiêu ngày mai: mỗi tối gợi ý một việc vừa sức cho hôm sau | Xong (0.114.0) |
