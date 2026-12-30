@@ -411,7 +411,7 @@ export class Minds {
     b.t.visible = on;
     if (b.s) b.s.visible = on; else b.g.visible = on;
     if (!on) return;
-    const x = m.c.wx * this.rs, y = (m.c.wy - 330 * m.c.size - 18) * this.rs;
+    const x = m.c.wx * this.rs, y = (m.c.wy - 330 * m.c.size - 18 - m.c.brollyLift) * this.rs;
     if (b.s) {
       const sc = 0.32 * this.rs, sx = x - 70 * sc;   // mũi đuôi ở x = 70 trong ảnh gốc
       b.s.position.set(sx, y - (b.sh ?? 0));

@@ -448,5 +448,6 @@ window.GPV_T={
 "{0}More room around the cart:{1} arriving and leaving customers now take separate paths and no longer get stuck in front of it.":"{0}Mehr Platz am Wagen:{1} Kommende und gehende Gäste haben getrennte Wege und bleiben nicht mehr stecken.",
 "{0}A tidier Christmas:{1} lights and wreaths hang on the houses, and the wooden posts on the pavement are gone.":"{0}Aufgeräumte Weihnachten:{1} Lichter und Kränze hängen an den Häusern, die Holzpfosten sind weg.",
 "{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"{0}Übrige Ampeln{1} am Bezirksamt sind weg, und die {2}Mondsichel{3} stimmt nachts.",
-"{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}Ziel für morgen:{1} jeden Abend ein machbares Ziel für den nächsten Tag, mit Belohnung; du kannst es tauschen."
+"{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}Ziel für morgen:{1} jeden Abend ein machbares Ziel für den nächsten Tag, mit Belohnung; du kannst es tauschen.",
+"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}Neue Schirme:{1} passend zur Straße gezeichnet und in der Hand gehalten, sie verdecken keine Gesichter mehr."
 };

@@ -449,5 +449,6 @@ window.GPV_T={
 "{0}More room around the cart:{1} arriving and leaving customers now take separate paths and no longer get stuck in front of it.":"{0}屋台のまわりが広々：{1}来る人と帰る人の道を分け、前で詰まらなくなりました。",
 "{0}A tidier Christmas:{1} lights and wreaths hang on the houses, and the wooden posts on the pavement are gone.":"{0}すっきりしたクリスマス：{1}電飾とリースは建物に飾り、歩道の木の柱はなくしました。",
 "{0}Leftover traffic lights{1} by the Ward Office are removed, and the {2}crescent moon{3} looks right at night.":"役場のそばに{0}残っていた信号{1}を取りのぞき、夜の{2}三日月{3}を正しく直しました。",
-"{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}明日の目標：{1}毎晩、次の日にちょうどいい目標をひとつ提案。達成でごほうび、別の目標にも変えられます。"
+"{0}Tomorrow’s goal:{1} each evening the sales book suggests one doable goal for the next day, with a reward; you can swap it for another.":"{0}明日の目標：{1}毎晩、次の日にちょうどいい目標をひとつ提案。達成でごほうび、別の目標にも変えられます。",
+"{0}New umbrellas:{1} drawn to match the street and held in hand, no longer covering faces.":"{0}新しい傘：{1}町の絵に合わせて描き直し、手でちゃんと持つので顔にかぶりません。"
 };

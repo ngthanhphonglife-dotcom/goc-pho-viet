@@ -624,7 +624,7 @@ export class Customers {
     const b = cu.bubble;
     b.visible = cu.mood ? cu.moodT > 0 : cu.state === "waiting" || (cu.state === "seated" && !!cu.more);
     if (!b.visible) return;
-    b.position.set(cu.c.wx * this.rs, (cu.c.wy - 322 * cu.c.size - (cu.slot > 0 && cu.slot % 2 === 0 ? 34 : 0)) * this.rs);
+    b.position.set(cu.c.wx * this.rs, (cu.c.wy - 322 * cu.c.size - cu.c.brollyLift - (cu.slot > 0 && cu.slot % 2 === 0 ? 34 : 0)) * this.rs);
     const bar = b.getChildByLabel("bar") as Graphics | null;
     if (bar) {
       const k = Math.max(0, cu.patience / cu.max);

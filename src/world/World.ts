@@ -127,7 +127,7 @@ export class World {
   // ---------------- đồ trang trí (Phase 13)
   private decorMeta: Record<string, DecorMeta> = {};
   private vehMeta: Record<string, VehicleMeta> = {};
-  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number; stand?: number; wh?: number; legs?: [number, number, number]; poses?: { file: string; n: number; w: number; h: number; order: string[] } }> = {};
+  private walkMeta: Record<string, { file: string; n: number; w: number; h: number; body: number; stand?: number; wh?: number; head?: [number, number][]; legs?: [number, number, number]; poses?: { file: string; n: number; w: number; h: number; order: string[] } }> = {};
   /** Xe cộ trên đường + lực lượng tuần tra (Phase 18). */
   traffic!: Traffic;
   patrol!: Patrol;
@@ -988,6 +988,7 @@ export class World {
       ...Object.keys(this.decorMeta).map((id) => ["decor:" + id, DECOR_BASE + id + ".png"]),
       ...Object.keys(this.vehMeta).map((id) => ["veh:" + id, VEH_BASE + (this.vehMeta[id].file ?? id + ".svg")]),
       ...Object.entries(this.vehMeta).flatMap(([id, m]) => (m.wheels ?? []).flatMap((w, i) => [["veh:" + id + ":w" + i, VEH_BASE + w.file], ...(w.over ? [["veh:" + id + ":o" + i, VEH_BASE + w.over]] : [])])),   // 0.101: bánh xe tròn để quay
+      ["walk:umbrella", WALK_BASE + "umbrella.png"],   // 0.115.0: dù cầm tay
       ...Object.entries(this.walkMeta).flatMap(([id, m]) => [["walk:" + id, WALK_BASE + m.file], ...(m.poses ? [["walkp:" + id, WALK_BASE + m.poses.file]] : [])]),   // 0.102: bảng dáng (nói, vẫy, ngồi, bưng ly, sửa xe)
       ["ui:bub0", HUD_BASE + "bub_cream.png"], ["ui:bub1", HUD_BASE + "bub_yellow.png"],
       ...["coming", "open", "friends"].map((k) => ["rival:" + k, SYNC_BASE + "kiosk_" + k + ".png"]),
@@ -1370,7 +1371,14 @@ export class World {
       for (const p of this.petals) for (const [m, a] of [[1, 0.16], [0.72, 0.28], [0.44, 0.75]]) g.circle(p.x * r.width, p.y * r.height, p.r * k * 0.62 * m).fill({ color: col, alpha: a });
       return;
     }
-    for (const p of this.petals) g.ellipse(p.x * r.width, p.y * r.height, p.r * k * (0.55 + 0.45 * Math.abs(Math.cos(p.a))), p.r * k * 0.62).fill({ color: col, alpha: 0.9 });
+    // 0.115.0: chiếc lá / cánh hoa hai đầu nhọn, xoay và lật khi rơi, có gân (trước đây là chấm tròn dẹt)
+    const dark = ((((col >> 16) & 255) * 0.62) << 16) | ((((col >> 8) & 255) * 0.55) << 8) | ((col & 255) * 0.5);
+    for (const p of this.petals) {
+      const x = p.x * r.width, y = p.y * r.height, th = p.a * 0.55 + p.w, L = p.r * k * 1.25, wd = p.r * k * (0.35 + 0.75 * Math.abs(Math.cos(p.a)));
+      const cx = Math.cos(th), sx = Math.sin(th), ax = x - cx * L, ay = y - sx * L, bx = x + cx * L, by = y + sx * L;
+      g.moveTo(ax, ay).quadraticCurveTo(x - sx * wd * 1.5, y + cx * wd * 1.5, bx, by).quadraticCurveTo(x + sx * wd * 1.5, y - cx * wd * 1.5, ax, ay).fill({ color: col, alpha: 0.95 }).stroke({ width: 0.7 * k, color: dark, alpha: 0.75 });
+      g.moveTo(ax - cx * L * 0.35, ay - sx * L * 0.35).lineTo(x + cx * L * 0.55, y + sx * L * 0.55).stroke({ width: 0.6 * k, color: dark, alpha: 0.7 });
+    }
   }
 
   /** 0.101.104: dây cờ, dây lồng đèn ngày lễ là tranh vẽ tay có hai cột gỗ đứng trên vỉa hè (trước đây dây vẽ bằng mã, treo lơ lửng). Một bộ ôm ngay sau xe cà phê. */
@@ -2236,7 +2244,13 @@ export class World {
       }
       // 0.101.91: màu đùi / cẳng chân / giày của khung đứng (vẽ chân gập khi ngồi); tính sẵn bằng tools/art/legs.mjs
       const l = m.legs;
-      Character.walkSheets.set(id, { frames, body: m.body, stand: m.stand ?? 0, poses, legs: l ? { thigh: l[0], shin: l[1], shoe: l[2] } : undefined });
+      Character.walkSheets.set(id, { frames, body: m.body, h: m.h, head: m.head, stand: m.stand ?? 0, poses, legs: l ? { thigh: l[0], shin: l[1], shoe: l[2] } : undefined });
+    }
+    const um = this.images.get("walk:umbrella");
+    if (um) {
+      const source = strip("walk:umbrella", um), cut = (x: number, w: number, h = 420) => new Texture({ source, frame: new Rectangle(x, 0, w, h) });
+      const CW = 316;
+      Character.brollyArt = { canopies: Array.from({ length: 6 }, (_, i) => cut(i * CW, CW, 142)), shaft: cut(6 * CW, 60), bare: cut(6 * CW + 60, 260), sleeve: cut(6 * CW + 320, 260) };
     }
   }
 
