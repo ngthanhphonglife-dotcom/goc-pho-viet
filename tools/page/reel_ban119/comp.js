@@ -9,9 +9,9 @@ const pic=async u=>{const i=new Image();i.src=u;await i.decode();return i},pad=i
 // cảnh: [thư mục, bắt đầu, số khung, lùi khung (giây), góp ý, đã làm]
 const SC=[['O',0,294,0],['A',4.2,510,.6,'Phải đợi khách đầu hàng?','Ly nào xong, đưa ly đó!'],['B',11.4,510,.6,'Xe thứ hai trơ trọi quá!','Tha hồ trang trí xe hai'],['C',18.6,510,.6,'Một người trông cả ngày?','Hai người chia ca nhé'],['D',25.8,504,.45,'Góp ý tiếp ở bình luận nhé!','']].map(([id,b,n,o,q,a],i)=>({id,b,n,o,q,a,i}));
 const TAP=[[1,270],[2,234],[3,234]];let HIT={};
-window.ready=(async()=>{await Promise.all([load('mb','assets/mb_cream.png'),load('bg','assets/load_bg.jpg'),document.fonts.load('700 60px BV','Đ'),document.fonts.load('500 60px BV','Đ')]);for(const s of SC)if('ABC'.includes(s.id))HIT[s.id]=(await (await fetch(`room/hit_${s.id}.json`)).json())[0]})();
+window.ready=(async()=>{await Promise.all([load('mb','assets/mb_cream.png'),load('bg','assets/load_bg.jpg'),document.fonts.load('700 60px BV','Đ'),document.fonts.load('500 60px BV','Đ')]);for(const s of SC)if('ABC'.includes(s.id))HIT[s.id]=(await (await fetch(`room2/hit_${s.id}.json`)).json())[0]})();
 const TW=.9,fr=(s,t)=>clamp(Math.round((t-s.b+s.o)*60),0,s.n-1),on=(s,t)=>t>=s.b-TW/2-.02&&t<=(SC[s.i+1]?.b??99)+TW/2+.02;
-window.need=async t=>{for(const s of SC)if(on(s,t)){const k=fr(s,t);if(s.k!==k){s.im=await pic(`room/${s.id}/${pad(k)}.jpg`);s.k=k}}};
+const SOFT=14;window.need=async t=>{for(const s of SC)if(on(s,t)){const k=fr(s,t);if(s.k!==k){s.im=await pic(`room2/${s.id}/${pad(k)}.jpg`);s.k=k;const h=HIT[s.id];if(h&&k>=h[0]&&k<h[0]+SOFT)s.old??=await pic(`room2/${s.id}/${pad(h[0]-1)}.jpg`)}}};
 function text(s,x,y,size,o={}){X.save();X.font=`${o.w||700} ${size}px BV`;X.textAlign=o.al||'center';X.textBaseline='alphabetic';X.fillStyle=o.c||INK;X.fillText(s,x,y);X.restore()}
 // ---------- máy bay giấy: mũi hướng +x
 function poly(p,f){X.beginPath();p.forEach(([x,y],i)=>i?X.lineTo(x,y):X.moveTo(x,y));X.closePath();if(f){X.fillStyle=f;X.fill()}X.stroke()}
@@ -52,7 +52,7 @@ function letter(t){if(t>3.62)return;const f1=io(seg(t,2.75,3.1)),f2=io(seg(t,3.0
     if(k>0){const u=out(seg(k,0,.2));X.save();X.beginPath();X.rect(-350,y-70,lerp(0,90,u),100);X.clip();X.strokeStyle='#4f8f5b';X.lineWidth=13;X.lineCap='round';X.lineJoin='round';X.beginPath();X.moveTo(-336,y-18);X.lineTo(-320,y);X.lineTo(-284,y-50);X.stroke();X.restore()}});X.restore()}
   if(pl>0&&t<3.58)plane(540,900,1.35*spring(t-3.3,2,8),lerp(1.4,2.2,pl),0,clamp(pl*3))}
 // ---------- cảnh và đường xé giấy theo máy bay
-function shot(s,t){const z=1+.02*io(seg(t,s.b,s.b+7.2));X.save();X.translate(540,960);X.scale(z,z);X.drawImage(s.im,-540,-960,W,H);X.restore();
+function shot(s,t){const z=1+.02*io(seg(t,s.b,s.b+7.2));X.save();X.translate(540,960);X.scale(z,z);X.drawImage(s.im,-540,-960,W,H);{const h=HIT[s.id],u=h&&s.old?(s.k-h[0]+1)/SOFT:1;if(u>0&&u<1){X.globalAlpha=1-u*u*(3-2*u);X.drawImage(s.old,-540,-960,W,H);X.globalAlpha=1}}X.restore();
   const h=HIT[s.id];if(h){const u=(t-(s.b-s.o+h[0]/60))/.45;if(u>-.35&&u<1){const cx=540+(h[1]*2.5-540)*z,cy=960+(h[2]*2.5-960)*z,v=clamp(u);X.save();X.globalAlpha=(u<0?1+u/.35:1-v)*.95;X.lineWidth=lerp(14,3,v);X.strokeStyle='#fff3d8';X.beginPath();X.arc(cx,cy,lerp(30,112,out(v)),0,7);X.stroke();X.strokeStyle=RED;X.lineWidth=lerp(8,2,v);X.beginPath();X.arc(cx,cy,lerp(24,98,out(v)),0,7);X.stroke();X.restore()}}
   // lấp lánh khi đặt đồ quanh xe hai
   if(s.id==='B')[[330,870],[745,940],[838,1060],[420,905]].forEach(([x,y],i)=>{const u=(t-(s.b+4.8+i*.6))/.55;if(u<0||u>1)return;X.save();X.globalAlpha=1-u;for(let k=0;k<8;k++){const a=k*Math.PI/4+.3,r=lerp(40,125,out(u));X.translate(x+Math.cos(a)*r,y+Math.sin(a)*r);X.rotate(a);X.fillStyle=k%2?'#ffd76a':'#fffaf0';X.beginPath();const q=lerp(17,5,u);X.moveTo(q,0);X.lineTo(0,q*.36);X.lineTo(-q,0);X.lineTo(0,-q*.36);X.fill();X.rotate(-a);X.translate(-x-Math.cos(a)*r,-y-Math.sin(a)*r)}X.restore()})}
